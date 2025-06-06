@@ -45,6 +45,7 @@ function convertPath(paths) {
 
         if (['x-auth-token', 'X-Auth-Token'].includes(parameter.name)) {
           parameters.splice(key, 1);
+          console.log('Remove X-Auth-Token');
         }
       });
     }
