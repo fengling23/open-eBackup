@@ -19,8 +19,6 @@ G_FIST_BUILD=""
 G_App_Common="PM_Data_Protection_Service PM_Database_Version_Migration PM_Resource_Manager PM_Config"
 
 echo "MS_IMAGE_TAG=${MS_IMAGE_TAG}"
-
-echo harbor_project=${harbor_project}
 echo tag_image=${tag_image}
 
 echo "modify PM version."
