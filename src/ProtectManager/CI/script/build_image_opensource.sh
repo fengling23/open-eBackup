@@ -63,7 +63,7 @@ function build_image() {
     fi
 
     if [ -f "${BASE_PATH}/pkg/mspkg/$L_MS_NAME.tar.gz" ]; then
-        tar xvf "${BASE_PATH}/pkg/mspkg/${MS_DIR}.tar.gz" -C "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
+        tar xzf "${BASE_PATH}/pkg/mspkg/${MS_DIR}.tar.gz" -C "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
         ls -l "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
         if [ $? != 0 ]; then
             echo "untar $L_MS_NAME.tar.gz failed"
