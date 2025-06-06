@@ -21,7 +21,7 @@ merge_id=$2
 function build_npm(){
     cd ${PM_MS_DIR}/src/service/console/
 
-    tar -zxvf ${BIN_PATH}/PM_GUI.tar.gz -C ${PM_MS_DIR}/src/service/console/
+    tar -zxf ${BIN_PATH}/PM_GUI.tar.gz -C ${PM_MS_DIR}/src/service/console/
     if [[ $? -ne 0 ]]; then
         echo [INFO] Install Dependences for Frontend Project Failed.
         exit 1
