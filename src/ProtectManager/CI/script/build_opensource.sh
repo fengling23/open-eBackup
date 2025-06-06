@@ -24,10 +24,6 @@ if [ "${BEP}" == "YES" ]; then
 	source bep_env.sh -s ${BASE_PATH}/CI/conf/bep_env.conf
 fi
 
-#获取源码信息
-echo "Getting Source Code Information "
-sh ${CUR_PATH}/SourceCodeFile.sh
-
 function compile() {
 	mvn --version
 	echo "RUN:mvn dependency:tree"
