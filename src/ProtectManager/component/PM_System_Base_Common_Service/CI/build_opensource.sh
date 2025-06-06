@@ -27,7 +27,7 @@ function borrow_package(){
     # 解压PM_System_Base_Service.tar.gz
     echo "=========== start to borrow PM_System_Base_Service.tar.gz ==========="
     mkdir -p ${PM_MS_DIR}/tmp/
-    tar -zxvf ${BIN_PATH}/PM_System_Base_Service.tar.gz -C ${PM_MS_DIR}/tmp
+    tar -zxf ${BIN_PATH}/PM_System_Base_Service.tar.gz -C ${PM_MS_DIR}/tmp
     cp ${BASE_PATH}/../ProtectAgent/component/protectagent/protectagent/final_pkg/DataProtect_*_client.zip ${PM_MS_DIR}/tmp
     echo "=========== Borrow PM_System_Base_Service.tar.gz success ==========="
 }
@@ -47,7 +47,7 @@ function build_package(){
     find ${PM_MS_DIR}/tmp/DataProtect_* -type f | xargs chmod 600
 
     # 重新压缩（含kmc库 和 Agent相关文件）
-    tar -zcvf PM_System_Base_Service.tar.gz * --format=gnu
+    tar -zcf PM_System_Base_Service.tar.gz * --format=gnu
 
     mkdir -p ${PM_MS_DIR}/pkg/
     cp -f ${PM_MS_DIR}/tmp/PM_System_Base_Service.tar.gz  ${PM_MS_DIR}/pkg/
@@ -75,7 +75,7 @@ function build_base(){
 function main(){
     echo "=========== start to PM_System_Base_Service.tar.gz , STEP_LEVEL=(${STEP_LEVEL})========="
     echo "=========== start to exec all ========="
-    tar -zxvf ${BIN_PATH}/pm-system-base-jar.tar.gz -C ${PM_MS_DIR}/src
+    tar -zxf ${BIN_PATH}/pm-system-base-jar.tar.gz -C ${PM_MS_DIR}/src
     cd ${PM_MS_DIR}/src/pm-common
     build_base
     cd ${PM_MS_DIR}/src/pm-framework/pm-access-framework
