@@ -24,9 +24,6 @@ if [ "${BEP}" == "YES" ]; then
 	source bep_env.sh -s ${BASE_PATH}/CI/conf/bep_env.conf
 fi
 
-echo LCRP_HOME=${LCRP_HOME}
-cp -rf ${BASE_PATH}/CI/LCRP/conf/Setting.xml ${LCRP_HOME}/conf/
-
 #获取源码信息
 echo "Getting Source Code Information "
 sh ${CUR_PATH}/SourceCodeFile.sh
