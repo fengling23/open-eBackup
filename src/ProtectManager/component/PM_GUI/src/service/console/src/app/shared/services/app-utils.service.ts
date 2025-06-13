@@ -1075,6 +1075,44 @@ export class AppUtilsService {
       ],
       container: [
         {
+          id: 'kubernetes-container222',
+          slaId: ApplicationType.KubernetesDatasetCommon,
+          key: [
+            DataMap.Resource_Type.kubernetesNamespaceCommon.value,
+            DataMap.Resource_Type.kubernetesDatasetCommon.value
+          ],
+          hide: !includes(items, ApplicationType.KubernetesDatasetCommon),
+          // label: this.i18n.get('protection_kubernetes_container_label'),
+          label: 'Kubernetes-host-path',
+          tooltip: this.i18n.get('protection_kubernetes_container_tip_label'),
+          prefix: 'K',
+          color: '#316CE6',
+          protected_count: 0,
+          count: 0,
+          protectionUrl: RouterUrl.ProtectionVirtualizationKubernetesContainer,
+          copyUrl: RouterUrl.ExploreCopyDataKubernetesContainer,
+          tabs: [
+            {
+              label: this.i18n.get('common_cluster_label'),
+              resType: DataMap.Resource_Type.kubernetesClusterCommon.value
+            },
+            {
+              label: this.i18n.get('protection_name_space_label'),
+              resType: DataMap.Resource_Type.kubernetesNamespaceCommon.value
+            },
+            {
+              label: this.i18n.get('protection_kubernetes_dataset_label'),
+              resType: DataMap.Resource_Type.kubernetesDatasetCommon.value
+            }
+          ],
+          resourceSetType: ResourceSetType.Kubernetes_CSI,
+          jobTargetType: [
+            DataMap.Job_Target_Type.kubernetesClusterCommon.value,
+            DataMap.Job_Target_Type.kubernetesNamespaceCommon.value,
+            DataMap.Job_Target_Type.kubernetesDatasetCommon.value
+          ]
+        },
+        {
           id: 'kubernetes',
           slaId: ApplicationType.KubernetesStatefulSet,
           key: [

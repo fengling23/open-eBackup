@@ -6,6 +6,9 @@
 /out-tsc
 /console
 
+# 隐藏assets目录下的help文件夹
+/src/assets/help
+
 # dependencies
 /node_modules
 
