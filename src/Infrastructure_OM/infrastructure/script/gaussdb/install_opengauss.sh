@@ -364,7 +364,7 @@ function delete_k8s()
 }
 
 log_info "Starting gaussdb"
-if [[ ${DEPLOY_TYPE} == "d8" ]];then
+if [[ ${DEPLOY_TYPE} == "d10" || ${DEPLOY_TYPE} == "d8" ]];then
   if [[ "${CLUSTER}" == "TRUE" ]];then
     config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl -f --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/multicluster-conf follow@-H)
     if [ $? -ne 0 ]; then
