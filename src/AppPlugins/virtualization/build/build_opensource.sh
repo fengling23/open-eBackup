@@ -33,7 +33,7 @@ SYS_NAME=`uname -m`
 if [ "${SYS_NAME}" = "aarch64" ]; then
     VIRT_PACK="VirtualizationPlugin_aarch64.tar.xz"
 elif [ "${SYS_NAME}" = "x86_64" ]; then
-    VIRT_PACK="VirtualizationPlugin_Linux_x86_64.tar.xz"
+    VIRT_PACK="VirtualizationPlugin_x86_64.tar.xz"
 else
     echo "ERROR: Unsupport OS."
     exit 1
@@ -120,9 +120,9 @@ function uncompress_deps
     mkdir -p "${tmp_path}"
     cp "${OPEN_VIRT_PACK}" "${tmp_path}"
     xz -d "${tmp_path}/${VIRT_PACK}"
-    tar -xvf "${tmp_path}/VirtualizationPlugin_aarch64.tar" -C ${tmp_path}
-    xz -d  "${tmp_path}/VirtualizationPlugin_Linux_aarch64.tar.xz"
-    tar -xvf "${tmp_path}/VirtualizationPlugin_Linux_aarch64.tar" -C ${tmp_path}
+    tar -xvf "${tmp_path}/${VIRT_PACK}" -C ${tmp_path}
+    xz -d  "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar.xz"
+    tar -xvf "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar" -C ${tmp_path}
 
     if [ ! -d "${REST_VIRT_PATH}/lib" ]; then
         mkdir -p ${REST_VIRT_PATH}/lib
