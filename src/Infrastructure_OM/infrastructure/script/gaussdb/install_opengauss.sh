@@ -45,7 +45,7 @@ DB_DATA_PATH="/opt/db_data/GaussDB_V5"
 DB_RAW_DATA_PATH="${GAUSSDB_PATH}/data"
 
 # 判断是否需要导入V1数据
-config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+config_maps=$(curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf)
 is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('gaussdbUpgrade'))")
 
 # 处理直接部署的场景
@@ -250,7 +250,7 @@ if [ ! -z "${is_exist}" ] && [ "${is_exist}" != "None" ];then
           --data "${PAYLOAD}" \
           https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf
         log_info "${LINENO} Start to check gaussdb_rollback flag"
-        config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+        config_maps=$(curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf)
         is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('gaussdb_rollback'))")
         if [ ! -z "${is_exist}" ] && [ "${is_exist}" == "true" ];then
             log_info "${LINENO} Succeed to set gaussdb rollback flag"
@@ -282,7 +282,7 @@ if [ ! -z "${is_exist}" ] && [ "${is_exist}" != "None" ];then
           --data "${PAYLOAD}" \
           https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf
         log_info "${LINENO} Start to check recover flag"
-        config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+        config_maps=$(curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf)
         is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('rollbacking'))")
         if [ -z "${is_exist}" ];then
             log_info "${LINENO} Succeed to cancel recover flag"
@@ -366,7 +366,7 @@ function delete_k8s()
 log_info "Starting gaussdb"
 if [[ ${DEPLOY_TYPE} == "d10" || ${DEPLOY_TYPE} == "d8" ]];then
   if [[ "${CLUSTER}" == "TRUE" ]];then
-    config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl -f --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/multicluster-conf follow@-H)
+    config_maps=$(curl -f --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/multicluster-conf)
     if [ $? -ne 0 ]; then
         log_error "Failed to get multi-cluster conf, exit code $?"
         exit 1
