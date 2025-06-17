@@ -5,9 +5,15 @@ NODE_NAME=${NODE_NAME}
 LOG_PATH="/opt/OceanProtect/logs/${NODE_NAME}/infrastructure/gaussdb"
 GAUSSDB_PATH="/usr/local/gaussdb"
 HA_PATH="/usr/local/ha"
+HA_MARK_FILE="/usr/local/gaussdb/data/ha_started"
+G_NODE_MARK_FILE="/opt/third_data/ha/gaussdb_node"
 tokenFile=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
 rootCAFile="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 buildMarkFile="/usr/local/gaussdb/data/build_completed.start"
+CLEAR_FLOAT_IP_YAML_FILE="/usr/local/gaussdb/clear-float-ip-job.yaml"
+CP_YAML_FILE="/opt/third_data/ha/clear-float-ip-job.yaml"
+CLEAR_FLOAT_IP_JOB_NAME="clear-float-ip-job"
+GAUSS_DATA="/usr/local/gaussdb/data"
 
 # 生成证书阶段/opt/OceanProtect/已修改为750,nobody:nobody
 if [ ! -d ${LOG_PATH} ];then
@@ -37,6 +43,31 @@ check_result "$?" "${LINENO} chmod 700 ${LOG_PATH}"
 OLD_DB_DATA_PATH="/opt/db_data"
 DB_DATA_PATH="/opt/db_data/GaussDB_V5"
 DB_RAW_DATA_PATH="${GAUSSDB_PATH}/data"
+
+# 判断是否需要导入V1数据
+config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('gaussdbUpgrade'))")
+
+# 处理直接部署的场景
+cd /opt/db_data
+ls | grep dataMigration
+res=$(echo $?)
+cd -
+
+if [ ${res} != 0 ] && [ "${is_exist}" != "true" ]; then
+    log_info "Start to add upgrade tag"
+    PAYLOAD="{\"data\":{\"gaussdbUpgrade\":\"true\"}}"
+    for i in {1..3}
+    do
+        curl --cacert ${rootCAFile} \
+          -X PATCH \
+          -H "Content-Type: application/strategic-merge-patch+json" \
+          -H "Authorization: Bearer ${tokenFile}" \
+          --data "${PAYLOAD}" \
+          https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf
+        log_info "${LINENO} Set up upgrade tag succeed"
+    done
+fi
 
 LISTEN_ADDRESS=${POD_IP}
 
@@ -200,6 +231,68 @@ if [[ ${DEPLOY_TYPE} == "d0" || ${DEPLOY_TYPE} == "d1" || ${DEPLOY_TYPE} == "d2"
 fi
 
 config_maps=$(curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf)
+is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('rollbacking'))")
+image_tag=${IMAGE_VERSION}
+ori_dir=${DB_RAW_DATA_PATH}/gaussdb_backup/${image_tag}
+dest_dir=${DB_RAW_DATA_PATH}
+# 备、成员升级失败不能回滚，否则会将主节点同步后的数据恢复，导致配置错乱
+if [ ! -z "${is_exist}" ] && [ "${is_exist}" != "None" ];then
+    # set gaussdb rollback flag
+    # gaussdb rollback flag is used in post rollback job
+    log_info "Start to set gaussdb rollback flag"
+    PAYLOAD="{\"data\":{\"gaussdb_rollback\":\"true\"}}"
+    for i in {1..3}
+    do
+        curl --cacert ${rootCAFile} \
+          -X PATCH \
+          -H "Content-Type: application/strategic-merge-patch+json" \
+          -H "Authorization: Bearer ${tokenFile}" \
+          --data "${PAYLOAD}" \
+          https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf
+        log_info "${LINENO} Start to check gaussdb_rollback flag"
+        config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+        is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('gaussdb_rollback'))")
+        if [ ! -z "${is_exist}" ] && [ "${is_exist}" == "true" ];then
+            log_info "${LINENO} Succeed to set gaussdb rollback flag"
+            break
+        fi
+        log_error "${LINENO} Failed to set gaussdb rollback flag"
+        sleep 5
+    done
+
+    # do gaussdb rollback
+    if [ -d "${DB_RAW_DATA_PATH}/gaussdb_backup/${image_tag}" ] && [ "${CLUSTER_ROLE}" != "STANDBY" ] && [ "${CLUSTER_ROLE}" != "MEMBER" ];then
+        log_info "${LINENO} Start to rollback data"
+        cd ${dest_dir}
+        rm -rf `ls ${dest_dir} | grep -v gaussdb_backup | grep -v pg_log| xargs`
+        cd ${ori_dir}
+        cp -rpf `ls ${ori_dir} | grep -v gaussdb_backup | grep -v pg_log| xargs` ${dest_dir}
+        cd ${GAUSSDB_PATH}
+        log_info "${LINENO} End to rollback data"
+    fi
+    # cancel roll back flag
+    log_info "Start to cancel recover flag"
+    PAYLOAD="{\"data\":{\"rollbacking\":\"\",\"gaussdb_rollback\":\"\"}}"
+    for i in {1..3}
+    do
+        curl --cacert ${rootCAFile} \
+          -X PATCH \
+          -H "Content-Type: application/strategic-merge-patch+json" \
+          -H "Authorization: Bearer ${tokenFile}" \
+          --data "${PAYLOAD}" \
+          https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf
+        log_info "${LINENO} Start to check recover flag"
+        config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/common-conf follow@-H)
+        is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('rollbacking'))")
+        if [ -z "${is_exist}" ];then
+            log_info "${LINENO} Succeed to cancel recover flag"
+            break
+        fi
+        log_error "${LINENO} Failed to cancel recover flag"
+        sleep 5
+    done
+fi
+
 is_exist=$(echo "${config_maps} " | python3 -c "import sys, json;print(json.load(sys.stdin)['data'].get('loglevel'))")
 if [ "${is_exist}" == "None" ];then
     log_info "Start to add log level"
@@ -271,8 +364,85 @@ function delete_k8s()
 }
 
 log_info "Starting gaussdb"
-log_info "${LINENO} Start gaussdb with NORMAL"
-gs_ctl start -D /usr/local/gaussdb/data
+if [[ ${DEPLOY_TYPE} == "d8" ]];then
+  if [[ "${CLUSTER}" == "TRUE" ]];then
+    config_maps=$(LD_PRELOAD=/usr/lib64/libSecurityStarter.so curl -f --cacert ${rootCAFile} -X GET -H "Authorization: Bearer $tokenFile" https://${KUBERNETES_SERVICE_HOST}/api/v1/namespaces/dpa/configmaps/multicluster-conf follow@-H)
+    if [ $? -ne 0 ]; then
+        log_error "Failed to get multi-cluster conf, exit code $?"
+        exit 1
+    fi
+    CHECK_CLUSTER=$(echo "${config_maps}" | python3 -c "import sys, json;print(json.load(sys.stdin).get('data',{}).get('GAUSSDB_CLUSTER'))")
+    CHECK_PRIMARY=$(echo "${config_maps}" | python3 -c "import sys, json;print(json.load(sys.stdin).get('data',{}).get('HA_PRIMARY'))")
+    CHECK_STANDBY=$(echo "${config_maps}" | python3 -c "import sys, json;print(json.load(sys.stdin).get('data',{}).get('HA_STANDBY'))")
+
+    if [[ "${CHECK_CLUSTER}" == "false" ]];then
+      # 更新标记
+      PAYLOAD="{\"data\":{\"GAUSSDB_CLUSTER\":\"true\"}}"
+      update_k8s "${PAYLOAD}" "configmaps" "multicluster-conf"
+      log_info "${LINENO} Set up multi-cluster gaussdb tag succeed"
+
+      # 更新主节点标签以便区分k8s service
+      PRIMARY_PAYLOAD="{\"metadata\":{\"labels\":{\"role\":\"primary\"}}}"
+      update_k8s "${PRIMARY_PAYLOAD}" "pods" "gaussdb-0"
+      log_info "${LINENO} Set up init gaussdb master role succeed"
+    fi
+
+    # 添加标记
+    if [ "${CHECK_CLUSTER}" == "None" ];then
+      INIT_PAYLOAD="{\"data\":{\"GAUSSDB_CLUSTER\":\"false\",\"HA_PRIMARY\":\"\",\"HA_STANDBY\":\"\",\"OM_CLUSTER\":\"false\",\"ZK_CLUSTER\":\"false\",\"ES_CLUSTER\":\"false\",\"REDIS_CLUSTER\":\"false\"}}"
+      update_k8s "${INIT_PAYLOAD}" "configmaps" "multicluster-conf"
+      sleep 5
+      log_info "${LINENO} Set up multi-cluster initiation tag succeed"
+    fi
+
+    if [[ "${CHECK_PRIMARY}" == "${NODE_NAME}" ]] && [[ -f ${HA_MARK_FILE} ]];then
+      log_info "${LINENO} Start gaussdb with MASTER"
+      gs_ctl start -D /usr/local/gaussdb/data -M primary
+      # 更新主节点标签以便区分k8s service
+      ROLE_PAYLOAD="{\"metadata\":{\"labels\":{\"role\":\"primary\"}}}"
+      update_k8s "${ROLE_PAYLOAD}" "pods" "${POD_NAME}"
+      log_info "${LINENO} Set up gaussdb master role succeed"
+    elif [[ -n "${CHECK_STANDBY}" ]];then
+      # 如果当前节点不是主节点，并且PRIMARY和STANDBY的值非空，组建过集群，则当前节点以Standby模式启动
+      log_info "${LINENO} Start gaussdb with STANDBY"
+      gs_ctl start -D /usr/local/gaussdb/data -M standby
+      # 更新从节点标签以便区分k8s service
+      ROLE_PAYLOAD="{\"metadata\":{\"labels\":{\"role\":\"standby\"}}}"
+      update_k8s "${ROLE_PAYLOAD}" "pods" "${POD_NAME}"
+      log_info "${LINENO} Set up gaussdb standby role succeed"
+    else
+      log_info "${LINENO} Start gaussdb with NORMAL"
+      gs_ctl start -D /usr/local/gaussdb/data
+      if [[ "${POD_NAME}" == "gaussdb-1" ]];then
+        (rotate_log &)
+
+        while true
+        do
+          tail -f /dev/null & wait ${!}
+        done
+      fi
+    fi
+  else
+    log_info "${LINENO} Start gaussdb with NORMAL"
+    gs_ctl start -D /usr/local/gaussdb/data
+  fi
+else
+  # 在主备情况下指定启动角色，否则会以normal启动，主节点只在启动HA时才以primary启动gaussdb
+  if [ "${CLUSTER_ROLE}" == "PRIMARY" ] && [ -f ${HA_MARK_FILE} ];then
+      log_info "${LINENO} Start gaussdb with PRIMARY"
+      gs_ctl start -D /usr/local/gaussdb/data -M primary
+      remove_other_controller_float_ip
+      if [ $? -ne 0 ]; then
+          log_error "${LINENO} Remove float ip job create failed."
+      fi
+  elif [ "${CLUSTER_ROLE}" == "STANDBY" ];then
+      log_info "${LINENO} Start gaussdb with STANDBY"
+      gs_ctl start -D /usr/local/gaussdb/data -M standby
+  else
+      log_info "${LINENO} Start gaussdb with NORMAL"
+      gs_ctl start -D /usr/local/gaussdb/data
+  fi
+fi
 
 # 判断数据库是否连接成功
 check_connection=$(gs_ctl status -D /usr/local/gaussdb/data | grep "server is running")
