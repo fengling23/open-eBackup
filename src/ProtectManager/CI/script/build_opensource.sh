@@ -24,18 +24,8 @@ if [ "${BEP}" == "YES" ]; then
 	source bep_env.sh -s ${BASE_PATH}/CI/conf/bep_env.conf
 fi
 
-echo LCRP_HOME=${LCRP_HOME}
-cp -rf ${BASE_PATH}/CI/LCRP/conf/Setting.xml ${LCRP_HOME}/conf/
-
-#获取源码信息
-echo "Getting Source Code Information "
-sh ${CUR_PATH}/SourceCodeFile.sh
-
 function compile() {
 	mvn --version
-	echo "RUN:mvn dependency:tree"
-	cd ${BASE_PATH}/component/PM_Common/
-	pwd
 	mkdir -p ${BASE_PATH}/pkg/mspkg
 	PM_MS_LIST="PM_GUI PM_System_Base_Common_Service PM_Data_Protection_Service PM_Nginx PM_Database_Version_Migration PM_Config"
 	for pmservice in ${PM_MS_LIST}; do
@@ -128,9 +118,9 @@ function compile_image() {
 }
 
 function main() {
-  mkdir ${BASE_PATH}/repo
-  tar -zxvf ${REPO_PATH}/ProtectManager/PM_MAVEN.tar.gz -C ${BASE_PATH}/repo
-	echo "compile PM_Boot_Dependencies before build"
+    mkdir ${BASE_PATH}/repo
+    tar -zxf ${REPO_PATH}/ProtectManager/PM_MAVEN.tar.gz -C ${BASE_PATH}/repo
+    echo "compile PM_Boot_Dependencies before build"
 	cd ${BASE_PATH}/component/PM_Boot_Dependencies
 	mvn clean install -gs ${BASE_PATH}/CI/conf/settings.xml
 	if [ $? -ne 0 ]; then
