@@ -424,6 +424,387 @@ spec:
               readOnly: true
             - mountPath: /opt/network-conf
               name: network-conf
+        - name: dee-global-search
+          image: dee_global_search:{{ .Values.global.version }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MICRO_SERVICE_NAME
+              value: dee-global-search
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
+          ports:
+            - containerPort: {{ .Values.global_search_port }}
+              name: web
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          volumeMounts:
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/ProtectManager
+              name: pm-path
+            - mountPath: /opt/multicluster-conf
+              name: multicluster-conf
+          securityContext:
+            runAsUser: 15031
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+                - DAC_OVERRIDE
+                - FOWNER
+                - CHOWN
+            readOnlyRootFilesystem: true
+            {{- end }}
+        - name: dee-db-anonymization
+          image: dee_db_anonymization:{{ .Values.global.version }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.db_anonymization_port}}
+              name: web
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.db_anonymization_container_port }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /report
+              name: dee-report-tmp
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/multicluster-conf
+              name: multicluster-conf
+          securityContext:
+            runAsUser: 15032
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+                - DAC_OVERRIDE
+                - FOWNER
+                - CHOWN
+            readOnlyRootFilesystem: true
+            {{- end }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MICRO_SERVICE_NAME
+              value: dee-db-anonymization
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
+        - name: dee-indexer
+          image: dee_indexer:{{ .Values.global.version }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.indexer_port }}
+              name: web
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /dev/fuse
+              name: fuse
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /mnt
+              name: dee-mnt
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            - mountPath: /opt/multicluster-conf
+              name: multicluster-conf
+          securityContext:
+            runAsUser: 0
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: FILECLIENT_CONF_PATH
+              value: /opt/OceanProtect/FileClient/$(NODE_NAME)/dee_indexer/conf
+            - name: FILECLIENT_LOG_PATH
+              value: /opt/OceanProtect/logs/$(NODE_NAME)/dataenableengine/dee_indexer
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: MICRO_SERVICE_NAME
+              value: dee-indexer
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  key: REDIS_HOST
+                  name: dataenableengine-conf
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  key: REDIS_PORT
+                  name: dataenableengine-conf
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
+        - name: dee-base-parser
+          image: dee_base_parser:{{ .Values.global.version }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - DAC_READ_SEARCH
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          ports:
+            - containerPort: {{ .Values.base_parser_port }}
+              name: web
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /dev/fuse
+              name: fuse
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /tmp
+              name: dee-base-parser-tmp
+            - mountPath: /mnt
+              name: dee-base-parser-mnt
+            - mountPath: /var/tmp
+              name: dee-var
+            - mountPath: /root
+              name: dee-root
+            - mountPath: /opt/multicluster-conf
+              name: multicluster-conf
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MICRO_SERVICE_NAME
+              value: dee-base-parser
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
+            - name: FILECLIENT_CONF_PATH
+              value: /opt/OceanProtect/FileClient/$(NODE_NAME)/dee_base_parser/conf
+            - name: FILECLIENT_LOG_PATH
+              value: /opt/OceanProtect/logs/$(NODE_NAME)/dataenableengine/dee_base_parser
+        - name: dee-anti-ransomware
+          image: dee_anti_ransomware:{{ .Values.global.version }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 15033
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - IPC_OWNER
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          ports:
+            - containerPort: {{ .Values.anti_ransomware_port}}
+              name: web
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.anti_ransomware_container_port }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /dev/fuse
+              name: fuse
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /tmp
+              name: dee-anti-ransomware-tmp
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /mnt
+              name: dee-anti-ransomware-mnt
+            - mountPath: /opt/multicluster-conf
+              name: multicluster-conf
+            - mountPath: /var/tmp
+              name: dee-var
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            {{- if ne $environment "Dorado" }}
+            - mountPath: /dev/fuse
+              name: fuse
+            - mountPath: /dev/kvm
+              name: kvm
+            {{- end }}
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MICRO_SERVICE_NAME
+              value: dee-anti-ransomware
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
         - name: dme-archive
           env:
             - name: NODE_NAME
@@ -641,16 +1022,22 @@ spec:
               name: metadata-path
             - mountPath: /opt/huawei-data-protection/vmware/
               name: metadata-path
+            - mountPath: /mnt
+              name: dee-mnt
             - mountPath: /mnt/filesystem/
               name: cache-filesystem
             - mountPath: /opt/protectagent
               name: agent-volume
+            - mountPath: /report
+              name: dee-report-tmp
             - mountPath: /kmc_conf
               name: kmc-conf
             - mountPath: /ubc-tmp
               name: ubc-tmp
             - mountPath: /mnt-agent
               name: agent-tmp
+            - mountPath: /dee-tmp
+              name: dee-tmp
             - mountPath: /lib/modules
               name: modules
           env:
@@ -664,17 +1051,55 @@ spec:
               value: d8
             - name: ENVIRONMENT
               value: {{ $environment }}
+        - name: dee-init-container
+          image: dee_initcontainer:{{ .Values.global.version }}
+          command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /antitmp
+              name: dee-anti-ransomware-tmp
+            - mountPath: /antimnt
+              name: dee-anti-ransomware-mnt
+            - mountPath: /baseparsertmp
+              name: dee-base-parser-tmp
+            - mountPath: /baseparsermnt
+              name: dee-base-parser-mnt
+            - mountPath: /var/tmp
+              name: dee-var
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: DEPLOY_TYPE
+              value: {{ $deploytype }}
       volumes:
         - name: dev-dir
           hostPath:
             path: /dev
+        - name: dee-conf
+          configMap:
+            name: dee-common-conf
+            defaultMode: 0640
         - name: kmc-conf
           configMap:
             name: kmc-store-conf
             defaultMode: 0640
         - name: agent-tmp
           emptyDir: {}
+        - name: dee-tmp
+          emptyDir: {}
+        - name: dee-mnt
+          emptyDir: {}
         - name: ubc-tmp
+          emptyDir: {}
+        - name: dee-report-tmp
           emptyDir: {}
         - name: metadata-path
           emptyDir: {}
@@ -724,7 +1149,19 @@ spec:
             items:
               - key: oracle_data_turbo.password
                 path: oracle_data_turbo.password
+        - name: dee-root
+          emptyDir: {}
         - name: archive-mnt
+          emptyDir: {}
+        - name: dee-var
+          emptyDir: {}
+        - name: dee-base-parser-tmp
+          emptyDir: {}
+        - name: dee-anti-ransomware-tmp
+          emptyDir: {}
+        - name: dee-base-parser-mnt
+          emptyDir: {}
+        - name: dee-anti-ransomware-mnt
           emptyDir: {}
         - name: modules
           hostPath:
@@ -737,6 +1174,9 @@ spec:
         - name: common-path
           persistentVolumeClaim:
             claimName: "comm-nas"
+        - name: share-path
+          persistentVolumeClaim:
+            claimName: "dee-nas"
         - name: agent-volume
           persistentVolumeClaim:
             claimName: "agent-nas"
