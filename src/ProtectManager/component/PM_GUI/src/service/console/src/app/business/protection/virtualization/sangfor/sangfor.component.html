@@ -1,0 +1,105 @@
+<!--
+  This file is a part of the open-eBackup project.
+  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+  If a copy of the MPL was not distributed with this file, You can obtain one at
+  http://mozilla.org/MPL/2.0/.
+
+  Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+
+  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+  -->
+
+<div class="aui-fullpage">
+    <div class="aui-block vm-container">
+        <lv-group class="group">
+            <lv-group class="left" lvDirection='vertical'>
+                <div class="aui-operation">
+                    <lv-group lvGutter="16px">
+                        <button lv-button lvType="primary" (click)="register()" auiRolePermission
+                            [rolePermission]="roleOperationMap.manageResource" lv-popover [lvPopoverClosable]="true"
+                            lvPopoverContent="{{'protection_register_vcenter_tip_label' | i18n}}"
+                            lvPopoverPosition="bottom" lvPopoverClassName="customer-guide-tip-bk"
+                            lvPopoverTrigger="customize" [(lvPopoverVisible)]="registerTipShow"
+                            [lvPopoverBeforeClose]="lvPopoverBeforeClose">
+                            {{'common_register_label' | i18n}}
+                        </button>
+                        <button lv-button lv-dropdown [lvDropdownMenus]="moreMenus"
+                            [disabled]="!treeSelection[0] || (treeSelection[0] && treeSelection[0].parent)"
+                            *ngIf="moreMenus | find: 'hidden': false">
+                            <span>{{'common_more_label' | i18n}}</span>
+                            <i #lvDropdownTrigger lv-icon="lv-icon-triangle-down"></i>
+                        </button>
+                        <button lv-button lvSize="auto" (click)="getTreeData()" class="aui-button-icon">
+                            <i lv-icon="lv-icon-refresh" [lvColorState]="true"></i>
+                        </button>
+                    </lv-group>
+                </div>
+                <div class="tree-container">
+                    <ng-container *ngIf="treeData.length;else noDataTpl">
+                        <lv-tree lvCompareWith="uuid" lvSelectionAssociate="false" [lvData]='treeData'
+                            [(lvSelection)]="treeSelection" lvSelectionMode='single' [lvBeforeSelected]="beforeSelected"
+                            (lvCheck)="nodeCheck($event)" lvShowContentIcon (lvExpandedChange)="expandedChange($event)"
+                            [lvNodeTemplate]='nodeTpl' [lvScroll]='virtualScroll.scrollParamMap["vmware-tree"]'
+                            lvVirtualScroll>
+                        </lv-tree>
+                    </ng-container>
+                </div>
+            </lv-group>
+            <div class="slip"></div>
+            <lv-group class="right aui-paginator-container">
+                <lv-tabs (lvActiveIndexChange)="tabIndexChange($event)" [(lvActiveIndex)]="activeIndex"
+                    [lvAfterChange]="afterTabChange"
+                    [ngClass]="{'right-tab':true,'aui-tab':true,'tab-single':treeSelection.length && (treeSelection[0].type===ResourceType.HOST)}">
+                    <ng-container *ngFor="let tab of tabs">
+                        <lv-tab *ngIf="!tab.hidden" lvTitle='{{tab.label}}({{tab.resourceTotal || 0}})' [lvId]="tab.id">
+                            <ng-template lv-tab-lazy>
+                                <aui-vm-list [tab]="tab" [path]="treeSelection[0] && treeSelection[0].path"
+                                    [treeSelection]="treeSelection[0]" (updateTable)="updateTable($event)"
+                                    [tableData]="tab.tableData" #vmList>
+                                </aui-vm-list>
+                            </ng-template>
+                        </lv-tab>
+                    </ng-container>
+                    <!-- 虚拟机组 -->
+                    <lv-tab
+                        *ngIf="(treeSelection.length && treeSelection[0]?.type === ResourceType.VSPHERE) || !treeSelection.length"
+                        lvTitle="{{'protection_vm_groups_label' | i18n}}({{cloudGroupTotal}})"
+                        [lvId]="ResourceType.VM_GROUP">
+                        <ng-template lv-tab-lazy>
+                            <aui-virtualization-group [treeSelection]="treeSelection[0]"
+                                [subUnitType]="dataMap.Resource_Type.virtualMachine.value"
+                                (updateTable)="updateGroupTotal($event)"></aui-virtualization-group>
+                        </ng-template>
+                        <div style="visibility: hidden;">
+                            <aui-virtualization-group [treeSelection]="treeSelection[0]"
+                                [subUnitType]="dataMap.Resource_Type.virtualMachine.value"
+                                (updateTable)="updateGroupTotal($event)"></aui-virtualization-group>
+                        </div>
+                    </lv-tab>
+                </lv-tabs>
+            </lv-group>
+        </lv-group>
+    </div>
+</div>
+
+<ng-template #noDataTpl>
+    <div class="tree-no-data">
+        <lv-empty lvDescription="{{'protection_vm_tree_no_data_label' | i18n}}"></lv-empty>
+    </div>
+</ng-template>
+
+<ng-template #nodeTpl let-item>
+    <lv-group class="tree-resource" lvGutter='4px'>
+        <lv-group>
+            <div style="max-width: 200px;" lv-overflow>
+                <span class="aui-gutter-row-xs">
+                    <i [lv-icon]="item.contentToggleIcon"></i>
+                </span>
+                <span [ngClass]="{'tree-node-offline': item.rootNodeLinkStatus === 0}">{{item.label}}</span>
+            </div>
+        </lv-group>
+        <lv-group></lv-group>
+    </lv-group>
+</ng-template>

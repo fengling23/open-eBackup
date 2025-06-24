@@ -258,7 +258,7 @@ export class SubAppCardComponent implements OnInit, OnDestroy {
     }
     SUB_APP_REFRESH_FLAG.emit = false;
   }
-
+  // tab 切换方法
   checked(appId: string) {
     const app = find(this.subApp, { id: appId });
     if (!app) {
@@ -284,6 +284,7 @@ export class SubAppCardComponent implements OnInit, OnDestroy {
         akDoException: false
       })
       .subscribe(res => {
+        console.log(res, 'res')
         each(this.subApp, app => {
           let findArr;
           const filterTmp = filter(res.summary, item => {

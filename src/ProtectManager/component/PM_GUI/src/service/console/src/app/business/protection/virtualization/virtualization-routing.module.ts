@@ -34,6 +34,12 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
+        path: 'sangfor',
+        loadChildren: () =>
+          import('./sangfor/sangfor.module').then(mod => mod.SangforModule),
+        canActivateChild: [RedirectGuard]
+      },
+      {
         path: 'fusion-compute',
         loadChildren: () =>
           import('./fusion-compute/fusion-compute.module').then(
