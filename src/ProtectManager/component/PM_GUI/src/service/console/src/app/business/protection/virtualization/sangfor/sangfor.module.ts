@@ -10,37 +10,35 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { JobResourceModule } from 'app/business/insight/job/job-resource/job-resource.module';
-import { BaseModule } from 'app/shared';
-import { DetailModalModule } from 'app/shared/components/detail-modal/detail-modal.module';
-import { MultiClusterSwitchModule } from 'app/shared/components/multi-cluster-switch/multi-cluster-switch.module';
-import { ProtectModule } from 'app/shared/components/protect/protect.module';
-import { ResourceDetailService } from 'app/shared/services/resource-detail.service';
-import { EnvironmentInfoModule } from './environment-info/environment-info.module';
-import { RegisterVmModule } from './register-vm/register-vm.module';
-import { VmListModule } from './vm-list/vm-list.module';
+import { CommonModule } from '@angular/common';
+
 import { SangforRoutingModule } from './sangfor-routing.module';
 import { SangforComponent } from './sangfor.component';
-import { VirtualizationGroupModule } from '../virtualization-group/virtualization-group.module';
+import { VirtualizationBaseModule } from '../virtualization-base/virtualization-base.module';
+import { SummaryComponent } from './summary/summary.component';
+import { BaseInfoModule } from 'app/shared/components/base-info/base-info.module';
+import { BaseModule } from 'app/shared';
+import { ProTableModule } from 'app/shared/components/pro-table';
+import { CopyDataComponent } from './copy-data/copy-data.component';
+import { CopyDataModule as CommonCopyDataModule } from 'app/shared/components/copy-data/copy-data.module';
+import { SpecialBaseInfoModule } from 'app/shared/components/special-base-info/special-base-info.module';
+import { CustomModalOperateModule } from 'app/shared/components/custom-modal-operate/custom-modal-operate.module';
+import { BaseTableModule } from '../virtualization-base/base-table/base-table.module';
 
 @NgModule({
-  declarations: [SangforComponent],
+  declarations: [SangforComponent, SummaryComponent, CopyDataComponent],
   imports: [
     CommonModule,
     SangforRoutingModule,
     BaseModule,
-    ProtectModule,
-    VmListModule,
-    JobResourceModule,
-    RegisterVmModule,
-    DetailModalModule,
-    MultiClusterSwitchModule,
-    EnvironmentInfoModule,
-    VirtualizationGroupModule
-  ],
-  exports: [SangforComponent],
-  providers: [ResourceDetailService]
+    VirtualizationBaseModule,
+    BaseTableModule,
+    BaseInfoModule,
+    SpecialBaseInfoModule,
+    CustomModalOperateModule,
+    ProTableModule,
+    CommonCopyDataModule
+  ]
 })
 export class SangforModule {}

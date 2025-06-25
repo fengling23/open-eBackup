@@ -1085,9 +1085,9 @@ export class AppUtilsService {
           ],
           // 资源集
           resourceSetKey: [
-            DataMap.Resource_Type.cNwareCluster.value,
-            DataMap.Resource_Type.cNwareHost.value,
-            DataMap.Resource_Type.cNwareVm.value,
+            DataMap.Resource_Type.sangforCluster.value,
+            DataMap.Resource_Type.sangforHost.value,
+            DataMap.Resource_Type.sangforVm.value,
             ResourceSetType.RESOURCE_GROUP
           ],
           hide: !includes(items, ApplicationType.Sangfor),
@@ -1101,21 +1101,21 @@ export class AppUtilsService {
           // 副本URL
           copyUrl: RouterUrl.ExploreCopyDataCNware,
           // 即时挂载URL
-          livemountUrl: RouterUrl.ExploreLiveMountApplicationCnware,
+          // livemountUrl: RouterUrl.ExploreLiveMountApplicationCnware,
           // 已废弃
           antiUrl: RouterUrl.ExploreAntiApplicationCnware,
           // 已废弃
           resType: ResourceType.CNWARE,
           // 资源集的大类
-          resourceSetType: ResourceSetType.CNware,
+          resourceSetType: ResourceSetType.Sangfor,
           // 已废弃。为了不同的部署形态。
-          jobTargetType: [
-            DataMap.Job_Target_Type.cNware.value,
-            DataMap.Job_Target_Type.cNwareHostPool.value,
-            DataMap.Job_Target_Type.cNwareCluster.value,
-            DataMap.Job_Target_Type.cNwareHost.value,
-            DataMap.Job_Target_Type.cNwareVm.value
-          ]
+          // jobTargetType: [
+          //   DataMap.Job_Target_Type.cNware.value,
+          //   DataMap.Job_Target_Type.cNwareHostPool.value,
+          //   DataMap.Job_Target_Type.cNwareCluster.value,
+          //   DataMap.Job_Target_Type.cNwareHost.value,
+          //   DataMap.Job_Target_Type.cNwareVm.value
+          // ]
         }
       ],
       container: [

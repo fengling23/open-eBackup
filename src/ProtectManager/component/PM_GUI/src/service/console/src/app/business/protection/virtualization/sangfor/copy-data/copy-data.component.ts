@@ -10,13 +10,23 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { NgModule } from '@angular/core';
-import { BaseModule } from 'app/shared';
-import { CopyDataModule as CommonCopyData } from 'app/shared/components/copy-data/copy-data.module';
-import { CopyDataComponent } from './copy-data.component';
+import { Component, OnInit } from '@angular/core';
 
-@NgModule({
-  declarations: [CopyDataComponent],
-  imports: [BaseModule, CommonCopyData]
+@Component({
+  selector: 'aui-cnware-copy-data',
+  templateUrl: './copy-data.component.html',
+  styleUrls: ['./copy-data.component.less']
 })
-export class CopyDataModule {}
+export class CopyDataComponent implements OnInit {
+  data;
+  type;
+
+  constructor() {}
+
+  ngOnInit(): void {}
+
+  initDetailData(data) {
+    this.data = data;
+    this.type = data.resourceType;
+  }
+}

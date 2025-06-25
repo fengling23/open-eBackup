@@ -11,12 +11,20 @@
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
 import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { SangforRoutingModule } from './sangfor-routing.module';
+import { SangforComponent } from './sangfor.component';
 import { BaseModule } from 'app/shared';
-import { SelectObjectsComponent } from './select-objects.component';
-import { SelectedDisksModule } from './selected-disks/selected-disks.module';
+import { CopyResourceListModule } from '../copy-resource-list/copy-resource-list.module';
 
 @NgModule({
-  declarations: [SelectObjectsComponent],
-  imports: [BaseModule, SelectedDisksModule]
+  declarations: [SangforComponent],
+  imports: [
+    CommonModule,
+    SangforRoutingModule,
+    BaseModule,
+    CopyResourceListModule
+  ]
 })
-export class SelectObjectsModule {}
+export class SangforModule {}

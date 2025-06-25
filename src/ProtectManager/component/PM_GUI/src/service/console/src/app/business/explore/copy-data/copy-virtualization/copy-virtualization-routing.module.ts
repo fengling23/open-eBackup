@@ -28,6 +28,12 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
+        path: 'sangfor',
+        loadChildren: () =>
+          import('../sangfor/sangfor.module').then(mod => mod.SangforModule),
+        canActivateChild: [RedirectGuard]
+      },
+      {
         path: 'cnware',
         loadChildren: () =>
           import('../cnware/cnware.module').then(mod => mod.CnwareModule),

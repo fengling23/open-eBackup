@@ -11,11 +11,13 @@
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
 import { NgModule } from '@angular/core';
-import { BaseModule } from 'app/shared';
-import { AdvancedComponent } from './advanced.component';
+import { RouterModule, Routes } from '@angular/router';
+import { SangforComponent } from './sangfor.component';
+
+const routes: Routes = [{ path: '', component: SangforComponent }];
 
 @NgModule({
-  declarations: [AdvancedComponent],
-  imports: [BaseModule]
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
 })
-export class AdvancedModule {}
+export class SangforRoutingModule {}

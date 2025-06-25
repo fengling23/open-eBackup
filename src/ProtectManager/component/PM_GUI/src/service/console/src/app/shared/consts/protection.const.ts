@@ -160,7 +160,8 @@ export enum ResourceType {
   CLOUD_GROUP = 'CloudGroup',
   HCSProject = 'HCSProject',
   Virtualization = 'Virtualization',
-  VirtualPlatform = 'VirtualPlatform'
+  VirtualPlatform = 'VirtualPlatform',
+  Sangfor = 'Sangfor'
 }
 
 // 保护资源类型以及批量保护还是单个保护
@@ -273,7 +274,8 @@ export enum ResourceSetType {
   LiveMount = 'LIVE_MOUNT_POLICY',
   Worm = 'PREVENT_EXTORTION_AND_WORM',
   Report = 'REPORT',
-  ReportSubscription = 'SCHEDULE_REPORT'
+  ReportSubscription = 'SCHEDULE_REPORT',
+  Sangfor = 'Sangfor'
 }
 
 // 用于资源集的类型（老的）

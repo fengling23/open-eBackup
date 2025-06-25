@@ -455,6 +455,7 @@ export enum RouterUrl {
   ExploreCopyDataDatabaseExchange = '/explore/copy-data/application/exchange',
   ExploreCopyDataVMware = '/explore/copy-data/virtualization/vmware',
   ExploreCopyDataCNware = '/explore/copy-data/virtualization/cnware',
+  ExploreCopyDataSangfor = '/explore/copy-data/virtualization/sangfor',
   ExploreCopyDataNutanix = '/explore/copy-data/virtualization/nutanix',
   ExploreCopyDataOceanBase = '/explore/copy-data/database/ocean-base',
   ExploreCopyDataTDSQL = '/explore/copy-data/database/tdsql',
