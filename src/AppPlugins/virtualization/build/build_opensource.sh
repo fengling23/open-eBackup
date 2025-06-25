@@ -120,7 +120,7 @@ function uncompress_deps
     mkdir -p "${tmp_path}"
     cp "${OPEN_VIRT_PACK}" "${tmp_path}"
     xz -d "${tmp_path}/${VIRT_PACK}"
-    tar -xvf "${tmp_path}/${VIRT_PACK}" -C ${tmp_path}
+    tar -xvf "${tmp_path}/VirtualizationPlugin_${SYS_NAME}.tar" -C ${tmp_path}
     xz -d  "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar.xz"
     tar -xvf "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar" -C ${tmp_path}
 
