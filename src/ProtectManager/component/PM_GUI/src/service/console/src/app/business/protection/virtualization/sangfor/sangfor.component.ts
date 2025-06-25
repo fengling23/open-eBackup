@@ -19,7 +19,7 @@ import { ResourceType } from 'app/shared';
   styleUrls: ['./sangfor.component.less']
 })
 export class SangforComponent implements OnInit {
-  type = ResourceType.CNWARE;
+  type = ResourceType.Sangfor;
   constructor() {}
 
   ngOnInit(): void {}

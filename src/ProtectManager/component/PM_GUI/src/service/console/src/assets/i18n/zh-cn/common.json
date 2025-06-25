@@ -1972,5 +1972,6 @@
   "common_vm_storage_label": "存储层传输模式",
   "common_vm_storage_client_label": "存储层传输模式下支持将客户端部署到：",
   "common_delete_sanpshot_label": "删除快照",
-  "common_delete_sanpshot_help_label": "默认关闭。备份华为云Stack的云服务器完成后，系统会保留生产存储上的快照。为避免快照占用生产存储容量，可以开启该开关。开启后，系统在备份完成后会将快照从生产存储上删除，后续永久增量（合成全量）备份任务将全部转为全量备份。"
+  "common_delete_sanpshot_help_label": "默认关闭。备份华为云Stack的云服务器完成后，系统会保留生产存储上的快照。为避免快照占用生产存储容量，可以开启该开关。开启后，系统在备份完成后会将快照从生产存储上删除，后续永久增量（合成全量）备份任务将全部转为全量备份。",
+  "common_extend_str_label": "扩展参数"
 }

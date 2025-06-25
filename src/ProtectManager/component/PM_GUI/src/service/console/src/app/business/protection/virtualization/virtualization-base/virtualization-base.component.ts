@@ -148,6 +148,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
   getAllTabs() {
     switch (this.type) {
       case ResourceType.CNWARE:
+      case ResourceType.Sangfor:
         this.tabs = [
           {
             id: 'cluster',
@@ -389,6 +390,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
     switch (this.type) {
       case ResourceType.CNWARE:
       case ResourceType.NUTANIX:
+      case ResourceType.Sangfor:
         return {
           lvWidth: this.i18n.isEn
             ? MODAL_COMMON.normalWidth + 150
@@ -427,6 +429,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
   }
 
   register(item?) {
+    console.log(item, 'item')
     this.drawModalService.create(
       assign(
         {},
@@ -443,7 +446,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
             return new Promise(resolve => {
               const content = modal.getContentComponent();
               if (
-                includes([ResourceType.CNWARE, ResourceType.NUTANIX], this.type)
+                includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.type)
               ) {
                 (!isEmpty(item)
                   ? content.modify()
@@ -523,6 +526,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
       [
         ResourceType.CNWARE,
         ResourceType.NUTANIX,
+        ResourceType.Sangfor,
         ResourceType.ApsaraStack,
         DataMap.Resource_Type.hyperVHost.value,
         DataMap.Resource_Type.hyperVScvmm.value,
@@ -690,6 +694,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
     switch (this.type) {
       case ResourceType.CNWARE:
       case ResourceType.NUTANIX:
+      case ResourceType.Sangfor:
         return {
           subType: this.type,
           type: this.type
@@ -719,6 +724,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
     switch (node.subType) {
       case ResourceType.CNWARE:
       case ResourceType.NUTANIX:
+      case ResourceType.Sangfor:
         return node.linkStatus ===
           DataMap.resource_LinkStatus_Special.normal.value
           ? 'aui-icon-vCenter'
