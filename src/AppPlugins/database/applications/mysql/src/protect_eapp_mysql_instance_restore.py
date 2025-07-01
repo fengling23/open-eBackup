@@ -15,16 +15,18 @@ import json
 import os
 import time
 
-from common.common import execute_cmd, is_clone_file_system
+from common.common import execute_cmd
 from common.const import SubJobStatusEnum, RepositoryDataTypeEnum
 from common.util.cmd_utils import cmd_format
-from common.util.exec_utils import exec_mkdir_cmd, exec_cp_cmd, exec_mv_cmd
+from common.util.exec_utils import exec_mkdir_cmd
 from mysql import log
 from mysql.src.common.constant import MySQLJsonConstant, MySQLRestoreStep, ExecCmdResult, MySQLStrConstant
 from mysql.src.common.error_code import MySQLErrorCode
-from mysql.src.common.execute_cmd import mysql_backup_files, exec_sql, safe_get_environ
+from mysql.src.common.execute_cmd import mysql_backup_files, safe_get_environ
 from mysql.src.common.parse_parafile import MasterInfoParseParam
 from mysql.src.protect_mysql_instance_restore import MysqlInstanceRestore
+from mysql.src.utils.common_func import exec_mysql_sql_cmd, get_slave_info, reset_master, \
+    check_cluster_sync_status, reset_slave_all_retry
 from mysql.src.utils.mysql_utils import MysqlUtils
 
 
@@ -36,13 +38,10 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
 
     def call_xtrabackup(self, restore_type, copy_path, mysql_data_dir):
         log_pattern = MysqlUtils.find_bin_log_pattern(self.my_cnf_path)
-        backup_bin_log_files = self.backup_bin_log_files(copy_path, log_pattern)
         ret = super().call_xtrabackup(restore_type, copy_path, mysql_data_dir)
         if not ret:
             return ret
         restore_log_files = copy_path
-        if not is_clone_file_system(self._json_param):
-            restore_log_files = backup_bin_log_files
         need_restore_logs = []
         for file_name in os.listdir(restore_log_files):
             if file_name.startswith(log_pattern) and file_name != f'{log_pattern}.index':
@@ -59,17 +58,6 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         log.info("Restore log file success")
         return ret
 
-    def backup_bin_log_files(self, copy_path, log_pattern):
-        if is_clone_file_system(self._json_param):
-            return ""
-        backup_bin_log_files = os.path.join("/tmp", self._sub_job_id)
-        exec_mkdir_cmd(backup_bin_log_files, is_check_white_list=False)
-        log.info(f"backup_bin_log_files:{backup_bin_log_files}")
-        for file_name in os.listdir(copy_path):
-            if file_name.startswith(log_pattern):
-                exec_mv_cmd(os.path.join(copy_path, file_name), backup_bin_log_files, check_white_black_list_flag=False)
-        return backup_bin_log_files
-
     def allow_restore(self):
         if MysqlUtils.eapp_is_running():
             self._error_code = MySQLErrorCode.CHECK_MYSQL_NOT_CLOSE
@@ -85,12 +73,6 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
                  self._p_id, self._job_id, self._sub_job_id)
         self._restore_step = self.read_restore_step_info()
         ret, copy_path = self.get_restore_copy_path()
-        log.info(f"copy_path before: {copy_path}")
-        if not is_clone_file_system(self.get_json_param()):
-            data_tmp_dir = os.path.join("/tmp", self._job_id)
-            exec_cp_cmd(copy_path, data_tmp_dir, is_check_white_list=False)
-            copy_path = data_tmp_dir
-        log.info(f"copy_path after: {copy_path}")
         if not ret:
             log.error(f"Exec set restore all param failed. pid:%s jobId:%s, subJobId:%s",
                       self._p_id, self._job_id, self._sub_job_id)
@@ -165,8 +147,7 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         return MysqlUtils.eapp_is_running()
 
     def stop_slave_for_eapp(self):
-        if not self.reset_slave_all():
-            log.error("Failed to stop slave")
+        if not reset_slave_all_retry(self.generate_sql_param()):
             return False
         ret, channels = self.change_master()
         if not ret:
@@ -180,34 +161,6 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
             return False
         self.write_restore_step_info(MySQLRestoreStep.STOP_SLAVE)
         log.info("Restart slave success")
-        return True
-
-    def reset_slave_all(self):
-        retry_nums = 0
-        ret = False
-        output = ""
-        while retry_nums < 3:
-            retry_nums += 1
-            log.info("Retry time: %s", retry_nums)
-            if not self.exec_stop_slave():
-                log.error("Failed to stop slave")
-                ret = False
-                continue
-            try:
-                exec_sql_param = self.generate_exec_sql_param()
-                exec_sql_param.sql_str = "reset slave all"
-                ret, output = exec_sql(exec_sql_param)
-            except Exception as exception_str:
-                output = str(exception_str)
-                ret = False
-                continue
-            if ret:
-                break
-        if not ret:
-            log.error(f"Failed to reset slave all ret:%s, output:%s pid:%s jobId:%s",
-                      ret, output, self._p_id, self._job_id)
-            return False
-        log.info("Reset slave success")
         return True
 
     def start_slave_for_eapp(self, channels):
@@ -342,9 +295,9 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
                       MASTER_AUTO_POSITION = 1 for channel '{}'",
                                  master_host, master_info.master_port, master_info.master_user,
                                  master_info.master_password, master_host)
-            exec_sql_param = self.generate_exec_sql_param()
-            exec_sql_param.sql_str = cmd_str
-            ret, output = exec_sql(exec_sql_param)
+            sql_param = self.generate_sql_param()
+            sql_param.sql = cmd_str
+            ret, output = exec_mysql_sql_cmd(sql_param)
             if not ret:
                 log.error(f"Exec_sql failed. sql:change master. ret:{ret} pid:{self._p_id} jobId{self._job_id}")
                 return False, []
@@ -359,26 +312,17 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         host_id = self.get_host_sn()
         return node_ids.count(host_id) == 0
 
-    def reset_master(self):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "reset master"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error("Failed to reset master, error:%s", output)
-            return False
-        return True
-
     def get_gtid_executed(self):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "select @@global.gtid_executed"
-        ret, output = exec_sql(exec_sql_param)
+        sql_param = self.generate_sql_param()
+        sql_param.sql = "select @@global.gtid_executed"
+        ret, output = exec_mysql_sql_cmd(sql_param)
         if not ret or not output:
             log.error("Failed to get gtid_executed, error:%s", output)
             return ''
         return output[0][0].replace('\n', '')
 
     def check_sync_status(self):
-        ret, error = self.check_cluster_sync_status()
+        ret, error = check_cluster_sync_status(self.generate_sql_param())
         if ret or "Got fatal error 1236" not in error:
             return True
         executed_infos = self.get_executed_info()
@@ -445,16 +389,15 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         if not need_purge_gtids:
             log.info("No need to reset sync info.")
             return True
-        if not self.reset_slave_all():
-            log.error("Failed to reset slave all")
+        if not reset_slave_all_retry(self.generate_sql_param()):
             return False
         need_purge_gtid = ','.join(need_purge_gtids)
         purged_info = self.get_gtid_executed()
         purged_info = f"{purged_info},{need_purge_gtid}"
-        self.reset_master()
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = f"set @@global.gtid_purged='{purged_info}'"
-        ret, output = exec_sql(exec_sql_param)
+        reset_master(self.generate_sql_param())
+        sql_param = self.generate_sql_param()
+        sql_param.sql = f"set @@global.gtid_purged='{purged_info}'"
+        ret, output = exec_mysql_sql_cmd(sql_param)
         if not ret:
             log.error("Failed to set gtid_purged.error:%s", output)
             return False
@@ -468,16 +411,12 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         return True
 
     def get_executed_info(self):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "show slave status"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec sql failed. sql:show salve status \
-                            ret:{ret}  pid:{self._p_id} jobId{self._job_id}")
+        result = get_slave_info(self.generate_sql_param())
+        if not result:
             return dict()
         executed_infos = dict()
         node_map = self.get_node_map()
-        for line in output:
+        for line in result:
             master_host = line[1]
             master_id = ''
             for node_id, ip_list in node_map.items():
@@ -487,9 +426,9 @@ class EAppMysqlInstanceRestore(MysqlInstanceRestore):
         return executed_infos
 
     def get_purged_info(self):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "select @@global.gtid_purged"
-        ret, output = exec_sql(exec_sql_param)
+        sql_param = self.generate_sql_param()
+        sql_param.sql = "select @@global.gtid_purged"
+        ret, output = exec_mysql_sql_cmd(sql_param)
         if not ret or not output:
             log.error("Failed to get gtid_purged, error:%s", output)
             return ''

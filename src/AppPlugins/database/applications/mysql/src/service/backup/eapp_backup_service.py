@@ -21,9 +21,8 @@ from mysql import log
 from mysql.src.common.constant import SubJobName
 from mysql.src.common.error_code import MySQLErrorCode
 from mysql.src.common.execute_cmd import mysql_backup_files
-from mysql.src.service.backup.backup_func import get_backup_tool_name
 from mysql.src.service.backup.backup_service import BackupService, BackupDecorator
-from mysql.src.utils.common_func import get_binlog_filenames, find_log_bin_path_dir
+from mysql.src.utils.common_func import get_binlog_filenames, find_log_bin_path_dir, get_backup_tool_name
 from mysql.src.utils.mysql_utils import MysqlUtils
 
 
@@ -47,14 +46,16 @@ class EAPPBackupService(BackupService):
         sub_job_dict.get(sub_job)()
 
     def exec_data_backup(self):
-        backup_tool = get_backup_tool_name(self.param.get_version())
+        backup_tool = get_backup_tool_name(self.param.get_version(), self.param.tool_path, self.param.ld_library_path)
         my_cnf_path = self.find_valid_my_cnf()
         extra_param = self.extra_xtrabackup_param(backup_tool)
-        copy_path = os.path.join(self.param.get_copy_path(self.job_id), get_host_sn())
-        log.info(f"eapp mysql backup copy_path:{copy_path},{self.get_log_comm()}")
         if self.param.backup_type == BackupTypeEnum.FULL_BACKUP.value:
+            copy_path = os.path.join(self.param.get_copy_path(self.job_id), get_host_sn())
+            log.info(f"eapp mysql backup copy_path:{copy_path},{self.get_log_comm()}")
             self.exec_full_backup(backup_tool, my_cnf_path, extra_param, copy_path)
         else:
+            copy_path = os.path.join(self.param.full_copy_path, get_host_sn())
+            log.info(f"eapp mysql backup copy_path:{copy_path},{self.get_log_comm()}")
             self.exec_incr_backup(backup_tool, my_cnf_path, extra_param, copy_path)
         self.backup_log(my_cnf_path, copy_path)
 
@@ -96,7 +97,7 @@ class EAPPBackupService(BackupService):
         super().exec_full_backup(backup_tool, my_cnf_path, extra_param, copy_path)
 
     def exec_incr_backup(self, backup_tool, my_cnf_path, extra_param, copy_path):
-        copy_path = os.path.join(self.param.get_copy_path(self.job_id), get_host_sn())
+        copy_path = os.path.join(self.param.full_copy_path, get_host_sn())
         ret = self.prepare_backup(backup_tool, copy_path)
         if ret:
             log.info(f"Exec prepare_sub_job success.No need to re-backup. {self.get_log_comm()}")
@@ -104,5 +105,5 @@ class EAPPBackupService(BackupService):
         super().exec_incr_backup(backup_tool, my_cnf_path, extra_param, copy_path)
 
     def report_copy(self):
-        copy_path = os.path.join(self.param.get_copy_path(self.job_id), get_host_sn())
+        copy_path = os.path.join(self.param.full_copy_path, get_host_sn())
         self.write_copy_info(copy_path)

@@ -30,7 +30,7 @@ class MysqlDatabaseRestore(MysqlRestoreBase):
         progress_type = self._sub_job_id if self._sub_job_id else self._job_id
         self.write_progress_file(SubJobStatusEnum.RUNNING.value, 1, progress_type)
         try:
-            with RestoreParam(self._p_id, self._json_param) as restore_param:
+            with RestoreParam(self._p_id, self._json_param, self._job_id) as restore_param:
                 db_restore = DBRestore(self._job_id, self._sub_job_id, restore_param)
                 db_restore.exec_restore()
         except Exception as error:

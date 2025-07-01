@@ -13,10 +13,16 @@
 
 import os
 import re
+import shutil
 import time
 from datetime import datetime
 
-from mysql.src.utils.common_func import SQLParam, exec_mysql_sql_cmd
+from common.cleaner import clear_repository_dir
+from common.util.backup import query_progress, backup_files
+from common.util.exec_utils import exec_mkdir_cmd
+from mysql.src.common.constant import RoleType
+from mysql.src.utils.common_func import SQLParam, exec_mysql_sql_cmd, get_conf_by_key, get_value
+from mysql import log
 
 
 def parse_time_stamp(time_stamp_str):
@@ -115,3 +121,86 @@ def reset_slave_all(sql_param: SQLParam):
     if not ret:
         return False
     return True
+
+
+def get_undo_size_in_point_dir(undo_dir: str):
+    prefix_files = [file for file in os.listdir(undo_dir) if file.startswith('undo')]
+    return len(prefix_files)
+
+
+def binlog_pattern(my_cnf_path: str):
+    log_bin_path = get_conf_by_key(my_cnf_path, "log_bin")
+    if not log_bin_path:
+        return "mysql-bin"
+    if os.path.isabs(log_bin_path) and os.path.isfile(log_bin_path):
+        return os.path.basename(log_bin_path)
+    return "mysql-bin"
+
+
+def is_master_node(node):
+    return get_value(node.get("extendInfo", {}), "role") == RoleType.ACTIVE_NODE
+
+
+class BackupStatus:
+    COMPLETED = 1
+    RUNNING = 2
+    FAILED = 3
+
+
+def is_e1000_mount_type(json_param):
+    return json_param.get("job", {}).get("extendInfo", {}).get("agentMountType", "") == "fuse"
+
+
+def copy_files(src_path: str, target_path: str, job_id=""):
+    log.info(f"Start copying file: {src_path} to path: {target_path}")
+    if os.path.isdir(src_path):
+        src_path = f"{src_path}" if src_path.endswith("/") else f"{src_path}/"
+    res = backup_files(job_id, [src_path], target_path, write_meta=True)
+    if not res:
+        log.error(f"Failed to start backup, jobId: {job_id}.")
+        return False
+    return get_restore_status(job_id)
+
+
+def copy_directory(source_dir, destination_dir):
+    try:
+        if os.path.exists(destination_dir) and os.path.isdir(destination_dir):
+            clear_repository_dir(destination_dir)
+        else:
+            exec_mkdir_cmd(destination_dir, is_check_white_list=False)
+        for item in os.listdir(source_dir):
+            source_item = os.path.join(source_dir, item)
+            destination_item = os.path.join(destination_dir, item)
+            if os.path.isdir(source_item):
+                shutil.copytree(source_item, destination_item)
+            else:
+                shutil.copy2(source_item, destination_item)
+        log.info(f"copy_directory:{source_dir} copy to destination_dir:{destination_dir} success")
+        return True
+    except Exception as exception_str:
+        log.exception(exception_str)
+        log.error(f"copy_directory:{source_dir} copy to destination_dir:{destination_dir} failed")
+        return False
+
+
+def get_restore_status(job_id):
+    restore_status = False
+    while True:
+        time.sleep(10)
+        status, progress, data_size = query_progress(job_id)
+        log.info(f"Get restore result: status:{status}, progress:{progress}, data_size:{data_size}")
+        if status == BackupStatus.COMPLETED:
+            log.info(f"Restore completed, jobId: {job_id}.")
+            restore_status = True
+            break
+        elif status == BackupStatus.RUNNING:
+            continue
+        elif status == BackupStatus.FAILED:
+            log.error(f"Restore failed, jobId: {job_id}.")
+            restore_status = False
+            break
+        else:
+            log.error(f"Backup failed, status error jobId: {job_id}.")
+            restore_status = False
+            break
+    return restore_status

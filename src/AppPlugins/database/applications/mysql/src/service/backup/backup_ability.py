@@ -16,6 +16,7 @@ from common.common_models import SubJobDetails, LogDetail
 from common.const import ExecuteResultEnum, SubJobStatusEnum, DBLogLevel, ReportDBLabel
 from mysql import log
 from mysql.src.common.constant import MySQLClusterType, MySQLType, MySQLJsonConstant, MySQLExecPower
+from mysql.src.common.error_code import BodyErr
 from mysql.src.service.backup.backup_param import BackupParam
 from mysql.src.service.backup.backup_service import BackupService, SingleDatabaseService
 from mysql.src.service.backup.eapp_backup_service import EAPPBackupService
@@ -61,8 +62,18 @@ class BackupAbility:
     @staticmethod
     @exter_attack
     def check_backup_job_type(pid, job_id, sub_id, data):
-        response = ActionResponse(code=ExecuteResultEnum.SUCCESS)
-        output_result_file(pid, response.dict(by_alias=True))
+        try:
+            with BackupParam(pid) as backup_param:
+                backup_service = build_backup_service(job_id, sub_id, backup_param)
+                backup_service.check_backup_job_type()
+                response = ActionResponse(code=ExecuteResultEnum.SUCCESS.value)
+                output_result_file(pid, response.dict(by_alias=True))
+                log.info(f"execute check_backup_job_type interface success,job_id:{job_id}")
+        except Exception as error:
+            log.error(f"check_backup_job_type error,{error}")
+            response = ActionResponse(code=ExecuteResultEnum.INTERNAL_ERROR.value)
+            response.body_err = BodyErr.ERR_INC_TO_FULL.value
+            output_result_file(pid, response.dict(by_alias=True))
 
     @staticmethod
     @exter_attack
@@ -73,8 +84,9 @@ class BackupAbility:
                 backup_service.allow_backup_in_local_node()
                 response = ActionResponse(code=ExecuteResultEnum.SUCCESS)
                 output_result_file(pid, response.dict(by_alias=True))
-                log.info(f"execute AllowBackupInLocalNode interface success,job_id:{job_id}")
+                log.info(f"execute allow_backup_in_local_node interface success,job_id:{job_id}")
         except Exception as error:
+            log.exception(error)
             log.error(f"execute allow_backup_in_local_node interface failed,job_id:{job_id},error:{error}")
             handle_exception(pid, job_id, error, "plugin_generate_subjob_fail_label")
 
@@ -103,6 +115,13 @@ class BackupAbility:
         with BackupParam(pid) as backup_param:
             backup_service = build_backup_service(job_id, sub_id, backup_param)
             backup_service.exec_backup()
+
+    @staticmethod
+    @exter_attack
+    def query_scan_repositories(pid, job_id, sub_id, data):
+        with BackupParam(pid) as backup_param:
+            backup_service = build_backup_service(job_id, sub_id, backup_param)
+            backup_service.query_scan_repositories()
 
     @staticmethod
     @exter_attack

@@ -19,65 +19,22 @@ import socket
 import subprocess
 import time
 
-import pymysql
-
 from common.cleaner import clear
 from common.common import execute_cmd, check_command_injection
 from common.const import ParamConstant
 from common.util.backup import backup_files, query_progress
 from common.util.exec_utils import exec_cat_cmd
+from common.util.library_utils import add_library
 from mysql import log
 from mysql.src.common.constant import ExecCmdResult, MySQLStrConstant, DELETING_PATH_WHITE_LIST, \
-    DEPLOY_OPERATING_SYSTEMS, MysqlExecSqlError, SystemConstant
+    DEPLOY_OPERATING_SYSTEMS, SystemConstant
 from mysql.src.common.constant import FileBackToolRET
-from mysql.src.common.parse_parafile import ReadFile
 from mysql.src.utils.common_func import exec_cmd_spawn
 
 
-def exec_sql(exec_sql_parse_param, data_path=''):
-    """连上数据库,执行一条sql命令,返回查询结果"""
-    passwd = get_passwd(exec_sql_parse_param, data_path)
-    if not passwd:
-        return False, "get passwd failed"
-    try:
-        if exec_sql_parse_param.database_name:
-            mysql_connection = pymysql.connect(host=exec_sql_parse_param.host_ip,
-                                               port=int(exec_sql_parse_param.port),
-                                               user=exec_sql_parse_param.user,
-                                               password=passwd,
-                                               database=exec_sql_parse_param.database_name,
-                                               charset=exec_sql_parse_param.charset)
-        else:
-            mysql_connection = pymysql.connect(host=exec_sql_parse_param.host_ip,
-                                               port=int(exec_sql_parse_param.port),
-                                               user=exec_sql_parse_param.user,
-                                               password=passwd,
-                                               charset=exec_sql_parse_param.charset)
-    except pymysql.Error as except_str:
-        log.exception(except_str)
-        log.error(f"Connect MySQL service failed!{except_str}")
-        if MysqlExecSqlError.ERROR_ACCESS_DENINED in str(except_str):
-            return False, MysqlExecSqlError.ERROR_ACCESS_DENINED
-        return False, "raise except"
-    finally:
-        clear(passwd)
-    try:
-        cursor = mysql_connection.cursor()
-        cursor.execute(exec_sql_parse_param.sql_str)
-        results = cursor.fetchall()
-    finally:
-        mysql_connection.close()
-    return True, results
-
-
-def get_passwd(exec_sql_parse_param, data_path=''):
-    if exec_sql_parse_param.passwd:
-        return exec_sql_parse_param.passwd
-    return safe_get_pwd(exec_sql_parse_param.passwd_env, data_path)
-
-
-def mysql_get_status_output(cmd, passwd=""):
+def mysql_get_status_output(cmd, passwd="", library_path=""):
     log.info("mysql get status output")
+    add_library(library_path)
     # 针对centos stream 9的场景，新增mysql默认的动态库路径到环境变量中，仅在执行mysql命令时生效
     env = os.environ.copy()
     ret, out = exec_cat_cmd("/etc/centos-release")
@@ -166,20 +123,6 @@ def safe_get_environ(key):
     return value if isinstance(value, str) else ""
 
 
-def safe_get_pwd(key, data_path):
-    if not data_path:
-        return safe_get_environ(key)
-    connect_param_path = os.path.join(data_path, "connect_param.json")
-    if not os.path.exists(connect_param_path):
-        return safe_get_environ(key)
-    try:
-        connect_param = ReadFile.read_param_file(connect_param_path)
-    except Exception as exception_str:
-        log.debug(f"connect param not exists:{exception_str}")
-        return safe_get_environ(key)
-    return connect_param.get("passwd") if connect_param else ""
-
-
 def mysql_backup_files(job_id, files, dir_path, write_queue_size=1000):
     interval = 0
     res = backup_files(job_id, files, dir_path, False, write_queue_size)
@@ -253,20 +196,6 @@ def get_operating_system():
             return system_name
     log.error("Get deploy operating system failed.")
     return DEPLOY_OPERATING_SYSTEMS[0]
-
-
-def get_charset_from_instance(instance_param):
-    charset = instance_param.get("extendInfo", {}).get("charset", "")
-    if not charset:
-        return SystemConstant.DEFAULT_CHARSET
-    return charset
-
-
-def get_config_value_from_instance(instance_param, key: str, default_value=""):
-    value = instance_param.get("extendInfo", {}).get(key, "")
-    if not value:
-        return default_value
-    return value
 
 
 def get_config_value_from_job_param(job_param, key: str, default_value=""):
