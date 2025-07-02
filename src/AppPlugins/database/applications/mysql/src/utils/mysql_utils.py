@@ -16,17 +16,16 @@ import os.path
 import pwd
 import stat
 
-from mysql import log
 from common.common import execute_cmd, execute_cmd_list, touch_file
 from common.const import EnumPathType
 from common.err_code import CommErrCode
 from common.exception.common_exception import ErrCodeException
 from common.file_common import check_file_or_dir
 from common.util.exec_utils import check_path_valid
+from mysql import log
 from mysql.src.common.constant import MySQLJsonConstant, MySQLStrConstant, RestorePath, ExecCmdResult, \
     MysqlConfigFileKey
-from mysql.src.common.execute_cmd import exec_sql, match_greatsql
-from mysql.src.common.parse_parafile import ExecSQLParseParam
+from mysql.src.common.execute_cmd import match_greatsql
 from mysql.src.protect_mysql_base_utils import MysqlBaseUtils
 
 
@@ -35,27 +34,6 @@ class MysqlUtils:
     def get_cluster_type(json_param):
         return json_param.get(MySQLJsonConstant.JOB, {}).get(MySQLJsonConstant.PROTECTOBJECT, {}) \
             .get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.CLUSTERTYPE, "")
-
-    @staticmethod
-    def get_all_log_file(exec_sql_param: ExecSQLParseParam):
-        exec_sql_param.sql_str = "show binary logs"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret or not output:
-            log.error(f"Exec sql failed. sql:show binary logs")
-            return False, []
-        all_log_file = list()
-        for i in output:
-            all_log_file.append(i[0])
-        return True, all_log_file
-
-    @staticmethod
-    def get_last_log_file(exec_sql_param: ExecSQLParseParam):
-        ret, logs = MysqlUtils.get_all_log_file(exec_sql_param)
-        if not ret or not logs:
-            return False, ''
-        if len(logs) >= 3:
-            return True, logs[-3]
-        return True, logs[-2]
 
     @staticmethod
     def get_master_info_by_host(master_info_list, host):
@@ -78,21 +56,6 @@ class MysqlUtils:
         if not log_bin_line:
             return MySQLStrConstant.DEFAULT_BIN_LOG_PATTERN
         return log_bin_line.split("=")[1].strip()
-
-    @staticmethod
-    def get_log_bin_by_config_file(my_cnf_path):
-        """
-        从mysql配置文件中，读取mysql的log_bin文件的路径
-        :return: 如果没有，则返回空字符串
-        """
-        ret, config_file = MysqlBaseUtils.find_mycnf_path(my_cnf_path)
-        if not ret:
-            raise Exception("Failed to find my.cnf file")
-        for line in open(config_file):
-            for log_bin_index in MysqlConfigFileKey.LOG_BIN_ARR:
-                if line.startswith(log_bin_index):
-                    return line.split("=")[1].strip()
-        return ""
 
     @staticmethod
     def get_innodb_undo_directory_by_config_file(my_cnf_path):
@@ -458,4 +421,6 @@ class MysqlUtils:
         uid = stat_info.st_uid
         user = pwd.getpwuid(uid).pw_name
         log.info(f"Get basedir user name: {user}")
+        if user == "root":
+            return MySQLStrConstant.MYSQL
         return user

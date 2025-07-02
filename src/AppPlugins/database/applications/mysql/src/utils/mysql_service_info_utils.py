@@ -14,8 +14,8 @@
 import os
 import time
 
+from common.common import execute_cmd_list, execute_cmd
 from mysql import log
-from common.common import execute_cmd_list, execute_cmd, execute_cmd_list_communicate
 from mysql.src.common.constant import MYSQL_SERVICE_LIST, ExecCmdResult, SystemServiceType, MySQLClusterType, \
     MySQLStrConstant
 from mysql.src.common.execute_cmd import is_port_in_use

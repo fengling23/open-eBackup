@@ -156,6 +156,12 @@ class MySQLJsonConstant:
     STORAGE_TYPE = "storage_type"
     ASSOCIATED_COPIES = "associatedCopies"
 
+    # 如果用户需要替换Xtrbackup路径，传入的参数为toolPath
+    TOOL_PATH = "toolPath"
+
+    # 用户需要替换Xtrbackup路径的lib路径
+    LIBRARY_PATH = "libraryPath"
+
 
 class IPConstant:
     LOCALHOST = "127.0.0.1"
@@ -341,7 +347,7 @@ class FileBackToolRET:
 
 class MysqlExecSqlError:
     ERROR_TABLE_NOT_FOUND = "(1146,"
-    ERROR_ACCESS_DENINED = "(1045,"
+    ERROR_ACCESS_DENINED = "Access denied"
 
 
 class MysqlStatusStr:
