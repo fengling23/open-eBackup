@@ -745,6 +745,7 @@
   "protection_sla_association_resource_desc_label": "该SLA关联的资源仅在远程复制的源集群显示。",
   "protection_client_registration_label": "安装客户端",
   "protection_update_agent_label": "更新客户端",
+  "protection_check_update_agent_label": "更新客户端前检查",
   "protection_update_agent_tip_label": "如表格所示，{0}个主机可升级，选择需要升级的主机进行升级。",
   "protection_upgrade_type_label": "升级版本",
   "protection_uploaded_agent_file_label": "已上传客户端文件",
@@ -1640,6 +1641,10 @@
   "protection_fileset_channels_tips_label": "通道数越大，备份性能越好，相应占用生产主机内存越多，每个通道占用约200MB内存。",
   "protection_nasshare_channels_tips_label": "通道数越大，备份性能越好，相应占用客户端的CPU和内存越多，每个通道占用约200MB内存，同时也会提高对NAS共享的访问速率。",
   "protection_x3000_channels_tips_label": "由于OceanProtect X3000备份一体机内置客户端资源限制，当使用内置客户端时，通道数最大值为15。",
+  "protection_control_file_size_label": "扫描文件的大小",
+  "protection_control_file_size_tip_label": "扫描相应大小的文件即可生成一个对应的子任务。",
+  "protection_control_file_count_label": "扫描文件的数量",
+  "protection_control_file_count_tip_label": "扫描相应数量的文件即可生成一个对应的子任务。",
   "protection_delete_archive_log_label": "归档日志删除",
   "protection_delete_archive_log_tips_label": "此功能开启后，日志备份完成时会自动删除上一次日志备份的结束时间点前一小时备份成功的所有历史归档日志。",
   "protection_goldendb_accountname_tips_label": "所选实例在GoldenDB账号管理界面对应的账号名。",
@@ -1737,7 +1742,7 @@
   "protection_kubernetes_ip_tip_label": "Kubernetes集群的管理IP。",
   "protection_kubernetes_ip_port_label": "Kubernetes集群的管理端口。",
   "protection_kubernetes_pod_tag_label": "备份镜像名称和Tag",
-  "protection_kubernetes_pod_tag_vaild_label": "Tag以字母或数字开头和结尾，由字母、数字、“_”、“-”、“.”组成，不得超过63个字符，备份Pod镜像名称和Tag以“:”分隔。",
+  "protection_kubernetes_pod_tag_vaild_label": "Tag以字母或数字开头和结尾，由字母、数字、“_”、“-”、“.”组成，不得超过63个字符，备份镜像名称和Tag以“:”分隔。",
   "protection_kubernetes_node_task_label": "单个节点备份任务数",
   "protection_internal_cluster_label": "内部集群",
   "protection_selected_restore_file_label": "请选择需要恢复的文件",
@@ -2527,5 +2532,6 @@
   "protection_overwrite_policy_aps_help_label": "资源扫描后，系统是否自动覆盖新加入可用区且已关联SLA云服务器的SLA。",
   "protection_overwrite_policy_group_help_label": "为虚拟机组创建或修改保护时是否自动覆盖该虚拟机组中已关联SLA的虚拟机的SLA。",
   "protection_file_tree_e1000_tip_label": "如果所选目录中的文件数量超过1万条，系统可能超时，无法选择该目录中待恢复的文件或文件夹，建议手动输入路径。",
-  "protection_file_tree_tip_label": "如果所选目录中的文件数量超过100万条，系统可能超时，无法选择该目录中待恢复的文件或文件夹，建议手动输入路径。"
+  "protection_file_tree_tip_label": "如果所选目录中的文件数量超过100万条，系统可能超时，无法选择该目录中待恢复的文件或文件夹，建议手动输入路径。",
+  "protection_ha_select_tip_label": "请选择配置了内部通信网络IP地址1的节点作为备节点。"
 }

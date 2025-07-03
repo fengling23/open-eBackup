@@ -154,7 +154,7 @@ std::string FileAggregateTask::GetDbFile(std::string &dirPath)
         std::string dstDbName = m_backupParams.commonParams.controlFile.substr(0, pos) + ".sqlite";
         dbFile += Module::PATH_SEPARATOR + dstDbName;
     }
-
+    INFOLOG("GetDbFile successed. dbFile is %s", dbFile.c_str());
     return dbFile;
 }
 
@@ -169,6 +169,7 @@ int FileAggregateTask::GetNormalFilesFromMultiSqliteByName(std::vector<std::stri
             return Module::FAILED;
         }
         if (!vecNormalFiles.empty()) {
+            INFOLOG("Found matching file %s in database %s", fileName.c_str(), dbFile.c_str());
             break;
         }
     }
@@ -229,6 +230,7 @@ void FileAggregateTask::DeleteOldBlobFiles()
 
 void FileAggregateTask::CreateTaskForSqliteIndex(FileHandle &fileHandle, std::string &archiveFileName)
 {
+    INFOLOG("Enter CreateTaskForSqliteIndex");
     auto blobFile = std::make_shared<BlobFileDetails>();
     blobFile->aggregatedFileSize = fileHandle.m_file->m_size;
     blobFile->archiveFileName = archiveFileName;
@@ -270,6 +272,7 @@ void FileAggregateTask::CreateTaskForSqliteIndex(FileHandle &fileHandle, std::st
 
 void FileAggregateTask::DoAggrFilesAndCreateIndex()
 {
+    INFOLOG("Enter DoAgrFilesAndCreateIndex");
     uint32_t maxAggregateFileSize = m_backupParams.commonParams.maxAggregateFileSize * KB_IN_BYTES;
 
     FileHandle fileHandle;
@@ -357,7 +360,7 @@ std::string SqliteTask::GetDbFile(std::string &dirPath)
         std::string dstDbName = m_backupParams.commonParams.controlFile.substr(0, pos) + ".sqlite";
         dbFile += Module::PATH_SEPARATOR + dstDbName;
     }
-
+    INFOLOG("GetDbFile successed. dbFile is %s", dbFile.c_str());
     return dbFile;
 }
 
@@ -399,6 +402,7 @@ std::string SqliteTask::GetObsKey(const std::string &key, const std::string &typ
 
 void SqliteTask::DoCreateSqliteIndex(const std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> &blobList)
 {
+    INFOLOG("Enter DoCreateSqliteIndex");
     int64_t time1 = FSBackupUtils::GetMilliSecond();
     std::shared_ptr<BlobFileDetails> blobFileDetails = blobList.begin()->first;
     /* 同一目录下blob文件的公共属性 */

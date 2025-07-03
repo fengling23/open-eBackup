@@ -25,26 +25,28 @@ namespace {
 constexpr auto SERVER_ADDRESS = "127.0.0.1";
 constexpr std::uint16_t PORT = 1234;
 constexpr auto PORT_AS_STRING = "1234";
-constexpr auto CERTIFICATE_PATH = "../resources/server.pem";
-constexpr auto RSA_PATH = "../resources/server.pem";
-constexpr auto CA_FILE_PATH = "../resources/server.pem";
-constexpr auto KEY_FILE_PATH = "../resources/server.pem";
-constexpr auto KMCSTORE_PATH = "../resources/server.pem";
-constexpr auto KMCBACKUPSTORE_PATH = "../resources/server.pem";
-constexpr auto ENCRYPWD_PATH = "../resources/server.pem";
-constexpr auto ENCRYPWD_EMPTY_PATH = "../resources/server_empty.pem";
-constexpr auto DH_PATH = "../resources/dh.pem";
+constexpr auto CERTIFICATE_PATH = "../resources/server.txt";
+constexpr auto RSA_PATH = "../resources/server.txt";
+constexpr auto CA_FILE_PATH = "../resources/server.txt";
+constexpr auto KEY_FILE_PATH = "../resources/server.txt";
+constexpr auto KMCSTORE_PATH = "../resources/server.txt";
+constexpr auto KMCBACKUPSTORE_PATH = "../resources/server.txt";
+constexpr auto ENCRYPWD_PATH = "../resources/server.txt";
+constexpr auto ENCRYPWD_EMPTY_PATH = "../resources/server_empty.txt";
+constexpr auto DH_PATH = "../resources/dh.txt";
 constexpr auto TEST_DATA_MESSAGE = "kjshdhsbgjhc9823yr-92y2uhf2/fjh2o8r\\khbvuohv3uhvjkxbvyupvbev";
 constexpr MessageType MESSAGE_TYPE = MessageType::FUSE;
 const decltype(MessageHeader::messageLength) TEST_DATA_MESSAGE_LENGTH = std::strlen(TEST_DATA_MESSAGE);
 
-std::shared_ptr<Message> CreateMessage(const std::string& messageData)
+std::shared_ptr<Message> CreateMessage(const std::string& messageData, uint16_t sequenceNumber)
 {
     const decltype(MessageHeader::messageLength) messageLength = messageData.size();
 
     auto message = std::make_shared<Message>();
     message->Reserve(sizeof(MessageHeader) + messageLength);
     message->AddData(reinterpret_cast<const char *>(&MESSAGE_TYPE), sizeof(MESSAGE_TYPE));
+    message->AddData(reinterpret_cast<const char *>(&PROTOCOL_VERSION_V1), sizeof(PROTOCOL_VERSION_V1));
+    message->AddData(reinterpret_cast<const char *>(&sequenceNumber), sizeof(sequenceNumber));
     message->AddData(reinterpret_cast<const char *>(&messageLength), sizeof(messageLength));
     message->AddData(messageData.data(), messageLength);
 
@@ -83,16 +85,19 @@ public:
 
 protected:
     void HandleReceivedMessage(std::shared_ptr<Module::Session> session, std::shared_ptr<Message> message,
-                               MessageType messageType) final
+                               std::shared_ptr<MessageHeader> msgHeader) final
     {
         auto incomingMessage = std::string(message->Data().data(), message->Data().size());
-        ASSERT_EQ(messageType, MessageType::FUSE);
+        ASSERT_EQ(msgHeader->type, MessageType::FUSE);
         ASSERT_EQ(incomingMessage, std::string(TEST_DATA_MESSAGE));
 
-        auto response = CreateMessage(incomingMessage);
-        session->SendAsyncMessage(response, [this, session](const boost::system::error_code&, std::size_t) {
-            session->ReceiveAsyncMessage([this, session](std::shared_ptr<Message> message, MessageType messageType) {
-                HandleReceivedMessage(session, std::move(message), messageType);
+        auto response = CreateMessage(incomingMessage, msgHeader->sequenceNumber);
+        session->SendAsyncMessage(response, [this, session] (const boost::system::error_code&, std::size_t, bool) {
+            session->ReceiveAsyncMessage([this, session] (std::shared_ptr<Message> message, std::shared_ptr<MessageHeader> msgHeader, bool networkErrorFlag) {
+                if (networkErrorFlag) {
+                    return;
+                }
+                HandleReceivedMessage(session, std::move(message), msgHeader);
             });
         });
     }
@@ -408,7 +413,7 @@ TEST(ServerPlusSession, SendAndReceiveNoSsl)
     ASSERT_TRUE(session->Connect(endpoint));
     session->TurnDelayOff();
 
-    auto message = CreateMessage(TEST_DATA_MESSAGE);
+    auto message = CreateMessage(TEST_DATA_MESSAGE, session->GetSequecenNumber());
     session->SendMessage(*message);
     auto response = session->ReceiveMessage();
 
@@ -448,7 +453,7 @@ TEST(ServerPlusSession, SendAndReceiveNoSsl)
 //     boost::asio::io_context ioContext;
 //     boost::asio::ssl::context sslContext(boost::asio::ssl::context::sslv23);
 //     sslContext.load_verify_file(CERTIFICATE_PATH);
-//     sslContext.use_certificate_file(CERTIFICATE_PATH,boost::asio::ssl::context::pem);
+//     sslContext.use_certificate_file(CERTIFICATE_PATH,boost::asio::ssl::context::txt);
 //     auto session = Session::NewClient(ioContext, sslContext);
 //     boost::asio::ip::tcp::resolver resolver(ioContext);
 //     boost::asio::ip::basic_resolver_results<boost::asio::ip::tcp> endpoint =

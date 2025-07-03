@@ -182,6 +182,8 @@ private:
     int DeleteReportSpeedInfo() const;
     void CalcuSpeed(BackupStatistic& mainBackupStats, time_t startTime);
     std::string GetLastCtrlPath();
+    void AddSubJobToChannelMgr();
+    void RemoveSubJobFromChannelMgr();
 
 #ifdef __linux__
     bool OSConfigRestore();

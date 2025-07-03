@@ -28,6 +28,7 @@
 #include "Module/src/common/Snowflake.h"
 #include "MtimeCtrlParser.h"
 #include "BackupMtimeCtrl.h"
+#include "EnumDefines.h"
 
 /* Scanner "HostCommonService" */
 #include "Scanner.h"
@@ -145,6 +146,8 @@ protected:
     bool IsBackupStatusInprogress(SubJobStatus::type &jobStatus) const;
     uint64_t CalculateSizeInKB(uint64_t bytes) const;
     bool SetNumOfChannels(const std::string& channelCntStr) const;
+
+    AdsProcessType GetAdsProcessTypeFromConf();
 
     BackupStats m_backupStats;
     uint64_t m_curProcess = 0;

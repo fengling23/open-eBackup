@@ -424,8 +424,11 @@ CTRL_FILE_RETCODE XMetaParser::ReadDataWithoutCache(uint64_t offset, vector<XMet
     FillTlvsDetails(numOfTlvs, lenOfAllTlvs);
     offset += readLen;
     readLen = lenOfAllTlvs;
-
     if (readLen > m_readBufferSize) {
+        if (readLen > FOUR_MB) {
+            ERRLOG("Invalid readLen: %u", readLen);
+            return CTRL_FILE_RETCODE::FAILED;
+        }
         m_readBufferSize = readLen;
         if (m_readBinaryBuffer != nullptr) {
             free (m_readBinaryBuffer);
@@ -441,16 +444,14 @@ CTRL_FILE_RETCODE XMetaParser::ReadDataWithoutCache(uint64_t offset, vector<XMet
         ERRLOG("failed memset m_readBinaryBuffer %p, size %u, ret %d", m_readBinaryBuffer, m_readBufferSize, result);
         return CTRL_FILE_RETCODE::FAILED;
     }
-    ret = ReadFromBinaryFile(offset, readLen);
-    if (ret != CTRL_FILE_RETCODE::SUCCESS) {
+    if (ReadFromBinaryFile(offset, readLen) != CTRL_FILE_RETCODE::SUCCESS) {
         char errMsg[ERROR_MSG_SIZE];
-        HCP_Log(ERR, MODULE) << "failed to read metafile of length " << readLen << " error= "
+        HCP_Log(ERR, MODULE) << "failed to read xmetafile of length " << readLen << " error= "
             << strerror_r(errno, errMsg, ERROR_MSG_SIZE) << " offset: " << offset
-            << " metafile: " << m_fileName << HCPENDLOG;
+            << " xmetafile: " << m_fileName << HCPENDLOG;
         return CTRL_FILE_RETCODE::FAILED;
     }
-    ret = ReadBuffer(numOfTlvs, lenOfAllTlvs, entry);
-    if (ret != CTRL_FILE_RETCODE::SUCCESS) {
+    if (ReadBuffer(numOfTlvs, lenOfAllTlvs, entry) != CTRL_FILE_RETCODE::SUCCESS) {
         HCP_Log(ERR, MODULE) << "Read xmeta from buffer failed " << HCPENDLOG;
         return CTRL_FILE_RETCODE::FAILED;
     }

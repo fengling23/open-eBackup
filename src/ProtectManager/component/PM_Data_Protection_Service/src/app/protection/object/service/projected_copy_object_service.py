@@ -185,14 +185,12 @@ class ProtectedCopyObjectService(object):
             manual_replicate_req.resource_id,
             policy)
         copy_format_map = copy_dict.get('copy_format_map', {})
-        device_esn = copy_dict.get('device_esn', [])
-        unit_id = copy_dict.get('unit_id', [])
         copy_id_esn_map = copy_dict.get('copy_id_esn_map', {})
-        log.info(f'copy format:{copy_format_map}, copy esn:{device_esn}, unit_id:{unit_id}')
+        device_esn_unit_id_map = copy_dict.get('device_esn_unit_id_map', {})
         if not copy_format_map:
             raise EmeiStorBizException(error=ResourceErrorCodes.MANUAL_REPLICATION_HAS_NO_COPIES,
                                        message=f"There are no copies that satisfy the replication rules.")
-        for esn in device_esn:
+        for esn in device_esn_unit_id_map.keys():
             copy_id_list = copy_id_esn_map.get(esn, [])
             domain_id_list = get_domain_id_list_by_resource_object_list(copy_id_list)
             log.info(f"Copy id list:{copy_id_list} in esn:{esn} relation domain list:{domain_id_list}")
@@ -208,8 +206,9 @@ class ProtectedCopyObjectService(object):
                 "request_id": request_id,
                 "domain_id_list": domain_id_list
             }
-            for unit in unit_id:
-                param["unit"] = unit
+            unit_id_set = device_esn_unit_id_map.get(esn)
+            for unit_id in unit_id_set:
+                param["unit"] = unit_id
                 create_job_for_format(param)
 
     @staticmethod

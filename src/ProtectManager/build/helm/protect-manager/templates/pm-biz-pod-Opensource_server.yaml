@@ -302,7 +302,7 @@ spec:
             - name: SERVICE_PORT
               value: "30092"
             - name: DEPLOY_TYPE
-              value: d8
+              value: d10
           volumeMounts:
             - mountPath: /tmp/
               name: pm-data-tmp

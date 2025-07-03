@@ -462,7 +462,6 @@ TEST_F(LibsmbCopyReaderTest, CheckGetStatus)
     m_libsmbCopyReader->m_controlInfo->m_controlReaderFailed = true;
     EXPECT_EQ(m_libsmbCopyReader->GetStatus(), BackupPhaseStatus::FAILED);
 
-    m_libsmbCopyReader->m_failed = false;
     m_libsmbCopyReader->m_controlInfo->m_failed = false;
     m_libsmbCopyReader->m_controlInfo->m_controlReaderFailed = false;
     EXPECT_EQ(m_libsmbCopyReader->GetStatus(), BackupPhaseStatus::COMPLETED);
@@ -476,13 +475,11 @@ TEST_F(LibsmbCopyReaderTest, CheckGetStatus)
 TEST_F(LibsmbCopyReaderTest, CheckIsAbort)
 {
     m_libsmbCopyReader->m_abort = true;
-    m_libsmbCopyReader->m_failed = true;
     m_libsmbCopyReader->m_controlInfo->m_failed = true;
     m_libsmbCopyReader->m_controlInfo->m_controlReaderFailed = true;
     EXPECT_EQ(m_libsmbCopyReader->IsAbort(), true);
 
     m_libsmbCopyReader->m_abort = false;
-    m_libsmbCopyReader->m_failed = false;
     m_libsmbCopyReader->m_controlInfo->m_failed = false;
     m_libsmbCopyReader->m_controlInfo->m_controlReaderFailed = false;
     EXPECT_EQ(m_libsmbCopyReader->IsAbort(), false);

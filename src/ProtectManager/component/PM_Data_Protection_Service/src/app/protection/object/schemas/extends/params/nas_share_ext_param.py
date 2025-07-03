@@ -43,6 +43,8 @@ class NasShareExtParam(BaseExtParam):
     tape_archive_auto_index: Optional[bool] = Field(description="磁带归档是否启用自动索引")
     backup_res_auto_index: Optional[bool] = Field(description="备份是否启用自动索引")
     sparse_file_detection: Optional[bool] = Field(False, description="稀疏文件检测")
+    fileCountThreshold: Optional[int] = Field(1000000, description="文件计数阈值")
+    fileSizeThreshold: Optional[int] = Field(10, description="文件大小阈值")
 
     @root_validator
     def check_ext_params(cls, values):

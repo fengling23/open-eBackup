@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.core.dao;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import openbackup.data.access.framework.core.entity.CopiesAntiRansomware;
@@ -41,11 +42,12 @@ public interface CopiesAntiRansomwareDao extends BaseMapper<CopiesAntiRansomware
      * @return boolean
      */
     default boolean isIoDetectCopy(String copyId) {
-        CopiesAntiRansomware copiesAntiRansomware = selectById(copyId);
-        if (copiesAntiRansomware == null) {
+        CopiesAntiRansomware copyInfo = selectOne(new QueryWrapper<CopiesAntiRansomware>().eq("copy_id", copyId),
+                false);
+        if (copyInfo == null) {
             return false;
         }
-        return IO_DETECT_TYPE.equals(copiesAntiRansomware.getGenerateType());
+        return IO_DETECT_TYPE.equals(copyInfo.getGenerateType());
     }
 
     /**
@@ -73,4 +75,3 @@ public interface CopiesAntiRansomwareDao extends BaseMapper<CopiesAntiRansomware
         return copiesAntiRansomware.getStatus() != 0 && copiesAntiRansomware.getStatus() != 1;
     }
 }
-

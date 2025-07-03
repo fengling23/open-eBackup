@@ -363,6 +363,13 @@ paths:
           in: header
           name: X-Auth-Token
           required: true
+        - name: agents
+          in: query
+          required: false
+          description: 客户端
+          type: string
+          allowEmptyValue: true
+          maxLength: 256
       responses:
         '200':
           description: Successful Response

@@ -183,7 +183,6 @@ public class GaussDBDWSCopyDeleteInterceptor extends AbstractDbCopyDeleteInterce
             log.warn("Gaussdb dws copy resource or root resource is not exist.");
             return;
         }
-        gaussDBBaseService.modifyAdvanceParams(task.getAdvanceParams(), task.getProtectObject().getUuid());
         ProtectedResource resource = gaussDBBaseService.getResourceById(task.getProtectObject().getUuid());
         ProtectedEnvironment environment = gaussDBBaseService.getEnvironmentById(resource.getRootUuid());
         TaskEnvironment protectEnv = task.getProtectEnv();

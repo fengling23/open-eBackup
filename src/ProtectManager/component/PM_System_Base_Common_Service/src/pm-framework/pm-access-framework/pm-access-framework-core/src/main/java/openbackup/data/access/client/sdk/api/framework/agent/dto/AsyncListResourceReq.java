@@ -26,6 +26,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AsyncListResourceReq {
+    private String resourceId;
+
     private String jobId;
 
     private String appType;

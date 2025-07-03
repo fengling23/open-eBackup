@@ -30,4 +30,7 @@ public class CopyIndexResponse {
 
     @JsonProperty("gen_index")
     private String genIndex;
+
+    @JsonProperty("agents")
+    private String agents;
 }

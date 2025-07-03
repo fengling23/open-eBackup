@@ -284,6 +284,8 @@ TEST_F(FileAggregateTaskTest, DoCreateSqliteIndex)
     blobFile->m_smallFileDescList = t_fileDescList;
 
     uint16_t index = 0;
+    std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> blobFileDetailsList;
+    blobFileDetailsList.push_back(make_pair(blobFile, index));
 
     MOCKER_CPP(&FSBackupUtils::RecurseCreateDirectory)
             .stubs()
@@ -291,7 +293,7 @@ TEST_F(FileAggregateTaskTest, DoCreateSqliteIndex)
     MOCKER_CPP(&SqliteTask::CreateSqliteDb)
             .stubs()
             .will(returnValue(1));
-    m_sqliteTask->DoCreateSqliteIndex(blobFile, index);
+    m_sqliteTask->DoCreateSqliteIndex(blobFileDetailsList);
 }
 
 TEST_F(FileAggregateTaskTest, InsertIndexInfo)
@@ -394,4 +396,106 @@ TEST_F(FileAggregateTaskTest, HandleUnaggregation)
     m_fileAggregateTask->m_inputFileHandleList->push_back(fileHandle);
 
     m_fileAggregateTask->HandleUnaggregation();
+}
+
+TEST_F(FileAggregateTaskTest, ExecSqlTransactionSuccess)
+{
+    sqlite3_stmt *sqlStmt = nullptr;
+    std::shared_ptr<SQLiteDB> sqliteDb = m_sqliteDb;
+    std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> blobList;
+    string dbFile = "test.db";
+    std::string dbFullPath = "/path/to/test.db";
+    sqlite3* db = nullptr;
+    std::shared_ptr<SQLiteCoreInfo> sqlInfoPtr = std::make_shared<SQLiteCoreInfo>(db, dbFile);
+    auto blobFile = std::make_shared<BlobFileDetails>();
+    blobList.push_back(make_pair(blobFile, 0));
+    /* success */
+    MOCKER_CPP(&SQLiteDB::PrepareSqlStmt)
+            .stubs()
+            .will(returnValue(SUCCESS));
+    MOCKER_CPP(&IndexDetails::InsertIndexInfo)
+            .stubs()
+            .will(returnValue(SUCCESS));
+    MOCKER_CPP(&SQLiteDB::FinalizeSqlStmt)
+            .stubs()
+            .will(returnValue(SUCCESS));
+    int result = m_sqliteTask->ExecSqlTransaction(sqlStmt, sqlInfoPtr, sqliteDb, blobList, dbFile, dbFullPath);
+    EXPECT_EQ(result, SUCCESS);
+}
+
+TEST_F(FileAggregateTaskTest, ExecSqlTransactionFailed1)
+{
+    sqlite3_stmt *sqlStmt = nullptr;
+    std::shared_ptr<SQLiteDB> sqliteDb = m_sqliteDb;
+    std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> blobList;
+    string dbFile = "test.db";
+    std::string dbFullPath = "/path/to/test.db";
+    sqlite3* db = nullptr;
+    std::shared_ptr<SQLiteCoreInfo> sqlInfoPtr = std::make_shared<SQLiteCoreInfo>(db, dbFile);
+    auto blobFile = std::make_shared<BlobFileDetails>();
+    blobList.push_back(make_pair(blobFile, 0));
+    /* PrepareSqlStmt failed */
+    MOCKER_CPP(&SQLiteDB::PrepareSqlStmt)
+            .stubs()
+            .will(returnValue(FAILED));
+    MOCKER_CPP(&SQLiteDB::DeleteAndPrepareDb)
+            .stubs()
+            .will(returnValue(FAILED));
+    int result = m_sqliteTask->ExecSqlTransaction(sqlStmt, sqlInfoPtr, sqliteDb, blobList, dbFile, dbFullPath);
+    EXPECT_EQ(result, FAILED);
+}
+
+TEST_F(FileAggregateTaskTest, ExecSqlTransactionFailed2)
+{
+    sqlite3_stmt *sqlStmt = nullptr;
+    std::shared_ptr<SQLiteDB> sqliteDb = m_sqliteDb;
+    std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> blobList;
+    string dbFile = "test.db";
+    std::string dbFullPath = "/path/to/test.db";
+    sqlite3* db = nullptr;
+    std::shared_ptr<SQLiteCoreInfo> sqlInfoPtr = std::make_shared<SQLiteCoreInfo>(db, dbFile);
+    auto blobFile = std::make_shared<BlobFileDetails>();
+    blobList.push_back(make_pair(blobFile, 0));
+
+    MOCKER_CPP(&SQLiteDB::PrepareSqlStmt)
+            .stubs()
+            .will(returnValue(SUCCESS));
+    /* InsertIndexInfo failed */
+    MOCKER_CPP(&IndexDetails::InsertIndexInfo)
+            .stubs()
+            .will(returnValue(FAILED));
+    MOCKER_CPP(&SQLiteDB::DeleteAndPrepareDb)
+            .stubs()
+            .will(returnValue(FAILED));
+    int result = m_sqliteTask->ExecSqlTransaction(sqlStmt, sqlInfoPtr, sqliteDb, blobList, dbFile, dbFullPath);
+    EXPECT_EQ(result, FAILED);
+}
+
+TEST_F(FileAggregateTaskTest, ExecSqlTransactionFailed3)
+{
+    sqlite3_stmt *sqlStmt = nullptr;
+    std::shared_ptr<SQLiteDB> sqliteDb = m_sqliteDb;
+    std::vector<std::pair<std::shared_ptr<BlobFileDetails>, uint16_t>> blobList;
+    string dbFile = "test.db";
+    std::string dbFullPath = "/path/to/test.db";
+    sqlite3* db = nullptr;
+    std::shared_ptr<SQLiteCoreInfo> sqlInfoPtr = std::make_shared<SQLiteCoreInfo>(db, dbFile);
+    auto blobFile = std::make_shared<BlobFileDetails>();
+    blobList.push_back(make_pair(blobFile, 0));
+    MOCKER_CPP(&SQLiteDB::PrepareSqlStmt)
+            .stubs()
+            .will(returnValue(SUCCESS));
+    MOCKER_CPP(&IndexDetails::InsertIndexInfo)
+            .stubs()
+            .will(returnValue(SUCCESS));
+
+    /* FinalizeSqlStmt failed */
+    MOCKER_CPP(&SQLiteDB::FinalizeSqlStmt)
+            .stubs()
+            .will(returnValue(FAILED));
+    MOCKER_CPP(&SQLiteDB::DeleteAndPrepareDb)
+            .stubs()
+            .will(returnValue(FAILED));
+    int result = m_sqliteTask->ExecSqlTransaction(sqlStmt, sqlInfoPtr, sqliteDb, blobList, dbFile, dbFullPath);
+    EXPECT_EQ(result, FAILED);
 }

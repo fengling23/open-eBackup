@@ -17,7 +17,10 @@ import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.model.ResourceScanDto;
 import openbackup.data.protection.access.provider.sdk.resource.model.ResourceUpsertRes;
+import openbackup.system.base.common.model.job.JobBo;
+import openbackup.system.base.sdk.common.model.UuidObject;
 import openbackup.system.base.sdk.resource.model.UpdateCopyUserObjectReq;
+import openbackup.system.base.sdk.resource.model.ResourceUserObjectReq;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -118,6 +121,7 @@ public interface ResourceService {
      * @param resources 待更新的资源
      */
     void updateSourceDirectly(List<ProtectedResource> resources);
+
 
     /**
      * update or insert resources
@@ -453,6 +457,14 @@ public interface ResourceService {
     boolean checkEnvScanTaskIsRunning(String resId);
 
     /**
+     * 查询运行中的资源扫描任务
+     *
+     * @param resId 环境/资源id
+     * @return JobBo
+     */
+    Optional<JobBo> queryRunningScanTask(String resId);
+
+    /**
      * 根据 root uuid 查询所有资源的uuid
      *
      * @param path path路径
@@ -543,6 +555,14 @@ public interface ResourceService {
      * @return List<ProtectedResource>
      */
     List<ProtectedResource> getResourceByParentId(String resourceId);
+
+    /**
+     * 查询资源，使用parentUuid查询 同时忽略所有者
+     *
+     * @param resourceId 父资源ID
+     * @return 返回受保护资源
+     */
+    List<ProtectedResource> getResourceByParentIdIgnoreOwner(String resourceId);
 
     /**
      * 查询资源uuid，根据key和value查询
@@ -652,4 +672,27 @@ public interface ResourceService {
      * @return 更新结果
      */
     int batchUpdateStatusById(List<String> uuids, int protectStatus);
+
+    /**
+     * 更新资源
+     *
+     * @param resourceId 资源id
+     * @param resource 资源
+     */
+    void updateRes(String resourceId, ProtectedResource resource);
+
+    /**
+     * 创建资源
+     *
+     * @param resource 资源
+     * @return 资源ID
+     */
+    UuidObject createRes(ProtectedResource resource);
+
+    /**
+     * 更新资源所属用户
+     *
+     * @param resourceUserObjectReq 更新资源归属用户请求体
+     */
+    void updateResourceUser(ResourceUserObjectReq resourceUserObjectReq);
 }

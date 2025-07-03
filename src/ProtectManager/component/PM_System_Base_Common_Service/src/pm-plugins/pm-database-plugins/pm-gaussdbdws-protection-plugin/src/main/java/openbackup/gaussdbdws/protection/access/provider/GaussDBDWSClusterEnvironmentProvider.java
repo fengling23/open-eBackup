@@ -57,14 +57,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -148,13 +146,22 @@ public class GaussDBDWSClusterEnvironmentProvider extends DatabaseEnvironmentPro
     }
 
     private ProtectedResource getDatabaseResource(ProtectedEnvironment environment, String database) {
+        // 检查数据库是否已存在OP
+        Map<String, Object> filter = new HashMap<>();
+        filter.put("parentUuid", environment.getUuid());
+        filter.put("subType", ResourceSubTypeEnum.GAUSSDB_DWS_DATABASE.getType());
+        filter.put("name", database);
+        PageListResponse<ProtectedResource> responses = resourceService.query(0, 1, filter);
+        String uuid = null;
+        if (responses.getTotalCount() > 0) {
+            uuid = responses.getRecords().get(0).getUuid();
+        }
         ProtectedResource protectedResource = new ProtectedResource();
         protectedResource.setEnvironment(environment);
         protectedResource.setName(database);
         protectedResource.setType(ResourceTypeEnum.DATABASE.getType());
         protectedResource.setSubType(ResourceSubTypeEnum.GAUSSDB_DWS_DATABASE.getType());
-        protectedResource.setUuid(UUID.nameUUIDFromBytes(
-            (environment.getUuid() + database).getBytes(StandardCharsets.UTF_8)).toString());
+        protectedResource.setUuid(StringUtils.isNotEmpty(uuid) ? uuid : UUIDGenerator.getUUID());
         protectedResource.setVersion(environment.getVersion());
         protectedResource.setParentName(environment.getName());
         protectedResource.setParentUuid(environment.getUuid());

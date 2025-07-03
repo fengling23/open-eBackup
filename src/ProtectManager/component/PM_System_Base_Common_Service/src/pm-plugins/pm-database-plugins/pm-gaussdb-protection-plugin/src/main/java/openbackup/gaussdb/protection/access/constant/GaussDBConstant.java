@@ -68,6 +68,12 @@ public class GaussDBConstant {
     public static final String EXTEND_INFO_KEY_STATE = "status";
 
     /**
+     * GaussDb集群的使用状态 扩展信息 extendInfo 中 version 的 Key 名称
+     */
+    public static final String EXTEND_INSTANCE_STATUS = "instanceStatus";
+
+
+    /**
      * GaussDb 实例查询状态 表示实例正常
      */
     public static final String NORMAL_VALUE_STATE = "ACTIVE";

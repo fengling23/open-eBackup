@@ -340,7 +340,7 @@ TEST_F(ArchiveHardlinkReaderTest, ProcessReadEntries)
     fileHandle.m_file->m_mode = 0;
 
     m_hardlinkReader->ProcessReadEntries(fileHandle);
-    EXPECT_EQ(m_hardlinkReader->m_readTaskProduce, 1);
+    EXPECT_EQ(m_hardlinkReader->m_controlInfo->m_readTaskProduce, 1);
 
     stub.reset(ADDR(Module::JobScheduler, Put));
 }

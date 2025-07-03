@@ -249,15 +249,19 @@ public class GaussDBClusterEnvironmentProvider extends DatabaseEnvironmentProvid
 
         // 数据库中已有的实例信息
         List<ProtectedResource> existingGaussDbResources = gaussDbService.getExistingGaussDbResources(
-            ResourceSubTypeEnum.HCS_GAUSSDB_INSTANCE.getType(), filterConditions);
+                ResourceSubTypeEnum.HCS_GAUSSDB_INSTANCE.getType(), filterConditions);
         try {
             // 扫描生产端的数据信息
-            log.info("start to scan resources");
-            scan(environment);
+            log.info("start to scan tpops instance info");
+            List<ProtectedResource> scanResults = scan(environment);
+            for (ProtectedResource instance : scanResults) {
+                log.info("start to update hcs instance info: {} to {}", instance.getUuid(),
+                        LinkStatusEnum.ONLINE.getStatus().toString());
+            }
         } catch (LegoCheckedException exception) {
             log.info("the status is offline");
             existingGaussDbResources.forEach(instance -> gaussDbService.updateResourceLinkStatus(instance.getUuid(),
-                LinkStatusEnum.OFFLINE.getStatus().toString()));
+                    LinkStatusEnum.OFFLINE.getStatus().toString()));
             return Optional.of(LinkStatusEnum.OFFLINE.getStatus().toString());
         }
         log.info("health check end and the cluster status is online");
@@ -316,6 +320,7 @@ public class GaussDBClusterEnvironmentProvider extends DatabaseEnvironmentProvid
         }
         Map<String, String> extendInfo = new HashMap<>(environment.getExtendInfo());
         extendInfo.put(GaussDBConstant.EXTEND_INFO_KEY_STATE, extendStatus);
+        extendInfo.put(GaussDBConstant.EXTEND_INSTANCE_STATUS, extendStatus);
         extendInfo.put(GaussDBConstant.REGION, protectedResource.getExtendInfo().get(GaussDBConstant.REGION));
         resource.setExtendInfo(extendInfo);
         resource.setParentName(environment.getName());

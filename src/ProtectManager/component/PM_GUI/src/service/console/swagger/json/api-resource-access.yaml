@@ -225,6 +225,11 @@ paths:
           x-auth-required: 'Y'
           x-public-api: 'Y'
           description: 是否查询dependency
+        - name: queryAgents
+          in: query
+          required: false
+          description: 是否查询Agents
+          type: boolean
       responses:
         '200':
           description: 分页查询结果
@@ -1236,6 +1241,24 @@ paths:
           description: ''
           schema:
             type: string
+  /v2/resources/action/update-resource-user:
+    put:
+      tags:
+        - protected-resource-api
+      description: 修改资源归属用户
+      operationId: UpdateResourceUser
+      parameters:
+        - name: resourceUserObjectReq
+          in: body
+          required: true
+          description: 修改资源归属用户实体
+          schema:
+            $ref: '#/definitions/ResourceUserObjectReq'
+      responses:
+        '200':
+          description: ''
+          schema:
+            type: string
 definitions:
   ProtectedEnvironmentRequest:
     description: 受保护对象请求体
@@ -2091,3 +2114,12 @@ definitions:
       userId:
         type: string
         description: 用户ID
+  ResourceUserObjectReq:
+    type: object
+    properties:
+      resourceId:
+        type: string
+        example: string
+      userId:
+        type: string
+        example: string

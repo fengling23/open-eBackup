@@ -93,6 +93,8 @@ import { AdvancedParameterComponent as GaussDBInstanceAdvancedParameterComponent
 import { DataMap } from './data-map.config';
 import { AdvancedParameterComponent as TidbAdvancedParameterComponent } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.component';
 import { AdvancedParameterModule as TidbAdvancedParameterModule } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.module';
+import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
+import { StorageAdvancedModule } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.module';
 
 const modules = [
   SelectSlaModule,
@@ -130,7 +132,8 @@ const modules = [
   TDSQLAdvancedParameterModule,
   ReplicaAdvancedParameterModule,
   TDSQLDistributedAdvancedParameterModule,
-  TidbAdvancedParameterModule
+  TidbAdvancedParameterModule,
+  StorageAdvancedModule
 ];
 
 const BASIC_CONFIG = [
@@ -852,6 +855,17 @@ export const PROTECTION_CONFIG: any = {
       ...BASIC_CONFIG,
       {
         component: GaussDBInstanceAdvancedParameterComponent
+      }
+    ]
+  },
+  [DataMap.Device_Storage_Type.OceanStorPacific.value]: {
+    steps: [
+      {
+        component: SelectDoradoListComponent
+      },
+      ...BASIC_CONFIG,
+      {
+        component: StorageAdvancedComponent
       }
     ]
   }

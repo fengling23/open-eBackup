@@ -242,7 +242,7 @@ def save_copy_list(copy_infos: List[CopySchema]):
         session.add_all(copies)
 
 
-def send_copy_save_event_if_need_forward(copy_id, gen_index=GenIndexType.AUTO):
+def send_copy_save_event_if_need_forward(copy_id, gen_index=GenIndexType.AUTO, agents=None):
     with database.session() as session:
         copy_obj = session.query(CopyTable).filter(CopyTable.uuid == copy_id).first()
         if check_is_need_to_forward(copy_obj.device_esn):
@@ -254,10 +254,10 @@ def send_copy_save_event_if_need_forward(copy_id, gen_index=GenIndexType.AUTO):
         if status != CopyStatus.NORMAL:
             error_message = f'copy with id {copy_id} status is not normal'
             raise EmeiStorBizException(CommonErrorCodes.STATUS_ERROR, error_message=error_message)
-    send_copy_save_event(copy_id, gen_index)
+    send_copy_save_event(copy_id, gen_index, agents=agents)
 
 
-def send_copy_save_event(copy_id, gen_index=GenIndexType.AUTO):
+def send_copy_save_event(copy_id, gen_index=GenIndexType.AUTO, agents=None):
     log.info(f"send_copy_save_event begin, copy_id={copy_id}")
     with database.session() as session:
         copy_obj = session.query(CopyTable).filter(CopyTable.uuid == copy_id).first()
@@ -300,7 +300,7 @@ def send_copy_save_event(copy_id, gen_index=GenIndexType.AUTO):
         raise es
     finally:
         pass
-    producer.produce(CommonEvent(topic=CopyTopic.COPY_SAVE_EVENT, copy_id=copy_id, gen_index=gen_index))
+    producer.produce(CommonEvent(topic=CopyTopic.COPY_SAVE_EVENT, copy_id=copy_id, gen_index=gen_index, agents=agents))
 
 
 def is_support_index(resource_sub_type):
