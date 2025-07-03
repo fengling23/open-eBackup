@@ -114,8 +114,9 @@ public class ForwardOtherNodeUtil {
             // 如果http code不是ok 则证明发生了异常 此时应该取出异常信息 如果有则抛出 否则抛出本身的异常信息
             dealWithExceptionInForward(resp);
         }
-        log.error("Fail to retry action:{} on other node and get error code, will use original error:{} with code:{}",
-            actionName, ExceptionUtil.getErrorMessage(ex), ex.getErrorCode());
+        log.error(
+            "Fail to retry action:{} on other node and get error code, will use original error code:{} with error:",
+            actionName, ex.getErrorCode(), ExceptionUtil.getErrorMessage(ex));
         throw ex;
     }
 
