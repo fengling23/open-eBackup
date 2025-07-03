@@ -191,7 +191,7 @@ class DBRestore(InstanceRestore):
         backup_tool = get_backup_tool_name(self.param.version, self.param.tool_path, self.param.ld_library_path)
         prepare_cmd = f"--prepare {self.param.get_force_recovery} --export --parallel={self.param.channel_number} " \
                       f"--target-dir={self.param.restore_copy_path}"
-        log.info(f"prepare_cmd:{prepare_cmd}")
+        log.info(f"prepare_cmd:{prepare_cmd},backup_tool:{backup_tool}")
         ret, output = exec_xtrabackup_cmd(prepare_cmd, backup_tool)
         if not ret:
             # mariadb prepare可能会报错不影响

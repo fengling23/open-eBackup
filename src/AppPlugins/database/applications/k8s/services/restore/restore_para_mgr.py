@@ -83,7 +83,8 @@ class RestoreParamMgr:
             restore_type = self._get_restore_type()
             repositories = self._body_param.get("job", {}).get("copies", [])[0].get("repositories", [])
             data_repo_obj, meta_repo_obj, cache_repo_obj = self.get_repository_info(repositories)
-            self.copy_id = self._body_param.get("job", {}).get("extendInfo", {}).get("originBackupId", '')
+            extend_info = self._body_param.get("job", {}).get("extendInfo", {})
+            self.copy_id = extend_info.get("originBackupId", '')
 
             self.pvc_maps = {}
             self._generate_pvc_maps()
@@ -98,7 +99,8 @@ class RestoreParamMgr:
                                     image_name=self.image_name, copy_id=self.copy_id, pod_nums=self._pod_nums,
                                     action_type=ActionType.RESTORE, job_type=restore_type,
                                     node_selector=_node_selector, change_env_dict=change_env_dict,
-                                    change_sc_dict=change_sc_dict, task_timeout=_task_timeout)
+                                    change_sc_dict=change_sc_dict, task_timeout=_task_timeout,
+                                    advanced_params=extend_info)
         except Exception as e:
             log.exception(f"Init para failed.")
             clean_ssl_file(self._auth)

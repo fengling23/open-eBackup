@@ -15,6 +15,7 @@ import sys
 
 from common.common import exter_attack
 from common.const import SubJobStatusEnum, JobData
+from common.parse_parafile import ParamFileUtil
 from common.util.check_utils import is_valid_id
 from mysql import log
 from mysql.src.common.constant import MySQLProgressFileType, MySQLCmdStr
@@ -54,12 +55,12 @@ class MysqlBackupComm(object):
         return MysqlBackupComm._instance
 
     def create_mysql_backuper_comm(self, tmp_pid, tmp_job_id, tmp_sub_job_id):
-        self.json_param = ParseParaFile.parse_para_file(tmp_pid)
+        self.json_param = ParamFileUtil.parse_param_file(tmp_pid)
         self._mysql_object = MysqlBase(tmp_pid, tmp_job_id, tmp_sub_job_id, self.json_param)
         return True
 
     def create_mysql_live_mount(self, tmp_pid, tmp_job_id, tmp_sub_job_id):
-        self.json_param = ParseParaFile.parse_para_file(tmp_pid)
+        self.json_param = ParamFileUtil.parse_param_file(tmp_pid)
         self._mysql_object = MysqlLiveMount(tmp_pid, tmp_job_id, tmp_sub_job_id, self.json_param)
         return True
 

@@ -68,18 +68,19 @@ class LogRestore(BaseService):
             raise ErrCodeException(MySQLErrorCode.SYSTEM_ERROR)
         database_cmd = f"--database={self.database}" if self.database else ""
         skip_gtids_cmd = self.get_skip_gtids_cmd()
-        restore_cmd = f"mysqlbinlog --no-defaults {database_cmd} {skip_gtids_cmd} {restore_files} " \
-                      f"--disable-log-bin " \
-                      f"--start-position={start_position} " \
-                      f"--stop-datetime='{stop_datetime}' | mysql -u{self.param.user} -P{self.param.port} " \
-                      f"-h{self.param.mysql_ip} -p'{self.param.pass_wd}'"
-        restore_exec_cmd = f"/bin/bash -c \"{restore_cmd}\""
-        ret, out_str, err_str = execute_cmd(restore_exec_cmd)
-        log.info(f"ret:{ret}, out_str:{out_str}, err_str:{err_str}")
-        if not ret:
-            log.error(f"restore log failed,output:{out_str}, err_str:{err_str},{self.get_log_comm()}")
-            raise ErrCodeException(MySQLErrorCode.SYSTEM_ERROR)
-        log.info(f"restore log success,output:{out_str},err_str:{err_str},{self.get_log_comm()}")
+        for file in restore_files:
+            restore_cmd = f"mysqlbinlog --no-defaults {database_cmd} {skip_gtids_cmd} \"{file}\" " \
+                          f"--disable-log-bin " \
+                          f"--start-position={start_position} " \
+                          f"--stop-datetime='{stop_datetime}' | mysql -u{self.param.user} -P{self.param.port} " \
+                          f"-h{self.param.mysql_ip} -p'{self.param.pass_wd}'"
+            restore_exec_cmd = f"/bin/bash -c \"{restore_cmd}\""
+            ret, out_str, err_str = execute_cmd(restore_exec_cmd)
+            log.info(f"ret:{ret}, out_str:{out_str}, err_str:{err_str}")
+            if not ret:
+                log.error(f"restore log failed,output:{out_str}, err_str:{err_str},{self.get_log_comm()}")
+                raise ErrCodeException(MySQLErrorCode.SYSTEM_ERROR)
+        log.info(f"restore log success,{self.get_log_comm()}")
 
     def get_log_restore_files(self, copy_end_timestamp, start_binlog_name):
         meta_file = os.path.join(self.param.origin_log_path, f"{self.param.restore_copy_id}.meta")

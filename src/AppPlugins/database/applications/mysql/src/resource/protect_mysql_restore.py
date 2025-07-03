@@ -17,6 +17,7 @@ from mysql import log
 from common.common import exter_attack, output_result_file
 from common.const import SubJobStatusEnum, JobData, RepositoryDataTypeEnum
 from common.util.check_utils import is_valid_id
+from common.parse_parafile import ParamFileUtil
 from mysql.src.common.constant import MySQLExecPower, MySQLJsonConstant, MySQLParamType, \
     RestoreSubJobType, MySQLCmdStr, RestoreType, RoleType, SubJobType, SubJobPolicy, SubTaskPriority, MySQLClusterType
 from mysql.src.common.error_code import BodyErr, MySQLCode
@@ -74,7 +75,7 @@ class MysqlRestoreComm(object):
         return MysqlRestoreComm._instance
 
     def create_mysql_restore_by_type(self, tmp_pid, tmp_job_id, tmp_sub_job_id):
-        json_param = ParseParaFile.parse_para_file(tmp_pid)
+        json_param = ParamFileUtil.parse_param_file(tmp_pid)
         self.aaa = json_param
         job_json = json_param.get(MySQLJsonConstant.JOB, {})
         if not job_json:
