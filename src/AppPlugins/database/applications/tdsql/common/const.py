@@ -170,6 +170,7 @@ class TdsqlRestoreSubJobName:
     SUB_CHECK_MYSQL_VERSION = "sub_job_check"
     SUB_EXEC_RESTORE = "sub_job_exec"
     SUB_EXEC_CREATE_INSTANCE = "sub_job_cre_instance"
+    SUB_EXEC_RESTORE_USER = "sub_job_exec_restore_user"
 
 
 class TdsqlClusterGroupRestoreSubJobName:

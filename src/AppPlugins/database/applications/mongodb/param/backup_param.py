@@ -17,7 +17,7 @@ from common.parse_parafile import ParamFileUtil
 from mongodb import LOGGER
 from mongodb.comm.const import DefaultValue
 from mongodb.comm.const import ParamField, ROLE_MAP
-from mongodb.comm.utils import loads, expansion, get_base_nodes_info
+from mongodb.comm.utils import loads, expansion, get_base_nodes_info, parse_backup_path
 from mongodb.param import BaseParam
 
 
@@ -53,7 +53,7 @@ class BackupParam(BaseParam):
         param_dict = self.param_dict
         extend_info = param_dict.get("job", {}).get("extendInfo")
         lvm_percent = extend_info.get("create_lvm_percent", DefaultValue.SNAP_MIN_PER.value)
-        LOGGER.info("Create lvm percent: %s", int(lvm_percent))
+        LOGGER.info(f"Create lvm percent: {int(lvm_percent)}.")
         return int(lvm_percent)
 
     def get_copy_id(self):
@@ -61,7 +61,7 @@ class BackupParam(BaseParam):
         return copy.get(ParamField.ID, "")
 
     def get_backup_repository_dict(self):
-        return ParamFileUtil.parse_backup_path(self.repositories)
+        return parse_backup_path(self.repositories)
 
     def get_data_path(self):
         return self.repositories_map.get(RepositoryName.DATA_REPOSITORY)
@@ -75,6 +75,12 @@ class BackupParam(BaseParam):
     def get_log_repo(self):
         for repo in self.repositories:
             if repo.get(ParamField.REPOSITORY_TYPE) == RepositoryDataTypeEnum.LOG_REPOSITORY:
+                return repo
+        return self.repositories
+
+    def get_meta_repo(self):
+        for repo in self.repositories:
+            if repo.get(ParamField.REPOSITORY_TYPE) == RepositoryDataTypeEnum.META_REPOSITORY:
                 return repo
         return self.repositories
 

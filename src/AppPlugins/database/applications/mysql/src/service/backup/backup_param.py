@@ -17,7 +17,7 @@ import os.path
 from common.cleaner import clear
 from common.common import get_host_sn
 from common.const import RepositoryDataTypeEnum, BackupTypeEnum, IPConstant
-from common.parse_parafile import get_env_variable
+from common.parse_parafile import get_env_variable, ParamFileUtil
 from mysql import log
 from mysql.src.common.constant import MySQLType, MySQLClusterType, SystemConstant, MySQLParamType, RoleType, \
     MySQLJsonConstant
@@ -30,7 +30,7 @@ class BackupParam:
     def __init__(self, pid):
         self.pid = pid
         try:
-            json_param = ParseParaFile.parse_para_file(self.pid)
+            json_param = ParamFileUtil.parse_param_file(self.pid)
             self.param = json_param
             self.json_param = json_param.get("job", {})
             self.backup_type = self.json_param.get("jobParam", {}).get("backupType")
