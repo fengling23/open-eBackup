@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.informix.protection.access.constant.InformixConstant;
 import openbackup.informix.protection.access.service.InformixService;
@@ -40,9 +41,9 @@ public class InformixConnectionCheckerTest {
     ProtectedEnvironmentRetrievalsService retrievalsService = Mockito.mock(ProtectedEnvironmentRetrievalsService.class);
     AgentUnifiedService agentUnifiedService = Mockito.mock(AgentUnifiedService.class);
     InformixService informixService = Mockito.mock(InformixService.class);
-
+    ProtectedEnvironmentService environmentService = Mockito.mock(ProtectedEnvironmentService.class);
     InformixConnectionChecker informixChecker =
-            new InformixConnectionChecker(retrievalsService, agentUnifiedService, informixService);
+            new InformixConnectionChecker(retrievalsService, agentUnifiedService, informixService, environmentService);
 
     /**
      * 用例场景：检查subType是否可以进入informix的检查
@@ -72,7 +73,7 @@ public class InformixConnectionCheckerTest {
         Map<String, List<ProtectedResource>> dependencies = new HashMap<>();
         protectedResource.setDependencies(dependencies);
         Map<ProtectedResource, List<ProtectedEnvironment>> protectedResourceListMap =
-                                            informixChecker.collectConnectableResources(protectedResource);
+                informixChecker.collectConnectableResources(protectedResource);
         Assert.assertEquals(protectedResourceListMap.size(), 1);
     }
 
