@@ -43,7 +43,7 @@ AdsParser::AdsParser(const std::string& AdsFileName) : FileParser(true)
     m_fileName = AdsFileName;
     m_fileParentDir = ParserUtils::GetParentDirOfFile(m_fileName);
     m_isCacheEnable = false;
-    m_readBufferSize = sizeof(AdsStruct);
+    m_readBufferSize = ADS_FILE_BUFFER_SIZE;
 }
 
 AdsParser::~AdsParser()

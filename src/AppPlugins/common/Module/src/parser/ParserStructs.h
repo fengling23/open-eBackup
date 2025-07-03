@@ -85,6 +85,8 @@ const std::string HARDLINKCTRL_ENTRY_TYPE_FILE  = "f";
 const std::string HARDLINKCTRL_ENTRY_TYPE_INODE = "i";
 constexpr uint16_t HARDLINKCTRL_TEN_MIN_IN_SEC  = 600;
 
+constexpr uint32_t ADS_FILE_BUFFER_SIZE = 128 * 1024;
+
 /*
  * SHA_DIGEST_LENGTH is defined in openssl/sha.h,
  * define SHA_DIGEST_LENGTH here to avoid header file be corrupt

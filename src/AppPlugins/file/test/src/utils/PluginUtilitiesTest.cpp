@@ -178,6 +178,21 @@ TEST_F(PluginUtilitiesTest, CheckDeviceNetworkConnect_Success)
     stub.reset(Module::runShellCmdWithOutput);
 }
 
+TEST_F(PluginUtilitiesTest, LogCmdExecuteError_SUCCESS)
+{
+    int ret = 0;
+    std::vector<std::string> output;
+    std::vector<std::string> errOutput;
+    EXPECT_NO_THROW(PluginUtils::LogCmdExecuteError(ret, output, errOutput));
+}
+
+TEST_F(PluginUtilitiesTest, RunShellCmd_SUCCESS)
+{
+    std::string cmd = "echo 0";
+    std::vector<std::string> paramList;
+    EXPECT_NO_THROW(PluginUtils::RunShellCmd(cmd, paramList));
+}
+
 /*
  * 用例名称:FormatTimeToStr
  * 前置条件：
@@ -246,6 +261,21 @@ TEST_F(PluginUtilitiesTest, CreateDirectory_TURE)
     bool ret = PluginUtils::CreateDirectory(path);
     EXPECT_EQ(ret, true);
     stub.reset(mkdir);
+}
+
+/*
+ * 用例名称:CreateDirectoryWithBase
+ * 前置条件：
+ * check点：创建目录，base不存在则创建失败
+ */
+TEST_F(PluginUtilitiesTest, CreateDirectoryWithBase)
+{
+    std::string dirPath = "/tmp/PluginUtilitiesTest/dir1/dir2/dir3/dir4";
+    std::string basePath = "/tmp/PluginUtilitiesTest/dir1/dir2";
+    EXPECT_EQ(PluginUtils::SafeCreateDirectory(dirPath, basePath), false);
+    PluginUtils::CreateDirectory(basePath);
+    EXPECT_EQ(PluginUtils::SafeCreateDirectory(dirPath, basePath), true);
+    PluginUtils::Remove("/tmp/PluginUtilitiesTest");
 }
 
 // TEST_F(PluginUtilitiesTest, CreateDirectory_2)
@@ -614,4 +644,42 @@ TEST_F(PluginUtilitiesTest, ReadFile)
     stub.set(PluginUtils::IsFileExist, IsFileExist_failed);
     bool ret = PluginUtils::ReadFile(path, data );
     EXPECT_EQ(ret, false);
+}
+
+/*
+ * 用例名称：ReadFileContent
+ * 前置条件：无
+ * check点：获取备份统计信息
+ **/
+TEST_F(PluginUtilitiesTest, ReadFileContent)
+{
+    string path = "/tmp/statistic_test.json";
+    string statisticInfo = "test";
+    bool ret = PluginUtils::WriteFile(path, statisticInfo);
+    std::string data = PluginUtils::ReadFileContent(path);
+    EXPECT_EQ(data, "test");
+}
+
+/*
+ * 用例名称：LowerCase
+ * 前置条件：无
+ * check点：获取备份统计信息
+ **/
+TEST_F(PluginUtilitiesTest, LowerCase)
+{
+    string path = "TMP";
+    std::string lowerCase = PluginUtils::LowerCase(path);
+    EXPECT_EQ(lowerCase, "tmp");
+}
+
+/*
+ * 用例名称：ReadFileContent
+ * 前置条件：无
+ * check点：获取备份统计信息
+ **/
+TEST_F(PluginUtilitiesTest, StripEscapeChar)
+{
+    string str = "test\\test";
+    PluginUtils::StripEscapeChar(str);
+    EXPECT_EQ(str, "testtest");
 }

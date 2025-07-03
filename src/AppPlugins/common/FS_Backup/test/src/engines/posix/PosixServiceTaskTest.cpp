@@ -457,6 +457,15 @@ TEST_F(PosixServiceTaskTest, CheckHandleReadData)
     m_posixServiceTask->m_fileHandle.m_block.m_size = 1;
     stub.set(pread, pread_Stub_1);
     EXPECT_NO_THROW(m_posixServiceTask->HandleReadData());
+    // 文件变小场景
+    m_posixServiceTask->m_fileHandle.m_block.m_size = 10;
+    // discardReadError=false
+    m_posixServiceTask->HandleReadData();
+    EXPECT_EQ(m_posixServiceTask->m_result, FAILED);
+    // discardReadError=true
+    m_posixServiceTask->m_params.discardReadError = true;
+    m_posixServiceTask->HandleReadData();
+    EXPECT_EQ(m_posixServiceTask->m_result, SUCCESS);
     stub.reset(pread);
 }
 

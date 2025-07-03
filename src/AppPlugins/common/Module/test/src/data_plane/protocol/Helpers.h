@@ -90,4 +90,12 @@ void CompareFuseEntryParams(const fuse_entry_param &first, const fuse_entry_para
     ASSERT_EQ(first.entry_timeout, second.entry_timeout);
     CompareAttributes(first.attr, second.attr);
 }
+
+void CompareUserGroup(const UserGroup &first, const UserGroup &second)
+{
+    ASSERT_EQ(first.uid, second.uid);
+    ASSERT_EQ(first.gid, second.gid);
+    ASSERT_EQ(first.pid, second.pid);
+    ASSERT_EQ(first.umask, second.umask);
+}
 }

@@ -34,6 +34,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 
 protected:
     ScanConfig m_config;
@@ -51,6 +52,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 
 protected:
     ScanConfig m_config;
@@ -68,6 +70,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 
 protected:
     ScanConfig m_config;
@@ -97,6 +100,11 @@ ScanStatistics Scanner_test_Index::GetStatistics() {
     return scanStatistics;
 }
 
+ErrRecorder Scanner_test_Index::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
+}
+
 Scanner_test_Index_Abort::Scanner_test_Index_Abort(const ScanConfig& scanConfig) : Scanner(scanConfig) {}
 SCANNER_STATUS Scanner_test_Index_Abort::Start() {
     return SCANNER_STATUS::SUCCESS;
@@ -121,6 +129,10 @@ ScanStatistics Scanner_test_Index_Abort::GetStatistics() {
     return scanStatistics;
 }
 
+ErrRecorder Scanner_test_Index_Abort::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
+}
 
 Scanner_test_Index_Failed::Scanner_test_Index_Failed(const ScanConfig& scanConfig) : Scanner(scanConfig) {}
 SCANNER_STATUS Scanner_test_Index_Failed::Start() {
@@ -144,6 +156,11 @@ SCANNER_STATUS Scanner_test_Index_Failed::GetStatus() {
 ScanStatistics Scanner_test_Index_Failed::GetStatistics() {
     ScanStatistics scanStatistics;
     return scanStatistics;
+}
+
+ErrRecorder Scanner_test_Index_Failed::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
 }
 
 class FuzzListApplicationIndex : public testing::Test {

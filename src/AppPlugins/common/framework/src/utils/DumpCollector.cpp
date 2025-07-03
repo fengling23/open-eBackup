@@ -10,7 +10,6 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -22,9 +21,12 @@
 #include <ctime>
 #include <locale>
 #include <codecvt>
-#include "DumpCollector.h"
+#include <filesystem>
+#include <vector>
+#include <algorithm>
 #include "common/EnvVarManager.h"
 #include "log/Log.h"
+#include "DumpCollector.h"
 
 #pragma comment(lib, "DbgHelp.lib")
 
@@ -168,7 +170,82 @@ std::string DumpCollector::CreateDumpFile()
         nullptr,
         nullptr);
     ::CloseHandle(hDumpFile);
+    DumpCollector::CleanOldDumpFiles(DumpCollector::dumpFileRootPath);
     return dumpFilePath;
+}
+
+void DumpCollector::CleanOldDumpFiles(const std::string& dumpFileRootPath, size_t maxFiles)
+{
+    std::vector<std::filesystem::directory_entry> emptyFiles;
+    std::vector<std::filesystem::directory_entry> nonEmptyFiles;
+
+    for (const auto& entry : std::filesystem::directory_iterator(dumpFileRootPath)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".dmp") {
+            if (std::filesystem::file_size(entry) == 0) {
+                emptyFiles.push_back(entry);
+            } else {
+                nonEmptyFiles.push_back(entry);
+            }
+        }
+    }
+
+    size_t totalFiles = emptyFiles.size() + nonEmptyFiles.size();
+    if (totalFiles <= maxFiles)
+        return;
+
+    // 按最后写入时间排序
+    auto cmp = [](const auto& a, const auto& b) {
+        return std::filesystem::last_write_time(a) < std::filesystem::last_write_time(b);
+    };
+    std::sort(emptyFiles.begin(), emptyFiles.end(), cmp);
+    std::sort(nonEmptyFiles.begin(), nonEmptyFiles.end(), cmp);
+
+    size_t filesToDelete = totalFiles - maxFiles;
+
+    // 先删除空文件
+    size_t deleted = 0;
+    for (size_t i = 0; i < emptyFiles.size() && deleted < filesToDelete; ++i, ++deleted) {
+        std::error_code errCode;
+        std::filesystem::remove(emptyFiles[i].path(), errCode);
+        if (errCode) {
+            std::string errorMsg = "Failed to delete old dump file: " + emptyFiles[i].path().string();
+            logErrorToFile(dumpFileRootPath, errorMsg);
+        }
+    }
+
+    // 如果还需要删除，则删除非空文件
+    for (size_t i = 0; i < nonEmptyFiles.size() && deleted < filesToDelete; ++i, ++deleted) {
+        std::error_code errCode;
+        std::filesystem::remove(nonEmptyFiles[i].path(), errCode);
+        if (errCode) {
+            std::string errorMsg = "Failed to delete old dump file: " + nonEmptyFiles[i].path().string();
+            logErrorToFile(dumpFileRootPath, errorMsg);
+        }
+    }
+}
+
+void DumpCollector::logErrorToFile(const std::string& dumpFileRootPath, const std::string& errorMsg)
+{
+    std::ofstream logFile(dumpFileRootPath + "/" + LOG_FILE_NAME, std::ios::app);
+    if (!logFile.is_open()) {
+        ERRLOG("Failed to open lle log file");
+        return;
+    }
+    try {
+        char strtime[255] = "";
+        std::time_t timenow = std::time(nullptr);
+        std::tm* localnow = std::localtime(&timenow);
+        if (localnow != nullptr) {
+            if (std::strftime(strtime, sizeof(strtime), "%Y-%m-%d %H:%M:%S", localnow) > 0) {
+                logFile << "[" << strtime << "] ";
+            }
+        }
+        logFile << errorMsg << std::endl;
+    } catch (const std::exception& e) {
+        ERRLOG("Exception while writing error message to log file: %s", e.what());
+    } catch (...) {
+        ERRLOG("Unknown exception while writing error message to log file");
+    }
 }
 
 bool DumpCollector::SetDumpFileRoot(const std::string& dumpFileRootPath)

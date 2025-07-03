@@ -62,8 +62,8 @@ public:
         return (m_flag & flagBit);
     }
 
-    uint32_t m_size { 0 };
-    uint32_t m_aggregateFileOffset { 0 };
+    uint64_t m_size { 0 };
+    uint64_t m_aggregateFileOffset { 0 };
     uint64_t m_ctime { 0 };
     uint64_t m_mtime { 0 };
     std::string m_onlyFileName;
@@ -79,7 +79,7 @@ public:
     std::string archiveFileName;
     std::vector<SmallFileDesc> m_smallFileDescList {};
     std::shared_ptr<SQLiteDB> m_sqliteDb { nullptr };
-    uint32_t aggregatedFileSize { 0 };
+    uint64_t aggregatedFileSize { 0 };
 };
 
 class BlobFileList {

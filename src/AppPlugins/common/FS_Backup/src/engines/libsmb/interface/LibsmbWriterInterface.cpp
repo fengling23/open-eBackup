@@ -310,7 +310,7 @@ int ProcessRestorePolicy(SmbWriterCommonData *cbData)
     if (cbData->params.restoreReplacePolicy == RestoreReplacePolicy::IGNORE_EXIST) {
         cbData->fileHandle.m_file->SetDstState(FileDescState::WRITE_SKIP);
         ++cbData->controlInfo->m_noOfFilesWriteSkip;
-        cbData->blockBufferMap->Delete(cbData->fileHandle.m_file->m_fileName);
+        cbData->blockBufferMap->Delete(cbData->fileHandle.m_file->m_fileName, cbData->fileHandle);
         DBGLOG("ignore exists file %s success!", cbData->fileHandle.m_file->m_fileName.c_str());
         delete cbData;
         cbData = nullptr;
@@ -759,7 +759,7 @@ void SmbStatCb(struct smb2_context *smb2, int status, void *data, SmbWriterCommo
         DBGLOG("restore policy is OVERWRITE_OLDER, skip, file %s dstTime(%d) > srcTime(%d).",
             cbData->fileHandle.m_file->m_fileName.c_str(), st->smb2_mtime, cbData->fileHandle.m_file->m_mtime);
         ++cbData->controlInfo->m_noOfFilesWriteSkip;
-        cbData->blockBufferMap->Delete(cbData->fileHandle.m_file->m_fileName);
+        cbData->blockBufferMap->Delete(cbData->fileHandle.m_file->m_fileName, cbData->fileHandle);
         cbData->fileHandle.m_file->SetDstState(FileDescState::WRITE_SKIP);
         delete cbData;
         cbData = nullptr;

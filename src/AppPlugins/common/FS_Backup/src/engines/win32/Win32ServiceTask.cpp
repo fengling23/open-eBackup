@@ -1218,7 +1218,7 @@ bool Win32ServiceTask::WriteSingleSubStream(const std::string& dstFile, const st
         // write stream data
         BOOL writeResult = ::WriteFile(hFile, buffer, readLen, &bytesWritten, NULL);
         if (!writeResult) {
-            std::wcerr << L"Failed to write to ADS stream. Error: " << GetLastError() << std::endl;
+            ERRLOG("Failed to write to ADS stream. Error: %d", GetLastError());
             CloseHandle(hFile);
             return false;
         }
@@ -1227,8 +1227,8 @@ bool Win32ServiceTask::WriteSingleSubStream(const std::string& dstFile, const st
     } while (!isLast);
     // stream write end
     ::CloseHandle(hFile);
-    INFOLOG("Write substream finish. %s", FileSystemUtil::Utf16ToUtf8(dstPathW).c_str());
     adsOffset = nextOffset;
-    INFOLOG("Get next stream offset: %llu", adsOffset);
+    DBGLOG("Write substream finish. %s,Get next stream offset: %llu",
+        FileSystemUtil::Utf16ToUtf8(dstPathW).c_str(), adsOffset);
     return true;
 }

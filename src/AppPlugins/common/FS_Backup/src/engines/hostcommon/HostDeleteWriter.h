@@ -57,7 +57,7 @@ private:
     std::atomic<uint64_t>       m_deleteFailedDir { 0 };
     std::atomic<uint64_t>       m_deleteFile { 0 };
     std::atomic<uint64_t>       m_deleteFailedFile { 0 };
-    
+
     std::shared_ptr<Module::JobScheduler> m_jsPtr;
     std::shared_ptr<HostBackupAdvanceParams> m_srcAdvParams;
     std::shared_ptr<HostBackupAdvanceParams> m_dstAdvParams;

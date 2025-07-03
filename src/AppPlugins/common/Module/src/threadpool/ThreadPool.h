@@ -42,7 +42,7 @@ namespace Module {
     using STPOutput = std::shared_ptr< UnlimitedQueue<ExecutableItem> >;
     using STPInput = SingleItemQueue<ExecutableItem>;
 
-    class ThreadPool {
+    class AGENT_API ThreadPool {
     public:
         explicit ThreadPool(size_t nThreads);
         std::thread** m_Threads = NULL;

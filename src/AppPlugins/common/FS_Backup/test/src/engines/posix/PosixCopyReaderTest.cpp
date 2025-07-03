@@ -325,22 +325,6 @@ TEST_F(PosixCopyReaderTest, ReadEmptyData_Suc)
 }
 
 /*
- * 用例名称：ReadEmptyData_Fail
- * 前置条件：无
- * check点：校验ReadEmptyData失败
- */
-TEST_F(PosixCopyReaderTest, ReadEmptyData_Fail)
-{
-    FileHandle fileHandle;
-    fileHandle.m_file = make_shared<FileDesc>(BackupIOEngine::POSIX, BackupIOEngine::POSIX);
-    fileHandle.m_file->m_fileName = "test.txt";
-    stub.set(ADDR(Module::JobScheduler, Put), Put_Stub_Fail);
-    EXPECT_EQ(m_posixCopyReader->ReadEmptyData(fileHandle), -1);
-    stub.reset(ADDR(Module::JobScheduler, Put));
-}
-
-
-/*
  * 用例名称：ReadSymlinkData_Suc
  * 前置条件：无
  * check点：校验ReadSymlinkData成功

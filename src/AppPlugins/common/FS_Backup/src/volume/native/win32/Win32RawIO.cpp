@@ -491,6 +491,13 @@ static bool AttachVirtualDiskAndGetVolumeDevicePath(
     std::string& volumeDevicePath,
     const std::string& shareName)
 {
+    // 检查挂载点是否有挂载残留的虚拟磁盘，如果有则卸载
+    ErrCodeType errCode = ERROR_SUCCESS;
+    if (rawio::win32::VirtualDiskAttached(virtualDiskFilePath, shareName) &&
+        !rawio::win32::DetachVirtualDiskCopy(virtualDiskFilePath, errCode)) {
+        ERRLOG("failed to detach virtual disk copy, error %d", errCode);
+        return false;
+    }
     std::string physicalDrivePath;
     ErrCodeType errorCode = ERROR_SUCCESS;
     if (!rawio::win32::VirtualDiskAttached(virtualDiskFilePath, shareName) &&

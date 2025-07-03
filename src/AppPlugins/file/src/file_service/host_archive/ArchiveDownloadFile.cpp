@@ -142,12 +142,12 @@ bool ArchiveDownloadFile::StartDownloadMeta(const std::string& outputPath, const
 #ifdef WIN32
         controlfile = GetCacheRepoRootPath(m_cacheFsPath) + dir_sep + ARCHIVE_DOWNLOAD_FOLDER + controlfile;
 #endif
-        INFOLOG("parse control file : %s", controlfile.c_str());
         std::map<std::string, ControlFileData> ctrlFileMap; // record file info for one control file
         if (!GetFileListFromCtrl(controlfile, ctrlFileMap)) {
+            ERRLOG("parse control file fail : %s", controlfile.c_str());
             return false;
         }
-        INFOLOG("ctrlFileMapSize : %d", ctrlFileMap.size());
+        DBGLOG("ctrlFileMapSize : %d control file : %s", ctrlFileMap.size(), controlfile.c_str());
         if (!DownloadFile(outputPath, ctrlFileMap)) {
             ERRLOG("DownloadFile failed controlfile: %s", controlfile.c_str());
             return false;
