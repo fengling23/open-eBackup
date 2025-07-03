@@ -46,10 +46,10 @@ from kingbase.common.models import RestoreProgress
 from kingbase.common.util import resource_util
 from kingbase.common.util.get_html_result_utils import execute_cmd_and_parse_res
 from kingbase.common.util.resource_util import check_file_path, check_dir_path, get_conf_item_status, \
-    check_black_list, \
-    check_is_path_exists, create_soft_link
-from kingbase.common.util.resource_util import check_special_character, check_white_list, get_parallel_process, \
-    get_sys_rman_configuration_item, get_db_version_id_and_system_id
+    check_black_list, check_is_path_exists, create_soft_link, \
+    check_special_character, check_white_list, get_parallel_process, \
+    get_sys_rman_configuration_item, get_db_version_id_and_system_id, \
+    get_value_in_copy_extend_info
 
 if platform.system() == "Linux":
     import pwd
@@ -720,13 +720,17 @@ class KingbaseRestoreService:
         return local_ips
 
     @staticmethod
-    def convert_timestamp_to_datetime(s_timestamp):
+    def convert_timestamp_to_int(s_timestamp):
         try:
             int_s_time = int(s_timestamp)
         except ValueError as ex:
             LOGGER.exception(f"Timestamp parameter: {s_timestamp} is invalid when converting.")
             raise Exception("Timestamp parameter is invalid") from ex
-        return datetime.datetime.fromtimestamp(int_s_time).strftime(KbConst.RECOVERY_TARGET_TIME_FORMATTER)
+        return int_s_time
+
+    @staticmethod
+    def convert_timestamp_to_datetime(s_timestamp):
+        return datetime.datetime.fromtimestamp(s_timestamp).strftime(KbConst.RECOVERY_TARGET_TIME_FORMATTER)
 
     @staticmethod
     def write_progress_info(cache_path, file_name, context: RestoreProgress):
@@ -1134,7 +1138,6 @@ class KingbaseRestoreService:
     def restore_single_or_primary_node_by_sys_rman(job_dict, pid, cache_path, db_install_path, db_data_path):
         LOGGER.info(f"Restore single or primary node...")
         # 0、副本仓挂载到kbbr_repo/backup/kingbase
-        timestamp = job_dict.get("extendInfo", {}).get("restoreTimestamp")
         if KingbaseRestoreService.is_log_restore(job_dict):
             KingbaseRestoreService.log_restore_mount_copies(job_dict, cache_path, pid)
         else:
@@ -1143,7 +1146,12 @@ class KingbaseRestoreService:
         # 1、用sys_rman恢复备份副本
         sys_rman_conf_path = os.path.join(job_dict["repo_path"], KbConst.SYSRMAN_CONF_FILE_NAME)
         sys_rman_path = os.path.join(db_install_path, KbConst.BIN_DIR_NAME, KbConst.SYS_RMAN_NAME)
-        recovery_timestamp = int(job_dict.get("copies", "")[-1].get("extendInfo", {}).get("backupTime"))
+        recovery_timestamp = int(get_value_in_copy_extend_info(job_dict.get("copies", "")[-1], "backupTime"))
+        recovery_timestamp = KingbaseRestoreService.convert_timestamp_to_int(recovery_timestamp)
+        recovery_timestamp += 2  # 防止sys_rman因日志.backup文件和backup.info中stop time可能出现一秒误差而使用上一个副本恢复
+        restore_timestamp = job_dict.get("extendInfo", {}).get("restoreTimestamp")
+        if restore_timestamp:
+            recovery_timestamp = int(restore_timestamp)
         recovery_time = KingbaseRestoreService.convert_timestamp_to_datetime(recovery_timestamp)
         parallel_process = get_parallel_process(job_dict)
         LOGGER.info(f"Begin to execute the restore_command, pid: {pid}.")
@@ -1187,7 +1195,7 @@ class KingbaseRestoreService:
 
     @staticmethod
     def init_sys_rman_task(job_dict, db_install_path, db_system_user, job_id):
-        new_copy = job_dict.get("copies", "")[-1].get("extendInfo", {}).get("new_copy")
+        new_copy = get_value_in_copy_extend_info(job_dict.get("copies", "")[-1], "new_copy")
         if new_copy == KbConst.IS_NEW_COPY:
             sys_backup_sh_path = os.path.join(db_install_path, "bin", "sys_backup.sh")
             sql_cmd = f"su - {db_system_user} -c'{sys_backup_sh_path} init'"
@@ -1233,14 +1241,14 @@ class KingbaseRestoreService:
 
     @staticmethod
     def mount_copies(job_dict, pid):
-        db_system_id = job_dict.get("copies", "")[-1].get("extendInfo", {}).get("db_system_id")
-        backup_path = os.path.join(job_dict["repo_path"], KbConst.BACKUP_DIR_NAME)
-        archive_path = os.path.join(job_dict["repo_path"], KbConst.ARCHIVE_DIR_NAME)
-        os_user_name = KingbaseRestoreService.parse_os_user(job_dict)
         copies = job_dict.get("copies")
         if not copies:
             LOGGER.error(f"The copies value in the param file is empty or does not exist.")
             raise Exception("The copies value in the param file is empty or does not exist")
+        db_system_id = get_value_in_copy_extend_info(copies[-1], "db_system_id")
+        backup_path = os.path.join(job_dict["repo_path"], KbConst.BACKUP_DIR_NAME)
+        archive_path = os.path.join(job_dict["repo_path"], KbConst.ARCHIVE_DIR_NAME)
+        os_user_name = KingbaseRestoreService.parse_os_user(job_dict)
         copy_mount_path = KingbaseRestoreService.get_copy_mount_paths(
             copies[-1], RepositoryDataTypeEnum.DATA_REPOSITORY.value)[0]
         # backup/archive路径创建软连接
@@ -1254,14 +1262,14 @@ class KingbaseRestoreService:
 
     @staticmethod
     def log_restore_mount_copies(job_dict, cache_path, pid):
-        db_system_id = job_dict.get("copies", "")[0].get("extendInfo", {}).get("db_system_id", "")
-        backup_path = os.path.join(job_dict["repo_path"], KbConst.BACKUP_DIR_NAME)
-        archive_path = os.path.join(job_dict["repo_path"], KbConst.ARCHIVE_DIR_NAME)
-        os_user_name = KingbaseRestoreService.parse_os_user(job_dict)
         copies = job_dict.get("copies", [])
         if not copies:
             LOGGER.error(f"The copies value in the param file is empty or does not exist.")
             raise Exception("The copies value in the param file is empty or does not exist")
+        db_system_id = get_value_in_copy_extend_info(copies[0], "db_system_id")
+        backup_path = os.path.join(job_dict["repo_path"], KbConst.BACKUP_DIR_NAME)
+        archive_path = os.path.join(job_dict["repo_path"], KbConst.ARCHIVE_DIR_NAME)
+        os_user_name = KingbaseRestoreService.parse_os_user(job_dict)
         # 复制数据/日志副本至cache仓
         KingbaseRestoreService.copy_data_copy_to_cache_repository(copies, cache_path, db_system_id, pid)
         KingbaseRestoreService.copy_log_copy_to_cache_repository(copies, cache_path, db_system_id, pid)
@@ -1287,7 +1295,13 @@ class KingbaseRestoreService:
     def copy_log_copy_to_cache_repository(copies, cache_path, db_system_id, pid):
         # 复制日志副本到cache仓
         log_copy_mount_paths = []
-        for tmp_copy in copies[1:]:
+        log_copies = []
+        for tmp_copy in copies:
+            for repo in tmp_copy.get("repositories", []):
+                tmp_repo_type = repo.get("repositoryType")
+                if tmp_repo_type == RepositoryDataTypeEnum.LOG_REPOSITORY.value:
+                    log_copies.append(tmp_copy)
+        for tmp_copy in log_copies:
             tmp_log_copies = KingbaseRestoreService.get_copy_mount_paths(
                 tmp_copy, RepositoryDataTypeEnum.LOG_REPOSITORY.value)
             log_copy_mount_paths.extend(tmp_log_copies)

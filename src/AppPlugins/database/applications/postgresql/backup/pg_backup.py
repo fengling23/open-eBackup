@@ -364,6 +364,9 @@ class PgBackup(object):
     @exter_attack
     def allow_backup_in_local_node(self):
         if not self.check_params():
+            body_err = ErrorCode.PLUGIN_CANNOT_BACKUP_ERR.value
+            message = "Param error."
+            self.set_action_result(ExecuteResultEnum.INTERNAL_ERROR.value, body_err, message)
             LOGGER.error(f"Check the path, IP address, and port!")
             return False
         # 查询是否开启数据库
@@ -926,7 +929,21 @@ class PgBackup(object):
         return True
 
     def get_table_space(self):
-        sql_cmd = "\\db"
+        # postgresql查询表空间命令为：\db，使用psql连接时增加-E参数可以查看\db对应的SQL语句
+        # \db命令对应的SQL语句为：
+        # SELECT spcname AS "Name",
+        #   pg_catalog.pg_get_userbyid(spcowner) AS "Owner",
+        #   pg_catalog.pg_tablespace_location(oid) AS "Location"
+        # FROM pg_catalog.pg_tablespace
+        # ORDER BY 1;
+        # 直接使用SQL命令查询，避免中英文配置导致的区别
+        # postgresql查询执行时，会发生自动大小写转换或者双引号被抹去
+        #    name    |  owner   |          location
+        # ------------+----------+----------------------------
+        # data1      | postgres | /usr/fannanyue/table_space
+        # pg_default | postgres |
+        sql_cmd = 'SELECT spcname AS name, pg_catalog.pg_get_userbyid(spcowner) AS owner, \
+                        pg_catalog.pg_tablespace_location(oid) AS location FROM pg_catalog.pg_tablespace ORDER BY 1;'
         pg_sql = self.get_pg_sql()
         return_code, std_out, std_err = pg_sql.exec_sql_cmd(self._os_user_name, sql_cmd, pager_off=True)
         if return_code != CmdRetCode.EXEC_SUCCESS.value:
@@ -935,9 +952,9 @@ class PgBackup(object):
         all_table_space = pg_sql.parse_html_result(std_out)
         table_space = dict()
         for tb_sp in all_table_space:
-            tb_sp_name = tb_sp.get("Name")
+            tb_sp_name = tb_sp.get("name")
             if tb_sp_name and not tb_sp_name.startswith("pg_"):
-                table_space[tb_sp_name] = tb_sp.get("Location")
+                table_space[tb_sp_name] = tb_sp.get("location")
         LOGGER.info(f"Get table space:{table_space}")
         return table_space
 
@@ -1557,6 +1574,8 @@ class PgBackup(object):
 
     def backup_action(self):
         if not self.check_params():
+            message = "Param error."
+            self.set_backup_result(SubJobStatusEnum.FAILED.value, ErrorCode.PLUGIN_CANNOT_BACKUP_ERR.value, message)
             LOGGER.error(f"Check the path, IP address, and port!")
             return False
         # 备份状态设置为备份中

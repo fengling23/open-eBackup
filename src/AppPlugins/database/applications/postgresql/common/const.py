@@ -116,7 +116,7 @@ class PgConst:
     RESTORE_SPEED_FILE = "RestoreSpeed"
     # 路径黑名单
     PATH_BLACK_LIST = r"^/$|^/bin$|^/bin/.*|^/boot$|^/boot/.*|^/dev$|^/dev/.*|^/etc$|^/etc/.*|" \
-                      r"^/lib$|^/lib/.*|^/lib64$|^/lib64/.*|^/lost+found$|^/lost+found/.*|^/media$|^/media/.*|" \
+                      r"^/lib$|^/lib/.*|^/lib64$|^/lib64/.*|^/lost+found$|^/lost+found/.*|" \
                       r"^/proc$|^/proc/.*|^/root$|^/run$|" \
                       r"^/sbin$|^/sbin/.*|^/selinux$|^/selinux/.*|^/srv$|^/srv/.*|^/sys$|^/sys/.*|" \
                       r"^/usr$|^/usr/bin$|^/usr/include$|^/usr/lib$|^/usr/local$|" \

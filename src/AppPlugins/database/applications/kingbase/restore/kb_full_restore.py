@@ -20,7 +20,7 @@ from kingbase.common.const import KbConst
 from kingbase.common.kb_exception import ErrCodeException
 from kingbase.common.models import RestoreProgress
 from kingbase.common.util.kb_decorators import restore_exception_decorator
-from kingbase.common.util.resource_util import get_sys_rman_configuration_item
+from kingbase.common.util.resource_util import get_sys_rman_configuration_item, get_value_in_copy_extend_info
 from kingbase.restore.kb_restore_base import RestoreBase
 from kingbase.restore.kb_restore_process import KingbaseRestoreProcess
 from kingbase.restore.kb_restore_service import KingbaseRestoreService
@@ -66,8 +66,9 @@ class FullRestore(RestoreBase):
         tgt_role = KingbaseRestoreService.get_current_node_role(self.job_dict)
 
         # 区分新老副本
-        new_copy = copies[-1].get("extendInfo", {}).get("new_copy")
+        new_copy = get_value_in_copy_extend_info(copies[-1], "new_copy")
         if new_copy == KbConst.IS_NEW_COPY:
+            LOGGER.info("Current copy is new.")
             repo_path = get_sys_rman_configuration_item(db_install_path, self.pid)
             self.job_dict["repo_path"] = repo_path
             KingbaseRestoreProcess.recovery_by_sys_rman(self.job_dict, self.pid, cache_path,
@@ -78,6 +79,7 @@ class FullRestore(RestoreBase):
                                                        RestoreProgress(progress=NumberConst.HUNDRED,
                                                                        message="exec restore completed"))
         else:
+            LOGGER.info("Current copy is old.")
             self.recovery_by_cp_command(db_install_path, db_data_path, copy_mount_path, cache_path, tgt_role)
 
         LOGGER.info("Execute restore task of full or incr copy success.")
