@@ -34,10 +34,14 @@ import {
   startsWith,
   trim,
   reject,
-  set
+  set,
+  map,
+  isArray,
+  uniqBy
 } from 'lodash';
 import {
   CommonConsts,
+  MultiCluster,
   Page_Size_Options,
   Table_Size,
   ThemeEnum
@@ -1929,6 +1933,21 @@ export function extendNodeParams(node, item) {
   return item;
 }
 
+// 构造文件系统浏览节点
+export function extendFileSystemNodeParams(item) {
+  item.name = item.path;
+  item.label = item.path;
+  item.rootPath =
+    item.parentPath === '/'
+      ? `${item.parentPath}${item.path}`
+      : `${item.parentPath}/${item.path}`;
+  item.isLeaf = item.type !== RestoreFileType.Directory;
+  item.children = item.type === RestoreFileType.Directory ? [] : null;
+  item.contentToggleIcon = getFileIcon(item);
+  item.hidden = item.type !== RestoreFileType.Directory;
+  return item;
+}
+
 // sqlserver日志副本/差异副本的手动归档入口要屏蔽
 export function hideSqlserverArchive(data) {
   return (
@@ -2277,4 +2296,164 @@ export function hideE6000Func(appUtilsService, data, isAll) {
     return true;
   }
   return false;
+}
+
+export function getAgentEndpoint(item): string {
+  return MultiCluster.isMulti &&
+    item.extendInfo?.scenario === DataMap.proxyHostType.builtin.value &&
+    item.extendInfo?.agentIpList
+    ? item.extendInfo?.agentIpList
+    : item.endpoint;
+}
+
+export function getAgentFromChildren(dependenciesChilden: any[]): any[] {
+  const agents = [];
+  each(dependenciesChilden, (child: any) => {
+    if (isArray(child.dependencies?.agents)) {
+      agents.push(...child.dependencies?.agents);
+    } else if (isArray(child.dependencies?.hosts)) {
+      agents.push(...child.dependencies?.hosts);
+    }
+  });
+  // 去重
+  return uniqBy(agents, 'uuid');
+}
+
+export function getOceanBaseAgents(resource): any[] {
+  const agents = [];
+  if (isArray(resource.dependencies?.clientAgents)) {
+    agents.push(...resource.dependencies?.clientAgents);
+  }
+  if (isArray(resource.dependencies?.serverAgents)) {
+    agents.push(...resource.dependencies?.serverAgents);
+  }
+  if (
+    isJson(resource.extendInfo?.clientAgents) &&
+    isArray(JSON.parse(resource.extendInfo?.clientAgents))
+  ) {
+    agents.push(...JSON.parse(resource.extendInfo?.clientAgents));
+  }
+  if (
+    isJson(resource.extendInfo?.serverAgents) &&
+    isArray(JSON.parse(resource.extendInfo?.serverAgents))
+  ) {
+    agents.push(...JSON.parse(resource.extendInfo?.serverAgents));
+  }
+  return uniqBy(agents, 'uuid');
+}
+
+/**
+ *
+ * @param resource 资源
+ * @param key 需要获取的属性key，默认uuid
+ * @returns
+ */
+export function getResourceAgent(resource, key = 'uuid'): string {
+  if (!resource) {
+    return '';
+  }
+
+  const resAgents = isJson(resource.extendInfo?.resAgents)
+    ? JSON.parse(resource.extendInfo.resAgents)
+    : [];
+
+  const resChildren = isJson(resource.extendInfo?.resChildren)
+    ? JSON.parse(resource.extendInfo?.resChildren)
+    : [];
+
+  if (!isEmpty(resAgents) && isArray(resAgents)) {
+    return map(resAgents, key).join(', ');
+  }
+
+  if (!isEmpty(resChildren) && isArray(resChildren)) {
+    return map(getAgentFromChildren(resChildren), key).join(', ');
+  }
+
+  // dependencies agents处理
+  if (
+    !isEmpty(resource.dependencies?.agents) &&
+    isArray(resource.dependencies?.agents)
+  ) {
+    const agents = resource.dependencies?.agents;
+    return map(agents, key).join(', ');
+  }
+
+  // dependencies children处理
+  if (
+    !isEmpty(resource.dependencies?.children) &&
+    isArray(resource.dependencies?.children)
+  ) {
+    const agents = getAgentFromChildren(resource.dependencies?.children);
+    return map(agents, key).join(', ');
+  }
+
+  // dependencies hosts处理
+  if (
+    !isEmpty(resource.dependencies?.hosts) &&
+    isArray(resource.dependencies?.hosts)
+  ) {
+    const agents = resource.dependencies?.hosts;
+    return map(agents, key).join(', ');
+  }
+
+  //dependencies clusterAgent处理
+  if (
+    !isEmpty(resource.dependencies?.clusterAgent) &&
+    isArray(resource.dependencies?.clusterAgent)
+  ) {
+    const agents = resource.dependencies?.clusterAgent;
+    return map(agents, key).join(', ');
+  }
+
+  const clusterAgents = isJson(resource.extendInfo?.clusterAgent)
+    ? JSON.parse(resource.extendInfo?.clusterAgent)
+    : [];
+  if (!isEmpty(clusterAgents) && isArray(clusterAgents)) {
+    return map(clusterAgents, key).join(', ');
+  }
+
+  // oceanbase特殊处理
+  if (
+    includes(
+      [
+        DataMap.Resource_Type.OceanBaseCluster.value,
+        DataMap.Resource_Type.OceanBaseTenant.value
+      ],
+      resource.subType
+    )
+  ) {
+    const agents = getOceanBaseAgents(resource);
+    if (!isEmpty(agents)) {
+      return map(agents, key).join(', ');
+    }
+  }
+
+  return resource.environment ? resource.environment[key] : '';
+}
+
+export function extendCustomAgent(resource) {
+  if (!resource) {
+    return;
+  }
+  assign(resource, {
+    customAgentId: getResourceAgent(resource, 'uuid'),
+    customAgentName: getResourceAgent(resource, 'name')
+  });
+}
+
+// windows操作系统oracle表级恢复屏蔽
+export function hiddenOracleTableLevelRestore(resource) {
+  if (
+    !resource ||
+    !includes(
+      [
+        DataMap.Resource_Type.oracle.value,
+        DataMap.Resource_Type.oracleCluster.value
+      ],
+      resource.sub_type
+    )
+  ) {
+    return false;
+  }
+  return resource.environment_os_type === DataMap.Os_Type.windows.value;
 }

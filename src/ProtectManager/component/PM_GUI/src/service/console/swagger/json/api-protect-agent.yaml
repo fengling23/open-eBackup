@@ -1373,6 +1373,57 @@ paths:
           description: ''
           schema:
             type: string
+  /v1/host-agent/action/check-host-modification:
+    put:
+      x-dr-role: 'N'
+      x-product: OceanProtect X8000,OceanProtect X6000,OceanProtect X3000
+      x-dm-role: 'N'
+      x-impact-subsystem: 不影响
+      x-access-port: 25081
+      x-auth-required: 'Y'
+      x-rd-admin-role: 'N'
+      x-auditor-role: 'N'
+      x-dp-admin-role: 'Y'
+      x-public-api: 'Y'
+      x-sysadmin-role: 'Y'
+      tags:
+        - client-manager-api
+      summary: 检查主机是否MD5值有差异（主机是否被零时修改过）
+      description: |-
+        检查主机是否MD5值有差异（主机是否被零时修改过）
+        修改过的主机可能会更新、修改应用类型失败，此接口用于提前检查
+      operationId: checkAgentModificationUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - name: X-Auth-Token
+          in: header
+          description: Access token
+          required: true
+          type: string
+        - in: body
+          name: params
+          description: 处理检查agent是否被修改检查任务参数
+          required: true
+          schema:
+            $ref: '#/definitions/CheckHostModificationParam'
+            originalRef: AgentRegisterConnectionParam
+      responses:
+        '200':
+          description: OK
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - Authorization:
+            - global
 securityDefinitions:
   Authorization:
     type: apiKey
@@ -2447,3 +2498,16 @@ definitions:
         items:
           type: string
         description: 按钮名称列表
+  CheckHostModificationParam:
+    allOf:
+      - $ref: '#/definitions/IpInfoParam'
+      - type: object
+        properties:
+          ipType:
+            type: string
+          osType:
+            type: string
+          agentId:
+            type: string
+          macs:
+            type: string
