@@ -17,9 +17,11 @@ import time
 
 from bson import decode_file_iter, CodecOptions
 
-from common.common import clean_dir, read_tmp_json_file
-from common.common_models import SubJobModel, CopyInfoRepModel, ReportCopyInfoModel, Copy
-from common.const import SubJobTypeEnum, SubJobPolicyEnum, RpcParamKey, BackupTypeEnum
+from common.common import (clean_dir, read_tmp_json_file, output_execution_result_ex, clean_dir_not_walk_link,
+                           output_result_file)
+from common.common_models import (SubJobModel, CopyInfoRepModel, ReportCopyInfoModel, Copy, RepositoryPath,
+                                  ScanRepositories)
+from common.const import SubJobTypeEnum, SubJobPolicyEnum, RpcParamKey, BackupTypeEnum, AuthType, RepositoryDataTypeEnum
 from common.file_common import create_dir_recursive
 from common.util.backup import backup, query_progress
 from common.util.backup_utils import BackupStatus
@@ -30,7 +32,7 @@ from mongodb.comm.const import TMP_MOUNT_PATH, ErrorCode, MongoDBCode, INSTANCE_
 from mongodb.comm.exception_err import DBAuthenticationError, DBConnectionError
 from mongodb.comm.mongo_executor import DB
 from mongodb.comm.utils import read_file_with_lock, write_file_with_lock, get_previous_copy_info, FileLock, \
-    output_result_ignore_exists
+    output_result_ignore_exists, check_mount, get_last_copy_info
 from mongodb.service.backup.snapshot import Snap
 
 
@@ -40,6 +42,7 @@ class MetaBackup:
         self.lvms = []
         self.snap_lvms = []
         self.dump = None
+        self.pid = pid
         self.cmd = Cmd(pid)
         self.snap = Snap(self.cmd)
         self.param = param_obj
@@ -179,7 +182,7 @@ class MetaBackup:
             return ErrorCode.PARAMS_IS_INVALID.value, "Not suitable user."
         ret, _ = self.cmd.check_mongo_tool(mongodump_bin_dir)
         if not ret:
-            LOGGER.error("Not find mongodb backup tools in this node, job id: %s", self.job_id)
+            LOGGER.error(f"Not find mongodb backup tools in this node, job id: {self.job_id}.")
             return ErrorCode.NOT_SUPPORT_OPLOG.value, "No backup tool in node, not support log backup."
         inst_handlers = self.get_execute_handlers()
         for handler in inst_handlers:
@@ -211,6 +214,12 @@ class MetaBackup:
             return ""
         return data_path[0]
 
+    def get_meta_repo(self):
+        meta_path = self.param.get_meta_path()
+        if not meta_path:
+            return ""
+        return meta_path[0]
+
     def gen_tmp_mount_path(self, snap_name):
         cache_path = TMP_MOUNT_PATH
         tmp_mount = os.path.join(cache_path, self.param.job_id, snap_name)
@@ -239,6 +248,7 @@ class MetaBackup:
         return dirs
 
     def get_pre_copy_info(self):
+        """获取上一次的副本信息"""
         previous_copy = get_previous_copy_info(
             self.param.job_id,
             self.param.protect_object,
@@ -246,19 +256,30 @@ class MetaBackup:
         )
         return previous_copy
 
+    def get_pre_log_copy_info(self):
+        """获取上一次日志副本的信息"""
+        try:
+            previous_log_copy = get_last_copy_info(
+                self.param.job_id,
+                self.param.protect_object,
+            )
+            return previous_log_copy
+        except Exception:
+            return {}
+
     def check_backup_type(self):
         if self.backup_type == BackupTypeEnum.FULL_BACKUP.value:
-            LOGGER.info("Full backup, do nothing, job id: %s", self.job_id)
+            LOGGER.info(f"Full backup, do nothing, job id: {self.job_id}.")
             return MongoDBCode.SUCCESS.value, "Full backup no need check backup type"
         last_copy = self.get_pre_copy_info()
-        LOGGER.info("Check backup type last copy id: %s, job id: %s",
-                    last_copy.get("extendInfo", {}).get("copyId", ""), self.job_id)
+        last_copy_id = last_copy.get("extendInfo", {}).get("copyId", "")
+        LOGGER.info(f"Check backup type last copy id: {last_copy_id}, job id: {self.job_id}.")
         if not last_copy:
             return ErrorCode.LOG_TO_FULL_ERR.value, ""
         last_lsn = last_copy.get("extendInfo", {}).get("lastLsn")
-        LOGGER.info("Check backup type last lsn: %s, job id: %s", last_lsn, self.job_id)
+        LOGGER.info(f"Check backup type last lsn: {last_lsn}, job id: {self.job_id}.")
         if not self.find_lsn(last_lsn):
-            LOGGER.warning("Not all backup instance find lsn, need to full backup, job id: %s", self.job_id)
+            LOGGER.warning(f"Not all backup instance find lsn, need to full backup, job id: {self.job_id}.")
             return ErrorCode.LOG_TO_FULL_ERR.value, ""
         return MongoDBCode.SUCCESS.value, "Check backup type success."
 
@@ -270,9 +291,9 @@ class MetaBackup:
                 continue
             shard_index = handle.get_shard_index()
             lsn = last_lsn.get(shard_index)
-            LOGGER.info("Last lsn: %s, shard_index: %s, job id: %s", lsn, shard_index, self.job_id)
+            LOGGER.info(f"Last lsn: {lsn}, shard_index: {shard_index}, job id: {self.job_id}.")
             if not handle.find_ts(lsn):
-                LOGGER.error("No find last lsn, job id: %s", self.job_id)
+                LOGGER.error(f"No find last lsn, job id: {self.job_id}.")
                 return False
         return True
 
@@ -329,12 +350,15 @@ class MetaBackup:
         write_file_with_lock(cache_file, cont)
 
     def record_lvms_info(self, lvms_info):
-        cont = self.read_cache_info()
-        if not cont:
-            cont = {"lvms": lvms_info}
-        else:
-            cont.get("lvms", []).extend(lvms_info)
-        self.write_cache_cont(cont)
+        cache_file = os.path.join(self.get_cache_repo(), self.param.job_id)
+        lock_file = ".".join((cache_file, "lock"))
+        with FileLock(lock_file):
+            cont = read_tmp_json_file(cache_file)
+            if cont:
+                cont.get("lvms", []).extend(lvms_info)
+            else:
+                cont = {"lvms": lvms_info}
+            output_result_ignore_exists(cache_file, cont)
 
     def snap_backup(self):
         self.get_lvms()
@@ -345,13 +369,13 @@ class MetaBackup:
         for lvm_info in self.lvms:
             code, msg = self.create_snap(lvm_info)
             if code:
-                LOGGER.error("Create snap failed with ret code %s, err: %s, job id: %s.", code, msg, self.job_id)
+                LOGGER.error(f"Create snap failed with ret code {code}, err: {msg}, job id: {self.job_id}.")
                 return code, msg
         # 记录lsn、数据归档
         for lvm_info in self.lvms:
             code, msg = self.archive_data(lvm_info)
             if code:
-                LOGGER.error("Archive backup data failed with ret code %s, err: %s, job id: %s", code, msg, self.job_id)
+                LOGGER.error(f"Archive backup data failed with ret code {code}, err: {msg}, job id: {self.job_id}.")
                 return code, msg
         # 将备份元信息写入cache 仓
         self.record_lvms_info(self.lvms)
@@ -359,9 +383,14 @@ class MetaBackup:
 
     def create_snap(self, lvm_info):
         lvm_size, snap_name, lv_path = self.prepare_snap_args(lvm_info)
+        # 如果存在就跳过
+        snap_lvm = self.snap.get_lvm_info(snap_name)
+        if snap_lvm:
+            lvm_info.update({"snap_name": snap_name})
+            return MongoDBCode.SUCCESS.value, "Backup success"
         code, msg = self.snap.create_snap_shot(lvm_size, snap_name, lv_path)
         if code:
-            LOGGER.error("Backup failed with create snap err: %s, job id: %s.", msg, self.job_id)
+            LOGGER.error(f"Backup failed with create snap err: {msg}, job id: {self.job_id}.")
             return code, msg
         lvm_info.update({"snap_name": snap_name})
         return MongoDBCode.SUCCESS.value, "Backup success"
@@ -370,15 +399,16 @@ class MetaBackup:
         snap_name = lvm_info.get("snap_name", "")
         snap_lvm = self.snap.get_lvm_info(snap_name)
         if not snap_lvm:
-            err_msg = f"Backup failed, lv:%s not find, job id: %s." % (snap_name, self.job_id)
+            err_msg = f"Backup failed, lv: {snap_name} not find, job id: {self.job_id}."
             LOGGER.error(err_msg)
             return ErrorCode.FAILED_COPY_DATA.value, "Backup failed with error snap."
         snap_path = snap_lvm.get("lv_path")
         tmp_mount = self.gen_tmp_mount_path(snap_name)
-        ret = self.snap.mount_lvm(snap_path, tmp_mount, lvm_info.get("fs_type", ""))
-        if not ret:
-            LOGGER.error("Mount snap failed, job id: %s", self.job_id)
-            return ErrorCode.ERROR_MOUNT_PATH.value, "Mount snap failed."
+        if not check_mount(tmp_mount):
+            ret = self.snap.mount_lvm(snap_path, tmp_mount, lvm_info.get("fs_type", ""))
+            if not ret:
+                LOGGER.error(f"Mount snap failed, job id: {self.job_id}.")
+                return ErrorCode.ERROR_MOUNT_PATH.value, "Mount snap failed."
         lvm_info.update({"tmp_mount": tmp_mount, "snap_path": snap_path})
         lsn_map = self.get_last_lsn()
         insts = lvm_info.get("inst", [])
@@ -392,26 +422,26 @@ class MetaBackup:
             dest = self.gen_back_dst_path(shard_index)
             backup_job_id = self.job_id + shard_index
             res = backup(backup_job_id, src, dest)
-            LOGGER.debug("Archive data start backup, shard_index: %s, job id: %s.", shard_index, self.job_id)
+            LOGGER.debug(f"Archive data start backup, shard_index: {shard_index}, job id: {self.job_id}.")
             if not res:
-                LOGGER.error("Archive back up data failed with backup tools response: %s, backup job id: %s", res,
-                             backup_job_id)
+                LOGGER.error(f"Archive back up data failed with backup tools response: {res}, "
+                             f"backup job id: {backup_job_id}.")
                 return ErrorCode.FAILED_COPY_DATA.value, "Backup failed with cp data to destination"
             status, progress, size = self.wait_backup_progress(backup_job_id)
             if status == BackupStatus.BACKUP_FAILED.value:
                 LOGGER.error(f"Archive back up data failed with backup tools return status: {status}.")
                 return ErrorCode.FAILED_COPY_DATA.value, "Backup failed with backup tools return failed."
-            LOGGER.debug("Archive data completed, shard_index: %s, job id: %s.", shard_index, self.job_id)
+            LOGGER.debug(f"Archive data completed, shard_index: {shard_index}, job id: {self.job_id}.")
         return MongoDBCode.SUCCESS.value, "Backup success with cp data to destination"
 
     def cal_lvm_ten_per_size(self, lvm_size: str):
         """计算根据卷的使用大小创建快照的大小"""
         lvm_size = lvm_size.strip().strip("m")
-        LOGGER.info(f"Total lvm size is:{lvm_size}")
+        LOGGER.info(f"Total lvm size is: {lvm_size}")
         try:
             lvm_s = float(lvm_size)
         except ValueError:
-            LOGGER.error("Exception with lvm size to float, job id: %s.", self.job_id)
+            LOGGER.error(f"Exception with lvm size to float, job id: {self.job_id}.")
             lvm_s = self.default_snap_size
         else:
             snap_per = self.param.get_lvm_percent()
@@ -419,28 +449,33 @@ class MetaBackup:
             if not snap_per:
                 snap_per = DefaultValue.SNAP_MIN_PER.value
             lvm_s = math.ceil(lvm_s * snap_per / 100)
-        LOGGER.info("Create lvm size is: %s", lvm_s)
+        LOGGER.info(f"Create lvm size is: {lvm_s}")
         return f"{lvm_s}{DefaultValue.SNAP_UNIT.value}"
 
     def dump_backup(self):
         """实现日志备份"""
-        LOGGER.debug("Begin to dump, job id: %s.", self.job_id)
+        LOGGER.debug(f"Begin to dump, job id: {self.job_id}.")
         self._parse_local_instances_status()
         handlers = self.get_execute_handlers()
         if not self.inst_handles:
-            LOGGER.error("No instance running, job id: %s.", self.job_id)
+            LOGGER.error(f"No instance running, job id: {self.job_id}.")
             return ErrorCode.NO_INSTANCE_RUNNING.value, "instance not online"
-        last_copy = self.get_pre_copy_info()
-        LOGGER.info("Last copy uuid: %s, length of last copy: %s, job id: %s.",
-                    last_copy.get("extendInfo", {}).get("copy_id", ""), len(last_copy), self.job_id)
+        # 先查找之前的日志副本，若没有则查找数据副本
+        last_log_copy = self.get_pre_log_copy_info()
+        if not last_log_copy:
+            last_copy = self.get_pre_copy_info()
+        else:
+            last_copy = last_log_copy
+        copy_uuid = last_copy.get("extendInfo", {}).get("copy_id", "")
+        LOGGER.info(f"Last copy uuid: {copy_uuid}, length of last copy: {len(last_copy)}, job id: {self.job_id}.")
         last_copy_ex = last_copy.get("extendInfo", {})
         last_lsn = last_copy_ex.get("lastLsn", {})
         if not last_lsn:
-            LOGGER.error("Not find last lsn in pre copy,it should trans to full backup, job id: %s.", self.job_id)
+            LOGGER.error(f"Not find last lsn in pre copy,it should trans to full backup, job id: {self.job_id}.")
             return ErrorCode.ERROR_INCREMENT_TO_FULL.value, "Not find lsn."
         associate = last_copy_ex.get("associatedCopies", [])
         associate.append(last_copy_ex.get("copy_id"))
-        LOGGER.info("Dump backup associate: %s, job id: %s.", associate, self.job_id)
+        LOGGER.info(f"Dump backup associate: {associate}, job id: {self.job_id}.")
         for handler in handlers:
             inst_role = handler.get_inst_type()
             if inst_role == "mongos":
@@ -448,11 +483,10 @@ class MetaBackup:
             shard_index = handler.get_shard_index()
             pre_lsn = last_lsn.get(shard_index)
             dst = self.gen_back_dst_path(shard_index)
-            LOGGER.debug("Execute dump with args: %s, %s, %s, job id: %s.", shard_index, pre_lsn, dst, last_lsn,
-                         self.job_id)
+            LOGGER.debug(f"Execute dump with args: {shard_index}, {pre_lsn}, {dst}, {last_lsn}, job id: {self.job_id}.")
             ret, msg = self._dump_backup(pre_lsn, dst, handler.uri, handler.get_mongodump_bin_path())
             if not ret:
-                LOGGER.error("Execute dump backup failed with err: %s, job id: %s.", msg, self.job_id)
+                LOGGER.error(f"Execute dump backup failed with err: {msg}, job id: {self.job_id}.")
                 return ErrorCode.FAILED_BACKUP_OPLOG.value, msg
         self.write_cont_to_file(associate, handlers)
         return MongoDBCode.SUCCESS.value, "Backup success"
@@ -462,7 +496,7 @@ class MetaBackup:
         lock_file = ".".join((cache_file, "lock"))
         with FileLock(lock_file):
             cont = read_tmp_json_file(cache_file)
-            LOGGER.debug("Dump backup, write cont to file, read cont: %s, job id: %s.", cont, self.job_id)
+            LOGGER.debug(f"Dump backup, write cont to file, read cont: {cont}, job id: {self.job_id}.")
             if cont:
                 insts = cont.get("inst", [])
             else:
@@ -474,9 +508,9 @@ class MetaBackup:
             for handler in handlers:
                 shard_index = handler.get_shard_index()
                 tmp_inst["inst"].append({"shardIndex": shard_index})
-                LOGGER.debug("Dump backup, write cont to file, shard_index: %s, job id: %s.", shard_index, self.job_id)
+                LOGGER.debug(f"Dump backup, write cont to file, shard_index: {shard_index}, job id: {self.job_id}.")
             tmp_inst["end_time"] = time.time()
-            LOGGER.debug("Dump backup, write cont to file, tmp_inst: %s, job id: %s.", tmp_inst, self.job_id)
+            LOGGER.debug(f"Dump backup, write cont to file, tmp_inst: {tmp_inst}, job id: {self.job_id}.")
             output_result_ignore_exists(cache_file, tmp_inst)
 
     def read_last_lsn(self, shard_index):
@@ -505,7 +539,7 @@ class MetaBackup:
             directory = INSTANCE_DIRECTORY
             for lvm in cont.get("lvms", []):
                 insts.extend(lvm.get("inst", []))
-        LOGGER.debug("Gen copy info, instances: %s, job id: %s.", insts, self.job_id)
+        LOGGER.debug(f"Gen copy info, instances: {insts}, job id: {self.job_id}.")
         first_lsns, last_lsns = self.gen_inst_lsn(insts)
         begin_time = end_time = 0
         for _, lsn in first_lsns.items():
@@ -527,7 +561,7 @@ class MetaBackup:
         }
         data_rep_rsp = self.prepare_data_rep(data_repo, directory)
         copy_info = Copy(repositories=data_rep_rsp, extendInfo=metadata, timestamp=bak_timestamp)
-        LOGGER.debug("Gen copy info , the extend info: %s, job id: %s.", metadata, self.job_id)
+        LOGGER.debug(f"Gen copy info, the extend info: {metadata}, job id: {self.job_id}.")
         return ReportCopyInfoModel(copy=copy_info, jobId=self.job_id).dict(by_alias=True)
 
     def prepare_data_rep(self, data_repo, directory):
@@ -591,8 +625,10 @@ class MetaBackup:
         for lvm_info in lvms:
             tmp_mount = lvm_info.get("tmp_mount")
             snap_lvm = lvm_info.get("snap_path")
-            umount_params.append(tmp_mount)
-            release_params.append(snap_lvm)
+            if tmp_mount:
+                umount_params.append(tmp_mount)
+            if snap_lvm:
+                release_params.append(snap_lvm)
         error_param = [''.join(umount_params), ''.join(release_params)]
         for lvm_info in lvms:
             ret, info, param = self.umount_lvm(lvm_info)
@@ -604,17 +640,17 @@ class MetaBackup:
         try:
             clean_dir(TMP_MOUNT_PATH)
         except Exception as err:
-            LOGGER.warning("Clear tmp dir failed,%s, ignore, job id: %s.", str(err), self.job_id)
+            LOGGER.warning(f"Clear tmp dir failed: {str(err)}, ignore, job id: {self.job_id}.")
         return ret, info, error_param
 
     def umount_lvm(self, lvm_info):
-        retry_num = 0
         tmp_mount = lvm_info.get("tmp_mount")
         ret = MongoDBCode.SUCCESS.value
         info = ""
         error_param = tmp_mount
-        while retry_num < 3:
-            if tmp_mount:
+        if tmp_mount and check_mount(tmp_mount):
+            retry_num = 0
+            while retry_num < 3:
                 ret, info, error_param = self.snap.umount_lvm(tmp_mount)
                 if ret == MongoDBCode.SUCCESS.value:
                     break
@@ -623,15 +659,15 @@ class MetaBackup:
         return ret, info, error_param
 
     def release_lvm(self, lvm_info):
-        retry_num = 0
         snap_lvm = lvm_info.get("snap_path")
         ret = MongoDBCode.SUCCESS.value
         info = ""
         error_param = snap_lvm
-        while retry_num < 3:
-            if snap_lvm:
+        if snap_lvm and self.snap.get_lvm_info(lvm_info.get("snap_name")):
+            retry_num = 0
+            while retry_num < 3:
                 ret, info, error_param = self.snap.release_lvm(snap_lvm)
-                LOGGER.info("release_lvm ret: %s, info: %s, error_param: %s.", ret, info, error_param)
+                LOGGER.info(f"release_lvm ret: {ret}, info: {info}, error_param: {error_param}.")
                 if ret == MongoDBCode.SUCCESS.value:
                     break
                 retry_num += 1
@@ -680,6 +716,8 @@ class MetaBackup:
 
     def _dump_backup(self, pre_lsn: tuple, dst, uri, mongo_bin_dir):
         timestamp, index = pre_lsn
+        # 抵消副本之间的时间间隔
+        timestamp = timestamp - 20
         query = '{\\"ts\\": {\\"$gt\\": {\\"$timestamp\\": {\\"t\\": %s, \\"i\\": %s}}}}' % (timestamp, index)
         ret, info = self.cmd.dump(query, mongo_bin_dir, uri, dst, self._get_node_id(uri))
         return ret, info
@@ -691,6 +729,35 @@ class MetaBackup:
         _, node_port = uri.split(":")
         node_id = node_key_map.get(node_port)
         return f"nodes_{node_id}_"
+
+    def query_scan_repositories(self):
+        # E6000适配
+        LOGGER.info(f"query_scan_repositories, pid: {self.pid}, job_id: {self.job_id}.")
+
+        if self.backup_type == BackupTypeEnum.LOG_BACKUP.value:
+            LOGGER.info(f"query_scan_repositories for log bkp, job_id: {self.job_id}.")
+            # log仓的meta区 /Database_{resource_id}_LogRepository_su{num}/{ip}/meta/{job_id}
+            meta_copy_path = os.path.join(os.path.dirname(self.get_log_repo()), self.job_id)
+            # log仓的data区 /Database_{resource_id}_LogRepository_su{num}/{ip}/{job_id}
+            data_path = self.get_log_repo()
+            # /Database_{resource_id}_LogRepository_su{num}/{ip}
+            save_path = os.path.dirname(self.get_log_repo())
+        else:
+            LOGGER.info(f"query_scan_repositories for data bkp.")
+
+            # meta/Database_{resource_id}_InnerDirectory_su{num}/source_policy_{job_id}/Context_Global_MD/{ip}
+            meta_copy_path = self.get_log_repo()
+            # data/Database_{resource_id}_InnerDirectory_su{num}/source_policy_{job_id}/Context/{ip}
+            data_path = self.get_data_repo()
+            # meta/Database_{resource_id}_InnerDirectory_su{num}/source_policy_{job_id}/Context_Global_MD/{ip}
+            save_path = self.get_meta_repo()
+
+        log_meta_copy_repo = RepositoryPath(repositoryType=RepositoryDataTypeEnum.META_REPOSITORY,
+                                            scanPath=meta_copy_path)
+        log_data_repo = RepositoryPath(repositoryType=RepositoryDataTypeEnum.DATA_REPOSITORY, scanPath=data_path)
+        scan_repos = ScanRepositories(scanRepoList=[log_data_repo, log_meta_copy_repo], savePath=save_path)
+        LOGGER.info(f"query_scan_repositories success, req_id: {self.pid}, job_id: {self.job_id}.")
+        output_result_file(self.pid, scan_repos.dict(by_alias=True))
 
 
 class InstanceHandler:
@@ -715,11 +782,11 @@ class InstanceHandler:
             mongo.connect()
         except DBConnectionError as e:
             self.status = Status.OFFLINE
-            err_msg = "Connect mongodb client failed with connection err: %s, job id: %s.", (str(e), self.job_id)
+            err_msg = f"Connect mongodb client failed with connection err: {str(e)}, job id: {self.job_id}."
             LOGGER.error(err_msg)
             raise e
         except DBAuthenticationError as e:
-            LOGGER.error("Connect mongodb client failed with authentication err, job id: %s.", self.job_id)
+            LOGGER.error(f"Connect mongodb client failed with authentication err, job id: {self.job_id}.")
             raise e
         else:
             self.status = Status.ONLINE
@@ -756,7 +823,7 @@ class InstanceHandler:
     def parse_data_lvm_info(self, snap_obj: Snap):
         data_path = self.get_inst_data_path()
         if not data_path:
-            LOGGER.debug("Process to parse data lvm info, no data_path, job id: %s.", self.job_id)
+            LOGGER.debug(f"Process to parse data lvm info, no data_path, job id: {self.job_id}.")
             return
         lvm_info = snap_obj.parse_df_info(data_path)
         if not lvm_info:
@@ -766,7 +833,10 @@ class InstanceHandler:
 
     def gen_repl_data_path(self, mount_path):
         data_path = self.get_inst_data_path()
-        relpath = os.path.relpath(data_path, mount_path)
+        if os.path.normpath(mount_path) == os.path.normpath(data_path):
+            relpath = mount_path
+        else:
+            relpath = os.path.relpath(data_path, mount_path)
         return relpath
 
     def check_oplog(self):
@@ -812,12 +882,12 @@ class InstanceHandler:
         :return: bool
         """
         if not ts:
-            LOGGER.error("Find ts is None, job id: %s.", self.job_id)
+            LOGGER.error(f"Find ts is None, job id: {self.job_id}.")
             return False
         if not self._conn:
             self.get_inst_status()
         ret = self._conn.query_oplog_ts(ts)
-        LOGGER.debug("Find ts result: %s , job id: %s", ret, self.job_id)
+        LOGGER.debug(f"Find ts result: {ret}, job id: {self.job_id}")
         return ret is not None
 
     def get_tail_ts(self):

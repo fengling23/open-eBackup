@@ -305,23 +305,25 @@ def get_bin_log_sql_time(binlog):
         binlog
     ]
     try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, errors='ignore')
         first_line = None
         last_line = None
         for line in process.stdout:
             if "server id" not in line:
                 continue
+            if not line.startswith("#"):
+                continue
             if first_line is None:
                 first_line = line
             last_line = line
         process.wait()
-        log.info(f"first_line:{first_line}")
-        log.info(f"last_line:{last_line}")
+        log.info(f"first_line:{first_line},binlog:{binlog}")
+        log.info(f"last_line:{last_line},binlog:{binlog}")
         start_time = time_str_convert_timestamp(f"20{first_line[1:16]}")
         end_time = time_str_convert_timestamp(f"20{last_line[1:16]}")
     except Exception as exception_str:
         log.exception(exception_str)
-        log.error(f"Get start time format err.,error:{exception_str}")
+        log.error(f"Get start time format err, error:{exception_str}")
         return False, 0, 0
     log.info(f"binlog_file_path:{binlog},start_time:{start_time},end_time:{end_time}")
     return True, start_time, end_time

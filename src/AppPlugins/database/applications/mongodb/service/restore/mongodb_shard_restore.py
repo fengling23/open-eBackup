@@ -82,7 +82,7 @@ class ShardRestore(MetaRestore):
             if node_role != cluster_type:
                 continue
             node_inst_uri = node.get(ParamField.HOSTURL, "")
-            LOGGER.info("Oplog Node inst uri: %s", node_inst_uri)
+            LOGGER.info(f"Oplog Node inst uri: {node_inst_uri}")
             ret, primary_node = self.oplog_restore.check_and_find_replset_primary_role(node)
             if ret:
                 primary_nodes.append(primary_node)
@@ -159,19 +159,19 @@ class ShardRestore(MetaRestore):
         :return:
         """
         for node in self.mongos_nodes:
-            LOGGER.debug("Start mongos restore, job id: %s", self.job_id)
+            LOGGER.debug(f"Start mongos restore, job id: {self.job_id}")
             conf_path = self.snapshot_restore.build_parsed_data_to_conf(node=node, mongo_type=MongoTool.MONGOS.value)
             if not conf_path:
                 return ErrorCode.PARSE_YAML_FILE_ERROR.value, "Mongo local instance start conf file path is not exist."
             mongos_bin_dir = self.param.get_mongo_bin_path(ParamField.BIN_PATH.value, MongoTool.MONGOS.value, node)
             ret, out_msg = self.cmd.start_up_mongos_instance(mongos_bin_dir, conf_path)
             if not ret:
-                LOGGER.error("Failed to start the routing server, err: %s. pid: %s, job id: %s", out_msg, self.pid,
-                             self.job_id)
+                LOGGER.error(f"Failed to start the routing server, err: {out_msg}, "
+                             f"pid: {self.pid}, job id: {self.job_id}")
                 return ErrorCode.INSTANCE_START_ERROR.value, ""
             with self.param.db_command(node) as mongo:
                 mongo.admin_command("balancerStart")
-        LOGGER.debug("Execute mongos success, pid: %s, job id: %s", self.pid, self.job_id)
+        LOGGER.debug(f"Execute mongos success, pid: {self.pid}, job id: {self.job_id}.")
         return MongoDBCode.SUCCESS.value, ""
 
     def restore_data(self, node: dict, relative_path: str, args):
@@ -198,11 +198,11 @@ class ShardRestore(MetaRestore):
         cluster_type = node.get("shardClusterType")
         node_type = node.get("stateStr")
         if not ret:
-            LOGGER.error("Failed to start instance, node: %s:%s. msg: %s, pid: %s, job id: %s", cluster_type, node_type,
-                         ret_msg, self.pid, self.job_id)
+            LOGGER.error(f"Failed to start instance, node: {cluster_type}:{node_type}. msg: {ret_msg}, "
+                         f"pid: {self.pid}, job id: {self.job_id}")
             return ErrorCode.INSTANCE_START_ERROR.value, ""
-        LOGGER.debug("Succeeded in starting instance, node: %s:%s.pid: %s, job id: %s", cluster_type, node_type,
-                     self.pid, self.job_id)
+        LOGGER.debug(f"Succeeded in starting instance, node: {cluster_type}:{node_type}. "
+                     f"pid: {self.pid}, job id: {self.job_id}")
         return MongoDBCode.SUCCESS.value, ret_msg
 
     def start_up_instance_for_args(self, node, lock_file, args=None):
@@ -229,5 +229,5 @@ class ShardRestore(MetaRestore):
             if node.get("shardClusterType") != cluster_type:
                 continue
             ret_list.append(node)
-        LOGGER.debug("Node list length(%s) in local host", len(ret_list))
+        LOGGER.debug(f"Node list length({len(ret_list)}) in local host", )
         return ret_list
