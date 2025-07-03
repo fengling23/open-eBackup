@@ -266,6 +266,8 @@
     </ng-container>
     <!-- Nasshare -->
     <ng-container *ngIf="application === applicationType.NASShare">
+        <ng-container *ngTemplateOutlet="controlFileTpl">
+        </ng-container>
         <lv-form-item *ngIf="shareMode === dataMap.Shared_Mode.cifs.value">
             <lv-form-label>
                 {{ 'protection_smb_hardlink_protection_label' | i18n }}
@@ -394,3 +396,8 @@
         <aui-update-index [isDetail]="isDetail" [protectData]="data"></aui-update-index>
     </ng-container>
 </lv-form>
+
+<ng-template #controlFileTpl>
+    <aui-control-file [formGroup]="formGroup" [resourceData]="resourceData" [isDetail]="true"
+        [protectData]="data"></aui-control-file>
+</ng-template>

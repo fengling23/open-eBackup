@@ -446,7 +446,9 @@ export class ResourceListComponent implements OnInit, OnDestroy {
                   DataMap.Resource_Type.ExchangeDataBase.value,
                   DataMap.Resource_Type.ExchangeEmail.value,
                   DataMap.Resource_Type.volume.value,
-                  DataMap.Resource_Type.nutanixVm.value
+                  DataMap.Resource_Type.nutanixVm.value,
+                  DataMap.Resource_Type.PostgreSQLClusterInstance.value,
+                  DataMap.Resource_Type.PostgreSQLInstance.value
                 ],
                 item.sub_type
               )
@@ -528,7 +530,9 @@ export class ResourceListComponent implements OnInit, OnDestroy {
                         DataMap.Resource_Type.tidbDatabase.value,
                         DataMap.Resource_Type.tidbTable.value,
                         DataMap.Resource_Type.AntDBInstance.value,
-                        DataMap.Resource_Type.AntDBClusterInstance.value
+                        DataMap.Resource_Type.AntDBClusterInstance.value,
+                        DataMap.Resource_Type.PostgreSQLClusterInstance.value,
+                        DataMap.Resource_Type.PostgreSQLInstance.value
                       ],
                       item.sub_type
                     )
@@ -3218,7 +3222,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.protectedEnvironmentApiService,
       this.protectedResourceApiService,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.kubernetesComponent = new BaseTemplateComponent(
       this.i18n,
@@ -3265,7 +3270,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.warningMessageService,
       this.protectedResourceApiService,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.postgreInstanceComponent = new PostgreInstanceDatabaseComponent(
       this.i18n,
@@ -3296,7 +3302,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.warningMessageService,
       this.protectedResourceApiService,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.kingBaseInstanceComponent = new KingBaseInstanceDatabaseComponent(
       this.i18n,
@@ -3363,7 +3370,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.protectedResourceApiService,
       this.setResourceTagService,
       this.appUtilsService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.mysqlListComponent = new MySQLListComponent(
       this.i18n,
@@ -3432,7 +3440,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.protectedEnvironmentApiService,
       this.protectedResourceApiService,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.instanceDatabaseComponent = new InstanceDatabaseComponent(
       this.i18n,
@@ -3478,7 +3487,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.protectedResourceApiService,
       this.protectedEnvironmentApiService,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.damengComponent = new DamengComponent(
       this.i18n,
@@ -3511,7 +3521,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.exceptionService,
       this.message,
       this.setResourceTagService,
-      this.getLabelOptionsService
+      this.getLabelOptionsService,
+      this.protectService
     );
     this.openstackListComponent = new OpenstackListComponent(
       this.i18n,

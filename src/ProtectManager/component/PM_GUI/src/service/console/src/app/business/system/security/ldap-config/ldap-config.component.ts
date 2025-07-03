@@ -59,18 +59,10 @@ export class LdapConfigComponent implements OnInit {
   isCyberEngine =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
 
-  serviceTypeOptions = this.dataMapService
-    .toArray('ldapService')
-    .filter(item => {
-      if (this.isCyberEngine) {
-        return !includes([DataMap.ldapService.windowsAd.value], item.value);
-      }
-      return true;
-    })
-    .map(item => {
-      item['isLeaf'] = true;
-      return item;
-    });
+  serviceTypeOptions = this.dataMapService.toArray('ldapService').map(item => {
+    item['isLeaf'] = true;
+    return item;
+  });
   protocolOptions = this.dataMapService.toArray('ldapProtocol').map(item => {
     item['isLeaf'] = true;
     return item;

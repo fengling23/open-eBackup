@@ -29,6 +29,7 @@ export class ActiveDirectoryComponent implements OnInit {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
         'environmentName',
         'environmentEndpoint',
         'sla_name',

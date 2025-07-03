@@ -12,19 +12,9 @@
  */
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { DataMap, I18NService, ProtectedResourceApiService } from 'app/shared';
+import { DataMap, I18NService } from 'app/shared';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
-import {
-  isArray,
-  isString,
-  assign,
-  filter,
-  includes,
-  reject,
-  isEmpty,
-  each,
-  map
-} from 'lodash';
+import { isArray, isString } from 'lodash';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -41,85 +31,16 @@ export class AdvancedParamComponent implements OnInit {
   backupHelp = this.i18n.get('protetion_kubernetes_advanced_help_label');
 
   valid$ = new Subject<boolean>();
-  hostOptions = [];
 
   constructor(
     private fb: FormBuilder,
     private i18n: I18NService,
-    private appUtilsService: AppUtilsService,
-    private protectedResourceApiService: ProtectedResourceApiService
+    private appUtilsService: AppUtilsService
   ) {}
 
   ngOnInit() {
     this.initForm();
-    this.getProxyOptions();
     this.updateForm();
-  }
-
-  getProxyOptions() {
-    const extParams = {
-      conditions: JSON.stringify({
-        type: 'Plugin',
-        subType: [
-          `${DataMap.Resource_Type.kubernetesClusterCommon.value}Plugin`
-        ]
-      })
-    };
-    if (!this.resourceData.sla_id) {
-      assign(extParams.conditions, {
-        environment: {
-          linkStatus: [['=='], DataMap.resource_LinkStatus_Special.normal.value]
-        }
-      });
-    }
-    this.appUtilsService.getResourceByRecursion(
-      extParams,
-      params => this.protectedResourceApiService.ListResources(params),
-      resource => {
-        resource = filter(resource, item => !isEmpty(item.environment));
-        let bindAgents;
-        try {
-          bindAgents = this.resourceData.protectedObject?.extParameters?.agents?.split(
-            ';'
-          );
-        } catch (error) {
-          bindAgents = [];
-        }
-        resource = reject(
-          resource,
-          item =>
-            item.environment.linkStatus !==
-              DataMap.resource_LinkStatus_Special.normal.value &&
-            !includes(bindAgents, item.environment.uuid)
-        );
-        const hostArray = [];
-        each(resource, item => {
-          const tmp = item.environment;
-          if (
-            tmp.extendInfo.scenario === DataMap.proxyHostType.external.value
-          ) {
-            hostArray.push({
-              ...tmp,
-              key: tmp.uuid,
-              value: tmp.uuid,
-              label: `${tmp.name}(${tmp.endpoint})`,
-              linkStatus: tmp.linkStatus,
-              isLeaf: true
-            });
-          }
-        });
-        this.hostOptions = hostArray;
-        if (!isEmpty(this.formGroup.value.proxyHost)) {
-          this.formGroup
-            .get('proxyHost')
-            .setValue(
-              filter(this.formGroup.value.proxyHost, item =>
-                includes(map(hostArray, 'value'), item)
-              )
-            );
-        }
-      }
-    );
   }
 
   backupHelpHover() {
@@ -136,8 +57,7 @@ export class AdvancedParamComponent implements OnInit {
 
   initForm() {
     this.formGroup = this.fb.group({
-      is_consistent: new FormControl(false),
-      proxyHost: new FormControl([])
+      is_consistent: new FormControl(false)
     });
     this.listenForm();
   }
@@ -158,20 +78,13 @@ export class AdvancedParamComponent implements OnInit {
       ? JSON.parse(this.resourceData.protectedObject?.extParameters)
       : this.resourceData.protectedObject?.extParameters;
     this.formGroup.patchValue({
-      is_consistent: extParameters.is_consistent,
-      proxyHost: extParameters?.agents?.split(';') || []
+      is_consistent: extParameters.is_consistent
     });
   }
 
   onOK() {
     const ext_parameters = {
-      is_consistent: this.formGroup.value.is_consistent,
-      agents:
-        this.formGroup.value.proxyHost
-          ?.filter(item => {
-            return includes(map(this.hostOptions, 'value'), item);
-          })
-          .join(';') || null
+      is_consistent: this.formGroup.value.is_consistent
     };
 
     return {

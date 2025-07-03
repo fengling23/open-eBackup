@@ -107,9 +107,7 @@ export class SlaCreateComponent implements OnInit {
     value: '',
     checkedUrl: '',
     tooltip: this.i18n.get('protection_sla_application_tooltip_label'),
-    viewType: this.cookieService.isCloudBackup
-      ? this.applicationTypeView.Specified
-      : this.applicationTypeView.General,
+    viewType: this.applicationTypeView.Specified,
     click: () => {
       if (
         (this.action !== this.protectResourceAction.Create || this.sla) &&

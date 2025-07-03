@@ -27,6 +27,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -112,6 +113,8 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
   storageDeviceTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -344,6 +347,20 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       connectTest: {
         id: 'connectTest',
         divide: true,
@@ -465,7 +482,6 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
         },
         extendParameter: [DataMap.Resource_Type.Redis.value]
       },
-
       {
         key: 'linkStatus',
         name: this.i18n.get('common_status_label'),
@@ -479,6 +495,17 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
           type: 'status',
           config: this.dataMapService.toArray('RedisNodeStatus')
         },
+        extendParameter: [DataMap.Resource_Type.Redis.value]
+      },
+      {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label'),
+        extendParameter: [DataMap.Resource_Type.Redis.value]
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label'),
         extendParameter: [DataMap.Resource_Type.Redis.value]
       },
       {
@@ -541,6 +568,17 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('Protection_Status')
+        },
+        extendParameter: [DataMap.Resource_Type.Redis.value]
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        hidden: true,
+        thExtra: this.userHelpTpl,
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
         },
         extendParameter: [DataMap.Resource_Type.Redis.value]
       },
@@ -752,6 +790,7 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryDependency: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -821,6 +860,7 @@ export class RedisShowComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })

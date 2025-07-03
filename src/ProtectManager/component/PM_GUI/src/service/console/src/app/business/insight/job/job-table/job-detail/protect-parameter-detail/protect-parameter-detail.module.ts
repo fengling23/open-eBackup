@@ -13,12 +13,13 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { BaseModule } from 'app/shared';
-import { ProtectParameterDetailComponent } from './protect-parameter-detail.component';
+import { ControlFileComponent } from 'app/shared/components/control-file/control-file.component';
 import { UpdateIndexModule } from 'app/shared/components/update-index/update-index.module';
+import { ProtectParameterDetailComponent } from './protect-parameter-detail.component';
 
 @NgModule({
   declarations: [ProtectParameterDetailComponent],
-  imports: [CommonModule, BaseModule, UpdateIndexModule],
+  imports: [CommonModule, BaseModule, UpdateIndexModule, ControlFileComponent],
   exports: [ProtectParameterDetailComponent]
 })
 export class ProtectParameterDetailModule {}

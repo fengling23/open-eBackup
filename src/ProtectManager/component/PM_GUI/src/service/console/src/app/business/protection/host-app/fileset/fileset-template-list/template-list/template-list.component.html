@@ -39,7 +39,7 @@
     </lv-group>
 </div>
 <div class="list-container">
-    <lv-datatable [lvData]="tableData" lvSelectionMode='multiple' [lvSelection]='selection' [lvPaginator]="page"
+    <lv-datatable [lvData]="tableData" lvSelectionMode='multiple' [lvSelection]='selection' [lvPaginator]="page" [lvScroll]="{ x: '100%' }"
         #lvTable (lvSelectionChange)="selectionChange()" lvCompareWith="uuid" lvResizeMode="expand" lvResize lvAsync>
         <thead>
             <tr>

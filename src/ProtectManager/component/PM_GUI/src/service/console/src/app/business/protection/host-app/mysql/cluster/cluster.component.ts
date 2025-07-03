@@ -69,6 +69,7 @@ import { SetResourceTagService } from 'app/shared/services/set-resource-tag.serv
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { GetLabelOptionsService } from 'app/shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-cluster',
@@ -89,6 +90,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -102,7 +105,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     private protectedResourceApiService: ProtectedResourceApiService,
     private setResourceTagService: SetResourceTagService,
     private appUtilsService: AppUtilsService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit(): void {
@@ -124,6 +128,20 @@ export class ClusterComponent implements OnInit, AfterViewInit {
         onClick: () => this.register(),
         popoverContent: this.i18n.get('protection_guide_cluster_tip_label'),
         popoverShow: USER_GUIDE_CACHE_DATA.active
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
       },
       {
         id: 'modify',
@@ -175,10 +193,7 @@ export class ClusterComponent implements OnInit, AfterViewInit {
 
     const optsItem = getPermissionMenuItem(opts);
     this.optsConfig = reject(optsItem, item => {
-      return includes(
-        ['resourceAuth', 'resourceReclaiming', 'modify'],
-        item.id
-      );
+      return includes(['modifyUser', 'modify'], item.id);
     });
     this.optItems = cloneDeep(reject(optsItem, { id: 'register' }));
 
@@ -237,6 +252,12 @@ export class ClusterComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true
+      },
+      {
         key: 'labelList',
         name: this.i18n.get('common_tag_label'),
         filter: {
@@ -273,7 +294,9 @@ export class ClusterComponent implements OnInit, AfterViewInit {
           showSelector: true
         },
         scrollFixed: true,
-        colDisplayControl: false,
+        colDisplayControl: {
+          ignoringColsType: 'hide'
+        },
         fetchData: (filters: Filters, args) => {
           this.getData(filters, args);
         },

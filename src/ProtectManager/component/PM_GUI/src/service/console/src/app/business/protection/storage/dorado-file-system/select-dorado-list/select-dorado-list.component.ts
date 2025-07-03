@@ -21,9 +21,10 @@ import {
   I18NService,
   ProtectedResourceApiService,
   CookieService,
-  IODETECTFILESYSTEMService
+  IODETECTFILESYSTEMService,
+  DataMapService
 } from 'app/shared';
-import { assign, each, isArray, isEmpty, size } from 'lodash';
+import { assign, each, includes, isArray, isEmpty, size } from 'lodash';
 import { Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -42,7 +43,7 @@ export class SelectDoradoListComponent implements OnInit {
   isRealDetection = false;
   resourceType;
 
-  columns = [
+  columns: any = [
     {
       key: 'name',
       name: this.i18n.get('common_name_label'),
@@ -72,10 +73,15 @@ export class SelectDoradoListComponent implements OnInit {
   isCyberEngine =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
 
+  // 支持保护的存储类型
+  isSupportProtection = [DataMap.Device_Storage_Type.OceanStorPacific.value];
+  isStorageType = false;
+
   constructor(
     private i18n: I18NService,
     private cdr: ChangeDetectorRef,
     private cookieService: CookieService,
+    private dataMapService: DataMapService,
     private detectFilesystemService: IODETECTFILESYSTEMService,
     private protectedResourceApiService: ProtectedResourceApiService
   ) {}
@@ -86,7 +92,7 @@ export class SelectDoradoListComponent implements OnInit {
   }
 
   initTitle() {
-    if (this.isCyberEngine) {
+    if (this.isCyberEngine || this.isStorageType) {
       this.title = this.i18n.get('common_selected_label');
     }
   }
@@ -113,6 +119,34 @@ export class SelectDoradoListComponent implements OnInit {
         {
           key: 'vstoreName',
           name: this.i18n.get('common_tenant_label'),
+          filter: {
+            type: 'search',
+            filterMode: 'contains'
+          }
+        }
+      ];
+    }
+    if (this.isStorageType) {
+      this.columns = [
+        {
+          key: 'name',
+          name: this.i18n.get('common_name_label'),
+          filter: {
+            type: 'search',
+            filterMode: 'contains'
+          }
+        },
+        {
+          key: 'subType',
+          name: this.i18n.get('common_type_label'),
+          cellRender: {
+            type: 'status',
+            config: this.dataMapService.toArray('Device_Storage_Type')
+          }
+        },
+        {
+          key: 'endpoint',
+          name: this.i18n.get('common_ip_address_label'),
           filter: {
             type: 'search',
             filterMode: 'contains'
@@ -156,6 +190,9 @@ export class SelectDoradoListComponent implements OnInit {
           DataMap.Resource_Type.NASFileSystem.value,
           DataMap.Resource_Type.ndmp.value
         ];
+        if (this.isStorageType) {
+          subType = [...this.isSupportProtection];
+        }
       }
       const defaultConditions = {
         subType: subType
@@ -209,6 +246,11 @@ export class SelectDoradoListComponent implements OnInit {
     this.isRealDetection = isArray(this.resourceData)
       ? this.resourceData[0]?.isRealDetection === true
       : this.resourceData.isRealDetection === true;
+    // 存储设备保护
+    this.isStorageType =
+      this.resourceType ===
+        DataMap.Device_Storage_Type.OceanStorPacific.value &&
+      !this.isCyberEngine;
   }
 
   onOK() {

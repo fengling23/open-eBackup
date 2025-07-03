@@ -48,7 +48,8 @@ import {
   isEmpty,
   isFunction,
   reject,
-  size
+  size,
+  some
 } from 'lodash';
 import { AddBackupNodeComponent } from '../add-backup-node/add-backup-node.component';
 import { AddHaComponent } from '../add-ha/add-ha.component';
@@ -800,15 +801,21 @@ export class BackupClusterComponent implements OnInit, OnDestroy {
           if (res.clusters.length) {
             this.isHaDisabled = false;
             const clusters = res.clusters;
+            const primaryInfo = clusters.filter(
+              item => item.backupRoleType === 'PRIMARY'
+            );
             const standbyInfo = clusters.filter(
               item => item.backupRoleType === 'STANDBY'
             );
             const memberInfo = clusters.filter(
               item => item.backupRoleType === 'MEMBER'
             );
+            const isHasGuassIP = some(memberInfo, item => !!item?.gaussIp);
             if (standbyInfo.length) {
+              this.isHaDisabled = false;
               this.getMenus('edit', res);
             } else {
+              this.isHaDisabled = !(primaryInfo[0]?.gaussIp && isHasGuassIP);
               this.getMenus('add', res, memberInfo.length);
             }
           } else {

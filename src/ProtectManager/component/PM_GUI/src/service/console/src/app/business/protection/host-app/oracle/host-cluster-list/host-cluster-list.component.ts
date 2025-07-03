@@ -63,6 +63,7 @@ import { SummaryComponent } from './summary/summary.component';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
 import { GetLabelOptionsService } from '../../../../../shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-host-cluster-list',
@@ -87,6 +88,8 @@ export class HostClusterListComponent implements OnInit, AfterViewInit {
   >;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -99,7 +102,8 @@ export class HostClusterListComponent implements OnInit, AfterViewInit {
     private protectedResourceApiService: ProtectedResourceApiService,
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit() {
@@ -123,6 +127,20 @@ export class HostClusterListComponent implements OnInit, AfterViewInit {
           USER_GUIDE_CACHE_DATA.active &&
           USER_GUIDE_CACHE_DATA.appType === DataMap.Resource_Type.oracle.value,
         onClick: () => this.register()
+      },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
       },
       modify: {
         id: 'modify',
@@ -237,6 +255,12 @@ export class HostClusterListComponent implements OnInit, AfterViewInit {
             cellRender: this.clusterTypeTpl
           },
           {
+            key: 'authorizedUser',
+            name: this.i18n.get('common_owned_user_label'),
+            thExtra: this.userHelpTpl,
+            hidden: true
+          },
+          {
             key: 'labelList',
             name: this.i18n.get('common_tag_label'),
             filter: {
@@ -258,6 +282,7 @@ export class HostClusterListComponent implements OnInit, AfterViewInit {
               config: {
                 maxDisplayItems: 1,
                 items: getPermissionMenuItem([
+                  opts.modifyUser,
                   opts.modify,
                   opts.delete,
                   opts.addTag,

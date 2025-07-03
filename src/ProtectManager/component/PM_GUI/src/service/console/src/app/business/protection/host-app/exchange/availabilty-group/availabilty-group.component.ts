@@ -35,6 +35,8 @@ export class AvailabiltyGroupComponent implements OnInit {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'subType',
         'sla_name',
         'sla_compliance',

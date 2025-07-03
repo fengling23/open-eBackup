@@ -41,15 +41,6 @@
             <input lv-input type="text" formControlName="name" />
         </lv-form-control>
     </lv-form-item>
-  <lv-form-item>
-    <lv-form-label>{{'protection_clients_label' | i18n}}</lv-form-label>
-    <lv-form-control>
-      <aui-agent-select [lvOptions]="hostOptions" formControlName="clusterNode" lvValueKey="uuid" lvMode="multiple">
-      </aui-agent-select>
-    </lv-form-control>
-  </lv-form-item>
-
-
     <ng-container *ngIf="formGroup.value.type === dataMap.Cluster_Register_Mode.token.value">
         <lv-form-item>
             <lv-form-label lvRequired>
