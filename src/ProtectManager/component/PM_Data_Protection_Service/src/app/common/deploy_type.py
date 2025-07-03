@@ -49,7 +49,8 @@ class DeployType(object):
         if self._deploy_type == "":
             self.get_deploy_type()
         return self._deploy_type in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value, DeployTypeEnum.A8000.value,
-                                     DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value]
+                                     DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
+                                     DeployTypeEnum.OPENSOURCE.value]
 
     def is_cloud_backup_type(self):
         if self._deploy_type == "":
@@ -64,7 +65,7 @@ class DeployType(object):
     def is_x3000_type(self):
         if self._deploy_type == "":
             self.get_deploy_type()
-        return self._deploy_type == DeployTypeEnum.X3000.value
+        return self._deploy_type in [DeployTypeEnum.X3000.value, DeployTypeEnum.OPENSOURCE.value]
 
     def is_x9000_type(self):
         return self.get_deploy_type() == DeployTypeEnum.X9000.value
@@ -77,7 +78,7 @@ class DeployType(object):
     def is_dependent(self):
         if self._deploy_type == "":
             self.get_deploy_type()
-        return self._deploy_type in [DeployTypeEnum.DEPENDENT.value]
+        return self._deploy_type in [DeployTypeEnum.DEPENDENT.value, DeployTypeEnum.OPENSERVER.value]
 
     def is_support_multi_job_deploy_type(self):
         # 支持如及时挂载等多个任务合在一个任务里的部署类型
@@ -86,7 +87,8 @@ class DeployType(object):
         return self._deploy_type in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value,
                                      DeployTypeEnum.A8000.value,
                                      DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
-                                     DeployTypeEnum.PACIFIC.value, DeployTypeEnum.DEPENDENT.value]
+                                     DeployTypeEnum.PACIFIC.value, DeployTypeEnum.DEPENDENT.value,
+                                     DeployTypeEnum.OPENSOURCE, DeployTypeEnum.OPENSERVER]
 
     def is_not_support_rbac_deploy_type(self):
         # 不支持rbac的部署形态

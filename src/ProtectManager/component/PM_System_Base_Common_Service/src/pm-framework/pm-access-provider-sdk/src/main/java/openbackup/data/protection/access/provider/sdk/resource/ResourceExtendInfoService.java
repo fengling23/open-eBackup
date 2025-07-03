@@ -39,6 +39,14 @@ public interface ResourceExtendInfoService {
     void saveOrUpdateExtendInfo(String resourceId, Map<String, String> extendInfoMap);
 
     /**
+     * 没有事务保存或者更新资源的扩展信息
+     *
+     * @param resourceId 资源ID
+     * @param extendInfoMap 扩展信息
+     */
+    void saveOrUpdateExtendInfoWithOutTransactional(String resourceId, Map<String, String> extendInfoMap);
+
+    /**
      * 查询资源的扩展信息
      *
      * @param resourceId 资源ID

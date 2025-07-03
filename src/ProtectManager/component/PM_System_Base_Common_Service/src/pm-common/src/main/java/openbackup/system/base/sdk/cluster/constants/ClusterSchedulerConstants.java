@@ -12,6 +12,9 @@
 */
 package openbackup.system.base.sdk.cluster.constants;
 
+import openbackup.system.base.common.enums.PMModuleEnum;
+import openbackup.system.base.util.VariableParameterUtil;
+
 /**
  * ClusterConstants
  *
@@ -44,7 +47,7 @@ public class ClusterSchedulerConstants {
         /**
          * 超过5分钟认为离线
          */
-        public static final long OFF_LINE_TIME = 1000 * 60 * 5;
+        public static final long OFF_LINE_TIME;
 
         /**
          * 定时更新成员device secret：1分钟
@@ -76,5 +79,10 @@ public class ClusterSchedulerConstants {
          */
         public static final String UPDATE_DEVICE_SECRET_BY_PRODUCT_STORAGE =
             "/update_device_secret_by_product_storage_";
+
+        static {
+            OFF_LINE_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CLUSTER_MODULE, "TWO_HOURS",
+                1000 * 60 * 5);
+        }
     }
 }

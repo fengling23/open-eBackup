@@ -15,6 +15,7 @@ package openbackup.system.base.sdk.host;
 import com.huawei.emeistor.kms.kmc.util.security.exterattack.ExterAttack;
 
 import openbackup.system.base.common.rest.CommonFeignConfiguration;
+import openbackup.system.base.sdk.agent.model.AgentUpdateMarkResponse;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.host.model.AsmAuthEntity;
 import openbackup.system.base.sdk.host.model.AsmInfo;
@@ -99,4 +100,14 @@ public interface HostRestApi {
     List<String> refreshHost(@PathVariable("host_id") String hostId, @RequestParam("db_name") String resourceName,
         @RequestParam("is_valid") Boolean isValid,
         @RequestParam("is_clear_protection_object") Boolean hasClearProtection);
+
+    /**
+     * 调用python接口 查询agent是否可以 升级
+     *
+     * @param hostUuids 需要查询的agent id -1代表查询所有的
+     * @return 可以升级的agent的uuid
+     */
+    @ExterAttack
+    @GetMapping("/internal/resource/hosts/upgradeable-versions")
+    List<AgentUpdateMarkResponse> queryHostUpdateInfo(@RequestParam("host_uuids") List<String> hostUuids);
 }

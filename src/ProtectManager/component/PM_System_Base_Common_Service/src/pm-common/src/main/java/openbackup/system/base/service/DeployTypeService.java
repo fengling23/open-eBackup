@@ -13,6 +13,7 @@
 package openbackup.system.base.service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.common.enums.DeployTypeEnum;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * 提供获取产品部署类型的能力
@@ -72,6 +74,12 @@ public class DeployTypeService {
         DeployTypeEnum.X3000, DeployTypeEnum.E6000, DeployTypeEnum.E1000,
         DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER);
 
+    /**
+     * 任务使用代理需要排除内部代理的设备类型
+     */
+    public static final Set<DeployTypeEnum> EXCLUDE_INTERNAL_AGENT_DEPLOY_TYPE = ImmutableSet.of(
+        DeployTypeEnum.E1000, DeployTypeEnum.E6000, DeployTypeEnum.OPEN_SERVER);
+
     private DeployTypeEnum deployType;
 
     private final ConfigMapService configMapService;
@@ -108,6 +116,19 @@ public class DeployTypeService {
             getDeployType();
         }
         return DeployTypeEnum.X9000.equals(deployType);
+    }
+
+    /**
+     * 判断是否为X3000
+     *
+     * @return true-是，false-不是
+     */
+    public boolean isX3000() {
+        if (Objects.isNull(deployType)) {
+            getDeployType();
+        }
+        return DeployTypeEnum.X3000.equals(deployType)
+            || DeployTypeEnum.OPEN_SOURCE.equals(deployType);
     }
 
     /**
@@ -258,5 +279,17 @@ public class DeployTypeService {
             getDeployType();
         }
         return SUPPORT_INIT_BY_LLD.contains(deployType);
+    }
+
+    /**
+     * 判断是否需要排除内置代理，E1000, E6000不支持使用内置代理执行跟文件系统处理有关的任务，如备份，恢复，副本删除
+     *
+     * @return true-是，false-不是
+     */
+    public boolean isExcludeInternalAgent() {
+        if (Objects.isNull(deployType)) {
+            getDeployType();
+        }
+        return EXCLUDE_INTERNAL_AGENT_DEPLOY_TYPE.contains(deployType);
     }
 }
