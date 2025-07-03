@@ -165,10 +165,13 @@ public class ProtectionBackupListener {
 
     // 新老应用下发备份前校验是否能够备份及额度
     private void backupPreCheck(JobBo job) {
-        String userId = job.getUserId();
-
-        log.debug("User: {} has ability to backup.", userId);
-        userQuotaManager.checkBackupQuota(userId, null);
+        String sourceId = job.getSourceId();
+        resourceService.getBasicResourceById(sourceId).ifPresent(res -> {
+            String userId = res.getUserId();
+            log.debug("User: {} has ability to backup.", userId);
+            userQuotaManager.checkBackupQuota(userId, null);
+        });
+        log.info("Resource not exist, skip check!");
     }
 
     private boolean isOldCopyBackup(String resourceSubType, String backupType) {

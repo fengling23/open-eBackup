@@ -594,7 +594,9 @@ public class ProjectedObjectServiceImpl implements ProjectedObjectService {
             return policy.getType() == PolicyType.BACKUP;
         }
         if (isGroupSubSource) {
-            return policy.getType() != PolicyType.BACKUP;
+            if (policy.getType() == PolicyType.BACKUP) {
+                return false;
+            }
         }
         if (PolicyType.REPLICATION.equals(policy.getType()) || PolicyType.ARCHIVING.equals(policy.getType())) {
             ScheduleDto schedule = policy.getSchedule();

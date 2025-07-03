@@ -120,7 +120,7 @@ public class CommonResourceAccessControllerTest {
         Mockito.when(resourceService.query(Mockito.any())).thenReturn(pageListResponse);
         Mockito.when(pageListResponse.getRecords()).thenReturn(Collections.singletonList(new ProtectedResource()));
         PageListResponse<ProtectedResource> response = createCommonResourceAccessController().queryResources(0, 1, null,
-            false);
+            false, false);
         Assert.assertEquals(response.getRecords().size(), 1);
     }
 

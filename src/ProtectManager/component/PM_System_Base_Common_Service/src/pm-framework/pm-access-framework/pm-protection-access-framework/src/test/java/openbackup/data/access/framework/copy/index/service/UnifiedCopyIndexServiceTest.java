@@ -175,7 +175,8 @@ public class UnifiedCopyIndexServiceTest {
         TaskEnvironment taskEnvironment = new TaskEnvironment();
         Mockito.when(copyManagerService.buildTaskResource(Mockito.any())).thenReturn(taskResource);
         Mockito.when(copyManagerService.buildTaskEnvironment(Mockito.any())).thenReturn(taskEnvironment);
-        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode);
+        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode,
+            null);
         Assert.assertEquals(indexedMode.toUpperCase(), indexTask.getTriggerMode());
         Assert.assertFalse(indexTask.getCopyInfo().isAggregation());
         Assert.assertFalse(indexTask.getCopyInfo().isIndexed());
@@ -240,7 +241,7 @@ public class UnifiedCopyIndexServiceTest {
         };
         Whitebox.setInternalState(unifiedCopyIndexService, "deeUnifiedRestApi", mockDeeUnifiedRestApi);
         Mockito.when(copyManagerService.buildTaskResource(any())).thenReturn(new TaskResource());
-        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode);
+        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode, null);
         Assert.assertEquals(indexedMode.toUpperCase(), indexTask.getTriggerMode());
         Assert.assertFalse(indexTask.getCopyInfo().isAggregation());
         Assert.assertFalse(indexTask.getCopyInfo().isIndexed());
@@ -262,7 +263,7 @@ public class UnifiedCopyIndexServiceTest {
         String indexedMode = "auto";
         PowerMockito.when(manager.findProvider(ArgumentMatchers.eq(ResourceProvider.class), any(), any()))
             .thenReturn(PowerMockito.mock(ResourceProvider.class));
-        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode);
+        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode, null);
         Assert.assertEquals(null, indexTask.getRequestId());
         Assert.assertEquals(null, indexTask.getTriggerMode());
         Assert.assertEquals(null, indexTask.getCopyInfo());
@@ -378,7 +379,7 @@ public class UnifiedCopyIndexServiceTest {
         PowerMockito.when(indexProvider.isSupportIndex()).thenReturn(true);
         PowerMockito.when(manager.findProvider(ArgumentMatchers.eq(ProtectAgentSelector.class), any(), any()))
             .thenReturn(PowerMockito.mock(ProtectAgentSelector.class));
-        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode);
+        CopyIndexTask indexTask = unifiedCopyIndexService.createIndexTask(copy, requestId, indexedMode, null);
         Assert.assertNull(indexTask.getTriggerMode());
         Assert.assertNull(indexTask.getCopyInfo());
     }

@@ -28,6 +28,8 @@ public class ListResourceV2Req {
 
     private int pageSize;
 
+    private String ipList;
+
     private String conditions;
 
     private List<String> orders;
