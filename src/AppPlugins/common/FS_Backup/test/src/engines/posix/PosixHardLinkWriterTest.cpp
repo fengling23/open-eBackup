@@ -136,8 +136,8 @@ TEST_F(PosixHardLinkWriterTest, IsComplete)
     m_posixHardLinkWriter->m_writeQueue->Clear();
     m_posixHardLinkWriter->m_writeCache.clear();
     m_posixHardLinkWriter->m_timer.m_map.clear();
-    m_posixHardLinkWriter->m_writeTaskProduce = 0;
-    m_posixHardLinkWriter->m_writeTaskConsume = 0;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskProduce = 0;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskConsume = 0;
     EXPECT_EQ(m_posixHardLinkWriter->IsComplete(), true);
 }
 
@@ -168,7 +168,7 @@ TEST_F(PosixHardLinkWriterTest, OpenFile)
     std::shared_ptr<FileDesc> fileDesc = make_shared<FileDesc>(BackupIOEngine::POSIX, BackupIOEngine::POSIX);
     fileHandle.m_file = fileDesc;
     fileHandle.m_file->m_fileName = "opencb_test.txt";
-    m_posixHardLinkWriter->m_writeTaskProduce = 1;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskProduce = 1;
     MOCKER_CPP(&Module::JobScheduler::Put)
             .stubs()
             .will(returnValue(false))
@@ -188,7 +188,7 @@ TEST_F(PosixHardLinkWriterTest, WriteMeta)
     std::shared_ptr<FileDesc> fileDesc = make_shared<FileDesc>(BackupIOEngine::POSIX, BackupIOEngine::POSIX);
     fileHandle.m_file = fileDesc;
     fileHandle.m_file->m_fileName = "opencb_test.txt";
-    m_posixHardLinkWriter->m_writeTaskProduce = 1;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskProduce = 1;
     MOCKER_CPP(&Module::JobScheduler::Put)
             .stubs()
             .will(returnValue(false))
@@ -208,7 +208,7 @@ TEST_F(PosixHardLinkWriterTest, WriteData)
     std::shared_ptr<FileDesc> fileDesc = make_shared<FileDesc>(BackupIOEngine::POSIX, BackupIOEngine::POSIX);
     fileHandle.m_file = fileDesc;
     fileHandle.m_file->m_fileName = "opencb_test.txt";
-    m_posixHardLinkWriter->m_writeTaskProduce = 1;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskProduce = 1;
     MOCKER_CPP(&Module::JobScheduler::Put)
             .stubs()
             .will(returnValue(false))
@@ -228,7 +228,7 @@ TEST_F(PosixHardLinkWriterTest, CloseFile)
     std::shared_ptr<FileDesc> fileDesc = make_shared<FileDesc>(BackupIOEngine::POSIX, BackupIOEngine::POSIX);
     fileHandle.m_file = fileDesc;
     fileHandle.m_file->m_fileName = "opencb_test.txt";
-    m_posixHardLinkWriter->m_writeTaskProduce = 1;
+    m_posixHardLinkWriter->m_controlInfo->m_writeTaskProduce = 1;
     MOCKER_CPP(&Module::JobScheduler::Put)
             .stubs()
             .will(returnValue(false))

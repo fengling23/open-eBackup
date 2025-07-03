@@ -961,7 +961,7 @@ EXTER_ATTACK void ProtectServiceImp::AllowCheckCopySubJobInLocalNode(ActionResul
 
 EXTER_ATTACK void ProtectServiceImp::AllowDelCopyInLocalNode(ActionResult& returnValue, const DelCopyJob& job)
 {
-    HCP_Log(INFO, MODULE) << "Enter AllowDelCopyInLocalNode" << HCPENDLOG;
+    HCP_Log(DEBUG, MODULE) << "Enter AllowDelCopyInLocalNode" << HCPENDLOG;
     auto fun = OpenLibMgr::GetInstance().GetObj<AllowDelCopyInLocalNodeFun>("AllowDelCopyInLocalNode");
     if (fun == nullptr) {
         returnValue.__set_code(INNER_ERROR);
@@ -981,7 +981,7 @@ EXTER_ATTACK void ProtectServiceImp::AllowDelCopyInLocalNode(ActionResult& retur
 EXTER_ATTACK void ProtectServiceImp::AllowDelCopySubJobInLocalNode(ActionResult& returnValue,
     const DelCopyJob& job, const SubJob& subJob)
 {
-    HCP_Log(INFO, MODULE) << "Enter AllowDelCopySubJobInLocalNode" << HCPENDLOG;
+    HCP_Log(DEBUG, MODULE) << "Enter AllowDelCopySubJobInLocalNode" << HCPENDLOG;
 
     if (!ParamCheck({{"DelCopyJob", StructToJson(job)}, {"SubJob", StructToJson(subJob)}}, returnValue)) {
         HCP_Log(ERR, MODULE) << "ParamCheck failed." << HCPENDLOG;

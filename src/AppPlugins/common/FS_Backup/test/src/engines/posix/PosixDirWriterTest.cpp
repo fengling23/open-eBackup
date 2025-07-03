@@ -319,8 +319,8 @@ TEST_F(PosixDirWriterTest, IsComplete2)
 
     m_DirWriter->m_controlInfo->m_aggregatePhaseComplete = true;
     m_DirWriter->m_writeQueue = make_shared<BackupQueue<FileHandle>>(config);
-    m_DirWriter->m_writeTaskProduce = 0;
-    m_DirWriter->m_writeTaskConsume = 0;
+    m_DirWriter->m_controlInfo->m_writeTaskProduce = 0;
+    m_DirWriter->m_controlInfo->m_writeTaskConsume = 0;
 
     m_DirWriter->m_controlInfo->m_noOfDirCopied = 0;
     m_DirWriter->m_controlInfo->m_noOfDirFailed = 0;

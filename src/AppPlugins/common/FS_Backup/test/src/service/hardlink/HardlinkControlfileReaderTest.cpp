@@ -38,6 +38,9 @@ public:
     shared_ptr<BlockBufferMap> m_blockBufferMap           = make_shared<BlockBufferMap>();
     shared_ptr<BackupQueue<FileHandle>> m_readQueue       = make_shared<BackupQueue<FileHandle>>(config);
     shared_ptr<HardLinkMap> m_hardlinkMap                 = make_shared<HardLinkMap>();
+    shared_ptr<Module::BackupFailureRecorder> m_failureRecorder = make_shared<Module::BackupFailureRecorder>(
+            "failed_record.txt", "abc", "efg", 100, 100
+    );
 };
 
 void HardlinkControlFileReaderTest::SetUp()
@@ -62,9 +65,13 @@ void HardlinkControlFileReaderTest::SetUp()
     commonParams.writeSparseFile = true;
     commonParams.maxFileSizeToAggregate = 10;
     m_backupParams.commonParams = commonParams;
-
-    m_hardlinkCtrlFileReader = make_unique<HardlinkControlFileReader>(m_backupParams, m_readQueue,
-        m_controlInfo, m_blockBufferMap, m_hardlinkMap);
+    ReaderParams readerParams;
+    readerParams.backupParams = m_backupParams;
+    readerParams.readQueuePtr = m_readQueue;
+    readerParams.controlInfo = m_controlInfo;
+    readerParams.blockBufferMap = m_blockBufferMap;
+    readerParams.failureRecorder = m_failureRecorder;
+    m_hardlinkCtrlFileReader = make_unique<HardlinkControlFileReader>(readerParams);
 }
 
 void HardlinkControlFileReaderTest::TearDown()

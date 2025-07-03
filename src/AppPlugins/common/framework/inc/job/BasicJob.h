@@ -120,6 +120,7 @@ protected:
     std::shared_ptr<SubJob> m_subJobInfo {nullptr};            // subjob info used by ExecuteSubJob operation
     // job result shows whether job finish success until post job
     AppProtect::JobResult::type m_jobResult {AppProtect::JobResult::type::SUCCESS};
+    AppProtect::SubJobStatus::type m_jobStatus {AppProtect::SubJobStatus::type::RUNNING};
 
     int m_nextState = 0;
     std::map<int, std::function<int(void)>> m_stateHandles;
@@ -138,7 +139,6 @@ protected:
         logDetail.__set_level(level);
         std::vector<std::string> logInfoParams;
         int v[2048] = { (AddInfoParam(args, logInfoParams), 0)... };
-        (void)v;
         logDetail.__set_params(logInfoParams);
         logDetail.__set_timestamp(std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count());
@@ -154,7 +154,6 @@ protected:
         logDetail.__set_errorCode(errCode);
         std::vector<std::string> errorParams;
         int v[2048] = { (AddInfoParam(args, errorParams), 0)... };
-        (void)v;
         logDetail.__set_errorParams(errorParams);
         return;
     }

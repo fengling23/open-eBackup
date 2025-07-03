@@ -10,7 +10,6 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-
 #include "BasicJob.h"
 #include "log/Log.h"
 
@@ -114,6 +113,16 @@ std::shared_ptr<JobCommonInfo> BasicJob::GetJobInfo()
 bool BasicJob::IsAbortJob() const
 {
     return m_isAbort;
+}
+
+void BasicJob::SetJobStatus(AppProtect::SubJobStatus::type jobStatus)
+{
+    m_jobStatus = jobStatus;
+}
+ 
+AppProtect::SubJobStatus::type BasicJob::GetJobStatus()
+{
+    return m_jobStatus;
 }
 
 void BasicJob::SetJobToFinish()

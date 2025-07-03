@@ -51,6 +51,7 @@ void LibnfsInterfaceTest::SetUp()
     BackupQueueConfig config {DEFAULT_BACKUP_QUEUE_SIZE, DEFAULT_BACKUP_QUEUE_MEMORY_SIZE};
     m_commonData.aggregateQueue = std::make_shared<BackupQueue<FileHandle>>(config);
     m_commonData.writeWaitQueue = std::make_shared<BackupQueue<FileHandle>>(config);
+    m_commonData.hardlinkMap = std::make_shared<HardLinkMap>();
 
     m_fileHandleCache = make_shared<FileHandleCache>();
 }
@@ -386,8 +387,9 @@ TEST_F(LibnfsInterfaceTest, SendLinkDeleteRequestForRestore)
     MOCKER_CPP(&HandleSendWriterNfsRequestFailure)
             .stubs()
             .will(ignoreReturnValue());
-    EXPECT_EQ(SendLinkDeleteRequestForRestore(m_fileHandle, m_commonData), MP_SUCCESS);
-    EXPECT_EQ(SendLinkDeleteRequestForRestore(m_fileHandle, m_commonData), MP_FAILED);
+    struct nfsfh *nfsfh = nullptr;
+    EXPECT_EQ(SendLinkDeleteRequestForRestore(m_fileHandle, nullptr, m_commonData), MP_SUCCESS);
+    EXPECT_EQ(SendLinkDeleteRequestForRestore(m_fileHandle, nullptr, m_commonData), MP_FAILED);
 }
 
 TEST_F(LibnfsInterfaceTest, SendDirDeleteRequest)
@@ -520,7 +522,7 @@ TEST_F(LibnfsInterfaceTest, LinkDeleteForRestore)
 {
     m_fileHandle.m_block.m_size = 5;
 
-    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData), MP_SUCCESS);
+    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData, m_fileHandleCache), MP_SUCCESS);
 
     m_fileHandle.m_block.m_size = 0;
     m_fileHandle.m_block.m_seq = 0;
@@ -528,8 +530,8 @@ TEST_F(LibnfsInterfaceTest, LinkDeleteForRestore)
             .stubs()
             .will(returnValue(0))
             .then(returnValue(1));
-    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData), MP_SUCCESS);
-    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData), MP_FAILED);
+    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData, m_fileHandleCache), MP_SUCCESS);
+    EXPECT_EQ(LinkDeleteForRestore(m_fileHandle, m_commonData, m_fileHandleCache), MP_FAILED);
 }
 
 TEST_F(LibnfsInterfaceTest, DirectoryDelete)

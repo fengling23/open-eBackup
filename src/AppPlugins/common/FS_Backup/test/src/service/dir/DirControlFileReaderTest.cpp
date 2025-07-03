@@ -131,7 +131,6 @@ TEST_F(DirControlFileReaderTest, IsAbort)
 
 TEST_F(DirControlFileReaderTest, IsComplete)
 {
-    m_dirCtrlFileReader->m_dirCount = 1;
     m_dirCtrlFileReader->m_controlInfo->m_controlReaderPhaseComplete = true;
     EXPECT_EQ(m_dirCtrlFileReader->IsComplete(), true);
 

@@ -77,7 +77,7 @@ protected:
     time_t                  m_isCompleteTimer { 0 };
     std::unordered_set<std::shared_ptr<FileDesc>>   m_srcOpenedHandleSet;
 
-    std::shared_ptr<Module::JobScheduler>   m_jsPtr;
+    std::shared_ptr<Module::JobScheduler>    m_jsPtr;
     std::shared_ptr<HostBackupAdvanceParams> m_srcAdvParams;
 };
 

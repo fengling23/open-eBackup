@@ -65,8 +65,9 @@ BackupRetCode HostCopyReader::Start()
 {
     INFOLOG("Start %sCopyReader, create thread pool %s size %d",
         OS_PLATFORM_NAME.c_str(), m_threadPoolKey.c_str(), m_srcAdvParams->threadNum);
+
     m_jsPtr = make_shared<JobScheduler>(
-        *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_srcAdvParams->threadNum));
+    *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_srcAdvParams->threadNum));
     if (m_jsPtr == nullptr) {
         ERRLOG("Create thread pool failed");
         return BackupRetCode::FAILED;

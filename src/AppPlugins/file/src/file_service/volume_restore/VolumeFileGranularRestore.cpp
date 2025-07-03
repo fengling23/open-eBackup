@@ -114,8 +114,9 @@ EXTER_ATTACK int VolumeFileGranularRestore::ExecuteSubJob()
     INFOLOG("Enter VolumeFileGranularRestore ExecuteSubJob");
     string jobId = GetParentJobId();
     string subJobId = GetSubJobId();
+    ChannelManager::GetInstance().AddSubJob(jobId, subJobId);
     std::shared_ptr<void> defer(nullptr, [&](...) {
-        ChannelManager::getInstance().removeSubJob(jobId, subJobId);
+        ChannelManager::GetInstance().RemoveSubJob(jobId, subJobId);
         INFOLOG("remove subJob from map, jobId: %s, subJobId: %s", jobId.c_str(), subJobId.c_str());
     });
     

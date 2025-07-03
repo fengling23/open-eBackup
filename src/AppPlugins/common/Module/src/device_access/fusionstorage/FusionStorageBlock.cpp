@@ -14,6 +14,7 @@
 #include "device_access/fusionstorage/FSBlockSnapshot.h"
 #include "common/JsonUtils.h"
 #include "system/System.hpp"
+#include "config_reader/ConfigIniReaderImpl.h"
 
 namespace Module {
     namespace {
@@ -930,7 +931,8 @@ Description:
                 } else {
                     ret = SendRequestOnce(req, data, errorDes, errorCode);
                 }
-                if (ret == SUCCESS) {
+                // ret 判断 curl和http请求是否成功, errCode 判断业务错误码
+                if (ret == SUCCESS && errorCode == 0) {
                     HCP_Log(INFO, FUSION_STORAGE_MODULE_NAME) << "send requests success " << HCPENDLOG;
                     return SUCCESS;
                 }
@@ -940,9 +942,8 @@ Description:
             // 2.when when curl success and ret is FAILED,
             // FusionStorageResposeNeedRetry, not judge http retry code, directly retry.
             // 3.when errorCode not 0,mean curl failed,directly retry.
-            needRetry = !(errorCode == 0 && !FusionStorageResposeNeedRetry(ret) &&
-                        std::find(httpRspStatusCodeForRetry.begin(), httpRspStatusCodeForRetry.end(), ret)
-                        == httpRspStatusCodeForRetry.end());
+            needRetry = std::find(rspErrCodesForNotRetry.begin(), rspErrCodesForNotRetry.end(), errorCode) ==
+                rspErrCodesForNotRetry.end() || FusionStorageResposeNeedRetry(ret);
             if (needRetry) {
                 DelayTimeSendRequest();
                 retryNum++;
@@ -963,7 +964,7 @@ Description:
         }
         int iRet = FAILED;
         HttpRequest request = req;
-        request.enableProxy = m_enableProxy;
+        request.enableProxy = GetEnableProxy();
         request.heads.insert(std::make_pair("Accept", "application/json"));
         request.heads.insert(std::make_pair("Accept-Encoding", "gzip"));
         request.heads.insert(std::make_pair("Accept-Language", "en"));
@@ -973,13 +974,11 @@ Description:
         request.url = "https://" + FusionStorageIP + ":" + FusionStoragePort + req.url;
         std::shared_ptr <IHttpResponse> rsp;
         iRet = SendHttpReq(rsp, request, errorDes, errorCode);
+        // curl 或者 http 请求失败，直接返回失败或HTTP错误码
         if (iRet != SUCCESS) {
-            // get when curl send success,http response error for httpstatuscodeforRetry
-            if (errorCode == 0) {
-                return iRet;
-            }
-            return FAILED;
+            return iRet;
         }
+        // curl 与 http 都成功
         iRet = ResponseSuccessHandle(req, rsp, data, errorDes, errorCode);
         return iRet;
     }
@@ -1025,35 +1024,11 @@ Description:
                                                   std::shared_ptr <IHttpResponse> &rsp, Json::Value &data,
                                                   std::string &errorDes, int &errorCode)
     {
-        int Ret;
+        int Ret = FAILED;
         if (req.url.find("/v2/") != std::string::npos) {
             Ret = ParseBodyV2(rsp->GetBody(), data, errorDes, errorCode);
         } else {
             Ret = ParseBodyV1(rsp->GetBody(), data, errorDes, errorCode);
-        }
-        if (errorCode != SUCCESS) {
-            if (this->sessionPtr == nullptr) {
-                HCP_Log(ERR, FUSION_STORAGE_MODULE_NAME) << "Invalid session" << HCPENDLOG;
-                return FAILED;
-            }
-            HttpRequest request = req;
-            request.url = "https://" + FusionStorageIP + ":" + FusionStoragePort + req.url;
-            request.heads.insert(std::make_pair("Accept", "application/json"));
-            request.heads.insert(std::make_pair("Accept-Encoding", "gzip"));
-            request.heads.insert(std::make_pair("Accept-Language", "en"));
-            request.heads.insert(std::make_pair("Cache-Control", "no-cache"));
-            request.heads.insert(std::make_pair("Connection", "keep-alive"));
-            request.heads.insert(std::make_pair("X-Auth-Token", this->sessionPtr->token));
-            Ret = SendHttpReq(rsp, request, errorDes, errorCode);
-            if (Ret != SUCCESS) {
-                return FAILED;
-            }
-
-            if (req.url.find("/v2/") != std::string::npos) {
-                Ret = ParseBodyV2(rsp->GetBody(), data, errorDes, errorCode);
-            } else {
-                Ret = ParseBodyV1(rsp->GetBody(), data, errorDes, errorCode);
-            }
         }
         return Ret;
     }
@@ -1085,7 +1060,8 @@ Description:
         if (errorCode != SUCCESS) {
             HCP_Log(ERR, FUSION_STORAGE_MODULE_NAME)
                     << "code : " << errorCode << ", Describe : " << errorDes << HCPENDLOG;
-            return FAILED;
+            // curl与http成功，但是操作失败，应该返回成功，由业务判断errorCode是否为0
+            return SUCCESS;
         }
         if (jsonValue.isMember("data")) {
             data = jsonValue["data"];
@@ -1244,5 +1220,12 @@ Description:
     int FusionStorageBlock::DeleteSnapshot(std::string SnapshotName)
     {
         return SUCCESS;
+    }
+
+    bool FusionStorageBlock::GetEnableProxy()
+    {
+        auto configReader = ConfigReaderImpl::instance();
+        std::string backupScene = configReader->GetBackupSceneFromXml("backup_scene");
+        return backupScene == "0" ? false : true;
     }
 }

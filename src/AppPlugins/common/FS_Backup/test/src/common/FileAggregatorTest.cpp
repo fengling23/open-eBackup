@@ -347,7 +347,9 @@ TEST_F(FileAggregatorTest, CreateTaskForSqliteIndex)
 
 TEST_F(FileAggregatorTest, CreateSqliteIndexForAllParentDirs)
 {
-    std::string parentDir = "/";
+    FileHandle fileHandle {};
+    fileHandle.m_file = std::make_shared<FileDesc>(BackupIOEngine::LIBNFS, BackupIOEngine::LIBNFS);
+    fileHandle.m_file->m_dirName = "/";
     MOCKER_CPP(&lstat)
             .stubs()
             .will(returnValue(Module::SUCCESS))
@@ -356,9 +358,9 @@ TEST_F(FileAggregatorTest, CreateSqliteIndexForAllParentDirs)
             .stubs()
             .will(ignoreReturnValue())
             .then(ignoreReturnValue());
-    m_fileAggregator->CreateSqliteIndexForAllParentDirs(parentDir);
+    m_fileAggregator->CreateSqliteIndexForAllParentDirs(fileHandle);
 
-    m_fileAggregator->CreateSqliteIndexForAllParentDirs(parentDir);
+    m_fileAggregator->CreateSqliteIndexForAllParentDirs(fileHandle);
 }
 
 TEST_F(FileAggregatorTest, HandleAggrFileSet)

@@ -219,7 +219,7 @@ bool FSBackupUtils::RemoveFile(const std::string& path)
 bool FSBackupUtils::CreateLink(const std::string& linkName, const std::string& targetFile)
 {
 #ifdef WIN32
-    ERRLOG("Create link not implemented on windows!");
+    ERRLOG("Create link not implemented on windows! errcode: %d", GetLastError());
     return false;
 #else
     if (link(targetFile.c_str(), linkName.c_str()) != 0) {
@@ -238,7 +238,7 @@ bool FSBackupUtils::CreateSymLink(const std::string& symLinkName, const std::str
      * Same issue may also occur on windows aggr backup.
      * Need to be implemented later.
      */
-    ERRLOG("CreateSymLink Not Implemented On Windows!");
+    ERRLOG("CreateSymLink Not Implemented On Windows! errcode: %d", GetLastError());
     return false;
 #else
     if (0 != symlink(targetFileOrFolder.c_str(), symLinkName.c_str())) {
@@ -384,7 +384,11 @@ int FSBackupUtils::GetFileWithSubDirListInDir(const string& dir, vector<string>&
             }
         }
     } catch (const boost::filesystem::filesystem_error &e) {
+#ifdef WIN32
+        ERRLOG("exception: %s, %s", dir.c_str(), GetLastError());
+#else
         ERRLOG("exception: %s, %s", dir.c_str(), e.code().message().c_str());
+#endif
         return Module::FAILED;
     }
 
@@ -658,6 +662,7 @@ bool FSBackupUtils::IsHandleMetaModified(const std::string &scannermode, const B
 {
     // 聚合是增量备份，即使只有元数据改变，也需要备份整个文件
     if (scannermode == CTRL_ENTRY_MODE_META_MODIFIED && format != BackupDataFormat::AGGREGATE) {
+        INFOLOG("need to backup full file.");
         return true;
     }
     return false;
@@ -667,6 +672,7 @@ bool FSBackupUtils::Rename(const std::string &oldName, const std::string &newNam
 {
     try {
         boost::filesystem::rename(oldName, newName);
+        INFOLOG("rename successed");
     } catch (const boost::filesystem::filesystem_error &e) {
         ERRLOG("rename() exeption: %s", e.code().message().c_str());
         return false;

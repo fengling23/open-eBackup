@@ -147,6 +147,8 @@ namespace Module {
 
         void SetCurlTimeOut(uint64_t tmpTimeOut = 90) override;
 
+        bool GetEnableProxy();
+
         int retryIntervalTime = 10;
 
         int retryTimes = 3;
@@ -315,6 +317,8 @@ namespace Module {
         std::string FusionStoragePassword = "";
         int FusionStoragePoolId = -1;
         std::vector<int> httpRspStatusCodeForRetry;
+        // 33656855 -- 快照不存在
+        std::vector<int> rspErrCodesForNotRetry = {0, 33656855};
         uint64_t CurlTimeOut = 90;
 
         bool m_enableProxy {false};

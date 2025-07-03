@@ -255,10 +255,10 @@ TEST_F(LibnfsServiceTaskTest, DeleteFilesAndDirectory)
 TEST_F(LibnfsServiceTaskTest, DeleteDirectory)
 {
     std::string fPath = "/d1";
-    EXPECT_EQ(m_libnfsServiceTask->DeleteDirectory(fPath), -1);
+    EXPECT_EQ(m_libnfsServiceTask->DeleteDirectory(fPath), 0);
 
     std::string fPath1 = "./d";
-    EXPECT_EQ(m_libnfsServiceTask->DeleteDirectory(fPath1), -1);
+    EXPECT_EQ(m_libnfsServiceTask->DeleteDirectory(fPath1), 0);
 }
 
 TEST_F(LibnfsServiceTaskTest, DeleteFile)
