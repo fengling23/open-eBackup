@@ -41,27 +41,6 @@ class TdsqlBackupService(object):
         log.info(
             f'step 1: execute allow_backup_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         response = ActionResult(code=ExecuteResultEnum.SUCCESS)
-        try:
-            file_content = ParamFileUtil.parse_param_file(req_id)
-        except Exception as exception:
-            log.error(exception, exc_info=True)
-            return False
-        agent_uuids = get_agent_uuids(file_content)
-        log.info(f"agent_uuids {agent_uuids}")
-        nodes = get_nodes(file_content)
-        log.info(f"nodes {nodes}")
-        for node in nodes:
-            node_id = node.get("parentUuid", "")
-            log.info(f"node_id {node_id}")
-            if node_id not in agent_uuids:
-                response = ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
-                                        bodyErr=ErrorCode.ERR_ENVIRONMENT,
-                                        message=f"{node_id} is offline")
-                log_detail = LogDetail(logInfo="plugin_generate_subjob_fail_label", logLevel=DBLogLevel.ERROR)
-                report_job_details(req_id, SubJobDetails(taskId=job_id, progress=100, logDetail=[log_detail],
-                                                         taskStatus=SubJobStatusEnum.FAILED.value).dict(by_alias=True))
-                output_result_file(req_id, response.dict(by_alias=True))
-                return False
         output_result_file(req_id, response.dict(by_alias=True))
         log.info(f"step 1: execute AllowBackupInLocalNode interface success")
         return True

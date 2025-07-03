@@ -54,7 +54,7 @@ class SingleInstFullRestore(PostgresRestoreBase):
             self.param_dict)
         tgt_wal_path, tgt_real_wal_path = PostgreRestoreService.get_db_pg_wal_dir_real_path(self.param_dict,
                                                                                             tgt_data_path)
-        PostgreRestoreService.backup_conf_file(tgt_data_path, self.job_id)
+        PostgreRestoreService.backup_conf_file(tgt_data_path, cache_path, self.job_id)
         PostgreRestoreService.cleanup_archive_after_restore(self.param_dict)
         PostgreRestoreService.clear_data_dir(PostgreRestoreService.parse_os_user(self.param_dict), tgt_data_path)
         PostgreCommonUtils.write_progress_info(cache_path, RestoreAction.QUERY_RESTORE,
@@ -73,7 +73,7 @@ class SingleInstFullRestore(PostgresRestoreBase):
         PostgreRestoreService.restore_data(cache_path, copy_mount_path,
                                            tgt_data_path, job_id=self.job_id)
         PostgreRestoreService.restore_pg_wal_dir(tgt_wal_path, tgt_real_wal_path, job_id=self.job_id)
-        PostgreRestoreService.restore_conf_file(tgt_data_path, self.job_id, param_dict=self.param_dict)
+        PostgreRestoreService.restore_conf_file(tgt_data_path, cache_path, self.job_id, param_dict=self.param_dict)
         PostgreCommonUtils.write_progress_info(cache_path, RestoreAction.QUERY_RESTORE,
                                                RestoreProgress(progress=72, message="restore data ok"))
 
