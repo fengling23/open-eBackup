@@ -396,6 +396,20 @@ struct JobPermission {
     5:optional string extendInfo
 }
 
+/** list resource result with page */
+struct ResourceResultByPage {
+    /** resource elements list */
+    1:required list<ApplicationResource> items,
+    /** current page no */
+    2:required i32 pageNo,
+    /** maximum number of elements in one page */
+    3:required i32 pageSize,
+    /** total page number */
+    4:required i32 pages,
+    /** total elements number */
+    5:required i32 total
+}
+
 /** result of command */
 struct CmdResult {
     /** result of cmd */
@@ -418,18 +432,4 @@ struct ScanRepositories {
     1:required list<RepositoryPath> scanRepoList,
     /** The path that will save the scann result*/
     2:required string savePath
-}
-
-/** list resource result with page */
-struct ResourceResultByPage {
-    /** resource elements list */
-    1:required list<ApplicationResource> items,
-    /** current page no */
-    2:required i32 pageNo,
-    /** maximum number of elements in one page */
-    3:required i32 pageSize,
-    /** total page number */
-    4:required i32 pages,
-    /** total elements number */
-    5:required i32 total
 }
