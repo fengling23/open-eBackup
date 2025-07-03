@@ -12,6 +12,7 @@
 */
 package openbackup.gaussdb.protection.access.interceptor;
 
+import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterBasicService;
 import com.huawei.oceanprotect.repository.service.LocalStorageService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -47,18 +48,22 @@ public class GaussDBBackupInterceptor extends AbstractDbBackupInterceptor {
 
     private final GaussDBAgentProvider gaussDBAgentProvider;
 
+    private final ClusterBasicService clusterBasicService;
+
     /**
      * 构造器
      *
      * @param localStorageService localStorageService
      * @param gaussDbService gaussDBService
      * @param gaussDBAgentProvider gaussDBAgentProvider
+     * @param clusterBasicService clusterBasicService
      */
     public GaussDBBackupInterceptor(LocalStorageService localStorageService, GaussDBService gaussDbService,
-        GaussDBAgentProvider gaussDBAgentProvider) {
+        GaussDBAgentProvider gaussDBAgentProvider, ClusterBasicService clusterBasicService) {
         this.localStorageService = localStorageService;
         this.gaussDbService = gaussDbService;
         this.gaussDBAgentProvider = gaussDBAgentProvider;
+        this.clusterBasicService = clusterBasicService;
     }
 
     @Override
@@ -112,8 +117,9 @@ public class GaussDBBackupInterceptor extends AbstractDbBackupInterceptor {
 
     @Override
     public BackupTask supplyBackupTask(BackupTask backupTask) {
+        String currentClusterEsn = clusterBasicService.getCurrentClusterEsn();
         GaussDBClusterUtils.addRepositoryEsnAndRole(backupTask.getRepositories().get(0),
-            localStorageService.getStorageInfo().getEsn());
+                currentClusterEsn);
 
         // 更新环境中的信息
         gaussDbService.modifyBackupTaskParam(backupTask);
