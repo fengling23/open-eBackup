@@ -14,7 +14,9 @@ package com.huawei.oceanprotect.system.base.health;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.common.constants.Constants;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.utils.DateFormatUtil;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.redisson.api.RedissonClient;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -34,7 +36,7 @@ public class RedissonHealthChecker {
     /**
      * 失败的最大次数
      */
-    public static final int FAILURE_THRESHOLD = 10;
+    public static final int FAILURE_THRESHOLD;
 
     // 启动后，200秒执行
     private static final long INITIAL_DELAY = 200 * 1000L;
@@ -42,6 +44,11 @@ public class RedissonHealthChecker {
     private static final long PERIOD = 25 * 1000L;
 
     private static final String HEALTH_CHECK_KEY = "system_base_redis_health_check_key";
+
+    static {
+        FAILURE_THRESHOLD = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.INIT_MODULE,
+            "FAILURE_THRESHOLD", 10);
+    }
 
     private final RedissonClient redissonClient;
 

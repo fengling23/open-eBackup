@@ -15,7 +15,9 @@ package com.huawei.oceanprotect.system.base.initialize;
 import com.huawei.oceanprotect.system.base.initialize.network.common.InitConfigConstant;
 
 import lombok.extern.slf4j.Slf4j;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.security.exterattack.ExterAttack;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.redisson.api.RMap;
 import org.redisson.api.RedissonClient;
@@ -30,7 +32,12 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class CheckStatusThread extends Thread {
     // 等待时间15s
-    private static final long DEFAULT_WAIT_SECOND = 15 * 1000L;
+    private static final long DEFAULT_WAIT_SECOND;
+
+    static {
+        DEFAULT_WAIT_SECOND = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.INIT_MODULE,
+            "DEFAULT_WAIT_SECOND", 15 * 1000L);
+    }
 
     /**
      * 线程是否退出

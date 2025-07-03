@@ -27,6 +27,15 @@ import com.huawei.oceanprotect.repository.entity.ProductStorage;
 import com.huawei.oceanprotect.repository.service.LocalStorageService;
 import com.huawei.oceanprotect.sftp.entity.SftpUser;
 import com.huawei.oceanprotect.sftp.service.SftpUserService;
+import com.huawei.oceanprotect.sla.application.command.SlaCommandService;
+import com.huawei.oceanprotect.sla.sdk.api.SlaQueryService;
+import com.huawei.oceanprotect.sla.sdk.dto.PolicyDto;
+import com.huawei.oceanprotect.sla.sdk.dto.ScheduleDto;
+import com.huawei.oceanprotect.sla.sdk.dto.SlaDto;
+import com.huawei.oceanprotect.sla.sdk.dto.SlaPageRequest;
+import com.huawei.oceanprotect.sla.sdk.dto.SlaPageResponse;
+import com.huawei.oceanprotect.sla.sdk.enums.PolicyType;
+import com.huawei.oceanprotect.sla.sdk.enums.Trigger;
 import com.huawei.oceanprotect.system.base.dto.dorado.LogicPortDto;
 import com.huawei.oceanprotect.system.base.initialize.network.InitializePortService;
 import com.huawei.oceanprotect.system.base.initialize.network.action.DeviceManagerHandler;
@@ -43,6 +52,7 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.SquashT
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.LoginAuthRestApi;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.NfsShareServiceApi;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
 import com.huawei.oceanprotect.system.base.service.InitNetworkService;
 import com.huawei.oceanprotect.system.base.service.impl.dorado.DoradoInitNetworkServiceImpl;
 
@@ -55,16 +65,19 @@ import openbackup.system.base.bean.NetWorkConfigInfo;
 import openbackup.system.base.bean.NetWorkLogicIp;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.Constants;
+import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.constants.ProtocolPortConstant;
 import openbackup.system.base.common.enums.AuthTypeEnum;
 import openbackup.system.base.common.enums.IpType;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.thread.ThreadPoolTool;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.UserUtils;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.cluster.enums.ClusterEnum;
+import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
 import openbackup.system.base.sdk.system.SystemConfigService;
 import openbackup.system.base.sdk.system.model.StorageAuth;
 import openbackup.system.base.service.DeployTypeService;
@@ -81,7 +94,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -107,6 +122,13 @@ public class UpgradeService implements CommandLineRunner {
      * 备份网络是否更新的标志
      */
     private static final String BACKUP_IS_UPDATE_INIT_CONFIG = "BACKUP_IS_UPDATE_INIT_CONFIG";
+
+    /**
+     * 每月最后一天策略升级标志
+     */
+    private static final String UPDATE_LAST_MONTH_FLAG = "updateLastMonthFlag";
+
+    private static final String END_DAY_OF_MONTH = "32";
 
     @Autowired
     private ProductStorageDao productStorageDao;
@@ -153,6 +175,15 @@ public class UpgradeService implements CommandLineRunner {
     @Autowired
     private InitializePortService initializePortService;
 
+    @Autowired
+    private NetWorkPortService netWorkPortService;
+
+    @Autowired
+    private SlaQueryService slaQueryService;
+
+    @Autowired
+    private SlaCommandService slaCommandService;
+
     @Override
     @SQLDistributeLock(lockName = UPGRADE_DEVICE_SECRET_LOCK, masterOnly = false)
     @Async
@@ -164,6 +195,56 @@ public class UpgradeService implements CommandLineRunner {
         updateSftpUserShareAddress();
         // 更新初始化的底座配置信息
         updateBackupAndArchiveInitConfig();
+        // 异步处理每月最后一天调度策略不生效问题
+        asyncHandleLastMonthSla();
+    }
+
+    private void asyncHandleLastMonthSla() {
+        log.info("Start to handle last month sla.");
+        try {
+            String updateLastMonthFlag = systemConfigService.getConfigValue(UPDATE_LAST_MONTH_FLAG);
+            if (!VerifyUtil.isEmpty(updateLastMonthFlag)
+                    && Boolean.TRUE.toString().equals(updateLastMonthFlag.toLowerCase(Locale.ROOT))) {
+                return;
+            }
+            // 查询所有的sla，过滤备份策略，过滤每月最后一天的策略
+            ThreadPoolTool.getPool().execute(this::handleLastMonthSla);
+            systemConfigService.upsertConfig(UPDATE_LAST_MONTH_FLAG, Boolean.TRUE.toString());
+            log.info("End to handle last month sla.");
+        } catch (Exception e) {
+            log.error("Handle last month sla failed.", ExceptionUtil.getErrorMessage(e));
+        }
+    }
+
+    private void handleLastMonthSla() {
+        int page = IsmNumberConstant.ZERO;
+        List<SlaDto> items;
+        SlaPageRequest request = new SlaPageRequest();
+        do {
+            SlaPageResponse<SlaDto> response = slaQueryService.pageQuery(page, IsmNumberConstant.HUNDRED,
+                    request);
+            items = response.getItems();
+            items.forEach(sla -> {
+                List<String> policyIds = sla.getPolicyList()
+                        .stream()
+                        .filter(policy -> PolicyType.BACKUP.equals(policy.getType()))
+                        .filter(UpgradeService::isLastMonthSchedule)
+                        .map(PolicyDto::getUuid)
+                        .collect(Collectors.toList());
+                Map<String, String> params = new HashMap<>();
+                params.put("sla_id", sla.getUuid());
+                params.put("policy_ids", JSONObject.writeValueAsString(policyIds));
+                slaCommandService.syncCommonSlaChange(params);
+            });
+            page++;
+        } while (items.size() >= IsmNumberConstant.HUNDRED);
+    }
+
+    private static boolean isLastMonthSchedule(PolicyDto policy) {
+        ScheduleDto schedule = policy.getSchedule();
+        int trigger = schedule.getTrigger().getType();
+        String daysOfMonth = schedule.getDaysOfMonth();
+        return trigger == Trigger.CUSTOMIZE_INTERVAL.getType() && END_DAY_OF_MONTH.equals(daysOfMonth);
     }
 
     private void updateBackupAndArchiveInitConfig() {
@@ -171,11 +252,51 @@ public class UpgradeService implements CommandLineRunner {
         initializePortService.writePortsToDbFromConfigWhenUpdateBeforeSix();
         updateInitConfig(Constants.ARCHIVE_NET_PLANE, ARCHIVE_IS_UPDATE_INIT_CONFIG);
         updateInitConfig(Constants.BACKUP_NET_PLANE, BACKUP_IS_UPDATE_INIT_CONFIG);
+        updateLogicPortIdFromDB(Constants.ARCHIVE_NET_PLANE);
+        updateLogicPortIdFromDB(Constants.BACKUP_NET_PLANE);
+    }
+
+    private void updateLogicPortIdFromDB(String netPlane) {
+        String deviceId = initializePortService.getDeviceId();
+        List<NetWorkConfigInfo> netPlaneList = JSONArray.toCollection(
+            (JSONArray.fromObject(ConfigMapUtil.getValueInConfigMap(ConfigMapUtil.NETWORK_CONF, netPlane))),
+            NetWorkConfigInfo.class);
+        if (VerifyUtil.isEmpty(netPlaneList)) {
+            log.info("The net plane list is empty, no need to update.");
+            return;
+        }
+        // 二次查询底座的逻辑端口，可能创建出来的端口id和之前不一样，需要更新数据库中的id值
+        List<LogicPortAddRequest> newDmLogicPortList = initializePortService.getLogicPort();
+        try {
+            netPlaneList.forEach(logicPort -> {
+                updateSingleIpFromDb(logicPort, newDmLogicPortList, deviceId);
+            });
+        } catch (Exception e) {
+            log.error("Update logic port id failed.", ExceptionUtil.getErrorMessage(e));
+        }
+    }
+
+    private void updateSingleIpFromDb(NetWorkConfigInfo logicPort, List<LogicPortAddRequest> newDmLogicPortList,
+        String deviceId) {
+        for (NetWorkLogicIp netWorkLogicIp : logicPort.getLogicIpList()) {
+            LogicPortAddRequest newLogicPortAddRequest = getLogicPort(netWorkLogicIp, newDmLogicPortList);
+            if (VerifyUtil.isEmpty(newLogicPortAddRequest.getName())) {
+                log.warn("The ip {} is not exists in DeviceManager.", netWorkLogicIp);
+                continue;
+            }
+            log.info("Update new create logic port from PM db, name is : {}, id is : {}",
+                newLogicPortAddRequest.getName(), newLogicPortAddRequest.getId());
+            try {
+                initializePortService.updateInitConfigByTypeAndEsn(newLogicPortAddRequest, deviceId);
+            } catch (Exception e) {
+                log.error("Update single ip from db failed.", ExceptionUtil.getErrorMessage(e));
+            }
+        }
     }
 
     /**
      * 方法作用：环境启动时会根据t_config表的配置中的值(IS_UPDATE_INIT_CONFIG)来判断，若为true表示已做更新操作
-     *  2025.2.26需要对备份网络同样操作,根据t_config表中的值(BACKUP_NETWORK_IS_UPDATE_INIT_CONFIG)来判断，若为true表示已操作
+     *  2025.2.26需要对备份网络同样操作,根据t_config表中的值(BACKUP_NETWORK_IS_UPDATE)来判断，若为true表示已操作
      *
      * @param netPlane 需要修改的网络平面名称
      * @param isUpdateInitConfigKey 数据库中是否需要更新的key标识
@@ -187,13 +308,13 @@ public class UpgradeService implements CommandLineRunner {
             if (!VerifyUtil.isEmpty(isUpdateInitConfig) || !deployTypeService.isXSeries()) {
                 return;
             }
-            List<LogicPortAddRequest> logicPortList = initializePortService.getLogicPort();
+            List<LogicPortAddRequest> dmLogicPortList = initializePortService.getLogicPort();
             List<NetWorkConfigInfo> netPlaneList = JSONArray.toCollection(
                 (JSONArray.fromObject(ConfigMapUtil.getValueInConfigMap(ConfigMapUtil.NETWORK_CONF, netPlane))),
                 NetWorkConfigInfo.class);
             // 处理备份和归档网络平面，复制不涉及
             log.info("Start to handle {} .", netPlane);
-            handleNetPlane(netPlaneList, logicPortList);
+            handleNetPlane(netPlaneList, dmLogicPortList);
 
             systemConfigService.addConfig(isUpdateInitConfigKey, "true");
             log.info("End to update init config.");
@@ -203,8 +324,9 @@ public class UpgradeService implements CommandLineRunner {
     }
 
     private void handleNetPlane(List<NetWorkConfigInfo> netWorkConfigInfoList,
-        List<LogicPortAddRequest> logicPortList) {
-        if (VerifyUtil.isEmpty(netWorkConfigInfoList.isEmpty())) {
+        List<LogicPortAddRequest> dmLogicPortList) {
+        if (VerifyUtil.isEmpty(netWorkConfigInfoList)) {
+            log.info("Network config info is empty.");
             return;
         }
         String deviceId = initializePortService.getDeviceId();
@@ -212,7 +334,7 @@ public class UpgradeService implements CommandLineRunner {
         netWorkConfigInfoList.forEach(logicPort -> {
             for (NetWorkLogicIp netWorkLogicIp : logicPort.getLogicIpList()) {
                 try {
-                    handleSingleNetPlane(deviceId, netWorkLogicIp, logicPortList);
+                    handleSingleNetPlane(deviceId, netWorkLogicIp, dmLogicPortList);
                 } catch (Exception e) {
                     log.error("The ip is refused to delete at DeviceManager.", ExceptionUtil.getErrorMessage(e));
                 }
@@ -221,17 +343,17 @@ public class UpgradeService implements CommandLineRunner {
     }
 
     private void handleSingleNetPlane(String deviceId, NetWorkLogicIp netWorkLogicIp,
-        List<LogicPortAddRequest> logicPortList) {
+        List<LogicPortAddRequest> dmLogicPortList) {
         // 底座查到的所有属性
-        LogicPortAddRequest logicPortAddRequest = getLogicPort(netWorkLogicIp, logicPortList);
+        LogicPortAddRequest logicPortAddRequest = getLogicPort(netWorkLogicIp, dmLogicPortList);
+        if (VerifyUtil.isEmpty(logicPortAddRequest.getName())) {
+            log.warn("The logic port request is empty, no need to handle.");
+            return;
+        }
         // 把 底座查到的所有属性 写入 t_config表
         systemConfigService.addConfig(logicPortAddRequest.getName(),
             JSONObject.writeValueAsString(logicPortAddRequest));
         log.info("End to write logic port information to config table.");
-        if (VerifyUtil.isEmpty(logicPortAddRequest.getName())) {
-            log.info("The name of logic port request is empty.");
-            return;
-        }
 
         InitConfigInfo initConfigInfo = initializePortService.queryInitConfigByTypeAndEsn(logicPortAddRequest.getName(),
             deviceId);
@@ -244,6 +366,7 @@ public class UpgradeService implements CommandLineRunner {
             log.info("Start to delete port from DeviceManager. The name is : {}, id: {}, role: {}, dmRole: {}",
                 logicPortAddRequest.getName(), existServicePort.getId(), existServicePort.getRole(),
                 existServicePort.getDmRole());
+            List<PortRouteInfo> portRouteInfos = initializePortService.getPortRouteInfo(logicPortAddRequest.getName());
             initializePortService.deleteSingleLogicPortOfDm(logicPortAddRequest.getName(), existServicePort);
 
             LogicPortDto logicPortDto = getLogicPortByDmAndRequest(existServicePort, logicPortAddRequest);
@@ -253,6 +376,18 @@ public class UpgradeService implements CommandLineRunner {
                     + "role : {}, dmRole : {}", logicPortDto.getName(), logicPortDto.getIp(),
                 logicPortDto.getHomePortType(), logicPortDto.getRole(), logicPortDto.getDmRole());
             initializePortService.addSingleLogicPortOfDm(logicPortDto);
+
+            List<LogicPortAddRequest> logicPorts = initializePortService.getLogicPort();
+            LogicPortAddRequest latestLogicPort = getLogicPort(netWorkLogicIp, logicPorts);
+            if (!VerifyUtil.isEmpty(portRouteInfos)) {
+                log.info("start to add port routes from DeviceManager. size :{}", portRouteInfos.size());
+                for (PortRouteInfo routeInfo : portRouteInfos) {
+                    routeInfo.setPortId(latestLogicPort.getId());
+                    log.info("success add port route info :{}", JSONObject.writeValueAsString(routeInfo));
+                    netWorkPortService.addRoute(deviceId, initializePortService.getUsername(),
+                        routeInfo);
+                }
+            }
             log.info("End to add logic port from DeviceManager.");
         }
     }
