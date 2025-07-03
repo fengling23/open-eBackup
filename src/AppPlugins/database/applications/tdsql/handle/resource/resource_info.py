@@ -22,7 +22,7 @@ from common.const import SysData, CMDResult, PathConstant
 from tdsql.common.const import BackupPath, MountType, MySQLVersion, ConnectParam
 from tdsql.common.tdsql_common import check_ip, check_port, execute_cmd_list
 from tdsql.common.util import check_priv_is_ok, get_version_path, get_tdsql_config, exec_sql, is_valid_port, \
-    get_mysql_version_path, get_mysql_version_from_defaults_file_path
+    get_mysql_version_from_defaults_file_path
 from tdsql.handle.common.const import ClusterNodeCheckType, ErrorCode, TDSQLResourceInterface, TDSQLNodeService, \
     TDSQLResourceType, TDSQLSubType, TDSQLResourceKeyName, TDSQLDataNodeStatus, TDSQLGroupSetStatus
 from tdsql.handle.common.exec_sql_cmd import get_mysql_db_session
@@ -334,7 +334,7 @@ class TDSQLResourceInfo:
 
         # 校验数据库用户是否有权限
         version = self.get_mysql_version()
-        if not check_priv_is_ok(user, pwd, socket_path, version):
+        if not check_priv_is_ok(user, pwd, host_ip, port, version):
             raise ErrCodeException(ErrorCode.CHECK_PRIVILEGE_FAILED,
                                    "Check connectivity: user have no privilege for any ip")
 
@@ -647,7 +647,6 @@ class TDSQLResourceInfo:
         return True
 
     def get_mysql_version(self):
-        log.info(f"get_mysql_version resource_param : {self.param}")
         app_env_enxtend_info = self.param.get_app_env_enxtend_info()
         mysql_version = app_env_enxtend_info.get("mysql_version", "") \
 

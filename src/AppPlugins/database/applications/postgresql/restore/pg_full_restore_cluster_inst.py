@@ -64,7 +64,7 @@ class ClusterInstFullRestore(PostgresClusterRestoreAbstract):
         tgt_install_path, tgt_data_path, _ = PostgreRestoreService.get_db_install_and_data_path(self.param_dict)
         tgt_wal_path, tgt_real_wal_path = PostgreRestoreService.get_db_pg_wal_dir_real_path(self.param_dict,
                                                                                             tgt_data_path)
-        PostgreRestoreService.backup_conf_file(tgt_data_path, self.job_id)
+        PostgreRestoreService.backup_conf_file(tgt_data_path, cache_path, self.job_id)
         PostgreRestoreService.cleanup_archive_after_restore(self.param_dict)
         PostgreRestoreService.clear_data_dir(PostgreRestoreService.parse_os_user(self.param_dict), tgt_data_path)
         PostgreCommonUtils.write_progress_info(cache_path, RestoreAction.QUERY_RESTORE,
@@ -115,7 +115,7 @@ class ClusterInstFullRestore(PostgresClusterRestoreAbstract):
         if not check_command_injection(repl_info_name) and os.path.isfile(repl_info_name) and not os.path.islink(
                 repl_info_name):
             os.remove(repl_info_name)
-        PostgreRestoreService.restore_conf_file(tgt_data_path, self.job_id)
+        PostgreRestoreService.restore_conf_file(tgt_data_path, cache_path, self.job_id)
         # CLup集群类型恢复后需要清空主节点的postgresql.auto.conf中primary_conninfo字段
         install_deploy_type = job_dict.get("targetEnv", {}).get("extendInfo", {}).get(
             "installDeployType", InstallDeployType.PGPOOL)

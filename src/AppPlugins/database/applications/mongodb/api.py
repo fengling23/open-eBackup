@@ -70,13 +70,13 @@ def main(gbase_args):
             return 1
 
     api = Api(fun_type, pid, job_id, sub_job_id)
-    LOGGER.info('Function: %s start, pid: %s, job_id: %s, sub_job_id: %s.', fun_type, pid, job_id, sub_job_id)
+    LOGGER.info(f'Function: {fun_type} start, pid: {pid}, job_id: {job_id}, sub_job_id: {sub_job_id}.')
     try:
         api.run()
     except Exception as exception_str:
         LOGGER.exception(f'Function: {fun_type} exception {exception_str}.')
         return 1
-    LOGGER.info('Function: %s end, pid: %s.', fun_type, pid)
+    LOGGER.info(f'Function: {fun_type} end, pid: {pid}.')
     return 0
 
 

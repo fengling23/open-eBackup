@@ -26,7 +26,8 @@ from kingbase.common.error_code import ErrorCode
 from kingbase.common.kb_exception import ErrCodeException
 from kingbase.common.models import RestoreConfigParam, RestoreProgress
 from kingbase.common.util import resource_util
-from kingbase.common.util.resource_util import check_special_character, check_white_list
+from kingbase.common.util.resource_util import check_special_character, check_white_list, \
+    get_value_in_copy_extend_info
 from kingbase.restore.kb_restore_service import KingbaseRestoreService
 
 LOGGER = Logger().get_logger(filename="kingbase.log")
@@ -145,9 +146,9 @@ class KingbaseRestoreProcess:
         tgt_max_connections = KingbaseRestoreService.get_max_connections(tgt_config_file)
 
         # 判断是否是新副本恢复，新副本会发下
-        new_copy = job_dict.get("copies", "")[-1].get("extendInfo", {}).get("new_copy")
+        new_copy = get_value_in_copy_extend_info(copies[-1], "new_copy")
         if new_copy == KbConst.IS_NEW_COPY:
-            org_max_connections = job_dict.get("copies", "")[-1].get("extendInfo", {}).get("max_connections")
+            org_max_connections = get_value_in_copy_extend_info(copies[-1], "max_connections")
         else:
             org_config_file = os.path.realpath(os.path.join(copy_mount_path, KbConst.CLUSTER_CONF_FILE_NAME))
             if not os.path.exists(org_config_file):
@@ -270,6 +271,7 @@ class KingbaseRestoreProcess:
         db_system_user = KingbaseRestoreService.get_db_system_user(job_dict)
         deploy_type = job_dict.get("targetEnv", {}).get("extendInfo", {}).get("deployType")
         recovery_timestamp = job_dict.get("extendInfo", {}).get("restoreTimestamp")
+        recovery_timestamp = KingbaseRestoreService.convert_timestamp_to_int(recovery_timestamp)
         recovery_tgt_time = KingbaseRestoreService.convert_timestamp_to_datetime(recovery_timestamp)
         tgt_archive_path = KingbaseRestoreService.get_archive_path_offline(deploy_type, job_dict)
         check_special_character([db_system_user, tgt_archive_path, log_path, recovery_tgt_time])

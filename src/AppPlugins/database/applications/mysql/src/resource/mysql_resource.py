@@ -17,7 +17,7 @@ from common.cleaner import clear
 from common.common import execute_cmd_list, execute_cmd
 from common.const import IPConstant
 from common.exception.common_exception import ErrCodeException
-from common.parse_parafile import get_env_variable
+from common.parse_parafile import get_env_variable, ParamFileUtil
 from mysql import log
 from mysql.src.common.constant import MySQLJsonConstant, MySQLStrConstant, ExecCmdResult, MysqlPrivilege, MySQLType
 from mysql.src.common.error_code import MySQLErrorCode
@@ -36,7 +36,7 @@ class ResourceParam:
     def __init__(self, pid):
         self.pid = pid
         try:
-            self.body_param = ParseParaFile.parse_para_file(self.pid)
+            self.body_param = ParamFileUtil.parse_param_file(self.pid)
             self.application = self.body_param.get("application", {})
             app_extend = self.application.get("extendInfo", {})
             self.mysql_ip = get_value(app_extend, "instanceIp", "127.0.0.1")

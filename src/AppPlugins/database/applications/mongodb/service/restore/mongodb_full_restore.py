@@ -23,10 +23,10 @@ from common import common
 from common.common import check_port_is_used
 from common.common_models import SubJobModel
 from common.const import EnumPathType, SubJobPolicyEnum, SubJobTypeEnum, AuthType
-from common.file_common import check_file_or_dir, change_path_permission
+from common.file_common import check_file_or_dir, change_path_permission, exec_lchown
 from common.util.backup import backup, query_progress
 from common.util.exec_utils import exec_mkdir_cmd, su_exec_rm_cmd
-from common.util.common_utils import get_uid_by_os_user, get_gid_by_os_user
+from common.util.common_utils import get_uid_by_os_user, get_gid_by_os_user, get_group_name_by_os_user
 from mongodb import LOGGER
 from mongodb.comm.cmd import Cmd
 from mongodb.comm.const import MongoDBCode, ErrorCode, MongoDBCopyDataRet, TMP_CONF_PATH, MongoRolesStatus, \
@@ -124,14 +124,14 @@ class FullRestore:
         try:
             ret, result = self.cmd.check_mongo_tool(mongodump_bin_dir)
         except Exception as ex:
-            LOGGER.error("Check mongo tool failed, mongo_tool_type: %s, ex: %s, type: %s, job id: %s.",
-                         mongo_tool_type, ex, type(ex), self.job_id)
-            return ErrorCode.MONGO_TOOL_NOT_IN_ENV_PATH.value, mongo_tool_type, "Check mongo tool failed, ex: %s." % ex
+            LOGGER.error(f"Check mongo tool failed, mongo_tool_type: {mongo_tool_type}, ex: {ex}, "
+                         f"type: {type(ex)}, job id: {self.job_id}.")
+            return ErrorCode.MONGO_TOOL_NOT_IN_ENV_PATH.value, mongo_tool_type, f"Check mongo tool failed, ex: {ex}."
         if not ret:
-            LOGGER.error("Check mongo tool failed, mongo_tool_type: %s, result: %s, job id: %s.",
-                         mongo_tool_type, result, self.job_id)
+            LOGGER.error(f"Check mongo tool failed, mongo_tool_type: {mongo_tool_type}, "
+                         f"result: {result}, job id: {self.job_id}.",)
             return ErrorCode.MONGO_TOOL_NOT_IN_ENV_PATH.value, mongo_tool_type, \
-                "Check mongo tool failed, ret: %s." % result
+                f"Check mongo tool failed, ret: {result}."
         return MongoDBCode.SUCCESS.value, "", ""
 
     def gen_single_sub_job(self, nodes, sub_jobs, priority=1):
@@ -149,13 +149,13 @@ class FullRestore:
 
     def gen_mongos_sub_job(self, sub_jobs):
         for uuid, _ in self.param.get_target_env_nodes().items():
-            LOGGER.debug("Gen shard cluster sub jobs, uuid : %s, job id: %s.", uuid, self.job_id)
+            LOGGER.debug(f"Gen shard cluster sub jobs, uuid: {uuid}, job id: {self.job_id}.")
             pre_job = self.build_sub_job(self.param.job_id, MongoSubJob.PRE_RESTORE.value, 1, uuid)
             sub_jobs.append(pre_job)
             restore_config_node = self.build_sub_job(self.param.job_id, MongoSubJob.RESTORE_CONFIG_NODE.value, 2, uuid)
             sub_jobs.append(restore_config_node)
             if uuid in self.param.get_config_primary():
-                LOGGER.debug("Gen shard cluster sub job:restore_config_init, uuid : %s, job id: %s.", uuid, self.job_id)
+                LOGGER.debug(f"Gen shard cluster sub job:restore_config_init, uuid: {uuid}, job id: {self.job_id}.")
                 restore_config_init = self.build_sub_job(self.param.job_id, MongoSubJob.RESTORE_CONFIG_INIT.value, 3,
                                                          uuid)
                 sub_jobs.append(restore_config_init)
@@ -166,8 +166,7 @@ class FullRestore:
                                                       uuid)
             sub_jobs.append(restore_cluster_node)
             if uuid in self.param.get_shard_primary():
-                LOGGER.debug("Gen shard cluster sub job:restore_cluster_init, uuid : %s, job id: %s.", uuid,
-                             self.job_id)
+                LOGGER.debug(f"Gen shard cluster sub job: restore_cluster_init, uuid: {uuid}, job id: {self.job_id}.")
                 restore_cluster_init = self.build_sub_job(self.param.job_id, MongoSubJob.RESTORE_CLUSTER_INIT.value, 6,
                                                           uuid)
                 sub_jobs.append(restore_cluster_init)
@@ -296,8 +295,14 @@ class FullRestore:
             return body_err_code, msg
         # 全部默认不开启认证，注释掉keyFile,auth等参数
         conf_file_path = self.build_parsed_data_to_conf(node=node)
-        # 启动此节点
-        body_err_code, msg = self.start_local_instance(conf_file_path, node)
+        # 启动节点，当源端和目标端都为数据库认证时，以数据库认证模式重启集群
+        original_auth_type = self.param.get_original_auth_type()
+        if self.auth_type == str(AuthType.APP_PASSWORD.value) and original_auth_type == "enabled":
+            result, msg = self.restart_instance_with_password(node)
+            if not result:
+                return ErrorCode.INSTANCE_START_ERROR.value, msg
+        else:
+            body_err_code, msg = self.start_local_instance(conf_file_path, node)
         if body_err_code:
             return body_err_code, msg
         # 检查实例进程状态
@@ -336,14 +341,14 @@ class FullRestore:
                 LOGGER.error(f"DBConnectionError to handle db, job_id: {self.job_id}")
                 return ErrorCode.CONNECT_TO_DB_ERROR.value, msg
             except DBAuthenticationError:
-                msg = "DBAuthenticationError to handle db, job_id: %s" % self.job_id
+                msg = f"DBAuthenticationError to handle db, job_id: {self.job_id}"
                 LOGGER.error(f"DBAuthenticationError to handle db, job_id: {self.job_id}")
                 return ErrorCode.ERROR_AUTH.value, msg
             except DBOperationError as ex:
-                msg = "DBOperationError to handle node, job_id: %s, error: %s" % (self.job_id, ex)
+                msg = f"DBOperationError to handle node, job_id: {self.job_id}, error: {ex}"
                 return ErrorCode.CONNECT_TO_DB_ERROR.value, msg
             except Exception as ex:
-                msg = "Exception to connect node, job_id: %s, error: %s" % (self.job_id, ex)
+                msg = f"Exception to connect node, job_id: {self.job_id}, error: {ex}"
                 return ErrorCode.OPERATE_FAILED.value, msg
         # 默认不开启认证，放开replSet参数, 继续保留注释keyFile,auth等参数
         LOGGER.debug(f"Start to build parsed data to conf, job_id: {self.job_id}")
@@ -425,9 +430,9 @@ class FullRestore:
         database_version_is_same = target_database_version and target_database_version == local_version
         if env_version_is_same and database_version_is_same:
             return False
-        LOGGER.error("Check versions are different, copy instance version: %s, target mongod version: %s, "
-                     "target instance version: %s, job_id: %s.",
-                     local_version, target_env_version, target_database_version, self.job_id)
+        LOGGER.error(f"Check versions are different, copy instance version: {local_version}, "
+                     f"target mongod version: {target_env_version}, target instance version: {target_database_version},"
+                     f"job_id: {self.job_id}.")
         return True
 
     def check_port_used(self):
@@ -440,7 +445,7 @@ class FullRestore:
             _, tmp_port = node_url.split(":")
             try:
                 if check_port_is_used(int(tmp_port)):
-                    LOGGER.error("Port %s is used in %s. main job_id :%s.", tmp_port, node_url, self.job_id)
+                    LOGGER.error(f"Port {tmp_port} is used in {node_url}. main job_id: {self.job_id}.")
                     return True
             except Exception as exception_str:
                 LOGGER.exception(f'Function check_port_is_used exception {exception_str}.')
@@ -522,7 +527,7 @@ class FullRestore:
         if not data_path or not os.path.exists(data_path):
             LOGGER.error(f"Check target instance data error, dir path: '{data_path}', uri: '{url}', "
                          f"job id: '{self.job_id}'.")
-            return False, "Check target instance data error, dir path: '%s'." % data_path
+            return False, f"Check target instance data error, dir path: '{data_path}'."
         else:
             common.clean_dir(data_path)
             return True, ""
@@ -536,17 +541,18 @@ class FullRestore:
         功能描述： 复制数据到data目录
         """
         data_repository = self.param.get_data_path()
-        origin_copies_path = self.get_origin_copies_path(data_repository[0], self.param.get_copy_id(), agent_path)
+        origin_copies_path = self.get_origin_copies_path(data_repository, self.param.get_copy_id(), agent_path)
         if not origin_copies_path:
-            return ErrorCode.COPY_DATA_ERROR.value, "Origin copies path not found, job id: %s" % self.job_id
+            return ErrorCode.COPY_DATA_ERROR.value, f"Origin copies path not found, job id: {self.job_id}"
         data_path = self.param.get_db_path(node)
-        LOGGER.debug("Copy data to new instance data path, node uri: '%s', copy %s to %s, job id: %s",
-                     node.get(ParamField.HOSTURL, ""), origin_copies_path, data_path, self.job_id)
+        node_uri = node.get(ParamField.HOSTURL, "")
+        LOGGER.debug(f"Copy data to new instance data path, node uri: '{node_uri}', "
+                     f"copy {origin_copies_path} to {data_path}, job id: {self.job_id}.")
         if self.backup_db_file(origin_copies_path, data_path):
             return MongoDBCode.SUCCESS.value, ""
         else:
             return ErrorCode.COPY_DATA_ERROR.value, \
-                "Copy data to new instance data path failed, job id: %s" % self.job_id
+                f"Copy data to new instance data path failed, job id: {self.job_id}."
 
     def get_origin_copies_path(self, repository, copy_id, agent_path):
         """
@@ -591,12 +597,12 @@ class FullRestore:
         # 校验合法的路径
         if not data_path or not os.path.exists(data_path):
             LOGGER.error(f"Data path is not exits: '{data_path}', job id : {self.job_id}.")
-            msg = "Data path is not exits: '%s'" % data_path
+            msg = f"Data path is not exits: '{data_path}'"
             return ErrorCode.MODIFY_DATA_DIR_ERROR.value, msg
         log_path = self.param.get_data_log_path(node)
         if not log_path or not os.path.exists(log_path):
             LOGGER.error(f"Log path is not exits: '{log_path}', job id : {self.job_id}.")
-            msg = "Log path is not exits: '%s'" % data_path
+            msg = f"Log path is not exits: '{data_path}'"
             return ErrorCode.MODIFY_DATA_DIR_ERROR.value, msg
         uid, gid = self.get_data_path_user_and_group(data_path)
         uid, gid = (get_uid_by_os_user(instance_user), get_gid_by_os_user(instance_user)) if instance_user else (
@@ -608,8 +614,8 @@ class FullRestore:
         file_paths.append(log_path)
         for file_path in file_paths:
             self.change_file_own_and_mod(data_path_permission_num, file_path, gid, uid)
-        LOGGER.debug("Modify copy file permission success, node url: %s, job id: %s.", node.get(ParamField.HOSTURL, ""),
-                     self.job_id)
+        node_uri = node.get(ParamField.HOSTURL, "")
+        LOGGER.debug(f"Modify copy file permission success, node url: {node_uri}, job id: {self.job_id}.")
         return MongoDBCode.SUCCESS.value, ""
 
     def delete_mongod_lock_file(self, node):
@@ -642,8 +648,8 @@ class FullRestore:
             if not result:
                 return ""
             return conf_file_path
-        LOGGER.error("Parsed param is not invalid, args: %s, node uri: %s, job id: %s", args,
-                     node.get(ParamField.HOSTURL, ""), self.param.job_id)
+        node_uri = node.get(ParamField.HOSTURL, "")
+        LOGGER.error(f"Parsed param is not invalid, args: {args}, node uri: {node_uri}, job id: {self.param.job_id}.")
         return ""
 
     def chown_conf_path_permissions(self, node, conf_file_path):
@@ -760,9 +766,8 @@ class FullRestore:
             for filed in args:
                 if str(filed) in parsed_json:
                     del parsed_json[filed]
-        if str(self.auth_type) == str(AuthType.NO_AUTO.value):
-            if "security" in parsed_json:
-                del parsed_json["security"]
+        if "security" in parsed_json:
+            del parsed_json["security"]
         if "config" in parsed_json:
             del parsed_json["config"]
         LOGGER.info(f"Parsed json data: {parsed_json}, job id: {self.job_id}.")
@@ -858,15 +863,15 @@ class FullRestore:
             with self.param.db_command(node) as mongo:
                 mongo.connect()
         except DBConnectionError as e:
-            msg = "Unable to connect to %s! Error: %s, job id: %s." % url % e % self.job_id
+            msg = f"Unable to connect to {url}! Error: {e}, job id: {self.job_id}."
             return ErrorCode.CONNECT_TO_DB_ERROR.value, msg
         except DBAuthenticationError as e:
-            msg = "Auth info to %s! Error: %s, job id: %s." % url % e % self.job_id
+            msg = f"Auth info to {url}! Error: {e}, job id: {self.job_id}."
             return ErrorCode.ERROR_AUTH.value, msg
         except Exception as e:
-            msg = "Connect to %s failed! Error: %s, job id: %s." % url % e % self.job_id
+            msg = f"Connect to {url} failed! Error: {e}, job id: {self.job_id}."
             return ErrorCode.CONNECT_TO_DB_ERROR.value, msg
-        LOGGER.debug(f"End to check connect instance: {url},  job_id: {self.job_id}")
+        LOGGER.debug(f"End to check connect instance: {url}, job_id: {self.job_id}")
         return MongoDBCode.SUCCESS.value, ""
 
     def initiate_cluster(self, node, intiate_instances):
@@ -910,13 +915,84 @@ class FullRestore:
             with self.param.db_command(node) as mongo:
                 mongo.initiate_cluster(initiate_param)
         except DBConnectionError as ex:
-            msg = "Unable to connect to %s! Error: %s" % (url, ex)
+            msg = f"Unable to connect to {url}! Error: {ex}."
             return ErrorCode.CONNECT_TO_DB_ERROR.value, msg
         except DBAuthenticationError as ex:
-            msg = "Auth info to url: %s! Error: %s" % (url, ex)
+            msg = f"Auth info to url: {url}! Error: {ex}."
             return ErrorCode.ERROR_AUTH.value, msg
         except Exception as ex:
-            msg = "DB Operation Error to url: %s! Error: %s" % (url, ex)
+            msg = f"DB Operation Error to {url}! Error: {ex}."
             return ErrorCode.CLUSTER_INITIATE_ERROR.value, msg
+        # 获取源端的认证类型，当源端和目标端都为数据库认证时，以数据库认证模式重启集群
+        original_auth_type = self.param.get_original_auth_type()
+        if self.auth_type == str(AuthType.APP_PASSWORD.value) and original_auth_type == "enabled":
+            result, msg = self.restart_instance_with_password(node)
+            if not result:
+                return ErrorCode.INSTANCE_START_ERROR.value, msg
         LOGGER.info(f"Mongo restore replSet initiate server success! job id: {self.job_id}")
         return MongoDBCode.SUCCESS.value, ""
+
+    def restart_instance_with_password(self, node):
+        """以认证模式重启实例"""
+        LOGGER.info(f"restart_instance_with_password node: {node}")
+        user = get_mkdir_user(self.param.get_db_path(node))
+        _, instance_user = self.param.get_start_instance_user()
+        user = instance_user if instance_user else user
+        mongod_bin_dir = self.param.get_mongo_bin_path(ParamField.BIN_PATH.value, MongoTool.MONGOD.value, node)
+        if not mongod_bin_dir or not user:
+            return False, "Unable to start instance!"
+        data_path = self.param.get_db_path(node)
+        if not data_path:
+            return False, "Unable to start instance!"
+        self.cmd.shutdown_instance(mongod_bin_dir, user, data_path)
+        conf_file_path = self.build_parsed_data_to_conf_with_security(node=node, user=user)
+        if not conf_file_path:
+            return False, "Unable to start instance!"
+        body_err_code, msg = self.delete_mongod_lock_file(node)
+        if body_err_code:
+            return False, msg
+        body_err_code, msg = self.start_local_instance(conf_file_path, node)
+        if body_err_code:
+            return False, msg
+        return True, ""
+
+    def build_parsed_data_to_conf_with_security(self, *args, node, mongo_type=MongoTool.MONGOD.value, user):
+        local_host = node.get(ParamField.HOSTURL, "")
+        parsed = node.get(MongoRoles.PARSED)
+        if not parsed:
+            node_uri = node.get(ParamField.HOSTURL, "")
+            LOGGER.error(f"Parsed param is not invalid, args: {args}, "
+                         f"node uri: {node_uri}, job id: {self.param.job_id}")
+            return ""
+        parsed_json = json.loads(parsed)
+        # 修改数据目录权限为750，日志目录权限为755，保证实例启动成功
+        data_path = parsed_json.get("storage").get("dbPath")
+        change_path_permission(data_path, user, 16872)
+        log_path = parsed_json.get("systemLog").get("path")
+        change_path_permission(log_path, user, 16877)
+        # 修改keyfile的用户
+        key_file_path = parsed_json.get("security").get("keyFile")
+        group = get_group_name_by_os_user(user)
+        exec_lchown(key_file_path, user, group)
+        parsed_data_fields = self.get_parsed_data_fields(parsed_json)
+        data = MongodCommandRelationship.data
+        if mongo_type == MongoTool.MONGOS.value:
+            data = MongosCommandRelationship.data
+        for parsed_field_path in parsed_data_fields:
+            if parsed_field_path in data:
+                set_item = data.get(parsed_field_path)
+                self.set_parsed_data_field(parsed_json, parsed_field_path, set_item)
+        if len(args) > 0:
+            for filed in args:
+                if str(filed) in parsed_json:
+                    del parsed_json[filed]
+        if "config" in parsed_json:
+            del parsed_json["config"]
+        LOGGER.info(f"Parsed json data: {parsed_json}, job id: {self.job_id}.")
+        conf_file_path = self.create_yaml_conf_by_parsed_data(local_host, parsed_json)
+        if mongo_type == MongoTool.MONGOS.value:
+            return conf_file_path
+        result = self.chown_conf_path_permissions(node, conf_file_path)
+        if not result:
+            return ""
+        return conf_file_path
