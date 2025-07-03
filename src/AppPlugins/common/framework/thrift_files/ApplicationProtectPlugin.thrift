@@ -15,9 +15,9 @@ typedef ApplicationProtectBaseDataType.StorageRepository StorageRepository
 typedef ApplicationProtectBaseDataType.BackupJobType BackupJobType
 typedef ApplicationProtectBaseDataType.QueryByPage QueryByPage
 typedef ApplicationProtectBaseDataType.JobPermission JobPermission
+typedef ApplicationProtectBaseDataType.ResourceResultByPage ResourceResultByPage
 typedef ApplicationProtectBaseDataType.RepositoryPath RepositoryPath
 typedef ApplicationProtectBaseDataType.ScanRepositories ScanRepositories
-typedef ApplicationProtectBaseDataType.ResourceResultByPage ResourceResultByPage
 
 exception AppProtectPluginException {
     1:required i32 code;
@@ -313,6 +313,8 @@ struct ListResourceRequest {
     3:required QueryByPage condition
     /** condition for list resource */
     4:optional string id
+    /** list of the ip to reply */
+    5:optional string ipLists
 }
 
 /** list resource by page request */
@@ -423,7 +425,7 @@ service ProtectService extends PluginServiceBase {
         */
     ScanRepositories QueryScanRepositories(1:BackupJob job);
 
-    /**
+    /** 
         Function description
             query job permission, synchronization function
         Parameters
@@ -737,6 +739,27 @@ service ProtectService extends PluginServiceBase {
             successful if the ActionResult.code is 0, failed otherwise
     */
     ActionResult AllowCheckCopySubJobInLocalNode(1:CheckCopyJob job, 2:SubJob subJob);
+
+    /**
+        Function description
+            check the del copy job whether can be executed in this node.
+        Parameters
+            job : check del job information
+        Return value
+            successful if the ActionResult.code is 0, failed otherwise
+    */
+    ActionResult AllowDelCopyInLocalNode(1:DelCopyJob job);
+ 
+    /**
+        Function description
+            check the del job sub job whether can be executed in this node.
+        Parameters
+            job : del job information
+            subJob : sub job information
+        Return value
+            successful if the ActionResult.code is 0, failed otherwise
+    */
+    ActionResult AllowDelCopySubJobInLocalNode(1:DelCopyJob job, 2:SubJob subJob);
 }
 
 /** 
