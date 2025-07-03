@@ -18,6 +18,7 @@ using namespace Module;
 
 namespace {
     constexpr auto MODULE = "ThreadPoolFactory";
+    const int WAIT_FOR_LOCK = 10;
 }
 
 int ThreadPoolFactory::m_scanThreadPoolCnt = 0;
@@ -51,7 +52,13 @@ ThreadPool *ThreadPoolFactory::GetThreadPoolInstance(const std::string& key, int
 
 void ThreadPoolFactory::DestoryThreadPool(const std::string& key)
 {
-    lock_guard<std::mutex> lk(mthreadPoolInstanceLock);
+    std::condition_variable cv;
+    std::unique_lock<std::mutex> lock(mthreadPoolInstanceLock);
+    if (cv.wait_for(lock, std::chrono::seconds(WAIT_FOR_LOCK), [] { return true; })) {
+        ERRLOG("Thread %d proceeding", std::this_thread::get_id());
+    } else {
+        ERRLOG("Timeout for thread: %d", std::this_thread::get_id());
+    }
     auto it = m_threadPoolMap.find(key);
     if (it != m_threadPoolMap.end()) {
         delete it->second;

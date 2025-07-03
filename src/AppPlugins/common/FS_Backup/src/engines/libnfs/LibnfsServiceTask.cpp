@@ -158,7 +158,7 @@ int LibnfsServiceTask::HandleLstatStatus(const std::string &fullPath, struct sta
     // For ReplacePolicy: 1 and 22 (Default) we are deleting
     if (!(m_params.backupParams.commonParams.restoreReplacePolicy == RestoreReplacePolicy::OVERWRITE ||
         m_params.backupParams.commonParams.restoreReplacePolicy == RestoreReplacePolicy::NONE)) {
-        INFOLOG("File/Dir not deleted : %s, restoreReplacePolicy is ignore", fullPath.c_str());
+        ERRLOG("File/Dir not deleted : %s, restoreReplacePolicy is ignore", fullPath.c_str());
         return MP_FAILED;
     }
     DetermineDirectoryOrFile(st, delStatIsDir);
@@ -167,11 +167,12 @@ int LibnfsServiceTask::HandleLstatStatus(const std::string &fullPath, struct sta
         // fileCtime will be greater than startTime if it is newly created.
         // fileCtime can be changed during deletion phase in scenarios like deletion of
         // child files or directories. So fileCTime should be less than deleteJobStartTime.
-        INFOLOG("File/Dir newly created: %s fileCTime: %d jobStartTime: %d", fullPath.c_str(), fileCTime,
+        ERRLOG("File/Dir newly created: %s fileCTime: %d jobStartTime: %d", fullPath.c_str(), fileCTime,
             m_params.jobStartTime);
         return MP_FAILED;
     }
     if (CompareTypeOfDeleteEntryAndBackupCopy(delStatIsDir) != MP_SUCCESS) {
+        ERRLOG("CompareTypeOfDeleteEntryAndBackupCopy Failed.");
         return MP_FAILED;
     }
     return MP_SUCCESS;
@@ -338,6 +339,7 @@ bool LibnfsServiceTask::IsDirMetaSetRequired(FileHandle &fileHandle)
         ret = m_nfsCtx->NfsLstat64WithParentFhLock(fileHandle.m_file->m_onlyFileName.c_str(), parentFh, &st);
     }
     if (HandleDirLstatStatus(ret, fileHandle, st) != MP_SUCCESS) {
+        ERRLOG("HandleDirLstatStatus failed.");
         return false;
     }
 
@@ -351,6 +353,7 @@ int LibnfsServiceTask::HandleDirLstatStatus(int status, FileHandle &fileHandle, 
         return MP_SUCCESS;
     } else if (IS_LIBNFS_NEED_RETRY(status)) {
         HandleDirLstatRetry(fileHandle);
+        ERRLOG("Dir lstat failed for: %s, Status: %d", fileHandle.m_file->m_fileName.c_str(), status);
         return MP_FAILED;
     } else if (status != MP_SUCCESS) {
         ERRLOG("dir lstat failed for: %s, Status: %d", fileHandle.m_file->m_fileName.c_str(), status);
@@ -366,6 +369,7 @@ int LibnfsServiceTask::HandleDirLstatStatus(int status, FileHandle &fileHandle, 
     // Directory exists. Need check if newly created or not
     if (IsDirAlreadyExistedInTargetFS(fileHandle, st)) {
         // Already existed in target FS. So shouldn't apply dir meta
+        ERRLOG("IsDirAlreadyExistedInTargetFS Failed.");
         return MP_FAILED;
     }
 
@@ -379,6 +383,7 @@ bool LibnfsServiceTask::IsDirAlreadyExistedInTargetFS(FileHandle &fileHandle, st
     if (fileCTime >= m_params.jobStartTime) {
         // directory Ctime will be greater than startTime if it is newly created.
         // So should apply dirmeta.
+        ERRLOG("fileCTime >= m_params.jobStartTime.");
         return false;
     }
     DBGLOG("Dir: %s already exists. fileCTime: %d jobStartTime: %d", fileHandle.m_file->m_fileName.c_str(),

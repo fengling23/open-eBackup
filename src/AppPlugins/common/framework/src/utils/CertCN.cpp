@@ -13,10 +13,7 @@
 #include "CertCN.h"
 #include "log/Log.h"
 
-namespace {
-    const std::string CRT_USER_NAME = "/CN=";
-}
-
+const std::string CRT_USER_NAME = "/CN=";
 void InnerFreeGetHostMem(BIO *key, X509 *pCert, char *pSubject)
 {
     if (key != nullptr) {
@@ -65,7 +62,7 @@ void GetHostFromCert(std::string &certPath, std::string &hostName)
         INFOLOG("subjectName:%s", pSubject);
 
         std::string tmpHost(pSubject);
-        size_t index = tmpHost.find(CRT_USER_NAME);
+        int index = tmpHost.find(CRT_USER_NAME);
         if (index == std::string::npos) {
             errorStr = "Cannot find hostName flag.";
             break;

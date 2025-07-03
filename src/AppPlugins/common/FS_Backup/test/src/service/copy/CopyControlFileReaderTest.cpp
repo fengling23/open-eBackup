@@ -40,6 +40,9 @@ public:
     shared_ptr<BackupQueue<FileHandle>> m_readQueue       = make_shared<BackupQueue<FileHandle>>(config);
     shared_ptr<BackupQueue<FileHandle>> m_aggregateQueue  = make_shared<BackupQueue<FileHandle>>(config);
     shared_ptr<BackupQueue<FileHandle>> m_writeQueue      = make_shared<BackupQueue<FileHandle>>(config);
+    shared_ptr<Module::BackupFailureRecorder> m_failureRecorder = make_shared<Module::BackupFailureRecorder>(
+            "failed_record.txt", "abc", "efg", 100, 100
+    );
 };
 
 void CopyControlFileReaderTest::SetUp()
@@ -64,9 +67,15 @@ void CopyControlFileReaderTest::SetUp()
     commonParams.writeSparseFile = true;
     commonParams.maxFileSizeToAggregate = 10;
     m_backupParams.commonParams = commonParams;
+    ReaderParams readerParams;
+    readerParams.backupParams = m_backupParams;
+    readerParams.readQueuePtr = m_readQueue;
+    readerParams.aggregateQueuePtr = m_aggregateQueue;
+    readerParams.controlInfo = m_controlInfo;
+    readerParams.blockBufferMap = m_blockBufferMap;
+    readerParams.failureRecorder = m_failureRecorder;
 
-    m_copyCtrlFileReader = make_unique<CopyControlFileReader>(m_backupParams, m_readQueue, m_aggregateQueue,
-        m_controlInfo, m_blockBufferMap);
+    m_copyCtrlFileReader = make_unique<CopyControlFileReader>(readerParams);
 }
 
 void CopyControlFileReaderTest::TearDown()
@@ -213,7 +222,7 @@ TEST_F(CopyControlFileReaderTest, ThreadFunc)
 
     MOCKER_CPP(&CopyControlFileReader::ReadControlFileEntryAndProcess)
             .stubs()
-            .will(returnValue(Module::FAILED));
+            .will(returnValue(FINISH));
     m_copyCtrlFileReader->Enqueue(ctrlFile);
     m_copyCtrlFileReader->ThreadFunc();
 

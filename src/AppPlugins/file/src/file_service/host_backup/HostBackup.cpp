@@ -308,8 +308,9 @@ EXTER_ATTACK int HostBackup::ExecuteSubJob()
 {
     string jobId = GetParentJobId();
     string subJobId = GetSubJobId();
+    ChannelManager::GetInstance().AddSubJob(jobId, subJobId);
     std::shared_ptr<void> defer(nullptr, [&](...) {
-        ChannelManager::getInstance().removeSubJob(jobId, subJobId);
+        ChannelManager::GetInstance().RemoveSubJob(jobId, subJobId);
         INFOLOG("remove subJob from map, jobId: %s, subJobId: %s", jobId.c_str(), subJobId.c_str());
     });
 
@@ -895,8 +896,8 @@ void HostBackup::HandleFailedRecord(const std::vector<std::string>& subVolMetaDi
         }
         // merge all failed_file_record_subjobid to failed_file_record
         for (const std::string& file : fileList) {
-            INFOLOG("deal with file: %s", file.c_str());
             if (file.find("failed_file_record_") == -1) {
+                INFOLOG("deal with file: %s", file.c_str());
                 continue;
             }
             std::ifstream inputFile(file);
@@ -1370,6 +1371,8 @@ void HostBackup::FillCommonParams(CommonParams& commonParams)
 #ifdef WIN32
     commonParams.writeExtendAttribute = false;
     commonParams.metaPath = PluginUtils::ReverseSlash(m_metaFsPath);
+    commonParams.adsProcessType = GetAdsProcessTypeFromConf();
+    INFOLOG("backupParams.commonParams.adsProcessType is:%d", commonParams.adsProcessType);
 #else
     commonParams.metaPath = m_metaFsPath;
 #endif
@@ -1875,7 +1878,7 @@ void HostBackup::ExcludePathsInConfig(ScanConfig &scanConfig, const std::string&
         path = Module::Win32PathUtil::Win32ToPosix(path, true);
 #endif
         INFOLOG("push to fctlr : %s", path.c_str());
-        scanConfig.fCtrlFltr.push_back(path);
+        scanConfig.fBacupCtrlFltr.push_back(path);
     }
     if (!m_failedRecords.empty()) {
         scanConfig.ctrlFilterType = CtrlFilterType::EXCLUDE;

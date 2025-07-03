@@ -653,6 +653,10 @@ CTRL_FILE_RETCODE MetaParser::ReadDirectoryMetaV10(DirMetaV10 &dirMeta, uint16_t
         return CTRL_FILE_RETCODE::FAILED;
     }
     if (readLen > m_readBufferSize) {
+        if (readLen > FOUR_MB) {
+            ERRLOG("Invalid readLen: %u", readLen);
+            return CTRL_FILE_RETCODE::FAILED;
+        }
         m_readBufferSize = readLen;
         if (m_readBinaryBuffer != nullptr) {
             free (m_readBinaryBuffer);
@@ -992,6 +996,10 @@ CTRL_FILE_RETCODE MetaParser::ReadFileMetaV10(FileMetaV10 &fMeta, uint16_t readL
         return CTRL_FILE_RETCODE::FAILED;
     }
     if (readLen > m_readBufferSize) {
+        if (readLen > FOUR_MB) {
+            ERRLOG("Invalid readLen: %u", readLen);
+            return CTRL_FILE_RETCODE::FAILED;
+        }
         m_readBufferSize = readLen;
         if (m_readBinaryBuffer != nullptr) {
             free (m_readBinaryBuffer);

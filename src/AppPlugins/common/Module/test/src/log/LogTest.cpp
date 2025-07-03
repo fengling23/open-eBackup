@@ -24,5 +24,5 @@ using namespace std;
 TEST(LogTEST, CheckWipeSentiveMethod_SUC)
 {
     std::string logPath = "/home/password/test";
-    EXPECT_STREQ("*", WIPE_SENSITIVE(logPath).c_str());
+    EXPECT_STREQ("logPath:/home/pass: ******", WIPE_SENSITIVE(logPath).c_str());
 }

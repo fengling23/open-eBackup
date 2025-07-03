@@ -131,8 +131,8 @@ public:
 class AggRestoreInfo {
 public:
     std::string blobFileName;
-    uint32_t normalFileOffset;
-    uint32_t normalFileSize;
+    uint64_t normalFileOffset;
+    uint64_t normalFileSize;
 };
 
 class NormalFileMap {

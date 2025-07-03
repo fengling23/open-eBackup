@@ -296,6 +296,7 @@ void FileAggregator::HandleFailureEvent(shared_ptr<FileAggregateTask> taskPtr)
 
 void FileAggregator::SqlHandleSuccessEvent(shared_ptr<SqliteTask> taskPtr) const
 {
+    INFOLOG("Enter SqlHandleSuccessEvent.");
     for (uint16_t i = 0; i < taskPtr->m_blobFileDetailsList.size(); i++) {
         taskPtr->m_blobFileDetailsList[i]->m_smallFileDescList.clear();
         taskPtr->m_blobFileDetailsList[i]->m_smallFileDescList.shrink_to_fit();
@@ -354,6 +355,7 @@ void FileAggregator::PushToWriteQueue(FileHandle &fileHandle) const
 
 void FileAggregator::CreateAggregateTask(std::shared_ptr<AggregateDirInfo> aggregateDirInfo)
 {
+    INFOLOG("Enter CreateAggregateTask.");
     if (aggregateDirInfo->m_aggregatedFiles->size() > 0) {
         /* Encapsulate the params in a seperate arg to reduce params count !! */
         auto task = make_shared<FileAggregateTask>(
@@ -380,6 +382,7 @@ void FileAggregator::CreateAggregateTask(std::shared_ptr<AggregateDirInfo> aggre
 
 void FileAggregator::CreateSqliteIndexTask(std::shared_ptr<AggregateDirInfo> aggregateDirInfo) const
 {
+    INFOLOG("Enter CreateSqliteIndexTask for dir %s", aggregateDirInfo->m_dirName.c_str());
     if ((aggregateDirInfo->m_nonAggregatedFiles->size() > 0) ||
         (aggregateDirInfo->m_totalFilesCount == aggregateDirInfo->m_readFailedFilesCount)) {
         string archiveFileName = "";

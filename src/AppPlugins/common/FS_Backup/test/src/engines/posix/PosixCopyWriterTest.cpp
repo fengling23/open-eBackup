@@ -214,8 +214,8 @@ TEST_F(PosixCopyWriterTest, IsComplete_True)
     m_PosixCopyWriter->m_writeQueue->Clear();
     m_PosixCopyWriter->m_writeCache.clear();
     m_PosixCopyWriter->m_timer.m_map.clear();
-    m_PosixCopyWriter->m_writeTaskProduce = 0;
-    m_PosixCopyWriter->m_writeTaskConsume = 0;
+    m_PosixCopyWriter->m_controlInfo->m_writeTaskProduce = 0;
+    m_PosixCopyWriter->m_controlInfo->m_writeTaskConsume = 0;
     m_PosixCopyWriter->m_controlInfo = controlInfo;
     EXPECT_EQ(m_PosixCopyWriter->IsComplete(), true);
 }

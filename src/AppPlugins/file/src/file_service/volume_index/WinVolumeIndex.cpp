@@ -40,6 +40,8 @@ namespace {
     const std::string VOLUMES_JSON = "volumes.json";
     const std::string VOLUME_INDEX = "volumeindex";
     const std::string RECORDS = "records";
+    const std::string CRU_REPO = "Cur";
+    const std::string PRE_REPO = "Pre";
     constexpr auto RFI = "rfi";
 }
 std::mutex mtx;
@@ -169,6 +171,15 @@ bool WinVolumeIndex::PrepareBasicDirectory()
             VolumeIndexDetail volumeIndexDetail {};
             volumeIndexDetail.volumeName = protectSubObject.name;
             volumeIndexDetail.dstPath = "";
+            StorageRepositoryExtendInfo extendInfo {};
+            if (!JsonHelper::JsonStringToStruct(m_indexPara->copies[i].repositories[0].extendInfo, extendInfo)) {
+                ERRLOG("Data storage repository extend info is invaild.");
+                return Module::FAILED;
+            }
+            if (extendInfo.isCurrentCopyRepo) {
+                INFOLOG("is current repo");
+                volumeIndexDetail.isCurrentRepo = true;
+            }
             indexDetail.push_back(volumeIndexDetail);
         }
     }
@@ -261,8 +272,22 @@ bool WinVolumeIndex::MountVolumes()
             continue; // recovery
         }
         string mountDir = "volumeindex" + Utf16ToUtf8(((*volIt).driveLetter).substr(0, 1));
-        std::string dstPath = PluginUtils::GetWinSystemDriveForInd() + PathJoin(DEFAULT_MOUNT_PREFIX, mountDir,
-            Utf16ToUtf8(((*volIt).driveLetter).substr(0, 1)));
+        std::string dstPath = "";
+        if (detail.isCurrentRepo) {
+            dstPath = PluginUtils::GetWinSystemDriveForInd() +
+                PathJoin(DEFAULT_MOUNT_PREFIX, mountDir, CRU_REPO,
+                m_indexPara->jobId, Utf16ToUtf8(((*volIt).driveLetter).substr(0, 1)));
+        } else {
+            dstPath = PluginUtils::GetWinSystemDriveForInd() +
+                PathJoin(DEFAULT_MOUNT_PREFIX, mountDir, PRE_REPO,
+                m_indexPara->jobId, Utf16ToUtf8(((*volIt).driveLetter).substr(0, 1)));
+        }
+
+        if (dstPath.empty()) {
+            ERRLOG("Failed to get dstPath");
+            return false;
+        }
+
         ProcessDstPathForInd(dstPath);
         if (!CheckTargetIsValidForInd(dstPath)) {
             ERRLOG("target is invalid, %s", dstPath.c_str());

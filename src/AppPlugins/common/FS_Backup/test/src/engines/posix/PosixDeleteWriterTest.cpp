@@ -293,8 +293,8 @@ TEST_F(PosixDeleteWriterTest, IsComplete_True)
     controlInfo->m_aggregatePhaseComplete = true;
     m_posixDeleteWriter->m_writeQueue->Clear();
     m_posixDeleteWriter->m_timer.m_map.clear();
-    m_posixDeleteWriter->m_writeTaskProduce = 0;
-    m_posixDeleteWriter->m_writeTaskConsume = 0;
+    m_posixDeleteWriter->m_controlInfo->m_writeTaskProduce = 0;
+    m_posixDeleteWriter->m_controlInfo->m_writeTaskConsume = 0;
     m_posixDeleteWriter->m_controlInfo = controlInfo;
     EXPECT_EQ(m_posixDeleteWriter->IsComplete(), true);
 }
