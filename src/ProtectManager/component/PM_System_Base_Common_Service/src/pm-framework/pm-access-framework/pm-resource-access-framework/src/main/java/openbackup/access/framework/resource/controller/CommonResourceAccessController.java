@@ -14,14 +14,12 @@ package openbackup.access.framework.resource.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.lock.ResourceDistributedLockService;
-import openbackup.access.framework.resource.util.ResourceUtil;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.ActionResult;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceConstants;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceExtendInfoService;
-import openbackup.data.protection.access.provider.sdk.resource.ResourceProvider;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceQueryParams;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.system.base.common.constants.AuthOperationEnum;
@@ -33,6 +31,7 @@ import openbackup.system.base.query.SessionService;
 import openbackup.system.base.sdk.common.model.AllowRestoreObject;
 import openbackup.system.base.sdk.common.model.UuidObject;
 import openbackup.system.base.sdk.resource.model.UpdateCopyUserObjectReq;
+import openbackup.system.base.sdk.resource.model.ResourceUserObjectReq;
 import openbackup.system.base.sdk.resource.model.UpdateRestoreObjectReq;
 import openbackup.system.base.sdk.user.enums.OperationTypeEnum;
 import openbackup.system.base.sdk.user.enums.ResourceSetTypeEnum;
@@ -54,11 +53,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -117,28 +114,7 @@ public class CommonResourceAccessController {
     @Logging(name = "0x20640332002F", target = "Resource",
         details = {"$1.name", "=resource_sub_type_#{#snake($1.subType)}_label"})
     public UuidObject createResource(@Valid @RequestBody ProtectedResource resource) {
-        checkDuplicatedName(resource, Collections.emptyMap());
-        ResourceUtil.supplySourceTypeWhenUuidNull(resource, ResourceConstants.SOURCE_TYPE_REGISTER);
-        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_RESOURCE_LOCK, resource);
-        String[] uuids = (String[]) distributedLockService.tryLockAndGet(lockKey, resource, (res) ->
-            resourceService.create(new ProtectedResource[]{res}, true));
-        return new UuidObject(uuids[0]);
-    }
-
-    private void checkDuplicatedName(ProtectedResource resource, Map<String, Object> filter) {
-        ResourceProvider resourceProvider = providerManager.findProvider(ResourceProvider.class, resource, null);
-        if (resourceProvider != null && !resourceProvider.getResourceFeature().isShouldCheckResourceNameDuplicate()) {
-            return;
-        }
-        JSONObject json = new JSONObject().set("name", resource.getName()).set("subType", resource.getSubType());
-        Map<String, Object> condition = json.toMap(Object.class);
-        condition.putAll(filter);
-        PageListResponse<ProtectedResource> response = sessionService.call(() -> resourceService.query(0, 1, condition),
-            Constants.Builtin.ROLE_SYS_ADMIN);
-        long count = response.getRecords().size();
-        if (count > 0) {
-            throw new LegoCheckedException(CommonErrorCode.DUPLICATE_NAME, "Duplicate resource name exists");
-        }
+        return resourceService.createRes(resource);
     }
 
     /**
@@ -175,34 +151,7 @@ public class CommonResourceAccessController {
         context = @Context(name = "resource", statement = "@resource_dao_select_by_id.call($1)"))
     public void updateResource(@PathVariable("resourceId") String resourceId,
         @RequestBody @Valid ProtectedResource resource) {
-        if (resource == null) {
-            return;
-        }
-        ProtectedResource content = new ProtectedResource();
-        content.setUuid(resourceId);
-        content.setName(resource.getName());
-        content.setAuth(resource.getAuth());
-        content.setExtendInfo(resource.getExtendInfo());
-        List<ProtectedResource> oldResources = resourceService.query(0, 1, Collections.singletonMap("uuid", resourceId))
-            .getRecords();
-        if (oldResources.isEmpty()) {
-            throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST);
-        }
-        if (oldResources.size() > 1) {
-            throw new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR);
-        }
-        ProtectedResource oldResource = oldResources.get(0);
-        content.setSubType(oldResource.getSubType());
-
-        if (content.getName() != null && !Objects.equals(oldResource.getName(), content.getName())) {
-            checkDuplicatedName(content,
-                Collections.singletonMap("uuid", Arrays.asList(Collections.singletonList("!="), resourceId)));
-        }
-        content.setDependencies(resource.getDependencies());
-        ResourceUtil.supplySourceTypeWhenUuidNull(content, ResourceConstants.SOURCE_TYPE_REGISTER);
-        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_RESOURCE_LOCK, oldResource);
-        distributedLockService.tryLockAndRun(lockKey, content, (res) ->
-            resourceService.update(new ProtectedResource[]{res}));
+        resourceService.updateRes(resourceId, resource);
     }
 
     /**
@@ -213,6 +162,7 @@ public class CommonResourceAccessController {
      * @param conditions conditions
      * @param orders orders
      * @param shouldQueryDependency shouldQueryDependency
+     * @param shouldQueryAgents shouldQueryAgents
      * @return protected resource page data
      */
     @ExterAttack
@@ -224,6 +174,8 @@ public class CommonResourceAccessController {
         @RequestParam(value = "conditions", defaultValue = "{}", required = false) String conditions,
         @RequestParam(value = "queryDependency", defaultValue = "false", required = false)
         boolean shouldQueryDependency,
+        @RequestParam(value = "queryAgents", defaultValue = "false", required = false)
+        boolean shouldQueryAgents,
         @RequestParam(value = "orders", defaultValue = "[]", required = false) String... orders) {
         Map<String, Object> map = JSONObject.fromObject(conditions).toMap(Object.class);
         ResourceQueryParams context = new ResourceQueryParams();
@@ -232,6 +184,7 @@ public class CommonResourceAccessController {
         context.setConditions(map);
         context.setOrders(orders);
         context.setShouldQueryDependency(shouldQueryDependency);
+        context.setShouldQueryAgents(shouldQueryAgents);
         String isDesesitizationKey = "isDesesitization";
         context.setDesesitization(Boolean.parseBoolean(map.getOrDefault(isDesesitizationKey, "false").toString()));
         map.remove(isDesesitizationKey);
@@ -379,11 +332,23 @@ public class CommonResourceAccessController {
             if (StringUtils.equals(isAllowRestore, ResourceConstants.NOT_ALLOW_RESTORE)) {
                 Set<String> relatedResourceUuids = resourceService.queryRelatedResourceUuids(resourceId,
                     new String[] {});
-                for (String relatedResourceUuid : relatedResourceUuids) {
-                    resourceExtendInfoService.saveOrUpdateExtendInfo(relatedResourceUuid,
-                        Collections.singletonMap(ResourceConstants.IS_ALLOW_RESTORE_KEY, isAllowRestore));
-                }
+                updateRelatedResourceAllowRestoreFlag(relatedResourceUuids, isAllowRestore);
             }
+        }
+    }
+
+    private void updateRelatedResourceAllowRestoreFlag(Set<String> relatedResourceUuids, String isAllowRestore) {
+        for (String relatedResourceUuid : relatedResourceUuids) {
+            ProtectedResource resource = resourceService.getResourceById(false, relatedResourceUuid)
+                .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "resource not exist"));
+
+            // 部分类型资源不支持界面上设置是否可以恢复，所以不参与校验
+            if (ResourceConstants.ALWAYS_ALLOW_RESTORE_RESOURCE.contains(resource.getSubType())) {
+                continue;
+            }
+
+            resourceExtendInfoService.saveOrUpdateExtendInfo(relatedResourceUuid,
+                Collections.singletonMap(ResourceConstants.IS_ALLOW_RESTORE_KEY, isAllowRestore));
         }
     }
 
@@ -395,13 +360,28 @@ public class CommonResourceAccessController {
     @ExterAttack
     @PutMapping("/action/update-copy-user")
     @Permission(
-        roles = {Constants.Builtin.ROLE_SYS_ADMIN, Constants.Builtin.ROLE_AUDITOR},
+        roles = {Constants.Builtin.ROLE_SYS_ADMIN},
         enableCheckAuth = false, checkRolePermission = true)
     @Logging(name = "0x20640332004C", target = "Resource",
         details = {"$1?.resourceId", "$1?.userId"})
-    public void updateCopyUser(@RequestBody UpdateCopyUserObjectReq updateCopyUserObjectReq) {
+    public void updateCopyUser(@Valid @RequestBody UpdateCopyUserObjectReq updateCopyUserObjectReq) {
         log.info("Start update resourceId: {}, userId: {}", updateCopyUserObjectReq.getResourceId(),
             updateCopyUserObjectReq.getUserId());
         resourceService.updateCopyUser(updateCopyUserObjectReq);
+    }
+
+    /**
+     * 修改资源归属用户（同时修改配额）
+     *
+     * @param resourceUserObjectReq 更新资源归属用户请求体
+     */
+    @ExterAttack
+    @PutMapping("/action/update-resource-user")
+    @Permission(
+        roles = {Constants.Builtin.ROLE_SYS_ADMIN}, enableCheckAuth = false, checkRolePermission = true)
+    @Logging(name = "0x20640332004C", target = "Resource",
+        details = {"$1?.resourceId", "$1?.userId"})
+    public void updateResourceUser(@Valid @RequestBody ResourceUserObjectReq resourceUserObjectReq) {
+        resourceService.updateResourceUser(resourceUserObjectReq);
     }
 }

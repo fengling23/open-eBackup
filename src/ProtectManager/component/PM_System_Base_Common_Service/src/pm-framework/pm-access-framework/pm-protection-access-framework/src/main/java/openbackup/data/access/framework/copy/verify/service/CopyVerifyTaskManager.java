@@ -19,6 +19,7 @@ import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.dme.CopyVerifyStatusEnum;
 import openbackup.data.access.framework.agent.AgentSelectorManager;
+import openbackup.data.access.framework.copy.mng.util.CopyUtil;
 import openbackup.data.access.framework.copy.verify.constant.CopyVerifyJobLabelConstant;
 import openbackup.data.access.framework.core.common.constants.TaskParamConstants;
 import openbackup.data.access.framework.core.common.util.EnvironmentLinkStatusHelper;
@@ -295,6 +296,7 @@ public class CopyVerifyTaskManager {
         Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         task.addParameter(TaskParamConstants.AGENT_MOUNT_TYPE,
             commonAgentService.getJobAgentMountTypeByUnitId(copy.getStorageUnitId()).getValue());
+        task.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(copy));
     }
 
     private void fillAgents(CopyVerifyTask task, Copy copy) {

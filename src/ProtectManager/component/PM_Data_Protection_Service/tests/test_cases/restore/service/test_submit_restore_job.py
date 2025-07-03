@@ -16,22 +16,6 @@ from app.restore.schema.restore import RestoreRequestSchema, RestoreType
 from app.common.enums.resource_enum import ResourceSubTypeEnum
 
 
-def test_content_get(key="", t="restore_type"):
-    if t in "object_type":
-        return ResourceSubTypeEnum.HyperV
-    if t in "restore_type":
-        return RestoreType.CR.value
-    return None
-
-
-def test_prepare_content_get(key="restore_type", t=dict):
-    if key in "target":
-        return {'env_id': 'env_id', 'env_type': 'env_type'}
-    if key in "restore_type":
-        return RestoreType.CR.value
-    return None
-
-
 class SubmitRestoreJobTest(unittest.TestCase):
     def setUp(self):
         super(SubmitRestoreJobTest, self).setUp()

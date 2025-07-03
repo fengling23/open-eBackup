@@ -21,11 +21,11 @@ from app.common.database import build_engine_url
 
 engine = create_engine(build_engine_url(settings.POSTGRES_DB),
                        poolclass=QueuePool,
-                       max_overflow=30,
-                       pool_size=10,
-                       pool_timeout=30,
-                       pool_recycle=7200,
-                       pool_pre_ping=True,
+                       max_overflow=settings.DATABASE_MAX_OVERFLOW,
+                       pool_size=settings.DATABASE_POOL_SIZE,
+                       pool_timeout=settings.DATABASE_POOL_TIMEOUT,
+                       pool_recycle=settings.DATABASE_POOL_RECYCLE,
+                       pool_pre_ping=settings.DATABASE_POOL_PRE_PING,
                        isolation_level=GaussdbCertConfig.AUTOCOMMIT,
                        connect_args=GaussdbCertConfig.CONN_ARGS
                        )

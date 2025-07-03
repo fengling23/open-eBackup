@@ -81,7 +81,8 @@ def deduplication(api: str):
             if DeployType().get_deploy_type() in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value,
                                                   DeployTypeEnum.A8000.value,
                                                   DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
-                                                  DeployTypeEnum.PACIFIC, DeployTypeEnum.DEPENDENT]:
+                                                  DeployTypeEnum.PACIFIC, DeployTypeEnum.DEPENDENT,
+                                                  DeployTypeEnum.OPENSOURCE, DeployTypeEnum.OPENSERVER]:
                 # 有及时挂载功能的都要加上
                 lock_id = args[0] if api == consts.UNLOCK else args[2]
                 locked_flag = f"{locked_flag}_{lock_id}"

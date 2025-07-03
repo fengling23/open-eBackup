@@ -32,4 +32,16 @@ public class BaseDataLayout {
     // windows任务使用
     @JsonProperty("characterSet")
     private Integer characterSet = 0;
+
+    // 是否开启源标端去重
+    @JsonProperty("srcDeduption")
+    private boolean isSrcDeduption = Boolean.FALSE;
+
+    public boolean isSrcDeduption() {
+        return this.isSrcDeduption;
+    }
+
+    public void setSrcDeduption(boolean isSrcDeduption) {
+        this.isSrcDeduption = isSrcDeduption;
+    }
 }

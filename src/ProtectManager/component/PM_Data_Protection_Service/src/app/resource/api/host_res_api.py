@@ -119,6 +119,23 @@ def get_update_agent_host(
 
 @exter_attack
 @host_router.get(
+    '/internal/resource/hosts/upgradeable-versions',
+    status_code=200,
+    response_model=List,
+    summary="查询主机可升级的版本（内部）",
+    response_description="The response is the info about a can update host",
+    responses={404: {"detail": "Not found"}},
+)
+def internal_get_update_agent_host(
+        db: Session = async_depend(db_config.get_db_session),
+        host_uuids: List[str] = Query(..., description="查询版本的uuid列表", min_length=1)):
+    log.info(f"start to quest agent update host with uuid:{host_uuids}")
+    data = service.get_can_update_agent_host(uuids=host_uuids, session=db)
+    return data
+
+
+@exter_attack
+@host_router.get(
     '/resource/host/{host_id}',
     status_code=200,
     response_model=Optional[Host],

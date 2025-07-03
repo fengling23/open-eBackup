@@ -321,7 +321,14 @@ class BackupTest(unittest.TestCase):
     @patch("app.backup.redis.context.Context.get")
     @patch("app.backup.redis.context.Context.exist")
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
-    @patch("app.common.clients.job_center_client.query_is_job_present", mock.Mock(return_value=True))
+    @patch("app.common.clients.job_center_client.batch_query_job_list", mock.Mock(return_value=[{
+        "sourceId": "1a881ee6-69f8-4615-9b7c-da599402619d",
+        "status": "SUCCESS"
+    }]))
+    @patch("app.backup.service.backup_service.get_end_of_time_window", mock.Mock(return_value={
+        "start_time": "01:00:00",
+        "end_time": "19:42:00"
+    }))
     def test_backup_timeout_check(self, _mock_ctx_exist, _mock_ctx_get):
         """
         用例场景：备份超出时间窗
@@ -332,6 +339,9 @@ class BackupTest(unittest.TestCase):
         request = RequestMock()
         params = {
             "resource_id": "1a881ee6-69f8-4615-9b7c-da599402619d",
+            "policy": {
+                "alarm_over_time_window": False
+            }
         }
         fake_ctx_map = {
             "resource_id": "1a881ee6-69f8-4615-9b7c-da599402619d",
@@ -349,7 +359,7 @@ class BackupTest(unittest.TestCase):
         DeployType.is_cyber_engine_deploy_type = Mock(return_value=True)
         backup_timeout_check = self.backup_workflow.backup_timeout_check(request, **params)
         self.assertIsNone(backup_timeout_check)
-        self.assertEqual(EventClient.send_running_event.call_count, 2)
+        self.assertEqual(EventClient.send_running_event.call_count, 0)
 
     @patch.object(SystemBaseHttpsClient, "request", Mock(return_value=HTTPResponse(status=200, body=b'root_uuid')))
     @patch.object(ResourceClient, "query_protected_object", Mock(return_value={"earliest_time": "2021-10-01 00:00:00"}))

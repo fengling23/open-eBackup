@@ -55,6 +55,7 @@ class ResourceTypeEnum(str, Enum):
     NDMP = "NDMP"
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
+    StorageEquipment = "StorageEquipment"
 
 
 class AuthType(str, Enum):
@@ -525,6 +526,8 @@ class DeployTypeEnum(str, Enum):
     X9000 = "d6"
     PACIFIC = "d7"
     DEPENDENT = "d8"
+    OPENSOURCE = "d9"
+    OPENSERVER = "d10"
 
 
 class OcDeviceTypeEnum(str, Enum):

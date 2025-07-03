@@ -26,4 +26,9 @@ public class ReplicationPolicyKeyConstant {
      * 链路压缩
      */
     public static final String LINK_COMPRESSION = "link_compression";
+
+    /**
+     * 限速物理带宽类型
+     */
+    public static final String BANDWIDTH_TYPE = "bandwidthType";
 }

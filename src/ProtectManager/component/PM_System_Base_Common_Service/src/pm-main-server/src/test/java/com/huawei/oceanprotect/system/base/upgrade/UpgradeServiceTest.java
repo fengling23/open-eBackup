@@ -19,12 +19,14 @@ import com.huawei.oceanprotect.system.base.model.ServicePortPo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicport.LogicPortAddRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
 
 import openbackup.data.access.framework.core.dao.beans.InitConfigInfo;
 import openbackup.system.base.bean.NetWorkConfigInfo;
 import openbackup.system.base.bean.NetWorkLogicIp;
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
 import openbackup.system.base.sdk.system.SystemConfigService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.util.ConfigMapUtil;
@@ -39,6 +41,7 @@ import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -59,6 +62,9 @@ public class UpgradeServiceTest {
 
     @Mock
     private DeployTypeService deployTypeService;
+
+    @Mock
+    private NetWorkPortService netWorkPortService;
 
     /**
      * 用例名称：环境启动时会根据t_config表的配置中的值(IS_UPDATE_INIT_CONFIG)若为true自动触发。<br/>
@@ -82,13 +88,15 @@ public class UpgradeServiceTest {
 
         PowerMockito.when(initializePortService.getDeviceId()).thenReturn("esn");
         InitConfigInfo initConfigInfo = new InitConfigInfo();
-        String initValue = "\"name\":\"0A-Backup01\",\"id\":\"4614219297495973888\",\"homePortType\":\"1\",\"currentControllerId\":\"0A\",\"vlan\":null,\"bondPort\":null,\"role\":2\"";
+        String initValue = "{\"name\":\"0A-Backup01\",\"id\":\"4614219297495973888\",\"homePortType\":\"1\",\"currentControllerId\":\"0A\",\"vlan\":null,\"bondPort\":null,\"role\":2\"}";
         initConfigInfo.setInitValue(initValue);
         PowerMockito.when(initializePortService.queryInitConfigByTypeAndEsn(any(), any())).thenReturn(initConfigInfo);
         ServicePortPo servicePortPo = new ServicePortPo();
         PowerMockito.doNothing().when(initializePortService).deleteSingleLogicPortOfDm("name", servicePortPo);
         PowerMockito.when(initializePortService.addLogicPort(any())).thenReturn(true);
         PowerMockito.doNothing().when(systemConfigService).addConfig(any(),any());
+        PowerMockito.when(initializePortService.getPortRouteInfo(any())).thenReturn(Arrays.asList(new PortRouteInfo()));
+        PowerMockito.when(netWorkPortService.addRoute(any(), any(), any())).thenReturn(any());
         upgradeService.updateInitConfig(Constants.ARCHIVE_NET_PLANE, "IS_UPDATE_INIT_CONFIG");
         upgradeService.updateInitConfig(Constants.BACKUP_NET_PLANE, "BACKUP_IS_UPDATE_INIT_CONFIG");
         Assert.assertNotNull(initConfigInfo);
@@ -105,7 +113,7 @@ public class UpgradeServiceTest {
         netWorkConfigInfo1.setNodeId("node0");
         List<NetWorkLogicIp> netWorkLogicIp1 = new ArrayList<>();
         NetWorkLogicIp net1 = new NetWorkLogicIp();
-        net1.setIp("192.168.102.81");
+        net1.setIp("8.40.102.81");
         net1.setMask("255.255.0.0");
         netWorkLogicIp1.add(net1);
         netWorkConfigInfo1.setLogicIpList(netWorkLogicIp1);
@@ -114,7 +122,7 @@ public class UpgradeServiceTest {
         netWorkConfigInfo2.setNodeId("node1");
         List<NetWorkLogicIp> netWorkLogicIp2 = new ArrayList<>();
         NetWorkLogicIp net3 = new NetWorkLogicIp();
-        net3.setIp("192.168.102.82");
+        net3.setIp("8.40.102.82");
         net3.setMask("255.255.0.0");
         netWorkLogicIp2.add(net3);
         netWorkConfigInfo2.setLogicIpList(netWorkLogicIp2);
@@ -161,6 +169,7 @@ public class UpgradeServiceTest {
         logicPortAddRequest1.setName("0A-Backup01");
         logicPortAddRequest1.setRole(PortRole.SERVICE);
         logicPortAddRequest1.setIpv4Addr("8.40.102.81");
+        logicPortAddRequest1.setIpv6Addr("8.40.102.81");
         logicPortAddRequest1.setHomePortType(HomePortType.BINDING);
         logicPortAddRequest1.setIpv4Mask("255.255.0.0");
         logicPortList.add(logicPortAddRequest1);
@@ -169,6 +178,7 @@ public class UpgradeServiceTest {
         logicPortAddRequest2.setName("0B-Backup01");
         logicPortAddRequest2.setRole(PortRole.TRANSLATE);
         logicPortAddRequest2.setIpv4Addr("8.40.102.82");
+        logicPortAddRequest2.setIpv6Addr("8.40.102.82");
         logicPortAddRequest2.setHomePortType(HomePortType.ETHERNETPORT);
         logicPortAddRequest2.setIpv4Mask("255.255.0.0");
         logicPortList.add(logicPortAddRequest2);
