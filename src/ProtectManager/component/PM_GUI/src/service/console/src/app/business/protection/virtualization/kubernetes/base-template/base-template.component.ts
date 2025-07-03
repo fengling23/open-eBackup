@@ -26,6 +26,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -674,6 +675,12 @@ export class BaseTemplateComponent implements OnInit, AfterViewInit {
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };
 
+    if (includes([DataMap.Resource_Type.MongoDB.value], this.resourceSubType)) {
+      assign(params, {
+        queryDependency: true
+      });
+    }
+
     const defaultConditions = {
       subType: [this.resourceSubType]
     };
@@ -805,6 +812,7 @@ export class BaseTemplateComponent implements OnInit, AfterViewInit {
               item.extendInfo?.singleType ||
               DataMap.mongoDBSingleInstanceType.single.value
           });
+          extendCustomAgent(item);
         }
         if (this.resourceSubType === DataMap.Resource_Type.HCSCloudHost.value) {
           assign(item, {

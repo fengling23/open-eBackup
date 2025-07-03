@@ -21,9 +21,8 @@
         </lv-form-label>
         <lv-form-control [lvErrorTip]="channelsErrorTip">
           <ng-container *ngIf="!isDetail">
-            <input lv-input type="text" formControlName="channels" placeholder="1-40" style="width: 140px;" />
+            <input lv-input type="text" formControlName="channels" placeholder="1-40" class="input-width" />
           </ng-container>
-
           <ng-container *ngIf="isDetail">
             {{ protectData?.channels }}
           </ng-container>

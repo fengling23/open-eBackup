@@ -342,7 +342,10 @@ export class HostRegisterComponent implements OnInit {
           for (const key in item.addresses) {
             if (Object.prototype.hasOwnProperty.call(item.addresses, key)) {
               const floatingIp = find(item.addresses[key], addr => {
-                return addr['OS-EXT-IPS:type'] === 'floating';
+                return (
+                  addr['OS-EXT-IPS:type'] === 'floating' &&
+                  !includes(addr.network_tags, 'service_type=Internet')
+                );
               });
               if (floatingIp) {
                 assign(item, {

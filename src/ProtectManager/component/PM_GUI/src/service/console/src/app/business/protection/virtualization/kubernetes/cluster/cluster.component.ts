@@ -52,9 +52,11 @@ import {
   assign,
   cloneDeep,
   each,
+  includes,
   isEmpty,
   isUndefined,
   map,
+  remove,
   size,
   some,
   trim
@@ -64,6 +66,7 @@ import { ClustreDetailComponent } from './clustre-detail/clustre-detail.componen
 import { RegisterClusterComponent } from './register-cluster/register-cluster.component';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { GetLabelOptionsService } from '../../../../../shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-kubernetes-cluster',
@@ -88,6 +91,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
   @Input() subType: string;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -101,7 +106,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private protectedResourceApiService: ProtectedResourceApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit() {
@@ -203,6 +209,20 @@ export class ClusterComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
+      {
         id: 'modify',
         label: this.i18n.get('common_modify_label'),
         onClick: ([resource]) => {
@@ -264,8 +284,6 @@ export class ClusterComponent implements OnInit, AfterViewInit {
       {
         key: 'version',
         name: this.i18n.get('common_version_label'),
-        hidden:
-          this.subType !== DataMap.Resource_Type.kubernetesClusterCommon.value,
         filter: {
           type: 'search',
           filterMode: 'contains'
@@ -288,6 +306,16 @@ export class ClusterComponent implements OnInit, AfterViewInit {
       {
         key: 'endpoint',
         name: this.i18n.get('common_ip_address_label'),
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        hidden: true,
+        thExtra: this.userHelpTpl,
         filter: {
           type: 'search',
           filterMode: 'contains'
@@ -320,6 +348,10 @@ export class ClusterComponent implements OnInit, AfterViewInit {
       }
     ];
 
+    if (this.subType !== DataMap.Resource_Type.kubernetesClusterCommon.value) {
+      remove(cols, item => includes(['version'], item.key));
+    }
+
     this.tableConfig = {
       table: {
         autoPolling: CommonConsts.TIME_INTERVAL_RESOURCE,
@@ -331,7 +363,9 @@ export class ClusterComponent implements OnInit, AfterViewInit {
           showSelector: true
         },
         scrollFixed: true,
-        colDisplayControl: false,
+        colDisplayControl: {
+          ignoringColsType: 'hide'
+        },
         fetchData: (filter: Filters, args) => {
           this.getData(filter, args);
         },
@@ -376,7 +410,6 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     const params = {
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
-      queryDependency: true,
       akLoading:
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };

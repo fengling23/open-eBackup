@@ -28,6 +28,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -139,6 +140,8 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
   resourceTagTpl: TemplateRef<any>;
   @ViewChild('allowRestoreTpl', { static: true })
   allowRestoreTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -374,6 +377,20 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       recovery: {
         id: 'recovery',
         disableCheck: data => {
@@ -581,6 +598,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
               return includes(
                 [
                   'register',
+                  'modifyUser',
                   'rescan',
                   'connectivityTest',
                   'modify',
@@ -599,7 +617,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
               )
             ) {
               return includes(
-                ['register', 'rescan', 'connectivityTest'],
+                ['register', 'modifyUser', 'rescan', 'connectivityTest'],
                 opt.id
               );
             } else if (
@@ -652,7 +670,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
                 this.activeIndex
               )
             ) {
-              return includes(['register', 'rescan'], opt.id);
+              return includes(['register', 'modifyUser', 'rescan'], opt.id);
             } else if (
               this.activeIndex === DataMap.Resource_Type.SQLServerInstance.value
             ) {
@@ -670,6 +688,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
               return includes(
                 [
                   'register',
+                  'modifyUser',
                   'rescan',
                   'connectivityTest',
                   'modify',
@@ -741,7 +760,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
                 this.activeIndex
               )
             ) {
-              return includes(['register', 'rescan'], opt.id);
+              return includes(['register', 'modifyUser', 'rescan'], opt.id);
             }
           })
         )
@@ -847,6 +866,15 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
             ? this.dataMapService.toArray('gaussDBInstance')
             : this.dataMapService.toArray('resource_LinkStatus_Special')
         }
+      },
+      {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
       },
       {
         key: 'logBackup',
@@ -1010,6 +1038,16 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('copyDataSanclient')
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
         }
       },
       {
@@ -1790,11 +1828,19 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };
+
+    if (includes([DataMap.Resource_Type.DWS_Cluster.value], this.activeIndex)) {
+      delete params.queryAgents;
+      assign(params, {
+        queryDependency: true
+      });
+    }
 
     const defaultConditions = {
       subType:
@@ -1991,6 +2037,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
               });
             }
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })
@@ -2031,7 +2078,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
 
   formatGaussDBProjectData(item) {
     assign(item, {
-      linkStatus: item.extendInfo?.status,
+      linkStatus: item.extendInfo?.instanceStatus,
       ownedProject: item.parentName,
       region: item.extendInfo?.region
     });

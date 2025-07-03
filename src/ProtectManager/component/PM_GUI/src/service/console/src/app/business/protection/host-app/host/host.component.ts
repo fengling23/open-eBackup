@@ -127,6 +127,7 @@ import { ModifyAzComponent } from './modify-az/modify-az.component';
 import { ModifyHostComponent } from './modify-host/modify-host.component';
 import { ModifyResourceComponent } from './modify-resource/modify-resource.component';
 import { UpdateAgentComponent } from './update-agent/update-agent.component';
+import { CheckUpdateAgentComponent } from './check-update-agent/check-update-agent.component';
 @Component({
   selector: 'aui-host',
   templateUrl: './host.component.html',
@@ -657,17 +658,14 @@ export class HostComponent implements OnInit, OnDestroy {
     this.getHosts();
   }
 
-  // 解决首次查询可更新字段没有，需要下一次查询才会显示更新图标
-  setAgentUpgradeable(hostInfo) {
-    const upgradeableHost = _map(hostInfo, 'uuid');
-    each(this.tableData, item => {
-      if (
-        isUndefined(item.extendInfo?.agentUpgradeable) &&
-        includes(upgradeableHost, item.uuid)
-      ) {
-        set(item.extendInfo, 'agentUpgradeable', '1');
+  updateSelection(response) {
+    each(this.selection, item => {
+      const newItem = find(response, v => v.uuid === item.uuid);
+      if (newItem) {
+        assign(item, newItem);
       }
     });
+    this.selection = [...this.selection];
   }
 
   getHosts(refreshData?) {
@@ -766,6 +764,7 @@ export class HostComponent implements OnInit, OnDestroy {
         });
         this.total = res.totalCount;
         this.tableData = res.records;
+        this.updateSelection(res.records);
         this.selectionChange(undefined);
         if (
           includes(
@@ -788,20 +787,6 @@ export class HostComponent implements OnInit, OnDestroy {
             action: 'autoReshResource',
             state: find(res.records, { uuid: this.currentDetailItemUuid })
           });
-        }
-
-        const hostUuids = _map(this.tableData, 'uuid');
-        if (!isEmpty(hostUuids)) {
-          this.hostApiService
-            .getUpdateAgentHostV1ResourceHostsUpgradeableVersions({
-              hostUuids,
-              akLoading: false,
-              akDoException: false
-            })
-            .subscribe(res => {
-              this.setAgentUpgradeable(res);
-              this.cdr.detectChanges();
-            });
         }
 
         if (this.isHcsUser) {
@@ -1010,7 +995,6 @@ export class HostComponent implements OnInit, OnDestroy {
     const menus = [
       {
         id: 'updateAgent',
-        divide: true,
         permission: OperateItems.SynchTrapInfo,
         disabled:
           !(
@@ -1020,6 +1004,19 @@ export class HostComponent implements OnInit, OnDestroy {
           ) || !this.hasClientPermission(data),
         label: this.i18n.get('protection_update_agent_label'),
         onClick: () => this.updateAgent(data)
+      },
+      {
+        id: 'checkUpdateAgent',
+        divide: true,
+        permission: OperateItems.SynchTrapInfo,
+        disabled:
+          !(
+            data.link_status ===
+              DataMap.resource_Host_LinkStatus.normal.value &&
+            data.extendInfo?.agentUpgradeable === '1'
+          ) || !this.hasClientPermission(data),
+        label: this.i18n.get('protection_check_update_agent_label'),
+        onClick: () => this.checkUpdateAgent(data)
       },
       {
         id: 'synchTrapInfo',
@@ -1701,6 +1698,33 @@ export class HostComponent implements OnInit, OnDestroy {
             });
           });
         }
+      }
+    });
+  }
+
+  // 升级前检查
+  checkUpdateAgent(agent) {
+    this.drawModalService.create({
+      ...MODAL_COMMON.generateDrawerOptions(),
+      lvHeader: this.i18n.get('protection_check_update_agent_label'),
+      lvContent: CheckUpdateAgentComponent,
+      lvComponentParams: {
+        agent: agent
+      },
+      lvWidth: MODAL_COMMON.normalWidth,
+      lvOkDisabled: true,
+      lvOk: modal => {
+        return new Promise(resolve => {
+          const content = modal.getContentComponent() as CheckUpdateAgentComponent;
+          content.onOK().subscribe({
+            next: () => {
+              resolve(true);
+              this.selection = [];
+              this.getHosts();
+            },
+            error: () => resolve(false)
+          });
+        });
       }
     });
   }

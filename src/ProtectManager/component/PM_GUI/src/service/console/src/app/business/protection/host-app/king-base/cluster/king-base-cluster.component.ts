@@ -68,6 +68,7 @@ import { KingBaseDetailComponent } from './detail/king-base-detail.component';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
 import { GetLabelOptionsService } from '../../../../../shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-king-base-cluster',
@@ -88,6 +89,8 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -100,7 +103,8 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
     private warningMessageService: WarningMessageService,
     private protectedResourceApiService: ProtectedResourceApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit(): void {
@@ -122,6 +126,20 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
         popoverContent: this.i18n.get('protection_guide_cluster_tip_label'),
         popoverShow: USER_GUIDE_CACHE_DATA.active,
         onClick: () => this.register()
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
       },
       {
         id: 'modify',
@@ -178,10 +196,7 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
     ];
     const optsItem = getPermissionMenuItem(opts, this.cookieService.role);
     this.optsConfig = reject(optsItem, item => {
-      return includes(
-        ['resourceAuth', 'resourceReclaiming', 'modify'],
-        item.id
-      );
+      return includes(['modifyUser', 'modify'], item.id);
     });
     this.optItems = cloneDeep(reject(optsItem, { id: 'register' }));
 
@@ -241,6 +256,15 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search'
+        }
+      },
+      {
         key: 'labelList',
         name: this.i18n.get('common_tag_label'),
         filter: {
@@ -277,7 +301,9 @@ export class KingBaseClusterComponent implements OnInit, AfterViewInit {
           showSelector: true
         },
         scrollFixed: true,
-        colDisplayControl: false,
+        colDisplayControl: {
+          ignoringColsType: 'hide'
+        },
         fetchData: (filters: Filters, args) => {
           this.getData(filters, args);
         },

@@ -12,7 +12,7 @@
   -->
 
 <lv-group class="card-container" [lvColumns]="['45%','10%','45%']" lvRowGutter="4px">
-  
+
     <div class="node-card">
       <lv-group>
         <div class="card-title">
@@ -24,7 +24,7 @@
         <img src="assets/img/ha_cluster.svg" />
         <lv-group lvDirection="vertical">
           <div class="node-name">
-            {{ primaryInfo.name }}
+            {{ primaryInfo.name | nil }}
           </div>
           <div class="node-status">
             <aui-status [value]="primaryInfo.status" type="Cluster_Node_Status"></aui-status>
@@ -40,10 +40,10 @@
               </span>
             </lv-form-label>
             <lv-form-control>{{
-              primaryInfo?.gaussIp
+              primaryInfo?.gaussIp | nil
               }}</lv-form-control>
           </lv-form-item>
-  
+
           <lv-form-item>
             <lv-form-label>
               <span lv-overflow>
@@ -51,13 +51,13 @@
               </span>
             </lv-form-label>
             <lv-form-control>{{
-              primaryInfo?.infraIp
+              primaryInfo?.infraIp | nil
               }}</lv-form-control>
           </lv-form-item>
-  
+
           <lv-form-item>
             <lv-form-label>{{ 'common_mask_ip_label' | i18n }}</lv-form-label>
-            <lv-form-control>{{ primaryInfo.netMask }}</lv-form-control>
+            <lv-form-control>{{ primaryInfo.netMask | nil }}</lv-form-control>
           </lv-form-item>
         </lv-form>
       </lv-group>
@@ -76,7 +76,7 @@
         <img src="assets/img/ha_cluster.svg" />
         <lv-group lvDirection="vertical">
           <div class="node-name">
-            {{ standByInfo.name }}
+            {{ standByInfo.name | nil }}
           </div>
           <div class="node-status">
             <aui-status [value]="standByInfo.status" type="Cluster_Node_Status"></aui-status>
@@ -92,10 +92,10 @@
               </span>
             </lv-form-label>
             <lv-form-control>{{
-              standByInfo.gaussIp
+              standByInfo.gaussIp | nil
               }}</lv-form-control>
           </lv-form-item>
-  
+
           <lv-form-item>
             <lv-form-label>
               <span lv-overflow>
@@ -103,13 +103,13 @@
               </span>
             </lv-form-label>
             <lv-form-control>{{
-              standByInfo.infraIp
+              standByInfo.infraIp | nil
               }}</lv-form-control>
           </lv-form-item>
-  
+
           <lv-form-item>
             <lv-form-label>{{ 'common_mask_ip_label' | i18n }}</lv-form-label>
-            <lv-form-control>{{ standByInfo.netMask }}</lv-form-control>
+            <lv-form-control>{{ standByInfo.netMask | nil }}</lv-form-control>
           </lv-form-item>
         </lv-form>
       </lv-group>
@@ -117,6 +117,9 @@
 </lv-group>
 <div *ngIf="!isEdit">
   <h2>{{ 'system_optional_ha_member_label' | i18n }}</h2>
+  <lv-alert lvType="info" lvClosable="false">
+    {{'protection_ha_select_tip_label' | i18n}}
+  </lv-alert>
   <div class="table-container">
     <lv-pro-table
       #dataTable

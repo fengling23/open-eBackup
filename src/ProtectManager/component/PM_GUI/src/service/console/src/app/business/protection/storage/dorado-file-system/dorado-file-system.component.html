@@ -22,8 +22,7 @@
         <div class="aui-operation">
             <lv-group [lvGutter]="groupCommon.middleRowGutter">
                 <button lv-button lvType="primary" (click)="rescan()" pmpermission
-                    pmOperation='RescanVirtualizationPlatform' *ngIf="isCloudBackup"
-                    [disabled]="rescanDisabled">
+                    pmOperation='RescanVirtualizationPlatform' *ngIf="isCloudBackup" [disabled]="rescanDisabled">
                     {{ 'common_rescan_label' | i18n }}
                 </button>
                 <lv-pro-button-group [config]="optsConfig" [bindData]="selectionData" [maxDisplayItems]="3">
@@ -70,4 +69,9 @@
 
 <ng-template #emptyTpl>
     --
+</ng-template>
+
+<ng-template #userHelpTpl>
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}" lvTooltipTheme="light"
+        class="custom-icon" lvColorState='true'></i>
 </ng-template>

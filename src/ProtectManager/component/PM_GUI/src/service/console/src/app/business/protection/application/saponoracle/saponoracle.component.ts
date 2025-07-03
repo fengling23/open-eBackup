@@ -33,6 +33,8 @@ export class SaponoracleComponent implements OnInit {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'sapsid',
         'oraclesid',
         'sla_name',

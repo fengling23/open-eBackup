@@ -275,7 +275,8 @@ export class ReplicationPolicyComponent implements OnInit {
         [
           DataMap.Resource_Type.SQLServer.value,
           DataMap.Resource_Type.oracle.value,
-          DataMap.Resource_Type.DB2.value
+          DataMap.Resource_Type.DB2.value,
+          DataMap.Resource_Type.tdsqlInstance.value
         ],
         this.type
       ) ||
@@ -1088,6 +1089,7 @@ export class ReplicationPolicyComponent implements OnInit {
       }),
       duration_unit: new FormControl(DataMap.Interval_Unit.day.value),
       qos_id: new FormControl(''),
+      bandwidthType: new FormControl(DataMap.bandwidthType.logic.value),
       link_deduplication: new FormControl(true),
       link_compression: new FormControl(true),
       alarm_after_failure: new FormControl(true),

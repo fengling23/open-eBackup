@@ -57,8 +57,11 @@ export class DbTwoComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'version',
+        'authorizedUser',
         'operation'
       ],
       tableOpts: ['register', 'deleteResource']
@@ -69,6 +72,8 @@ export class DbTwoComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'ownedInstance',
         'clusterOrHostName',
         'sla_name',
@@ -91,6 +96,8 @@ export class DbTwoComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'ownedInstance',
         'database',

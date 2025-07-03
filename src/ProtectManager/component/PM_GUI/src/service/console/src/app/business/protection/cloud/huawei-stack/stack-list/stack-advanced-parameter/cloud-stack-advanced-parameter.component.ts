@@ -19,6 +19,7 @@ import {
   CommonConsts,
   CookieService,
   DataMap,
+  getAgentEndpoint,
   I18NService,
   MultiCluster,
   ProtectedResourceApiService
@@ -92,8 +93,13 @@ export class CloudStackAdvancedParameterComponent implements OnInit {
       extParams,
       params => this.clientManagerApiService.queryAgentListInfoUsingGET(params),
       resource => {
-        // 多集群场景下HCS的注册 保护 恢复场景 过滤内置代理主机，云上HCS不需要内置代理
-        if (MultiCluster.isMulti || this.isHcsUser) {
+        // 多集群场景下HCS的注册 保护 恢复场景 过滤内置代理主机，云上HCS不需要内置代理, E1000和E6000也不支持
+        if (
+          MultiCluster.isMulti ||
+          this.isHcsUser ||
+          this.appUtilsService.isDistributed ||
+          this.appUtilsService.isDecouple
+        ) {
           resource = reject(
             resource,
             item =>
@@ -121,7 +127,7 @@ export class CloudStackAdvancedParameterComponent implements OnInit {
             ...item,
             key: item.uuid,
             value: item.uuid,
-            label: `${item.name}(${item.endpoint})`,
+            label: `${item.name}(${getAgentEndpoint(item)})`,
             linkStatus: item.linkStatus,
             isLeaf: true
           });

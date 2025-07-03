@@ -65,6 +65,7 @@ import {
 import { DetailComponent } from './detail/detail.component';
 import { RegisterClusterComponent } from './register-cluster/register-cluster.component';
 import { GetLabelOptionsService } from 'app/shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-openGauss-cluster',
@@ -88,6 +89,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -102,7 +105,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     private protectedResourceApiService: ProtectedResourceApiService,
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit(): void {
@@ -171,6 +175,20 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     );
 
     const tableOpts: ProButton[] = [
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       {
         id: 'rescan',
         disableCheck: data => {
@@ -306,6 +324,16 @@ export class ClusterComponent implements OnInit, AfterViewInit {
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('Opengauss_Deployment_Type')
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
         }
       },
       {
