@@ -25,9 +25,7 @@ import {
   DataMap,
   DataMapService,
   I18NService,
-  MultiCluster,
-  ProtectedEnvironmentApiService,
-  ProtectedResourceApiService
+  ProtectedEnvironmentApiService
 } from 'app/shared';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
@@ -41,13 +39,7 @@ import {
   reject,
   size,
   toNumber,
-  uniqueId,
-  filter,
-  includes,
-  intersection,
-  map,
-  difference,
-  some
+  uniqueId
 } from 'lodash';
 import { Observable, Observer, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -94,7 +86,8 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
   };
   podTagErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
-    invalidPodTag: this.i18n.get('protection_kubernetes_pod_tag_vaild_label')
+    invalidPodTag: this.i18n.get('protection_kubernetes_pod_tag_vaild_label'),
+    invalidPodName: this.i18n.get('common_pod_name_valid_space_label')
   };
   keyErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
@@ -104,7 +97,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
     invalidMaxLength: this.i18n.get('protection_labels_value_valid_label'),
     invalidName: this.i18n.get('protection_labels_value_valid_label')
   };
-  hostOptions = [];
 
   constructor(
     private fb: FormBuilder,
@@ -114,8 +106,7 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
     private appUtilsService: AppUtilsService,
     public baseUtilService: BaseUtilService,
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
-    private dataMapService: DataMapService,
-    private protectedResourceApiService: ProtectedResourceApiService
+    private dataMapService: DataMapService
   ) {}
 
   ngOnDestroy() {
@@ -125,7 +116,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initForm();
-    this.getProxyOptions();
     this.initConfigFileFilter();
     this.updateForm();
   }
@@ -153,93 +143,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
       ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199990881.html'
       : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00026.html';
     this.appUtilsService.openSpecialHelp(url);
-  }
-
-  getProxyOptions() {
-    const extParams = {
-      queryDependency: true,
-      conditions: JSON.stringify({
-        type: 'Plugin',
-        subType: [
-          `${DataMap.Resource_Type.kubernetesClusterCommon.value}Plugin`
-        ]
-      })
-    };
-    this.appUtilsService.getResourceByRecursion(
-      extParams,
-      params => this.protectedResourceApiService.ListResources(params),
-      resource => {
-        resource = filter(resource, item => !isEmpty(item.environment));
-        const hostArray = [];
-        resource = filter(
-          resource,
-          item =>
-            item.environment.extendInfo.scenario ===
-            DataMap.proxyHostType.external.value
-        );
-        if (MultiCluster.isMulti) {
-          resource = filter(resource, item => {
-            const val = item.environment;
-            const connection = val?.extendInfo?.connection_result;
-            const targetObj = JSON.parse(connection || '{}');
-            const linkFlag = some(
-              targetObj,
-              item =>
-                item.link_status ===
-                Number(DataMap.resource_LinkStatus_Special.normal.value)
-            );
-
-            if (
-              linkFlag ||
-              includes(
-                map(this.rowItem?.dependencies?.agents, 'uuid'),
-                val.uuid
-              )
-            ) {
-              return true;
-            }
-            return (
-              val.linkStatus ===
-              DataMap.resource_LinkStatus_Special.normal.value
-            );
-          });
-        }
-        resource = filter(
-          resource,
-          item =>
-            item.environment?.linkStatus ===
-              DataMap.resource_LinkStatus_Special.normal.value ||
-            includes(
-              map(this.rowItem?.dependencies?.agents, 'uuid'),
-              item.environment?.uuid
-            )
-        );
-        each(resource, item => {
-          const tmp = item.environment;
-          hostArray.push({
-            ...tmp,
-            key: tmp.uuid,
-            value: tmp.uuid,
-            label: `${tmp.name}(${tmp.endpoint})`,
-            isLeaf: true
-          });
-        });
-        this.hostOptions = hostArray;
-        if (!isEmpty(this.rowItem)) {
-          this.formGroup
-            .get('clusterNode')
-            .setValue(
-              intersection(
-                map(this.rowItem.dependencies?.agents, 'uuid'),
-                map(this.hostOptions, 'uuid')
-              ),
-              {
-                emitEvent: false
-              }
-            );
-        }
-      }
-    );
   }
 
   updateForm() {
@@ -339,7 +242,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
           this.baseUtilService.VALID.maxLength(64)
         ]
       }),
-      clusterNode: new FormControl([]),
       ip: new FormControl(
         { value: '', disabled: !!this.rowItem?.uuid },
         {
@@ -406,11 +308,14 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
       }
       const reg = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,61}[a-zA-Z0-9]$|^[a-zA-Z0-9]$/;
 
-      if (isEmpty(first(values)) && values.length === 2) {
-        return { invalidPodTag: { value: control.value } };
+      const podTag: string = control.value;
+      const imageName = podTag.substring(0, podTag.lastIndexOf(':'));
+
+      if (/\s+/.test(imageName)) {
+        return { invalidPodName: { value: control.value } };
       }
 
-      if (!reg.test(last(values))) {
+      if (isEmpty(imageName) || !reg.test(last(values))) {
         return { invalidPodTag: { value: control.value } };
       }
       return null;
@@ -525,22 +430,10 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
   }
 
   getParams() {
-    let reduceAgents = [];
-    if (!isEmpty(this.rowItem)) {
-      reduceAgents = difference(
-        this.rowItem.dependencies?.agents.map(item => item.uuid),
-        this.formGroup.value.clusterNode
-      );
-    }
     const params = {
       name: this.formGroup.value.name,
       type: 'KubernetesCommon',
       subType: DataMap.Resource_Type.kubernetesClusterCommon.value,
-      dependencies: {
-        agents: map(this.formGroup.value.clusterNode, item => {
-          return { uuid: item };
-        })
-      },
       extendInfo: {
         clusterType: this.formGroup.value.clusterType,
         imageNameAndTag: this.formGroup.value.podTag,
@@ -558,13 +451,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
         })
       }
     };
-    if (!isEmpty(this.rowItem)) {
-      assign(params.dependencies, {
-        '-agents': reduceAgents.map(item => {
-          return { uuid: item };
-        })
-      });
-    }
     if (!isEmpty(this.includeLabels)) {
       assign(params.extendInfo, {
         nodeSelector: this.getIncludeLabels()

@@ -68,7 +68,8 @@ import {
   get,
   find,
   each,
-  some
+  some,
+  remove
 } from 'lodash';
 import { RegisterClusterComponent } from '../../hdfs/clusters/register-cluster/register-cluster.component';
 import { RegisterClusterComponent as HiveRegisterClusterComponent } from '../../hive/register-cluster/register-cluster.component';
@@ -79,6 +80,7 @@ import { ResourceDetailService } from 'app/shared/services/resource-detail.servi
 import { MessageService } from '@iux/live';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { GetLabelOptionsService } from 'app/shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-clusters',
@@ -100,6 +102,8 @@ export class ClustersComponent implements OnInit, AfterViewInit {
   @ViewChild('esAddressTpl', { static: true }) esAddressTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
   resourceTypeMap = {
     [DataMap.Resource_Type.HBase.value]:
       DataMap.Resource_Type.HBaseBackupSet.value,
@@ -123,7 +127,8 @@ export class ClustersComponent implements OnInit, AfterViewInit {
     private exceptionService: ExceptionService,
     private message: MessageService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit() {
@@ -198,6 +203,29 @@ export class ClustersComponent implements OnInit, AfterViewInit {
         label: this.i18n.get('common_register_label'),
         onClick: () => {
           this.register();
+        }
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        displayCheck: () => {
+          return includes(
+            [
+              DataMap.Resource_Type.Elasticsearch.value,
+              DataMap.Resource_Type.Hive.value
+            ],
+            this.resSubType
+          );
+        },
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
         }
       },
       {
@@ -308,10 +336,6 @@ export class ClustersComponent implements OnInit, AfterViewInit {
       {
         key: 'EelasticSearchAddress',
         name: this.i18n.get('protection_server_ip_label'),
-        hidden: !includes(
-          [DataMap.Resource_Type.Elasticsearch.value],
-          this.resSubType
-        ),
         cellRender: this.esAddressTpl
       },
       {
@@ -322,10 +346,6 @@ export class ClustersComponent implements OnInit, AfterViewInit {
             : this.resSubType === DataMap.Resource_Type.Elasticsearch.value
             ? this.i18n.get('protection_server_ip_label')
             : this.i18n.get('common_ip_domain_name_label'),
-        hidden: includes(
-          [DataMap.Resource_Type.Elasticsearch.value],
-          this.resSubType
-        ),
         filter: {
           type: 'search',
           filterMode: 'contains'
@@ -345,14 +365,13 @@ export class ClustersComponent implements OnInit, AfterViewInit {
       {
         key: 'agents',
         name: this.i18n.get('protection_client_label'),
-        hidden: includes(
-          [
-            DataMap.Resource_Type.Elasticsearch.value,
-            DataMap.Resource_Type.Hive.value
-          ],
-          this.resSubType
-        ),
         cellRender: this.agentsTpl
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        hidden: true,
+        thExtra: this.userHelpTpl
       },
       {
         key: 'labelList',
@@ -380,6 +399,22 @@ export class ClustersComponent implements OnInit, AfterViewInit {
       }
     ];
 
+    if (
+      includes([DataMap.Resource_Type.Elasticsearch.value], this.resSubType)
+    ) {
+      remove(cols, item => includes(['agents', 'endpoint'], item.key));
+    } else {
+      remove(cols, item => includes(['EelasticSearchAddress'], item.key));
+    }
+
+    if (includes([DataMap.Resource_Type.Hive.value], this.resSubType)) {
+      remove(cols, item => includes(['agents'], item.key));
+    }
+
+    if (includes([DataMap.Resource_Type.HBase.value], this.resSubType)) {
+      remove(cols, item => includes(['authorizedUser'], item.key));
+    }
+
     this.tableConfig = {
       table: {
         compareWith: 'uuid',
@@ -391,7 +426,9 @@ export class ClustersComponent implements OnInit, AfterViewInit {
           showSelector: true
         },
         scrollFixed: true,
-        colDisplayControl: false,
+        colDisplayControl: {
+          ignoringColsType: 'hide'
+        },
         fetchData: (filters: Filters, args) => {
           this.getData(filters, args);
         },

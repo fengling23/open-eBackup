@@ -235,6 +235,7 @@ export class SpecifiedReplicationPolicyComponent implements OnInit {
         local_storage_type: item?.local_storage_type,
         remote_storage_type: item?.remote_storage_type,
         qos_id: item.qos_id,
+        bandwidthType: item.bandwidthType,
         replication_storage_type: item?.replication_storage_type,
         external_system_id: item.external_system_id,
         link_deduplication: item.link_deduplication,
@@ -302,6 +303,13 @@ export class SpecifiedReplicationPolicyComponent implements OnInit {
       delete params.ext_parameters.start_replicate_time;
     } else {
       delete params.ext_parameters.specified_scope;
+    }
+
+    if (
+      !params.ext_parameters.qos_id ||
+      !(this.isDataBackup || this.isDataBackup)
+    ) {
+      delete params.ext_parameters.bandwidthType;
     }
 
     if (

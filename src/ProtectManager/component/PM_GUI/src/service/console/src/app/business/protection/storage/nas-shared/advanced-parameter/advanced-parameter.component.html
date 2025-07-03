@@ -48,7 +48,7 @@
                             style="width: 140px;" />
                     </lv-form-control>
                 </lv-form-item>
-
+                <aui-control-file [formGroup]="formGroup" [resourceData]="resourceData"></aui-control-file>
                 <lv-form-item *ngIf="resourceData.extendInfo.shareMode === dataMap.Shared_Mode.cifs.value">
                     <lv-form-label>{{ 'protection_sparse_file_detect_label' | i18n }}
                       <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sparse_file_detect_tips_label' | i18n }}"

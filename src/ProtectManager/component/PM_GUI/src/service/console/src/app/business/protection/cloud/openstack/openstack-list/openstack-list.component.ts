@@ -116,6 +116,8 @@ export class OpenstackListComponent
   groupTipTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -350,6 +352,18 @@ export class OpenstackListComponent
         onClick: data => this.manualBackup(data)
       },
       {
+        id: 'modifyUser',
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        permission: OperateItems.ResourceAuth,
+        onClick: ([data]) =>
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData())
+      },
+      {
         id: 'rescan',
         label: this.i18n.get('common_rescan_label'),
         permission: OperateItems.ScanHCSProject,
@@ -408,10 +422,7 @@ export class OpenstackListComponent
         ? getPermissionMenuItem(reject(opts, opt => opt.id === 'recovery'))
         : getPermissionMenuItem(
             reject(opts, opt =>
-              includes(
-                ['resourceAuth', 'resourceReclaiming', 'rescan', 'setQuota'],
-                opt.id
-              )
+              includes(['modifyUser', 'rescan', 'setQuota'], opt.id)
             )
           );
 
@@ -508,6 +519,15 @@ export class OpenstackListComponent
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('Protection_Status')
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search'
         }
       },
       {

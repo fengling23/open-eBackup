@@ -912,6 +912,33 @@
             </lv-select>
           </lv-form-control>
         </lv-form-item>
+        <lv-form-item *ngIf="item.get('qos_id').value&&(isDecouple||isDataBackup)">
+          <lv-form-label>
+            {{ 'common_bandwidth_type_label' | i18n }}
+            <i
+              lv-icon="aui-icon-help"
+              lv-tooltip="{{ 'common_bandwidth_type_tips_label' | i18n }}"
+              lvTooltipPosition="rightTop"
+              lvTooltipTheme="light"
+              class="configform-constraint"
+              lvColorState="true"
+            ></i>
+          </lv-form-label>
+          <lv-form-control>
+            <lv-radio-group formControlName="bandwidthType">
+              <lv-group lvGutter="20px">
+                <lv-radio
+                  [lvValue]="dataMap.bandwidthType.physic.value"
+                >{{ 'common_physical_bandwidth_label' | i18n }}</lv-radio
+                >
+                <lv-radio
+                  [lvValue]="dataMap.bandwidthType.logic.value"
+                >{{ 'common_logical_bandwidth_label' | i18n }}</lv-radio
+                >
+              </lv-group>
+            </lv-radio-group>
+          </lv-form-control>
+        </lv-form-item>
       </ng-container>
 
       <!-- 数据重删、数据压缩 -->

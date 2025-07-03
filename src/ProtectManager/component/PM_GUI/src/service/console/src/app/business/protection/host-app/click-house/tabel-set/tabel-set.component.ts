@@ -61,7 +61,8 @@ import {
   hasResourcePermission,
   getLabelList,
   SetTagType,
-  disableDeactiveProtectionTips
+  disableDeactiveProtectionTips,
+  extendCustomAgent
 } from 'app/shared';
 import {
   filter,
@@ -418,6 +419,15 @@ export class TabelSetComponent implements OnInit, AfterViewInit {
             }
           }
         }
+      },
+      {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
       },
       {
         key: 'clusterName',
@@ -788,6 +798,7 @@ export class TabelSetComponent implements OnInit, AfterViewInit {
   }
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading: !isNil(args) && args.isAutoPolling ? !args.isAutoPolling : true
@@ -841,6 +852,7 @@ export class TabelSetComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })
