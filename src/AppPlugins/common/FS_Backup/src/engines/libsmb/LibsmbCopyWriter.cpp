@@ -467,6 +467,11 @@ void LibsmbCopyWriter::ProcessFileDescState(FileHandle fileHandle)
     DBGLOG("ProcessFileDescState name: %s, %d, %d, %d, originalFileCount: %llu", fileHandle.m_file->m_fileName.c_str(),
         fileHandle.m_file->IsFlagSet(IS_DIR), fileHandle.m_file->m_mode, state, fileHandle.m_file->m_originalFileCount);
 
+    if (state == FileDescState::WRITE_SKIP) {
+        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
+        return;
+    }
+
     if (state == FileDescState::LINK_DEL) {
         DeleteFile(fileHandle);
     }

@@ -43,10 +43,6 @@ obs_status HWCloudServiceS3Callback(const char *ownerId, const char *owner_displ
     int64_t creationDate, void *callbackData)
 {
     listServiceData *data = (listServiceData *)callbackData;
-    if (data->bucketListSize >= MAX_BUCKET_NUM) {
-        HCP_Log(WARN, MODULE_NAME) << "bucketListSize too big." << HCPENDLOG;
-        return OBS_STATUS_OK;
-    }
     data->bucketList.push_back(bucketName);
     data->ownerId = ownerId;
     data->bucketListSize++;
@@ -58,10 +54,6 @@ obs_status HWCloudServiceCallback(
     const char *ownerId, const char *bucketName, int64_t creationDate, const char *location, void *callbackData)
 {
     listServiceData *data = (listServiceData *)callbackData;
-    if (data->bucketListSize >= MAX_BUCKET_NUM) {
-        HCP_Log(WARN, MODULE_NAME) << "bucketListSize too big." << HCPENDLOG;
-        return OBS_STATUS_OK;
-    }
     data->bucketList.push_back(bucketName);
     data->ownerId = ownerId;
     data->bucketListSize++;

@@ -364,7 +364,7 @@ TEST_F(ArchiveCopyReaderTest, ProcessReadEntries)
     fileHandle.m_file->m_mode = 0;
 
     m_copyReader->ProcessReadEntries(fileHandle);
-    EXPECT_EQ(m_copyReader->m_readTaskProduce, 1);
+    EXPECT_EQ(m_copyReader->m_controlInfo->m_readTaskProduce, 1);
 
     stub.reset(ADDR(Module::JobScheduler, Put));
 }

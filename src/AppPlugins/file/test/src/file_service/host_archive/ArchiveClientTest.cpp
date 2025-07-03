@@ -71,6 +71,8 @@ int Connectstub(void* obj){
 int GetFileDataStub(void* obj, const ArchiveStreamGetFileReq &getFileReq, ArchiveStreamGetFileRsq &getFileRsp)
 {
     getFileRsp.data = new char [10];
+    getFileRsp.offset = 0;
+    getFileRsp.fileSize = 10;
     return ret_tag;
 }
 

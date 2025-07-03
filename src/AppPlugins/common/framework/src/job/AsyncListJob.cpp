@@ -47,9 +47,9 @@ int AsyncListJob::ExecuteAsyncJob()
         HCP_Log(ERR, MODULE) << "Unknown exception." << HCPENDLOG;
         code = INVOKE_PLUGIN_FAILED;
     }
-    SetJobToFinish();
     ActionResult returnValue;
-    JobService::ReportAsyncJobDetails(returnValue, m_jobId, code, page);
+    HCP_Log(INFO, MODULE) << "includde ipLists: " << m_request.ipLists << HCPENDLOG;
+    JobService::ReportAsyncJobDetails(returnValue, m_jobId, code, page, m_request.ipLists);
     if (returnValue.code != 0) {
         HCP_Log(ERR, MODULE) << "ReportAsyncJobDetails function failed, code:" << returnValue.code <<
             "error: " << returnValue.bodyErr << "message: "  << returnValue.message.c_str() << HCPENDLOG;
@@ -57,5 +57,6 @@ int AsyncListJob::ExecuteAsyncJob()
         HCP_Log(INFO, MODULE) << "ReportAsyncJobDetails function success, code:" << returnValue.code <<
             "error: " << returnValue.bodyErr << "message: "  << returnValue.message.c_str() << HCPENDLOG;
     }
+    SetJobToFinish();
     return Module::SUCCESS;
 }

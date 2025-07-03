@@ -296,7 +296,6 @@ int HostIndex::ProcessFullHostIndex()
     }
     for (int i = 0; i < dirList.size(); i++) {
         m_isLastScan = i == (dirList.size() - 1);
-        INFOLOG("generate full RFI in path %s", dirList[i].c_str());
         int ret = GenerateFullRfiInPath(workDir + dir_sep + dirList[i], false);
         if (ret != SUCCESS) {
             ReportJob(SubJobStatus::FAILED);
@@ -538,13 +537,13 @@ int HostIndex::ProcessIncHostIndex()
     PluginUtils::GetDirListInDirectory(workDir, curDirList);
     for (size_t i = 0; i < curDirList.size(); i++) {
         curDirList[i] = workDir + dir_sep + curDirList[i];
-        INFOLOG("curDirList: %s", curDirList[i].c_str());
+        DBGLOG("curDirList: %s", curDirList[i].c_str());
     }
     workDir = m_cacheRepo->path[0] + dir_sep + META + PREVIOUS;
     PluginUtils::GetDirListInDirectory(workDir, prevDirList);
     for (size_t i = 0; i < prevDirList.size(); i++) {
         prevDirList[i] = workDir + dir_sep + prevDirList[i];
-        INFOLOG("prevDirList: %s", prevDirList[i].c_str());
+        DBGLOG("prevDirList: %s", prevDirList[i].c_str());
     }
 
     // 先排序， 同名的做增量， 不同名的做全增、全减

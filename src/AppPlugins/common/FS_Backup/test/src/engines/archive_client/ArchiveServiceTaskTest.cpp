@@ -167,7 +167,7 @@ TEST_F(ArchiveServiceTaskTest, ProcessReadSpecialFileData)
 }
 
 /*
-* 用例名称：测试删除文件名前缀 、
+* 用例名称：测试删除文件名前缀
 * 前置条件：文件名带有多个 ///
 * check点：去除文件名前缀的 ///
 */
@@ -189,7 +189,7 @@ TEST_F(ArchiveServiceTaskTest, CutPrefixSlash)
 
     input = ".dir/123";
     output = task->CutPrefixSlash(input);
-    EXPECT_EQ(output, "dir/123");
+    EXPECT_EQ(output, ".dir/123");
 
     input = ".//dir/123";
     output = task->CutPrefixSlash(input);

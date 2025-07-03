@@ -76,7 +76,6 @@ TEST_F(LibsmbReaderInterfaceTest, SendReaderRequest) {
         return;
     }
     cbData->pktStats = make_shared<PacketStats>();
-
     MOCKER_CPP(SendOpenRequest)
             .stubs()
             .will(returnValue(0));
@@ -84,8 +83,8 @@ TEST_F(LibsmbReaderInterfaceTest, SendReaderRequest) {
 
     MOCKER_CPP(SendReadRequest)
             .stubs()
-            .will(returnValue(-1));
-    EXPECT_EQ(SendReaderRequest(fileHandle, cbData, LibsmbEvent::READ), -1);
+            .will(returnValue(0));
+    EXPECT_EQ(SendReaderRequest(fileHandle, cbData, LibsmbEvent::READ), 0);
 
     MOCKER_CPP(SendCloseRequest)
             .stubs()

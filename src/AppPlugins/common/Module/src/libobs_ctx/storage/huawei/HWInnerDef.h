@@ -18,7 +18,6 @@
 #include "common/CloudServiceUtils.h"
 
 namespace Module {
-    const int MAX_BUCKET_NUM = 200;
     const int MAX_BUCKET_NAME_LEN = 256;
     const int MAX_OWNER_ID_LEN = 128;
     const std::unordered_set<std::string> SUPPORT_RECOVER_SYS_META_DATA_NAME_LIST {

@@ -137,7 +137,7 @@ TEST_F(MkdirRequestTest, CreateDirWithPath)
 
     cbData = new(nothrow) NfsMkdirCbData();
     cbData->writeCommonData = &m_commonData;
-    MOCKER_CPP(&NfsContextWrapper::NfsMkdirGetFhLock)
+    MOCKER_CPP(&NfsContextWrapper::NfsLookupGetFhLock)
             .stubs()
             .will(returnValue(0));
     EXPECT_EQ(CreateDirWithPath(fileHandle, nfs, cbData), MP_SUCCESS);

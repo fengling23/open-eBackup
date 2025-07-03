@@ -20,15 +20,21 @@
 using Module::Protocol::Message;
 using Module::Protocol::MessageHeader;
 using Module::Protocol::MessageType;
+using DataMove::Protocol::Fuse::ReqMsgParam;
+using DataMove::Protocol::Fuse::RenameMsgParam;
+using DataMove::Protocol::Fuse::AllocateReqParam;
 
 namespace DataMove {
 std::random_device g_device;
 std::mt19937_64 g_generator(g_device());
+struct UserGroup UidGidExample = { 1001, 1002, 1234, 022 };
+std::shared_ptr<MessageHeader> g_msgHeader = std::make_shared<MessageHeader>();
+ReqMsgParam g_param(TOKEN, TARGET_SOURCE, g_distribution(g_generator), g_distribution(g_generator));
+
 TEST(FuseMessage, UpdateTokenInRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto parentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewLookupRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewLookupRequest(g_param,
                                                                  parentInodeNumber, ENTRY_NAME);
     Protocol::Fuse::FuseMessage::UpdateTokenInRequest(request, NEW_TOKEN);
     request->RemoveHeader();
@@ -38,9 +44,8 @@ TEST(FuseMessage, UpdateTokenInRequest)
 
 TEST(FuseMessage, LookupRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto parentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewLookupRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewLookupRequest(g_param,
                                                                  parentInodeNumber, ENTRY_NAME);
 
     decltype(MessageHeader::messageLength) messageLength =
@@ -60,7 +65,7 @@ TEST(FuseMessage, LookupRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto lookupRequest = fuseMessage.GetRequest<Protocol::Fuse::LookupRequest>();
-    ASSERT_EQ(lookupRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(lookupRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(lookupRequest.ParentInodeNumber(), parentInodeNumber);
     ASSERT_EQ(std::string(lookupRequest.Name()), ENTRY_NAME);
 }
@@ -70,7 +75,7 @@ TEST(FuseMessage, LookupResponseSuccess)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewLookupResponse(
-        requestHandler, Protocol::Fuse::LookupResponse::ResponseType::SUCCESS, &params);
+        requestHandler, Protocol::Fuse::LookupResponse::ResponseType::SUCCESS, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::LookupResponse::ResponseType) +
@@ -100,7 +105,7 @@ TEST(FuseMessage, LookupResponseNoSuchFileOrDirectory)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewLookupResponse(
-        requestHandler, Protocol::Fuse::LookupResponse::ResponseType::NO_SUCH_FILE_OR_DIRECTORY, &params);
+        requestHandler, Protocol::Fuse::LookupResponse::ResponseType::NO_SUCH_FILE_OR_DIRECTORY, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::LookupResponse::ResponseType) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
@@ -124,10 +129,9 @@ TEST(FuseMessage, LookupResponseNoSuchFileOrDirectory)
 
 TEST(FuseMessage, GetAttributeRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto inodeNumber = g_distribution(g_generator);
     auto request =
-        Protocol::Fuse::FuseMessage::NewGetAttributesRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber);
+        Protocol::Fuse::FuseMessage::NewGetAttributesRequest(g_param, inodeNumber);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(fuse_ino_t) +
                                                            FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
@@ -146,7 +150,7 @@ TEST(FuseMessage, GetAttributeRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto lookupRequest = fuseMessage.GetRequest<Protocol::Fuse::GetAttributesRequest>();
-    ASSERT_EQ(lookupRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(lookupRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(lookupRequest.InodeNumber(), inodeNumber);
 }
 
@@ -155,7 +159,7 @@ TEST(FuseMessage, GetAttributeResponseSuccess)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewGetAttributesResponse(
-        requestHandler, Protocol::Fuse::GetAttributesResponse::ResponseType::SUCCESS, 0, &params.attr);
+        requestHandler, Protocol::Fuse::GetAttributesResponse::ResponseType::SUCCESS, 0, &params.attr, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::GetAttributesResponse::ResponseType) +
@@ -185,7 +189,7 @@ TEST(FuseMessage, GetAttributeResponseFail)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewGetAttributesResponse(
-        requestHandler, Protocol::Fuse::GetAttributesResponse::ResponseType::FAIL, ERROR, &params.attr);
+        requestHandler, Protocol::Fuse::GetAttributesResponse::ResponseType::FAIL, ERROR, &params.attr, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::GetAttributesResponse::ResponseType) +
@@ -211,9 +215,8 @@ TEST(FuseMessage, GetAttributeResponseFail)
 
 TEST(FuseMessage, GetExtendedAttributesRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto inodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesRequest(g_param,
                                                                                 inodeNumber, EXPECTED_SIZE, ENTRY_NAME);
 
     decltype(MessageHeader::messageLength) messageLength =
@@ -233,7 +236,7 @@ TEST(FuseMessage, GetExtendedAttributesRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto getExtendedAttributesRequest = fuseMessage.GetRequest<Protocol::Fuse::GetExtendedAttributesRequest>();
-    ASSERT_EQ(getExtendedAttributesRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(getExtendedAttributesRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(getExtendedAttributesRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(getExtendedAttributesRequest.Name(), ENTRY_NAME);
     ASSERT_EQ(getExtendedAttributesRequest.Size(), EXPECTED_SIZE);
@@ -244,7 +247,7 @@ TEST(FuseMessage, GetExtendedAttributesResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesResponse(
-        requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::SUCCESS, 0, 0, &someData);
+        requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::SUCCESS, 0, 0, &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::GetExtendedAttributesResponse::ResponseType) + someData.size() +
@@ -275,7 +278,7 @@ TEST(FuseMessage, GetExtendedAttributesResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesResponse(
-        requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::FAIL, 0, ERROR, &someData);
+        requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::FAIL, 0, ERROR, &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::GetExtendedAttributesResponse::ResponseType) + sizeof(int) +
@@ -305,7 +308,7 @@ TEST(FuseMessage, GetExtendedAttributesResponseSize)
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesResponse(
         requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::SIZE, EXPECTED_SIZE, ERROR,
-        &someData);
+        &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::GetExtendedAttributesResponse::ResponseType) +
@@ -335,7 +338,7 @@ TEST(FuseMessage, GetExtendedAttributesResponseNoAvailableData)
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewGetExtendedAttributesResponse(
         requestHandler, Protocol::Fuse::GetExtendedAttributesResponse::ResponseType::NO_AVAILABLE_DATA, EXPECTED_SIZE,
-        ERROR, &someData);
+        ERROR, &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::GetExtendedAttributesResponse::ResponseType) + sizeof(int) +
@@ -362,10 +365,9 @@ TEST(FuseMessage, GetExtendedAttributesResponseNoAvailableData)
 
 TEST(FuseMessage, ReadDirectoryRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto inodeNumber = g_distribution(g_generator);
     auto request = Protocol::Fuse::FuseMessage::NewReadDirectoryRequest(
-        TOKEN, TARGET_SOURCE, requestHandler, inodeNumber, EXPECTED_SIZE, EXPECTED_OFFSET, true);
+        g_param, inodeNumber, EXPECTED_SIZE, EXPECTED_OFFSET, true);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(fuse_ino_t) + sizeof(std::size_t) + sizeof(std::size_t) + sizeof(bool) +
@@ -384,7 +386,7 @@ TEST(FuseMessage, ReadDirectoryRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto readDirectoryRequest = fuseMessage.GetRequest<Protocol::Fuse::ReadDirectoryRequest>();
-    ASSERT_EQ(readDirectoryRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(readDirectoryRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(readDirectoryRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(readDirectoryRequest.Size(), EXPECTED_SIZE);
     ASSERT_EQ(readDirectoryRequest.Offset(), EXPECTED_OFFSET);
@@ -397,7 +399,7 @@ TEST(FuseMessage, ReadDirectoryResponseSuccess)
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewReadDirectoryResponse(
         requestHandler, Protocol::Fuse::ReadDirectoryResponse::ResponseType::SUCCESS, false, ERROR, EXPECTED_SIZE,
-        EXPECTED_OFFSET, someData);
+        EXPECTED_OFFSET, someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ReadDirectoryResponse::ResponseType) + sizeof(bool) +
@@ -430,7 +432,7 @@ TEST(FuseMessage, ReadDirectoryResponseFail)
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewReadDirectoryResponse(
         requestHandler, Protocol::Fuse::ReadDirectoryResponse::ResponseType::FAIL, false, ERROR, EXPECTED_SIZE,
-        EXPECTED_OFFSET, someData);
+        EXPECTED_OFFSET, someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ReadDirectoryResponse::ResponseType) + sizeof(bool) + sizeof(int) +
@@ -457,9 +459,8 @@ TEST(FuseMessage, ReadDirectoryResponseFail)
 
 TEST(FuseMessage, ReadLinkRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto inodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewReadLinkRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber);
+    auto request = Protocol::Fuse::FuseMessage::NewReadLinkRequest(g_param, inodeNumber);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(fuse_ino_t) +
                                                            FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
@@ -478,7 +479,7 @@ TEST(FuseMessage, ReadLinkRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto readLinkRequest = fuseMessage.GetRequest<Protocol::Fuse::ReadLinkRequest>();
-    ASSERT_EQ(readLinkRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(readLinkRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(readLinkRequest.InodeNumber(), inodeNumber);
 }
 
@@ -487,7 +488,7 @@ TEST(FuseMessage, ReadLinkResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewReadLinkResponse(
-        requestHandler, Protocol::Fuse::ReadLinkResponse::ResponseType::SUCCESS, ERROR, &someData);
+        requestHandler, Protocol::Fuse::ReadLinkResponse::ResponseType::SUCCESS, ERROR, &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ReadLinkResponse::ResponseType) + someData.size() + sizeof(char) +
@@ -516,7 +517,7 @@ TEST(FuseMessage, ReadLinkResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const std::string someData = "jshdgkjsdhghjaskjf";
     auto response = Protocol::Fuse::FuseMessage::NewReadLinkResponse(
-        requestHandler, Protocol::Fuse::ReadLinkResponse::ResponseType::FAIL, ERROR, &someData);
+        requestHandler, Protocol::Fuse::ReadLinkResponse::ResponseType::FAIL, ERROR, &someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::ReadLinkResponse::ResponseType) +
@@ -542,14 +543,13 @@ TEST(FuseMessage, ReadLinkResponseFail)
 
 TEST(FuseMessage, CreateRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto parentInodeNumber = g_distribution(g_generator);
     const std::uint32_t mode = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewCreateRequest(TOKEN, TARGET_SOURCE, requestHandler,
-                                                                 parentInodeNumber, mode, ENTRY_NAME);
+    auto request = Protocol::Fuse::FuseMessage::NewCreateRequest(g_param,
+                                                                 parentInodeNumber, mode, ENTRY_NAME, UidGidExample);
 
     decltype(MessageHeader::messageLength) messageLength =
-        sizeof(std::size_t) + sizeof(fuse_ino_t) + sizeof(mode) + sizeof(char) + ENTRY_NAME_LENGTH +
+        sizeof(std::size_t) + sizeof(fuse_ino_t) + sizeof(mode) + sizeof(char) + ENTRY_NAME_LENGTH + sizeof(UserGroup) +
         FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH + TARGET_SOURCE_LENGTH;
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(request->Data().data());
@@ -565,10 +565,11 @@ TEST(FuseMessage, CreateRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto createRequest = fuseMessage.GetRequest<Protocol::Fuse::CreateRequest>();
-    ASSERT_EQ(createRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(createRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(createRequest.ParentInodeNumber(), parentInodeNumber);
     ASSERT_EQ(createRequest.Mode(), mode);
     ASSERT_EQ(std::string(createRequest.Name()), std::string(ENTRY_NAME));
+    CompareUserGroup(*(createRequest.Uidgid()), UidGidExample);
 }
 
 TEST(FuseMessage, CreateResponseSuccess)
@@ -577,7 +578,7 @@ TEST(FuseMessage, CreateResponseSuccess)
     const auto fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewCreateResponse(
-        requestHandler, Protocol::Fuse::CreateResponse::ResponseType::SUCCESS, ERROR, &params, fileHandle);
+        requestHandler, Protocol::Fuse::CreateResponse::ResponseType::SUCCESS, ERROR, &params, fileHandle, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::CreateResponse::ResponseType) + sizeof(fileHandle) +
@@ -608,7 +609,7 @@ TEST(FuseMessage, CreateResponseFail)
     const auto fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewCreateResponse(
-        requestHandler, Protocol::Fuse::CreateResponse::ResponseType::FAIL, ERROR, &params, fileHandle);
+        requestHandler, Protocol::Fuse::CreateResponse::ResponseType::FAIL, ERROR, &params, fileHandle, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::CreateResponse::ResponseType) +
@@ -634,11 +635,10 @@ TEST(FuseMessage, CreateResponseFail)
 
 TEST(FuseMessage, SetAttributeRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const auto inodeNumber = g_distribution(g_generator);
     const int fieldsToSet = static_cast<uint64_t>(g_distribution(g_generator));
     const auto params = GetEntryParams();
-    auto request = Protocol::Fuse::FuseMessage::NewSetAttributeRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewSetAttributeRequest(g_param,
                                                                        inodeNumber, fieldsToSet, &params.attr);
 
     decltype(MessageHeader::messageLength) messageLength =
@@ -658,7 +658,7 @@ TEST(FuseMessage, SetAttributeRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto setAttributeRequest = fuseMessage.GetRequest<Protocol::Fuse::SetAttributeRequest>();
-    ASSERT_EQ(setAttributeRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(setAttributeRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(setAttributeRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(setAttributeRequest.FieldsToSet(), fieldsToSet);
     CompareAttributes(setAttributeRequest.Attr().ToStat(), params.attr);
@@ -669,7 +669,7 @@ TEST(FuseMessage, SetAttributeResponseSuccess)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewSetAttributeResponse(
-        requestHandler, Protocol::Fuse::SetAttributeResponse::ResponseType::SUCCESS, 0, &params.attr);
+        requestHandler, Protocol::Fuse::SetAttributeResponse::ResponseType::SUCCESS, 0, &params.attr, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -699,7 +699,7 @@ TEST(FuseMessage, SetAttributeResponseFail)
     const auto params = GetEntryParams();
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewSetAttributeResponse(
-        requestHandler, Protocol::Fuse::SetAttributeResponse::ResponseType::FAIL, ERROR, &params.attr);
+        requestHandler, Protocol::Fuse::SetAttributeResponse::ResponseType::FAIL, ERROR, &params.attr, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -729,7 +729,7 @@ TEST(FuseMessage, SetAttributeResponseCtimeOnDeletedEntry)
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewSetAttributeResponse(
         requestHandler, Protocol::Fuse::SetAttributeResponse::ResponseType::CTIME_ON_DELETED_ENTRY, ERROR,
-        &params.attr);
+        &params.attr, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -755,9 +755,8 @@ TEST(FuseMessage, SetAttributeResponseCtimeOnDeletedEntry)
 
 TEST(FuseMessage, ReleaseRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewReleaseRequest(TOKEN, TARGET_SOURCE, requestHandler, fileHandle);
+    auto request = Protocol::Fuse::FuseMessage::NewReleaseRequest(g_param, fileHandle);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(fileHandle) +
                                                            FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
@@ -776,15 +775,14 @@ TEST(FuseMessage, ReleaseRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto releaseRequest = fuseMessage.GetRequest<Protocol::Fuse::ReleaseRequest>();
-    ASSERT_EQ(releaseRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(releaseRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(releaseRequest.FileHandle(), fileHandle);
 }
 
 TEST(FuseMessage, FlushRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewFlushRequest(TOKEN, TARGET_SOURCE, requestHandler, fileHandle);
+    auto request = Protocol::Fuse::FuseMessage::NewFlushRequest(g_param, fileHandle);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(fileHandle) +
                                                            FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
@@ -803,7 +801,7 @@ TEST(FuseMessage, FlushRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto releaseRequest = fuseMessage.GetRequest<Protocol::Fuse::ReleaseRequest>();
-    ASSERT_EQ(releaseRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(releaseRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(releaseRequest.FileHandle(), fileHandle);
 }
 
@@ -811,7 +809,7 @@ TEST(FuseMessage, ReleaseResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewReleaseResponse(
-        requestHandler, Protocol::Fuse::ReleaseResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::ReleaseResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -838,7 +836,7 @@ TEST(FuseMessage, ReleaseResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewReleaseResponse(
-        requestHandler, Protocol::Fuse::ReleaseResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::ReleaseResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -866,7 +864,7 @@ TEST(FuseMessage, FlushResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewFlushResponse(
-        requestHandler, Protocol::Fuse::FlushResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::FlushResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -893,7 +891,7 @@ TEST(FuseMessage, FlushResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewFlushResponse(
-        requestHandler, Protocol::Fuse::FlushResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::FlushResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -919,11 +917,10 @@ TEST(FuseMessage, FlushResponseFail)
 
 TEST(FuseMessage, OpenRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t inodeNumber = g_distribution(g_generator);
     const int flags = static_cast<int>(g_distribution(g_generator));
     auto request =
-        Protocol::Fuse::FuseMessage::NewOpenRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber, flags);
+        Protocol::Fuse::FuseMessage::NewOpenRequest(g_param, inodeNumber, flags);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(inodeNumber) + sizeof(flags) +
                                                            FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
@@ -942,7 +939,7 @@ TEST(FuseMessage, OpenRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto openRequest = fuseMessage.GetRequest<Protocol::Fuse::OpenRequest>();
-    ASSERT_EQ(openRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(openRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(openRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(openRequest.Flags(), flags);
 }
@@ -952,7 +949,7 @@ TEST(FuseMessage, OpenResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     auto response = Protocol::Fuse::FuseMessage::NewOpenResponse(
-        requestHandler, Protocol::Fuse::OpenResponse::ResponseType::SUCCESS, ERROR, fileHandle);
+        requestHandler, Protocol::Fuse::OpenResponse::ResponseType::SUCCESS, ERROR, fileHandle, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -981,7 +978,7 @@ TEST(FuseMessage, OpenResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     auto response = Protocol::Fuse::FuseMessage::NewOpenResponse(
-        requestHandler, Protocol::Fuse::OpenResponse::ResponseType::FAIL, ERROR, fileHandle);
+        requestHandler, Protocol::Fuse::OpenResponse::ResponseType::FAIL, ERROR, fileHandle, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SetAttributeResponse::ResponseType) +
@@ -1007,13 +1004,12 @@ TEST(FuseMessage, OpenResponseFail)
 
 TEST(FuseMessage, WriteBufferRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t inodeNumber = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     const auto offset = static_cast<off_t>(g_distribution(g_generator));
     const std::string someData = "jahfjahf jkahfiqhrb97c6r7 t8rt 61 ;uiq;uwatyaw7ftaw7fiy w  rwyr87twfwgefu hsaeu "
                                  "fgYGF\\NKLJ WEIHJW\\ NKJ I/./SKFS84SF/SF;kjhsdufhg4f hsUHGUEy9826tu23bnr9";
-    auto request = Protocol::Fuse::FuseMessage::NewWriteBufferRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber,
+    auto request = Protocol::Fuse::FuseMessage::NewWriteBufferRequest(g_param, inodeNumber,
                                                                       fileHandle, offset, someData);
 
     decltype(MessageHeader::messageLength) messageLength =
@@ -1033,7 +1029,7 @@ TEST(FuseMessage, WriteBufferRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto writeBufferRequest = fuseMessage.GetRequest<Protocol::Fuse::WriteBufferRequest>();
-    ASSERT_EQ(writeBufferRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(writeBufferRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(writeBufferRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(writeBufferRequest.FileHandle(), fileHandle);
     ASSERT_EQ(writeBufferRequest.Offset(), offset);
@@ -1045,7 +1041,7 @@ TEST(FuseMessage, WriteBufferResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const auto size = static_cast<std::uint64_t>(g_distribution(g_generator));
     auto response = Protocol::Fuse::FuseMessage::NewWriteBufferResponse(
-        requestHandler, Protocol::Fuse::WriteBufferResponse::ResponseType::SUCCESS, ERROR, size);
+        requestHandler, Protocol::Fuse::WriteBufferResponse::ResponseType::SUCCESS, ERROR, size, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::WriteBufferResponse::ResponseType) +
@@ -1074,7 +1070,7 @@ TEST(FuseMessage, WriteBufferResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const auto size = static_cast<std::uint64_t>(g_distribution(g_generator));
     auto response = Protocol::Fuse::FuseMessage::NewWriteBufferResponse(
-        requestHandler, Protocol::Fuse::WriteBufferResponse::ResponseType::FAIL, ERROR, size);
+        requestHandler, Protocol::Fuse::WriteBufferResponse::ResponseType::FAIL, ERROR, size, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::WriteBufferResponse::ResponseType) +
@@ -1100,15 +1096,16 @@ TEST(FuseMessage, WriteBufferResponseFail)
 
 TEST(FuseMessage, ReadRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const uint64_t fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
     const auto size = static_cast<std::uint64_t>(g_distribution(g_generator));
     const auto offset = static_cast<off_t>(g_distribution(g_generator));
+    const auto inodeNumber = static_cast<fuse_ino_t>(g_distribution(g_generator));
     auto request =
-        Protocol::Fuse::FuseMessage::NewReadRequest(TOKEN, TARGET_SOURCE, requestHandler, size, offset, fileHandle);
+        Protocol::Fuse::FuseMessage::NewReadRequest(g_param, inodeNumber, size, offset, fileHandle);
 
-    decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(size) + sizeof(fileHandle) +
-                                                           sizeof(offset) + FUSE_MESSAGE_REQUEST_HEADER_SIZE +
+    decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(inodeNumber) + sizeof(size) +
+                                                           sizeof(fileHandle) + sizeof(offset) +
+                                                           FUSE_MESSAGE_REQUEST_HEADER_SIZE +
                                                            TOKEN_LENGTH + TARGET_SOURCE_LENGTH;
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(request->Data().data());
@@ -1124,7 +1121,7 @@ TEST(FuseMessage, ReadRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto readRequest = fuseMessage.GetRequest<Protocol::Fuse::ReadRequest>();
-    ASSERT_EQ(readRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(readRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(readRequest.Size(), size);
     ASSERT_EQ(readRequest.FileHandle(), fileHandle);
     ASSERT_EQ(readRequest.Offset(), offset);
@@ -1136,7 +1133,7 @@ TEST(FuseMessage, ReadResponseSuccess)
     const std::string someData = "sljhdfjsgh3uurv28 yt3hthw.t/w h348y7sufhssohdv-se=8712`usgvjh3479bjovbjvbdbcvm/czknc "
                                  "fgYGF\\NKLJ WEIHJW\\ NKJ I/./SKFS84SF/SF;kjhsdufhg4f hsUHGUEy9826tu23bnr9";
     auto response = Protocol::Fuse::FuseMessage::NewReadResponse(
-        requestHandler, Protocol::Fuse::ReadResponse::ResponseType::SUCCESS, ERROR, &someData, someData.size());
+        requestHandler, Protocol::Fuse::ReadResponse::ResponseType::SUCCESS, ERROR, &someData, someData.size(), g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::ReadResponse::ResponseType) +
@@ -1166,7 +1163,7 @@ TEST(FuseMessage, ReadResponseFail)
     const std::string someData = "sljhdfjsgh3uurv28 yt3hthw.t/w h348y7sufhssohdv-se=8712`usgvjh3479bjovbjvbdbcvm/czknc "
                                  "fgYGF\\NKLJ WEIHJW\\ NKJ I/./SKFS84SF/SF;kjhsdufhg4f hsUHGUEy9826tu23bnr9";
     auto response = Protocol::Fuse::FuseMessage::NewReadResponse(
-        requestHandler, Protocol::Fuse::ReadResponse::ResponseType::FAIL, ERROR, &someData, someData.size());
+        requestHandler, Protocol::Fuse::ReadResponse::ResponseType::FAIL, ERROR, &someData, someData.size(), g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::ReadResponse::ResponseType) +
@@ -1192,9 +1189,8 @@ TEST(FuseMessage, ReadResponseFail)
 
 TEST(FuseMessage, UnlinkRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewUnlinkRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewUnlinkRequest(g_param,
                                                                  parentInodeNumber, ENTRY_NAME);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(parentInodeNumber) +
@@ -1214,7 +1210,7 @@ TEST(FuseMessage, UnlinkRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto unlinkRequest = fuseMessage.GetRequest<Protocol::Fuse::UnlinkRequest>();
-    ASSERT_EQ(unlinkRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(unlinkRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(unlinkRequest.ParentInodeNumber(), parentInodeNumber);
     ASSERT_EQ(std::string(unlinkRequest.Name()), std::string(ENTRY_NAME));
 }
@@ -1223,7 +1219,7 @@ TEST(FuseMessage, UnlinkResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewUnlinkResponse(
-        requestHandler, Protocol::Fuse::UnlinkResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::UnlinkResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::UnlinkResponse::ResponseType) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
@@ -1249,7 +1245,7 @@ TEST(FuseMessage, UnlinkResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewUnlinkResponse(
-        requestHandler, Protocol::Fuse::UnlinkResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::UnlinkResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::UnlinkResponse::ResponseType) +
@@ -1275,9 +1271,8 @@ TEST(FuseMessage, UnlinkResponseFail)
 
 TEST(FuseMessage, RemoveDirectoryRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewRemoveDirectoryRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewRemoveDirectoryRequest(g_param,
                                                                           parentInodeNumber, ENTRY_NAME);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(parentInodeNumber) +
@@ -1297,7 +1292,7 @@ TEST(FuseMessage, RemoveDirectoryRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto removeDirectoryRequest = fuseMessage.GetRequest<Protocol::Fuse::RemoveDirectoryRequest>();
-    ASSERT_EQ(removeDirectoryRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(removeDirectoryRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(removeDirectoryRequest.ParentInodeNumber(), parentInodeNumber);
     ASSERT_EQ(std::string(removeDirectoryRequest.Name()), std::string(ENTRY_NAME));
 }
@@ -1306,7 +1301,7 @@ TEST(FuseMessage, RemoveDirectoryResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewRemoveDirectoryResponse(
-        requestHandler, Protocol::Fuse::RemoveDirectoryResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::RemoveDirectoryResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::UnlinkResponse::ResponseType) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
@@ -1332,7 +1327,7 @@ TEST(FuseMessage, RemoveDirectoryResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewRemoveDirectoryResponse(
-        requestHandler, Protocol::Fuse::RemoveDirectoryResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::RemoveDirectoryResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::UnlinkResponse::ResponseType) +
@@ -1356,16 +1351,104 @@ TEST(FuseMessage, RemoveDirectoryResponseFail)
     ASSERT_EQ(removeDirectoryResponse.Error(), ERROR);
 }
 
-TEST(FuseMessage, MakeDirectoryRequest)
+TEST(FuseMessage, MkNodRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
     const auto mode = static_cast<mode_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewMakeDirectoryRequest(TOKEN, TARGET_SOURCE, requestHandler,
-                                                                        parentInodeNumber, mode, ENTRY_NAME);
+    auto request = Protocol::Fuse::FuseMessage::NewMkNodRequest(g_param, parentInodeNumber, mode, ENTRY_NAME,
+                                                                UidGidExample);
 
     decltype(MessageHeader::messageLength) messageLength =
-        sizeof(std::size_t) + sizeof(parentInodeNumber) + sizeof(mode) + ENTRY_NAME_LENGTH +
+        sizeof(std::size_t) + sizeof(parentInodeNumber) + sizeof(mode) + ENTRY_NAME_LENGTH + sizeof(UserGroup) +
+        FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH + TARGET_SOURCE_LENGTH;
+
+    auto *messageHeader = reinterpret_cast<MessageHeader *>(request->Data().data());
+    ASSERT_EQ(messageHeader->type, MessageType::FUSE);
+    ASSERT_EQ(messageHeader->messageLength, messageLength);
+
+    request->RemoveHeader();
+    Protocol::Fuse::FuseMessage fuseMessage(request);
+    ASSERT_EQ(fuseMessage.Class(), Protocol::Fuse::FuseMessageClass::MKNOD);
+    ASSERT_EQ(fuseMessage.Type(), Protocol::Fuse::FuseMessageType::REQUEST);
+    ASSERT_EQ(fuseMessage.Token(), TOKEN);
+    ASSERT_EQ(fuseMessage.TargetSource(), TARGET_SOURCE);
+    ASSERT_EQ(fuseMessage.Data(), request);
+
+    auto mkNodRequest = fuseMessage.GetRequest<Protocol::Fuse::MkNodRequest>();
+    ASSERT_EQ(mkNodRequest.RequestHandler(), g_param.m_requestHandler);
+    ASSERT_EQ(mkNodRequest.ParentInodeNumber(), parentInodeNumber);
+    CompareUserGroup(*(mkNodRequest.Uidgid()), UidGidExample);
+    ASSERT_EQ(std::string(mkNodRequest.Name()), std::string(ENTRY_NAME));
+}
+
+TEST(FuseMessage, MkNodResponseSuccess)
+{
+    const auto requestHandler = g_distribution(g_generator);
+    const auto params = GetEntryParams();
+    auto response = Protocol::Fuse::FuseMessage::NewMkNodResponse(
+        requestHandler, Protocol::Fuse::MkNodResponse::ResponseType::SUCCESS, ERROR, &params, g_msgHeader);
+
+    decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
+                                                           sizeof(Protocol::Fuse::MkNodResponse::ResponseType) +
+                                                           sizeof(FuseEntryParams) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
+
+    auto *messageHeader = reinterpret_cast<MessageHeader *>(response->Data().data());
+    ASSERT_EQ(messageHeader->type, MessageType::FUSE);
+    ASSERT_EQ(messageHeader->messageLength, messageLength);
+
+    response->RemoveHeader();
+    Protocol::Fuse::FuseMessage fuseMessage(response);
+    ASSERT_EQ(fuseMessage.Class(), Protocol::Fuse::FuseMessageClass::MKNOD);
+    ASSERT_EQ(fuseMessage.Type(), Protocol::Fuse::FuseMessageType::RESPONSE);
+    ASSERT_TRUE(fuseMessage.Token().empty());
+    ASSERT_TRUE(fuseMessage.TargetSource().empty());
+    ASSERT_EQ(fuseMessage.Data(), response);
+
+    auto mkNodResponse = fuseMessage.GetResponse<Protocol::Fuse::MkNodResponse>();
+    ASSERT_EQ(mkNodResponse.RequestHandler(), requestHandler);
+    ASSERT_EQ(mkNodResponse.Type(), Protocol::Fuse::MkNodResponse::ResponseType::SUCCESS);
+    CompareFuseEntryParams(mkNodResponse.Params()->ToParams(), params);
+}
+
+TEST(FuseMessage, MkNodResponseFail)
+{
+    const auto requestHandler = g_distribution(g_generator);
+    const auto params = GetEntryParams();
+    auto response = Protocol::Fuse::FuseMessage::NewMkNodResponse(
+        requestHandler, Protocol::Fuse::MkNodResponse::ResponseType::FAIL, ERROR, &params, g_msgHeader);
+
+    decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
+                                                           sizeof(Protocol::Fuse::MkNodResponse::ResponseType) +
+                                                           sizeof(ERROR) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
+
+    auto *messageHeader = reinterpret_cast<MessageHeader *>(response->Data().data());
+    ASSERT_EQ(messageHeader->type, MessageType::FUSE);
+    ASSERT_EQ(messageHeader->messageLength, messageLength);
+
+    response->RemoveHeader();
+    Protocol::Fuse::FuseMessage fuseMessage(response);
+    ASSERT_EQ(fuseMessage.Class(), Protocol::Fuse::FuseMessageClass::MKNOD);
+    ASSERT_EQ(fuseMessage.Type(), Protocol::Fuse::FuseMessageType::RESPONSE);
+    ASSERT_TRUE(fuseMessage.Token().empty());
+    ASSERT_TRUE(fuseMessage.TargetSource().empty());
+    ASSERT_EQ(fuseMessage.Data(), response);
+
+    auto mkNodResponse = fuseMessage.GetResponse<Protocol::Fuse::MkNodResponse>();
+    ASSERT_EQ(mkNodResponse.RequestHandler(), requestHandler);
+    ASSERT_EQ(mkNodResponse.Type(), Protocol::Fuse::MkNodResponse::ResponseType::FAIL);
+    ASSERT_EQ(mkNodResponse.Error(), ERROR);
+}
+
+TEST(FuseMessage, MakeDirectoryRequest)
+{
+    const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
+    const auto mode = static_cast<mode_t>(g_distribution(g_generator));
+    auto request = Protocol::Fuse::FuseMessage::NewMakeDirectoryRequest(g_param,
+                                                                        parentInodeNumber, mode, ENTRY_NAME,
+                                                                        UidGidExample);
+
+    decltype(MessageHeader::messageLength) messageLength =
+        sizeof(std::size_t) + sizeof(parentInodeNumber) + sizeof(mode) + ENTRY_NAME_LENGTH + sizeof(UserGroup) +
         FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH + TARGET_SOURCE_LENGTH;
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(request->Data().data());
@@ -1381,9 +1464,9 @@ TEST(FuseMessage, MakeDirectoryRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto makeDirectoryRequest = fuseMessage.GetRequest<Protocol::Fuse::MakeDirectoryRequest>();
-    ASSERT_EQ(makeDirectoryRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(makeDirectoryRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(makeDirectoryRequest.ParentInodeNumber(), parentInodeNumber);
-    ASSERT_EQ(makeDirectoryRequest.Mode(), mode);
+    CompareUserGroup(*(makeDirectoryRequest.Uidgid()), UidGidExample);
     ASSERT_EQ(std::string(makeDirectoryRequest.Name()), std::string(ENTRY_NAME));
 }
 
@@ -1392,7 +1475,7 @@ TEST(FuseMessage, MakeDirectoryResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewMakeDirectoryResponse(
-        requestHandler, Protocol::Fuse::MakeDirectoryResponse::ResponseType::SUCCESS, ERROR, &params);
+        requestHandler, Protocol::Fuse::MakeDirectoryResponse::ResponseType::SUCCESS, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::MakeDirectoryResponse::ResponseType) +
@@ -1421,7 +1504,7 @@ TEST(FuseMessage, MakeDirectoryResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewMakeDirectoryResponse(
-        requestHandler, Protocol::Fuse::MakeDirectoryResponse::ResponseType::FAIL, ERROR, &params);
+        requestHandler, Protocol::Fuse::MakeDirectoryResponse::ResponseType::FAIL, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::MakeDirectoryResponse::ResponseType) +
@@ -1447,10 +1530,9 @@ TEST(FuseMessage, MakeDirectoryResponseFail)
 
 TEST(FuseMessage, LinkRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t inodeNumber = g_distribution(g_generator);
     const fuse_ino_t newParentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewLinkRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber,
+    auto request = Protocol::Fuse::FuseMessage::NewLinkRequest(g_param, inodeNumber,
                                                                newParentInodeNumber, ENTRY_NAME);
 
     decltype(MessageHeader::messageLength) messageLength =
@@ -1470,7 +1552,7 @@ TEST(FuseMessage, LinkRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto linkRequest = fuseMessage.GetRequest<Protocol::Fuse::LinkRequest>();
-    ASSERT_EQ(linkRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(linkRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(linkRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(linkRequest.NewParentInodeNumber(), newParentInodeNumber);
     ASSERT_EQ(std::string(linkRequest.NewName()), std::string(ENTRY_NAME));
@@ -1481,7 +1563,7 @@ TEST(FuseMessage, LinkResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewLinkResponse(
-        requestHandler, Protocol::Fuse::LinkResponse::ResponseType::SUCCESS, ERROR, &params);
+        requestHandler, Protocol::Fuse::LinkResponse::ResponseType::SUCCESS, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::MakeDirectoryResponse::ResponseType) +
@@ -1510,7 +1592,7 @@ TEST(FuseMessage, LinkResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewLinkResponse(
-        requestHandler, Protocol::Fuse::LinkResponse::ResponseType::FAIL, ERROR, &params);
+        requestHandler, Protocol::Fuse::LinkResponse::ResponseType::FAIL, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::MakeDirectoryResponse::ResponseType) +
@@ -1536,15 +1618,14 @@ TEST(FuseMessage, LinkResponseFail)
 
 TEST(FuseMessage, SymLinkRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
-    auto request = Protocol::Fuse::FuseMessage::NewSymLinkRequest(TOKEN, TARGET_SOURCE, requestHandler,
-                                                                  parentInodeNumber, ENTRY_NAME, ENTRY_NAME_TWO);
+    auto request = Protocol::Fuse::FuseMessage::NewSymLinkRequest(g_param,
+                                                                  parentInodeNumber, ENTRY_NAME, ENTRY_NAME_TWO, UidGidExample);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(parentInodeNumber) + sizeof(AuxDataSize) + sizeof(AuxDataSize) +
         ENTRY_NAME_LENGTH + ENTRY_NAME_TWO_LENGTH + FUSE_MESSAGE_REQUEST_HEADER_SIZE + TOKEN_LENGTH +
-        TARGET_SOURCE_LENGTH;
+        TARGET_SOURCE_LENGTH + sizeof(UserGroup);
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(request->Data().data());
     ASSERT_EQ(messageHeader->type, MessageType::FUSE);
@@ -1559,7 +1640,7 @@ TEST(FuseMessage, SymLinkRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto symLinkRequest = fuseMessage.GetRequest<Protocol::Fuse::SymLinkRequest>();
-    ASSERT_EQ(symLinkRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(symLinkRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(symLinkRequest.ParentInodeNumber(), parentInodeNumber);
     const auto linkSize = symLinkRequest.LinkSize();
     ASSERT_EQ(linkSize, ENTRY_NAME_LENGTH);
@@ -1567,6 +1648,7 @@ TEST(FuseMessage, SymLinkRequest)
     const auto nameSize = symLinkRequest.NameSize(linkSize);
     ASSERT_EQ(nameSize, ENTRY_NAME_TWO_LENGTH);
     ASSERT_EQ(std::string(symLinkRequest.Name(linkSize, nameSize)), std::string(ENTRY_NAME_TWO));
+    CompareUserGroup(*(symLinkRequest.Uidgid(linkSize, nameSize)), UidGidExample);
 }
 
 TEST(FuseMessage, SymLinkResponseSuccess)
@@ -1574,7 +1656,7 @@ TEST(FuseMessage, SymLinkResponseSuccess)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewSymLinkResponse(
-        requestHandler, Protocol::Fuse::SymLinkResponse::ResponseType::SUCCESS, ERROR, &params);
+        requestHandler, Protocol::Fuse::SymLinkResponse::ResponseType::SUCCESS, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SymLinkResponse::ResponseType) +
@@ -1603,7 +1685,7 @@ TEST(FuseMessage, SymLinkResponseFail)
     const auto requestHandler = g_distribution(g_generator);
     const auto params = GetEntryParams();
     auto response = Protocol::Fuse::FuseMessage::NewSymLinkResponse(
-        requestHandler, Protocol::Fuse::SymLinkResponse::ResponseType::FAIL, ERROR, &params);
+        requestHandler, Protocol::Fuse::SymLinkResponse::ResponseType::FAIL, ERROR, &params, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::SymLinkResponse::ResponseType) +
@@ -1629,13 +1711,11 @@ TEST(FuseMessage, SymLinkResponseFail)
 
 TEST(FuseMessage, RenameRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t parentInodeNumber = g_distribution(g_generator);
     const fuse_ino_t newParentInodeNumber = g_distribution(g_generator);
     const auto flags = static_cast<std::uint32_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewRenameRequest(TOKEN, TARGET_SOURCE, requestHandler,
-                                                                 parentInodeNumber, newParentInodeNumber, flags,
-                                                                 ENTRY_NAME, ENTRY_NAME_TWO);
+    RenameMsgParam renameParam(g_param, parentInodeNumber, newParentInodeNumber, flags, ENTRY_NAME, ENTRY_NAME_TWO);
+    auto request = Protocol::Fuse::FuseMessage::NewRenameRequest(renameParam);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(parentInodeNumber) + sizeof(newParentInodeNumber) + sizeof(flags) +
@@ -1655,7 +1735,7 @@ TEST(FuseMessage, RenameRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto renameRequest = fuseMessage.GetRequest<Protocol::Fuse::RenameRequest>();
-    ASSERT_EQ(renameRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(renameRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(renameRequest.ParentInodeNumber(), parentInodeNumber);
     ASSERT_EQ(renameRequest.NewParentInodeNumber(), newParentInodeNumber);
     const auto nameSize = renameRequest.NameSize();
@@ -1670,7 +1750,7 @@ TEST(FuseMessage, RenameResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewRenameResponse(
-        requestHandler, Protocol::Fuse::RenameResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::RenameResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::RenameResponse::ResponseType) + FUSE_MESSAGE_RESPONSE_HEADER_SIZE;
@@ -1695,8 +1775,10 @@ TEST(FuseMessage, RenameResponseSuccess)
 TEST(FuseMessage, RenameResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
+    
+
     auto response = Protocol::Fuse::FuseMessage::NewRenameResponse(
-        requestHandler, Protocol::Fuse::RenameResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::RenameResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::RenameResponse::ResponseType) +
@@ -1722,14 +1804,14 @@ TEST(FuseMessage, RenameResponseFail)
 
 TEST(FuseMessage, FAllocateRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t inodeNumber = g_distribution(g_generator);
     const auto mode = static_cast<int>(g_distribution(g_generator));
     const auto offset = static_cast<off_t>(g_distribution(g_generator));
     const auto length = static_cast<off_t>(g_distribution(g_generator));
     const auto fileHandle = static_cast<uint64_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewFAllocateRequest(TOKEN, TARGET_SOURCE, requestHandler, inodeNumber,
-                                                                    mode, offset, length, fileHandle);
+
+    AllocateReqParam allocParam(g_param, inodeNumber, mode, offset, length, fileHandle);
+    auto request = Protocol::Fuse::FuseMessage::NewFAllocateRequest(allocParam);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(inodeNumber) + sizeof(mode) + sizeof(offset) + sizeof(length) +
@@ -1748,7 +1830,7 @@ TEST(FuseMessage, FAllocateRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto fAllocateRequest = fuseMessage.GetRequest<Protocol::Fuse::FAllocateRequest>();
-    ASSERT_EQ(fAllocateRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(fAllocateRequest.RequestHandler(), allocParam.m_reqMsgParam.m_requestHandler);
     ASSERT_EQ(fAllocateRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(fAllocateRequest.Mode(), mode);
     ASSERT_EQ(fAllocateRequest.Offset(), offset);
@@ -1760,7 +1842,7 @@ TEST(FuseMessage, FAllocateResponseSuccess)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewFAllocateResponse(
-        requestHandler, Protocol::Fuse::FAllocateResponse::ResponseType::SUCCESS, ERROR);
+        requestHandler, Protocol::Fuse::FAllocateResponse::ResponseType::SUCCESS, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::FAllocateResponse::ResponseType) +
@@ -1787,7 +1869,7 @@ TEST(FuseMessage, FAllocateResponseFail)
 {
     const auto requestHandler = g_distribution(g_generator);
     auto response = Protocol::Fuse::FuseMessage::NewFAllocateResponse(
-        requestHandler, Protocol::Fuse::FAllocateResponse::ResponseType::FAIL, ERROR);
+        requestHandler, Protocol::Fuse::FAllocateResponse::ResponseType::FAIL, ERROR, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) +
                                                            sizeof(Protocol::Fuse::FAllocateResponse::ResponseType) +
@@ -1813,10 +1895,9 @@ TEST(FuseMessage, FAllocateResponseFail)
 
 TEST(FuseMessage, ListExtendedAttributesRequest)
 {
-    const auto requestHandler = g_distribution(g_generator);
     const fuse_ino_t inodeNumber = g_distribution(g_generator);
     const auto size = static_cast<std::size_t>(g_distribution(g_generator));
-    auto request = Protocol::Fuse::FuseMessage::NewListExtendedAttributesRequest(TOKEN, TARGET_SOURCE, requestHandler,
+    auto request = Protocol::Fuse::FuseMessage::NewListExtendedAttributesRequest(g_param,
                                                                                  inodeNumber, size);
 
     decltype(MessageHeader::messageLength) messageLength = sizeof(std::size_t) + sizeof(inodeNumber) + sizeof(size) +
@@ -1836,7 +1917,7 @@ TEST(FuseMessage, ListExtendedAttributesRequest)
     ASSERT_EQ(fuseMessage.Data(), request);
 
     auto listExtendedAttributesRequest = fuseMessage.GetRequest<Protocol::Fuse::ListExtendedAttributesRequest>();
-    ASSERT_EQ(listExtendedAttributesRequest.RequestHandler(), requestHandler);
+    ASSERT_EQ(listExtendedAttributesRequest.RequestHandler(), g_param.m_requestHandler);
     ASSERT_EQ(listExtendedAttributesRequest.InodeNumber(), inodeNumber);
     ASSERT_EQ(listExtendedAttributesRequest.Size(), size);
 }
@@ -1847,7 +1928,7 @@ TEST(FuseMessage, ListExtendedAttributesResponseSuccess)
     const auto size = static_cast<std::size_t>(g_distribution(g_generator));
     const std::string someData = "ljshdgjshf0892vyt82yb[9t8'32u'ot9vu30t9v2unt=v23 [toia983u";
     auto response = Protocol::Fuse::FuseMessage::NewListExtendedAttributesResponse(
-        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::SUCCESS, ERROR, size, someData);
+        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::SUCCESS, ERROR, size, someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ListExtendedAttributesResponse::ResponseType) + someData.size() +
@@ -1879,7 +1960,7 @@ TEST(FuseMessage, ListExtendedAttributesResponseSize)
     const auto size = static_cast<std::size_t>(g_distribution(g_generator));
     const std::string someData = "ljshdgjshf0892vyt82yb[9t8'32u'ot9vu30t9v2unt=v23 [toia983u";
     auto response = Protocol::Fuse::FuseMessage::NewListExtendedAttributesResponse(
-        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::SIZE, ERROR, size, someData);
+        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::SIZE, ERROR, size, someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ListExtendedAttributesResponse::ResponseType) + sizeof(size) +
@@ -1910,7 +1991,7 @@ TEST(FuseMessage, ListExtendedAttributesResponseFail)
     const auto size = static_cast<std::size_t>(g_distribution(g_generator));
     const std::string someData = "ljshdgjshf0892vyt82yb[9t8'32u'ot9vu30t9v2unt=v23 [toia983u";
     auto response = Protocol::Fuse::FuseMessage::NewListExtendedAttributesResponse(
-        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::FAIL, ERROR, size, someData);
+        requestHandler, Protocol::Fuse::ListExtendedAttributesResponse::ResponseType::FAIL, ERROR, size, someData, g_msgHeader);
 
     decltype(MessageHeader::messageLength) messageLength =
         sizeof(std::size_t) + sizeof(Protocol::Fuse::ListExtendedAttributesResponse::ResponseType) + sizeof(ERROR) +

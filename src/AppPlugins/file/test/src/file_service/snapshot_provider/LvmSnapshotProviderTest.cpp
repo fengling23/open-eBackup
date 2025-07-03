@@ -183,12 +183,13 @@ TEST_F(LvmSnapshotProviderTest, CreateSnapshotByVolume)
     // lvmSnapshotPtr->deviceVolumeSnapMap[str] = ptr;
     std::string volumeName = "xxx";
     std::string volumePath = "/a/b";
+    std::string snapshotPercent = "18";
     int ret;
-    std::shared_ptr<LvmSnapshot> ptr = lvmSnapshotPtr->CreateSnapshotByVolume(volumeName, volumePath, ret);
+    std::shared_ptr<LvmSnapshot> ptr = lvmSnapshotPtr->CreateSnapshotByVolume(volumeName, volumePath, ret, snapshotPercent);
     EXPECT_EQ(ptr, nullptr);
 
     stub.set(ADDR(LvmSnapshotProvider, ExecShellCmd), Stub_ExecShellCmd_Failed);
-    ptr = lvmSnapshotPtr->CreateSnapshotByVolume(volumeName, volumePath, ret);
+    ptr = lvmSnapshotPtr->CreateSnapshotByVolume(volumeName, volumePath, ret, snapshotPercent);
     EXPECT_EQ(ptr, nullptr);
     stub.reset(ADDR(LvmSnapshotProvider, ExecShellCmd));
 }
@@ -223,10 +224,11 @@ TEST_F(LvmSnapshotProviderTest, GetLogicalVolume)
 TEST_F(LvmSnapshotProviderTest, CreateSnapshot_EmptyFile_Success)
 {
     std::string jobId = "121345";
+    std::string snapshotPercent = "12";
     std::shared_ptr<DeviceMount> deviceMountPtr = std::make_shared<DeviceMount>();
     std::shared_ptr<LvmSnapshotProvider> lvmSnapshotPtr =
         std::make_shared<LvmSnapshotProvider>(deviceMountPtr, jobId, "/lvm_snapshots");
-    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("", false);
+    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("", false, snapshotPercent);
     EXPECT_EQ(snapResult.snapShotStatus == SNAPSHOT_STATUS::FAILED, true);
 }
 
@@ -238,10 +240,11 @@ TEST_F(LvmSnapshotProviderTest, CreateSnapshot_Not_IsDir)
 {
     stub.set(ADDR(LvmSnapshotProvider, IsDir), Function_False);
     std::string jobId = "121345";
+    std::string snapshotPercent = "13";
     std::shared_ptr<DeviceMount> deviceMountPtr = std::make_shared<DeviceMount>();
     std::shared_ptr<LvmSnapshotProvider> lvmSnapshotPtr =
         std::make_shared<LvmSnapshotProvider>(deviceMountPtr, jobId, "/lvm_snapshots");
-    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("", false);
+    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("", false, snapshotPercent);
     EXPECT_EQ(snapResult.snapShotStatus == SNAPSHOT_STATUS::FAILED, true);
 
     stub.reset(ADDR(LvmSnapshotProvider, IsDir));
@@ -250,10 +253,11 @@ TEST_F(LvmSnapshotProviderTest, CreateSnapshot_Not_IsDir)
 TEST_F(LvmSnapshotProviderTest, CreateSnapshot_File_Not_Exist_Success)
 {
     std::string jobId = "123456";
+    std::string snapshotPercent = "15";
     std::shared_ptr<DeviceMount> deviceMountPtr = std::make_shared<DeviceMount>();
     std::shared_ptr<LvmSnapshotProvider> lvmSnapshotPtr =
         std::make_shared<LvmSnapshotProvider>(deviceMountPtr, jobId, "/lvm_snapshots");
-    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("/home/noExist", false);
+    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("/home/noExist", false, snapshotPercent);
     EXPECT_EQ(snapResult.snapShotStatus == SNAPSHOT_STATUS::FAILED, true);
 }
 
@@ -261,11 +265,12 @@ TEST_F(LvmSnapshotProviderTest, CreateSnapshot_Not_Support_Success)
 {
     stub.set(ADDR(LvmSnapshotProvider, ExecShellCmd), Stub_CreateSnapShot_No_Support);
     std::string jobId = "123456";
+    std::string snapshotPercent = "15";
     std::shared_ptr<DeviceMount> deviceMountPtr = std::make_shared<DeviceMount>();
     deviceMountPtr->LoadDevice();
     std::shared_ptr<LvmSnapshotProvider> lvmSnapshotPtr =
         std::make_shared<LvmSnapshotProvider>(deviceMountPtr, jobId, "/lvm_snapshots");
-    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("/home", false);
+    SnapshotResult snapResult = lvmSnapshotPtr->CreateSnapshot("/home", false, snapshotPercent);
     stub.reset(ADDR(LvmSnapshotProvider, ExecShellCmd));
     EXPECT_EQ(snapResult.snapShotStatus == SNAPSHOT_STATUS::UNSUPPORTED, true);
 }

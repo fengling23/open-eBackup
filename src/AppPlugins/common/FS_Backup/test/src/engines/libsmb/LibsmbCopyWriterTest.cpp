@@ -496,13 +496,11 @@ TEST_F(LibsmbCopyWriterTest, CheckGetStatus)
     EXPECT_EQ(m_libsmbCopyWriter->GetStatus(), BackupPhaseStatus::ABORTED);
 
     m_libsmbCopyWriter->m_abort = false;
-    m_libsmbCopyWriter->m_failed = true;
     m_libsmbCopyWriter->m_controlInfo->m_failed = true;
     m_libsmbCopyWriter->m_controlInfo->m_controlReaderFailed = true;
     EXPECT_EQ(m_libsmbCopyWriter->GetStatus(), BackupPhaseStatus::FAILED);
 
     m_libsmbCopyWriter->m_abort = false;
-    m_libsmbCopyWriter->m_failed = false;
     m_libsmbCopyWriter->m_controlInfo->m_failed = false;
     m_libsmbCopyWriter->m_controlInfo->m_controlReaderFailed = false;
     EXPECT_EQ(m_libsmbCopyWriter->GetStatus(), BackupPhaseStatus::COMPLETED);
@@ -516,13 +514,11 @@ TEST_F(LibsmbCopyWriterTest, CheckGetStatus)
 TEST_F(LibsmbCopyWriterTest, CheckIsAbort)
 {
     m_libsmbCopyWriter->m_abort = true;
-    m_libsmbCopyWriter->m_failed = true;
     m_libsmbCopyWriter->m_controlInfo->m_failed = true;
     m_libsmbCopyWriter->m_controlInfo->m_controlReaderFailed = true;
     EXPECT_EQ(m_libsmbCopyWriter->IsAbort(), true);
 
     m_libsmbCopyWriter->m_abort = false;
-    m_libsmbCopyWriter->m_failed = false;
     m_libsmbCopyWriter->m_controlInfo->m_failed = false;
     m_libsmbCopyWriter->m_controlInfo->m_controlReaderFailed = false;
     EXPECT_EQ(m_libsmbCopyWriter->IsAbort(), false);
