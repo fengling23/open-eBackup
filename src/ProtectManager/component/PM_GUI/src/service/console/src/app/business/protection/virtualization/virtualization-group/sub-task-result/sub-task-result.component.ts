@@ -694,6 +694,7 @@ export class SubTaskResultComponent implements OnInit, AfterViewInit {
       case DataMap.Job_type.unmout.value:
       case DataMap.Job_type.host_register.value:
       case DataMap.Job_type.protect_agent_update.value:
+      case DataMap.Job_type.agent_check_modification.value:
       case DataMap.Job_type.job_type_manual_scan_environment.value:
         desc = job.sourceLocation
           ? `${this.i18n.get('common_location_label', [], true)}${

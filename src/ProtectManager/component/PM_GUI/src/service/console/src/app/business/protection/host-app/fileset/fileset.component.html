@@ -41,7 +41,7 @@
 <div class="list-container">
     <lv-datatable [lvData]="tableData" lvSelectionMode='multiple' [lvSelection]='selection' [lvPaginator]="page"
         #lvTable (lvSelectionChange)="selectionChange($event)" lvCompareWith="uuid" lvResize lvAsync
-        lvResizeMode="expand">
+        lvResizeMode="expand"  [lvScroll]="{ x: '100%' }">
         <thead>
             <tr>
                 <th lvShowCheckbox width='40px' [lvRowsData]='lvTable.renderData'>
@@ -53,6 +53,10 @@
                             {{ col.label}}
                             <div lvCustom *ngIf="col.key === 'sla_compliance'" class="resource-sla-help">
                                 <aui-sla-compliance-tooltip margin="true"></aui-sla-compliance-tooltip>
+                            </div>
+                            <div lvCustom *ngIf="col.key === 'authorizedUser'" class="resource-sla-help">
+                                <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}"
+                                    lvTooltipTheme="light" lvColorState='true'></i>
                             </div>
                         </div>
                         <div lvCustom *ngIf="col.key === 'uuid'">
@@ -69,6 +73,10 @@
                         </div>
                         <div lvCustom *ngIf="col.key === 'environment_endpoint'">
                             <aui-custom-table-search (search)="searchByIp($event)"
+                                [filterTitle]="col.label"></aui-custom-table-search>
+                        </div>
+                        <div lvCustom *ngIf="col.key === 'environment_uuid'">
+                            <aui-custom-table-search (search)="searchByHostUuid($event)"
                                 [filterTitle]="col.label"></aui-custom-table-search>
                         </div>
                         <div lvCustom *ngIf="col.key === 'environment_name'">

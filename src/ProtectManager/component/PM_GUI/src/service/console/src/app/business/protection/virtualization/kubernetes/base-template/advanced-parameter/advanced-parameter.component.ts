@@ -78,7 +78,6 @@ export class AdvancedParameterComponent implements OnInit {
 
   getProxyOptions() {
     const extParams = {
-      queryDependency: true,
       conditions: JSON.stringify({
         type: 'Plugin',
         subType: [`${DataMap.Resource_Type.Kubernetes.value}Plugin`]

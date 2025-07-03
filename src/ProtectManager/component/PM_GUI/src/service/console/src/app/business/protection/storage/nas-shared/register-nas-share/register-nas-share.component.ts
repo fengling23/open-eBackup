@@ -26,6 +26,7 @@ import {
   CommonConsts,
   DataMap,
   DataMapService,
+  getAgentEndpoint,
   I18NService,
   KerberosAPIService,
   LANGUAGE,
@@ -300,7 +301,7 @@ export class RegisterNasShareComponent implements OnInit {
               ...item,
               key: item.uuid,
               value: item.rootUuid || item.parentUuid,
-              label: `${item.name}(${item.endpoint})`,
+              label: `${item.name}(${getAgentEndpoint(item)})`,
               isLeaf: true
             });
           });

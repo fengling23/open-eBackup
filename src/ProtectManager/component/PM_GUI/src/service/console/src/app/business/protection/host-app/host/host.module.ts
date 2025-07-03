@@ -36,6 +36,7 @@ import { ModifyAzModule } from './modify-az/modify-az.module';
 import { CustomTableSearchModule } from 'app/shared/components/custom-table-search/custom-table-search.module';
 import { LinkModule } from '@iux/live';
 import { CustomTableFilterModule } from '../../../../shared/components/custom-table-filter/custom-table-filter.module';
+import { CheckUpdateAgentModule } from './check-update-agent/check-update-agent.module';
 
 @NgModule({
   declarations: [HostComponent],
@@ -62,7 +63,8 @@ import { CustomTableFilterModule } from '../../../../shared/components/custom-ta
     ModifyAzModule,
     CustomTableSearchModule,
     LinkModule,
-    CustomTableFilterModule
+    CustomTableFilterModule,
+    CheckUpdateAgentModule
   ],
   providers: [ResourceDetailService]
 })

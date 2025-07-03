@@ -56,6 +56,7 @@ import {
   hiddenDwsFileLevelRestore,
   hiddenHcsUserFileLevelRestore,
   hiddenOracleFileLevelRestore,
+  hiddenOracleTableLevelRestore,
   hideE6000Func,
   I18NService,
   isHideOracleInstanceRestore,
@@ -2143,7 +2144,9 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
       {
         id: 'objectLevelRestore',
         label: objectLevelRestoreLabel(data.resource_sub_type),
-        hidden: isObjectLevelRestoreHidden(),
+        hidden:
+          isObjectLevelRestoreHidden() ||
+          hiddenOracleTableLevelRestore(resourceProperties),
         disabled:
           isObjectLevelRestoreDisabled() ||
           !hasRecoveryPermission(data) ||
@@ -3543,13 +3546,10 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             )) ||
           this.isHcsUser ||
           hideE6000Func(this.appUtilsService, data, false),
-        onClick: () => {
-          this.copiesApiService
-            .createCopyIndexV1CopiesCopyIdActionCreateIndexPost({
-              copyId: data.uuid
-            })
-            .subscribe(res => this.getCopies());
-        }
+        onClick: () =>
+          this.copyActionService.manualExecuteIndexing(data, () =>
+            this.getCopies()
+          )
       }
     ];
     this.appendAdditionalOptsItems(menus, data);

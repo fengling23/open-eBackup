@@ -853,7 +853,8 @@ export class JobTableComponent implements OnInit, AfterViewInit {
             DataMap.Job_type.host_register.value,
             DataMap.Job_type.protect_agent_update.value,
             DataMap.Job_type.job_type_manual_scan_environment.value,
-            DataMap.Job_type.modifyApplications.value
+            DataMap.Job_type.modifyApplications.value,
+            DataMap.Job_type.agent_check_modification.value
           ],
           item.value
         )
@@ -1915,6 +1916,7 @@ export class JobTableComponent implements OnInit, AfterViewInit {
       case DataMap.Job_type.resource_scan.value:
       case DataMap.Job_type.unmout.value:
       case DataMap.Job_type.host_register.value:
+      case DataMap.Job_type.agent_check_modification.value:
       case DataMap.Job_type.protect_agent_update.value:
       case DataMap.Job_type.job_type_manual_scan_environment.value:
         desc = job.sourceLocation

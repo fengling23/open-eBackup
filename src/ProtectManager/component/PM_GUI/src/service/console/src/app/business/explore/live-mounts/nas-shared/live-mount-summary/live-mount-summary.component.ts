@@ -31,6 +31,7 @@ import {
   assign,
   find,
   first,
+  get,
   isArray,
   isEmpty,
   map as _map,
@@ -155,7 +156,8 @@ export class LiveMountSummaryComponent implements OnInit {
             ? '3'
             : !isEmpty(nfsInfo)
             ? '1,3'
-            : '2,3'
+            : '2,3',
+        memberEsn: get(res, 'device_esn', '')
       }).subscribe(
         res => {
           this.getComponentData(res.logicPortList);
