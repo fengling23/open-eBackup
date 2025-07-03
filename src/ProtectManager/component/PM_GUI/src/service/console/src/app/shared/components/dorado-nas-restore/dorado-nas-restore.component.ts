@@ -19,6 +19,7 @@ import {
   BackupClustersApiService,
   BaseUtilService,
   DataMapService,
+  getAgentEndpoint,
   KerberosAPIService,
   ProtectedResourceApiService
 } from 'app/shared';
@@ -55,6 +56,7 @@ import {
   pick,
   reject,
   size,
+  toNumber,
   toString,
   trim,
   uniqBy
@@ -161,11 +163,6 @@ export class DoradoNasRestoreComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    // 判断副本是否是磁带归档，且已开启索引
-    this.tapeCopy =
-      this.rowCopy?.generated_by ===
-        DataMap.CopyData_generatedType.tapeArchival.value &&
-      this.rowCopy?.indexed === DataMap.CopyData_fileIndex.indexed.value;
     this.isNdmp =
       this.rowCopy.resource_sub_type === DataMap.Resource_Type.ndmp.value;
     this.initForm();
@@ -243,7 +240,17 @@ export class DoradoNasRestoreComponent implements OnInit {
             ...item,
             key: item.uuid,
             value: item.rootUuid || item.parentUuid,
-            label: `${item.name}(${item.endpoint})`,
+            label: `${item.name}(${
+              includes(
+                [
+                  DataMap.Resource_Type.NASShare.value,
+                  DataMap.Resource_Type.NASFileSystem.value
+                ],
+                this.rowCopy.resource_sub_type
+              )
+                ? getAgentEndpoint(item)
+                : item.endpoint
+            })`,
             isLeaf: true
           });
         });
@@ -1537,6 +1544,19 @@ export class DoradoNasRestoreComponent implements OnInit {
     }
 
     if (
+      this.rowCopy.resource_sub_type === DataMap.Resource_Type.NASShare.value
+    ) {
+      assign(extendInfo, {
+        fileSizeThreshold: toNumber(
+          this.formGroup.get('fileSizeThreshold').value
+        ),
+        fileCountThreshold: toNumber(
+          this.formGroup.get('fileCountThreshold').value
+        )
+      });
+    }
+
+    if (
       this.isNdmpPath &&
       this.formGroup.value.restoreLocation === RestoreV2LocationType.NEW
     ) {
@@ -1594,20 +1614,40 @@ export class DoradoNasRestoreComponent implements OnInit {
       });
       return assign(params, { extendInfo });
     }
-    return this.formGroup.value.restoreLocation === RestoreV2LocationType.NEW ||
+    const isNASRestore =
+      this.rowCopy.resource_sub_type === DataMap.Resource_Type.NASShare.value;
+    const isFileRestore = this.restoreType === RestoreV2Type.FileRestore;
+
+    const baseExtendInfo = pick(extendInfo, ['channels']);
+    const nasExtendInfo = pick(extendInfo, [
+      'fileReplaceStrategy',
+      'channels',
+      'orderOfRestore',
+      'fileCountThreshold',
+      'fileSizeThreshold'
+    ]);
+    const fileRestoreExtendInfo = pick(extendInfo, [
+      'fileReplaceStrategy',
+      'channels',
+      'orderOfRestore'
+    ]);
+
+    let additionalParams;
+
+    if (
+      this.formGroup.value.restoreLocation === RestoreV2LocationType.NEW ||
       isNasFileSystemFileRestoreOrigin
-      ? assign(params, { extendInfo })
-      : this.rowCopy.resource_sub_type ===
-          DataMap.Resource_Type.NASShare.value ||
-        this.restoreType === RestoreV2Type.FileRestore
-      ? assign(params, {
-          extendInfo: pick(extendInfo, [
-            'fileReplaceStrategy',
-            'channels',
-            'orderOfRestore'
-          ])
-        })
-      : assign(params, { extendInfo: pick(extendInfo, ['channels']) });
+    ) {
+      additionalParams = { extendInfo };
+    } else if (isNASRestore) {
+      additionalParams = { extendInfo: nasExtendInfo };
+    } else if (isFileRestore) {
+      additionalParams = { extendInfo: fileRestoreExtendInfo };
+    } else {
+      additionalParams = { extendInfo: baseExtendInfo };
+    }
+
+    return assign(params, additionalParams);
   }
 
   restore(): Observable<void> {

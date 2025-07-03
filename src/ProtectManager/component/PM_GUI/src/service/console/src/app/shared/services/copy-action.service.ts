@@ -20,7 +20,7 @@ import { SnapshotRestoreComponent } from 'app/business/explore/snapshot-data/sna
 import { SnapshotRestoreModule } from 'app/business/explore/snapshot-data/snapshot-list/snapshot-restore/snapshot-restore.module';
 import { SnapshotReportComponent } from 'app/business/explore/snapshot-data/snapshot-report/snapshot-report.component';
 import { SnapshotReportModule } from 'app/business/explore/snapshot-data/snapshot-report/snapshot-report.module';
-import { assign, isFunction } from 'lodash';
+import { assign, includes, isFunction } from 'lodash';
 import { Subject } from 'rxjs';
 import {
   BaseModule,
@@ -30,7 +30,7 @@ import {
   SnapshotRstore,
   WarningMessageService
 } from '..';
-import { CopiesDetectReportService } from '../api/services';
+import { CopiesDetectReportService, CopiesService } from '../api/services';
 import { CopyDuplicateComponent } from '../components/copy-duplicate/copy-duplicate.component';
 import { FileExportComponent } from '../components/file-export/file-export.component';
 import { FileExportModule } from '../components/file-export/file-export.module';
@@ -42,6 +42,8 @@ import { DrawModalService } from './draw-modal.service';
 import { I18NService } from './i18n.service';
 import { IoSnapshotReportModule } from 'app/business/explore/snapshot-data/io-snapshot-report/io-snapshot-report.module';
 import { IoSnapshotReportComponent } from 'app/business/explore/snapshot-data/io-snapshot-report/io-snapshot-report.component';
+import { IndexWithAgentComponent } from '../components/index-with-agent/index-with-agent.component';
+import { IndexWithAgentModule } from '../components/index-with-agent/index-with-agent.module';
 
 @Injectable({
   providedIn: 'root'
@@ -51,6 +53,7 @@ export class CopyActionService {
   constructor(
     private i18n: I18NService,
     private messageBox: MessageboxService,
+    private copiesApiService: CopiesService,
     private drawModalService: DrawModalService,
     private warningMessageService: WarningMessageService,
     private copiesDetectReportService: CopiesDetectReportService
@@ -357,6 +360,46 @@ export class CopyActionService {
       })
     );
   }
+
+  // 手动索引
+  indexingOkFn(modal, callback) {
+    const content = modal.getContentComponent() as IndexWithAgentComponent;
+    content.onOk().subscribe(() => {
+      if (isFunction(callback)) {
+        callback();
+      }
+    });
+  }
+
+  manualExecuteIndexing(data, callback) {
+    if (
+      includes([DataMap.Resource_Type.volume.value], data.resource_sub_type)
+    ) {
+      this.drawModalService.create(
+        assign({}, MODAL_COMMON.generateDrawerOptions(), {
+          lvModalKey: 'manual-index-agent',
+          lvWidth: MODAL_COMMON.normalWidth,
+          lvHeader: this.i18n.get('protection_enable_recovery_label'),
+          lvContent: IndexWithAgentComponent,
+          lvComponentParams: {
+            rowData: data
+          },
+          lvOkDisabled: true,
+          lvOk: modal => this.indexingOkFn(modal, callback)
+        })
+      );
+    } else {
+      this.copiesApiService
+        .createCopyIndexV1CopiesCopyIdActionCreateIndexPost({
+          copyId: data.uuid
+        })
+        .subscribe(() => {
+          if (isFunction(callback)) {
+            callback();
+          }
+        });
+    }
+  }
 }
 
 @NgModule({
@@ -371,7 +414,8 @@ export class CopyActionService {
     SnapshotDetailModule,
     ModifyRetentionPolicyModule,
     SnapshotReportModule,
-    IoSnapshotReportModule
+    IoSnapshotReportModule,
+    IndexWithAgentModule
   ],
   providers: [CopyActionService]
 })

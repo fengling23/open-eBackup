@@ -77,6 +77,9 @@ export const CommonConsts = {
   // 批量禁用保护最大选中规格数量
   DEACTIVE_PROTECTION_MAX: 100,
 
+  // 存储设置是否支持保护
+  DEVICE_PROTECT_SWITCH: false,
+
   // 公共规则定义
   REGEX: {
     name: /^[\u4e00-\u9fa5a-zA-Z_]{1}[\u4e00-\u9fa5a-zA-Z_0-9-]{0,63}$/,
@@ -438,6 +441,10 @@ export const ASYNC_TASK_URL_WHITE_LIST = [
   },
   {
     url: '^/console/rest/v2/resources/[0-9a-zA-Z-]+/hcs/action/scan$',
+    method: 'put'
+  },
+  {
+    url: '^/console/rest/v1/host-agent/action/check-host-modification$',
     method: 'put'
   }
 ];
