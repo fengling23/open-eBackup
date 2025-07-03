@@ -28,6 +28,8 @@ public class ResourceQueryParams {
 
     private boolean shouldQueryDependency = false;
 
+    private boolean shouldQueryAgents = false;
+
     private boolean isDesesitization = false;
 
     private boolean shouldLoadEnvironment = true;

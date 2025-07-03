@@ -85,13 +85,25 @@ public class StorageRepositoryCreateServiceImpl implements StorageRepositoryCrea
         }
         Map<String, Object> extendInfo = repository.getExtendInfo();
         extendInfo.put(STORAGE_INFO, buildStorageInfo(storageUnitVo));
-        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityLimitExceeded(storageUnitVo));
+        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityWarningQuotaLimitExceeded(storageUnitVo));
         extendInfo.put(StorageRepository.REPOSITORIES_KEY_ENS, storageUnitVo.getDeviceId());
         return repositoryStrategy.getRepository(repository);
     }
 
-    private static boolean capacityLimitExceeded(StorageUnitVo storageUnitVo) {
-        // 剩余可用容量是否大于0
+    /**
+     * 检测存储单元是否已达到告警容量
+     * Agent 拿到 capacityAvailable 字段后的行为（以 DWS 为例）：
+     * 如果存在三个存储单元
+     * Case1: False False False： 三个都会写入数据
+     * Other：往 capacityAvailable 为 True 的存储单元写入数据
+     * 遍历所有的存储集群，检查每个存储集群的可用容量，如果可用容量存在，则将该存储集群添加到可用存储集群列表中
+     * 如果所有存储集群都不可用，则将所有存储集群添加到可用存储集群列表中
+     *
+     * @param storageUnitVo 存储单元
+     * @return 是否已达到告警容量
+     */
+    private static boolean capacityWarningQuotaLimitExceeded(StorageUnitVo storageUnitVo) {
+        // 剩余可用不告警容量是否大于0
         return storageUnitVo.getTotalCapacity()
             .multiply(new BigDecimal(storageUnitVo.getThreshold()))
             .divide(new BigDecimal(IsmNumberConstant.HUNDRED), 2, RoundingMode.DOWN)

@@ -29,6 +29,7 @@ import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.access.framework.agent.ProtectAgentSelector;
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
 import openbackup.data.access.framework.copy.mng.service.CopyService;
+import openbackup.data.access.framework.copy.mng.util.CopyUtil;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
 import openbackup.data.access.framework.livemount.common.enums.OperationEnums;
@@ -323,6 +324,8 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
                 // 设置LanFree
                 setMountLanfree(task, subType);
                 opServiceHelper.injectVpcInfoForLiveMount(task);
+                task.getDataLayout()
+                    .setSrcDeduption(CopyUtil.checkCopyDataTurboOn(liveMountExecuteParam.getSourceCopy()));
             }
 
             commonAgentService.supplyAgentCommonInfo(task.getAgents());
@@ -435,6 +438,7 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
             task.setAdvanceParams(Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>()));
             task.getAdvanceParams().put(LiveMountConstants.RESERVE_COPY, unmountParam.getReserveCopy());
             task.getAdvanceParams().put(LiveMountConstants.FORCE_DELETE, unmountParam.getForceDelete());
+            task.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(mountedCopy));
             // 初始化特性卸载参数
             LiveMountEntity liveMountEntityBo = unmountParam.getLiveMount();
             String subType = liveMountEntityBo.getResourceSubType();

@@ -207,6 +207,8 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         catalogsRequest.setPageNum(catalogQueryReq.getPageNo());
         catalogsRequest.setConditions(catalogQueryReq.getConditions());
         catalogsRequest.setSearchAfter(catalogQueryReq.getSearchAfter());
+        catalogsRequest.setOrders(catalogQueryReq.getOrders());
+        catalogsRequest.setSearchType(catalogQueryReq.getSearchType());
         FinegrainedRestoreCopy fileLevelRecoverCopy = getFileLevelRecoverCopy(copy);
         catalogsRequest.setCopyInfo(fileLevelRecoverCopy);
         log.info("Fine grained restore request:{}", JSONObject.fromObject(catalogsRequest));
@@ -235,6 +237,9 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         paramMap.put("pageSize", catalogQueryReq.getPageSize());
         paramMap.put("pageNo", catalogQueryReq.getPageNo());
         paramMap.put("conditions", catalogQueryReq.getConditions());
+        paramMap.put("searchAfter", catalogQueryReq.getSearchAfter());
+        paramMap.put("orders", catalogQueryReq.getOrders());
+        paramMap.put("searchType", catalogQueryReq.getSearchType());
         try {
             return targetApi.listCopyCatalogs(uri, clusterRequestInfo.getToken(), copy.getUuid(), paramMap);
         } catch (FeignException | LegoCheckedException | LegoUncheckedException e) {
