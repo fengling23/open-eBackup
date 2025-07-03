@@ -74,32 +74,4 @@ spec:
     - port: {{ .Values.dme_openstorageapi_port }}
       name: dme-openstorageapi
       protocol: TCP
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: dme-archive
-  namespace: dpa
-  labels:
-    app: dataenableengine-server
-spec:
-  ports:
-    - port: {{ .Values.dee_nginx_port}}
-      name: dee-nginx
-      targetPort: 18089
-  selector:
-    app: protectengine
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: archive-node-srv
-  namespace: dpa
-spec:
-  selector:
-    app: protectengine
-  ports:
-    - port: 30066
-      name: dme-archive
-      targetPort: 30066
 {{- end }}
