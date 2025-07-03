@@ -191,6 +191,21 @@ class VMWareScanConstants:
     # 扫描最大间隔
     MAX_SCAN_INTERVAL = 72 * 3600
 
+    # 环境扩展信息
+    EXTEND_INFO = 'extendInfo'
+
+    # 环境用户名
+    USER_NAME = 'username'
+
+    # 环境子类型
+    SUB_TYPE = 'subType'
+
+    # 环境用户id
+    USER_ID = 'userId'
+
+    # 环境扫描间隔
+    SCAN_INTERVAL = 'scanInterval'
+
 
 class DmaProxy:
     host = "protectengine-e-dma"

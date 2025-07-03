@@ -55,6 +55,7 @@ class ResourceTypeEnum(str, Enum):
     NDMP = "NDMP"
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
+    StorageEquipment = "StorageEquipment"
 
 
 class AuthType(str, Enum):

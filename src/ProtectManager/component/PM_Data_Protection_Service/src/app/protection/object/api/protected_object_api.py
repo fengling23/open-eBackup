@@ -243,8 +243,9 @@ def query_protection_object(
 @exter_attack
 @api.put("/internal/protected-objects/action/sync-sla", status_code=200, summary="保护对象同步SLA信息变更【内部接口】")
 def synchronize_sla_change(db: Session = async_depend(db_config.get_db_session),
-                           sla_id: str = Body(..., description="SLA的ID", embed=True)):
-    return ProtectedObjectService.sync_sla_info_change(session=db, sla_id=sla_id)
+                           sla_id: str = Body(..., description="SLA的ID", embed=True),
+                           policy_ids: str = Body(..., description="老SLA的policy的ID", embed=True)):
+    return ProtectedObjectService.sync_sla_info_change(session=db, sla_id=sla_id, policy_ids=policy_ids)
 
 
 @exter_attack
