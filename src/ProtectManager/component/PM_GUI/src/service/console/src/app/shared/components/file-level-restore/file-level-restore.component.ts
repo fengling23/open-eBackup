@@ -190,6 +190,9 @@ export class FileLevelRestoreComponent implements OnInit, AfterViewInit {
   isTrimPrefix = true;
   isShowTrim = false; // 用于判断文件集是否展示采用原路径开关
 
+  // 使用新规范文件输结构
+  isFileLevelWindow = false;
+
   rowCopyResPro;
   @ViewChild('searchPopover', { static: false }) searchPopover;
 
@@ -212,6 +215,10 @@ export class FileLevelRestoreComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit() {
+    this.isFileLevelWindow = includes(
+      [DataMap.Resource_Type.ndmp.value],
+      this.childResType
+    );
     this.rowCopyResPro = JSON.parse(this.rowCopy.resource_properties || '{}');
     this.selectionAssociate = includes(
       [
@@ -1819,6 +1826,12 @@ export class FileLevelRestoreComponent implements OnInit, AfterViewInit {
         this.mountedSelection['rootPath'] === item.rootPath
       );
     }
+  }
+
+  // 使用共用组件的选择事件
+  tableSelectionChange(selection) {
+    this.originalSelection = selection;
+    this.disabledOkbtn();
   }
 
   selectionChange() {

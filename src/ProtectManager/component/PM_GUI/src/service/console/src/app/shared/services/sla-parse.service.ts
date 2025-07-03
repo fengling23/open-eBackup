@@ -498,6 +498,7 @@ export class SlaParseService {
         action: replication.action,
         name: replication.name,
         qos_id: replication.ext_parameters.qos_id,
+        bandwidthType: replication.ext_parameters.bandwidthType || 2,
         qos_name: qos ? qos.name : '',
         link_deduplication: replication.ext_parameters.link_deduplication,
         link_compression: replication.ext_parameters.link_compression,
