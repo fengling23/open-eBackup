@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { Injectable } from '@angular/core';
+import { Injectable, NgModule } from '@angular/core';
 import { Router } from '@angular/router';
 import { MessageboxService, MessageService } from '@iux/live';
 import { LearningConfigComponent } from 'app/business/explore/ransomware-protection/data-backup/file-system/learning-config/learning-config.component';
@@ -115,6 +115,10 @@ import { DataMap } from './../consts/data-map.config';
 import { BackupMessageService } from './backup-message.service';
 import { BatchOperateService } from './batch-operate.service';
 import { SystemTimeService } from './system-time.service';
+import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
+import { ResourceModifyUserComponent } from '../components/resource-modify-user/resource-modify-user.component';
+import { ResourceModifyUserModule } from '../components/resource-modify-user/resource-modify-user.module';
+import { CommonModule } from '@angular/common';
 
 export interface ModalOption {
   data: any;
@@ -235,7 +239,7 @@ export class ProtectService {
         const content = modal.getContentComponent();
         const modalIns = modal.getInstance();
         const arr$ = {};
-        let advancedParamsComponent;
+        let advancedParamsComponent: any;
         each(content.componentArr, (component, key) => {
           if (
             [ResourceType.PROJECT, ResourceType.HOST].includes(
@@ -251,11 +255,17 @@ export class ProtectService {
             component instanceof FilesetAdvancedParameterComponent ||
             component instanceof NasSharedAdvancedParameterComponent ||
             component instanceof ObjectAdvancedParameterComponent ||
-            component instanceof OracleAdvancedParameterComponent
+            component instanceof OracleAdvancedParameterComponent ||
+            component instanceof StorageAdvancedComponent
           ) {
             advancedParamsComponent = component;
           }
         });
+        // Pacific设备特殊处理
+        if (type === DataMap.Device_Storage_Type.OceanStorPacific.value) {
+          advancedParamsComponent =
+            advancedParamsComponent?.advancedParameterComponent;
+        }
         const combined: any = combineLatest(values(arr$));
         combined.subscribe(res => {
           modalIns.lvOkDisabled = !!size(
@@ -306,7 +316,8 @@ export class ProtectService {
                 ProtectResourceCategory.fileset,
                 ProtectResourceCategory.NASShare,
                 ProtectResourceCategory.filesets,
-                DataMap.Resource_Type.ObjectSet.value
+                DataMap.Resource_Type.ObjectSet.value,
+                DataMap.Device_Storage_Type.OceanStorPacific.value
               ],
               type
             )
@@ -470,7 +481,7 @@ export class ProtectService {
       lvOk: modal => {
         return new Promise(resolve => {
           const content = modal.getContentComponent();
-          let params = {};
+          let params: any = {};
           each(content.componentArr, component => {
             if (isFunction(component.onOK)) {
               assign(params, component.onOK());
@@ -531,6 +542,10 @@ export class ProtectService {
               if (
                 startTime < systemTime &&
                 action === ProtectResourceAction.Create &&
+                !includes(
+                  [DataMap.Device_Storage_Type.OceanStorPacific.value],
+                  params.subType
+                ) &&
                 (params['linkStatus'] ===
                   DataMap.resource_LinkStatus_Special.normal.value ||
                   !includes(
@@ -837,6 +852,7 @@ export class ProtectService {
       case DataMap.Resource_Type.LocalFileSystem.value:
       case DataMap.Resource_Type.LocalLun.value:
       case ProtectResourceCategory.HBase:
+      case DataMap.Device_Storage_Type.OceanStorPacific.value:
         return this.protectFilesets(params, option);
       case ProtectResourceCategory.GaussDBDWS:
       case ProtectResourceCategory.oracle:
@@ -942,6 +958,7 @@ export class ProtectService {
       case DataMap.Resource_Type.ndmp.value:
       case DataMap.Resource_Type.LocalFileSystem.value:
       case DataMap.Resource_Type.LocalLun.value:
+      case DataMap.Device_Storage_Type.OceanStorPacific.value:
         return this.modifyFilesetProtect(params, option);
       case ProtectResourceCategory.host:
         return this.modifyHostProtect(params, option);
@@ -1362,17 +1379,15 @@ export class ProtectService {
           const body = {
             resource_id: item.uuid,
             sla_id: params.sla_id || item.sla_id,
-            ext_parameters:
-              {
-                ...params.ext_parameters,
-                small_file_aggregation:
-                  item.protectedObject?.extParameters?.small_file_aggregation,
-                aggregation_file_max_size:
-                  item.protectedObject?.extParameters
-                    ?.aggregation_file_max_size,
-                aggregation_file_size:
-                  item.protectedObject?.extParameters?.aggregation_file_size
-              } || {}
+            ext_parameters: {
+              ...params.ext_parameters,
+              small_file_aggregation:
+                item.protectedObject?.extParameters?.small_file_aggregation,
+              aggregation_file_max_size:
+                item.protectedObject?.extParameters?.aggregation_file_max_size,
+              aggregation_file_size:
+                item.protectedObject?.extParameters?.aggregation_file_size
+            }
           };
           datas.push({ body, name: item.name, isAsyn: true });
         });
@@ -2695,4 +2710,48 @@ export class ProtectService {
       )
     );
   }
+
+  /**
+   *
+   * @param data 资源
+   */
+  modifyOwnedUser(resource): Observable<void> {
+    const onFn = (content, resolve, observer) => {
+      content.onOk().subscribe({
+        next: () => {
+          resolve(true);
+          observer.next();
+          observer.complete();
+        },
+        error: err => {
+          resolve(false);
+          observer.error(err);
+          observer.complete();
+        }
+      });
+    };
+    return new Observable<void>((observer: Observer<void>) => {
+      this.drawModalService.create({
+        ...MODAL_COMMON.generateDrawerOptions(),
+        lvHeader: this.i18n.get('common_modify_owned_user_label'),
+        lvWidth: MODAL_COMMON.normalWidth,
+        lvContent: ResourceModifyUserComponent,
+        lvComponentParams: {
+          resource
+        },
+        lvOk: modal => {
+          return new Promise(resolve => {
+            const content = modal.getContentComponent() as ResourceModifyUserComponent;
+            onFn(content, resolve, observer);
+          });
+        }
+      });
+    });
+  }
 }
+
+@NgModule({
+  imports: [CommonModule, ResourceModifyUserModule],
+  providers: [ProtectService]
+})
+export class ProtectServiceModule {}

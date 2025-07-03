@@ -1,0 +1,45 @@
+<!--
+  This file is a part of the open-eBackup project.
+  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+  If a copy of the MPL was not distributed with this file, You can obtain one at
+  http://mozilla.org/MPL/2.0/.
+  
+  Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+  
+  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+  -->
+
+<lv-form [formGroup]="formGroup" class="formGroup" [ngClass]="{'aui-gutter-column-md': !isDetail}">
+  <lv-form-item>
+    <lv-form-label>
+      {{'protection_control_file_count_label' | i18n}}
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_control_file_count_tip_label' | i18n}}"
+        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="countErrorTip ">
+      <ng-container *ngIf="!isDetail">
+        <input lv-input type="text" formControlName="fileCountThreshold" class="input-width">
+      </ng-container>
+      <ng-container *ngIf="isDetail">
+        {{protectData?.fileCountThreshold | nil}}
+      </ng-container>
+    </lv-form-control>
+  </lv-form-item>
+  <lv-form-item>
+    <lv-form-label>
+      {{'protection_control_file_size_label' | i18n}}
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_control_file_size_tip_label' | i18n}}" lvTooltipTheme="light"
+        class="configform-constraint" lvColorState='true'></i>
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="sizeErrorTip ">
+      <ng-container *ngIf="!isDetail">
+        <input lv-input type="text" formControlName="fileSizeThreshold" class="input-width"> GB
+      </ng-container>
+      <ng-container *ngIf="isDetail">
+        {{protectData?.fileSizeThreshold | nil}} GB
+      </ng-container>
+    </lv-form-control>
+  </lv-form-item>
+</lv-form>
