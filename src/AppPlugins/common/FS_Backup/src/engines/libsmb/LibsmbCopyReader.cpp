@@ -389,7 +389,7 @@ void LibsmbCopyReader::ProcessFileDescState(FileHandle fileHandle)
         return;
     }
 
-    if (IsFileReadOrWriteFailed(fileHandle) || fileHandle.m_file->GetDstState() == FileDescState::WRITE_SKIP) {
+    if (IsFileReadOrWriteFailed(fileHandle)) {
         ++fileHandle.m_file->m_blockStats.m_readReqCnt;
         ++fileHandle.m_file->m_blockStats.m_readRespCnt;
         if (fileHandle.m_file->m_blockStats.m_totalCnt == fileHandle.m_file->m_blockStats.m_readRespCnt) {

@@ -27,12 +27,13 @@ using Module::Protocol::MessageType;
 namespace {
 constexpr auto ERROR_MESSAGE = "Error message";
 const auto ERROR_MESSAGE_LENGTH = std::strlen(ERROR_MESSAGE);
+std::shared_ptr<MessageHeader> g_msgHeader = std::make_shared<MessageHeader>();
 }
 
 namespace Module {
 void TestNewErrorResponse(Protocol::ErrorResponse::ErrorType errorType, std::size_t requestHandler)
 {
-    auto errorResponseMessage = Protocol::ErrorResponse::NewErrorResponse(errorType, requestHandler, ERROR_MESSAGE);
+    auto errorResponseMessage = Protocol::ErrorResponse::NewErrorResponse(errorType, requestHandler, ERROR_MESSAGE, g_msgHeader);
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(errorResponseMessage->Data().data());
     ASSERT_EQ(messageHeader->type, MessageType::ERROR);

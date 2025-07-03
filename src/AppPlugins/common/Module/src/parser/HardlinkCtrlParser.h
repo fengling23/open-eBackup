@@ -187,6 +187,7 @@ private:
      * 判断是否是有效的entry
      */
     bool IsNormalEntry(std::vector<std::string> &lineContents, const std::string& ctlFileLine) const;
+    void LogHardlinkparamsInfo(const Params& params);
 };
 
 }

@@ -48,6 +48,8 @@ public:
                             const FilePlugin::ListResourceParam& listResourceParams) override;
     void ListVolumeResource(FilePlugin::FileResourceInfo& resourceInfo,
                             const FilePlugin::ListResourceParam& listResourceParams) override;
+    void ListDiskResource(FilePlugin::FileResourceInfo& resourceInfo,
+                          const FilePlugin::ListResourceParam& listResourceParam) override;
 };
 
 void ApplicationManagerMock::ListNativeResource(FileResourceInfo& resourceInfo,
@@ -76,6 +78,18 @@ void ApplicationManagerMock::ListVolumeResource(FileResourceInfo& resourceInfo,
 
 void ApplicationManagerMock::ListAggregateResource(FileResourceInfo& resourceInfo,
                                                    const ListResourceParam& listResourceParam)
+{
+    NasShareResourceInfo nasShareResourceInfo;
+    nasShareResourceInfo.path = listResourceParam.path;
+    nasShareResourceInfo.modifyTime = "1970-01-01 12:00:00";
+    nasShareResourceInfo.size = listResourceParam.pageSize;
+    resourceInfo.resourceDetailVec.push_back(nasShareResourceInfo);
+    resourceInfo.totalCount = 1;
+    return;
+}
+
+void ApplicationManagerMock::ListDiskResource(FileResourceInfo& resourceInfo,
+                                              const ListResourceParam& listResourceParam)
 {
     NasShareResourceInfo nasShareResourceInfo;
     nasShareResourceInfo.path = listResourceParam.path;

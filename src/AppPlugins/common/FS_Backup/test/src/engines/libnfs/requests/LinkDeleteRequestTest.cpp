@@ -99,6 +99,7 @@ TEST_F(LinkDeleteRequestTest, SendLinkDelete)
     NfsLinkDeleteCbData *cbData1 = new(nothrow) NfsLinkDeleteCbData();
     cbData1->fileHandle = fileHandle;
     cbData1->writeCommonData = &m_commonData;
+    cbData1->nfsfh = nullptr;
 
     MOCKER_CPP(&NfsContextWrapper::NfsUnlinkAsync)
             .stubs()

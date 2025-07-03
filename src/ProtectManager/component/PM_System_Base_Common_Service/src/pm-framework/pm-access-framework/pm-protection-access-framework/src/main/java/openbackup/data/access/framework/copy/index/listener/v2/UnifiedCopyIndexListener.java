@@ -79,7 +79,8 @@ public class UnifiedCopyIndexListener {
         log.info("start to create copy: {} index task.", copyId);
         CopyBo copyBo = new CopyBo();
         BeanUtils.copyProperties(copy, copyBo);
-        unifiedCopyIndexService.createIndexTask(copyBo, copyIndexInfo.getRequestId(), copyIndexInfo.getGenIndex());
+        unifiedCopyIndexService.createIndexTask(copyBo, copyIndexInfo.getRequestId(), copyIndexInfo.getGenIndex(),
+            copyIndexInfo.getAgents());
         acknowledgment.acknowledge();
     }
 }

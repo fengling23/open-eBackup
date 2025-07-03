@@ -63,8 +63,9 @@ BackupRetCode HostHardlinkWriter::Start()
 {
     INFOLOG("Start HostHardlinkWriter, create thread pool %s size %d",
         m_threadPoolKey.c_str(), m_dstAdvParams->threadNum);
+
     m_jsPtr = make_shared<JobScheduler>(
-        *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_dstAdvParams->threadNum));
+    *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_dstAdvParams->threadNum));
     if (m_jsPtr == nullptr) {
         ERRLOG("Create thread pool failed");
         return BackupRetCode::FAILED;

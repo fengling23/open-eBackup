@@ -32,6 +32,7 @@ import openbackup.data.access.framework.agent.ProtectAgentSelector;
 import openbackup.data.access.framework.copy.index.service.ICopyIndexService;
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
 import openbackup.data.access.framework.copy.mng.constant.CopyResourcePropertiesConstant;
+import openbackup.data.access.framework.copy.mng.util.CopyUtil;
 import openbackup.data.access.framework.core.common.constants.CopyIndexConstants;
 import openbackup.data.access.framework.core.common.enums.CopyIndexStatus;
 import openbackup.data.access.framework.core.copy.CopyManagerService;
@@ -178,7 +179,7 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
     }
 
     @Override
-    public CopyIndexTask createIndexTask(CopyBo copy, String requestId, String indexedMode) {
+    public CopyIndexTask createIndexTask(CopyBo copy, String requestId, String indexedMode, String agents) {
         // 判断是否支持和是否开启索引
         if (!isSupportIndex(copy)) {
             log.info("Resource {} is not support(UnifiedCopyIndexService). copy id is {}", copy.getResourceSubType(),
@@ -189,7 +190,7 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
             log.info("Resource {} do not open index. copy id is {}", copy.getResourceSubType(), copy.getUuid());
             return new CopyIndexTask();
         }
-        CopyIndexTask indexTask = buildIndexTask(copy, requestId, indexedMode);
+        CopyIndexTask indexTask = buildIndexTask(copy, requestId, indexedMode, agents);
         copyRestApi.updateCopyIndexStatus(copy.getUuid(), CopyIndexStatus.INDEXING.getIndexStaus(), "");
         log.info("Update copy:{} index status: {} success.", copy.getUuid(), CopyIndexStatus.INDEXING.getIndexStaus());
         try {
@@ -300,7 +301,7 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
         return false;
     }
 
-    private CopyIndexTask buildIndexTask(CopyBo copy, String requestId, String indexedMode) {
+    private CopyIndexTask buildIndexTask(CopyBo copy, String requestId, String indexedMode, String agents) {
         CopyIndexTask indexTask = new CopyIndexTask();
         indexTask.setRequestId(requestId);
         indexTask.setTriggerMode(indexedMode.toUpperCase(Locale.ENGLISH));
@@ -318,13 +319,14 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
         copyInfo.setUserId(null);
         indexTask.setCopyInfo(copyInfo);
 
-        indexTask.setAgents(queryAgents(copy.getResourceType(), copy.getResourceSubType(), buildParameters(copy)));
+        indexTask.setAgents(
+            queryAgents(copy.getResourceType(), copy.getResourceSubType(), buildParameters(copy, agents)));
         Copy newCopy = new Copy();
         BeanUtils.copyProperties(copy, newCopy);
         // 插件反馈下发请求时不需要protectEnv、protectObject参数，为适配复制副本索引功能，现去掉
         indexTask.setProtectObject(new TaskResource());
         indexTask.setProtectEnv(new TaskEnvironment());
-
+        indexTask.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(newCopy));
         commonAgentService.supplyAgentCommonInfo(indexTask.getAgents());
         indexTask.setStorageRepository(
             taskRepositoryManager.getCopyRepoWithAuth(copy.getProperties(), copy.getStorageUnitId(),
@@ -337,7 +339,7 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
         return indexTask;
     }
 
-    private Map<String, String> buildParameters(CopyBo copy) {
+    private Map<String, String> buildParameters(CopyBo copy, String agents) {
         ResourceEntity resources = JSONObject.fromObject(copy.getResourceProperties()).toBean(ResourceEntity.class);
         Map<String, String> parameters = new HashMap<>();
         parameters.put(AgentKeyConstant.ENVIRONMENT_UUID_KEY, resources.getEnvironmentUuid());
@@ -348,6 +350,10 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
             .map(agentKey -> (String) agentKey)
             .orElse(StringUtils.EMPTY);
         parameters.put(AgentKeyConstant.COPY_AGENT, copyAgent);
+        parameters.put(AgentKeyConstant.COPY_ID, copy.getUuid());
+        if (StringUtils.isNotEmpty(agents)) {
+            parameters.put(AgentKeyConstant.AGENTS_KEY, agents);
+        }
         if (!VerifyUtil.isEmpty(copy.getUserId())) {
             UserInnerResponse userInnerResponse = userService.getUserInfoByUserId(copy.getUserId());
             parameters.put(AgentKeyConstant.USER_INFO, JSONObject.writeValueAsString(userInnerResponse));

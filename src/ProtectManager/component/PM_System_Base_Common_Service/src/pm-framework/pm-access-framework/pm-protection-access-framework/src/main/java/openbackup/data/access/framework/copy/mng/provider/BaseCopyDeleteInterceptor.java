@@ -34,6 +34,7 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.exception.LegoUncheckedException;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
@@ -256,24 +257,27 @@ public abstract class BaseCopyDeleteInterceptor implements CopyDeleteInterceptor
         List<String> copyUuids = new ArrayList<>();
         int backupType = thisCopy.getBackupType();
         Copy nextFullCopy = CopyUtil.getNextFullCopy(copies, thisCopy.getGn());
+        Copy nextFullCopyEntity = VerifyUtil.isEmpty(nextFullCopy)
+                ? nextFullCopy
+                : copyRestApi.queryCopyByID(nextFullCopy.getUuid(), false);
         log.info("copies:{}", copies);
         BackupTypeConstants backupTypeByAbBackupType = BackupTypeConstants.getBackupTypeByAbBackupType(backupType);
         log.info("backupTypeByAbBackupType:{}", backupTypeByAbBackupType);
         switch (backupTypeByAbBackupType) {
             case FULL:
-                copyUuids = getCopiesCopyTypeIsFull(copies, thisCopy, nextFullCopy);
+                copyUuids = getCopiesCopyTypeIsFull(copies, thisCopy, nextFullCopyEntity);
                 break;
             case DIFFERENCE_INCREMENT:
-                copyUuids = getCopiesCopyTypeIsDifferenceIncrement(copies, thisCopy, nextFullCopy);
+                copyUuids = getCopiesCopyTypeIsDifferenceIncrement(copies, thisCopy, nextFullCopyEntity);
                 break;
             case CUMULATIVE_INCREMENT:
-                copyUuids = getCopiesCopyTypeIsCumulativeIncrement(copies, thisCopy, nextFullCopy);
+                copyUuids = getCopiesCopyTypeIsCumulativeIncrement(copies, thisCopy, nextFullCopyEntity);
                 break;
             case LOG:
-                copyUuids = getCopiesCopyTypeIsLog(copies, thisCopy, nextFullCopy);
+                copyUuids = getCopiesCopyTypeIsLog(copies, thisCopy, nextFullCopyEntity);
                 break;
             case PERMANENT_INCREMENT:
-                copyUuids = getCopiesCopyTypeIsPermanentIncrement(copies, thisCopy, nextFullCopy);
+                copyUuids = getCopiesCopyTypeIsPermanentIncrement(copies, thisCopy, nextFullCopyEntity);
                 break;
             default:
                 break;

@@ -35,6 +35,7 @@ import openbackup.system.base.common.constants.DateFormatConstant;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.StringUtil;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.agent.HostAgentUpgradeCheckService;
 import openbackup.system.base.sdk.auth.UserInnerResponse;
 import openbackup.system.base.sdk.auth.api.HcsTokenAPi;
 import openbackup.system.base.sdk.auth.model.Condition;
@@ -124,6 +125,9 @@ public class EnvironmentInternalController {
     @Autowired
     private ProtectedResourceRepository resourceRepository;
 
+    @Autowired
+    private HostAgentUpgradeCheckService hostAgentUpgradeCheckService;
+
     public EnvironmentInternalController(ProtectedEnvironmentService environmentService,
         ResourceService resourceService, UserService userService) {
         this.environmentService = environmentService;
@@ -163,6 +167,8 @@ public class EnvironmentInternalController {
         environmentService.register(environment);
         log.info("Register success, uuid: {}, endpoint: {}, port: {}", environment.getUuid(), environment.getEndpoint(),
             environment.getPort());
+        hostAgentUpgradeCheckService.updateAgentUpgradeableMark(false,
+            Collections.singletonList(environment.getUuid()));
         return new AgentRegisterResponse(environment.getUuid());
     }
 

@@ -177,4 +177,12 @@ public interface InitializePortService {
      * 2.如果没有，会写入db
      */
     void writePortsToDbFromConfigWhenUpdateBeforeSix();
+
+    /**
+     * 根据类型和esn更新配置信息
+     *
+     * @param newLogicPortAddRequest 新创出来的逻辑端口
+     * @param esn ens
+     */
+    void updateInitConfigByTypeAndEsn(LogicPortAddRequest newLogicPortAddRequest, String esn);
 }

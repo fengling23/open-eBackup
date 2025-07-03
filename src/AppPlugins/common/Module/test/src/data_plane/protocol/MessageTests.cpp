@@ -22,6 +22,7 @@
 using Module::Protocol::Message;
 using Module::Protocol::MessageHeader;
 using Module::Protocol::MessageType;
+using Module::Protocol::ProtocolVersion;
 
 namespace {
 constexpr std::size_t MESSAGE_SIZE = 1024 * 1024 * 10;  // 10MB
@@ -108,14 +109,20 @@ TEST(Message, RemoveHeader)
 
     // Copy message header
     constexpr static MessageType messageType = MessageType::ERROR;
+    constexpr static ProtocolVersion protocolVersion = ProtocolVersion::V1;
+    constexpr static uint16_t sequenceNumber = 1;
     decltype(MessageHeader::messageLength) messageLength = 0;
 
     message.AddData(reinterpret_cast<const char *>(&messageType), sizeof(messageType));
+    message.AddData(reinterpret_cast<const char *>(&protocolVersion), sizeof(protocolVersion));
+    message.AddData(reinterpret_cast<const char *>(&sequenceNumber), sizeof(sequenceNumber));
     message.AddData(reinterpret_cast<char *>(&messageLength), sizeof(messageLength));
     ASSERT_EQ(message.Data().size(), sizeof(MessageHeader));
 
     auto *messageHeader = reinterpret_cast<MessageHeader *>(message.Data().data());
     ASSERT_EQ(messageHeader->type, messageType);
+    ASSERT_EQ(messageHeader->version, protocolVersion);
+    ASSERT_EQ(messageHeader->sequenceNumber, sequenceNumber);
     ASSERT_EQ(messageHeader->messageLength, messageLength);
 
     message.RemoveHeader();

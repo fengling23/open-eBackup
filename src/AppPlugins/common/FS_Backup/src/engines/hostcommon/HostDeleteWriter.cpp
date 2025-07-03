@@ -54,8 +54,9 @@ BackupRetCode HostDeleteWriter::Start()
     HCPTSP::getInstance().reset(m_backupParams.commonParams.reqID);
     INFOLOG("Start %sDeleteWriter, create thread pool %s size %d",
         OS_PLATFORM_NAME.c_str(), m_threadPoolKey.c_str(), m_dstAdvParams->threadNum);
+
     m_jsPtr = make_shared<JobScheduler>(
-        *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_dstAdvParams->threadNum));
+    *ThreadPoolFactory::GetThreadPoolInstance(m_threadPoolKey, m_dstAdvParams->threadNum));
     if (m_jsPtr == nullptr) {
         ERRLOG("Create thread pool failed");
         return BackupRetCode::FAILED;

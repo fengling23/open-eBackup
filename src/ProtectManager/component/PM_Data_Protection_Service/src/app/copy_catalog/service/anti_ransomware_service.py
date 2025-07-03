@@ -418,7 +418,8 @@ def query_anti_ransomware_copies_resource_subquery(session, resource_sub_type_li
                                         ) \
         .outerjoin(CopyAntiRansomwareTable, CopyAntiRansomwareTable.copy_id == CopyTable.uuid) \
         .outerjoin(AntiRansomwarePolicyResourceTable,
-                   AntiRansomwarePolicyResourceTable.resource_id == CopyTable.resource_id)
+                   AntiRansomwarePolicyResourceTable.resource_id == CopyTable.resource_id) \
+        .distinct(CopyAntiRansomwareTable.copy_id).order_by(CopyAntiRansomwareTable.copy_id)
     # 云备份兼容查询只有副本，没有勒索检测的情况
     # 备份软件如果没有绑定防勒索策略，只查询检测中/未感染/已感染/异常的资源,资源需要存在或者是复制副本的资源
     if ResourceSubTypeEnum.CloudBackupFileSystem.value not in resource_sub_type_list and \
@@ -554,30 +555,43 @@ def query_anti_ransomware_copies_resource_data(session, subquery, page_query_par
 
 
 def get_copy_sub_query(session):
+    anti_ransomware_query = session.query(
+        CopyAntiRansomwareTable.copy_id,
+        # 使用窗口函数对CopyAntiRansomwareTable表中，根据copy_id进行去重
+        func.first_value(CopyAntiRansomwareTable.status).over(
+            partition_by=CopyAntiRansomwareTable.copy_id,
+            order_by=CopyAntiRansomwareTable.detection_start_time.desc()
+        ).label('status'),
+        func.first_value(CopyAntiRansomwareTable.detection_end_time).over(
+            partition_by=CopyAntiRansomwareTable.copy_id,
+            order_by=CopyAntiRansomwareTable.detection_start_time.desc()
+        ).label('detection_end_time')
+    ).distinct(CopyAntiRansomwareTable.copy_id).subquery()
+
     # 作为基础子查询
     copies_subquery = session.query(func.max(CopyTable.uuid).label("uuid"), CopyTable.resource_id,
                                     func.count(CopyTable.uuid).label("total_copy_num"),
-                                    func.sum(case([(CopyAntiRansomwareTable.status.is_(None), 1),
-                                        (CopyAntiRansomwareTable.status == AntiRansomwareEnum.UNDETECTED.value, 1)],
+                                    func.sum(case([(anti_ransomware_query.c.status.is_(None), 1),
+                                        (anti_ransomware_query.c.status == AntiRansomwareEnum.UNDETECTED.value, 1)],
                                              else_=0)).label("uninspected_copy_num"),
                                     func.sum(
-                                        case([(CopyAntiRansomwareTable.status == AntiRansomwareEnum.PREPARE.value, 1)],
+                                        case([(anti_ransomware_query.c.status == AntiRansomwareEnum.PREPARE.value, 1)],
                                              else_=0)).label("prepare_copy_num"),
                                     func.sum(case(
-                                        [(CopyAntiRansomwareTable.status == AntiRansomwareEnum.DETECTING.value, 1)],
+                                        [(anti_ransomware_query.c.status == AntiRansomwareEnum.DETECTING.value, 1)],
                                         else_=0)).label("detecting_copy_num"),
                                     func.sum(case(
-                                        [(CopyAntiRansomwareTable.status == AntiRansomwareEnum.UNINFECTING.value, 1)],
+                                        [(anti_ransomware_query.c.status == AntiRansomwareEnum.UNINFECTING.value, 1)],
                                         else_=0)).label("uninfected_copy_num"),
                                     func.sum(case(
-                                        [(CopyAntiRansomwareTable.status == AntiRansomwareEnum.INFECTING.value, 1)],
+                                        [(anti_ransomware_query.c.status == AntiRansomwareEnum.INFECTING.value, 1)],
                                         else_=0)).label("infected_copy_num"),
                                     func.sum(
-                                        case([(CopyAntiRansomwareTable.status == AntiRansomwareEnum.ERROR.value, 1)],
+                                        case([(anti_ransomware_query.c.status == AntiRansomwareEnum.ERROR.value, 1)],
                                              else_=0)).label("abnormal_copy_num"),
-                                    func.max(CopyAntiRansomwareTable.detection_end_time).label("latest_detection_time")
+                                    func.max(anti_ransomware_query.c.detection_end_time).label("latest_detection_time")
                                     ) \
-        .outerjoin(CopyAntiRansomwareTable, CopyAntiRansomwareTable.copy_id == CopyTable.uuid) \
+        .outerjoin(anti_ransomware_query, anti_ransomware_query.c.copy_id == CopyTable.uuid) \
         .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
         .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
                 CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
@@ -791,7 +805,8 @@ def query_anti_ransomware_copies(token, resource_id, page_no, page_size, orders,
             .filter(CopyTable.resource_id == resource_id) \
             .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
             .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
+                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+            .distinct(CopyAntiRansomwareTable.copy_id).order_by(CopyAntiRansomwareTable.copy_id)
         if user.get('domain-id'):
             sub_query = session.query(DomainResourceObjectTable.resource_object_id).filter(
                 DomainResourceObjectTable.domain_id == user.get('domain-id')).filter(
@@ -964,6 +979,21 @@ def check_deploy_type_support():
         raise EmeiStorBizException(CommonErrorCodes.SYSTEM_ERROR)
 
 
+def copy_anti_ransomware_subquery(session):
+    return session.query(
+        CopyAntiRansomwareTable.copy_id,
+        # 使用窗口函数对CopyAntiRansomwareTable表中，根据copy_id进行去重
+        func.first_value(CopyAntiRansomwareTable.status).over(
+            partition_by=CopyAntiRansomwareTable.copy_id,
+            order_by=CopyAntiRansomwareTable.detection_start_time.desc()
+        ).label('status'),
+        func.first_value(CopyAntiRansomwareTable.handle_detect_infect).over(
+            partition_by=CopyAntiRansomwareTable.copy_id,
+            order_by=CopyAntiRansomwareTable.detection_start_time.desc()
+        ).label('handle_detect_infect')
+    ).distinct(CopyAntiRansomwareTable.copy_id).subquery()
+
+
 def query_anti_ransomware_resources_cyber_engine(tuple_param):
     token, page_no, page_size, orders, conditions = tuple_param
     if page_size == 0:
@@ -983,21 +1013,21 @@ def query_anti_ransomware_resources_cyber_engine(tuple_param):
                                                                                     conditions)
         count = copies_statistics_query.count()
         copies_statistics = copies_statistics_query.limit(page_size).offset(page_no * page_size).all()
-
+        anti_ransomware_query = copy_anti_ransomware_subquery(session)
         res_count_info = session.query(CopyTable.resource_id,
                                        func.sum(case([(
                                            CopyTable.generated_by.in_(
                                                AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST), 1)],
                                            else_=0)).label("total_copy_num"),
                                        func.sum(case([(
-                                           CopyAntiRansomwareTable.status == AntiRansomwareEnum.INFECTING.value, 1)],
+                                           anti_ransomware_query.c.status == AntiRansomwareEnum.INFECTING.value, 1)],
                                            else_=0)).label("infected_copy_num"),
-                                       func.sum(case([(CopyAntiRansomwareTable.handle_detect_infect, 1)],
+                                       func.sum(case([(anti_ransomware_query.c.handle_detect_infect, 1)],
                                                      else_=0)).label("handle_false_count"),
                                        func.sum(case([(
-                                           CopyAntiRansomwareTable.status != AntiRansomwareEnum.UNDETECTED.value, 1)],
+                                           anti_ransomware_query.c.status != AntiRansomwareEnum.UNDETECTED.value, 1)],
                                            else_=0)).label("total_detect_copy_num")) \
-            .outerjoin(CopyAntiRansomwareTable, CopyAntiRansomwareTable.copy_id == CopyTable.uuid).group_by(
+            .outerjoin(anti_ransomware_query, anti_ransomware_query.c.copy_id == CopyTable.uuid).group_by(
             CopyTable.resource_id).all()
 
     all_device_map = query_cyber_detect_devices([])
@@ -1174,7 +1204,8 @@ def query_anti_ransomware_copies_cyber_engine(token, resource_id, page_no, page_
             .join(ResourceTable, CopyTable.resource_id == ResourceTable.uuid) \
             .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
             .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
+                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+            .distinct(CopyAntiRansomwareTable.copy_id).order_by(CopyAntiRansomwareTable.copy_id)
         if resource_id is not None:
             query = query.filter(CopyTable.resource_id == resource_id)
         if user is not None:

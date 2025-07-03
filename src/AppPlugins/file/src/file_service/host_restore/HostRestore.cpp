@@ -33,6 +33,7 @@
 
 using namespace std;
 using namespace Module;
+using namespace PluginUtils;
 
 namespace FilePlugin {
 namespace {
@@ -175,11 +176,9 @@ int HostRestore::ExecuteSubJob()
     HCP_Log(INFO, MODULE) << "Enter HostRestore restore ExecuteSubJob" << HCPENDLOG;
     m_restoreJobInfo = dynamic_pointer_cast<AppProtect::RestoreJob>(m_jobCommonInfo->GetJobInfo());
 
-    string jobId = GetParentJobId();
-    string subJobId = GetSubJobId();
+    AddSubJobToChannelMgr();
     std::shared_ptr<void> defer(nullptr, [&](...) {
-        ChannelManager::getInstance().removeSubJob(jobId, subJobId);
-        INFOLOG("remove subJob from map, jobId: %s, subJobId: %s", jobId.c_str(), subJobId.c_str());
+        RemoveSubJobFromChannelMgr();
     });
 
     if (GetExecuteSubJobType() != Module::SUCCESS) {
@@ -200,12 +199,15 @@ int HostRestore::ExecuteSubJob()
     if (ret != Module::SUCCESS) {
         uint64_t errCode = INITIAL_ERROR_CODE;
         if (m_backupStatus == BackupPhaseStatus::FAILED_NOSPACE) {
-            errCode = E_BACKUP_FAILED_NOSPACE_ERROR;
+            string label = "file_plugin_host_restore_no_space_label";
+            ReportJobMoreDetails(JobLogLevel::TASK_LOG_ERROR, SubJobStatus::FAILED, 0, label);
+            ERRLOG("Target device has no enough space to restore files");
         } else if (m_backupStatus == BackupPhaseStatus::FAILED_SEC_SERVER_NOTREACHABLE) {
             errCode = E_BACKUP_BACKUP_SECONDARY_SERVER_NOT_REACHABLE;
+            ReportJobDetailsWithLabelAndErrcode(
+                make_tuple(JobLogLevel::TASK_LOG_ERROR, SubJobStatus::FAILED, PROGRESS100),
+                "nas_plugin_hetro_restore_data_fail_label", errCode);
         }
-        ReportJobDetailsWithLabelAndErrcode(make_tuple(JobLogLevel::TASK_LOG_ERROR, SubJobStatus::FAILED, PROGRESS100),
-            "nas_plugin_hetro_restore_data_fail_label", errCode);
 #ifdef __linux__
         OsRestoreInfo config{};
         OsRestore osRestoreTask(config);
@@ -373,7 +375,7 @@ void HostRestore::CheckScanRedo()
 
 void HostRestore::GetRestoreType()
 {
-    HCP_Log(INFO, MODULE) << "Enter GetRestoreType" << HCPENDLOG;
+    HCP_Log(DEBUG, MODULE) << "Enter GetRestoreType" << HCPENDLOG;
     if (m_restoreJobInfo->jobParam.restoreType == AppProtect::RestoreJobType::type::FINE_GRAINED_RESTORE) {
         m_fineGrainedRestore = true;
         HCP_Log(INFO, MODULE) << "=====This is FINE_GRAINED_RESTORE=====" << HCPENDLOG;
@@ -602,7 +604,7 @@ int HostRestore::HandleSingleCopyForAggregate()
     m_restoreMetaPath = dcacheAndFcachePath;  // 复用原生格式扫描meta路径的参数
     m_singleCopyVolumeNumber = m_currentMetaZipDirFullPathList.size();
     for (uint32_t volumeOrder = 0; volumeOrder < m_singleCopyVolumeNumber; ++volumeOrder) {
-        HCP_Log(INFO, MODULE) << "the copy number is:" << m_orderNumberForCopies << ".   the volume number is: "
+        HCP_Log(DEBUG, MODULE) << "the copy number is:" << m_orderNumberForCopies << ".   the volume number is: "
                               << volumeOrder << HCPENDLOG;
         if (GenerateSubJobByDcacheAndFcache(volumeOrder) != Module::SUCCESS) {
             return Module::FAILED;
@@ -948,7 +950,7 @@ int HostRestore::InitGenerateJobInfo()
 bool HostRestore::InitDiskMapInfo()
 {
     std::string extJsonString = m_restoreJobInfo->extendInfo;
-    INFOLOG("Extend info json string: %s", extJsonString.c_str());
+    DBGLOG("Extend info json string: %s", extJsonString.c_str());
     Json::Value value;
     if (!Module::JsonHelper::JsonStringToJsonValue(extJsonString, value)) {
         ERRLOG("Convert to extJsonValue failed.");
@@ -1006,7 +1008,7 @@ bool HostRestore::OSConfigRestore()
     INFOLOG("Exit cleaning residual lvm pv/vg/lv");
     // dmsetup remove_all
     cmd = "dmsetup remove_all";
-    INFOLOG("dmsetup remove_all");
+    DBGLOG("dmsetup remove_all");
     if (Module::runShellCmdWithOutput(INFO, MODULE, 0, cmd, {}, output, errput) != 0) {
         WARNLOG("dmsetup remove_all failed, cmd:%s", cmd.c_str());
     }
@@ -2328,6 +2330,21 @@ string HostRestore::GetLastCtrlPath()
     return path;
 }
 
+void HostRestore::AddSubJobToChannelMgr()
+{
+    string jobId = GetParentJobId();
+    string subJobId = GetSubJobId();
+    ChannelManager::GetInstance().AddSubJob(jobId, subJobId);
+}
+
+void HostRestore::RemoveSubJobFromChannelMgr()
+{
+    string jobId = GetParentJobId();
+    string subJobId = GetSubJobId();
+    ChannelManager::GetInstance().RemoveSubJob(jobId, subJobId);
+    INFOLOG("remove subJob from map, jobId: %s, subJobId: %s", jobId.c_str(), subJobId.c_str());
+}
+
 void HostRestore::UpdateTaskInfo()
 {
     INFOLOG("==== UpdateTaskInfo thread start ====");
@@ -2370,6 +2387,8 @@ void HostRestore::FillCommonParams(CommonParams &commonParams, size_t subJobRequ
 #ifdef WIN32
     HostBackupCopy hostBackupCopy;
     ReadBackupCopyInfo(hostBackupCopy);
+    commonParams.adsProcessType = GetAdsProcessTypeFromConf();
+    //如果是1.5.0以及之前的副本，则必须使用ads_process_type_from_backup
     if (hostBackupCopy.m_adsmetaFileVersion == 0) {
         commonParams.adsProcessType = AdsProcessType::ADS_PROCESS_TYPE_FROM_BACKUP;
     }

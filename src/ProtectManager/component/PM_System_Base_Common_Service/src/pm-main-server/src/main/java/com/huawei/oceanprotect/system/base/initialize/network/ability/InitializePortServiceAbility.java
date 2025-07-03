@@ -76,6 +76,7 @@ import openbackup.system.base.common.constants.StorageCommonErrorCode;
 import openbackup.system.base.common.enums.AddressFamily;
 import openbackup.system.base.common.enums.DeployTypeEnum;
 import openbackup.system.base.common.enums.IpType;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.exception.DeviceManagerException;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.CommonUtil;
@@ -89,6 +90,7 @@ import openbackup.system.base.sdk.system.PortService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.NetworkService;
 import openbackup.system.base.util.OpServiceUtil;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -123,13 +125,18 @@ public class InitializePortServiceAbility implements InitializePortService, Port
 
     private static final String SEMICOLONS = ";";
 
-    private static final Integer MAX_RETRY_COUNT = 3;
+    private static final Integer MAX_RETRY_COUNT;
 
     private static final Set<Long> CONVERT_TO_OP_BUSY_SET = Sets.newHashSet(
         StorageCommonErrorCode.SYSTEM_BUSY_RETRY_LATER, StorageCommonErrorCode.SYSTEM_BUSY,
         StorageCommonErrorCode.MESSAGE_TIME_OUT);
 
     private static final int FAILOVERGROUP_TYPE = 3;
+
+    static {
+        MAX_RETRY_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.INIT_MODULE,
+                "MAX_RETRY_COUNT", 3);
+    }
 
     @Autowired
     private InitNetworkConfigMapper initNetworkConfigMapper;
@@ -1489,8 +1496,6 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         List<LogicPortAddRequest> dmLogicPortList, DeviceNetworkInfo deviceNetworkInfo) {
         Map<String, LogicPortAddRequest> dmLogicPortMap = dmLogicPortList.stream()
             .collect(Collectors.toMap(LogicPortAddRequest::getName, logicPortAddRequest -> logicPortAddRequest));
-        Map<String, LogicPortAddRequest> dmIdLogicPortMap = dmLogicPortList.stream()
-            .collect(Collectors.toMap(LogicPortAddRequest::getId, logicPortAddRequest -> logicPortAddRequest));
         Map<String, PortRole> dbPortMapFitered = dbServicePortList.stream()
             .filter(port -> !VerifyUtil.isEmpty(port.getRole()))
             .collect(Collectors.toMap(ServicePortPo::getId, ServicePortPo::getRole));
@@ -1502,7 +1507,7 @@ public class InitializePortServiceAbility implements InitializePortService, Port
             fillPropertiesFromDm(dmLogicPortMap, logicPort);
             fillPropertiesFromCm(deviceNetworkInfo, logicPort);
             fillPropertiesFromDb(dbPortMapFitered, logicPort);
-            fillIsWorkedFromAll(servicePort, dmIdLogicPortMap, netWorkIpRouteMap, logicPort);
+            fillIsWorkedFromAll(servicePort, dmLogicPortMap, netWorkIpRouteMap, logicPort);
             mappingProperties(logicPort);
             return logicPort;
         }).collect(Collectors.toList());
@@ -1543,14 +1548,14 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         return netWorkLogicIps;
     }
 
-    private void fillIsWorkedFromAll(ServicePortPo dbServicePort, Map<String, LogicPortAddRequest> dmIdLogicPortMap,
+    private void fillIsWorkedFromAll(ServicePortPo dbServicePort, Map<String, LogicPortAddRequest> dmLogicPortMap,
         Map<String, NetWorkIpRoute> netWorkIpRouteMap, LogicPortDto logicPort) {
         List<NetWorkRouteInfo> dmRouteList = getDmRouteInfos(logicPort);
         String dmIp;
         String dmMask;
         String dmGateway;
-        if (dmIdLogicPortMap.containsKey(dbServicePort.getId())) {
-            LogicPortAddRequest logicPortAddRequest = dmIdLogicPortMap.get(dbServicePort.getId());
+        if (dmLogicPortMap.containsKey(dbServicePort.getName())) {
+            LogicPortAddRequest logicPortAddRequest = dmLogicPortMap.get(dbServicePort.getName());
             log.info("DeviceManager logic port name is : {}, id : {}", logicPortAddRequest.getName(),
                 logicPortAddRequest.getId());
             if (VerifyUtil.isEmpty(logicPortAddRequest.getIpv4Addr())) {
@@ -1587,6 +1592,7 @@ public class InitializePortServiceAbility implements InitializePortService, Port
             }
             dmRouteList.sort(Comparator.comparing(NetWorkRouteInfo::hashCode));
             ipRoute.getRoutes().sort(Comparator.comparing(NetWorkRouteInfo::hashCode));
+
             if (dmRouteList.toString().equals(ipRoute.getRoutes().toString())) {
                 logicPort.setValid(true);
                 log.info("The current logic port is valid, ip is : {}", dmIp);
@@ -1693,6 +1699,22 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         writePortInfoIntoDb();
         writePortNameIntoDb();
         log.info("End write port info into db.");
+    }
+
+    @Override
+    public void updateInitConfigByTypeAndEsn(LogicPortAddRequest newLogicPortAddRequest, String esn) {
+        ServicePortPo servicePortPo = logicPortConvertToServicePort(newLogicPortAddRequest);
+        InitConfigInfo updateInitConfigInfo = convertToInitConfig(servicePortPo.getName(),
+            JSONObject.writeValueAsString(servicePortPo), esn);
+        initNetworkConfigMapper.updateInitConfigByEsnAndType(updateInitConfigInfo);
+    }
+
+    private InitConfigInfo convertToInitConfig(String initType, String initValue, String esn) {
+        InitConfigInfo initConfigInfo = new InitConfigInfo();
+        initConfigInfo.setInitType(initType);
+        initConfigInfo.setInitValue(initValue);
+        initConfigInfo.setEsn(esn);
+        return initConfigInfo;
     }
 
     private void writePortNameIntoDb() {

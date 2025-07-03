@@ -845,6 +845,7 @@
   "file_plugin_host_restore_data_start_label": "Start restore fileset data.",
   "file_plugin_host_restore_scan_data_completed_label": "Fileset scanning is in complete.To be restore:{0}directories,{1}files,{2}data.",
   "file_plugin_host_livemount_execute_script_failed": "Failed to execute the live mount script.",
+  "file_plugin_host_restore_no_space_label": "Insufficient space in the target restoration location.",
   "file_plugin_report_failure_record_file_label": "The list of failed files is stored in the client directory: {0}",
   "file_plugin_host_livemount_cifs_mountinfo_label": "Live mount info. Use the command: net use {mount_driver} {0} to manually mount on a Windows host.",
   "file_plugin_volume_backup_volume_not_mounted_warning_label": "Volume {0} is not mounted. Live mount, indexing, and fine-grained recovery operations will not be performed.",
@@ -1505,11 +1506,17 @@
   "dee_restore_job_reach_limit_label": "The number of concurrent file restoration jobs has reached the upper limit ({0}).",
   "job_log_e6000_backup_failed_to_full_label": "Since the last backup job failed, this job will perform a full backup.",
   "dme_enable_secondary_filesystem_protection_failed_label": "Secondary resource protection fails to be enabled for the file system. Remote replication pair ID: {0}.Suggestions: Log in to DeviceManager, choose Data Protection > Protection Entity > Namespace or Dtree. In the row of the target resource on the Remote Replication Pair tab page, choose More > Enable Protection for Secondary Resource.",
-  "dee_restore_job_reach_limit_label": "The number of concurrent file restoration jobs has reached the upper limit ({0}).",
   "job_log_update_ntp_config_job_start_label": "Start updating NTP configuration.",
   "job_log_update_ntp_config_job_success_label": "Succeeded in updating NTP configuration.",
   "job_log_node_update_ntp_config_job_fail_label": "Failed to update the NTP configuration on node ({0}).",
   "job_log_update_ntp_config_job_fail_label": "Failed to update NTP configuration.",
   "job_log_rollback_update_ntp_config_job_success_label": "Rolled back NTP configuration successfully.",
-  "job_log_rollback_update_ntp_config_job_fail_label": "Failed to roll back NTP configuration."
+  "job_log_rollback_update_ntp_config_job_fail_label": "Failed to roll back NTP configuration.",
+  "k8s_pvc_pre_registered_image_name_illegal_label": "Image name {0} of the registered CSI cluster is invalid. Register a new cluster.",
+  "job_log_modify_ip_success_label": "Succeeded in protecting resource {0}",
+  "job_log_modify_ip_fail_label": "Failed to protect resource {0}.",
+  "job_log_agent_start_check_host_modification_label": "Started to check before client update.",
+  "job_log_agent_start_check_host_modification_not_modified_label": "The check passed.",
+  "job_log_agent_start_check_host_modification_modified_label": "The MD5 value of a file changed.",
+  "job_log_agent_failed_check_host_modification_modified_label": "Failed to perform the check job."
 }

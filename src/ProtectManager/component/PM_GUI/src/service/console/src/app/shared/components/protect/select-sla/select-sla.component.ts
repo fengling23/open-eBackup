@@ -601,30 +601,29 @@ export class SelectSlaComponent implements OnInit {
 
   getDataWormStatus(data) {
     const resourceIdList = _map(isArray(data) ? data : [data], 'uuid');
+    const chunkMaxNum = this.appUtilsService.isHcsUser ? 80 : 100;
     // 因为接口最多一次查100个，所以判断一下
-    if (size(resourceIdList) > 100) {
-      const chunks = this.chunkArray(resourceIdList, 100);
-      each(chunks, item => {
-        this.getWormStatus({
-          resourceIds: item
-        });
-      });
-    } else {
+    const chunks = this.chunkArray(resourceIdList, chunkMaxNum);
+    each(chunks, item => {
       this.getWormStatus({
-        resourceIds: resourceIdList
+        resourceIds: item
       });
-    }
+    });
   }
 
   private getWormStatus(resourceParams) {
     this.antiRansomwarePolicyApiService
       .ShowAntiRansomwarePolicies(resourceParams)
       .subscribe(res => {
-        this.isWormData = !!find(res.records, item => item.schedule.setWorm);
-        this.hasRansomware = !!find(
-          res.records,
-          item => item.schedule.needDetect
-        );
+        if (!this.isWormData) {
+          this.isWormData = !!find(res.records, item => item.schedule.setWorm);
+        }
+        if (!this.hasRansomware) {
+          this.hasRansomware = !!find(
+            res.records,
+            item => item.schedule.needDetect
+          );
+        }
         if (!this.hasAggregationApp) {
           return;
         }

@@ -21,20 +21,20 @@
 namespace FilePlugin {
 class ChannelManager {
 public:
-    static ChannelManager& getInstance();
+    static ChannelManager& GetInstance();
     ChannelManager(const ChannelManager&) = delete;
     ChannelManager& operator=(const ChannelManager&) = delete;
 
     // 添加subJobId到指定的jobId
+    void AddSubJob(const std::string& jobId, const std::string& subJobId);
     // 返回true表示成功，false表示达到上限（busy）
-    bool addSubJob(const std::string& jobId, const std::string& subJobId, const std::string& numOfChannels);
-
+    bool AcceptSubJob(const std::string& jobId, const std::string& subJobId, const std::string& numOfChannels);
     // 移除subJobId
-    void removeSubJob(const std::string& jobId, const std::string& subJobId);
+    void RemoveSubJob(const std::string& jobId, const std::string& subJobId);
 
-    void printSubJobs(const std::string& jobId);
+    void PrintSubJobs(const std::string& jobId);
 
-    int getSubJobCount(const std::string& jobId);
+    int GetSubJobCount(const std::string& jobId);
 
 private:
     ChannelManager();

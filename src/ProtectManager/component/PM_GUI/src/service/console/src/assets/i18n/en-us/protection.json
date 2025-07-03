@@ -744,6 +744,7 @@
   "protection_sla_association_resource_desc_label": "Resources associated with the SLA are only displayed in the source cluster for remote replication.",
   "protection_client_registration_label": "Install Client",
   "protection_update_agent_label": "Update Client",
+  "protection_check_update_agent_label": "Check Before Client Update",
   "protection_update_agent_tip_label": "{0} hosts can be upgraded. Select the hosts to be upgraded.",
   "protection_upgrade_type_label": "Target Version",
   "protection_uploaded_agent_file_label": "Uploaded Clients",
@@ -1640,6 +1641,10 @@
   "protection_fileset_channels_tips_label": "The more the channels, the better the backup performance. However, more memory of the production host will be occupied. Each channel occupies about 200 MB memory.",
   "protection_nasshare_channels_tips_label": "More channels indicate better backup performance and a higher NAS share access rate. However, more CPUs and memory of the client will be occupied. Each channel occupies about 200 MB memory.",
   "protection_x3000_channels_tips_label": "Due to resource limitation, when the OceanProtect X3000 Appliance uses the built-in client, the maximum number of channels is 15.",
+  "protection_control_file_size_label": "To-Be-Scanned File Size",
+  "protection_control_file_size_tip_label": "A corresponding subjob is generated after the specified file size is scanned.",
+  "protection_control_file_count_label": "To-Be-Scanned File Quantity",
+  "protection_control_file_count_tip_label": "A corresponding subjob is generated after the specified number of files is scanned.",
   "protection_delete_archive_log_label": "Archive Log Deletion",
   "protection_delete_archive_log_tips_label": "After this function is enabled, all historical archive logs backed up one hour before the end time of the last log backup will be automatically deleted when log backup is complete.",
   "protection_goldendb_accountname_tips_label": "Account name corresponding to the selected instance on the GoldenDB account management page.",
@@ -1737,7 +1742,7 @@
   "protection_kubernetes_ip_tip_label": "Management IP address of the Kubernetes cluster.",
   "protection_kubernetes_ip_port_label": "Management port of the Kubernetes cluster.",
   "protection_kubernetes_pod_tag_label": "Backup Image Name and Tag",
-  "protection_kubernetes_pod_tag_vaild_label": "The tag starts and ends with a letter or number, and consists of letters, numbers, \"_\", \"-\", and \".\", and cannot exceed 63 characters. The backup Pod image name and the tag are separated by \":\".",
+  "protection_kubernetes_pod_tag_vaild_label": "The tag starts and ends with a letter or number, and consists of letters, numbers, \"_\", \"-\", and \".\", and cannot exceed 63 characters. The backup image name and the tag are separated by \":\".",
   "protection_kubernetes_node_task_label": "Backup Jobs on a Single Node",
   "protection_internal_cluster_label": "Internal Cluster",
   "protection_selected_restore_file_label": "Please select the file to restore",
@@ -2527,5 +2532,6 @@
   "protection_overwrite_policy_aps_help_label": "Whether the system automatically overwrites the SLAs associated with newly added cloud servers in the AZ after resource scanning.",
   "protection_overwrite_policy_group_help_label": "Whether to automatically overwrite the SLAs associated with VMs in a VM group when a protection policy is created or modified for the VM group.",
   "protection_file_tree_e1000_tip_label": "If there are more than 10,000 files in the selected directory, the system may time out, preventing you from selecting files or folders to be restored from the directory. In this case, you are advised to manually enter paths.",
-  "protection_file_tree_tip_label": "If there are more than one million files in the selected directory, the system may time out, preventing you from selecting files or folders to be restored from the directory. In this case, you are advised to manually enter paths."
+  "protection_file_tree_tip_label": "If there are more than one million files in the selected directory, the system may time out, preventing you from selecting files or folders to be restored from the directory. In this case, you are advised to manually enter paths.",
+  "protection_ha_select_tip_label": "Select a node whose Internal Communication Network IP Address 1 has been set as the standby node."
 }

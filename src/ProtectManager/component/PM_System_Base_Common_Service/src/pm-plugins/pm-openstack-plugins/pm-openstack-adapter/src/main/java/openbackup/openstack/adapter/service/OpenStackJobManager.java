@@ -15,6 +15,7 @@ package openbackup.openstack.adapter.service;
 import com.huawei.oceanprotect.job.sdk.JobService;
 
 import lombok.extern.slf4j.Slf4j;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.model.PageListResponse;
 import openbackup.system.base.common.model.PagingParamRequest;
 import openbackup.system.base.common.model.SortingParamRequest;
@@ -23,6 +24,7 @@ import openbackup.system.base.common.model.job.request.QueryJobRequest;
 import openbackup.system.base.common.utils.CommonUtil;
 import openbackup.system.base.sdk.job.model.JobStatusEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.springframework.stereotype.Component;
 
@@ -40,7 +42,12 @@ import java.util.Optional;
 public class OpenStackJobManager {
     private static final String START_TIME = "start_time";
     private static final String DESC_ORDER_TYPE = "desc";
-    private static final long MAX_WAIT_TIME = 5 * 60 * 1000L; // 5分钟毫秒数
+    private static final long MAX_WAIT_TIME; // 5分钟毫秒数
+
+    static {
+        MAX_WAIT_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "MAX_WAIT_TIME", 5 * 60 * 1000L);
+    }
 
     private final JobService jobService;
 

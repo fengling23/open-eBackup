@@ -38,6 +38,7 @@ namespace {
     constexpr uint16_t ERR_MAS_LEN = 256;
     constexpr uint64_t NUM1024 = 1024;
     constexpr uint64_t NUM1 = 1;
+    constexpr uint64_t NUM2 = 2;
     constexpr uint8_t TIMES1 = 1;
     const uint64_t DEFAULT_MAX_FAILURE_RECORDS_NUM = 1000000; /* take about 200MB disk space */
     const std::string DEFAULT_FAILURE_DEFAULT_ROOT =
@@ -542,6 +543,18 @@ uint64_t HostCommonService::CalculateSizeInKB(uint64_t bytes) const
         return NUM1;
     }
     return kiloBytes;
+}
+
+AdsProcessType HostCommonService::GetAdsProcessTypeFromConf()
+{
+    int adsProcessTemp = Module::ConfigReader::getInt("FilePluginConfig", "ADS_PROCESS_TYPE");
+    if (adsProcessTemp == 1) {
+        return AdsProcessType::ADS_PROCESS_TYPE_FROM_SCANNER;
+    } else if (adsProcessTemp == NUM2) {
+        return AdsProcessType::ADS_PROCESS_TYPE_FROM_BACKUP;
+    } else {
+        return AdsProcessType::NONE;
+    }
 }
 
 bool HostCommonService::SetNumOfChannels(const std::string& channelCntStr) const

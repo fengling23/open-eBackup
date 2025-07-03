@@ -111,6 +111,16 @@ export const DataMap = {
       label: 'CDP'
     }
   },
+  bandwidthType: {
+    physic: {
+      value: 1,
+      label: 'common_physical_bandwidth_label'
+    },
+    logic: {
+      value: 2,
+      label: 'common_logical_bandwidth_label'
+    }
+  },
   resource_LinkStatus: {
     normal: {
       value: 1,
@@ -1184,6 +1194,10 @@ export const DataMap = {
     protect_agent_update: {
       value: 'protect_agent_update',
       label: 'common_agent_update_label'
+    },
+    agent_check_modification: {
+      value: 'agent_check_modification',
+      label: 'common_check_agent_update_label'
     },
     resource_scan: {
       value: 'resource_scan',
@@ -7475,7 +7489,7 @@ export const DataMap = {
     },
     applicationTemplate: {
       value: 1,
-      label: 'common_template_label'
+      label: 'common_template_single_label'
     }
   },
   Archival_Protocol: {

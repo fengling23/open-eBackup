@@ -83,6 +83,14 @@
                  left join environments as re on r.root_uuid = re.uuid
     </sql>
 
+    <update id="updateResourceUserId">
+        update resources set user_id = #{userId},authorized_user = #{userName}  where uuid in
+        <foreach collection="resourceIdList" item="item" index="index"
+                 open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
     <select id="queryResourcesByUserId"
             resultMap="BaseResultMap">
         <include refid="SELECT_SQL"/>

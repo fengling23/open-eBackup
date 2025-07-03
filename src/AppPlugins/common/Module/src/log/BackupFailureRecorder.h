@@ -35,6 +35,8 @@ namespace Module {
  *  These *.csv file will be merged at the post job stage, processed by AppPlugin
  */
 
+constexpr uint64_t MAX_FAILED_FILE_RECORDS = 10000;
+
 struct BackupFailureRecord {
     std::string     subTaskID;
     uint64_t        timestamp; /* unix timestamp in sec */
@@ -108,7 +110,7 @@ private:
     std::string                         m_jobID;
     std::string                         m_subTaskID;
     size_t                              m_bufferMax; /* max num to keep one batch record in memory*/
-    uint64_t                            m_recordMax; /* max num of records this instance can produce */
+    uint64_t                            m_recordMax = MAX_FAILED_FILE_RECORDS; /* max num of records this instance can produce */
     std::string                         m_filepath; /* path of the csv file produced by this instance */
 
     /* mutable member */

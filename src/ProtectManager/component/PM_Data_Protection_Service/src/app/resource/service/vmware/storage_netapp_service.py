@@ -55,9 +55,7 @@ class StorageNetAppService:
         self.session.headers.update({'Authorization': 'Basic ' + str(authorization)})
         res = self.session.get(f'https://{self.storage_ip}/api/cluster', timeout=20)
         if res.status_code == http.HTTPStatus.OK:
-            data = json.loads(res.text)
-            management_interfaces = data.get('management_interfaces', {})
-            management_ip = management_interfaces[0].get('ip').get('address')
+            log.info(f"Login NetApp success storage ip: {self.storage_ip}.")
         else:
             log.error(f"Failed to login NetApp storage: {self.storage_ip}.")
             raise EmeiStorBizException(CommonErrorCodes.STORAGE_PARAM_ERROR, message="Login storage failed.")

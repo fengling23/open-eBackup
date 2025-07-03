@@ -61,8 +61,15 @@
         </lv-form-item>
       </lv-form>
       <!-- 恢复对象表格 -->
-      <div class="source-table file-level-restore-tree" *ngIf="pathMode === modeMap.fromTree">
-        <ng-container *ngTemplateOutlet="allFileTreeData"> </ng-container>
+      <div class="source-table" *ngIf="pathMode === modeMap.fromTree"
+        [ngClass]="{'file-level-restore-tree': !isFileLevelWindow}">
+        <ng-container *ngIf="isFileLevelWindow; else elseFileLevelTemplate">
+          <aui-file-level-window [copy]="rowCopy"
+            (tableSelectionChange)="tableSelectionChange($event)"></aui-file-level-window>
+        </ng-container>
+        <ng-template #elseFileLevelTemplate>
+          <ng-container *ngTemplateOutlet="allFileTreeData"> </ng-container>
+        </ng-template>
         <lv-group lvGutter="8px" class="select-count" *ngIf="selectedLength > 0 ">
           <span class="aui-text-label">{{
             'common_selected_label' | i18n: []:true

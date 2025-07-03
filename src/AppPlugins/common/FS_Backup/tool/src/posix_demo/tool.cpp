@@ -21,6 +21,7 @@
 #include "log/Log.h"
 #include "Path.h"
 #include "ThreadPoolFactory.h"
+#include "securec.h"
 
 using namespace std;
 using namespace FS_Backup;
@@ -194,7 +195,11 @@ unsigned long GetTimestamp()
 string FormatDouble(double d)
 {
     char cstr[1024] = { 0 };
-    sprintf(cstr, "%.2f", d);
+    errno_t err = sprintf_s(cstr, "%.2f", d);
+    if (err <= EOK) {
+        HCP_Log(ERR, MODULE) << "sprintf_s failed." << HCPENDLOG;
+        return "";
+    }
     string str(cstr);
     return str;
 }

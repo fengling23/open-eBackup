@@ -104,6 +104,8 @@ export interface TableConfig {
     filterChangeBefore?: () => any;
     // 滚动回调事件
     scrollEnd?: () => any;
+    // 自定义排序事件
+    customSortChange?: (sort) => any;
   };
 }
 

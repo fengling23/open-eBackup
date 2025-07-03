@@ -469,7 +469,7 @@ TEST_F(ObjectBackupTest, TestBackupGenSqlite)
     EXPECT_TRUE(BackupMgr::MergedbFile(g_backupPath, isComplete) == Module::SUCCESS);
     EXPECT_TRUE(isComplete);
 
-    std::string sqliteFile = g_backupPath + "/sqlite/" + BUCKETNAME + "/dir_0/copymetadata.sqlite";
+    std::string sqliteFile = g_backupResult + "/sqlite/" + BUCKETNAME + "/dir_0/copymetadata.sqlite";
     EXPECT_TRUE(Module::CFile::FileExist(sqliteFile));
     CheckBackupResult();
 }

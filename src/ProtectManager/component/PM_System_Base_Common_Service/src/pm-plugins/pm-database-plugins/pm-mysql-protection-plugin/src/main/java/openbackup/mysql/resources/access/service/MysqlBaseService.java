@@ -91,8 +91,7 @@ public class MysqlBaseService {
      * @param instanceResourceService 实例资源服务
      */
     public MysqlBaseService(ResourceService resourceService, AgentUnifiedService agentUnifiedService,
-        EncryptorService encryptorService,
-        InstanceResourceService instanceResourceService) {
+        EncryptorService encryptorService, InstanceResourceService instanceResourceService) {
         this.resourceService = resourceService;
         this.agentUnifiedService = agentUnifiedService;
         this.encryptorService = encryptorService;
@@ -176,24 +175,12 @@ public class MysqlBaseService {
 
     private void setNodeEnvExtendInfo(TaskEnvironment nodeEnv, ProtectedResource singleInstanceResource) {
         Map<String, String> nodeEnvExtendInfo = nodeEnv.getExtendInfo();
+        Map<String, String> extendInfo = singleInstanceResource.getExtendInfo();
+        nodeEnvExtendInfo.putAll(extendInfo);
         nodeEnvExtendInfo.put(DatabaseConstants.DATA_DIR,
             encryptorService.decrypt(singleInstanceResource.getExtendInfo().get(DatabaseConstants.DATA_DIR)));
         nodeEnvExtendInfo.put(MysqlConstants.LOG_BIN_INDEX_PATH,
             encryptorService.decrypt(singleInstanceResource.getExtendInfo().get(MysqlConstants.LOG_BIN_INDEX_PATH)));
-        nodeEnvExtendInfo.put(MysqlConstants.INSTANCE_IP,
-            singleInstanceResource.getExtendInfo().get(MysqlConstants.INSTANCE_IP));
-        nodeEnvExtendInfo.put(DatabaseConstants.ROLE,
-            singleInstanceResource.getExtendInfo().get(DatabaseConstants.ROLE));
-        nodeEnvExtendInfo.put(MysqlConstants.MYSQL_SERVICE_NAME,
-            singleInstanceResource.getExtendInfo().get(MysqlConstants.MYSQL_SERVICE_NAME));
-        nodeEnvExtendInfo.put(MysqlConstants.MYSQL_SYSTEM_SERVICE_TYPE,
-            singleInstanceResource.getExtendInfo().get(MysqlConstants.MYSQL_SYSTEM_SERVICE_TYPE));
-        nodeEnvExtendInfo.put(MysqlConstants.MASTER_INFO,
-            singleInstanceResource.getExtendInfo().get(MysqlConstants.MASTER_INFO));
-        nodeEnvExtendInfo.put(DatabaseConstants.CHARSET,
-            singleInstanceResource.getExtendInfo().getOrDefault(DatabaseConstants.CHARSET, ""));
-        nodeEnvExtendInfo.put(MysqlConstants.MY_CNF_PATH,
-            singleInstanceResource.getExtendInfo().getOrDefault(MysqlConstants.MY_CNF_PATH, ""));
     }
 
     /**

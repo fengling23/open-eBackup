@@ -57,6 +57,8 @@ public:
     // callback function (dump path, crash cause, stacktrace)
     using WinCallbackType = void(const std::string&, const std::string&, const std::vector<StackFrame>& frames);
     static std::function<WinCallbackType> Win32CrashHandler;
+    static void CleanOldDumpFiles(const std::string& dumpFileRootPath, size_t maxFiles = 10);
+    static void logErrorToFile(const std::string& dumpFileRootPath, const std::string& errorMsg);
 };
 
 }

@@ -45,14 +45,27 @@ HardlinkCtrlParser::HardlinkCtrlParser(Params params) : FileParser(false)
     m_header.backupType = params.backupType;
     m_maxFileSize = params.maxCtrlFileSize;
 
-    DBGLOG("Hardlink params - maxEntriesPerFile: %u, minEntriesPerFile: %u, m_ctrlFileTimeElapsed: %u,",
-        " maxDataSize: %u, minDataSize: %u ,m_ctlFileName: %s, taskId: %s, backupType: %s, nasServer: %s,",
-        " nasSharePath: %s, proto: %s, protoVersion: %s",
-        params.maxEntriesPerFile, params.minEntriesPerFile, params.ctrlFileTimeElapsed, params.maxDataSize,
-        params.minDataSize, params.ctlFileName.c_str(), params.taskId.c_str(), params.backupType.c_str(),
-        params.nasServer.c_str(), params.nasSharePath.c_str(),
-        params.proto.c_str(), params.protoVersion.c_str());
+    LogHardlinkparamsInfo(params);
 }
+
+void HardlinkCtrlParser::LogHardlinkparamsInfo(const Params& params)
+    {
+        std::stringstream logMessage;
+        logMessage << "maxEntriesPerFile:" << params.maxEntriesPerFile << ", "
+            << "minEntriesPerFile: " << params.minEntriesPerFile << ", "
+            << "m_ctrlFileTimeElapsed: " << params.ctrlFileTimeElapsed << ", "
+            << "maxDataSize: " << params.maxDataSize << ", "
+            << "minDataSize: " << params.minDataSize << ", "
+            << "m_ctlFileName: " << params.ctlFileName << ", "
+            << "taskId: " << params.taskId << ", "
+            << "backupType: " << params.backupType << ", "
+            << "nasServer: " << params.nasServer << ", "
+            << "nasSharePath: " << params.nasSharePath << ", "
+            << "proto: " << params.proto <<", "
+            << "protoVersion: " << params.protoVersion;
+        std::string logMessageresult = logMessage.str();
+        DBGLOG("Hardlink params - %s", logMessageresult.c_str());
+    }
 
 HardlinkCtrlParser::HardlinkCtrlParser(std::string ctlFileName) : FileParser(false)
 {

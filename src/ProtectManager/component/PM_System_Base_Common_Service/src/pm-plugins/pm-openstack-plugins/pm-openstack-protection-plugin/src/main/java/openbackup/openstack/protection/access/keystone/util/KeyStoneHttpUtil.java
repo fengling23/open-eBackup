@@ -22,10 +22,12 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import openbackup.system.base.common.constants.CommonErrorCode;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.rest.CommonX509TrustHandler;
 import openbackup.system.base.common.scurity.BcmX509TrustManager;
 import openbackup.system.base.common.utils.ExceptionUtil;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.bouncycastle.util.Arrays;
 
@@ -50,13 +52,20 @@ public class KeyStoneHttpUtil {
 
     private static final int[] SUCCESS_CODES = {200, 201};
 
-    private static final int CONNECT_TIMEOUT = 30;
+    private static final int CONNECT_TIMEOUT;
 
-    private static final int READ_TIMEOUT = 30;
+    private static final int READ_TIMEOUT;
 
-    private static final int CALL_TIMEOUT = 120;
+    private static final int CALL_TIMEOUT;
 
     static {
+        CONNECT_TIMEOUT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "CONNECT_TIMEOUT", 30);
+        READ_TIMEOUT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "READ_TIMEOUT", 30);
+        CALL_TIMEOUT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "CALL_TIMEOUT", 120);
+
         TrustManager[] trustManagers = new TrustManager[]{new BcmX509TrustManager(new CommonX509TrustHandler())};
         SSLContext sslContext;
         try {
