@@ -320,11 +320,18 @@ static const mp_string INSTALL_OPERATOR = "install";
 static const mp_string UNINSTALL_OPERATOR = "uninstall";
 static const mp_string CHANGE_USER_OPERATOR = "changeUser";
 static const mp_string RUN_OPERATOR = "run";
+static const mp_string NETWORK_SERVICE_NAME = "NT AUTHORITY\\NetworkService";
+static const mp_string NETWORK_SERVICE_USER = "NetworkService";
 
 // 进程pid文件
 static const mp_string AGENT_PID = "rdagent.pid";
 static const mp_string NGINX_PID = "nginx.pid";
 static const mp_string MONITOR_PID = "monitor.pid";
+
+// vmware moref
+static const mp_string VMWARE_MOREF = "VmMoref";
+static const mp_string DEFAUTL_INVAILID_MOREF = "Invalid";
+static const mp_string VMTOOLSD_NO_VALUE_FOUND = "No value found";
 
 // host SN文件名
 static const mp_string HOSTSN_FILE = "HostSN";

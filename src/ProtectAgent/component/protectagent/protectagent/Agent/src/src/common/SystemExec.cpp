@@ -28,6 +28,7 @@ namespace {
 const mp_int32 SYSTEM_EXEC_NUM_256 = 256;
 const mp_int32 SYSTEM_EXEC_NUM_1000 = 1000;
 #ifdef WIN32
+const mp_int32 SYSTEM_EXEC_NUM_900 = 900;
 const mp_int32 SYSTEM_EXEC_NUM_3600 = 3600;
 const mp_int32 MAX_READ_BUF_SIZE = 4096;
 #endif
@@ -239,7 +240,7 @@ mp_int32 CSystemExec::ExecSystemWithoutEchoWin(const mp_string& strLogCmd,
 
     // time is 1000 hours
     if (WAIT_TIMEOUT == WaitForSingleObject(stProcessInfo.hProcess,
-        SYSTEM_EXEC_NUM_1000 * SYSTEM_EXEC_NUM_3600 * SYSTEM_EXEC_NUM_1000)) {
+        SYSTEM_EXEC_NUM_1000 * SYSTEM_EXEC_NUM_900)) {
         COMMLOG(OS_LOG_ERROR, "WaitForSingleObject timeout");
         iRet = MP_FAILED;
     } else {
@@ -305,7 +306,7 @@ mp_int32 CSystemExec::ExecSystemWithoutEchoEnvWin(
 
     COMMLOG(OS_LOG_DEBUG, "ExecSystemWithoutEchoEnvWin：Begin WaitForSingleObject");
 
-    if (WAIT_TIMEOUT == WaitForSingleObject(stProcessInfo.hProcess, SYSTEM_EXEC_NUM_1000 * SYSTEM_EXEC_NUM_3600)) {
+    if (WAIT_TIMEOUT == WaitForSingleObject(stProcessInfo.hProcess, SYSTEM_EXEC_NUM_1000 * SYSTEM_EXEC_NUM_900)) {
         COMMLOG(OS_LOG_ERROR, "WaitForSingleObject timeout");
         iRet = MP_FAILED;
     } else {

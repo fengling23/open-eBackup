@@ -45,12 +45,11 @@ int64_t rawReader::readDisk(void *buf, int64_t offset, int64_t count)
 
     int64_t align_offset = newoffset / AFS_SECTOR_SEZE;
     int64_t remain_offset = newoffset % AFS_SECTOR_SEZE;
-    int64_t real_size = count;
-
-    if (0 != remain_offset) {
+    int64_t real_size = count + remain_offset;
+    if (real_size % AFS_SECTOR_SEZE != 0) {
         // 多读一个扇区
         real_size += AFS_SECTOR_SEZE;
-        AFS_TRACE_OUT_DBG("remain_offset != 0");
+        AFS_TRACE_OUT_DBG("real_size != 0");
     }
 
     if (real_size <= 0) {

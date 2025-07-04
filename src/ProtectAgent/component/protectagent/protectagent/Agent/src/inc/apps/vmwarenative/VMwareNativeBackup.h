@@ -81,10 +81,8 @@ public:
         Json::Value &respBody);
     mp_int32 CleanupResources(const mp_string &msgBody, const mp_string &connIp, mp_uint16 connPort, mp_string &taskId,
         Json::Value &respBody);
-    mp_int32 VmfsCheckTool(const mp_string &msgBody, mp_string &taskId);
-    mp_int32 VmfsMount(const mp_string &msgBody, mp_string &taskId, Json::Value &respBody);
-    mp_int32 VmfsUmount(const mp_string &msgBody, mp_string &taskId);
     mp_bool AgentRestartRecently();
+    mp_bool DPRestartRecently();
     mp_int32 GetStorageLayerNasMountParams(const Json::Value &jsonMsgBody, mp_string &storeIp,
         mp_string &sharePath, mp_string &nasStorageType, mp_string &diskId);
     mp_int32 StorageLayerNasMount(const mp_string &msgBody, mp_string &taskId, Json::Value &respBody);

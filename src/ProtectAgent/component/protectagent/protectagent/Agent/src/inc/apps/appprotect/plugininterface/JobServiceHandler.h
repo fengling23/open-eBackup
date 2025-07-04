@@ -28,8 +28,8 @@ public:
     EXTER_ATTACK virtual void AddNewJob(AppProtect::ActionResult& _return, const std::vector<AppProtect::SubJob>& job);
     EXTER_ATTACK virtual void ReportJobDetails(AppProtect::ActionResult& _return,
         const AppProtect::SubJobDetails& jobInfo);
-    EXTER_ATTACK virtual void ReportAsyncJobDetails(AppProtect::ActionResult& _return, const std::string &jobId,
-        mp_int32 code, const AppProtect::ResourceResultByPage& results);
+    EXTER_ATTACK virtual void ReportAsyncJobDetails(AppProtect::ActionResult& _return, const mp_string& jobId,
+        mp_int32 code, const AppProtect::ResourceResultByPage& results, const mp_string& ipLists);
     EXTER_ATTACK virtual void ReportCopyAdditionalInfo(
         AppProtect::ActionResult& _return, const std::string& jobId, const AppProtect::Copy& copy);
     EXTER_ATTACK virtual void ComputerFileLocationInMultiFileSystem(std::map<std::string, std::string>& _return,
@@ -59,16 +59,20 @@ private:
     }
 
     mp_bool IsCurAgentFcOn(const mp_string& data);
+    mp_bool IsDataturboMount(const mp_string& data);
     mp_bool IsSanClientMount(const mp_string& data);
     mp_int32 GetSanClientParam(const Json::Value &extendInfo, Json::Value &sanClientParam);
     mp_string GetLunInfo(const Json::Value& sanClientParam,  mp_string &mountProtocol, const mp_string &repositoryType,
         const mp_string &remotePath);
-    mp_int32 MountDataturboFilesystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo);
+    mp_int32 MountDataturboFilesystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo, mp_string& mountDrive);
     mp_int32 MountNasFilesystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo,
         mp_string& errorMsg, mp_int32& errCode);
     mp_int32 MountFileIoSystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo);
+    void HandleDataturboMountFailed(AppProtect::ActionResult& _return,
+        const AppProtect::PrepareRepositoryByPlugin& mountinfo);
     void HandleRestResult(AppProtect::ActionResult& _return, const HttpResponse& httpResponse);
     void RestoreRepositories(Json::Value &copyValue);
+    mp_string GetUmountSharePath(const StorageRepository& storageRepo) const;
 #ifdef WIN32
     mp_int32 MountCIFS(const AppProtect::PrepareRepositoryByPlugin& mountinfo, std::string& MountDirve);
 #endif
