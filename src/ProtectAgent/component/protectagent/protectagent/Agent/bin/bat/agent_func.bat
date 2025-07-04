@@ -54,7 +54,4 @@ if !filesize! gtr %MAXLOGSIZE% (
     cd ./>"%LOGFILENAME%"
 )
 
-rem set file access
-echo>nul 2>nul Y | Cacls "%LOGFILENAME%" /E /R Users > nul
-
 endlocal

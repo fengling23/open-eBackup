@@ -129,7 +129,7 @@ VMWARE_DISK_RET_CODE VMwareDiskLib::Uninit(const VddkConnectParams &connectParam
     VddkDeadlockCheck::DeadlockCheck check("Uninit");
     std::unique_lock<std::mutex> lock(m_mutex);
     VMWARE_DISK_RET_CODE rc = VIX_OK;
-    auto iter = m_connMap.find(connectParams.vmMoRef);
+    auto iter = m_connMap.find(connectParams.serverName + ":" + connectParams.vmMoRef);
     if (iter != m_connMap.end()) {
         rc = DisConnect(iter->second);
         if (rc != VIX_OK) {
@@ -469,10 +469,11 @@ std::shared_ptr<VMwareDiskApi> VMwareDiskLib::GetVMwareDiskApiInstance(const Vdd
     }
 
     // find the connection with remote product env that alreadly exists
-    auto iter = m_connMap.find(params.vmMoRef);
+    std::string IpMorefStr = params.serverName + ":" + params.vmMoRef;
+    auto iter = m_connMap.find(IpMorefStr);
     if (iter != m_connMap.end()) {
         return std::unique_ptr<VMwareDiskApi>(std::make_unique<VMwareDiskApi>(
-            m_vddkOperations, m_connMap[params.vmMoRef], m_vddkThread.GetMessageloop()));
+            m_vddkOperations, m_connMap[IpMorefStr], m_vddkThread.GetMessageloop()));
     }
 
     // create connection with remote product env
@@ -482,7 +483,7 @@ std::shared_ptr<VMwareDiskApi> VMwareDiskLib::GetVMwareDiskApiInstance(const Vdd
         COMMLOG(OS_LOG_ERROR, "Connect failed: '%s'.", GetErrString(code).c_str());
         return nullptr;
     }
-    m_connMap.insert(std::pair<std::string, VixDiskLibConnection>(params.vmMoRef, connection));
+    m_connMap.insert(std::pair<std::string, VixDiskLibConnection>(IpMorefStr, connection));
     COMMLOG(OS_LOG_INFO, "Connect to vCenter/ESXI server '%s' completed.", params.serverName.c_str());
 
     return std::unique_ptr<VMwareDiskApi>(

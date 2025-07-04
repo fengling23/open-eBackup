@@ -201,44 +201,7 @@ mp_bool TaskStepVMwareNative::DPRestartRecently()
 {
     mp_string CurrentVddkVersion;
     TaskContext::GetInstance()->GetValueString(m_taskId, VMWAREDEF::PARAM_VDDKLIB_VERSION, CurrentVddkVersion);
-    // strCmd无外部注入
-    mp_string strCmd = "ps -eo etime,cmd | grep '" + OM_DPP_EXEC_NAME + " " +
-        CMpString::to_string(OCEAN_VMWARENATIVE_SERVICE) + " " + CurrentVddkVersion.c_str() +
-        "' | grep -v 'grep' | grep -v 'gdb' | grep -v 'vi' | grep -v 'tail'"; // 目前就支持OCEAN_VMWARENATIVE_SERVICE一种类型
-    std::vector<mp_string> vecReturn;
-    CHECK_FAIL_EX(CheckCmdDelimiter(CurrentVddkVersion));
-    CSystemExec::ExecSystemWithEcho(strCmd, vecReturn);
-    for (int i = 0; i < vecReturn.size(); i++) {
-        mp_string strCMDReturn = vecReturn[i];
-        std::vector<mp_string> vecCMDReturn;
-        CMpString::StrSplit(vecCMDReturn, strCMDReturn, ' ');
-        mp_string strRunningTime;
-
-        // 获取到的cmd输出有空格，需要获取的时间为第一个非空字段,增加相关获取逻辑
-        for (int j = 0; j < vecCMDReturn.size(); j++) {
-            if (!vecCMDReturn[j].empty()) {
-                strRunningTime = vecCMDReturn[j];
-                break;
-            }
-        }
-
-        // 时间有三种格式，如果超过一天则是d-hh:mm:ss,如果不超过一小时，则是mm:ss，其余情况则是hh:mm:ss
-        // 查询进度是每30秒一次，考虑到执行时间耗时，以50秒内重启过作为判断依据，所以只判断mm:ss场景(字符长度为5），
-        if (!strRunningTime.empty() && strRunningTime.size() == 5) {
-            vecCMDReturn.clear();
-            CMpString::StrSplit(vecCMDReturn, strRunningTime, ':');
-            mp_int32 iDPRecentlyRestartTime = 50;
-            if (vecCMDReturn.size() > 1 && vecCMDReturn[0] == "00" &&
-                atoi(vecCMDReturn[1].c_str()) < iDPRecentlyRestartTime) {
-                return true;
-            }
-        }
-    }
-    if (vecReturn.size() == 0) { // dp进程core掉，但是尚未被重启的场景
-        ERRLOG("dataprocess does not exists.");
-        return true;
-    }
-    return false;
+    return DPRestartCheck(CurrentVddkVersion);
 }
 
 mp_int32 TaskStepVMwareNative::DataProcessLogic(

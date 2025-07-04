@@ -597,18 +597,12 @@ TestHosts()
 # $1 dstIps, $2 dstPort
 CheckIpsConnectivity()
 {
-    which curl >/dev/null 2>&1
-    if [ $? -eq 0 ]; then
-        CheckIpsWithCurl "$1" "$2"
-        return $?
+    if [ "$2" = "" ] || [ "$2" = "null" ]; then
+        Ping "$1"
     else
-        if [ "$2" = "" ] || [ "$2" = "null" ]; then
-            Ping "$1"
-        else
-            TestHosts "$1" "$2"
-        fi
-        return $?
+        TestHosts "$1" "$2"
     fi
+    return $?
 }
 
 # Check connectivity to avoid the installation failure of the new client

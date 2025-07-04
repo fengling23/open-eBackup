@@ -10,7 +10,6 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
-#!/usr/bin/python
 import os
 import os.path
 import sys
@@ -401,17 +400,46 @@ def update_link_ip(link_ip_list, ip_list, storage_name):
     return add_iplist_to_dataturbo_object(storage_name, new_ip_list)
 
 
+def get_dedup_switch():
+    command = "dataturbo show deduplication_compression"
+    ret_code, out, err = exec_shell_cmd(command)
+    check_times = 0
+    deduplication = ''
+    compression = ''
+    while (check_return_value(out) == 0 and ret_code != Result.SUCCESS and check_times < 3 ):
+        time.sleep(5)
+        logging.error("Execute dataturbo show command failed, err: %s. Start to retry,retry time: %d" % (err, check_times))
+        command = "dataturbo show deduplication_compression"
+        ret_code, out, err = exec_shell_cmd(command)
+        check_times = check_times + 1
+    if(ret_code != Result.SUCCESS):
+        logging.error("Execute dataturbo show command failed, err: %s." % err)
+        return deduplication, compression
+    result_arr = [item.strip() for item in out.split("\n") if item.strip() != ""]
+    for line in result_arr:
+        key, value = line.split('=')
+        if key.strip() == 'deduplication':
+            deduplication = value.strip()
+        elif key.strip() == 'compression':
+            compression = value.strip()
+    return deduplication, compression
+
+
 def set_dedup_switch(input_param):
+    deduplication, compression = get_dedup_switch()
+    if deduplication == input_param.dedup_switch and compression == input_param.dedup_switch:
+        logging.info("No need to change deduplication or compression")
+        return Result.SUCCESS
     command = "dataturbo change deduplication_compression" + \
               " deduplication=" + input_param.dedup_switch + " compression=" + input_param.dedup_switch
     ret_code, out, std_err = exec_shell_cmd(command)
     check_times = 0
     while (check_return_value(out) == 0 and ret_code != Result.SUCCESS and check_times < 3 ):
         time.sleep(5)
-        logging.error("Execute dataturbo change command failed, err: %s. Start to retry,retry time: %d" % (err, check_times))
+        logging.error("Execute dataturbo change command failed, err: %s. Start to retry,retry time: %d" % (std_err, check_times))
         command = "dataturbo change deduplication_compression" + \
                   " deduplication=" + input_param.dedup_switch + " compression=" + input_param.dedup_switch
-        ret_code, out, err = exec_shell_cmd(command)
+        ret_code, out, std_err = exec_shell_cmd(command)
         check_times = check_times + 1
     if ret_code != Result.SUCCESS:
         logging.error("Execute change deduplication_compression failed, err: %s." % std_err)

@@ -15,6 +15,8 @@
 #include "apps/vmwarenative/VMwareDef.h"
 #include "common/ErrorCode.h"
 #include "common/ConfigXmlParse.h"
+#include "common/CSystemExec.h"
+#include "common/Path.h"
 #include "host/host.h"
 using namespace std;
 
@@ -62,12 +64,6 @@ VMwareNativeBackupPlugin::VMwareNativeBackupPlugin()
     REGISTER_DPP_ACTION(
         MANAGE_CMD_NO_VMWARENATIVE_CLEANUP_RESOURCES, &VMwareNativeBackupPlugin::CleanupVMwareNativeResources);
     REGISTER_DPP_ACTION(
-        MANAGE_CMD_NO_VMWARENATIVE_CHECK_VMFS_TOOL, &VMwareNativeBackupPlugin::VmnativeVmfsCheckTool);
-    REGISTER_DPP_ACTION(
-        MANAGE_CMD_NO_VMWARENATIVE_VMFS_MOUNT, &VMwareNativeBackupPlugin::VmnativeVmfsMount);
-    REGISTER_DPP_ACTION(
-        MANAGE_CMD_NO_VMWARENATIVE_VMFS_UMOUNT, &VMwareNativeBackupPlugin::VmnativeVmfsUmount);
-    REGISTER_DPP_ACTION(
         MANAGE_CMD_NO_VMWARENATIVE_SLNAS_MOUNT, &VMwareNativeBackupPlugin::VmnativeStorageLayerNasMount);
     REGISTER_DPP_ACTION(
         MANAGE_CMD_NO_VMWARENATIVE_SLNAS_UMOUNT, &VMwareNativeBackupPlugin::VmnativeStorageLayerNasUnMount);
@@ -99,9 +95,6 @@ mp_int32 VMwareNativeBackupPlugin::Init(vector<mp_uint32> &cmds)
     cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_FINISH_RECOVERY_TASK);
     cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_CANCEL_RECOVERY_TASK);
     cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_CLEANUP_RESOURCES);
-    cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_CHECK_VMFS_TOOL);
-    cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_VMFS_MOUNT);
-    cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_VMFS_UMOUNT);
 
     cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_SLNAS_MOUNT);
     cmds.push_back(MANAGE_CMD_NO_VMWARENATIVE_SLNAS_UMOUNT);
@@ -115,6 +108,19 @@ mp_int32 VMwareNativeBackupPlugin::Init(vector<mp_uint32> &cmds)
 mp_int32 VMwareNativeBackupPlugin::DoAction(CDppMessage &reqMsg, CDppMessage &rspMsg)
 {
     DO_DPP_ACTION(VMwareNativeBackupPlugin, reqMsg, rspMsg);
+}
+
+mp_string VMwareNativeBackupPlugin::GetAgentMoref()
+{
+    // 仅执行一次vmtoolsd获取moref，后续通过moref文件读取
+    mp_string moref;
+    mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueString(CFG_DATAPROCESS_SECTION, CFG_AGENT_MOREF, moref);
+    if (iRet != MP_SUCCESS) {
+        ERRLOG("Read agent vmware moref from conf failed");
+        moref = DEFAUTL_INVAILID_MOREF;
+    }
+    DBGLOG("Get agent vmware moref(%s)", moref.c_str());
+    return moref;
 }
 
 EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::InitVMwareNativeVddkLib(CDppMessage &reqMsg, CDppMessage &rspMsg)
@@ -150,6 +156,7 @@ EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::InitVMwareNativeVddkLib(CDppMess
         INFOLOG("get CFG_IF_KEEP_VMSNAP_ON_FAIL secc. ifKeepVmsnapOnFail=%d", ifKeepVmsnapOnFail);
     }
     rspBody["ifKeepVmsnapOnFail"] = static_cast<Json::UInt64>(ifKeepVmsnapOnFail);
+    rspBody["agentMoref"] = GetAgentMoref();
     CheckAndUpdateResponseMsg(rspBody, iRet, strError);
     SetResponseMsg(rspMsg, iRet, MANAGE_CMD_NO_VMWARENATIVE_INIT_VDDKLIB_ACK, strTaskID, rspBody);
     INFOLOG("Exit InitVMwareNativeVddkLib...");
@@ -626,66 +633,6 @@ mp_void VMwareNativeBackupPlugin::CheckAndUpdateMsgForProgressQuery(
     if (!rspBody.isMember(PARAM_KEY_DATA_TRANS_MODE)) {
         rspBody[PARAM_KEY_DATA_TRANS_MODE] = "";
     }
-}
-
-EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::VmnativeVmfsCheckTool(
-    CDppMessage &reqMsg, CDppMessage &rspMsg)
-{
-    INFOLOG("Enter VmfsCheckTool...");
-    mp_int32 iRet = MP_FAILED;
-    mp_string strTaskID;
-    Json::Value rspBody;
-    mp_string strError = "";
-    iRet = m_vmwareNativeBackup.VmfsCheckTool(
-        reqMsg.GetBuffer(), strTaskID);
-    if (iRet != MP_SUCCESS) {
-        strError = "error when find VMFS TOOL!";
-        ERRLOG("error when find VMFS TOOL!");
-    }
-    CheckAndUpdateResponseMsg(rspBody, iRet, strError);
-    SetResponseMsg(rspMsg, iRet, MANAGE_CMD_NO_VMWARENATIVE_CHECK_VMFS_TOOL_ACK, strTaskID, rspBody);
-    INFOLOG("Exit VmfsCheckTool...");
-    return iRet;
-}
-
-EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::VmnativeVmfsMount(
-    CDppMessage &reqMsg, CDppMessage &rspMsg)
-{
-    INFOLOG("Enter VmfsMount...");
-    mp_int32 iRet = MP_FAILED;
-    mp_string strTaskID;
-    Json::Value rspBody;
-    mp_string strError = "";
-    mp_string retString = "";
-    iRet = m_vmwareNativeBackup.VmfsMount(
-        reqMsg.GetBuffer(), strTaskID, rspBody);
-    if (iRet != MP_SUCCESS) {
-        strError = "error in VMFS Mount!";
-        ERRLOG("error in VMFS Mount!");
-    }
-    CheckAndUpdateResponseMsg(rspBody, iRet, strError);
-    SetResponseMsg(rspMsg, iRet, MANAGE_CMD_NO_VMWARENATIVE_VMFS_MOUNT_ACK, strTaskID, rspBody);
-    INFOLOG("Exit VmfsMount...");
-    return iRet;
-}
-
-EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::VmnativeVmfsUmount(
-    CDppMessage &reqMsg, CDppMessage &rspMsg)
-{
-    INFOLOG("Enter VmfsUnmount...");
-    mp_int32 iRet = MP_FAILED;
-    mp_string strTaskID;
-    Json::Value rspBody;
-    mp_string strError = "";
-    iRet = m_vmwareNativeBackup.VmfsUmount(reqMsg.GetBuffer(), strTaskID);
-    if (iRet != MP_SUCCESS) {
-        strError = "error in VMFS Unmount!";
-        ERRLOG("error in VMFS Unmount!");
-    }
-    CheckAndUpdateResponseMsg(rspBody, iRet, strError);
-    SetResponseMsg(rspMsg, iRet, MANAGE_CMD_NO_VMWARENATIVE_VMFS_UMOUNT_ACK, strTaskID, rspBody);
-    INFOLOG("Exit VmfsUnmount...");
-    return iRet;
 }
 
 EXTER_ATTACK mp_int32 VMwareNativeBackupPlugin::VmnativeStorageLayerNasMount(

@@ -101,8 +101,9 @@ goto :EOF
         call :Log "Free space is empty, please check the set installation package download path."
         exit /b 1
     )
-    set /a PACKGESIZE=%PACKGESIZE%*4
-    if  "%FREE_SPACE_MIN%" LSS "%PACKGESIZE%" (
+    set /a PACKGESIZE=%PACKGESIZE%*4*1024
+    call :CompareDiskSpace "%FREE_SPACE_MIN%" "%PACKGESIZE%"
+    if %errorlevel% NEQ 0 (
         set /a FREE_SPACE_MIN=%PACKGESIZE%
     )
     call :Log "Current diver[%AGENT_MODIFY_PACKAGE_PATH_DIVER%] have [%FREE_SPACE%]Byte free spaceis "

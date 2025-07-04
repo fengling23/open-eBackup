@@ -38,6 +38,7 @@ constexpr int64_t ERROR_MOUNTPATH_BLOCk = 200;
 constexpr int64_t ERROR_POINT_MOUNTED = 201;
 constexpr int64_t ERROR_MOUNTPATH = 185;
 const mp_string APPTYPE = "appType";
+const mp_string LIVE_MOUNT_DATATURBO_DIR_PREFIX = "Dataturbo_MOUNT_";
 }
 
 EXTER_ATTACK void JobServiceHandler::AddNewJob(AppProtect::ActionResult& _return,
@@ -87,11 +88,12 @@ EXTER_ATTACK void JobServiceHandler::ReportJobDetails(AppProtect::ActionResult& 
     }
 }
 
-EXTER_ATTACK void JobServiceHandler::ReportAsyncJobDetails(AppProtect::ActionResult& _return, const std::string &jobId,
-    mp_int32 code, const AppProtect::ResourceResultByPage& results)
+EXTER_ATTACK void JobServiceHandler::ReportAsyncJobDetails(AppProtect::ActionResult& _return, const mp_string& jobId,
+    mp_int32 code, const AppProtect::ResourceResultByPage& results, const mp_string& ipLists)
 {
     INFOLOG("Now begin to report async job details to PM, jobId=%s", jobId.c_str());
-    int ret = AppProtect::AppProtectJobHandler::GetInstance()->ReportAsyncJobDetails(_return, jobId, code, results);
+    int ret = AppProtect::AppProtectJobHandler::GetInstance()->ReportAsyncJobDetails(_return,
+        jobId, code, results, ipLists);
     if (ret != MP_SUCCESS) {
         ERRLOG("Fail to report details to pm, jobId=%s", jobId.c_str());
     }
@@ -238,6 +240,27 @@ mp_bool JobServiceHandler::IsCurAgentFcOn(const mp_string& data)
     return isFcOn;
 }
 
+mp_bool JobServiceHandler::IsDataturboMount(const mp_string& data)
+{
+    LOGGUARD("");
+    mp_bool isSrcDeduptionOn = MP_FALSE;
+    Json::Value jsonValue;
+    mp_int32 iRet = CJsonUtils::ConvertStringtoJson(data, jsonValue);
+    if (iRet != MP_SUCCESS) {
+        ERRLOG("Parse params failed.");
+        return MP_FALSE;
+    }
+    mp_string strTemp = "";
+    if (jsonValue.isObject() && jsonValue.isMember("srcDeduption") && jsonValue["srcDeduption"].isBool()) {
+        isSrcDeduptionOn = jsonValue["srcDeduption"].asBool();
+        INFOLOG("The isSrcDeduptionOn is: %d.", isSrcDeduptionOn);
+    } else {
+        INFOLOG("No srcDeduption key.");
+        return MP_FALSE;
+    }
+    return isSrcDeduptionOn;
+}
+
 mp_bool JobServiceHandler::IsSanClientMount(const mp_string& data)
 {
     LOGGUARD("");
@@ -324,9 +347,9 @@ mp_string JobServiceHandler::GetLunInfo(const Json::Value& sanClientParam,  mp_s
     return lunInfoString;
 }
 
-mp_int32 JobServiceHandler::MountDataturboFilesystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo)
+mp_int32 JobServiceHandler::MountDataturboFilesystem(const AppProtect::PrepareRepositoryByPlugin& mountinfo,
+    mp_string &mountDrive)
 {
-#ifndef WIN32
     LOGGUARD("");
     CHost host;
     mp_string storageName;
@@ -335,12 +358,25 @@ mp_int32 JobServiceHandler::MountDataturboFilesystem(const AppProtect::PrepareRe
         ERRLOG("GetHostSN failed, iRet %d.", iRet);
         return iRet;
     }
-    CRootCaller rootCaller;
+    
     for (auto repository : mountinfo.repository) {
         if (repository.path.empty()) {
             ERRLOG("Input param repository.path is empty.");
             return MP_FAILED;
         }
+        Json::Value jsonRepNew;
+        StructToJson(repository, jsonRepNew);
+        std::string jsonRepStr;
+        WipeSensitiveForJsonData(jsonRepNew.toStyledString(), jsonRepStr);
+        DBGLOG("repository is %s.", jsonRepStr.c_str());
+#ifdef WIN32
+        if (repository.path[0] == "") {
+            std::hash<std::string> strHash;
+            mp_string hashLinkPath = std::to_string(strHash(repository.remotePath));
+            repository.path[0] = AppProtect::PrepareFileSystem::GetMountPublicPath() +
+                LIVE_MOUNT_DATATURBO_DIR_PREFIX + hashLinkPath;
+        }
+#endif
         std::ostringstream scriptParam;
         scriptParam << "storageName=" << storageName << NODE_COLON << "nasFileSystemName=" << repository.remotePath
                     << NODE_COLON << "mountPath=" << repository.path[0] << NODE_COLON
@@ -348,14 +384,20 @@ mp_int32 JobServiceHandler::MountDataturboFilesystem(const AppProtect::PrepareRe
                     << "runAccount=rdadmin" << NODE_COLON << "subPath=" << NODE_COLON
                     << "uid=" << mountinfo.permission.user << NODE_COLON << "gid=" << mountinfo.permission.group
                     << NODE_COLON << "mode=" << mountinfo.permission.fileMode << NODE_COLON;
+        DBGLOG("mount param %s.", scriptParam.str().c_str());
+#ifndef WIN32
+        CRootCaller rootCaller;
         iRet = rootCaller.Exec((mp_int32)ROOT_COMMAND_SCRIPT_MOUNT_DATATURBO_FILESYS, scriptParam.str(), NULL);
+#else
+        iRet = SecureCom::SysExecScript(SCRIPT_DATATURBO_MOUNT, scriptParam.str(), NULL);
+#endif
         if (iRet != MP_SUCCESS) {
             ERRLOG("Mount filesystem by dataturbo failed, iRet %d.", iRet);
             return iRet;
         }
+        mountDrive = repository.path[0] + "&" + repository.remotePath;
     }
 
-#endif
     return MP_SUCCESS;
 }
 
@@ -502,6 +544,27 @@ void JobServiceHandler::RestoreRepositories(Json::Value &copyValue)
     copyValue["repositories"] = std::move(repoValueList);
 }
 
+void JobServiceHandler::HandleDataturboMountFailed(AppProtect::ActionResult& _return,
+    const AppProtect::PrepareRepositoryByPlugin& mountinfo)
+{
+    mp_int32 errCode;
+    mp_string errorMsg = "Mount repository Failed!";
+    mp_int32 iRet = MountNasFilesystem(mountinfo, errorMsg, errCode);
+    if (iRet != MP_SUCCESS) {
+        ERRLOG("resCode:%d, errorMsg:%s, errorCode:%d",
+            errCode,
+            errorMsg.c_str(),
+            ERROR_MOUNT_SRICPT_FAILED);
+        _return.code = errCode;
+        _return.__set_message(errorMsg);
+        _return.__set_bodyErr(ERROR_MOUNT_SRICPT_FAILED);
+    } else {
+        INFOLOG("After the dataturbo failed, the NAS mount succeeded.");
+        _return.code = MP_SUCCESS;
+        _return.__set_message("Mount repository list Sucess!");
+    }
+}
+
 #ifndef WIN32
 EXTER_ATTACK void JobServiceHandler::MountRepositoryByPlugin(AppProtect::ActionResult& _return,
     const AppProtect::PrepareRepositoryByPlugin& mountinfo)
@@ -515,12 +578,19 @@ EXTER_ATTACK void JobServiceHandler::MountRepositoryByPlugin(AppProtect::ActionR
     }
     mp_bool isSanclient = IsSanClientMount(mountinfo.extendInfo);
     mp_bool isFcOn = IsCurAgentFcOn(mountinfo.extendInfo);
+    mp_bool isDeduptionOn = IsDataturboMount(mountinfo.extendInfo);
     mp_int32 iRet = MP_FAILED;
     mp_string errorMsg = "Mount repository Failed!";
+    INFOLOG("The extendinfo for MountRepositoryByPlugin is %s", mountinfo.extendInfo.c_str());
     if (isSanclient) {
         iRet = MountFileIoSystem(mountinfo);
-    } else if (isFcOn) {
-        iRet = MountDataturboFilesystem(mountinfo);
+    } else if (isFcOn || isDeduptionOn) {
+        mp_string mountDirve;
+        iRet = MountDataturboFilesystem(mountinfo, mountDirve);
+        if (iRet != MP_SUCCESS && isDeduptionOn) {
+            HandleDataturboMountFailed(_return, mountinfo);
+            return;
+        }
     } else {
         mp_int32 errCode;
         iRet = MountNasFilesystem(mountinfo, errorMsg, errCode);
@@ -554,11 +624,24 @@ EXTER_ATTACK void JobServiceHandler::MountRepositoryByPlugin(AppProtect::ActionR
         _return.__set_message("empty repository list, please check!");
         return;
     }
-    Json::Value MountDirveInfo;
-    std::string MountDirve;
+    Json::Value mountDirveInfo;
+    std::string mountDirve;
     mp_int32 ret = MP_FAILED;
+    INFOLOG("The extendinfo for MountRepositoryByPlugin is %s", mountinfo.extendInfo.c_str());
+    if (IsDataturboMount(mountinfo.extendInfo)) {
+        ret = MountDataturboFilesystem(mountinfo, mountDirve);
+        if (ret == MP_SUCCESS) {
+            INFOLOG("use dataturbo for live_mount job success");
+            mountDirveInfo["MountDirve"] = mountDirve;
+            _return.code = MP_SUCCESS;
+            _return.__set_message(mountDirveInfo.toStyledString());
+            return;
+        }
+        WARNLOG("use dataturbo for live_mount job failed, use cifs instead");
+    }
+
     try {
-        ret = MountCIFS(mountinfo, MountDirve);
+        ret = MountCIFS(mountinfo, mountDirve);
     } catch (std::exception& e) {
         ERRLOG("MountCIFS throw a exception. %s", e.what());
     }
@@ -568,9 +651,9 @@ EXTER_ATTACK void JobServiceHandler::MountRepositoryByPlugin(AppProtect::ActionR
         _return.__set_message("Mount CIFS Failed!");
         _return.__set_bodyErr(ERROR_MOUNT_SRICPT_FAILED);
     } else {
-        MountDirveInfo["MountDirve"] = MountDirve;
+        mountDirveInfo["MountDirve"] = mountDirve;
         _return.code = MP_SUCCESS;
-        _return.__set_message(MountDirveInfo.toStyledString());
+        _return.__set_message(mountDirveInfo.toStyledString());
     }
 }
  
@@ -581,6 +664,7 @@ mp_int32 JobServiceHandler::MountCIFS(const AppProtect::PrepareRepositoryByPlugi
             ERRLOG("No remote host can find in repository.");
             return MP_FAILED;
         }
+        INFOLOG("The extendinfo for MountCIFS of repoistory is %s", rep.extendInfo.c_str());
         AppProtect::MountNasParam mountParam;
         mountParam.jobID = "Windows_CIFS_MOUNT";
         mountParam.vecStorageIp = {rep.remoteHost[0].ip};
@@ -626,7 +710,6 @@ EXTER_ATTACK void JobServiceHandler::UnMountRepositoryByPlugin(AppProtect::Actio
         return;
     }
 
-#ifndef WIN32
     for (auto repository : mountinfo.repository) {
         if (repository.path.empty()) {
             ERRLOG("Input param repository.path is empty.");
@@ -634,15 +717,31 @@ EXTER_ATTACK void JobServiceHandler::UnMountRepositoryByPlugin(AppProtect::Actio
             _return.__set_message("Input param repository.path is empty.");
             return;
         }
+        Json::Value JsonRep_new;
+        StructToJson(repository, JsonRep_new);
+        DBGLOG("repository is %s.", WipeSensitiveForJsonData(JsonRep_new.toStyledString()).c_str());
+        mp_int32 ret = MP_FAILED;
         std::ostringstream scriptParam;
-        mp_string umountPath = repository.path[0] + "@" + repository.remotePath;
+        mp_string umountPath = repository.path[0];
+#ifndef WIN32
+        umountPath = umountPath + "@" + repository.remotePath;
         // sanclient模式在路径上添加标识进行区别
         if (IsSanClientMount(mountinfo.extendInfo)) {
             umountPath += "#fileio";
         }
         scriptParam << "umountPath=" << umountPath << NODE_COLON;
         CRootCaller rootCaller;
-        mp_int32 ret = rootCaller.Exec((mp_int32)ROOT_COMMAND_SCRIPT_UMOUNT_NAS_FILESYS, scriptParam.str(), NULL);
+        ret = rootCaller.Exec((mp_int32)ROOT_COMMAND_SCRIPT_UMOUNT_NAS_FILESYS, scriptParam.str(), NULL);
+#else
+        if (umountPath.find(LIVE_MOUNT_DATATURBO_DIR_PREFIX) != std::string::npos) {
+            scriptParam << "umountPath=" << umountPath << NODE_COLON;
+            ret = SecureCom::SysExecScript(SCRIPT_DATATURBO_UMOUNT, scriptParam.str(), NULL);
+        } else {
+            scriptParam << "OperationType=" << "unmount" << NODE_COLON << "LinkPath=" << umountPath << NODE_COLON
+                << "SharedPath=" << GetUmountSharePath(repository) << NODE_COLON;
+            ret = SecureCom::SysExecScript(SCRIPT_CIFS_OPERATION, scriptParam.str(), nullptr);
+        }
+#endif
         if (ret != MP_SUCCESS) {
             _return.code = MP_FAILED;
             _return.message = "Umount repository list Failed!";
@@ -650,12 +749,34 @@ EXTER_ATTACK void JobServiceHandler::UnMountRepositoryByPlugin(AppProtect::Actio
             return;
         }
     }
-#endif
 
     _return.code = MP_SUCCESS;
     _return.message = "unMount repository list Sucess!";
     return;
 }
+
+mp_string JobServiceHandler::GetUmountSharePath(const StorageRepository& storageRepo) const
+{
+    mp_string result;
+    mp_string ip;
+    mp_string umountPath = storageRepo.path[0];
+    std::size_t lastSlashPos = umountPath.find_last_of(PATH_SEPARATOR);
+    mp_string remote_ip = umountPath.substr(lastSlashPos + 1);
+    for (const auto& remoteHost : storageRepo.remoteHost) {
+        if (!remoteHost.ip.empty()) {
+            if (remote_ip == remoteHost.ip) {
+                ip = remote_ip;
+                break;
+            }
+            if (ip.empty()) {
+                ip = remoteHost.ip;
+            }
+        }
+    }
+    result = PATH_SEPARATOR + ip + PATH_SEPARATOR + storageRepo.remoteName;
+    return result;
+}
+
 
 EXTER_ATTACK void JobServiceHandler::SendAlarm(AppProtect::ActionResult& _return,
     const AppProtect::AlarmDetails& alarm)

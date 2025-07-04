@@ -227,6 +227,7 @@ mp_int32 ExternalPluginManager::AsyncListApplicationResource(const Json::Value &
     CHECK_JSON_VALUE(requestParam, "appEnv")
     CHECK_JSON_VALUE(requestParam, "applications")
     CHECK_JSON_VALUE(requestParam, "conditions")
+    CHECK_JSON_VALUE(requestParam, "ipList")
     
     ListResourceRequest request;
     ApplicationEnvironment appEnv;
@@ -242,6 +243,11 @@ mp_int32 ExternalPluginManager::AsyncListApplicationResource(const Json::Value &
         JsonToStruct(requestParam["applications"][index], applicationTmp);
         applications.push_back(applicationTmp);
     }
+    mp_string ipList;
+    if (requestParam["ipList"].type() != Json::nullValue) {
+        GET_JSON_STRING_OPTION(requestParam, "ipList", ipList);
+        request.__set_ipLists(ipList);
+    }
     request.__set_appEnv(appEnv);
     request.__set_applications(applications);
     std::vector<std::string> orders;
@@ -255,8 +261,9 @@ mp_int32 ExternalPluginManager::AsyncListApplicationResource(const Json::Value &
     for (std::vector<std::string>::const_iterator it = orders.begin(); it != orders.end(); ++it) {
         request.condition.orders.push_back(*it);
     }
-    INFOLOG("the job id in AsyncListApplicationResource is %s.", id.c_str());
+    INFOLOG("the job id in AsyncListApplicationResource is %s, the ipList is %s.", id.c_str(), ipList.c_str());
     request.__set_id(id);
+
     return AsyncListApplicationResourceInner(request, id, responseMsg, appServiceClient);
 }
 

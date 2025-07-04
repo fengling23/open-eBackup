@@ -78,22 +78,46 @@ if "!errorlevel!" == "0" (
     goto :end
 )
 call :MountDataturboFs
-if "!ParamRepositoryType!" == "log" (
-    call :CreateFile "!ParamMountPath!\.agentlastlogbackup.meta"
-    call :CreateFile "!ParamMountPath!\.dmelastlogbackup.meta"
 
+if not "!ParamSubPath!" == "" (
     for /f "tokens=1,2 delims=:" %%a in ('echo !ParamSubPath!') do (
         set tmpPath=!ParamMountPath!\%%a
         if not exist !tmpPath! (
-            mkdir !tmpPath!
+            call :CreateDir !tmpPath! 60 1
         )
         set tmpPath=!ParamMountPath!\%%b
         if not exist !tmpPath! (
-            mkdir !tmpPath!
+            call :CreateDir !tmpPath! 60 1
         )
     )
 )
+
+if "!ParamRepositoryType!" == "log" (
+    call :CreateFile "!ParamMountPath!\.agentlastlogbackup.meta"
+    call :CreateFile "!ParamMountPath!\.dmelastlogbackup.meta"
+)
 goto :end
+
+:CreateDir
+    set dirPath=%~1
+    set retryTimes=%~2
+    set interval=%~3
+    if exist %dirPath% (
+        call :LogInfo "Dir %dirPath% already success."
+        exit /b 0
+    )
+    for /l %%a in (1 1 %retryTimes%) do (
+        if not exist "%dirPath%" (
+            call :LogErr "Create dir !dirPath! -- %dirPath% failed retry %%a time."
+            call :WinSleep %interval%
+			mkdir %dirPath%
+        ) else (
+            call :LogInfo "Create dir !dirPath! success."
+            exit /b 0
+        )
+    )
+    call :LogErr "Create dir %dirPath% failed."
+    exit /b 1
 
 :CreateFile
     set filePath=%~1
@@ -117,7 +141,8 @@ goto :end
 goto :EOF
 
 :CheckMountPath
-    mountvol !ParamMountPath! /L
+    call :Log "Enter check mount path !ParamMountPath!."
+    dataturbo show mount_dir | findstr !ParamMountPath! >> %LOGFILEPATH%
     exit /b !errorlevel!
 goto :EOF
 

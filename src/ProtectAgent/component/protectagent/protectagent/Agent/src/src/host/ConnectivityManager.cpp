@@ -126,7 +126,6 @@ bool ConnectivityManager::IfDuplicatedCheckingIsRunning(std::vector<std::string>
             COMMLOG(OS_LOG_DEBUG, "port %d is checking, but ips are different, will start checking", port);
             // set running state
             m_runningCheckings[port].insert(runningIps);
-            isRunningChecking = true;
         }
     }
     return isRunningChecking;
@@ -197,7 +196,8 @@ std::vector<std::string> ConnectivityManager::GetConnectedIps(const std::vector<
     if (!IfDuplicatedCheckingIsRunning(runningIps, port)) {
         connectIps = DoGetConnectedIps(runningIps, port);
     } else {
-        COMMLOG(OS_LOG_DEBUG, "Found duplicated checking, will wait for the checking finished");
+        COMMLOG(OS_LOG_INFO, "Found duplicated checking, will wait for the checking finished, ip count %d, port %d",
+            dstIps.size(), port);
         while (true) {
             {
                 std::unique_lock<std::mutex> lock(m_runningCheckingMtx);
@@ -218,6 +218,35 @@ std::vector<std::string> ConnectivityManager::GetConnectedIps(const std::vector<
     }
     COMMLOG(OS_LOG_INFO, "There are %d ip can be connected.", connectIps.size());
     return connectIps;
+}
+
+std::vector<IpCheckPair> ConnectivityManager::GetConnectedIpPairs(
+    const std::vector<IpCheckPair>& ipPairs, uint32_t timeout)
+{
+    std::vector<IpCheckPair> connectIpPairs;
+    std::shared_ptr<IpConnectChecker> checker = std::make_shared<IpConnectChecker>();
+    if (checker == nullptr) {
+        COMMLOG(OS_LOG_INFO, "Create Ip Connect Checker failed.");
+        return connectIpPairs;
+    }
+    checker->SetCheckIpCount(ipPairs.size());
+    COMMLOG(OS_LOG_INFO, "There are %d ip need to be checked", ipPairs.size());
+
+    for (const IpCheckPair& ipPair : ipPairs) {
+        IpCheckRequest request;
+        request.checker = checker;
+        request.ipPair = ipPair;
+        request.timeout = timeout;
+        AddCheckRequest(request);
+    }
+    checker->Wait();
+    for (const IpCheckResult& iResult : checker->GetCheckResults()) {
+        if (iResult.isConnected) {
+            connectIpPairs.push_back(iResult.ipPair);
+            COMMLOG(OS_LOG_DEBUG, "Ip %s can connected.", iResult.ipPair.dstIp.c_str());
+        }
+    }
+    return connectIpPairs;
 }
 
 void ConnectivityManager::AddCheckRequest(const IpCheckRequest& request)
@@ -257,6 +286,7 @@ void ConnectivityManager::CheckThreadRun()
     while (!m_exitFlag) {
         IpCheckRequest request = GetCheckRequest();
         if (request.ipPair.dstIp.empty()) {
+            COMMLOG(OS_LOG_ERROR, "Dst ip is empty.");
             continue;
         }
 
@@ -265,7 +295,8 @@ void ConnectivityManager::CheckThreadRun()
 
         mp_int32 retryTimes = 0;
         while (retryTimes < MAX_RETRY_TIMES) {
-            if (httpClient->TestConnectivity(request.ipPair.dstIp, std::to_string(request.ipPair.dstPort))) {
+            if (httpClient->TestConnectivity(request.ipPair.dstIp, std::to_string(request.ipPair.dstPort),
+                request.timeout, request.ipPair.srcIp)) {
                 result = true;
                 COMMLOG(OS_LOG_INFO, "Can connect ip(%s).", request.ipPair.dstIp.c_str());
                 break;
