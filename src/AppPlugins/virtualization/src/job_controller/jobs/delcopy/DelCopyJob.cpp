@@ -1,15 +1,6 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ */
 #include "DelCopyJob.h"
 #include <common/utils/Utils.h>
 #include <protect_engines/engine_factory/EngineFactory.h>
@@ -118,12 +109,22 @@ int32_t DelCopyJob::InitExecInfo()
     if (ParseJobInfo() != SUCCESS) {
         return FAILED;
     }
-    std::string snapshotInfoMetaFile = m_metaRepoPath + VIRT_PLUGIN_SNAPSHOT_INFO;
-    if (Utils::LoadFileToStructWithRetry(m_metaRepoHandler, snapshotInfoMetaFile, m_snapshotInfo) != SUCCESS) {
-        WARNLOG("No snapshot loaded from file(%s) to be deleted, %s", snapshotInfoMetaFile.c_str(), m_taskInfo.c_str());
-        return FAILED;
+    m_nextState = static_cast<int32_t>(DelCopyJobSteps::STATE_EXECJOB_POSTHOOK);
+    if (!m_delCopyPara->extendInfo.empty()) {
+        CopyExtendInfo extendInfo;
+        if (!Module::JsonHelper::JsonStringToStruct(m_delCopyPara->extendInfo,
+            extendInfo)) {
+            WARNLOG("Get snapshot info failed, dont delete snapshot, %s", m_taskInfo.c_str());
+            return SUCCESS;
+        }
+        if (Module::JsonHelper::JsonStringToStruct(extendInfo.m_snapshotInfo,
+            m_snapshotInfo)) {
+            m_nextState = static_cast<int32_t>(DelCopyJobSteps::STATE_EXECJOB_PREHOOK);
+            INFOLOG("Conv json string to struct success, %s", m_taskInfo.c_str());
+            return SUCCESS;
+        }
     }
-    m_nextState = static_cast<int32_t>(DelCopyJobSteps::STATE_EXECJOB_PREHOOK);
+    WARNLOG("No virtSnapshotInfo in extendInfo, dont delete snapshot, %s", m_taskInfo.c_str());
     return SUCCESS;
 }
 
@@ -173,26 +174,8 @@ int32_t DelCopyJob::ParseJobInfo()
         ERRLOG("Verify job body is empty.");
         return FAILED;
     }
-    if (m_delCopyPara->copies.empty()) {
-        ERRLOG("No copy data.");
-        return FAILED;
-    }
     if (InitProtectEngineHandler(JobType::DELCOPY) != SUCCESS) {
         ERRLOG("Initialize protect engine handler failed, %s", m_taskInfo.c_str());
-        return FAILED;
-    }
-    const std::vector<StorageRepository>& vectRepo = m_delCopyPara->copies[0].repositories;
-    for (const auto &repo : vectRepo) {
-        if (repo.repositoryType == RepositoryDataType::META_REPOSITORY) {
-            if (!DoInitHandlers(repo, m_metaRepoHandler, m_metaRepoPath)) {
-                ERRLOG("Init meta repo handler failed.");
-                return FAILED;
-            }
-        }
-    }
-    if (m_metaRepoHandler == nullptr) {
-        ERRLOG("Init repo handler failed.meta repo: %ld, taskId: %s.",
-            m_metaRepoHandler.get(), m_jobId.c_str());
         return FAILED;
     }
     return SUCCESS;

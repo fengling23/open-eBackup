@@ -1,15 +1,12 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file DiskDeviceFile.h
+ * @author hwx1040245
+ * @brief 设备文件读写操作
+ * @version 0.1
+ * @date 2022-06-24
+ */
 #include "DiskDeviceFile.h"
 #include <securec.h>
 #include <fcntl.h>
@@ -91,10 +88,17 @@ DISK_DEVICE_RETURN_CODE DiskDeviceFile::Open(const std::string &fileName, int ow
 void DiskDeviceFile::ReleaseBufferCache(const uint64_t &offsetInBytes, const uint64_t &readLen)
 {
     std::shared_ptr<int> spHandle = m_diskHandle;
-    DBGLOG("Begin release buffer cache, start:%lld, len:%lld", offsetInBytes, readLen);
-    if (!posix_fadvise(*spHandle, (off_t)offsetInBytes, (off_t)readLen, POSIX_FADV_DONTNEED)) {
-        DBGLOG("release one block buffer failed, don't worry, buffer will be release after disk closed");
+    if (!spHandle) {
+        ERRLOG("Disk handle is invalid");
+        return;
     }
+ 
+    int ret = posix_fadvise(*spHandle, static_cast<off_t>(offsetInBytes), static_cast<off_t>(readLen),
+        POSIX_FADV_DONTNEED);
+    if (ret != 0) {
+        ERRLOG("release one block buffer failed, error: %s", strerror(errno));
+    }
+    return;
 }
 
 DISK_DEVICE_RETURN_CODE DiskDeviceFile::Close()

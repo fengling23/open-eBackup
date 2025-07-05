@@ -1,15 +1,12 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file FusionStorageApi.h
+ * @author mwx1011302
+ * @brief VBS块客户端api接口
+ * @version 0.1
+ * @date 2022-06-20
+ */
 #ifndef FUSIONSTORAGE_API_H
 #define FUSIONSTORAGE_API_H
 #include <string>
@@ -73,6 +70,16 @@ struct BitmapVolumeInfo {
     END_SERIAL_MEMEBER
 };
 
+struct VolumeAttachInfo {
+    std::string volName;
+    std::vector<std::string> attachIpList = {};
+ 
+    BEGIN_SERIAL_MEMEBER
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(volName, volName)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(attachIpList, attachIpList)
+    END_SERIAL_MEMEBER
+};
+
 class FusionStorageApi {
 public:
     FusionStorageApi(const std::string &fusionStorMgrIp, const std::string &poolID);
@@ -109,7 +116,8 @@ public:
      *  @param errDes         [OUT]错误描述
      *  @return 错误码：0 成功，非0 失败
      */
-    int32_t AttachVolume(const std::string &volumeName, std::string &diskDevicePath, std::string &errDes);
+    int32_t AttachVolume(const std::string &volumeName, std::string &diskDevicePath, std::string &errDes,
+        const std::shared_ptr<RepositoryHandler> cacheRepoHandler = nullptr, const std::string &filePath = "");
 
     /**
      *  @brief 卸载卷
@@ -118,7 +126,8 @@ public:
      *  @param errDes         [OUT]错误描述
      *  @return 错误码：0 成功，非0 失败
      */
-    int32_t DetachVolume(const std::string &volumeName, std::string &errDes);
+    int32_t DetachVolume(const std::string &volumeName, std::string &errDes,
+        const std::shared_ptr<RepositoryHandler> cacheRepoHandler = nullptr, const std::string &filePath = "");
 
     /**
      *  @brief 更新FusionStorage 管理IP和存储池ID
@@ -161,6 +170,14 @@ public:
      */
     int32_t QuerySnapshot(const std::string &snapshotName, std::string &errDes);
     int32_t QueryStoragePoolUsedRate(double &usedCapacityRate);
+    int32_t QueryVolumeAttach(const std::shared_ptr<RepositoryHandler> cacheRepoHandler,
+        const std::string &filePath, const std::string &volName, std::vector<std::string> &ipList);
+    int32_t DetachVolumeByIp(const std::string &volName, const std::string &ip);
+    int32_t DetachVolumeAllAttach(const std::shared_ptr<RepositoryHandler> cacheRepoHandler,
+        const std::string &filePath, const std::string &volName);
+    int32_t GetNodeManageIp(std::string &ip);
+    int32_t UpdateVolumeAttachInfoFile(const std::shared_ptr<RepositoryHandler> cacheRepoHandler,
+        const std::string &filePath, const std::string &volumeName);
     int32_t RetryToQueryBitmap(BitmapVolumeInfo &info);
 
 private:

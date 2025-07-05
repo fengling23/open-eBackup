@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+ *
+ * @file CNwareProtectEngine.h
+ * @author y30044448
+ * @brief CNware保护client类
+ * @version 0.1
+ * @date 2023-11-23
+ */
+
 #include <common/JsonHelper.h>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
@@ -399,7 +397,7 @@ bool CNwareClient::LoginoutCNware()
         requestInfo.m_headerParams["Cookie"] = m_cnwareSessionPtr->m_cookie;
         std::shared_ptr<ResponseModel> response = std::make_shared<ResponseModel>();
         if (CallApi(requestInfo, response, req) != SUCCESS) {
-            ERRLOG("Failed to send request. Ip: %s", m_cnwareSessionPtr->m_ip.c_str());
+            WARNLOG("Failed to send request. Ip: %s", m_cnwareSessionPtr->m_ip.c_str());
             continue;       // cert error, CallApi will return FALSE, this scene need judge err code.
         }
         if (response.get() == nullptr) {
@@ -412,6 +410,7 @@ bool CNwareClient::LoginoutCNware()
             return true;
         }
     }
+    ERRLOG("Failed to unlogin. Ip: %s", m_cnwareSessionPtr->m_ip.c_str());
     return false;
 }
 
@@ -444,7 +443,8 @@ std::shared_ptr<ResponseModel> CNwareClient::GetVersionInfo(CNwareRequest &req)
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         return nullptr;
     }
 
@@ -475,7 +475,8 @@ int32_t CNwareClient::GetResource(CNwareRequest &req, std::shared_ptr<ResponseMo
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         return FAILED;
     }
     return SUCCESS;
@@ -508,7 +509,8 @@ std::shared_ptr<AssociateResponse> CNwareClient::PostVMTagsInfo(CNwareRequest &r
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send PostVMTagsInfo request.");
+        ERRLOG("Failed to send PostVMTagsInfo request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         return nullptr;
     }
 
@@ -544,7 +546,8 @@ std::shared_ptr<CNwareResponse> CNwareClient::CreateSnapshot(CreateSnapshotReque
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send CreateSnapshot request.");
+        ERRLOG("Failed to send CreateSnapshot request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         return nullptr;
     }
 
@@ -610,8 +613,7 @@ std::shared_ptr<ResponseModel> CNwareClient::DelCephSnapshots(CNwareRequest &req
             errorCode, errorDes.c_str());
         return nullptr;
     }
-    WARNLOG("++++++++++++++ %s", response->GetBody().c_str());
-    DBGLOG("Get CNware DelCephSnapshots info success, domainId is: %s!", snapId.c_str());
+    INFOLOG("Get CNware DelCephSnapshots info success, domainId is: %s!", snapId.c_str());
     return response;
 }
 
@@ -880,7 +882,7 @@ void CNwareClient::SetResourceParams(RequestInfo &requestInfo, CNwareRequest &re
             requestInfo.m_queryParams["hostId"] = req.GetResourceId();
             break;
         default:
-            INFOLOG("Set Resouce! Type is %d", parentType);
+            WARNLOG("No such resource type %d", parentType);
             return;
     }
 }
@@ -946,6 +948,9 @@ bool CNwareClient::NeedRetry(std::shared_ptr<ResponseModel> response, CNwareRequ
             response->GetErrCode(), response->GetErrString().c_str(), m_taskId.c_str());
         return true;
     }
+    ERRLOG(" Url: %s, http status: %d, errCode: %d, error message: %d, request conflicts. %s",
+        requestInfo.m_resourcePath.c_str(), response->GetHttpStatusCode(),
+        response->GetErrCode(), response->GetErrString().c_str(), m_taskId.c_str());
     return false;
 }
 
@@ -1082,7 +1087,8 @@ std::shared_ptr<CheckNameUniqueResponse> CNwareClient::CheckNameUnique(CheckName
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1117,7 +1123,8 @@ std::shared_ptr<VolExistResponse> CNwareClient::StorageVolumesExist(CNwareReques
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, request, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode is %lld, errorDes is %s.",
+            errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1155,7 +1162,8 @@ std::shared_ptr<GetVMInfoResponse> CNwareClient::GetVMInfo(GetVMInfoRequest &req
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request, domainId is: %s.", req.GetDomainId().c_str());
+        ERRLOG("Failed to send request, domainId is: %s, errorCode is %lld, errorDes is %s.",
+            req.GetDomainId().c_str(), errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1188,7 +1196,8 @@ std::shared_ptr<GetVMDiskInfoResponse> CNwareClient::GetVMDiskInfo(GetVMDiskInfo
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request, domainId is: %s.", req.GetDomainId().c_str());
+        ERRLOG("Failed to send request, domainId is: %s. errorCode is %lld, errorDes is %s.",
+            req.GetDomainId().c_str(), errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1222,7 +1231,8 @@ std::shared_ptr<GetDiskInfoOnStorageResponse> CNwareClient::GetDiskInfoOnStorage
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS &&
         response->GetStatusCode() != static_cast<uint32_t>(Module::SC_CONFLICT)) {
-        ERRLOG("Failed to send request, domainId is: %s.", req.GetVolId().c_str());
+        ERRLOG("Failed to send request, domainId is: %s, errorCode is %lld, errorDes is %s.",
+            req.GetVolId().c_str(), errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1257,7 +1267,8 @@ std::shared_ptr<StorageVolumeResponse> CNwareClient::GetStorageVolume(CNwareRequ
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS &&
         response->GetStatusCode() != static_cast<uint32_t>(Module::SC_CONFLICT)) {
-        ERRLOG("Failed to send request, storageId is: %s.", storageId.c_str());
+        ERRLOG("Failed to send request, storageId is: %s,  errorCode is %lld, errorDes is %s.",
+            storageId.c_str(), errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1292,7 +1303,8 @@ std::shared_ptr<CNwareResponse> CNwareClient::DetachDiskOnVM(DetachDiskOnVMReque
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request, domainId is: %s.", req.GetDomainId().c_str());
+        ERRLOG("Failed to send request, domainId is: %s, errorCode is %lld, errorDes is %s.",
+            req.GetDomainId().c_str(), errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1364,7 +1376,7 @@ std::shared_ptr<ResponseModel> CNwareClient::DeleteSnapshotVolume(CNwareRequest 
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1395,7 +1407,7 @@ std::shared_ptr<BuildNewVMResponse> CNwareClient::BuildNewClient(BuildNewVMReque
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1432,7 +1444,7 @@ std::shared_ptr<MigrateHostsResponse> CNwareClient::MigrateHosts(MigrateHostsReq
     }
 
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1470,7 +1482,7 @@ std::shared_ptr<CheckShareFileSysConfUniqueResponse> CNwareClient::CheckShareFil
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1504,7 +1516,7 @@ std::shared_ptr<GetHostInfoResponse> CNwareClient::GetHostInfo(CNwareRequest &re
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return response;
     }
@@ -1535,7 +1547,7 @@ std::shared_ptr<StoreScanResponse> CNwareClient::AddNfs(AddNfsRequest &req)
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1566,7 +1578,7 @@ std::shared_ptr<NfsStoreResponse> CNwareClient::GetNfsInfo(NfsRequest &req)
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1597,7 +1609,7 @@ std::shared_ptr<StoreScanResponse> CNwareClient::AddNfsStorage(AddNfsStorageRequ
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1631,7 +1643,7 @@ std::shared_ptr<StoreScanResponse> CNwareClient::ScanNfsStorage(CNwareRequest &r
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1665,7 +1677,7 @@ std::shared_ptr<StoreScanResponse> CNwareClient::RefreshStoragePool(CNwareReques
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1696,7 +1708,7 @@ std::shared_ptr<StoreResourceResponse> CNwareClient::GetNfsStorageResource(Store
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return nullptr;
     }
@@ -1731,7 +1743,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::DeleteVM(DeleteVMRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1763,7 +1775,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::PowerOnVM(CNwareRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1795,7 +1807,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::PowerOffVM(CNwareRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1831,7 +1843,7 @@ std::shared_ptr<QueryTaskResponse> CNwareClient::QueryTask(QueryTaskRequest &req
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1868,7 +1880,7 @@ std::shared_ptr<QueryVMTaskResponse> CNwareClient::QueryVMTasks(CNwareRequest &r
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1905,7 +1917,7 @@ std::shared_ptr<DeleteDiskOnStorageResponse> CNwareClient::DeleteDiskOnStorage(D
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1937,7 +1949,7 @@ std::shared_ptr<GetVMListResponse> CNwareClient::GetVMList(GetVMListRequest &req
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -1969,7 +1981,7 @@ std::shared_ptr<GetVMInterfaceInfoResponse> CNwareClient::GetVMInterfaceInfo(Get
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2006,7 +2018,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::ModifyVMBoots(ModifyBootsRequest &
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2040,7 +2052,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::MigrateVols(MigrationRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send MigrateVols request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send MigrateVols request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2073,7 +2085,7 @@ std::shared_ptr<VswitchsResponse> CNwareClient::GetVswitchInfo(CNwareRequest &re
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send MigrateVols request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send MigrateVols request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2110,7 +2122,7 @@ std::shared_ptr<DelStoragePoolResponse> CNwareClient::DelStoragePool(DelStorageP
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2145,7 +2157,7 @@ std::shared_ptr<StoragePoolExResponse> CNwareClient::GetStoragePool(CNwareReques
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send storagePool request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send storagePool request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2180,7 +2192,7 @@ std::shared_ptr<AddDiskResponse> CNwareClient::AddDisk(AddDiskRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2212,7 +2224,7 @@ std::shared_ptr<QueryHostListResponse> CNwareClient::QueryHostList(QueryHostList
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2247,7 +2259,7 @@ std::shared_ptr<UpdateVMDiskResponse> CNwareClient::UpdateDomainDiskMetadata(Upd
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2280,7 +2292,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::HealthVm(HealthRequest &req)
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send HealthVm. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send HealthVm. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2311,7 +2323,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::ModifyInterface(InterfaceRequest &
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send Modify Interface. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send Modify Interface. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2345,7 +2357,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::AddNetworkCard(AddNetworkCardReque
         return nullptr;
     }
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send Add NetworkCard. errorCode: %d, errorDes: %s", errorCode, errorDes.c_str());
+        ERRLOG("Failed to send Add NetworkCard. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         return nullptr;
     }
     if (!response->Serial()) {
@@ -2377,7 +2389,7 @@ std::shared_ptr<GetHostResourceStatResponse> CNwareClient::GetHostResourceStat(C
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return response;
     }
@@ -2410,7 +2422,7 @@ std::shared_ptr<CNwareResponse> CNwareClient::ModifyBaseInfo(CNwareRequest &req,
     std::string errorDes;
     int64_t errorCode;
     if (SendRequest(response, req, requestInfo, errorDes, errorCode) != SUCCESS) {
-        ERRLOG("Failed to send request.");
+        ERRLOG("Failed to send request. errorCode: %lld, errorDes: %s", errorCode, errorDes.c_str());
         response = nullptr;
         return response;
     }
