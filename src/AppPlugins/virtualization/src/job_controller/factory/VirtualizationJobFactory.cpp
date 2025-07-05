@@ -1,15 +1,12 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+* Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+* @file VirtualizationJobFactory.cpp
+* @author: h00606494
+* @brief: Virtualization job factory
+* @version 0.1
+* @date: 2022-07-09
 */
+
 #include "VirtualizationJobFactory.h"
 #include "client/ClientInvoke.h"
 #include "job_controller/jobs/restore/RestoreJob.h"
@@ -140,6 +137,7 @@ void VirtualizationJobFactory::InitReportThread()
 {
     m_workerNum = Module::ConfigReader::getUint("General", "ReportThreadNum");
     m_queueSize = Module::ConfigReader::getUint("General", "ReportQueueSize");
+    DBGLOG("Report thread num: %u, queue size: %u", m_workerNum, m_queueSize);
     for (uint32_t i = 0; i < m_workerNum; ++i) {
         std::shared_ptr<std::thread> woker = std::make_shared<std::thread>(
             std::bind(&VirtualizationJobFactory::CheckThreadReport, this));
@@ -178,52 +176,88 @@ JobReportRequest VirtualizationJobFactory::GetJobReportRequest()
 void VirtualizationJobFactory::CheckThreadReport()
 {
     INFOLOG("Enter CheckThreadReport.");
+    ActionResult result;
     while (!m_exitFlag) {
         JobReportRequest request = GetJobReportRequest();
-        ReportLog2Agent(request.parentId, request.subJobId, request.completedDataSize, request.totalSize);
+        {
+            std::lock_guard<std::mutex> lock(m_uncompletedRequestMtx);
+            m_uncompletedRequest[request.parentId + request.subJobId] = request;
+        }
+        result = ReportLog2Agent(request.parentId, request.subJobId, request.completedDataSize, request.totalSize,
+            request.jobStatus);
+        {
+            std::lock_guard<std::mutex> lock(m_uncompletedRequestMtx);
+            m_uncompletedRequest.erase(request.parentId + request.subJobId);
+        }
+        // 任务状态为已完成、失败、中止时，上报结果成功的情况下，从任务列表中删除任务，后续不再上报任务状态
+        if (result.code == SUCCESS && (request.jobStatus == SubJobStatus::type::COMPLETED ||
+            request.jobStatus == SubJobStatus::type::FAILED || request.jobStatus == SubJobStatus::type::ABORTED)) {
+            std::string jobId = request.subJobId.empty() ? request.parentId : request.subJobId;
+            RemoveFinishJob(jobId);
+        }
     }
     INFOLOG("Exit CheckThreadReport.");
 }
 
 void VirtualizationJobFactory::ReportJobStatus()
 {
+    int32_t dontReportCount = 0;
+    int32_t uncompleteRequestSize = 0;
     while (true) {
-        std::vector<std::tuple<std::string, std::string, uint64_t, uint64_t>> jobVec;
+        // 不在继续往上报请求队列添加新请求的两个条件
+        // 1.未完成的请求队列中还有任务；
+        // 2.连续没有上报任务的次数小于3次，即没有新上报的时间少于3分钟
+        {
+            std::lock_guard<std::mutex> lock(m_uncompletedRequestMtx);
+            uncompleteRequestSize = m_uncompletedRequest.size();
+        }
+        if (uncompleteRequestSize != 0 && dontReportCount < NUM_2) {
+            INFOLOG("There are still %d job report requests.", uncompleteRequestSize);
+            std::this_thread::sleep_for(std::chrono::seconds(REPORT_JOB_TIMEOUT));
+            dontReportCount++;
+            continue;
+        }
+        dontReportCount = 0;
+        std::map<std::string, JobReportRequest> requestMap;
+        {
+            // 重新将未上报完成的请求添加到上报队列中，然后清空未上报队列
+            std::lock_guard<std::mutex> lock(m_uncompletedRequestMtx);
+            for (const auto &it : m_uncompletedRequest) {
+                requestMap[it.first] = it.second;
+            }
+            m_uncompletedRequest.clear();
+        }
         {
             std::lock_guard<std::mutex> lock(m_mutex);
             for (const auto &jobPtr : m_vecJobPtr) {
                 std::shared_ptr<VirtualizationBasicJob> virJobPtr =
                     dynamic_pointer_cast<VirtualizationBasicJob>(jobPtr);
-                jobVec.push_back(std::make_tuple(virJobPtr->GetParentJobId(), virJobPtr->GetSubJobId(),
-                    virJobPtr->m_completedDataSize, virJobPtr->m_totalVolumeSize));
+                if (virJobPtr->GetParentJobId().empty() && virJobPtr->GetSubJobId().empty()) {
+                    continue;
+                }
+                JobReportRequest request;
+                request.parentId = virJobPtr->GetParentJobId();
+                request.subJobId = virJobPtr->GetSubJobId();
+                request.completedDataSize = virJobPtr->m_completedDataSize / KB_SIZE;
+                request.totalSize = virJobPtr->m_totalVolumeSize;
+                request.jobStatus = virJobPtr->GetJobStatus();
+                requestMap[request.parentId + request.subJobId] = request;
             }
         }
-        std::string parentId;
-        std::string subJobId;
-        uint64_t completedDataSize;
-        uint64_t totalVolumeSize;
-        for (const auto &job : jobVec) {
-            parentId = std::get<0>(job);
-            subJobId = std::get<1>(job);
-            completedDataSize = std::get<NUM_2>(job);
-            totalVolumeSize = std::get<NUM_3>(job);
+        for (const auto &it : requestMap) {
+            JobReportRequest request = it.second;
             INFOLOG("Begin report job status. parentId:%s, subjobId:%s, completed data size %llu, total size %llu",
-                parentId.c_str(), subJobId.c_str(), completedDataSize / KB_SIZE, totalVolumeSize);
-            if (subJobId.empty() || parentId.empty()) {
-                continue;
-            }
-            JobReportRequest request = {parentId, subJobId, completedDataSize / KB_SIZE, totalVolumeSize};
+                    request.parentId.c_str(), request.subJobId.c_str(), request.completedDataSize, request.totalSize);
             AddJobReportRequest(request);
         }
-
-        jobVec.clear();
+        requestMap.clear();
 
         std::this_thread::sleep_for(std::chrono::seconds(REPORT_JOB_TIMEOUT));
     }
 }
 
-void VirtualizationJobFactory::ReportLog2Agent(const std::string &parentId, const std::string &subJobId,
-    const uint64_t &completedDataSize, const uint64_t &totalSize)
+ActionResult  VirtualizationJobFactory::ReportLog2Agent(const std::string &parentId, const std::string &subJobId,
+    const uint64_t &completedDataSize, const uint64_t &totalSize, const SubJobStatus::type &jobStatus)
 {
     SubJobDetails subJobDetails;
     std::vector<LogDetail> logDetailList;
@@ -234,7 +268,7 @@ void VirtualizationJobFactory::ReportLog2Agent(const std::string &parentId, cons
         progress = completedDataSize * KB_SIZE * NUM_100 / totalSize;
     }
     VirtPlugin::ReportLog2AgentParam param = {
-        subJobDetails, result, logDetailList, logDetail, progress, completedDataSize, SubJobStatus::RUNNING
+        subJobDetails, result, logDetailList, logDetail, progress, completedDataSize, jobStatus
     };
 
     param.subJobDetails.__set_jobId(parentId);
@@ -251,6 +285,7 @@ void VirtualizationJobFactory::ReportLog2Agent(const std::string &parentId, cons
     JobService::ReportJobDetails(param.returnValue, param.subJobDetails);
     param.logDetailList.clear();
     param.logDetail.__set_description("");
+    return param.returnValue;
 }
 
 void VirtualizationJobFactory::RemoveFinishJob(const std::string &jobId)

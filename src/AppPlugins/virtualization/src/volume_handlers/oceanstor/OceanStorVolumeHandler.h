@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file OceanStorVolumeHandler.h
+ * @author l00650874
+ * @brief OceanStor卷处理器接口类
+ * @version 0.1
+ * @date 2022-06-07
+ */
+
 #ifndef OCEAN_STOR_VOLUME_HANDLER_H
 #define OCEAN_STOR_VOLUME_HANDLER_H
 #include "common/Macros.h"
@@ -59,6 +57,8 @@ public:
     }
 
     int32_t QueryStoragePoolUsedRate(double &usedCapacityRate) override;
+
+    std::shared_ptr<ApiOperator> m_spApiOperator = nullptr;
 private:
     int32_t GetStorageInfo(int32_t &erro);
     int32_t SetChangeInfo(const VolSnapInfo &preVolSnapshot, const VolSnapInfo &curVolSnapshot);
@@ -90,7 +90,6 @@ private:
     uint64_t m_chunkSize = 0;
     uint64_t m_diskCapacityInBytes = 0;
     std::shared_ptr<DiskDeviceFile> m_spDeviceFile = nullptr;
-    std::shared_ptr<ApiOperator> m_spApiOperator = nullptr;
     VolumeDSExtendInfo m_dsExtend;
     AppProtect::BackupJobType m_backupType;
     bool m_isOpService {false};

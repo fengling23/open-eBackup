@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file BackupJob.cpp
+ * @author h00606494
+ * @brief 虚拟化备份任务
+ * @version 0.1
+ * @date 2022-05-25
+ */
+
 #include "BackupJob.h"
 #include <iostream>
 #include <ClientInvoke.h>
@@ -1088,6 +1086,7 @@ int BackupJob::CreateSnapshot()
                         SubJobStatus::FAILED, 0, 0, atoi(errCode.c_str())};
         }
         ReportJobDetailsWithLabel(param, description);
+        m_protectEngine->DeleteSnapshot(m_snapshotInfo);
         return FAILED;
     }
     m_nextState = static_cast<int>(BackupJobSteps::STEP_PRE_ACTIVE_SNAPSHOT_CONSISTENCY);
@@ -1105,6 +1104,7 @@ int BackupJob::ActiveSnapShotConsistency()
                                        SubJobStatus::FAILED, 0, 0, erroCode};
         std::string description = "Virtual plugin active snapshot consistency failed.";
         ReportJobDetailsWithLabel(param, description);
+        m_protectEngine->DeleteSnapshot(m_snapshotInfo);
         return FAILED;
     }
     m_nextState = static_cast<int>(BackupJobSteps::STEP_PRE_GET_MACHINE_METADATA);
@@ -2148,6 +2148,15 @@ int BackupJob::FormatBackupCopy(Copy &copy)
     info.m_bootType = m_vmInfo.m_bootType;
     info.m_volList = m_vmInfo.m_volList;
     info.m_interfaceList = m_vmInfo.m_interfaceList;
+    if (!Module::JsonHelper::StructToJsonString(m_vmInfo, info.m_hostMetadata)) {
+        ERRLOG("Exit PostJob StructToJsonString Failed, %s", m_taskInfo.c_str());
+        return FAILED;
+    }
+    std::string snapshotInfoMetaFile = m_metaRepoPath + VIRT_PLUGIN_SNAPSHOT_INFO;
+    if (Utils::ReadFile(m_metaRepoHandler, snapshotInfoMetaFile, info.m_snapshotInfo) != SUCCESS) {
+        ERRLOG("Load snapshot info failed, %s", m_taskInfo.c_str());
+        return FAILED;
+    }
     if (!Module::JsonHelper::StructToJsonString(info, strInfo)) {
         ERRLOG("Exit PostJob StructToJsonString Failed, %s", m_taskInfo.c_str());
         return FAILED;

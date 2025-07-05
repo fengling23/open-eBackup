@@ -1,15 +1,12 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file EcsClient.h
+ * @author jwx941406
+ * @brief HCS保护引擎全局定义
+ * @version 0.1
+ * @date 2022-06-7-8
+ */
 #ifndef HCS_ECS_CLIENT_H
 #define HCS_ECS_CLIENT_H
 
@@ -38,8 +35,8 @@
 namespace HcsPlugin {
 class EcsClient : RestClient {
 public:
-    EcsClient() {};
-    ~EcsClient() {};
+    EcsClient(){};
+    ~EcsClient(){};
     bool CheckParams(ModelBase &model) override;
     std::shared_ptr<LockServerResponse> LockServer(LockServerRequest &request);
     std::shared_ptr<UnLockServerResponse> UnLockServer(UnLockServerRequest &request);
@@ -50,8 +47,10 @@ public:
     std::shared_ptr<PowerOnServerResponse> PowerOnServer(PowerOnServerRequest &request);
     std::shared_ptr<DetachServerVolumeResponse> DetachServerVolume(DetachServerVolumeRequest &request);
     std::shared_ptr<AttachServerVolumeResponse> AttachServerVolume(AttachServerVolumeRequest &request);
-    bool UpdateToken(ModelBase &request, std::string &tokenStr);
+
+protected:
+    bool UpdateToken(ModelBase &request, std::string &tokenStr) override;
 };
-}
+}  // namespace HcsPlugin
 
 #endif

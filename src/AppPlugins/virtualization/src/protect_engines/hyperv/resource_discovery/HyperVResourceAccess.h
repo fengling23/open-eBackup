@@ -1,15 +1,12 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ *
+ * @file HyperVResourceAccess.h
+ * @author h00606494
+ * @brief Hyper-V resource access
+ * @version 0.1
+ * @date 2023-05-09
+ */
 #ifndef __HYPERV_RESOURCE_ACCESS_H__
 #define __HYPERV_RESOURCE_ACCESS_H__
 
@@ -21,6 +18,7 @@
 #include "thrift_interface/ApplicationProtectBaseDataType_types.h"
 #include "thrift_interface/ApplicationProtectPlugin_types.h"
 #include "thrift_interface/ApplicationProtectFramework_types.h"
+#include "protect_engines/hyperv/utils/executor/WinCmdExector.h"
 
 using namespace AppProtect;
 
@@ -198,6 +196,7 @@ struct HyperVVMExtendInfo {
     std::string m_configurationLocation;
     std::string m_checkpointFileLocation;
     std::string m_ipList;
+    std::string m_osType;
     BEGIN_SERIAL_MEMEBER
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_state, State)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_status, status)
@@ -206,6 +205,7 @@ struct HyperVVMExtendInfo {
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_configurationLocation, ConfigurationLocation)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_checkpointFileLocation, CheckpointFileLocation)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_ipList, ipList)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_osType, os_type)
     END_SERIAL_MEMEBER
 };
 
@@ -324,6 +324,7 @@ private:
     bool m_isParentInfoExist = false;
     std::string m_parentId;
     std::string m_parentName;
+    Utils::WinCmdExector m_execaller;
 };
 }
 #endif // __HYPERV_RESOURCE_ACCESS_H__

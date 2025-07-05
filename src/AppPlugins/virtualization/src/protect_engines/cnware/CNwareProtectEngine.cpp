@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+ *
+ * @file CNwareProtectEngine.h
+ * @author y30044448
+ * @brief CNware保护引擎类
+ * @version 0.1
+ * @date 2023-11-23
+ */
+
 #include <set>
 #include <map>
 #include <unordered_map>
@@ -366,6 +364,7 @@ bool CNwareProtectEngine::CheckCNwareVersion()
     for (const auto &version : g_supportedVersionList) {
         // 以已支持版本开头的后续子版本同样通过检查
         if (resBody.m_productVersion.find(version) == 0) {
+            INFOLOG("CNware version %s is supported.", version.c_str());
             return true;
         }
     }
@@ -461,7 +460,7 @@ bool CNwareProtectEngine::InitRestoreJobPara(std::shared_ptr<ThriftDataBase> &jo
         m_targetLocation = jobAdvancePara["targetLocation"].asString();
     }
     if (GetIpStrForLivemount() != SUCCESS) {
-        ERRLOG("Get IpStr For Livemount failed. %s", m_jobId.c_str());
+        WARNLOG("Get IpStr For Livemount failed. %s", m_jobId.c_str());
     }
     return true;
 }
@@ -1209,6 +1208,7 @@ int32_t CNwareProtectEngine::DeleteCephSnapshot(const std::string &cephSnapFlag)
     }
     WARNLOG("Delete ceph snapshot %s, res:%s.", cephSnapFlag.c_str(), WIPE_SENSITIVE(response->GetBody()).c_str());
     if (response->GetBody() == "success" || response->GetBody() == "notFound") {
+        INFOLOG("Delete ceph snapshot %s success.", cephSnapFlag.c_str());
         return SUCCESS;
     }
     return FAILED;

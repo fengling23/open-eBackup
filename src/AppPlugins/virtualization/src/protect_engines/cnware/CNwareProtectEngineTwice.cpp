@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+ *
+ * @file CNwareProtectEngine.h
+ * @author y30044448
+ * @brief CNware保护引擎类
+ * @version 0.1
+ * @date 2023-11-23
+ */
+
 #include <set>
 #include <map>
 #include <unordered_map>
@@ -1038,6 +1036,7 @@ int32_t CNwareProtectEngine::PrepareStorageDevice(std::string &storeId)
             return FAILED;
         }
         if (!CheckStore(m_nfsAddress, storeId)) {
+            ERRLOG("CheckStore(%s) failed. %s", m_nfsAddress.c_str(), m_jobId.c_str());
             return FAILED;
         }
     }
@@ -1426,6 +1425,7 @@ void CNwareProtectEngine::SetConfigInfo(AddDomainRequest &domainInfo)
     INFOLOG("Enter");
     domainInfo.mName = m_config.m_name;
     uint32_t cpuNums = domainInfo.mCpuInfo.mCore * domainInfo.mCpuInfo.mSockets;
+    m_targetVMCpuCurrent = domainInfo.mCpuInfo.mCurrent;
     if (!m_config.m_config.m_cpu.m_useOriginal) {
         DBGLOG("Get new vm m_cpu info %s. %s", m_config.m_config.m_cpu.m_core.c_str(),
             m_config.m_config.m_cpu.m_socket.c_str());
@@ -1436,13 +1436,17 @@ void CNwareProtectEngine::SetConfigInfo(AddDomainRequest &domainInfo)
         cpuNums = domainInfo.mCpuInfo.mCore * domainInfo.mCpuInfo.mSockets;
         DBGLOG("Get new vm m_cpu info %d. %d", domainInfo.mCpuInfo.mCore,
             domainInfo.mCpuInfo.mSockets);
+        domainInfo.mCpuInfo.mCurrent = cpuNums;
     }
     WARNLOG("Cpu cores(%d) exceeds current(%d). %s", cpuNums, domainInfo.mCpuInfo.mCurrent, m_jobId.c_str());
     if (cpuNums < domainInfo.mCpuInfo.mCurrent) {
         ERRLOG("Cpu cores(%d) exceeds current(%d). %s", cpuNums, domainInfo.mCpuInfo.mCurrent, m_jobId.c_str());
         domainInfo.mCpuInfo.mCurrent = cpuNums;
     }
-    m_targetVMCpuCurrent = domainInfo.mCpuInfo.mCurrent;
+    if (m_targetVMCpuCurrent > domainInfo.mCpuInfo.mCurrent) {
+        WARNLOG("target Cpu cores(%d) exceeds current(%d). %s", cpuNums, domainInfo.mCpuInfo.mCurrent, m_jobId.c_str());
+        m_targetVMCpuCurrent = domainInfo.mCpuInfo.mCurrent;
+    }
 
     if (!m_config.m_config.m_memory.m_useOriginal) {
         WARNLOG("Get new vm m_memory info %d.", m_config.m_config.m_memory.m_size);

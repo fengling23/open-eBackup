@@ -1,15 +1,13 @@
-/*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+/**
+ * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
+ *
+ * @file BackupJob.h
+ * @author h00606494
+ * @brief 虚拟化备份任务
+ * @version 0.1
+ * @date 2022-05-25
+ */
+
 #ifndef BACKUP_JOB_H
 #define BACKUP_JOB_H
 
@@ -123,12 +121,16 @@ struct CopyExtendInfo {
     std::vector<BridgeInterfaceInfo> m_interfaceList;
     std::string m_bootType;
     std::string m_copyVerifyFile;
+    std::string m_hostMetadata;
+    std::string m_snapshotInfo;
 
     BEGIN_SERIAL_MEMEBER
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_volList, volList)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_interfaceList, interfaceList)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_bootType, bootType)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_copyVerifyFile, copyVerifyFile)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_hostMetadata, hostMetadata)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_snapshotInfo, virtSnapshotInfo)
     END_SERIAL_MEMEBER
 };
 
