@@ -1,12 +1,15 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
- * @Author: xujianping
- * @Date: 2022-11-23 17:29:42
- * @LastEditTime: 2022-11-28 14:23:15
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \VirtualizationFrame\plugins\virtualization\src\protect_engines\openstack\api\keystone\keyStoneClient.h
- */
+* This file is a part of the open-eBackup project.
+* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+* If a copy of the MPL was not distributed with this file, You can obtain one at
+* http://mozilla.org/MPL/2.0/.
+*
+* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+*
+* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+*/
 #ifndef OPENSTACK_KEYSTONE_CLIENT_H
 #define OPENSTACK_KEYSTONE_CLIENT_H
 #include "common/client/RestClient.h"
