@@ -109,8 +109,8 @@ public:
     mp_int32 AbortJob(const std::string &mainTaskId, const std::string &subtaskId);
     mp_void AbortJob(const std::string& jobId);
     mp_int32 ReportJobDetails(AppProtect::ActionResult& _return, const AppProtect::SubJobDetails& jobInfo);
-    mp_int32 ReportAsyncJobDetails(AppProtect::ActionResult& _return, const std::string &jobId,
-        mp_int32 code, const AppProtect::ResourceResultByPage& results);
+    mp_int32 ReportAsyncJobDetails(AppProtect::ActionResult& _return, const std::string& jobId, mp_int32 code,
+        const AppProtect::ResourceResultByPage& results, const std::string& ipLists);
     mp_int32 GetUbcIpsByMainJobId(const mp_string mainJobId, std::vector<mp_string>& ubcIps);
 
     std::shared_ptr<Job> GetRunJobById(const mp_string& mainJobId, const mp_string& subJobId) const;
@@ -242,7 +242,10 @@ private:
     EXTER_ATTACK mp_int32 JudgeMainJobCnt();
     EXTER_ATTACK mp_int32 JudgeSubJobCnt(const mp_string &appType);
     bool IsNasLiveMountJob(std::shared_ptr<Job> job);
+    mp_int32 FilterValidDoradoIpEIPMode(std::shared_ptr<Job> job);
     mp_int32 ParseValidLocalIps(std::shared_ptr<Job> job, std::vector<mp_string>& validLocalIps);
+    mp_int32 ParseValidLocalIpsInnerAgent(std::shared_ptr<Job> job,
+        std::vector<mp_string>& validLocalIps, const std::multimap<mp_string, std::vector<mp_string>>& doradoIp);
     mp_void CheckAndSubcribeJobs(const std::vector<std::shared_ptr<Job>>& jobs);
     mp_void UpdateJobAgentSize(std::shared_ptr<Job> job);
 

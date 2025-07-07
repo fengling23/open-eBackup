@@ -66,6 +66,10 @@ set CMD_PAUSE=pause
 set AGENT_USER=rdadmin
 set PRODUCT_AGENT_NAME=DataBackup Agent
 
+rem windows2008: rdagent service user is rdadmin
+set WIN_RELEASE_VERSION=
+for /f "delims=" %%i in ('"!PROTECT_BIN_PATH!xmlcfg.exe" read System win_version') do (set WIN_RELEASE_VERSION=%%i)
+
 rem ----------Checking Administrator Permissions--------------- 
 set UPGRADE_VALUE=
 if "%~1" == "upgrade" (
@@ -209,16 +213,18 @@ rem ----------------------------------------step end ---------------------------
     
     call :unregistServices rdagent rdagent
     if not "!errorlevel!" == "0" (exit /b 1)
-    
-    if "%~1" == "upgrade" (
-        echo The upgrade process does not require users and groups to be reset.			
-    ) else (
-        call :deleteworkinguser !AGENT_USER!
-        if not "!errorlevel!" == "0" (exit /b 1)
-    )
 
     call :uninstallPlugins
 	if not "!errorlevel!" == "0" (exit /b 1)
+    echo "WIN_RELEASE_VERSION is !WIN_RELEASE_VERSION!"
+    if "!WIN_RELEASE_VERSION!" == "6.1" (
+        if "%~1" == "upgrade" (
+            echo The upgrade process does not require users and groups to be reset.			
+        ) else (
+            call :deleteworkinguser !AGENT_USER!
+            if not "!errorlevel!" == "0" (exit /b 1)
+        )
+    )
 
     rem The upgrade process does not report offline requests
 	if "%UPGRADE_VALUE%" == "1" (exit /b 0)
@@ -563,13 +569,11 @@ rem ---------------
             del /f /s /q "%AGENT_ERR_LOG_PATH%\*.*" >> "%LOGFILE_PATH%" 2>&1
         )
 	    if exist "%LOGFILE_PATH%" (
-		    copy /y "%LOGFILE_PATH%" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
-            copy /y "%AGENT_LOG_PATH%winservice.log" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
+		    copy /y "%AGENT_LOG_PATH%" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
 		)
 	) else (
 	    md "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
-		copy /y "%LOGFILE_PATH%" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
-        copy /y "%AGENT_LOG_PATH%winservice.log" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
+		copy /y "%AGENT_LOG_PATH%" "%AGENT_ERR_LOG_PATH%" >> "%LOGFILE_PATH%" 2>&1
 	)
     exit /b 0
 

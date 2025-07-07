@@ -17,6 +17,7 @@
 #include "common/Utils.h"
 #include "common/CMpThread.h"
 #include "common/Path.h"
+#include "common/ConfigXmlParse.h"
 #include "securecom/RootCaller.h"
 #include "common/CSystemExec.h"
 #include "message/tcp/CConnection.h"
@@ -42,6 +43,7 @@ const mp_uint32 SYSTEM_PREALLOCATED_PORT = 1024;  // Max Number of ports reserve
 const mp_string INVALID_PROCESS_ID = "-1";
 const mp_int32 NOCONNECTED_SLEEP = 500;
 const mp_uint32 CHECK_RSP_SLEEP_TIME = 1000;
+const mp_uint32 DEFAULT_WAIT_TIME = 1000;
 // 10 min message have not been dispatch, release message
 const double MSG_TIMEOUT = 600;
 }
@@ -465,7 +467,16 @@ mp_void DataPathProcessClient::DoWatchDogProcess()
         CMpTime::DoSleep(PERIOD_WATCHDOG);
 
         if (IsDataProcessStarted() == MP_FALSE) {
-            INFOLOG("The data process service is not running, will start it!");
+            mp_int32 timeInterval;
+            mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueInt32(CFG_DATAPROCESS_SECTION,
+                CFG_DP_RESTART_WAIT_TIME, timeInterval);
+            if (iRet != MP_SUCCESS) {
+                COMMLOG(OS_LOG_ERROR, "Get dp restart wait time failed.");
+                timeInterval = DEFAULT_WAIT_TIME;
+            }
+            // 保证所有等待dataprocess回复的命令可以识别到dp进程重启
+            INFOLOG("The data process service is not running, will start it after %d ms!", timeInterval);
+            CMpTime::DoSleep(timeInterval);
 
             m_dataMsg.GetConnection().DisConnect();
             iRet = StartCommonDataPathProcess();

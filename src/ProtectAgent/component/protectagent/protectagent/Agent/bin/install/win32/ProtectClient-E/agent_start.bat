@@ -25,6 +25,7 @@ set WORKING_USER=rdadmin
 rem WORKING_USER_PWD is used for changing user. It can be any value but not empty.
 set WORKING_USER_PWD=pwd
 set DS_REPAIR_MODE=DsRepair
+set AGENT_SERVICE_NAME=rdagent
 set NGINX_SERVICE_NAME=rdnginx
 set NEED_LOG=1
 set IS_UPGRADE=0
@@ -196,7 +197,7 @@ exit /b 0
     )
 
     set USER_NAME=
-    for /f "tokens=2 delims='='" %%a in ('wmic service where "name='%NGINX_SERVICE_NAME%'" get startname /value') do (
+    for /f "tokens=2 delims='='" %%a in ('wmic service where "name='%AGENT_SERVICE_NAME%'" get startname /value') do (
         set USER_NAME=%%a
     )
     rem delete ".\" before username
@@ -215,13 +216,11 @@ exit /b 0
                 call "%AGENT_BIN_PATH%\winservice.exe" rdagent changeUser !WORKING_USER! !WORKING_USER_PWD!
                 call :Log "Set working user of rdagent process rdadmin."
             ) 
-            call "%AGENT_BIN_PATH%\winservice.exe" nginx changeUser !WORKING_USER! !WORKING_USER_PWD!
         )
     ) else (
         if "!USER_NAME!" == "%WORKING_USER%" (
             echo "Directory repair mode start!"
             call :Log "Directory repair mode start!"
-            call "%AGENT_BIN_PATH%\winservice.exe" nginx changeUser
             if "!WIN_RELEASE_VERSION!" == "6.1" (
                 call "%AGENT_BIN_PATH%\winservice.exe" rdagent changeUser
             )

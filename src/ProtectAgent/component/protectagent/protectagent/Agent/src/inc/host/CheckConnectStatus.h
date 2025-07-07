@@ -94,6 +94,7 @@ private:
     mp_int32 GetvSphereIp();
     mp_int32 GetPmControllerIp();
     // 配置文件中获取PM控制器IP
+    void UpdateConnectedPMIp(const std::vector<mp_string>& vecValue);
     mp_int32 GetPmControllerIpFromConfig();
     mp_int32 GetvSphereJsonValue(mp_int32 page_no, const mp_string& requrl, std::vector<Json::Value>& vecJsonValue);
     mp_int32 DoSendRequestClusterNodes(const mp_string& requrl, std::vector<Json::Value>& vecJsonValue);
@@ -146,6 +147,10 @@ private:
     // 系统剩余资源过低打印
     void GetSysResourceUsage();
     void GetSysResourceUsageInner();
+
+    // vmware 代理moref上报
+    bool GetAgentMorefByVmTools(mp_string &moref);
+    void SetAgentVMorefT2Conf();
 
 private:
     struct Componet {
