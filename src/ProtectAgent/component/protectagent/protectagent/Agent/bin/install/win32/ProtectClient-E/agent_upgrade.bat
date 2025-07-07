@@ -438,6 +438,8 @@ goto :EOF
         rd /s /q  "%IN_USE_AGENT_MANAGER_PATH%"  >> %LOGFILE_PATH% 2>&1
     )
     md "%IN_USE_AGENT_MANAGER_PATH%"
+    icacls "%IN_USE_AGENT_MANAGER_PATH%" /grant "NetworkService:(OI)(CI)(RX,W)" /T >nul
+    
     xcopy /e/h/k/x/o/q/y "%OLD_AGENT_BACKUP_PATH%\*" "%IN_USE_AGENT_MANAGER_PATH%"  >> %LOGFILE_PATH% 2>&1
     echo Y | Cacls "%IN_USE_AGENT_MANAGER_PATH%" /T /E /R Users  >> %LOGFILE_PATH% 2>&1
 
@@ -495,6 +497,7 @@ goto :EOF
     for /f %%a in ('call "%XML_CFG_EXE%" read Backup "archive_thread_timeout"') do (echo archive_thread_timeout=%%a>> "%AGENT_NEWPKG_TMP_PATH%\Backup.conf")
 
     for /f %%a in ('call "%XML_CFG_EXE%" read Mount "win_mount_public_path"') do (echo win_mount_public_path=%%a>> "%AGENT_NEWPKG_TMP_PATH%\Mount.conf")
+    for /f %%a in ('call "%XML_CFG_EXE%" read Mount "all_dataturbo_mount_option"') do (echo all_dataturbo_mount_option=%%a>> "%AGENT_NEWPKG_TMP_PATH%\Mount.conf")
     exit /b 0
 goto :EOF
 

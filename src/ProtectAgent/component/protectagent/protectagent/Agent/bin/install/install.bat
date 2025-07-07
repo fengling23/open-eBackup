@@ -68,7 +68,7 @@ call :ChangeSystemDisk AGENT_HOSTSN_PATH %AGENT_HOSTSN_PATH:~1%
 set AGENT_SERVICE_PACKAGE=
 set DATATURBO_FUNC=%AGENT_BIN_PATH%\dataturbo_func.bat
 set IS_ENABLE_DATATURBO=false
-set InDomain=
+set UserExist=
 
 set /a BACKUP_SCENE=0
 set /a CPU_NUM_MIN=4
@@ -110,6 +110,10 @@ rem -------------error code----------------------
 
 set LOGFILE_PATH=%CURRENT_PATH%install.log
 set IP_REX="^[0-9][0-9]*[.][0-9][0-9]*[.][0-9][0-9]*[.][0-9][0-9]*$"
+
+set WIN_RELEASE_VERSION=
+call :GetWinReleaseVersion
+call :Log "The windows release version is !WIN_RELEASE_VERSION!."
 
 echo ********************************************************
 echo      Begin to install DataBackup ProtectAgent     
@@ -216,31 +220,14 @@ if NOT "%errorlevel%" == "0" (
 	exit /b %ERR_SERVICE_IS_EXIST%
 )
 
-rem ---------------------check user-----------------
-call :Log "Start checking the install user radmin."
-if "!UPGRADE_VALUE!" == "1" (
-    echo The upgrade process does not require users and groups to be reset.
-    call :Log "The upgrade process does not require users and groups to be reset"
-) else if "%~1" == "push" (
+if "!WIN_RELEASE_VERSION!" == "6.1" (
     net user !WORKING_USER! 1>nul 2>nul
     if "!errorlevel!" == "0" (
+        set UserExist=TRUE
         echo Agent working user !WORKING_USER! exist.
-        call :Log "Agent working user !WORKING_USER! exist, exit."
-		call :gotoexit
-		call :clearlogs
-		call :archivelogs
-		%CMD_PAUSE%
-        exit /b %ERR_WORKINGUSER_EXIST%
-    )
-) else (
-    net user !WORKING_USER! 1>nul 2>nul
-    if "!errorlevel!" == "0" (
-        set InDomain=True
-        echo Agent working user !WORKING_USER! exist.
-        call :Log "Agent working user !WORKING_USER! exist, exit."
+        call :Log "Agent working user !WORKING_USER! exist in win2008"
     )
 )
-
 rem ---------------Obtaining Client.conf Information-------------
 call :Log "Start parsing the parameter file client.conf."
 if exist "!CURRENT_PATH!conf\client.conf" (
@@ -382,8 +369,6 @@ if "%LOG_LEVEL%" == "0" (
 )
 
 rem -------------- record win version info --------------------
-set WIN_RELEASE_VERSION=
-call :GetWinReleaseVersion
 if not "%WIN_RELEASE_VERSION%" == "" (
     call "!AGENT_BIN_PATH!\xmlcfg.exe" write System win_version %WIN_RELEASE_VERSION%
 )
@@ -982,6 +967,7 @@ exit /b 0
 exit /b 0
 	
 :ExecuteInstallion
+    icacls "%AGENT_MANAGER_PATH%" /grant "NetworkService:(OI)(CI)(RX,W)" /T >nul
 	if "%~1" == "upgrade" ( 
 		call "%AGENT_BIN_PATH%\agent_install.bat" upgrade
 	) else if "%~1" == "push" (
@@ -1041,7 +1027,6 @@ exit /b 0
     (echo PM_MANAGER_IP=!PM_MANAGER_IP!) >> "!PARAMS_PATH!\testcfg.tmp"
     (echo IS_ENABLE_DATATURBO=!IS_ENABLE_DATATURBO!) >> "!PARAMS_PATH!\testcfg.tmp"
     (echo PM_MANAGER_PORT=!PM_MANAGER_PORT!) >> "!PARAMS_PATH!\testcfg.tmp"
-    (echo USER=!WORKING_USER!) >> "!PARAMS_PATH!\testcfg.tmp"
     (echo USER_ID=!USER_ID!) >> "!PARAMS_PATH!\testcfg.tmp"
     (echo DOMAIN_NAME=!DOMAIN!) >> "!PARAMS_PATH!\testcfg.tmp" 
     (echo PKG_VERSION=!PKG_VERSION!) >> "!PARAMS_PATH!\testcfg.tmp"

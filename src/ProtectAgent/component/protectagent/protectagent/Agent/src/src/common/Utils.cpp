@@ -35,6 +35,7 @@
 #include "securec.h"
 #include "array/storage_defines.h"
 #include "common/Ip.h"
+#include "common/CSystemExec.h"
 using namespace std;
 namespace {
 const mp_int32 UTILS_NUM_1000 = 1000;
@@ -54,6 +55,7 @@ const mp_uint32 UTILS_NUM_PORTS_MAX = 65535;
 const mp_uint32 UTILS_NUM_TASKID_MAX_LEN = 60;
 const mp_uint32 UTILS_NUM_FOTMAT_STRING_MAX_LEN = 512;
 const mp_uint32 UTILS_NUM_UUID_MAX_LEN = 36;
+const mp_uint32 DEFUALT_DP_RECENTLY_RESTART_MIN_LIMIT = 3;
 }  // namespace
 
 /* ------------------------------------------------------------
@@ -1316,6 +1318,13 @@ mp_int32 WipeSensitiveForJsonData(const mp_string& rawBuffer, mp_string& strValu
     return MP_SUCCESS;
 }
 
+AGENT_API mp_string WipeSensitiveForJsonData(const mp_string& rawBuffer)
+{
+    mp_string result;
+    WipeSensitiveForJsonData(rawBuffer, result);
+    return result;
+}
+
 // 搜索json得到指定key的值,暂只支持stringvalue
 mp_void WipeJsonStringValue(Json::Value& v, const std::set<mp_string>& excludedKey)
 {
@@ -1534,4 +1543,55 @@ mp_int32 ModifyLineData(const mp_string& fileName, const mp_string& key, const m
     }
     INFOLOG("The file: %s is modified key: %s successfully.", fileName.c_str(), key.c_str());
     return MP_SUCCESS;
+}
+
+mp_bool DPRestartCheck(const mp_string& CurrentVddkVersion)
+{
+    // strCmd无外部注入
+    mp_string strCmd = "ps -eo etime,cmd | grep '" + OM_DPP_EXEC_NAME + " " +
+        CMpString::to_string(OCEAN_VMWARENATIVE_SERVICE) + " " + CurrentVddkVersion.c_str() +
+        "' | grep -v 'grep' | grep -v 'gdb' | grep -v 'vi' | grep -v 'tail'"; // 目前就支持OCEAN_VMWARENATIVE_SERVICE一种类型
+    std::vector<mp_string> vecReturn;
+    CHECK_FAIL_EX(CheckCmdDelimiter(CurrentVddkVersion));
+    CSystemExec::ExecSystemWithEcho(strCmd, vecReturn);
+    for (int i = 0; i < vecReturn.size(); i++) {
+        mp_string strCMDReturn = vecReturn[i];
+        std::vector<mp_string> vecCMDReturn;
+        CMpString::StrSplit(vecCMDReturn, strCMDReturn, ' ');
+        mp_string strRunningTime;
+
+        // 获取到的cmd输出有空格，需要获取的时间为第一个非空字段,增加相关获取逻辑
+        for (int j = 0; j < vecCMDReturn.size(); j++) {
+            if (!vecCMDReturn[j].empty()) {
+                strRunningTime = vecCMDReturn[j];
+                break;
+            }
+        }
+
+        // 时间有三种格式，如果超过一天则是d-hh:mm:ss,如果不超过一小时，则是mm:ss，其余情况则是hh:mm:ss
+        // 查询进度1分钟超时，重试1次，以3分钟内重启过作为判断依据，所以只判断mm:ss场景(字符长度为5），
+        if (!strRunningTime.empty() && strRunningTime.size() == 5) {
+            vecCMDReturn.clear();
+            CMpString::StrSplit(vecCMDReturn, strRunningTime, ':');
+            mp_int32 iDPRecentlyRestartTime;
+            mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueInt32(CFG_DATAPROCESS_SECTION,
+                CFG_DP_RECENTLY_RESTART_TIME_LIMIT, iDPRecentlyRestartTime);
+            if (iRet != MP_SUCCESS) {
+                iDPRecentlyRestartTime = DEFUALT_DP_RECENTLY_RESTART_MIN_LIMIT;
+                COMMLOG(OS_LOG_WARN, "parse recently restart time limit failed, set default value %d.",
+                    iDPRecentlyRestartTime);
+            }
+            COMMLOG(OS_LOG_DEBUG, "Check if dataprocess restart in %d min",
+                iDPRecentlyRestartTime);
+            if (vecCMDReturn.size() > 1 && atoi(vecCMDReturn[0].c_str()) <= iDPRecentlyRestartTime) {
+                ERRLOG("dataprocess has restarted recently.");
+                return true;
+            }
+        }
+    }
+    if (vecReturn.size() == 0) { // dp进程core掉，但是尚未被重启的场景
+        ERRLOG("dataprocess does not exists.");
+        return true;
+    }
+    return false;
 }

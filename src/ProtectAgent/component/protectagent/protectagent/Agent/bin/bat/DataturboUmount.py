@@ -18,6 +18,7 @@ import logging
 import gzip
 import stat
 import wexpect
+import shutil
 
 
 log_file_max_size = 50
@@ -191,6 +192,7 @@ def exec_main(args):
     while retry_times < 4:
         umount_status = umount_dataturbo_path(input_param.umount_path)
         if umount_status == Result.SUCCESS:
+            shutil.rmtree(os.path.dirname(input_param.umount_path))
             logging.info(f"Umount path {input_param.umount_path} success.")
             return Result.SUCCESS
         logging.error(f"Umount path {input_param.umount_path} failed, retry {retry_times} times.")

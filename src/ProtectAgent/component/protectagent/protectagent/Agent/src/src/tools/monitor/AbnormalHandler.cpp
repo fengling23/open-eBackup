@@ -1009,9 +1009,7 @@ mp_int32 AbnormalHandler::StartNginx()
     mp_string strCmd = mp_string("sc stop ") + NGINX_SERVICE_NAME;
     CSystemExec::ExecSystemWithoutEcho(strCmd);
 
-    strCmd = CPath::GetInstance().GetBinFilePath(AGENTCLI_EXE);
-    strCmd = CMpString::BlankComma(strCmd);
-    strCmd = strCmd + " " + NGINX_START;
+    strCmd = mp_string("sc start ") + NGINX_SERVICE_NAME;
     mp_int32 iRet = CSystemExec::ExecSystemWithoutEcho(strCmd);
     if (iRet != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "Start nginx failed, iRet = %d.", iRet);

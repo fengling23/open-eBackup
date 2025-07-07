@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <memory>
 #include "common/Defines.h"
+#include "common/Utils.h"
 #include "Task.h"
 #include "apps/vmwarenative/VMwareDef.h"
 #include "IOEngine.h"
@@ -23,10 +24,13 @@
 
 class IOTask : public Task {
 public:
-    IOTask(mp_int32 taskType, uint64_t startAddr, uint64_t bufSize)
+    IOTask(mp_int32 taskType, mp_int32 snapType, uint64_t startAddr, uint64_t bufSize,
+        std::vector<physic_dirty_range>& physicDirtyRanges)
         : m_taskType(taskType),
+          m_snapType(snapType),
           m_startAddr(startAddr),
-          m_bufferSize(bufSize)
+          m_bufferSize(bufSize),
+          m_physicDirtyRanges(physicDirtyRanges)
     {}
 
     ~IOTask(){};
@@ -56,6 +60,13 @@ public:
         return m_errDesc;
     }
 
+    void SetIsStorageLun(bool isStorageLun)
+    {
+        m_isStorageLun = isStorageLun;
+    }
+
+    bool ExecStorageBP();
+
 private:
     mp_int32 m_taskType;   // 任务类型
     uint64_t m_startAddr;  // 块起始地址
@@ -63,6 +74,9 @@ private:
     std::shared_ptr<IOEngine> m_reader;
     std::shared_ptr<IOEngine> m_writer;
     mp_string m_errDesc;
+    mp_int32 m_snapType;
+    bool m_isStorageLun = false;
+    std::vector<physic_dirty_range> m_physicDirtyRanges;
 };
 
 #endif

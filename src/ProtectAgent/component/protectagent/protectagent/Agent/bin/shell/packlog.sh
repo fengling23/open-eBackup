@@ -44,6 +44,7 @@ AGENT_TMP_PATH="${AGENT_ROOT_PATH}/stmp"
 PLUGIN_LOG_PATH="${AGENT_ROOT_PATH}/log/Plugins"
 PLUGIN_SLOG_PATH="${AGENT_ROOT_PATH}/slog/Plugins"
 FILECLIENT_SLOG_PATH="${AGENT_ROOT_PATH}/slog/FileClientLog"
+XBSA_CLIENT_LOG_PATH="${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/interfaces/xbsa/log"
 LOG_FILE_NAME="${AGENT_LOG_PATH}/packlog.log"
 SYS_LOG_MAX_100MB=102400
 ARCHIVED_SYS_LOG_SIZE=10240
@@ -123,6 +124,51 @@ collectSysLog()
     return 0
 }
 
+collectDwsLog()
+{
+    if [ "${SYS_NAME}" != "Linux" ]; then
+        Log "${SYS_NAME} does not support dws backup."
+        return 1
+    fi
+    roach_info_line=$(ps -ef | grep roach | grep -v grep)
+    if [ -z "${roach_info_line}" ]; then
+        Log "No roach client running on this agent."
+        return 1
+    fi
+
+    if [ -f "/home/rdadmin/bin/roach_client.log" ]; then
+        CP -r -p /home/rdadmin/bin/roach_client.log*  "${AGENT_TMP_PATH}/${LOG_FOLDER}/roachClient_log"
+    fi
+}
+
+collectGaussDBLog()
+{
+    if [ "${SYS_NAME}" != "Linux" ]; then
+        Log "${SYS_NAME} does not support gaussdb backup."
+        return 1
+    fi
+
+    log_path_line=$(ps -ef | grep "backUpAgent" | grep -v grep)
+    if [ -z "$log_path_line" ]; then
+        Log "No backUpAgent running on this agent."
+        return 1
+    fi
+
+    log_path=$(echo "$log_path_line" | sed -e 's/.*--logPath=\(.*\)/\1/')
+    Log "backUpAgent log path is ${log_path}"
+
+    if [ ! -d "${log_path}" ]; then
+        Log "backUpAgent log path is not exist."
+        return 1
+    fi
+
+    CP -r -p "${log_path}"/*  "${AGENT_TMP_PATH}/${LOG_FOLDER}/backUpAgent_log"
+
+    if [ -d "${XBSA_CLIENT_LOG_PATH}" ]; then
+        CP -r -p "${XBSA_CLIENT_LOG_PATH}"/*.log*  "${AGENT_TMP_PATH}/${LOG_FOLDER}/xbsa_log"
+    fi
+}
+
 collectLogMain()
 {
     Log "Begin to package log."
@@ -144,6 +190,9 @@ collectLogMain()
     mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/plugin_log/slog"
     mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/sys_log"
     mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/dataturbo_log"
+    mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/xbsa_log"
+    mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/backUpAgent_log"
+    mkdir "${AGENT_TMP_PATH}/${LOG_FOLDER}/roachClient_log"
 
     if [ -d "${NGINX_LOG_PATH}" ]
     then
@@ -177,6 +226,8 @@ collectLogMain()
 
     collectSysLog
     collectDataTurboLog
+    collectDwsLog
+    collectGaussDBLog
 
     Log "Compress agent log."
     cd "${AGENT_TMP_PATH}/${LOG_FOLDER}"

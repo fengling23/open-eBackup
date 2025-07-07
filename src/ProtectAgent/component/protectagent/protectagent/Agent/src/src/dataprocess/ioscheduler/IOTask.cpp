@@ -21,14 +21,21 @@ void IOTask::Exec()
         COMMLOG(OS_LOG_ERROR, "Reader or writer is not set for this io task");
         return;
     }
-
-    // 读端获取到数据后交由写端写
-    mp_int32 rv = m_reader->Read(m_startAddr, m_bufferSize, m_buffer.get());
-    if (rv != VIX_OK) {
-        COMMLOG(OS_LOG_ERROR, "Read IO <'%llu', '%llu'> failed, ret: '%d'", m_startAddr, m_bufferSize, rv);
-        m_errDesc = m_reader->GetErrDesc();
-        m_result = -1;
-        return;
+    mp_int32 rv;
+    if (m_isStorageLun) {
+        if (!ExecStorageBP()) {
+            COMMLOG(OS_LOG_ERROR, "ExecStorage backup failed");
+            return;
+        }
+    } else {
+        // 读端获取到数据后交由写端写
+        rv = m_reader->Read(m_startAddr, m_bufferSize, m_buffer.get());
+        if (rv != VIX_OK) {
+            COMMLOG(OS_LOG_ERROR, "Read IO <'%llu', '%llu'> failed, ret: '%d'", m_startAddr, m_bufferSize, rv);
+            m_errDesc = m_reader->GetErrDesc();
+            m_result = -1;
+            return;
+        }
     }
 
     if (m_taskType == VMWARE_VM_BACKUP) {
@@ -47,4 +54,33 @@ void IOTask::Exec()
         m_result = -1;
         return;
     }
+}
+
+bool IOTask::ExecStorageBP()
+{
+    mp_int32 rv;
+    if (m_snapType == VMWARE_VM_INCR_BACKUP) {
+        rv = m_writer->Read(m_startAddr, m_bufferSize, m_buffer.get());
+        if (rv != VIX_OK) {
+            COMMLOG(OS_LOG_ERROR, "Storage backup incr Read IO <'%llu', '%llu'> failed, ret: '%d'", m_startAddr,
+                    m_bufferSize, rv);
+            m_errDesc = m_writer->GetErrDesc();
+            m_result = -1;
+            return false;
+        }
+    } else {
+        memset_s(m_buffer.get(), VMWARE_DATABLOCK_SIZE, 0, VMWARE_DATABLOCK_SIZE);
+    }
+    for (const auto &range : m_physicDirtyRanges) {
+        // 存储层lun
+        uint64_t length = range.length;
+        rv = m_reader->Read(range.physicStart, length, m_buffer.get() + range.logicStart);
+        if (rv != VIX_OK) {
+            COMMLOG(OS_LOG_ERROR, "Read IO <'%llu', '%llu'> failed, ret: '%d'", range.physicStart, length, rv);
+            m_errDesc = m_reader->GetErrDesc();
+            m_result = -1;
+            return false;
+        }
+    }
+    return true;
 }
