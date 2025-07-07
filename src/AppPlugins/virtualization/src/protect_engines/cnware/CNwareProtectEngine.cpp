@@ -366,6 +366,7 @@ bool CNwareProtectEngine::CheckCNwareVersion()
     for (const auto &version : g_supportedVersionList) {
         // 以已支持版本开头的后续子版本同样通过检查
         if (resBody.m_productVersion.find(version) == 0) {
+            INFOLOG("CNware version %s is supported.", version.c_str());
             return true;
         }
     }
@@ -461,7 +462,7 @@ bool CNwareProtectEngine::InitRestoreJobPara(std::shared_ptr<ThriftDataBase> &jo
         m_targetLocation = jobAdvancePara["targetLocation"].asString();
     }
     if (GetIpStrForLivemount() != SUCCESS) {
-        ERRLOG("Get IpStr For Livemount failed. %s", m_jobId.c_str());
+        WARNLOG("Get IpStr For Livemount failed. %s", m_jobId.c_str());
     }
     return true;
 }
@@ -1209,6 +1210,7 @@ int32_t CNwareProtectEngine::DeleteCephSnapshot(const std::string &cephSnapFlag)
     }
     WARNLOG("Delete ceph snapshot %s, res:%s.", cephSnapFlag.c_str(), WIPE_SENSITIVE(response->GetBody()).c_str());
     if (response->GetBody() == "success" || response->GetBody() == "notFound") {
+        INFOLOG("Delete ceph snapshot %s success.", cephSnapFlag.c_str());
         return SUCCESS;
     }
     return FAILED;

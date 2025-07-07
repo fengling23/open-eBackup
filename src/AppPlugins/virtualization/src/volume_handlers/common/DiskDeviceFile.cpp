@@ -91,10 +91,17 @@ DISK_DEVICE_RETURN_CODE DiskDeviceFile::Open(const std::string &fileName, int ow
 void DiskDeviceFile::ReleaseBufferCache(const uint64_t &offsetInBytes, const uint64_t &readLen)
 {
     std::shared_ptr<int> spHandle = m_diskHandle;
-    DBGLOG("Begin release buffer cache, start:%lld, len:%lld", offsetInBytes, readLen);
-    if (!posix_fadvise(*spHandle, (off_t)offsetInBytes, (off_t)readLen, POSIX_FADV_DONTNEED)) {
-        DBGLOG("release one block buffer failed, don't worry, buffer will be release after disk closed");
+    if (!spHandle) {
+        ERRLOG("Disk handle is invalid");
+        return;
     }
+ 
+    int ret = posix_fadvise(*spHandle, static_cast<off_t>(offsetInBytes), static_cast<off_t>(readLen),
+        POSIX_FADV_DONTNEED);
+    if (ret != 0) {
+        ERRLOG("release one block buffer failed, error: %s", strerror(errno));
+    }
+    return;
 }
 
 DISK_DEVICE_RETURN_CODE DiskDeviceFile::Close()

@@ -119,6 +119,10 @@ public:
     {
         return m_diskName;
     }
+    bool GetUseIscsi() const
+    {
+        return m_useIscsi;
+    }
     virtual int32_t CreateMappingSet(const std::string& objId, MO_TYPE objType)
     {
         return Module::SUCCESS;
@@ -293,6 +297,7 @@ protected:
     bool m_initMappingNameInfo {false};
     bool m_isOpService {false};
     std::string m_iscsiIqnName = "";
+    bool m_useIscsi {true};
 };
 }
 #endif  // API_OPERATOR_H

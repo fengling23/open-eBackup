@@ -220,6 +220,7 @@ void NutanixResourceManager::SetVMInfo(ApplicationResource &result, const VMList
     vmExtendInfo["status"] = vm.powerState;
     vmExtendInfo["description"] = vm.description;
     vmExtendInfo["protectable"] = protectable;
+    vmExtendInfo["os_type"] = "unknown";
     result.__set_extendInfo(jsonWriter.write(vmExtendInfo));
 }
 
