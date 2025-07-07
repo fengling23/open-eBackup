@@ -49,8 +49,9 @@ private:
     template<typename T>
     std::shared_ptr<BasicJob> CreateFactoryJob(std::shared_ptr<JobCommonInfo> jobInfo);
     void ReportJobStatus();
-    void ReportLog2Agent(const std::string &parentId, const std::string &subJobId,
-        const uint64_t &completedDataSize = 0, const uint64_t &totalSize = 0);
+    ActionResult  ReportLog2Agent(const std::string &parentId, const std::string &subJobId,
+        const uint64_t &completedDataSize = 0, const uint64_t &totalSize = 0, const SubJobStatus::type &jobStatus
+        = SubJobStatus::type::RUNNING);
     void AddJobReportRequest(const JobReportRequest& request);
     JobReportRequest GetJobReportRequest();
     void CheckThreadReport();
@@ -69,6 +70,8 @@ private:
     uint32_t m_queueSize = 30;
     std::deque<JobReportRequest> m_requestQueue;
     std::mutex m_requestMtx; // 用于m_requestQueue互斥
+    std::unordered_map<std::string, JobReportRequest> m_uncompletedRequest;
+    std::mutex m_uncompletedRequestMtx; // 用于m_uncompletedRequest互斥
 };
 }
 #endif // __VIRTUALIZATION_JOB_FACTORY_H__

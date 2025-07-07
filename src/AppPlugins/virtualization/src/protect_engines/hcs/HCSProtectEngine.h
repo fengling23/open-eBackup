@@ -244,6 +244,9 @@ private:
     bool SendDeleteSnapshotMsg(const VolSnapInfo &volSnap) override;
     bool NormalDeleteSnapshot(const VolSnapInfo &volSnap);
     int32_t CheckPreSnapshotExist(const VirtPlugin::JobTypeParam &jobTypeParam);
+    int32_t DeleteSnapshotPreHookInDorado(const VolSnapInfo &volSnap, std::shared_ptr<VolumeHandler> storageVolHandler);
+    int32_t DeleteSnapshotPreHookInPacific(const VolSnapInfo &volSnap,
+        std::shared_ptr<VolumeHandler> storageVolHandler);
 
 private:
     bool m_certCpsIsExists { true };

@@ -452,6 +452,7 @@ public:
     std::string subJobId;
     uint64_t completedDataSize;
     uint64_t totalSize;
+    SubJobStatus::type jobStatus;
 };
 
 class ApplicationLabelType {

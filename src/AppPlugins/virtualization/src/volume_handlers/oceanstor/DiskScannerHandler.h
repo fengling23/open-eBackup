@@ -61,7 +61,7 @@ public:
     int32_t LoginIscsiTarget(const std::string &targetIP);
     int32_t GetFCInitor(std::vector<std::string> &vecWWPN);
     int32_t GetLoginedTargetIP(std::vector<std::string> &vecTargetIP);
-    int32_t DoScanAfterAttach(const std::string &volId, const std::string &volWwn, std::string &objPath);
+    int32_t DoScanAfterAttach(const std::string &volId, const std::string &volWwn, std::string &objPath, bool useIscsi);
     int32_t DetachVolume(const std::string &volId, const std::string &volWwn);
     int32_t DetachVolumeInner(const std::string &diskPath);
     int32_t DeleteDiskFromPathSet(std::set<std::string>& diskPathSet, const std::string& volId,
@@ -76,6 +76,7 @@ public:
     std::string GetDiskPathForWWN(const std::string& volWwn);
     std::string GetDiskPath(const std::string& volId, const std::string& volWwn);
     bool ChangeFilePriviledge(const std::string &file, const VolOpenMode &mode);
+    bool ChangeFilePriviledge(const std::vector<std::string> &files, const VolOpenMode &mode);
     int32_t GetDisk83Page(const std::string& strDevice, std::string& strLunWWN, std::string& strLunID);
     int32_t GetDiskPathMap(std::map<std::string, std::set<std::string>>& diskPathMap);
     int32_t GetDiskPage(int iFd, unsigned char ucCmd, unsigned char* aucBuffer);
@@ -101,9 +102,15 @@ public:
     // 在/sys/class/block/sdk/device/wwid 文件下找到WWN
     int32_t GetIscsiDiskWwid(const std::string &diskLetter, std::string &diskWwn);
     // 扫描session
-    void RescanDevice();
+    void RescanIscsiSession();
     int32_t AddTypeIpRulePolicy(const std::string &targetIP, const std::string &targetType);
     int32_t AddIscsiLogicIpRoutePolicy(const std::string &targetIP);
+    int32_t ScanFCHost();
+    int32_t ScanScsiHost();
+    int32_t RescanFCDisk();
+    int32_t RescanIscsiDisk();
+    int32_t ScanUseUpRescan();
+    int32_t DevRescan(const std::string &devPath);
 
 private:
     DiskScannerHandler();

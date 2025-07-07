@@ -11,7 +11,6 @@
 #  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-
 . C:\DataBackup\ProtectClient\Plugins\VirtualizationPlugin\bin\Common.ps1
 
 function check_sys_center_connection() {

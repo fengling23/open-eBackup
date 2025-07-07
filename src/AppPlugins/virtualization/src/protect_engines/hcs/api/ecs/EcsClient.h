@@ -38,8 +38,8 @@
 namespace HcsPlugin {
 class EcsClient : RestClient {
 public:
-    EcsClient() {};
-    ~EcsClient() {};
+    EcsClient(){};
+    ~EcsClient(){};
     bool CheckParams(ModelBase &model) override;
     std::shared_ptr<LockServerResponse> LockServer(LockServerRequest &request);
     std::shared_ptr<UnLockServerResponse> UnLockServer(UnLockServerRequest &request);
@@ -50,8 +50,10 @@ public:
     std::shared_ptr<PowerOnServerResponse> PowerOnServer(PowerOnServerRequest &request);
     std::shared_ptr<DetachServerVolumeResponse> DetachServerVolume(DetachServerVolumeRequest &request);
     std::shared_ptr<AttachServerVolumeResponse> AttachServerVolume(AttachServerVolumeRequest &request);
-    bool UpdateToken(ModelBase &request, std::string &tokenStr);
+
+protected:
+    bool UpdateToken(ModelBase &request, std::string &tokenStr) override;
 };
-}
+}  // namespace HcsPlugin
 
 #endif
