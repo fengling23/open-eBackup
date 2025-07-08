@@ -4,15 +4,10 @@ source ./log.sh
 NODE_NAME=${NODE_NAME}
 LOG_PATH="/opt/OceanProtect/logs/${NODE_NAME}/infrastructure/gaussdb"
 GAUSSDB_PATH="/usr/local/gaussdb"
-HA_PATH="/usr/local/ha"
-HA_MARK_FILE="/usr/local/gaussdb/data/ha_started"
 G_NODE_MARK_FILE="/opt/third_data/ha/gaussdb_node"
 tokenFile=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
 rootCAFile="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 buildMarkFile="/usr/local/gaussdb/data/build_completed.start"
-CLEAR_FLOAT_IP_YAML_FILE="/usr/local/gaussdb/clear-float-ip-job.yaml"
-CP_YAML_FILE="/opt/third_data/ha/clear-float-ip-job.yaml"
-CLEAR_FLOAT_IP_JOB_NAME="clear-float-ip-job"
 GAUSS_DATA="/usr/local/gaussdb/data"
 
 # 生成证书阶段/opt/OceanProtect/已修改为750,nobody:nobody
@@ -69,6 +64,13 @@ if [ ${res} != 0 ] && [ "${is_exist}" != "true" ]; then
     done
 fi
 
+# 清理残留nfs文件
+find ${LOG_PATH} -type f -name ".nfs*" -delete
+check_result "$?" "${LINENO} find ${LOG_PATH} -type f -name \".nfs*\" -delete"
+# 清理gaussdb异常退出，可能导致的信号量残留问题
+ipcs -s | awk '$3 == "GaussDB" {print $2}' | xargs -n1 ipcrm -s
+check_result "$?" "${LINENO} ipcs -s | awk '$3 == "GaussDB" {print $2}' | xargs -n1 ipcrm -s"
+
 LISTEN_ADDRESS=${POD_IP}
 
 # 第一次安装部署，DB_DATA_PATH为pvc下目录，此时为空
@@ -91,6 +93,16 @@ fi
 
 change_config()
 {
+    # 慢查询日志默认开启，默认阈值为1秒，如果 GAUSSDB_LOG_QUERY=on，开启数据库慢查询记录。
+    # 慢查询时间阈值、慢查询日志开关支持inf-common-conf configmap动态配置
+    if [ "$GAUSSDB_LOG_QUERY" = "on" ] || [ "$GAUSSDB_LOG_QUERY" = "off" ]; then
+        sed -i "s/^log_duration.*/log_duration = ${GAUSSDB_LOG_QUERY}/g" ${DB_DATA_PATH}/postgresql.conf
+        check_result "$?" "${LINENO} set log_duration:${GAUSSDB_LOG_QUERY} for data/postgresql.conf"
+    else
+        log_error "${LINENO} The GAUSSDB_LOG_QUERY value is invalid. Expected: 'on' or 'off', Actual: ${GAUSSDB_LOG_QUERY}"
+    fi
+    sed -i "s/^log_min_duration_statement.*/log_min_duration_statement = ${LOG_MIN_DURATION_STATEMENT}/g" ${DB_DATA_PATH}/postgresql.conf
+
     # 修改pg_csnlog大小配置
     sed -i "s/^#autovacuum_freeze_max_age.*/autovacuum_freeze_max_age = 200000000/g" ${DB_DATA_PATH}/postgresql.conf
     check_result "$?" "${LINENO} set autovacuum_freeze_max_age:200000000 for data/postgresql.conf"
@@ -125,6 +137,10 @@ change_config()
     sed -i "s/^max_connections.*/max_connections = ${GAUSSDB_MAX_CONNECTIONS}/g" ${DB_DATA_PATH}/postgresql.conf
     check_result "$?" "${LINENO} set max_connections:${GAUSSDB_MAX_CONNECTIONS} for data/postgresql.conf"
 
+    # STATEMENT_TIMEOUT 语句执行超时服务端断联时间
+    sed -i "s/^#\?statement_timeout.*/statement_timeout = ${STATEMENT_TIMEOUT}/g" ${DB_DATA_PATH}/postgresql.conf
+    check_result "$?" "${LINENO} set statement_timeout:${STATEMENT_TIMEOUT} for data/postgresql.conf"
+
     # V5关闭线程池
     sed -i "s/^enable_thread_pool.*/enable_thread_pool = off/g" ${DB_DATA_PATH}/postgresql.conf
     check_result "$?" "${LINENO} set enable_thread_pool:off for data/postgresql.conf"
@@ -144,6 +160,12 @@ change_config()
     # 修改gaussdb的tcp连接超时时间
     sed -i "s/^#tcp_keepalives_idle = 0/tcp_keepalives_idle = 600/g" ${DB_DATA_PATH}/postgresql.conf
     check_result "$?" "${LINENO} sed tcp_keepalives_idle:600 for data/postgresql.conf"
+
+    TCP_USER_TIMEOUT=600000
+    if ! grep -q "^tcp_user_timeout = ${TCP_USER_TIMEOUT}" ${DB_DATA_PATH}/postgresql.conf; then
+        echo "tcp_user_timeout = ${TCP_USER_TIMEOUT}" >> ${DB_DATA_PATH}/postgresql.conf
+        check_result "$?" "${LINENO} echo 'tcp_user_timeout = ${TCP_USER_TIMEOUT}' >> ${DB_DATA_PATH}/postgresql.conf"
+    fi
 
     sed -i "s/^#tcp_keepalives_interval = 0/tcp_keepalives_interval = 5/g" ${DB_DATA_PATH}/postgresql.conf
     check_result "$?" "${LINENO} sed tcp_keepalives_interval:5 for data/postgresql.conf"
@@ -395,7 +417,7 @@ if [[ ${DEPLOY_TYPE} == "d10" || ${DEPLOY_TYPE} == "d8" ]];then
       log_info "${LINENO} Set up multi-cluster initiation tag succeed"
     fi
 
-    if [[ "${CHECK_PRIMARY}" == "${NODE_NAME}" ]] && [[ -f ${HA_MARK_FILE} ]];then
+    if [[ "${CHECK_PRIMARY}" == "${NODE_NAME}" ]];then
       log_info "${LINENO} Start gaussdb with MASTER"
       gs_ctl start -D /usr/local/gaussdb/data -M primary
       # 更新主节点标签以便区分k8s service
@@ -427,8 +449,7 @@ if [[ ${DEPLOY_TYPE} == "d10" || ${DEPLOY_TYPE} == "d8" ]];then
     gs_ctl start -D /usr/local/gaussdb/data
   fi
 else
-  # 在主备情况下指定启动角色，否则会以normal启动，主节点只在启动HA时才以primary启动gaussdb
-  if [ "${CLUSTER_ROLE}" == "PRIMARY" ] && [ -f ${HA_MARK_FILE} ];then
+  if [ "${CLUSTER_ROLE}" == "PRIMARY" ];then
       log_info "${LINENO} Start gaussdb with PRIMARY"
       gs_ctl start -D /usr/local/gaussdb/data -M primary
       remove_other_controller_float_ip
