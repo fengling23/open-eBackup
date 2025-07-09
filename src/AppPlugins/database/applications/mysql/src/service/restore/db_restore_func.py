@@ -18,7 +18,8 @@ import time
 from common.common import write_content_to_file
 from mysql import log
 from mysql.src.common.constant import SystemServiceType, MySQLStrConstant, ExecCmdResult
-from mysql.src.utils.common_func import SQLParam, exec_sql_without_binlog, get_version_from_sql, exec_mysql_sql_cmd
+from mysql.src.utils.common_func import SQLParam, exec_sql_without_binlog, get_version_from_sql, exec_mysql_sql_cmd, \
+    get_data_dir_from_conf
 from mysql.src.utils.mysql_utils import MysqlUtils
 
 
@@ -112,7 +113,7 @@ def restart_mysql(is_pxc_master, service_name, service_type, my_cnf_path, port):
         else:
             cmd_str = f"service {MySQLStrConstant.MYSQLPXCSERVICES} start"
     elif service_type == "manual":
-        user_name = MysqlUtils.get_data_path_user_name(my_cnf_path)
+        user_name = get_datadir_user(my_cnf_path)
         MysqlUtils.kill_mysql_process()
         cmd_str = f"mysqld --defaults-file={my_cnf_path} --user={user_name} --port={port} &"
     else:
@@ -130,7 +131,19 @@ def restart_mysql(is_pxc_master, service_name, service_type, my_cnf_path, port):
     return True
 
 
+def get_datadir_user(my_cnf_path):
+    datadir = get_data_dir_from_conf(my_cnf_path)
+    if not datadir:
+        return "mysql"
+    stat_info = os.stat(datadir)
+    uid = stat_info.st_uid
+    user = pwd.getpwuid(uid).pw_name
+    log.info(f"get basedir user name: {user}")
+    return user
+
+
 def wait_mysql_ready(sql_param: SQLParam):
+    sql_param.ignore_conn_error = True
     for _ in range(30):
         version = get_version_from_sql(sql_param)
         if version:

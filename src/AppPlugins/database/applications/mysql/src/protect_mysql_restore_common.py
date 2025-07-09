@@ -23,6 +23,7 @@ from mysql.src.common.constant import ExecCmdResult, MySQLJsonConstant, RestoreT
     MariaDBNeedExcludeDir, MYSQL_SERVICE_LIST, MysqlBackupToolName
 from mysql.src.common.execute_cmd import check_mysql_command_injection, mysql_get_status_output
 from mysql.src.utils.mysql_utils import MysqlUtils
+from mysql.src.utils.tool_utils import is_use_xtrabackup
 
 G_NEED_PERPARE_MYSQL_TYPE = [
     # 单实例或者集群实例的主节点需要去做一次perpare
@@ -370,7 +371,7 @@ class MysqlRestoreCommon:
         """
         处理命令的错误输出
         """
-        if tool_name not in [MysqlBackupToolName.XTRBACKUP2, MysqlBackupToolName.XTRBACKUP8]:
+        if tool_name not in is_use_xtrabackup(tool_name):
             return
         try:
             for err_flag in ["[FATAL]", "Error:"]:

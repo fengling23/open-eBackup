@@ -19,7 +19,8 @@ from common.common import get_host_sn
 from common.const import RepositoryDataTypeEnum, BackupTypeEnum, IPConstant
 from common.parse_parafile import get_env_variable
 from mysql import log
-from mysql.src.common.constant import MySQLType, MySQLClusterType, SystemConstant, MySQLParamType, RoleType
+from mysql.src.common.constant import MySQLType, MySQLClusterType, SystemConstant, MySQLParamType, RoleType, \
+    MySQLJsonConstant
 from mysql.src.common.parse_parafile import ParseParaFile
 from mysql.src.protect_mysql_base_utils import MysqlBaseUtils
 from mysql.src.utils.common_func import get_value, SQLParam
@@ -72,10 +73,22 @@ class BackupParam:
         return self.role_type == RoleType.ACTIVE_NODE
 
     @property
+    def is_cluster_choose(self):
+        if not self.app_type == MySQLParamType.CLUSTER:
+            return False
+        if not self.cluster_type or self.cluster_type == MySQLClusterType.EAPP:
+            return False
+        return True
+
+    @property
     def force_optimize(self):
         job_extend = self.json_param.get("extendInfo", {})
         force_opt = get_value(job_extend, "force_optimize", default_value="false")
         return force_opt == "true"
+
+    @property
+    def slave_node_first(self):
+        return self.json_param.get("extendInfo", {}).get("slave_node_first", "") == "true"
 
     def get_mount_path(self, repo_type):
         repositories_json = self.json_param.get("repositories", [])
@@ -98,6 +111,8 @@ class BackupParam:
             self.port = get_value(auth_extend, "instancePort", SystemConstant.DEFAULT_PORT)
             self.charset = get_value(node_extend, "charset", SystemConstant.DEFAULT_CHARSET)
             self.my_cnf_path = node_extend.get("myCnfPath", "")
+            self.tool_path = get_value(node_extend, MySQLJsonConstant.TOOL_PATH, "")
+            self.ld_library_path = get_value(node_extend, MySQLJsonConstant.LIBRARY_PATH, "")
             self.user = get_env_variable(f"job_protectEnv_nodes_{index}_auth_authKey_{self.pid}")
             self.pass_wd = get_env_variable(f"job_protectEnv_nodes_{index}_auth_authPwd_{self.pid}")
             self.sql_param = SQLParam(self.mysql_ip, self.port, self.user, self.pass_wd, charset=self.charset)
@@ -110,6 +125,8 @@ class BackupParam:
         self.port = get_value(protect_object_extend, "instancePort", SystemConstant.DEFAULT_PORT)
         self.charset = get_value(protect_object_extend, "charset", SystemConstant.DEFAULT_CHARSET)
         self.my_cnf_path = protect_object_extend.get("myCnfPath", "")
+        self.tool_path = get_value(protect_object_extend, MySQLJsonConstant.TOOL_PATH, "")
+        self.ld_library_path = get_value(protect_object_extend, MySQLJsonConstant.LIBRARY_PATH, "")
         self.user = get_env_variable(f"job_protectObject_auth_authKey_{self.pid}")
         self.pass_wd = get_env_variable(f"job_protectObject_auth_authPwd_{self.pid}")
         self.sql_param = SQLParam(self.mysql_ip, self.port, self.user, self.pass_wd, charset=self.charset)
@@ -145,6 +162,14 @@ class BackupParam:
     def get_version(self):
         return self.protect_object.get("extendInfo", {}).get("version")
 
+    @property
+    def full_copy_path(self):
+        for path in os.listdir(self.data_path):
+            new_path = os.path.join(self.data_path, path)
+            if os.path.isdir(new_path) and "mysql" in new_path and new_path.endswith(f"_1"):
+                return new_path
+        return ""
+
     def get_channel_number(self):
         try:
             backup_task_sla = json.loads(self.json_param.get("extendInfo", {}).get("backupTask_sla", {}))
@@ -163,9 +188,9 @@ class BackupParam:
         if self.is_log_backup:
             return os.path.join(self.log_path, get_host_sn())
         else:
-            return self.get_full_copy_path(job_id)
+            return self.gen_full_copy_path(job_id)
 
-    def get_full_copy_path(self, job_id):
+    def gen_full_copy_path(self, job_id):
         return os.path.join(self.data_path, f"mysql_{job_id}_1")
 
     def get_copy(self):
