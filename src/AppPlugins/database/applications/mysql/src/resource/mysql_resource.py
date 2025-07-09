@@ -23,11 +23,11 @@ from mysql.src.common.constant import MySQLJsonConstant, MySQLStrConstant, ExecC
 from mysql.src.common.error_code import MySQLErrorCode
 from mysql.src.common.execute_cmd import get_operating_system, match_greatsql
 from mysql.src.common.parse_parafile import ParseParaFile
-from mysql.src.protect_mysql_base_utils import MysqlBaseUtils
+from mysql.src.protect_mysql_base_utils import MysqlBaseUtils, check_tool_exist
 from mysql.src.utils.common_func import validate_my_cnf, get_version_from_sql, SQLParam, exec_mysql_sql_cmd, \
     find_log_bin_path_dir, get_data_dir_from_sql, get_conf_by_key, check_cluster_sync_status, \
     get_master_ips, get_master_info, get_log_bin_from_sql, contains_all_elements, get_privilege_from_sql, \
-    contains_any_elements, get_pxc_info, get_databases_from_sql, get_value
+    contains_any_elements, get_pxc_info, get_databases_from_sql, get_value, get_backup_tool_name
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 from mysql.src.utils.mysql_utils import MysqlUtils
 
@@ -58,6 +58,17 @@ class ResourceParam:
     def __exit__(self, exc_type, exc_val, exc_tb):
         clear(self.pass_wd)
 
+    @property
+    def tool_path(self):
+        app_extend = self.application.get("extendInfo", {})
+        return get_value(app_extend, "toolPath", "")
+
+    @property
+    def ld_library_path(self):
+        app_extend = self.application.get("extendInfo", {})
+        library_path = get_value(app_extend, "libraryPath", "")
+        return library_path
+
 
 class MySQLResource:
     def __init__(self, param: ResourceParam):
@@ -71,11 +82,13 @@ class MySQLResource:
     def query_cluster(self):
         self.check_my_cnf_path()
         self.check_version()
+        self.check_extra_path()
 
     def check_version(self):
         version = get_version_from_sql(self.sql_param)
         if not version:
             raise ErrCodeException(MySQLErrorCode.ERROR_INSTANCE_IS_NOT_RUNNING)
+        self.version = version
         code, out, err = execute_cmd("mysql --version")
         if code == ExecCmdResult.SUCCESS:
             if match_greatsql(out):
@@ -86,11 +99,19 @@ class MySQLResource:
         if self.param.my_cnf_path and not validate_my_cnf(self.param.my_cnf_path):
             raise ErrCodeException(MySQLErrorCode.INPUT_MY_CNF_NOT_EXIST)
 
+    def check_extra_path(self):
+        tool_path = get_backup_tool_name(self.version, self.param.tool_path, self.param.ld_library_path)
+        ret = check_tool_exist(tool_path, self.param.ld_library_path)
+        if not ret:
+            log.error(f"backup tool not found")
+            raise ErrCodeException(MySQLErrorCode.CHECK_BACKUP_TOOL_FAILED)
+
     def check_application(self):
         self.check_my_cnf_path()
         self.check_version()
         self.check_log_bin_on()
         self.check_privileges()
+        self.check_extra_path()
 
     def check_log_bin_on(self):
         log_bin_result = get_log_bin_from_sql(self.sql_param)

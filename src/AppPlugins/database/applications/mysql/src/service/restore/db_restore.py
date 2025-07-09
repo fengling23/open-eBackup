@@ -22,7 +22,7 @@ from common.util.exec_utils import exec_overwrite_file
 from mysql import log
 from mysql.src.common.constant import MysqlPxcStrictMode, ForbiddenStrictModeOptions
 from mysql.src.common.error_code import MySQLErrorCode
-from mysql.src.service.backup.backup_func import get_backup_tool_name, exec_xtrabackup_cmd
+from mysql.src.service.backup.backup_func import exec_xtrabackup_cmd
 from mysql.src.service.restore.db_restore_func import drop_database, create_database, \
     get_dump_file, generate_discard_sql, generate_import_sql, restart_mysql, \
     wait_mysql_ready, get_tables_from_database, get_data_dir_user, set_foreign_key_checks, \
@@ -30,7 +30,7 @@ from mysql.src.service.restore.db_restore_func import drop_database, create_data
 from mysql.src.service.restore.instance_restore import InstanceRestore
 from mysql.src.service.restore.log_restore import LogRestore
 from mysql.src.service.restore.restore_param import RestoreParam
-from mysql.src.utils.common_func import get_version_from_sql, exec_cmd_spawn, source_sql_script
+from mysql.src.utils.common_func import exec_cmd_spawn, source_sql_script, get_backup_tool_name
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 
 
@@ -188,7 +188,7 @@ class DBRestore(InstanceRestore):
         generate_import_sql(self.param.sql_param, database, import_sql_path)
 
     def prepare_data(self):
-        backup_tool = get_backup_tool_name(get_version_from_sql(self.param.sql_param))
+        backup_tool = get_backup_tool_name(self.param.version, self.param.tool_path, self.param.ld_library_path)
         prepare_cmd = f"--prepare {self.param.get_force_recovery} --export --parallel={self.param.channel_number} " \
                       f"--target-dir={self.param.restore_copy_path}"
         log.info(f"prepare_cmd:{prepare_cmd}")

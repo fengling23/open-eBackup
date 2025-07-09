@@ -16,37 +16,31 @@ import os
 import signal
 import time
 
-from common.cleaner import clear
-from common.common import execute_cmd, exter_attack, check_path_legal, execute_cmd_list, \
-    execute_cmd_list_communicate, is_clone_file_system
+from common.cleaner import clear_repository_dir
+from common.common import execute_cmd, exter_attack, check_path_legal, execute_cmd_list
 from common.const import ParamConstant, SubJobStatusEnum, RepositoryDataTypeEnum, \
-    JobData, DBLogLevel, BackupTypeEnum, CopyDataTypeEnum
+    JobData, DBLogLevel, BackupTypeEnum
 from common.file_common import get_user_info, exec_lchown_dir_recursively
-from common.job_const import ParamKeyConst
 from common.parse_parafile import ParamFileUtil
-from common.util.check_utils import is_ip_address, is_port
 from common.util.cmd_utils import cmd_format
-from common.util.exec_utils import exec_overwrite_file, exec_cat_cmd
+from common.util.cmd_utils import get_livemount_path
+from common.util.exec_utils import exec_overwrite_file
 from common.util.exec_utils import su_exec_rm_cmd
-from common.util.kmc_utils import Kmc
 from mysql import log
 from mysql.src.common.constant import MySQLProgressFileType, MySQLType, ExecCmdResult, RestorePath, RestoreType, \
     MySQLStrConstant, MySQLJsonConstant, MySQLParamType, MySQLClusterType, MysqlBackupToolName, MysqlParentPath, \
-    RoleType, MySQLCmdStr, MySQLRestoreStep, MysqlLabel, MysqlProgress, IPConstant, \
-    MySQLPreTableLockStatus, XtrbackupErrStr, SystemServiceType, SystemConstant
+    RoleType, MySQLCmdStr, MySQLRestoreStep, MysqlLabel, IPConstant, \
+    XtrbackupErrStr, SystemServiceType, SystemConstant
 from mysql.src.common.error_code import BodyErr, MySQLCode, MySQLErrorCode
-from mysql.src.common.execute_cmd import exec_rc_tool_cmd, get_config_value_from_job_param, \
-    get_config_value_from_instance, get_passwd, is_port_in_use
-from mysql.src.common.execute_cmd import exec_sql, mysql_get_status_output, safe_get_environ, \
-    check_path_in_white_list, mysql_backup_files, get_charset_from_instance
+from mysql.src.common.execute_cmd import get_config_value_from_job_param, \
+    is_port_in_use
+from mysql.src.common.execute_cmd import mysql_get_status_output, safe_get_environ
 from mysql.src.common.parse_parafile import ReadFile, RestoreParseParam, ExecSQLParseParam
-from mysql.src.protect_mysql_base_utils import MysqlBaseUtils, get_lock_ddl_param, check_tool_exist
+from mysql.src.protect_mysql_base_utils import MysqlBaseUtils, check_tool_exist
 from mysql.src.protect_mysql_restore_common import MysqlRestoreCommon
-from mysql.src.service.backup.backup_func import support_parameter
-from mysql.src.utils.common_func import SQLParam, exec_cmd_spawn
-from mysql.src.utils.mysql_job_param_util import MysqlJobParamUtil
+from mysql.src.utils.common_func import SQLParam, exec_cmd_spawn, get_backup_tool_name
 from mysql.src.utils.mysql_utils import MysqlUtils
-from mysql.src.utils.restore_func import parse_xtrabackup_info
+from mysql.src.utils.tool_utils import is_use_xtrabackup, is_use_password_tool
 
 
 def check_copy_complete(path):
@@ -97,6 +91,8 @@ class MysqlBase(MysqlBaseUtils):
         self._exec_sql_param = ExecSQLParseParam(host_ip=self._mysql_ip, port=self._mysql_port, user=self._mysql_user,
                                                  passwd_env=self._mysql_pwd, charset=self._mysql_charset)
         self.my_cnf_path = get_config_value_from_job_param(json_param, key="myCnfPath", default_value="")
+        self.tool_path = get_config_value_from_job_param(json_param, key=MySQLJsonConstant.TOOL_PATH)
+        self.library_path = get_config_value_from_job_param(json_param, key=MySQLJsonConstant.LIBRARY_PATH)
 
     def set_log_detail_params(self, log_detail_params):
         self._log_detail_params = log_detail_params
@@ -110,8 +106,7 @@ class MysqlBase(MysqlBaseUtils):
         会优先去环境变量中执行，找不到再搜索可执行文件的位置,返回能成功运行命令的第一个
         :return: 
         """
-        if passwd and tool_name in [MysqlBackupToolName.XTRBACKUP2, MysqlBackupToolName.MYSQLDUMP,
-                                    MysqlBackupToolName.MYSQL, MysqlBackupToolName.XTRBACKUP8]:
+        if passwd and is_use_password_tool(tool_name):
             passwd = safe_get_environ(passwd)
             # 需要输密码的命令
             exec_fun = exec_cmd_spawn
@@ -119,7 +114,7 @@ class MysqlBase(MysqlBaseUtils):
             exec_fun = mysql_get_status_output
         env_cmd_str = f"{tool_name} {cmd_param_str}"
         log.info(f"env_cmd_str:{env_cmd_str}")
-        ret, output = exec_fun(env_cmd_str, passwd)
+        ret, output = exec_fun(env_cmd_str, passwd, self.library_path)
         if ret == int(ExecCmdResult.SUCCESS):
             # 成功不再打印输出
             return True, output
@@ -196,129 +191,14 @@ class MysqlBase(MysqlBaseUtils):
             log.warning(f"get_channel_number error,{err}")
             return 1
 
-    def get_lock_ddl_cmd(self):
-        lock_ddl_param = get_lock_ddl_param()
-        if lock_ddl_param == MySQLPreTableLockStatus.OFF:
-            return ''
-        log.warning("Backup in case of emergency!")
-        # mariadb 不支持lock-ddl参数
-        if MysqlBackupToolName.MARIADBBACKUP == self.get_backup_tool_name():
-            return f"--lock-ddl-per-table={lock_ddl_param}"
-        return f"--lock-ddl=0 --lock-ddl-per-table={lock_ddl_param}"
-
-    def set_json_param(self, json_param):
-        self._json_param = json_param
-
-    def set_mysql_port(self, _mysql_port):
-        self._mysql_port = _mysql_port
-
-    def set_mysql_charset(self, _mysql_charset):
-        self._mysql_charset = _mysql_charset
-
-    def set_mysql_ip(self, _mysql_ip):
-        self._mysql_ip = _mysql_ip
-
-    def set_mysql_user(self, _mysql_user):
-        self._mysql_user = _mysql_user
-
-    def set_mysql_pwd(self, _mysql_pwd):
-        self._mysql_pwd = _mysql_pwd
-
-    def set_mysql_param(self):
-        if self._json_param:
-            app_type = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                get(MySQLJsonConstant.PROTECTOBJECT, {}).get(MySQLJsonConstant.SUBTYPE, "")
-            if app_type == MySQLType.SUBTYPECLUSTER:
-                return self.set_mysql_param_cluster()
-            else:
-                return self.set_mysql_param_instance()
-        log.error("set mysql param failed.")
-        return False
-
-    def generate_exec_sql_param(self):
-        exec_sql_param = ExecSQLParseParam(host_ip=self._mysql_ip, port=self._mysql_port, user=self._mysql_user,
-                                           passwd_env=self._mysql_pwd, charset=self._mysql_charset)
-        return exec_sql_param
-
     def generate_sql_param(self) -> SQLParam:
         sql_param = SQLParam(host=self._mysql_ip, port=self._mysql_port, passwd=safe_get_environ(self._mysql_pwd),
                              user=self._mysql_user, charset=self._mysql_charset)
         return sql_param
 
-    def set_mysql_param_instance(self):
-        # 设置mysql相关参数
-        try:
-            if self._json_param:
-                mysql_ip = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                    get(MySQLJsonConstant.PROTECTOBJECT, {}). \
-                    get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.INSTANCEIP, "")
-                self._mysql_ip = mysql_ip if mysql_ip else IPConstant.LOCALHOST
-                self._mysql_user = safe_get_environ(f"job_protectObject_auth_authKey_{self._p_id}")
-
-                self._mysql_pwd = f"job_protectObject_auth_authPwd_{self._p_id}"
-                self._mysql_port = int(self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                                       get(MySQLJsonConstant.PROTECTOBJECT, {}). \
-                                       get(MySQLJsonConstant.AUTH, {}).get(MySQLJsonConstant.EXTENDINFO, {}). \
-                                       get(MySQLJsonConstant.INSTANCEPORT, 0))
-                self._mysql_charset = get_config_value_from_job_param(self._json_param, "charset",
-                                                                      SystemConstant.DEFAULT_CHARSET)
-        except Exception as exception_str:
-            log.error(f"Set_mysql_param failed:{str(exception_str)} pid:{self._p_id} jobId{self._job_id}")
-            return False
-        if not self._mysql_user or not self._mysql_pwd:
-            log.error(f"get env failed. pid:{self._p_id} jobId{self._job_id}")
-            return False
-        if not is_ip_address(self._mysql_ip) or not is_port(self._mysql_port):
-            log.error(f"Check ip or port failed. pid:{self._p_id} jobId{self._job_id}")
-            return False
-        return True
-
-    def get_sql_info_by_nodes(self, node_list, ips):
-        node_list_num = len(node_list)
-        for i in range(node_list_num):
-            if node_list[i].get(MySQLJsonConstant.ENDPOINT, "") in ips:
-                mysql_ip = node_list[i].get(MySQLJsonConstant.EXTENDINFO, {}). \
-                    get(MySQLJsonConstant.INSTANCEIP, "")
-                self._mysql_ip = mysql_ip if mysql_ip else IPConstant.LOCALHOST
-                self._mysql_user = safe_get_environ(f"job_protectEnv_nodes_{i}_auth_authKey_{self._p_id}")
-                self._mysql_pwd = f"job_protectEnv_nodes_{i}_auth_authPwd_{self._p_id}"
-                self._mysql_port = int(node_list[i].get(MySQLJsonConstant.AUTH, {}). \
-                                       get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.INSTANCEPORT, 0))
-                self._mysql_charset = get_charset_from_instance(node_list[i])
-                self.my_cnf_path = get_config_value_from_instance(node_list[i], "myCnfPath", "")
-                log.info("get cluster info success.")
-                return True
-        log.error("get cluster info failed.")
-        return False
-
-    def set_mysql_param_cluster(self):
-        # 设置mysql集群相关参数
-        try:
-            if self._json_param:
-                ips = self.get_local_ips()
-                node_list = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                    get(MySQLJsonConstant.APPENV, {}).get(MySQLJsonConstant.NODES, [])
-                ret = self.get_sql_info_by_nodes(node_list, ips)
-                if not ret:
-                    return False
-        except Exception as exception_str:
-            log.error(f"Set_mysql_param failed:{str(exception_str)} \
-                pid:{self._p_id} jobId{self._job_id}")
-            return False
-        if not self._mysql_user or not self._mysql_pwd:
-            log.error(f"get env failed. pid:{self._p_id} jobId{self._job_id}")
-            return False
-        return True
-
     def get_mount_path(self, repositories_type):
-        if not self._json_param:
-            return ""
         job_json = self._json_param.get(MySQLJsonConstant.JOB, {})
-        if job_json:
-            job_param_json = job_json.get(MySQLJsonConstant.JOBPARAM, {})
-            if job_param_json:
-                job_type = job_param_json.get(MySQLJsonConstant.BACKUPTYPE, 0)
-                job_restore_type = True if job_type == 0 else False
+        job_restore_type = self.get_job_restore_type(job_json)
         if not job_restore_type:
             path = self.get_backup_mount_path(repositories_type, job_json)
         else:
@@ -327,7 +207,20 @@ class MysqlBase(MysqlBaseUtils):
         if path and not check_path_legal(path, MysqlParentPath.TMP):
             log.error(f"Get path not legal. type:{repositories_type}. ")
             return ""
+        if path and job_restore_type and repositories_type in [RepositoryDataTypeEnum.DATA_REPOSITORY.value,
+                                                               RepositoryDataTypeEnum.META_REPOSITORY.value,
+                                                               RepositoryDataTypeEnum.LOG_REPOSITORY.value]:
+            path = get_livemount_path(self._job_id, path)
         return path
+
+    def get_job_restore_type(self, job_json):
+        job_restore_type = False
+        if job_json:
+            job_param_json = job_json.get(MySQLJsonConstant.JOBPARAM, {})
+            if job_param_json:
+                job_type = job_param_json.get(MySQLJsonConstant.BACKUPTYPE, 0)
+                job_restore_type = True if job_type == 0 else False
+        return job_restore_type
 
     def get_backup_mount_path(self, repositories_type, job_json):
         if job_json:
@@ -399,44 +292,6 @@ class MysqlBase(MysqlBaseUtils):
         file_path = os.path.join(ParamConstant.RESULT_PATH, f"result{self._p_id}")
         exec_overwrite_file(file_path, json_str)
 
-    def delete_copy(self):
-        backup_type = self._json_param.get(MySQLJsonConstant.JOB, {}).get(MySQLJsonConstant.JOBPARAM, {}) \
-            .get(MySQLJsonConstant.BACKUPTYPE, "")
-        if backup_type == BackupTypeEnum.LOG_BACKUP.value:
-            self.set_log_path()
-            ret, copy_path = self.get_copy_path()
-        else:
-            self.set_data_path()
-            ret, copy_path = self.get_copy_path()
-        log.info(f"delete{copy_path}")
-        if not check_path_in_white_list(copy_path):
-            log.error(f"Invalid copy_path.")
-            return
-        if ret:
-            self.check_and_del_target_dir(copy_path)
-
-    def exec_rear_job(self):
-        """
-        执行后置任务
-        :return: 
-        """
-        progress_type = self.get_progress_file_type()
-        self.write_progress_file(SubJobStatusEnum.RUNNING.value, MysqlProgress.FIVE,
-                                 progress_type)
-        backup_job_ret = self._json_param.get(MySQLJsonConstant.BACKJOBRESLUT, 0)
-        log.info(f"Backup job ret:{backup_job_ret}")
-        # 若备份任务执行不成功，需要删除生成的目录
-        if backup_job_ret != 0:
-            log.info("Backup exec failed. delete copy.")
-            self.delete_copy()
-        # 清除cache目录
-        self.set_cache_path()
-        if self._cache_path:
-            self.clean_dir(self._cache_path)
-        self.write_progress_file(SubJobStatusEnum.COMPLETED.value, MysqlProgress.ONE_HUNDRED,
-                                 progress_type)
-        return True
-
     def kill_backup_progress(self):
         """
         kill 备份进程
@@ -458,72 +313,6 @@ class MysqlBase(MysqlBaseUtils):
         else:
             self.write_progress_file(SubJobStatusEnum.ABORTED.value, 100, MySQLProgressFileType.ABORT)
 
-    def write_copy_info(self, date_time, copy_path):
-        self.set_cache_path()
-        if not self._cache_path:
-            return False
-        copy_info_path = os.path.join(self._cache_path, f"copy_info_{self._job_id}")
-        copy_json = self._json_param.get(MySQLJsonConstant.JOB, {}).get(MySQLJsonConstant.COPY, [{}])[0]
-        copy_json[MySQLJsonConstant.TIMESTAMP] = date_time
-        try:
-            host_sn = self.get_host_sn()
-        except Exception as exception_str:
-            # 获取hostsn失败不影响当次备份
-            log.warning(f"Get host sn failed. pid:{self._p_id} jobId{self._job_id},error:{exception_str}")
-            host_sn = ""
-        xtrabackup_info_path = os.path.join(copy_path, 'xtrabackup_info')
-        cluster_type = MysqlUtils.get_cluster_type(self.get_json_param())
-        if os.path.exists(xtrabackup_info_path) and cluster_type != MySQLClusterType.EAPP:
-            xtrabackup_info = parse_xtrabackup_info(xtrabackup_info_path)
-            backup_bin_log = str(xtrabackup_info.get("binlog_filename"))
-        else:
-            backup_bin_log = ""
-        copy_json[MySQLJsonConstant.EXTENDINFO] = {
-            MySQLJsonConstant.BACKUPTIME: date_time,
-            MySQLJsonConstant.BACKUPHOSTSN: host_sn,
-            MySQLJsonConstant.BINLOG_NAMES: backup_bin_log,
-            MySQLJsonConstant.FIRSTFULLBACKUPTIME: self.get_first_full_backup_time(date_time)
-        }
-        exec_overwrite_file(copy_info_path, copy_json)
-        return True
-
-    def query_copy_info(self):
-        """
-        上报副本信息
-        :return:
-        """
-        self.set_cache_path()
-        if not self._cache_path:
-            return False
-        copy_info_path = os.path.join(self._cache_path, f"copy_info_{self._job_id}")
-        if not os.path.exists(copy_info_path):
-            log.error(f"copy info path not exist.")
-            return False
-        json_copy = ReadFile.read_param_file(copy_info_path)
-        self.output_other_result(json_copy)
-        return True
-
-    def get_info_by_slave_status(self, idx):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "show slave status"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec sql failed. sql:show salve status \
-                            ret:{ret}  pid:{self._p_id} jobId{self._job_id}")
-            return set()
-        master_ip = set()
-        for line in output:
-            master_ip.add(line[idx])
-        return master_ip
-
-    def check_cluster_sync_status(self):
-        io_errors = self.get_info_by_slave_status(35)
-        for io_error in io_errors:
-            if io_error.strip():
-                log.error("Data sync error. error:%s", io_error)
-                return False, io_error
-        return True, ''
-
     def check_mysql_and_backtools_version(self):
         """
         查询备份工具是否存在
@@ -538,11 +327,6 @@ class MysqlBase(MysqlBaseUtils):
         :return:
         """
         json_dict = self.create_progress_json(task_status, progress, True, speed)
-        log.info(f"write file.task_status:{task_status} progress:{progress} pid:{self._p_id} jobId{self._job_id}")
-        self.write_progress_to_file(json_dict, progress_type)
-
-    def write_progress_file_ex(self, task_status, progress, progress_type):
-        json_dict = self.create_progress_json(task_status, progress, False)
         log.info(f"write file.task_status:{task_status} progress:{progress} pid:{self._p_id} jobId{self._job_id}")
         self.write_progress_to_file(json_dict, progress_type)
 
@@ -723,126 +507,6 @@ class MysqlBase(MysqlBaseUtils):
             return True
         else:
             return False
-
-    def find_data_dir(self):
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "show variables like '%datadir%'"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec_sql failed. sql:show variables like '%datadir%' \
-                ret:{ret} pid:{self._p_id} jobId{self._job_id}")
-            return ""
-        for i in output:
-            if i[0] != 'datadir':
-                continue
-            try:
-                return i[1]
-            except Exception as exception_str:
-                log.warning(f"Get datadir exception . reason:{exception_str} \
-                    pid:{self._p_id} jobId:{self._job_id}")
-            return ""
-        return ""
-
-    def get_mysql_version(self):
-        """
-        根据variables，获取mysql版本信息
-        :return:
-        """
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "show variables like 'version'"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec_sql failed. sql:show variables like 'version' \
-                        ret:{ret} pid:{self._p_id} jobId{self._job_id}")
-            return ""
-        version = ""
-        for item in output:
-            if item[0] == 'version':
-                version = item[1]
-                continue
-        return version
-
-    def get_self_average_speed(self):
-        return self._average_speed
-
-    def report_backup_progress_thread(self):
-        log.info(f"Report thread begin. pid:{self._p_id} jobId:{self._job_id}")
-        while self._report_progress_thread_start:
-            time.sleep(5)
-            ret, progress = self.calc_progress()
-            if not ret:
-                continue
-            self.write_progress_file(SubJobStatusEnum.RUNNING.value, progress, self.get_progress_file_type())
-        log.info(f"Report thread end. pid:{self._p_id} jobId:{self._job_id}")
-
-    def prepare_sub_job(self, target_path):
-        """
-        判断备份子任务的前置条件
-        :return: 
-        """
-        old_size = 0
-        size = 0
-        start_time = 0
-        if not os.access(target_path, os.F_OK):
-            return False
-        # 判断进程是否运行
-        while True:
-            ret, _ = self.query_backup_process_alive()
-            if not ret:
-                break
-            size = self.get_dir_size(target_path)
-            if size != old_size:
-                start_time = time.clock()
-            # 2分钟目标目录没有发生变化，认为备份进程假死kill掉重做
-            elif time.clock() - start_time >= 2 * 60 * 1000:
-                log.error(f"Backup progress timeout. pid:{self._p_id} jobId{self._job_id}")
-                self.kill_backup_progress()
-                continue
-            old_size = size
-            time.sleep(0.05)
-        # 判断目标副本是否完整
-        ret = check_copy_complete(target_path)
-        if ret:
-            log.info(f"Backup copy is complete. pid:{self._p_id} jobId{self._job_id}")
-            return True
-        if not check_path_in_white_list(target_path):
-            log.error(f"Invalid target_path.")
-            return False
-        self.check_and_del_target_dir(target_path)
-        return False
-
-    def get_copy_path(self):
-        backup_type = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-            get(MySQLJsonConstant.JOBPARAM, {}).get(MySQLJsonConstant.BACKUPTYPE, "")
-        copy_path = os.path.join(self._data_path, f"mysql_{self._job_id}_{backup_type}")
-        return True, copy_path
-
-    def set_backup_all_param(self):
-        if not self._json_param:
-            return False, ""
-        self.set_data_path()
-        if not self._data_path:
-            return False, ""
-        ret, copy_path = self.get_copy_path()
-        log.info(f"Get copy path success. pid:{self._p_id} jobId{self._job_id}")
-        ret = self.set_mysql_param()
-        if not ret:
-            return False, ""
-        return True, copy_path
-
-    def get_backup_database(self):
-        """
-        获取数据库备份的数据库名
-        """
-        if not self._json_param:
-            return False, ""
-        app_type = self._json_param.get(MySQLJsonConstant().JOB, {}). \
-            get(MySQLJsonConstant.PROTECTOBJECT, {}).get(MySQLJsonConstant.SUBTYPE, "")
-        if app_type == MySQLType.SUBTYPE:
-            database_name = self._json_param.get(MySQLJsonConstant().JOB, {}). \
-                get(MySQLJsonConstant.PROTECTOBJECT, {}).get(MySQLJsonConstant.NAME, "")
-            return True, database_name
-        return False, ""
 
     def set_mysql_restore_param(self):
         try:
@@ -1034,22 +698,6 @@ class MysqlBase(MysqlBaseUtils):
         log.debug(f"get restore copy path success,copy_path:{copy_path}")
         return True, copy_path
 
-    def roll_back_restore_data(self, mysql_storage_dir, mysql_storage_old_dir):
-        if os.path.exists(mysql_storage_old_dir) and mysql_storage_old_dir.is_dir() and not os.path.islink(
-                mysql_storage_old_dir):
-            self.check_and_del_target_dir(mysql_storage_dir)
-            os.rename(mysql_storage_old_dir, mysql_storage_dir)
-            log.debug(f"Mysql storage old dir roll back to origin success. pid:{self._p_id} jobId:{self._job_id}")
-        else:
-            if os.path.islink(mysql_storage_dir):
-                log.warning(f"Path has link.")
-                return
-            for dirs_files in os.listdir(mysql_storage_dir):
-                temp_dirs_files = os.path.join(mysql_storage_dir, dirs_files)
-                if os.path.exists(temp_dirs_files) and ".old" in temp_dirs_files:
-                    os.rename(temp_dirs_files, temp_dirs_files.strip(".old"))
-            log.debug(f"Mysql storage old files roll back to origin success. pid:{self._p_id} jobId:{self._job_id}")
-
     @exter_attack
     def exec_restore_post(self):
         if self._sub_job_id:
@@ -1061,15 +709,8 @@ class MysqlBase(MysqlBaseUtils):
         mysql_storage_old_dir = mysql_storage_dir + RestorePath.DOTOLD
         restore_post_ret = int(self._json_param.get(MySQLJsonConstant.RESTOREJOBRESULT, 0))
         log.debug(f"Restore job ret:{restore_post_ret}")
-        # 若恢复任务执行不成功，需要回滚数据
-        if restore_post_ret != 0 and mysql_storage_dir:
-            self.roll_back_restore_data(mysql_storage_dir, mysql_storage_old_dir)
-        else:
-            # 删除原数据库改名后的mysql.old目录，以及mysql中.old结尾的文件
-            if ret:
-                self.check_and_del_target_dir(mysql_storage_old_dir)
-                self.del_dot_old_dir_or_file(mysql_storage_dir)
-
+        if os.path.exists(mysql_storage_old_dir):
+            clear_repository_dir(mysql_storage_old_dir)
         self.write_progress_file(SubJobStatusEnum.COMPLETED.value, 100, progress_type)
         return True
 
@@ -1078,8 +719,6 @@ class MysqlBase(MysqlBaseUtils):
         self.set_cache_path()
         if self._cache_path:
             self.clean_dir(self._cache_path)
-        if not is_clone_file_system(self.get_json_param()):
-            self.clean_dir(os.path.join("/tmp", self._job_id))
 
     def kill_restore_progress(self):
         ret, output = self.query_restore_process_alive()
@@ -1493,333 +1132,13 @@ class MysqlBase(MysqlBaseUtils):
         version = object_json.get(MySQLJsonConstant.EXTENDINFO, {}). \
             get(MySQLJsonConstant.VERSION, "")
         log.info(f"Get version({version}) success. pid:{self._p_id} jobId:{self._job_id}")
-        if version and MySQLStrConstant.MARIADB in version:
-            # 针对mariadb 5.x系列，没有自带mariabackup，备份工具使用xtrabackup2
-            if version.startswith("5."):
-                return MysqlBackupToolName.XTRBACKUP2
-            # 其它mariadb 系列，则使用mariadb自带的mariabackup
-            return MysqlBackupToolName.MARIADBBACKUP
-        if version and version.startswith("8.0"):
-            return MysqlBackupToolName.XTRBACKUP8
-        return tool_name
-
-    def backup_table_struct(self, database_name, copy_path):
-        sql_file = os.path.join(copy_path, f"{database_name}.sql")
-
-        set_gtid_purged = "--set-gtid-purged=OFF"
-        # mariadb里的mysqldump命令，没有set-gtid-purged这个参数
-        version = MysqlJobParamUtil.get_mysql_version(self._json_param, self._job_id, self._p_id)
-        if not version:
-            raise Exception(f"get mysql version from job param is null. pid:{self._p_id} jobId:{self._job_id}")
-        if MySQLStrConstant.MARIADB in version:
-            set_gtid_purged = ""
-        if not support_parameter("mysqldump", "--set-gtid-purged"):
-            set_gtid_purged = ""
-        cmd = cmd_format("--user={} -h{} -P{} \
-                --password --no-data --compact --add-drop-table --skip_add_locks --skip-lock-tables \
-                --routines --triggers --events {}\
-                {} --result-file={}",
-                         self._mysql_user, self._mysql_ip, self._mysql_port, set_gtid_purged, database_name, sql_file)
-
-        ret, _ = self.exec_xtrabackup_cmd(cmd, MysqlBackupToolName.MYSQLDUMP, self._mysql_pwd)
-        if not ret:
-            log.error(f"Backup table struct failed. pid:{self._p_id} jobId:{self._job_id}")
-            return False
-        log.info(f"Backup table struct success. pid:{self._p_id} jobId:{self._job_id}")
-        return True
-
-    def write_tmp_file(self, context, file_name):
-        """
-        写临时文件
-        :param context:
-        :param file_name:
-        :return:
-        """
-        file_path = os.path.join(self._cache_path, file_name)
-        if os.path.exists(file_path) and not su_exec_rm_cmd(file_path):
-            log.error(f"Rm file failed. path:[{file_path}]. pid:{self._p_id} jobId:{self._job_id}")
-        if not exec_overwrite_file(file_path, context):
-            raise Exception(f"write file[{file_path}] failed. pid:{self._p_id} jobId:{self._job_id}")
-
-    def get_last_copy_info(self, copy_type_array):
-        log.info("Start to get data copy host_sn")
-        param = dict()
-        param[ParamKeyConst.JOB_ID] = self._job_id
-        param[MySQLJsonConstant.APPLICTION] = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-            get(MySQLJsonConstant.PROTECTOBJECT)
-        param[MySQLJsonConstant.TYPES] = copy_type_array
-        param[MySQLJsonConstant.COPYID] = self._job_id
-        copy_info_in_file_name = f"copy_info_hostsn_in_{self._job_id}"
-        copy_info_out_file_name = f"copy_info_hostsn_out_{self._job_id}"
-        self.write_tmp_file(param, copy_info_in_file_name)
-        param_file = os.path.join(self._cache_path, copy_info_in_file_name)
-        out_file = os.path.join(self._cache_path, copy_info_out_file_name)
-
-        ret = exec_rc_tool_cmd("QueryPreviousCopy", param_file, out_file)
-        if not ret:
-            log.error(f"Failed to QueryPreviousCopy. pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        out_info = ReadFile.read_param_file(out_file)
-        if not out_info:
-            log.error(f"Get copy info failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        return True, out_info
-
-    def get_copy_info_host_sn(self):
-        ret, out_info = self.get_last_copy_info([CopyDataTypeEnum.FULL_COPY.value])
-        if not ret or not out_info:
-            log.error(f"Failed to get last copy info. pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        if not out_info.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.BACKUPHOSTSN, ""):
-            log.error("Failed to get data copy host_sn")
-            return False, ""
-        host_sn = out_info.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.BACKUPHOSTSN)
-        log.info(f"Succeed to get data copy info host_sn({host_sn}). \
-            pid:{self._p_id} jobId{self._job_id}")
-        return True, host_sn
-
-    def get_copy_info_last_full_backup_time(self):
-        ret, out_info = self.get_last_copy_info([CopyDataTypeEnum.FULL_COPY.value])
-        if not ret or not out_info:
-            log.error(f"Failed to get last copy info. pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        if not out_info.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.FIRSTFULLBACKUPTIME, ""):
-            log.error("Failed to get data copy last backup time")
-            return False, ""
-        last_backup_time = out_info.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.FIRSTFULLBACKUPTIME)
-        log.info(f"Succeed to get data copy info last backup time({last_backup_time}). \
-            pid:{self._p_id} jobId{self._job_id}")
-        return True, int(last_backup_time)
-
-    def get_first_full_backup_time(self, current_backup_time):
-        # 返回恢复后第一次全量备份的时间，将此时间填入副本信息中
-        first_full_backup_time = 0
-        # 非全量备份直接返回0
-        backup_type = int(self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                          get(MySQLJsonConstant.JOBPARAM, {}).get(MySQLJsonConstant.BACKUPTYPE, "0"))
-        if backup_type not in [BackupTypeEnum.FULL_BACKUP.value, BackupTypeEnum.INCRE_BACKUP.value,
-                               BackupTypeEnum.DIFF_BACKUP.value]:
-            log.info(f"Get backup type is {backup_type}. pid:{self._p_id} jobId:{self._job_id}")
-            return first_full_backup_time
-        ret = True
-        try:
-            next_cause_key = self._json_param.get(MySQLJsonConstant.JOB, {}).get(MySQLJsonConstant.EXTENDINFO, {}). \
-                get(MySQLJsonConstant.NEXTCAUSEPARAM, 0)
-        except Exception as exception_str:
-            log.error(f"Parse param failed. pid:{self._p_id} jobId:{self._job_id},error:{exception_str}")
-            return first_full_backup_time
-        # 0代表非恢复后的首次全量
-        if int(next_cause_key) == 0:
-            ret, first_full_backup_time = self.get_copy_info_last_full_backup_time()
-        else:
-            first_full_backup_time = current_backup_time
-        if not ret:
-            # 获取失败不影响当次备份任务结果
-            log.warning(f"Get first full backup time failed. pid:{self._p_id} jobId:{self._job_id}")
-            first_full_backup_time = 0
-        log.info(f"Success get first full backup time{first_full_backup_time}.\
-            pid:{self._p_id} jobId:{self._job_id}")
-        return first_full_backup_time
-
-    def flush_log(self):
-        # 主动归档还未归档的日志
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "flush logs"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec sql failed. sql:flush logs \
-                ret:{ret} pid:{self._p_id} jobId{self._job_id}")
-            return False
-        self._flush_time = int(time.time())
-        log.info(f"Flush logs success. pid:{self._p_id} jobId{self._job_id}")
-        return True
-
-    def get_log_file_parent_path(self):
-        """
-        获取日志文件的目录
-        首要通过variables来获取，如果没有的话，则通过读取mysql的配置文件，取log_bin，然后找到父目录
-        :return:
-        """
-        exec_sql_param = self.generate_exec_sql_param()
-        exec_sql_param.sql_str = "show variables like 'log_%'"
-        ret, output = exec_sql(exec_sql_param)
-        if not ret:
-            log.error(f"Exec sql failed. sql:show variables like 'log_%' \
-                ret:{ret} pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        log_bin_basename = ""
-        for i in output:
-            if i[0] == 'log_bin_basename':
-                log_bin_basename = i[1]
-                break
-        if not log_bin_basename:
-            log.error(f"Get log bin basename failed. start get by config. pid:{self._p_id} jobId: {self._job_id}")
-            log_bin_basename = MysqlUtils.get_log_bin_by_config_file(self.my_cnf_path)
-            if log_bin_basename:
-                # 两种场景，是一个mysql-bin这种标识；
-                # 或者是/data/mysql/binlog/mysql-bin这种目录，mysql-bin这只是一个标识，不是路径
-                if log_bin_basename.find("/") != -1:
-                    log.info(f"Mysql log bin is full file.")
-                else:
-                    log_bin_basename = MysqlUtils.get_data_dir_by_config_file(self.my_cnf_path) + "/" + log_bin_basename
-                    log.info(f"Mysql log bin is {log_bin_basename}.")
-        if not log_bin_basename:
-            log.error(f"Get log bin basename failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, ""
-        index = log_bin_basename.rfind('/')
-        path = log_bin_basename[:index]
-        return True, path
-
-    def get_log_time_by_pos(self, log_file, pos):
-        # 通过制定biglog位点，获取对应时间
-        # 该命令要使用管道，log_file是用户的本地目录，无法做特殊字符校验，加''进行防护
-        # 已经跟安全对齐此策略
-        cmd_str = [
-            cmd_format("mysqlbinlog --no-defaults --base64-output=decode-rows -v '{}'", log_file),
-            cmd_format("grep \"end_log_pos {}\"", pos)
-        ]
-        ret, output, _ = execute_cmd_list_communicate(cmd_str)
-        if ret != ExecCmdResult.SUCCESS or not output or len(output) < 17:
-            log.error(f"Get binlog time by pos failed. ret:{ret}\
-                pid:{self._p_id} jobId:{self._job_id}")
-            return False, 0
-        # 第2到第16个字符表示的是时间
-        log_time = output[1:16]
-        try:
-            time_array = time.strptime(f"20{log_time}", "%Y%m%d %H:%M:%S")
-        except Exception as exception_str:
-            log.error(f"Convert time failed. pid:{self._p_id} jobId:{self._job_id},error:{exception_str}")
-            return False, 0
-        timestamp = int(time.mktime(time_array))
-        log.info(f"Success get biglog pos time {timestamp}. pid:{self._p_id} jobId:{self._job_id}")
-        return True, timestamp
-
-    def get_backup_log_time(self, copy_path):
-        # 获取备份之后的biglog位点，把这个时间作为副本时间
-        xbackup_big_log = os.path.join(copy_path, "xtrabackup_binlog_info")
-        ret, out = exec_cat_cmd(xbackup_big_log)
-        if not ret:
-            log.error(f"Cat xbackup binlog info failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, 0
-        line_array = out.strip().split("\n")
-        if not line_array:
-            log.error(f"Get binlog pos failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, 0
-        # 先取文件中最后一行,高版本中会记录所有的日志 低版本机会记录最后一个
-        tool_name = self.get_backup_tool_name()
-        if tool_name == MysqlBackupToolName.XTRBACKUP2:
-            binlog_line = line_array[0]
-        else:
-            binlog_line = line_array[-1]
-        text_array = binlog_line.split()
-        if len(text_array) < 2:
-            log.error(f"Get binlog pos failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, 0
-        # 文件内容示例：mysql-bin.000006	385	0-2-22，这里需要取文件名合pos
-        binlog_file = text_array[0]
-        binlog_pos = text_array[1]
-        ret, log_parent_path = self.get_log_file_parent_path()
-        if not ret:
-            log.error(f"Get log paraent path failed. pid:{self._p_id} jobId{self._job_id}")
-            return False, 0
-        ret, log_time = self.get_log_time_by_pos(os.path.join(log_parent_path, binlog_file), binlog_pos)
-        return ret, log_time
-
-    def parse_backup_lock_detail(self, output):
-        # output为空，1、备份失败 2、不是执行的备份命令
-        if not output:
-            log.info("Backup failed or not backup cmd")
-            return False
-        # 是执行的全局锁还是非innoDB表锁
-        lock_name = "database"
-        if output.find('Executing FLUSH TABLES WITH READ LOCK') == -1:
-            lock_name = "non-InnoDB tables"
-        # 拿到mysql的版本
-        mysql_version = self.get_json_param().get(MySQLJsonConstant.JOB, {}).get(MySQLJsonConstant.PROTECTOBJECT, {}) \
-            .get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.VERSION)
-        # 获取MySQL的锁的时间
-        try:
-            lock_time = self.get_lock_time(mysql_version, output)
-        except Exception as except_str:
-            log.error(f"Parse backup lock time failed.error:{except_str}")
-            lock_time = "00:00:00"
-        self._lock_name = lock_name
-        self._lock_time = lock_time
-        return True
+        return get_backup_tool_name(version, self.tool_path, self.library_path)
 
     def convert_xtrbackup_error(self, output, tool_name):
         if XtrbackupErrStr.CORRUPT_DATABASE_PAGE in output and \
-                tool_name in [MysqlBackupToolName.XTRBACKUP2, MysqlBackupToolName.XTRBACKUP8]:
+                is_use_xtrabackup(tool_name):
             self._error_code = MySQLErrorCode.EXEC_BACKUP_RECOVER_LIVEMOUNT_CMD_FAIL
             self._log_detail_params = ["xtrbackup", XtrbackupErrStr.CORRUPT_DATABASE_PAGE]
         # 记录mariadb 可能出现的已准备报错
         if XtrbackupErrStr.DATABASE_COPY_IS_PREPARED in output:
             self._internal_error = XtrbackupErrStr.DATABASE_COPY_IS_PREPARED
-
-    def backup_log(self, copy_path):
-        with open(self.get_last_bin_log_file()) as f:
-            last_bin_log = f.read()
-        if not last_bin_log:
-            log.error("Failed to get last bin log")
-            return False
-        log.info("Start backup bin log")
-        exec_sql_param = self.generate_exec_sql_param()
-        ret, all_bin_logs = MysqlUtils.get_all_log_file(exec_sql_param)
-        if not ret or not all_bin_logs:
-            log.error("Failed to get all bin log")
-            return False
-        need_backup_logs = list()
-        ret, log_dir = self.get_log_file_parent_path()
-        for bin_log in all_bin_logs:
-            if bin_log >= last_bin_log:
-                bin_log_path = os.path.join(log_dir, bin_log)
-                if not os.path.exists(bin_log_path):
-                    self._error_code = MySQLErrorCode.ERR_BIN_LOG_NOT_EXIST
-                    return False
-                need_backup_logs.append(bin_log_path)
-        ret = mysql_backup_files(self._job_id, need_backup_logs, copy_path)
-        if not ret:
-            log.error(f"Backup log file failed. pid:{self._p_id} jobId{self._job_id}")
-            return False
-        log.info(f"Backup log file success")
-        return True
-
-    def get_mysql_ip(self):
-        return self._mysql_ip
-
-    def get_mysql_port(self):
-        return self._mysql_port
-
-    def get_last_bin_log_file(self):
-        return os.path.join(self._cache_path, self.get_host_sn() + '_bin_log')
-
-    def flush_log_for_eapp(self):
-        ret = self.flush_log()
-        if not ret:
-            log.error("Failed to flush log")
-            return False
-        log.info("Flush log success")
-        exec_sql_param = self.generate_exec_sql_param()
-        ret, last_bin_log = MysqlUtils.get_last_log_file(exec_sql_param)
-        if not ret or not last_bin_log:
-            log.error("Failed to get last bin log")
-            return False
-        MysqlUtils.save_last_bin_log(self.get_last_bin_log_file(), last_bin_log)
-        log.info("Save last bin log success")
-        return True
-
-    def calc_progress(self):
-        return True, "5"
-
-    def backup_connect_param(self):
-        connect_param_path = os.path.join(self._data_path, 'connect_param.json')
-        connect_param = self.generate_exec_sql_param()
-        passwd = get_passwd(connect_param)
-        connect_param.passwd = Kmc().encrypt(passwd)
-        exec_overwrite_file(connect_param_path, connect_param.__dict__)
-        clear(passwd)
-
-    def clear_password_environ_for_maria(self):
-        if self.get_backup_tool_name() == MysqlBackupToolName.MARIADBBACKUP:
-            del os.environ["MYSQL_PWD"]
-

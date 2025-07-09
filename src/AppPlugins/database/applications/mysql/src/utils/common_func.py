@@ -27,8 +27,11 @@ from common.const import CMDResultInt
 from common.exception.common_exception import ErrCodeException
 from common.util.cmd_utils import cmd_format
 from mysql import log
-from mysql.src.common.constant import ExecCmdResult, MySQLType, MysqlExecSqlError, SystemConstant, SQLCMD
+from mysql.src.common.constant import ExecCmdResult, MySQLType, MysqlExecSqlError, SystemConstant, SQLCMD, \
+    MysqlPrivilege, MysqlBackupToolName, MariaDBConstant
 from mysql.src.common.error_code import MySQLErrorCode
+from mysql.src.protect_mysql_base_utils import check_tool_exist
+from common.util.library_utils import add_library
 
 SYSTEM_DATABASE = ["information_schema", "mysql", "performance_schema", "sys"]
 
@@ -55,6 +58,7 @@ class SQLParam(object):
         self.passwd = passwd
         self.sql = sql
         self.charset = charset
+        self.ignore_conn_error = False
 
 
 def exec_mysql_sql_cmd(sql_param: SQLParam, ignore_sql_error=True):
@@ -63,6 +67,8 @@ def exec_mysql_sql_cmd(sql_param: SQLParam, ignore_sql_error=True):
                                            charset=sql_param.charset, port=int(sql_param.port))
     except pymysql.MySQLError as error:
         log.error(f"Connect MySQL service failed!,{error}")
+        if sql_param.ignore_conn_error:
+            return False, str(error)
         if MysqlExecSqlError.ERROR_ACCESS_DENINED in str(error):
             raise ErrCodeException(MySQLErrorCode.CHECK_AUTHENTICATION_INFO_FAILED, message=str(error)) from error
         raise ErrCodeException(MySQLErrorCode.ERROR_INSTANCE_IS_NOT_RUNNING, message=str(error)) from error
@@ -153,20 +159,28 @@ def find_log_bin_path_dir(sql_param: SQLParam, my_cnf_path):
 
 
 def find_log_bin_path_dir_from_cnf(my_cnf_path: str) -> str:
-    bin_log_path = get_conf_by_key(my_cnf_path, "log_bin")
-    log.info(f"bin_log_path:{bin_log_path}")
-    if not bin_log_path:
+    return find_conf_dir_from_cnf(my_cnf_path, "log_bin")
+
+
+def find_undo_dir_from_cnf(my_cnf_path: str) -> str:
+    return find_conf_dir_from_cnf(my_cnf_path, "innodb_undo_directory")
+
+
+def find_conf_dir_from_cnf(my_cnf_path: str, key: str) -> str:
+    key_path = get_conf_by_key(my_cnf_path, key)
+    log.info(f"key_path:{key_path}")
+    if not key_path:
         return get_conf_by_key(my_cnf_path, "datadir")
-    if os.path.isabs(bin_log_path):
-        if os.path.isdir(bin_log_path):
-            return str(bin_log_path)
-        return str(os.path.dirname(bin_log_path))
+    if os.path.isabs(key_path):
+        if os.path.isdir(key_path):
+            return str(key_path)
+        return str(os.path.dirname(key_path))
     datadir = get_conf_by_key(my_cnf_path, "datadir")
-    log.info(f"datadir:{bin_log_path}")
-    log_bin_dir = os.path.abspath(os.path.join(datadir, bin_log_path))
-    if os.path.isdir(log_bin_dir):
-        return str(log_bin_dir)
-    return str(os.path.dirname(log_bin_dir))
+    log.info(f"datadir:{datadir}")
+    key_dir_path = os.path.abspath(os.path.join(datadir, key_path))
+    if os.path.isdir(key_dir_path):
+        return str(key_dir_path)
+    return str(os.path.dirname(key_dir_path))
 
 
 def ignore_line_optionxform(option):
@@ -174,7 +188,7 @@ def ignore_line_optionxform(option):
     return option.replace('-', '_')
 
 
-def get_conf_by_key(my_cnf_path, key: str, section: str = "mysqld") -> str:
+def get_conf_by_key(my_cnf_path, key: str, section: str = "mysqld", default_value: str = "") -> str:
     if os.path.exists(my_cnf_path):
         conf_path = my_cnf_path
     else:
@@ -193,7 +207,38 @@ def get_conf_by_key(my_cnf_path, key: str, section: str = "mysqld") -> str:
     if mysql_parser.has_option(section, key):
         return mysql_parser.get(section, key).strip()
     log.warn(f"config file:{conf_path} has no key:{key}")
+    if default_value:
+        return default_value
     return ""
+
+
+def update_conf_by_key(my_cnf_path, key: str, value: str, section: str = "mysqld"):
+    if os.path.exists(my_cnf_path):
+        conf_path = my_cnf_path
+    else:
+        _, conf_path = find_default_my_cnf_path()
+    log.info(f"conf_path:{conf_path}")
+    config = configparser.ConfigParser(allow_no_value=True, strict=False, delimiters="=",
+                                       comment_prefixes="#", inline_comment_prefixes="#")
+    config.optionxform = ignore_line_optionxform
+    config.read(conf_path)
+    config.set(section, key, value)
+    with open(conf_path, 'w') as configfile:
+        config.write(configfile)
+
+
+def remove_conf_by_key(my_cnf_path, key: str, section: str = "mysqld"):
+    if os.path.exists(my_cnf_path):
+        conf_path = my_cnf_path
+    else:
+        _, conf_path = find_default_my_cnf_path()
+    config = configparser.ConfigParser(allow_no_value=True, strict=False, delimiters="=",
+                                       comment_prefixes="#", inline_comment_prefixes="#")
+    config.optionxform = ignore_line_optionxform
+    config.read(conf_path)
+    config.remove_option(section=section, option=key)
+    with open(conf_path, 'w') as configfile:
+        config.write(configfile)
 
 
 def get_version_from_sql(sql_param: SQLParam):
@@ -243,13 +288,47 @@ def get_slave_info(sql_param: SQLParam):
     return info_line_array
 
 
+def stop_eapp_slave(sql_param: SQLParam, slave_info):
+    for master_info in slave_info:
+        master_host = str(master_info[1])
+        sql_param.sql = f"stop slave for channel '{master_host}'"
+        ret, output = exec_mysql_sql_cmd(sql_param)
+        log.info(f"stop slave for channel:ret:{ret},output:{output}")
+        if not ret:
+            sql_param.sql = f"stop slave"
+            ret, output = exec_mysql_sql_cmd(sql_param)
+            log.info(f"stop slave:ret:{ret},output:{output}")
+        if not ret:
+            return False
+    return True
+
+
 @retry_when_exception(retry_times=5, delay=random.randint(15, 30), logger=log)
 def reset_slave_all(sql_param: SQLParam):
+    result = get_slave_info(sql_param)
+    if result and not stop_eapp_slave(sql_param, result):
+        raise Exception(f"reset slave all failed")
     sql_param.sql = "reset slave all"
     ret, output = exec_mysql_sql_cmd(sql_param)
     if ret:
         return True
     raise Exception(f"reset slave all failed,{output}")
+
+
+def reset_slave_all_retry(sql_param: SQLParam):
+    try:
+        reset_slave_all(sql_param)
+        return True
+    except Exception as err:
+        log.error(f"reset_slave_all retry error,{err}")
+        return False
+
+
+def reset_master(sql_param: SQLParam):
+    sql_param.sql = "reset master"
+    ret, output = exec_mysql_sql_cmd(sql_param)
+    log.info(f"reset_master:{ret},output:{output}")
+    return ret
 
 
 def get_master_ips(sql_param: SQLParam):
@@ -402,10 +481,11 @@ def get_value(param, key, default_value=""):
     return default_value
 
 
-def exec_cmd_spawn(cmd, passwd):
+def exec_cmd_spawn(cmd, passwd, library_path=""):
     child = None
     try:
-        child = pexpect.spawn(cmd, timeout=None)
+        add_library(library_path)
+        child = pexpect.spawn(cmd, timeout=None, env=(os.environ.copy()))
     except Exception as exception_str:
         log.exception(exception_str)
         log.error(f"Spawn except an exception.")
@@ -446,3 +526,23 @@ def source_sql_script(sql_param: SQLParam, sql_path):
     if ret != CMDResultInt.SUCCESS.value:
         return False, ""
     return True, output
+
+
+def get_backup_tool_name(version: str, tool_path: str = "", ld_library_path=""):
+    if tool_path and check_tool_exist(tool_path, ld_library_path):
+        return tool_path
+    if MysqlPrivilege.is_mariadb(version):
+        if version.startswith("5."):
+            return MysqlBackupToolName.XTRBACKUP2
+        return MysqlBackupToolName.MARIADBBACKUP
+    if version.startswith("8.0"):
+        return MysqlBackupToolName.XTRBACKUP8
+    return MysqlBackupToolName.XTRBACKUP2
+
+
+def is_support_undo_dir(version):
+    if MariaDBConstant.MARIADB in version and version.startswith("5."):
+        return False
+    if version.startswith("5.5"):
+        return False
+    return True

@@ -42,12 +42,12 @@ def get_lock_ddl_param():
     return config
 
 
-def check_tool_exist(tool_name):
+def check_tool_exist(tool_name, library_path=""):
     cmd_exec_err = False
     ret = int(ExecCmdResult.SUCCESS)
     cmd_str = cmd_format("{} --version", tool_name)
     try:
-        ret, read, output = execute_cmd(cmd_str)
+        ret, read, output = execute_cmd(cmd_str, library_path=library_path)
     except Exception as exception_str:
         log.error(f"check_tool_exists:{exception_str}")
         cmd_exec_err = True
@@ -105,10 +105,51 @@ class MysqlBaseUtils(object):
 
     @staticmethod
     def clean_dir(dir_path):
+        """
+            清理指定目录中的所有文件和子目录。
+
+            该方法会遍历目录 `dir_path` 下的所有文件和子目录，对于每个文件，尝试执行删除操作。
+            - 在删除操作前，检查文件是否具有读权限和写权限。
+            - 如果文件不可删除（由于权限不足或其他原因），将跳过该文件并记录警告日志。
+            - 对于删除失败的文件，将记录错误日志。成功删除的文件将记录信息日志。
+
+            参数:
+            dir_path (str): 目标目录路径。
+
+            返回:
+            None
+
+            异常:
+            - 如果 `dir_path` 不是有效的目录路径，将记录错误日志并提前返回。
+            - 可能会在删除过程中遇到异常，具体异常会被捕获并记录。
+        """
+        # 目录路径是否有效检查
+        if not os.path.isdir(dir_path):
+            log.error(f"Invalid directory path: {dir_path}")
+            return
+
+        # 遍历目录下的所有文件和子目录
         for path in os.listdir(dir_path):
             new_path = os.path.join(dir_path, path)
-            if not su_exec_rm_cmd(new_path, check_white_black_list_flag=False):
-                log.error(f"Rm file failed. path:[{new_path}]")
+
+            # 检查路径是否可访问
+            if not os.access(new_path, os.R_OK):
+                log.warning(f"Cannot read file: {new_path}")
+                continue  # 如果文件不可读，跳过
+
+            if not os.access(new_path, os.W_OK):
+                log.warning(f"Cannot delete file: {new_path}, insufficient write permission.")
+                continue  # 如果文件不可写，跳过
+
+            # 尝试删除文件
+            try:
+                if not su_exec_rm_cmd(new_path, check_white_black_list_flag=False):
+                    log.error(f"Failed to remove file. Path: [{new_path}]")
+                else:
+                    log.info(f"Successfully removed file. Path: [{new_path}]")
+            except Exception as e:
+                # 捕获删除过程中可能出现的异常
+                log.error(f"Error removing file [{new_path}]: {str(e)}")
 
     @staticmethod
     def check_and_del_target_dir(target_dir_path):
@@ -222,20 +263,6 @@ class MysqlBaseUtils(object):
             ips = [ip.split('/')[0] for ip in output.split('\n')]
             return ips
         return []
-
-    @staticmethod
-    def read_mysql_data_dir(cnf_file_path):
-        mysql_storage_dir = ""
-        with open(cnf_file_path, 'r', encoding='utf-8') as file_read:
-            for line in file_read.readlines():
-                line_tmp = line.rstrip()
-                if not line_tmp:
-                    continue
-                list_tmp = line_tmp.split("=")
-                if list_tmp and list_tmp[0] == RestorePath.DATADIR:
-                    mysql_storage_dir = list_tmp[1]
-                    break
-        return mysql_storage_dir
 
     @staticmethod
     def parse_restore_subtype_and_cluster_type(job_json):

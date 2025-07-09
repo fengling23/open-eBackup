@@ -31,6 +31,7 @@ from mysql.src.common.execute_cmd import exec_cmd_nowait, exec_rc_tool_cmd, safe
     check_path_in_white_list, retry_cmd_list
 from mysql.src.protect_mysql_base import MysqlBase
 from mysql.src.protect_mysql_base_utils import check_tool_exist
+from mysql.src.utils.common_func import is_support_undo_dir
 # 定义生成即时挂载所需要的my.cnf时，需要屏蔽的字段
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 from mysql.src.utils.mysql_utils import MysqlUtils
@@ -243,7 +244,7 @@ class MysqlLiveMount(MysqlBase):
         if not ret:
             return False, process
         # 执行挂载,因为该子进程会一直运行 所以不判断返回值
-        append_config(live_mount_cnf_path, "basedir=/usr/", f"log-bin={big_log_name}", f"port={self._mysql_port}")
+        append_config(live_mount_cnf_path, f"log-bin={big_log_name}", f"port={self._mysql_port}")
         self.append_extra_config(live_mount_cnf_path)
         # 适配ubuntu 8.0.33
         mount_cmd = self.build_mount_cmd(live_mount_cnf_path, copy_path, tmp_path)
@@ -265,6 +266,7 @@ class MysqlLiveMount(MysqlBase):
                     continue
 
     def build_mount_cmd(self, live_mount_cnf_path, copy_path, tmp_path):
+        version = self.get_mysql_version_in_copy()
         # 适配ubuntu 8.0.33
         if is_ubuntu():
             tmp_dir = f"/tmp/{self._job_id}"
@@ -276,12 +278,16 @@ class MysqlLiveMount(MysqlBase):
             append_config(live_mount_cnf_path, f"pid-file={tmp_dir}/mysql.pid",
                           f"socket={tmp_dir}/mysql.sock", f"datadir={new_data_path}",
                           f"log-error={tmp_dir}/error.log")
+            if is_support_undo_dir(version):
+                append_config(live_mount_cnf_path, f"innodb_undo_directory={new_data_path}")
             copy_user_file_to_dest_path(live_mount_cnf_path, tmp_cnf)
             mount_cmd = cmd_format("mysqld --defaults-file={} --user=root",
                                    tmp_cnf)
         else:
             append_config(live_mount_cnf_path, f"pid-file={copy_path}/mysql.pid", f"socket={tmp_path}/mysql.sock",
                           f"log-error={tmp_path}/error.log", f"datadir={copy_path}")
+            if is_support_undo_dir(version):
+                append_config(live_mount_cnf_path, f"innodb_undo_directory={copy_path}")
             mount_cmd = cmd_format("mysqld --defaults-file={} --user=root",
                                    live_mount_cnf_path)
         return mount_cmd
