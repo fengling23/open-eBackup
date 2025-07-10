@@ -39,10 +39,8 @@ echo "Virtualization build success."
 
 if [ $(uname -m) == "x86_64" ]; then
     echo "This is a x86_64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh x86 ${BUILD_TYPE}
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg.sh OpenSource x86_64
 elif [ $(uname -m) == "aarch64" ]; then
     echo "This is an aarch64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh arm ${BUILD_TYPE}
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg.sh OpenSource aarch64
 fi
