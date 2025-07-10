@@ -167,7 +167,7 @@ function copy_file()
 main()
 {
     # build file plugin
-    copy_file
+    # copy_file
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
