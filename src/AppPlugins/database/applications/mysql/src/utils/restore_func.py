@@ -88,7 +88,7 @@ def get_bin_log_names(bin_log_copy_dir):
 
 def convert_restore_binlog_files_str(restore_files: [str]):
     restore_files.sort(key=lambda f: parse_num(os.path.basename(f)))
-    return " ".join(map(lambda x: f"\"{x}\"", restore_files))
+    return restore_files
 
 
 def show_master_status(sql_param: SQLParam):
