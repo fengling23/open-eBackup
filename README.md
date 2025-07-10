@@ -407,12 +407,6 @@ open-eBackup工程中包含3个重要的目录：
     ```
     master是节点名，8.40.117.214是管理IP
 
-5. 卸载
-
-    ```
-    helm uninstall master-server -n dpa
-    ```
-
 ## 安装MediaServer<a name="ZH-CN_TOPIC_0000001989246506"></a>
 
 1.  安装MediaServer
@@ -430,14 +424,8 @@ open-eBackup工程中包含3个重要的目录：
     kubectl get pods -n dpa
     ```
 
-1.  卸载
 
-    ```
-    helm uninstall media-server -n dpa
-    kubectl delete namespace dpa(没装DataManager的情况下使用）
-    ```
-
-# 卸载服务端软件<a name="ZH-CN_TOPIC_0000002012229924"></a>
+## 卸载服务端软件<a name="ZH-CN_TOPIC_0000002012229924"></a>
 
 1.  卸载MasterServer
 
@@ -457,17 +445,17 @@ open-eBackup工程中包含3个重要的目录：
     kubectl delete namespace dpa
     ```
 
-#### 在OceanProtect上安装<a name="ZH-CN_TOPIC_0000001994151768"></a>
+# 在OceanProtect上安装<a name="ZH-CN_TOPIC_0000001994151768"></a>
 
 
 
 
 
-##### 安装部署工具包<a name="ZH-CN_TOPIC_0000002063262140"></a>
+# 安装部署工具包<a name="ZH-CN_TOPIC_0000002063262140"></a>
 
 联系华为工程师下载部署工具包并按安装指导操作。
 
-##### 安装MasterServer<a name="ZH-CN_TOPIC_0000001994172424"></a>
+## 安装<a name="ZH-CN_TOPIC_0000001994172424"></a>
 
 1.  解压软件包
 
@@ -529,12 +517,12 @@ open-eBackup工程中包含3个重要的目录：
     ```
     create container_application general app=DataBackup version=1.6.RC2 namespace=dpa name=dataprotect dynamic_config="wait=false,global.replicas=2,global.deploy_type=d9,atomic=false,global.gaussdbpwd=R2F1c3NkYl8xMjM="
     ```
-4.  卸载
-
-    进admin卸载
+##  卸载
+1. 进admin卸载
     ```
     delete container_application general name=dataprotect namespace=dpa
     ```
+
 
 # 安装ProtectAgent软件<a name="ZH-CN_TOPIC_0000002025895257"></a>
 
