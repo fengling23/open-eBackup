@@ -659,8 +659,6 @@ main() {
     echo "Start pack GeneralDbPlugin."
     echo "#######################################################################################################"
 
-    execute_build_script
-
     create_dir
 
     download_python3_pluginFrame
@@ -676,8 +674,6 @@ main() {
     download_and_pack_scanner
 
     download_and_pack_backup
-
-    execute_app_build
 
     copy_app_binary
 
