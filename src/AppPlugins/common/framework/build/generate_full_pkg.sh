@@ -65,7 +65,7 @@ function main()
     log_echo "Begin pack plugin"
     mkdir -p ${EXT_PKG_DOWNLOAD_PATH}/Plugins
     # 从编译输出位置拷贝arrch包
-    cp -rf ${PLUGIN_ROOT_DIR}/output_pkg/${PLUGIN_NAME}*.tar.xz ${EXT_PKG_DOWNLOAD_PATH}/Plugins
+    cp -rf ${OBLIGATION_ROOT}/Plugins/Linux/aarch64/${PLUGIN_NAME}_aarch64.tar.xz ${EXT_PKG_DOWNLOAD_PATH}/Plugins
     # 从open-eBackup-bin中拷贝x86的包
     cp -rf ${OBLIGATION_ROOT}/Plugins/Linux/x86_64/${PLUGIN_NAME}_x86_64.tar.xz ${EXT_PKG_DOWNLOAD_PATH}/Plugins
     if [ $? -ne 0 ]; then

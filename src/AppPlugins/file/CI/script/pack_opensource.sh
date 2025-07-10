@@ -99,13 +99,6 @@ copy_file()
 
 main()
 {
-    # build plugin
-    sh ${FILE_ROOT_DIR}/CI/script/build_opensource.sh "$@"
-    if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building file lib failed"
-        exit 1
-    fi
-
     # build file plugin
     copy_file
 
