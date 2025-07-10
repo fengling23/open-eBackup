@@ -1,0 +1,27 @@
+import json
+from clickhouse import log
+
+from common.parse_parafile import ParamFileUtil
+from validation.common.json_util import find_all_value_by_key
+from validation.validator import ParamValidator
+
+
+class JsonParam:
+
+    @staticmethod
+    def parse_param_with_jsonschema(pid):
+        # clickhouse的参数校验路径
+        path = "clickhouse/jsonschema/clickhouse_base_define.json"
+        # 需要二次单独校验的参数路径
+        agent_applications_jsonschema_path = "clickhouse/jsonschema/clickhouse_agent_applications_define.json"
+
+        file_content = ParamFileUtil.parse_param_file_and_valid_by_schema(pid, path)
+
+        # 校验agent_applications
+        agent_applications_list = find_all_value_by_key(file_content, "agent_applications")
+        for agent_applications in agent_applications_list:
+            ParamValidator.valid_data_by_schema(json.loads(agent_applications), agent_applications_jsonschema_path)
+
+        log.info("Param is valid!")
+
+        return file_content

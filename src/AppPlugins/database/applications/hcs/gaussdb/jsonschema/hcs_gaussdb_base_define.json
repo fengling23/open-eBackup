@@ -1,0 +1,265 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/custom_jsonschema.json",
+  "description": "基于custom_jsonschema_template补充的hcs_gausssdb参数",
+  "auth_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "appEnv_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "agents": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.:%/,]*$"
+      },
+      "clientCrt": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$",
+        "description": "目前传入参数为空字符串，使用黑名单校验"
+      },
+      "iamAccountName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+      },
+      "projectId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "projectName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "pmAddress": {
+        "type": "string",
+        "pattern": "^(http://|https://)([0-9A-Za-z.%/]*)(:([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$",
+        "description": "校验含端口或ip的URL"
+      },
+      "businessAddr": {
+        "type": "string",
+        "pattern": "^(http://|https://)([0-9A-Za-z.%/]*)(:([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$",
+        "description": "校验含端口或ip的URL"
+      },
+      "xbsaConfPath": {
+        "type": "string",
+        "anyOf": [
+          {
+            "pattern": "^(?!.*\\.\\.)([A-z]:(\\\\([^\\\\/:*?\"<>|\\n]{1,2048}))+$)$|([A-z]:\\\\$)"
+          },
+          {
+            "pattern": "^(?!.*\\.\\.)(^(/[^/|;&$><`\\\\!+ \\[\\]]{1,2048})+$)$|^/$"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      },
+      "gaussdbUser": {
+        "type": "string",
+        "pattern": "^[\\u4e00-\\u9fa5a-zA-Z_0-9-]{0,256}$"
+      },
+      "region": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "status": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      }
+    }
+  },
+  "jobParam_advanceParams": {
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+        }
+      },
+      {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$"
+      }
+    ]
+  },
+  "subJob_jobInfo": {
+    "type": [
+      "string",
+      "null"
+    ],
+    "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+  },
+  "condition_conditions": {
+    "oneOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "properties": {
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "job_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "copy_extendInfo": {
+    "type": [
+      "null",
+      "object"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "backupTime": {
+        "anyOf": [
+          {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 9999999999999
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]{0,64}$"
+          }
+        ]
+      },
+      "beginTime": {
+        "anyOf": [
+          {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 9999999999999
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]{0,64}$"
+          }
+        ]
+      },
+      "endTime": {
+        "anyOf": [
+          {
+            "type": [
+              "null",
+              "number"
+            ],
+            "minimum": 0,
+            "maximum": 9999999999999
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]{0,64}$"
+          }
+        ]
+      },
+      "backupSetName": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "backupType": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "backupset_dir": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "baseBackupSetName": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "dbName": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "groupId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "tabal_space_info": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/itemsRef"
+        }
+      },
+      "timeRange": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/timeRangeRef"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "timeRangeRef": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/itemsArrayRef"
+      }
+    },
+    "itemsArrayRef": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        {
+          "type": "string",
+          "pattern": "^[^|;&$><`'!+\n]*$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/itemsRef"
+          }
+        }
+      ]
+    },
+    "itemsRef": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        {
+          "type": "string",
+          "pattern": "^[^|;&$><`'!+\n]*$"
+        }
+      ]
+    }
+  }
+}
