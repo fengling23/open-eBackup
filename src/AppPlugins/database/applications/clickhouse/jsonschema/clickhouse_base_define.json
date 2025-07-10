@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/custom_jsonschema.json",
+  "description": "基于custom_jsonschema_template补充的clickhouse参数",
+  "auth_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "configModel": {
+        "type": "string",
+        "enum": [
+          "keytab_model",
+          "password_model"
+        ]
+      },
+      "kerberosId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "krb5Conf": {
+        "type": "string",
+        "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$",
+        "description": "base64"
+      },
+      "principal": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9- .]{0,254}$",
+        "description": "数字、字母、下划线、横杠、空格"
+      }
+    }
+  },
+  "appEnv_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "clientPath": {
+        "type": "string",
+        "anyOf": [
+          {
+            "pattern": "^(?!.*\\.\\.)([A-z]:(\\\\([^\\\\/:*?\"<>|\\n]{1,2048}))+$)$|([A-z]:\\\\$)"
+          },
+          {
+            "pattern": "^(?!.*\\.\\.)(^(/[^/|;&$><`\\\\!+ \\[\\]]{1,2048})+$)$|^/$"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      },
+      "cluster": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "host_address": {
+        "type": "string",
+        "anyOf": [
+          {
+            "format": "ipv4"
+          },
+          {
+            "format": "ipv6"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      },
+      "host_name": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+      },
+      "ip": {
+        "type": "string",
+        "anyOf": [
+          {
+            "format": "ipv4"
+          },
+          {
+            "format": "ipv6"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      },
+      "is_local": {
+        "type": "string",
+        "pattern": "^[0-9]{0,2}$"
+      },
+      "kerberosId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "port": {
+        "pattern": "^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$",
+        "type": "string"
+      },
+      "replica_num": {
+        "type": "string",
+        "pattern": "^[0-9]*$",
+        "description": "分片的副本数量"
+      },
+      "resourceType": {
+        "type": "string",
+        "enum": [
+          "node",
+          "cluster"
+        ]
+      },
+      "shard_num": {
+        "type": "string",
+        "pattern": "^[0-9]*$",
+        "description": "集群中的分片数"
+      },
+      "shard_weight": {
+        "type": "string",
+        "pattern": "^[0-9]*$",
+        "description": "写数据时该分片的相对权重"
+      },
+      "status": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "node",
+          "cluster"
+        ]
+      },
+      "user": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.@/]{0,254}$",
+        "description": "数字 字母 下划线 横杠 空格，原正则表达式为：^[a-zA-Z_0-9-. /@]{0,128}$"
+      },
+      "backupDatabase": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "backupObject": {
+        "type": "string",
+        "enum": [
+          "database",
+          "tableSet"
+        ]
+      },
+      "queryDatabase": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "queryType": {
+        "type": "string",
+        "enum": [
+          "database",
+          "table",
+          "version"
+        ]
+      },
+      "backupTables": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$",
+        "descriptions": "表名可变的json转义字符串，使用黑名单校验"
+      },
+      "originalAgentId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      }
+    }
+  },
+  "jobParam_advanceParams": {
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+        }
+      },
+      {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$"
+      }
+    ]
+  },
+  "subJob_jobInfo": {
+    "type": [
+      "string",
+      "null"
+    ],
+    "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+  },
+  "condition_conditions": {
+    "oneOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "properties": {
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "job_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "exclude_storage_id": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      }
+    }
+  },
+  "copy_extendInfo": {
+    "type": [
+      "null",
+      "object"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "definitions": {
+  }
+}
