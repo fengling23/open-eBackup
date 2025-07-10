@@ -378,6 +378,11 @@ open-eBackup工程中包含3个重要的目录：
     tar -zxvf open-eBackup_1.6.RC2_MediaServer.tgz -C open-eBackup_MediaServer_image
     docker load -i open-eBackup_MediaServer_image/open-eBackup_1.6.RC2_MediaServer.tar.xz
     
+    mkdir open-eBackup_DataManager_image
+    tar -zxvf open-eBackup_1.6.RC2_DataManager_debug.tgz
+    tar -zxvf open-eBackup_1.6.RC2_DataManager_debug.tgz -C open-eBackup_DataManager_image/
+    docker load -i open-eBackup_DataManager_image/open-eBackup_1.0_DataManager.tar.xz
+    
     mkdir open-eBackup_MasterServer_chart
     tar -zxvf open-eBackup_MasterServer_chart.tgz -C open-eBackup_MasterServer_chart
     tar -zxvf open-eBackup_MasterServer_chart/databackup-1.6.0-RC2.tgz -C open-eBackup_MasterServer_chart
@@ -390,7 +395,19 @@ open-eBackup工程中包含3个重要的目录：
     kubectl get pods -n dpa
     ```
 
-4.  卸载
+4.  更新cm infrastructure-conf 资源
+
+    ```
+    kubectl edit cm infrastructure-conf -n dpa -oyaml
+    ```
+    在database.updateTime后加入一行：
+
+    ```
+    master: 管理IP,master0
+    ```
+    master是节点名，8.40.117.214是管理IP
+
+5. 卸载
 
     ```
     helm uninstall master-server -n dpa
@@ -420,33 +437,6 @@ open-eBackup工程中包含3个重要的目录：
     kubectl delete namespace dpa(没装DataManager的情况下使用）
     ```
 
-## （可选）安装DataManager<a name="ZH-CN_TOPIC_0000001989406258"></a>
-
-1.  安装DataManager
-
-    ```
-    mkdir open-eBackup_DataManager_image
-    tar -zxvf open-eBackup_DataManagerServer_image.tgz -C open-eBackup_Manager_image
-    docker load -i open-eBackup_DataManager_image/open-eBackup_1.0_DataManager.tar.xz
-    
-    mkdir open-eBackup_DataManager_chart
-    tar -zxvf open-eBackup_DataManager_chart.tgz -C open-eBackup_DataManager_chart
-    helm install data-manager open-eBackup_DataManager_chart --set global.gaussdbpwd=R2F1c3NkYl8xMjM= --set global.replicas=1 --set global.deploy_type=d10 -n dpa
-    ```
-
-2.  查看安装结果
-
-    ```
-    kubectl get pods -n dpa
-    ```
-
-1.  卸载
-
-    ```
-    helm uninstall data-manager -n dpa
-    kubectl delete namespace dpa
-    ```
-
 # 卸载服务端软件<a name="ZH-CN_TOPIC_0000002012229924"></a>
 
 1.  卸载MasterServer
@@ -455,22 +445,95 @@ open-eBackup工程中包含3个重要的目录：
     helm uninstall MasterServer  -n dp
     ```
 
-2.  卸载DataManager
-
-    ```
-    helm uninstall DataManager  -n dpa
-    ```
-
-3.  卸载MediaServer
+2.  卸载MediaServer
 
     ```
     helm uninstall MediaServer  -n dpa
     ```
 
-4.  删除Namespace
+3.  删除Namespace
 
     ```
     kubectl delete namespace dpa
+    ```
+
+#### 在OceanProtect上安装<a name="ZH-CN_TOPIC_0000001994151768"></a>
+
+
+
+
+
+##### 安装部署工具包<a name="ZH-CN_TOPIC_0000002063262140"></a>
+
+联系华为工程师下载部署工具包并按安装指导操作。
+
+##### 安装MasterServer<a name="ZH-CN_TOPIC_0000001994172424"></a>
+
+1.  解压软件包
+
+    俩控都执行
+    ```
+    unzip open-ebackup-1.0.zip
+    ```
+    ```
+    tar -zxvf open-eBackup_1.6.RC2_MasterServer.tgz
+    mkdir open-eBackup_MasterServer_image
+    tar -zxvf open-eBackup_1.6.RC2_MasterServer.tgz -C open-eBackup_MasterServer_image
+  
+    tar -zxvf open-eBackup_1.6.RC2_MediaServer.tgz
+     open-eBackup_MediaServer_image
+    tar -zxvf open-eBackup_1.6.RC2_MediaServer.tgz -C open-eBackup_MediaServer_image
+
+    tar -zxvf open-eBackup_1.6.RC2_DataManager_debug.tgz
+    mkdir open-eBackup_DataManager_image
+    tar -zxvf open-eBackup_1.6.RC2_DataManager_debug.tgz -C open-eBackup_DataManager_image/
+    ```
+    单控执行
+    ```
+    mkdir open-eBackup_MasterServer_chart
+    tar -zxvf open-eBackup_MasterServer_chart.tgz -C open-eBackup_MasterServer_chart
+    tar -zxvf open-eBackup_MasterServer_chart/databackup-1.6.0-RC2.tgz -C open-eBackup_MasterServer_chart
+
+    mkdir open-eBackup_MediaServer_chart
+    tar -zxvf open-eBackup_MediaServer_chart.tgz -C open-eBackup_MediaServer_chart
+    tar -zxvf open-eBackup_MediaServer_chart/databackup-1.6.0-RC2.tgz -C open-eBackup_MediaServer_chart
+    cp -rf open-eBackup_MediaServer_chart/databackup/charts/protect-engine open-eBackup_MasterServer_chart/databackup/charts/
+    tar -zcvf open-eBackup_MasterServer_chart/databackup-1.6.0-RC2.tgz -C open-eBackup_MasterServer_chart databackup
+    rm -rf open-eBackup_MasterServer_chart/databackup
+    ```
+    ```
+    sudo mount -o rw,remount /OSM/container_repo
+    sudo mkdir -p /OSM/container_repo/DataBackup/image/
+    sudo mkdir -p /OSM/container_repo/DataBackup/chart/1.6.RC2
+    sudo cp -rf open-eBackup_MasterServer_chart/* /OSM/container_repo/DataBackup/chart/1.6.RC2/
+    ```
+
+2.  导入镜像和chart
+
+    俩控
+    ```
+    sudo isula load -i open-eBackup_MasterServer_image/open-eBackup_1.6.RC2_MasterServer.tar.xz
+    ```
+
+    ```
+    sudo isula load -i open-eBackup_MediaServer_image/open-eBackup_1.6.RC2_MediaServer.tar.xz
+    ```
+
+    ```
+    sudo isula load -i open-eBackup_DataManager_image/open-eBackup_1.6.RC2_DataManager.tar.xz
+    ```
+
+3.  安装
+
+    进admin用户
+    ```
+    create container_application general app=DataBackup version=1.6.RC2 namespace=dpa name=dataprotect dynamic_config="wait=false,global.replicas=2,global.deploy_type=d9,atomic=false,global.gaussdbpwd=R2F1c3NkYl8xMjM="
+    ```
+4.  卸载
+
+    进admin卸载
+    ```
+    delete container_application general name=dataprotect namespace=dpa
     ```
 
 # 安装ProtectAgent软件<a name="ZH-CN_TOPIC_0000002025895257"></a>
