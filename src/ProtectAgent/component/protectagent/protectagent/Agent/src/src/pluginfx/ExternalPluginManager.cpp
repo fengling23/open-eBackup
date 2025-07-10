@@ -480,6 +480,10 @@ EXTER_ATTACK bool ExternalPluginManager::InitThriftServerPort()
 void ExternalPluginManager::InitMonitorThread()
 {
     INFOLOG("Initialize Monitor Thread.");
+    if (m_monitorTh != nullptr) {
+        INFOLOG("Monitor thread is not empty.");
+        return;
+    }
     m_monitorTh = std::make_shared<std::thread>([this]() { return MonitorPluginThread(); });
 }
 
