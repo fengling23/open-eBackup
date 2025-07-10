@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "backup": {
+      "type": "object",
+      "properties": {
+        "multiPostJob": {
+          "type": "boolean"
+        },
+        "speedStatistics": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "backupType": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "copy": {
+      "type": "object",
+      "properties": {
+        "delete": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "associatedType": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+                }
+              },
+              "backupType": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+                }
+              },
+              "deleteWithAgent": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "format": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "databaseType": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_0-9- .,]{0,254}$",
+      "description": "参数中含有空格"
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "clusterCheckResultThreshold": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "multiPostJob": {
+          "type": "boolean"
+        },
+        "speedStatistics": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "includeBackupType": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+                }
+              },
+              "restoreType": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+              },
+              "targetLocation": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
