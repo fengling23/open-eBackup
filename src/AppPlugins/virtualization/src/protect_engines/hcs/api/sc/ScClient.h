@@ -41,6 +41,9 @@ public:
     std::shared_ptr<QueryProjectDetailResponse> QueryProjectDetail(QueryProjectDetailRequest &request);
 
     std::shared_ptr<GetVdcUserDetailResponse> GetVDCUserDetailInfo(GetVdcUserDetailRequest &request);
+
+protected:
+    bool UpdateToken(ModelBase &request, std::string &tokenStr) override;
 };
 }
 

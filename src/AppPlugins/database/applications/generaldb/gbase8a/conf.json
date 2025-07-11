@@ -1,0 +1,51 @@
+{
+  "databaseType": "GBase 8a",
+  "resource": {
+    "clusterCheckResultThreshold": 1
+  },
+  "backup": {
+    "speedStatistics": "1",
+    "multiPostJob": true,
+    "support": [
+      {
+        "backupType": "full"
+      },
+      {
+        "backupType": "difference_increment"
+      }
+    ]
+  },
+  "restore": {
+    "speedStatistics": "1",
+    "multiPostJob": true,
+    "support": [
+      {
+        "restoreType": "normalRestore",
+        "targetLocation": ["new", "original"],
+        "includeBackupType": ["full", "difference_increment"]
+      }
+    ]
+  },
+  "copy": {
+    "format": 1,
+    "delete": [
+      {
+        "deleteWithAgent": false,
+        "backupType": [
+          "full"
+        ],
+        "associatedType": [
+          "difference_increment"
+        ]
+      },{
+        "deleteWithAgent": false,
+        "backupType": [
+          "difference_increment"
+        ],
+        "associatedType": [
+          "difference_increment"
+        ]
+      }
+    ]
+  }
+}

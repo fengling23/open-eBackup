@@ -28,7 +28,6 @@ RUN groupadd -g 1000 dbgrp \
     && find /opt/script/ -name "*.py" | xargs -i rm -rf '{}' \
     && chown GaussDB:dbgrp /usr/local/gaussdb -R \
     && chown GaussDB:nobody /usr/local/gaussdb/gaussdb_kmc.py \
-    && chown GaussDB:nobody /usr/local/gaussdb/gaussdb_common.py \
     && chown GaussDB:dbgrp /usr/bin/get.sh \
     && echo 'Defaults    env_keep += "NODE_NAME"' >> /etc/sudoers \
     && echo 'Defaults    env_keep += "POD_IP"' >> /etc/sudoers \
