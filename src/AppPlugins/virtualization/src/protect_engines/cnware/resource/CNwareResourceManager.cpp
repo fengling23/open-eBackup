@@ -364,7 +364,8 @@ int32_t CNwareResourceManager::SetResourceResult(ApplicationResource &result, co
     }
     auto func = m_resourceFuncMap[subType];
     if (func(result, items) != SUCCESS) {
-        ERRLOG("Set resource failed! Items: %s", WIPE_SENSITIVE(items.toStyledString()).c_str());
+        ERRLOG("Set resource failed! subType: %s, Items: %s",
+            subType.c_str(), WIPE_SENSITIVE(items.toStyledString()).c_str());
         return FAILED;
     }
     return SUCCESS;

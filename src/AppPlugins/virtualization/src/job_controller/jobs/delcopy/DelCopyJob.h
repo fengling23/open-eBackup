@@ -46,8 +46,6 @@ public:
     int32_t ExecuteSubJobPostHook();
 private:
     std::shared_ptr<AppProtect::DelCopyJob> m_delCopyPara = nullptr;
-    std::shared_ptr<RepositoryHandler> m_metaRepoHandler = nullptr;
-    std::string m_metaRepoPath;
     SnapshotInfo m_snapshotInfo;
 };
 }
