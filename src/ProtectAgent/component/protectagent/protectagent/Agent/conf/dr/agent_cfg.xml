@@ -128,6 +128,9 @@
         <use_aio value="0"/>
         <backup_segment_block_size value="15000"/>
         <restore_segment_block_size value="15000"/>
+        <agent_moref value="Invalid"/>
+        <restart_wait_time value="1000"/>
+        <dp_recently_restat_time_limit value="3"/>
     </DataProcess>
     <DataProcessDataMover>
         <memory value="2048"/>
