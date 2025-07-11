@@ -161,6 +161,8 @@
         <get_job_inc_interval value="2"/>
         <!-- get job from ubc interval max adjustment times -->
         <get_job_interval_max_adjust_times value="4"/>
+        <!-- report job to ubc heartbeat interval, unit: ms-->
+        <get_job_heartbeat_interval value="300000"/>
     </JobFrame>
     <Monitor>
         <retry_time value="3"/>
@@ -259,6 +261,9 @@
         <use_aio_restore value="0"/>
         <backup_segment_block_size value="15000"/>
         <restore_segment_block_size value="15000"/>
+        <agent_moref value="Invalid"/>
+        <restart_wait_time value="1000"/>
+        <dp_recently_restat_time_limit value="3"/>
     </DataProcess>
     <DataProcessDataMover>
         <memory value="2048"/>
@@ -287,12 +292,14 @@
     <Mount>
         <check_link_status_timeout value="200"/>
         <link_host_port value="111" />
+        <linux_mount_public_path value="/mnt/databackup/" />
         <win_mount_public_path value="C:\mnt\databackup\" />
         <general_mount_protocol value="nfs" />
         <general_mount_option value="nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,timeo=600,retrans=3,nolock,sync" />
         <linkencyption_mount_option value="sec=krb5p,vers=4.1,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,timeo=600,retrans=3,nolock,sync" />
         <aix_general_mount_option value="rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600" />
         <solaris_general_mount_option value="vers=3,rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600" />
+        <all_dataturbo_mount_option value="0" />
         <eip value="" />
     </Mount>
     <ClearMountPoints>
