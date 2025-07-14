@@ -11,7 +11,7 @@
 import json
 import os
 from typing import List
-
+from app.common.logger import get_logger
 from app.common.clients.resource_client import ResourceClient
 from app.common.enums.resource_enum import ResourceSubTypeEnum
 from app.protection.object.common.protection_enums import ResourceFilter
@@ -24,7 +24,7 @@ SERVICES = [
     ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_VM
 ]
 
-
+log = get_logger(__name__)
 class CnwareProtectionPlugin(ProtectionPlugin):
 
     def do_convert_extend_parameter(self, filter_list: List[ResourceFilter], resource, extend_parameter):
@@ -61,9 +61,11 @@ class CnwareProtectionPlugin(ProtectionPlugin):
         })
 
     def build_protection_object(self, resource_info, sla, ext_params):
+        log.info(f"from djf_python,build_protection_object,resource_info:{resource_info},sla:{sla},ext_params:{ext_params}")
         return build_protection_object_without_task(resource_info, sla, ext_params)
 
     def query_sub_resources(self, resource_info):
+        log.info(f"from djf_python,query_sub_resources,resource_info:{resource_info}")
         sub_type_list = []
         if resource_info.sub_type == ResourceSubTypeEnum.CNWARE_CLUSTER:
             sub_type_list = [ResourceSubTypeEnum.CNWARE_VM, ResourceSubTypeEnum.CNWARE_HOST]
@@ -78,10 +80,12 @@ class CnwareProtectionPlugin(ProtectionPlugin):
             sub_type_list = [ResourceSubTypeEnum.CNWARE_VM, ResourceSubTypeEnum.CNWARE_HOST]
         if obj.sub_type == ResourceSubTypeEnum.CNWARE_HOST:
             sub_type_list = [ResourceSubTypeEnum.CNWARE_VM]
+        log.info(f"from djf_python,query_sub_resources_only_vm,obj.path:{obj.path},sub_type:{sub_type_list}")
         return ResourceClient.query_resource_list(
             {"path": obj.path + os.sep, "sub_type": sub_type_list})
 
     def query_sub_resources_only_vm(self, obj):
+        log.info(f"from djf_python,query_sub_resources_only_vm,obj.path:{obj.path},sub_type:{ResourceSubTypeEnum.CNWARE_VM}")
         return ResourceClient.query_resource_list(
             {"path": obj.path + os.sep, "sub_type": ResourceSubTypeEnum.CNWARE_VM})
 

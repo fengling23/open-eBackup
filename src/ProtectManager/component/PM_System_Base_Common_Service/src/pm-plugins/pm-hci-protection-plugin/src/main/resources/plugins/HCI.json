@@ -1,0 +1,16 @@
+{
+  "type": "HCI",
+  "subType": "HCI",
+  "functions": {
+    "connection": {
+      "dependency": [
+        {
+          "environment": "agents"
+        }
+      ]
+    },
+    "scan": {
+      "auto-scan": true
+    }
+  }
+}
