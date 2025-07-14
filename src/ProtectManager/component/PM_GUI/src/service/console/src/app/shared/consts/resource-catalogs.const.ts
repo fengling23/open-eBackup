@@ -171,7 +171,7 @@ export const RESOURCE_CATALOGS = [
         show: true
       },
       {
-        catalogName: DataMap.Resource_Type.sangforVm.value,
+        catalogName: DataMap.Resource_Type.HCIVm.value,
         show: true
       },
 

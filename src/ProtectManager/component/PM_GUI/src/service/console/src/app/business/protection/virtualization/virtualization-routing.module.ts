@@ -34,9 +34,9 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
-        path: 'sangfor',
+        path: 'hci',
         loadChildren: () =>
-          import('./sangfor/sangfor.module').then(mod => mod.SangforModule),
+          import('./hci/hci.module').then(mod => mod.HCIModule),
         canActivateChild: [RedirectGuard]
       },
       {

@@ -161,7 +161,7 @@ export enum ResourceType {
   HCSProject = 'HCSProject',
   Virtualization = 'Virtualization',
   VirtualPlatform = 'VirtualPlatform',
-  Sangfor = 'Sangfor'
+  HCI = 'HCI'
 }
 
 // 保护资源类型以及批量保护还是单个保护
@@ -275,7 +275,7 @@ export enum ResourceSetType {
   Worm = 'PREVENT_EXTORTION_AND_WORM',
   Report = 'REPORT',
   ReportSubscription = 'SCHEDULE_REPORT',
-  Sangfor = 'Sangfor'
+  HCI = 'HCI'
 }
 
 // 用于资源集的类型（老的）
@@ -342,7 +342,7 @@ export enum ApplicationType {
   CommonShare = 'CommonShare',
   ActiveDirectory = 'ADDS',
   ApsaraStack = 'ApsaraStack',
-  Sangfor="SangforVm"
+  HCI="HCIVm"
 }
 
 export const allAppType = {

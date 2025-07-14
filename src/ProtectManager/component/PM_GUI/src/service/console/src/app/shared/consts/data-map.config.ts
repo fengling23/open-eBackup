@@ -4370,21 +4370,21 @@ export const DataMap = {
       value: 'CNwareDisk',
       label: 'common_disk_label'
     },
-    sangfor: {
-      value: 'Sangfor',
-      label: 'common_sangfor_label'
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_label'
     },
-    sangforCluster: {
-      value: 'sangforCluster',
+    HCICluster: {
+      value: 'HCICluster',
       label: 'common_cnware_cluster_label'
     },
-    sangforHost: {
-      value: 'sangforHost',
+    HCIHost: {
+      value: 'HCIHost',
       label: 'common_cnware_host_label'
     },
-    sangforVm: {
-      value: 'SangforVm',
-      label: 'common_sangfor_vm_label'
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
     },
     cloudGroup: {
       value: 'CloudVmGroup',

@@ -11,13 +11,20 @@
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { SangforComponent } from './sangfor.component';
+import { CommonModule } from '@angular/common';
 
-const routes: Routes = [{ path: '', component: SangforComponent }];
+import { HCIRoutingModule } from './hci-routing.module';
+import { HCIComponent } from './hci.component';
+import { BaseModule } from 'app/shared';
+import { CopyResourceListModule } from '../copy-resource-list/copy-resource-list.module';
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  declarations: [HCIComponent],
+  imports: [
+    CommonModule,
+    HCIRoutingModule,
+    BaseModule,
+    CopyResourceListModule
+  ]
 })
-export class SangforRoutingModule {}
+export class HCIModule {}

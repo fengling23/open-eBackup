@@ -10,17 +10,14 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { Component, OnInit } from '@angular/core';
-import { ResourceType } from 'app/shared';
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { HCIComponent } from './hci.component';
 
-@Component({
-  selector: 'aui-sangfor',
-  templateUrl: './sangfor.component.html',
-  styleUrls: ['./sangfor.component.less']
+const routes: Routes = [{ path: '', component: HCIComponent }];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
 })
-export class SangforComponent implements OnInit {
-  type = ResourceType.Sangfor;
-  constructor() {}
-
-  ngOnInit(): void {}
-}
+export class HCIRoutingModule {}

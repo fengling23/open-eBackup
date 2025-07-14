@@ -1844,7 +1844,7 @@
   "protection_register_cloud_cert_tips_label": "关闭后，系统与云平台通信可能存在安全风险，请谨慎操作。",
   "protection_register_vmware_cert_tips_label": "关闭后，系统与VMware通信可能存在安全风险，请谨慎操作。",
   "protection_register_cnware_cert_tips_label": "关闭后，系统与CNware通信可能存在安全风险，请谨慎操作。",
-  "protection_register_sangfor_cert_tips_label": "关闭后，系统与Sangfor通信可能存在安全风险，请谨慎操作。",
+  "protection_register_hci_cert_tips_label": "关闭后，系统与HCI通信可能存在安全风险，请谨慎操作。",
   "protection_register_nutanix_cert_tips_label": "关闭后，系统与Nutanix通信可能存在安全风险，请谨慎操作。",
   "protection_register_vmware_tls_tips_label": "开启后，系统连接外部服务端可能会使用不安全的加密算法，存在安全风险，请谨慎操作。",
   "protection_register_fc_cert_tips_label": "关闭后，系统与FusionCompute通信可能存在安全风险，请谨慎操作。",

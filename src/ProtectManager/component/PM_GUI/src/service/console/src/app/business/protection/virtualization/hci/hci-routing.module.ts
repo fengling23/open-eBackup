@@ -10,20 +10,14 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { Component, OnInit } from '@angular/core';
-import { DataMap, I18NService, ResourceType } from 'app/shared';
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { HCIComponent } from './hci.component';
 
-@Component({
-  selector: 'aui-sangfor',
-  templateUrl: './sangfor.component.html',
-  styleUrls: ['./sangfor.component.less']
+const routes: Routes = [{ path: '', component: HCIComponent }];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
 })
-export class SangforComponent implements OnInit {
-  header = this.i18n.get('common_sangfor_label');
-  resourceType = ResourceType.VM;
-  childResourceType = [DataMap.Resource_Type.sangforVm.value];
-
-  constructor(private i18n: I18NService) {}
-
-  ngOnInit(): void {}
-}
+export class HCIRoutingModule {}

@@ -13,8 +13,8 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { SangforRoutingModule } from './sangfor-routing.module';
-import { SangforComponent } from './sangfor.component';
+import { HCIRoutingModule } from './hci-routing.module';
+import { HCIComponent } from './hci.component';
 import { VirtualizationBaseModule } from '../virtualization-base/virtualization-base.module';
 import { SummaryComponent } from './summary/summary.component';
 import { BaseInfoModule } from 'app/shared/components/base-info/base-info.module';
@@ -27,10 +27,10 @@ import { CustomModalOperateModule } from 'app/shared/components/custom-modal-ope
 import { BaseTableModule } from '../virtualization-base/base-table/base-table.module';
 
 @NgModule({
-  declarations: [SangforComponent, SummaryComponent, CopyDataComponent],
+  declarations: [HCIComponent, SummaryComponent, CopyDataComponent],
   imports: [
     CommonModule,
-    SangforRoutingModule,
+    HCIRoutingModule,
     BaseModule,
     VirtualizationBaseModule,
     BaseTableModule,
@@ -41,4 +41,4 @@ import { BaseTableModule } from '../virtualization-base/base-table/base-table.mo
     CommonCopyDataModule
   ]
 })
-export class SangforModule {}
+export class HCIModule {}

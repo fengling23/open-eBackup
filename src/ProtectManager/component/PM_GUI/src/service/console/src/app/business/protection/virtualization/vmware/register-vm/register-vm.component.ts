@@ -144,8 +144,8 @@ export class RegisterVmComponent implements OnInit {
     [ResourceType.NUTANIX]: this.i18n.get(
       'protection_register_nutanix_cert_tips_label'
     ),
-    [ResourceType.Sangfor]: this.i18n.get(
-      'protection_register_sangfor_cert_tips_label'
+    [ResourceType.HCI]: this.i18n.get(
+      'protection_register_hci_cert_tips_label'
     )
   };
 
@@ -189,7 +189,7 @@ export class RegisterVmComponent implements OnInit {
 
   getProxyOptions() {
     if (
-      !includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.resourceType)
+      !includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
     ) {
       return;
     }
@@ -356,7 +356,7 @@ export class RegisterVmComponent implements OnInit {
     });
 
     if (
-      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.resourceType)
+      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
     ) {
       this.formGroup
         .get('ip')
@@ -596,7 +596,7 @@ export class RegisterVmComponent implements OnInit {
 
           if (
             includes(
-              [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor],
+              [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
               this.resourceType
             )
           ) {
@@ -800,7 +800,7 @@ export class RegisterVmComponent implements OnInit {
   }
   getOriginInfo(startPage) {
     if (
-      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.resourceType)
+      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
     ) {
       return;
     }
@@ -993,7 +993,7 @@ export class RegisterVmComponent implements OnInit {
   create(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       if (
-        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.resourceType)
+        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
       ) {
         this.protectedEnvironmentApiService
           .RegisterProtectedEnviroment({
@@ -1034,7 +1034,7 @@ export class RegisterVmComponent implements OnInit {
   modify(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       if (
-        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.Sangfor], this.resourceType)
+        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
       ) {
         this.protectedEnvironmentApiService
           .UpdateProtectedEnvironment({
