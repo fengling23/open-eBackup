@@ -19,8 +19,6 @@ G_FIST_BUILD=""
 G_App_Common="PM_Data_Protection_Service PM_Database_Version_Migration PM_Resource_Manager PM_Config"
 
 echo "MS_IMAGE_TAG=${MS_IMAGE_TAG}"
-
-echo harbor_project=${harbor_project}
 echo tag_image=${tag_image}
 
 echo "modify PM version."
@@ -65,7 +63,7 @@ function build_image() {
     fi
 
     if [ -f "${BASE_PATH}/pkg/mspkg/$L_MS_NAME.tar.gz" ]; then
-        tar xvf "${BASE_PATH}/pkg/mspkg/${MS_DIR}.tar.gz" -C "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
+        tar xzf "${BASE_PATH}/pkg/mspkg/${MS_DIR}.tar.gz" -C "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
         ls -l "${BASE_PATH}/tmp/${MS_DIR}/mstmp/"
         if [ $? != 0 ]; then
             echo "untar $L_MS_NAME.tar.gz failed"

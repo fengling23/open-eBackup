@@ -29,24 +29,6 @@ spec:
       securityContext:
         fsGroup: 65534
       containers:
-        - name: pre-upgrade-db-job
-          image: gaussdb:{{ .Values.global.version }}
-          imagePullPolicy: IfNotPresent
-          command:
-            - sh
-            - /usr/local/gaussdb/gaussdb_data_mv.sh
-          securityContext:
-            runAsUser: 1000
-          env:
-            - name: NODE_NAME
-              valueFrom:
-                fieldRef:
-                  fieldPath: spec.nodeName
-          volumeMounts:
-            - name: common-nas
-              mountPath: /opt/OceanProtect
-            - name: db-block
-              mountPath: /opt/db_data
         - name: pre-upgrade-job
           image: om:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
