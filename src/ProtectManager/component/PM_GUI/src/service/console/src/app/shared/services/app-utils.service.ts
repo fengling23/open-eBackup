@@ -74,8 +74,10 @@ export class AppUtilsService {
     [DataMap.Deploy_Type.decouple.value, DataMap.Deploy_Type.openServer.value],
     this.i18n.get('deploy_type')
   );
+  // 开源x3000
   isOpenOem =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.openOem.value;
+  // 开源e1000
   isOpenServer =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.openServer.value;
   isOpenVersion = this.isOpenOem || this.isOpenServer;
