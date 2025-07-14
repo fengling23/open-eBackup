@@ -73,20 +73,6 @@ rem===================================================
 
 echo %PATH% >> %BUILD_LOG%
 
-rem unzip the open_src files
-call %CurBatPath%agent_make_opensrc.bat
-
-echo 1 is %1
-if "%1" EQU "Clean" (GOTO Clean)
-
-rem call 64 compile
-call %CurBatPath%agent_make.bat compile64agent
-
-if not "%errorlevel%" == "0" (
-    echo "Exec %CurBatPath%agent_make.bat compile64agent fail."
-    exit /b 1
-)
-
 SET PACKAGE_FILE_DIR=%AGENTPATH%pkg
 SET AGENT_SDK_DIR=%AGENTPATH%plugin_sdk
 SET SOURCE_FILE_DIR=%AGENTPATH%bin
@@ -302,10 +288,6 @@ goto :eof
 :FileNotFound
 echo  %DATE% %TIME% %1 Not Found >> %BUILD_LOG%
 goto Exit 
-
-:Clean
-call %AGENTPATH%build\ms\BCM\agent_make.bat Clean64Openssl
-goto Exit
 
 :Exit
 exit /b 1
