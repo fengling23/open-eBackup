@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   BaseUtilService,
   I18NService,
@@ -27,7 +27,7 @@ import {
   FormControl,
   AbstractControl
 } from '@angular/forms';
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { Observable, Observer } from 'rxjs';
 import {
   isNumber,
@@ -54,7 +54,7 @@ import { AppUtilsService } from 'app/shared/services/app-utils.service';
   templateUrl: './create-report.component.html',
   styleUrls: ['./create-report.component.less']
 })
-export class CreateReportComponent implements OnInit {
+export class CreateReportComponent implements OnInit, AfterViewInit {
   readonly ONE_DAY = 1000 * 60 * 60 * 24;
   data;
   originAgents;
@@ -92,11 +92,10 @@ export class CreateReportComponent implements OnInit {
     return item;
   });
   showEmailAddress = false;
-  showPeriod = this.appUtilsService.isDecouple;
+  showPeriod = false;
   showPeriodTips = false;
   hideDataSource = false; // 资源使用报表不需要数据源
-  isDecouple =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.decouple.value; // e1000
+  isDecoupleAndOpenServer = false;
   isRequired = true;
 
   nameErrorTip = {
@@ -122,12 +121,16 @@ export class CreateReportComponent implements OnInit {
     private clusterApiService: ClustersApiService,
     private reportService: ReportService,
     public appUtilsService: AppUtilsService
-  ) {}
+  ) {
+    this.isDecoupleAndOpenServer =
+      this.appUtilsService.isDecouple || this.appUtilsService.isOpenServer; // e1000和开源e1000
+    this.showPeriod = this.isDecoupleAndOpenServer; // 默认情况下e1000和开源e1000展示统计范围和频率
+  }
 
   ngOnInit() {
     this.initReportList();
     this.initForm();
-    if (!this.appUtilsService.isDecouple) {
+    if (!this.isDecoupleAndOpenServer) {
       this.getClusterOptions();
     }
     this.getFrequencyOptions();
@@ -147,8 +150,8 @@ export class CreateReportComponent implements OnInit {
   }
 
   initReportList() {
-    // decouple只支持非存储空间报表
-    if (this.appUtilsService.isDecouple) {
+    // decouple和开源只支持非存储空间报表
+    if (this.isDecoupleAndOpenServer) {
       this.reportTypeOptions = reject(this.reportTypeOptions, item =>
         includes(
           [
@@ -180,7 +183,7 @@ export class CreateReportComponent implements OnInit {
         ]
       }),
       type: new FormControl(
-        this.appUtilsService.isDecouple
+        this.isDecoupleAndOpenServer
           ? DataMap.Report_Type.backupJob.value
           : DataMap.Report_Type.storageSpace.value
       ),
@@ -196,7 +199,7 @@ export class CreateReportComponent implements OnInit {
       autoSendEmail: new FormControl(false),
       emailAddress: new FormControl('')
     });
-    if (this.isDecouple) {
+    if (this.isDecoupleAndOpenServer) {
       this.formGroup.get('cluster').disable();
       this.formGroup
         .get('period')
@@ -488,7 +491,7 @@ export class CreateReportComponent implements OnInit {
 
     set(params, 'reportDataSources', reportClusterList);
 
-    if (this.hideDataSource || this.isDecouple) {
+    if (this.hideDataSource || this.isDecoupleAndOpenServer) {
       // 不需要填写数据源的时候，发送空值
       set(params, 'reportDataSources', []);
     }
