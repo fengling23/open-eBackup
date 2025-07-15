@@ -3,9 +3,9 @@
   This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
   If a copy of the MPL was not distributed with this file, You can obtain one at
   http://mozilla.org/MPL/2.0/.
-  
+
   Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-  
+
   THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
   EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
   MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
@@ -20,10 +20,16 @@
   </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>
-      {{(includes([ResourceType.CNWARE, ResourceType.NUTANIX], resourceType) ? 'common_ip_address_domain_label' : 'common_ip_address_label') | i18n}}
+      {{(includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType) ? 'common_ip_address_domain_label' : 'common_ip_address_label') | i18n}}
     </lv-form-label>
     <lv-form-control [lvErrorTip]="ipErrorTip">
       <input lv-input type="text" formControlName="ip" />
+    </lv-form-control>
+  </lv-form-item>
+  <lv-form-item *ngIf="includes([ResourceType.HCI], resourceType)">
+    <lv-form-label >{{ 'common_extend_str_label' | i18n }}</lv-form-label>
+    <lv-form-control [lvErrorTip]="nameErrorTip">
+      <input lv-input type="text" formControlName="extendStr" />
     </lv-form-control>
   </lv-form-item>
   <lv-form-item>
@@ -48,7 +54,7 @@
       <aui-inupt-with-eye formControlName="password" [lvPasteAllowed]="false"></aui-inupt-with-eye>
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item *ngIf="includes([ResourceType.CNWARE, ResourceType.NUTANIX], resourceType)">
+  <lv-form-item *ngIf="includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
     <lv-form-label lvRequired>
       {{ 'protection_clients_label' | i18n }}
     </lv-form-label>
@@ -104,7 +110,7 @@
       </lv-form-control>
     </lv-form-item>
   </ng-container>
-  <lv-form-item *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX], resourceType)">
+  <lv-form-item *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
     <lv-form-label>
       {{'protection_register_enable_tls_label' | i18n}}
       <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_enable_tls_help_label'| i18n}}"
@@ -121,7 +127,7 @@
     </lv-form-control>
   </lv-form-item>
   <!-- cnware过滤虚拟机 -->
-  <ng-container *ngIf="includes([ResourceType.CNWARE], resourceType)">
+  <ng-container *ngIf="includes([ResourceType.CNWARE, ResourceType.HCI], resourceType)">
     <lv-form-item>
       <lv-form-label>
         {{'protection_vm_filter_label' | i18n}}
@@ -143,7 +149,7 @@
   </ng-container>
 </lv-form>
 
-<ng-container *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX], resourceType)">
+<ng-container *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
   <div class="aui-gutter-column-xl"></div>
   <h2 class="dataStore-position">
     <lv-group [lvGutter]="'5px'">

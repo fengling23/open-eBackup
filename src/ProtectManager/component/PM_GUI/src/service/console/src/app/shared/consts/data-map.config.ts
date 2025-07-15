@@ -2925,6 +2925,7 @@ export const DataMap = {
       label: 'protection_saponoracle_database_label'
     }
   },
+  // 告警/全局搜索
   globalResourceType: {
     AntDBInstance: {
       value: 'AntDBInstance',
@@ -3600,6 +3601,7 @@ export const DataMap = {
       color: ColorConsts.OFFLINE
     }
   },
+  // 整个应用的基础类型
   Resource_Type: {
     APSRegion: {
       value: 'APS-region',
@@ -4368,6 +4370,22 @@ export const DataMap = {
       value: 'CNwareDisk',
       label: 'common_disk_label'
     },
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_label'
+    },
+    HCICluster: {
+      value: 'HCICluster',
+      label: 'common_cnware_cluster_label'
+    },
+    HCIHost: {
+      value: 'HCIHost',
+      label: 'common_cnware_host_label'
+    },
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
+    },
     cloudGroup: {
       value: 'CloudVmGroup',
       label: 'common_cnware_vm_label'
@@ -4522,6 +4540,7 @@ export const DataMap = {
       label: 'protection_shuffing_label'
     }
   },
+  // 已废弃，可能要改
   Application_Type: {
     LocalLun: {
       value: ApplicationType.LocalLun,

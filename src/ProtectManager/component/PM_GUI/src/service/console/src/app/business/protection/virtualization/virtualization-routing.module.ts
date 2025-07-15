@@ -34,6 +34,12 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
+        path: 'hci',
+        loadChildren: () =>
+          import('./hci/hci.module').then(mod => mod.HCIModule),
+        canActivateChild: [RedirectGuard]
+      },
+      {
         path: 'fusion-compute',
         loadChildren: () =>
           import('./fusion-compute/fusion-compute.module').then(
