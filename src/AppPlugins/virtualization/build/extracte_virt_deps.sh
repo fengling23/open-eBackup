@@ -14,8 +14,7 @@
 umask 0022
 
 # 初始化环境变量
-REST_VIRT_PATH="${code_path}/src/AppPlugins/virtualization"
-source ${REST_VIRT_PATH}/build/common_opensource.sh
+source ./common.sh
 
 function extract_pkg()
 {

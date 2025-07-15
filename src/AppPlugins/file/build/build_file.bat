@@ -13,27 +13,34 @@
 
 rem @echo on
 setlocal EnableDelayedExpansion
-set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 echo CurBatPath is %CurBatPath%
 
 set PLUGIN_PATH=%CurBatPath%..\..\..\
 echo PLUGIN_PATH is %PLUGIN_PATH%
+if "%Module_Branch%" == "" (
+    set Module_Branch=develop_backup_software_1.6.0RC1
+)
+if "%Scanner_Branch%" == "" (
+    set Scanner_Branch=CI_opt
+)
+if "%Backup_Branch%" == "" (
+    set Backup_Branch=CI_opt
+)
 rem create windows compile folder
 cd "%CurBatPath%"
-
-call %PLUGIN_PATH%\framework\build\build.bat %open_source_obligation_path%
-IF not EXIST %PLUGIN_PATH%Windows_Compile\AppPlugins   MKDIR  %PLUGIN_PATH%Windows_Compile\AppPlugins
+@REM if exist %PLUGIN_PATH%Windows_Compile  rd /S /Q "%PLUGIN_PATH%Windows_Compile"
+IF not EXIST %PLUGIN_PATH%Windows_Compile\plugins   MKDIR  %PLUGIN_PATH%Windows_Compile\plugins
+call %PLUGIN_PATH%\framework\build\build.bat
 
 @REM rem Copy external pkg
-xcopy /y /e %PLUGIN_PATH%\AppPlugins\file\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj
+xcopy /y /e %PLUGIN_PATH%\plugins\file\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj
+xcopy /y /e %PLUGIN_PATH%\FS_Scanner\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj
 xcopy /y /e %PLUGIN_PATH%\FS_Backup\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj
 echo d | xcopy /y /e %PLUGIN_PATH%\FS_Backup  %PLUGIN_PATH%\Windows_Compile\FS_Backup
-echo d | xcopy /y /e %PLUGIN_PATH%\AppPlugins\file  %PLUGIN_PATH%\Windows_Compile\AppPlugins\file
-
-7z.exe x -y %open_source_obligation_path%\FS_SCANNER\Windows\Scanner.zip -o%PLUGIN_PATH%\Windows_Compile\FS_Scanner
-echo d | xcopy /y /e %PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin %PLUGIN_PATH%\Windows_Compile\vsprj\bin\bin
+echo d | xcopy /y /e %PLUGIN_PATH%\FS_Scanner  %PLUGIN_PATH%\Windows_Compile\FS_Scanner
+echo d | xcopy /y /e %PLUGIN_PATH%\plugins\file  %PLUGIN_PATH%\Windows_Compile\plugins\file
 
 @REM download module、Scanner、Backup from cmc
 
@@ -44,8 +51,8 @@ echo d | xcopy /y /e %PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin %PLUGIN_PATH%\
 
 cd "%PLUGIN_PATH%Windows_Compile%"
 git-bash.exe -c "cd FS_Backup/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
-git-bash.exe -c "cd AppPlugins/file/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
-git-bash.exe -c "cd FS_Scanner/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
+git-bash.exe -c "cd plugins/file/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
+git-bash.exe -c "cd FS_Scanner/localhost_src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
 
 set SOLUTION=%PLUGIN_PATH%Windows_Compile\vsprj\build\Plugin.sln
 IF not EXIST %SOLUTION%  call :FileNotFound
@@ -74,12 +81,12 @@ echo 1 is "%1"
 call :Compile64PluginFramework
 
 
-rem Copy lib into AppPlugins/file/lib
-IF EXIST %PLUGIN_PATH%\AppPlugins\file\lib  rd /S /Q "%PLUGIN_PATH%\AppPlugins\file\lib"
-IF not EXIST %PLUGIN_PATH%\AppPlugins\file\lib MKDIR  %PLUGIN_PATH%\AppPlugins\file\lib
-COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.dll      %PLUGIN_PATH%\AppPlugins\file\lib
-COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.exe      %PLUGIN_PATH%\AppPlugins\file\lib
-COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.pdb      %PLUGIN_PATH%\AppPlugins\file\lib
+rem Copy lib into plugins/file/lib
+IF EXIST %PLUGIN_PATH%\plugins\file\lib  rd /S /Q "%PLUGIN_PATH%\plugins\file\lib"
+IF not EXIST %PLUGIN_PATH%\plugins\file\lib MKDIR  %PLUGIN_PATH%\plugins\file\lib
+COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.dll      %PLUGIN_PATH%\plugins\file\lib
+COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.exe      %PLUGIN_PATH%\plugins\file\lib
+COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.pdb      %PLUGIN_PATH%\plugins\file\lib
 
 echo End of Compile
 goto :eof
