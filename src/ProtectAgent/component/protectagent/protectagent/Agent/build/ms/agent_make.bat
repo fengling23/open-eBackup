@@ -23,10 +23,13 @@ set SDP_SOLUTION=%AGENTPATH%vsprj\agentprj\sdpngx\sdpngx.sln
 echo AGENTPATH is %AGENTPATH%
 echo SOLUTION is %SOLUTION%
 
+set BUILD_LOG="%CurBatPath%build.log"
+
+echo Start make. > "%BUILD_LOG%"
+
 set VCTOOL_HOME=
 call :FindVCTOOLHome VCTOOL_HOME
 
-set BUILD_LOG="%CurBatPath%build.log"
 set VCVARS32_BAT=%VCTOOL_HOME%\VC\Auxiliary\Build\vcvars32.bat
 echo VCVARS32_BAT is %VCVARS32_BAT% >> %BUILD_LOG%
 
@@ -37,11 +40,6 @@ set DEVEVN_FILE=%VCTOOL_HOME%\Common7\IDE\devenv.exe
 echo DEVEVN_FILE is %DEVEVN_FILE% >> %BUILD_LOG%
 
 echo include is %INCLUDE%
-
-call :Create_windows_python_executalbe_file
-if not "!errorlevel!" == "0" (
-    exit /b 1
-)
 
 echo 1 is "%1"
 
@@ -62,41 +60,6 @@ if not "!errorlevel!" == "0" (
     exit /b 1
 )
 echo End of Compile
-goto :eof
-
-:Create_windows_python_executalbe_file
-    set wexpectLocation=
-    for /f "tokens=2" %%i in ('pip show wexpect ^| findstr /c:"Location"') do (
-        set wexpectLocation=%%i
-    )
-    set wexpectLocation=!wexpectLocation!\wexpect
-    set wexpectDist=!wexpectLocation!\dist
-    echo !wexpectLocation! !wexpectDist!
-
-    if not exist "!wexpectDist!" (
-        cd /d !wexpectLocation!
-        pyinstaller __main__.py -n wexpect > nul
-        if not exist "!wexpectDist!" (
-            echo "Not Create wexpect execute file."
-            exit /b 1
-        )
-    )
-    cd /d %AGENTPATH%\bin\bat
-    pyinstaller --onefile --add-data "!wexpectDist!;." -F CreateDataturbolink.py >nul
-    if not exist %AGENTPATH%\bin\bat\dist\CreateDataturbolink.exe (
-        echo "Not Create Dataturbo link execute file."
-        exit /b 1
-    )
-    echo "Create Dataturbo link execute file success."
-
-    cd /d %AGENTPATH%\bin\bat
-    pyinstaller --onefile --add-data "!wexpectDist!;." -F DataturboUmount.py >nul
-    if not exist %AGENTPATH%\bin\bat\dist\DataturboUmount.exe (
-        echo "Not Create Dataturbo umount execute file."
-        exit /b 1
-    )
-    echo "Create Dataturbo umount execute file success."
-    exit /b 0
 goto :eof
 
 :Clean32Openssl
@@ -130,7 +93,7 @@ goto :eof
 	IF NOT EXIST %AGENTPATH%open_src\openssl\out32 MKDIR  %AGENTPATH%open_src\openssl\out32
 	IF NOT EXIST %AGENTPATH%open_src\openssl\tmp32 MKDIR  %AGENTPATH%open_src\openssl\tmp32
 
-	perl configure VC-WIN64A > %BUILD_LOG%
+	perl configure VC-WIN64A >> %BUILD_LOG%
 	call ms\do_win64a
 
 	nmake -f ms/nt.mak clean >> %BUILD_LOG%
@@ -179,6 +142,12 @@ goto :eof
 goto :eof
 
 :Compile64Agent
+    call :Create_windows_python_executalbe_file
+    if not "!errorlevel!" == "0" (
+        echo "Create dataturbo execute file fail."
+        exit /b 1
+    )
+
     %Drive%
     call %VCVARSX86_AMD64_BAT% >> %BUILD_LOG%
     echo Generate AgentDB.db
@@ -205,6 +174,41 @@ goto :eof
 	)
 
     echo End to build x64 Agent
+goto :eof
+
+:Create_windows_python_executalbe_file
+    set wexpectLocation=
+    for /f "tokens=2" %%i in ('pip show wexpect ^| findstr /c:"Location"') do (
+        set wexpectLocation=%%i
+    )
+    set wexpectLocation=!wexpectLocation!\wexpect
+    set wexpectDist=!wexpectLocation!\dist
+    echo !wexpectLocation! !wexpectDist!
+
+    if not exist "!wexpectDist!" (
+        cd /d !wexpectLocation!
+        pyinstaller __main__.py -n wexpect > nul
+        if not exist "!wexpectDist!" (
+            echo "Not Create wexpect execute file."
+            exit /b 1
+        )
+    )
+    cd /d %AGENTPATH%\bin\bat
+    pyinstaller --onefile --add-data "!wexpectDist!;." -F CreateDataturbolink.py >nul
+    if not exist %AGENTPATH%\bin\bat\dist\CreateDataturbolink.exe (
+        echo "Not Create Dataturbo link execute file."
+        exit /b 1
+    )
+    echo "Create Dataturbo link execute file success."
+
+    cd /d %AGENTPATH%\bin\bat
+    pyinstaller --onefile --add-data "!wexpectDist!;." -F DataturboUmount.py >nul
+    if not exist %AGENTPATH%\bin\bat\dist\DataturboUmount.exe (
+        echo "Not Create Dataturbo umount execute file."
+        exit /b 1
+    )
+    echo "Create Dataturbo umount execute file success."
+    exit /b 0
 goto :eof
 
 rem 
@@ -263,7 +267,9 @@ rem
         set VCTOOLTemp=%%i
     )
 
-    if "%VCTOOLTemp%" NEQ "n/a" (set %1="%VCTOOLTemp%")
+    if not "%VCTOOLTemp%" == "n/a" (
+		set %1="%VCTOOLTemp%"
+	)
 goto :eof
 
 rem
@@ -276,7 +282,7 @@ goto :eof
 
 :FileNotFound
     echo  %DATE% %TIME% %1 Not Found,Compile Failed. >> %BUILD_LOG%
-    exit 1
+    exit /b 1
 goto :eof
 
 :Exit

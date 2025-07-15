@@ -102,6 +102,15 @@ MKDIR  %AGENT_SDK_DIR%\include\securec
 MKDIR  %AGENT_SDK_DIR%\include\message
 MKDIR  %AGENT_SDK_DIR%\include\message\archivestream
 
+rem==================0. opensource handle begin======================
+MKDIR %AGENTPATH%\third_party_groupware\7Zip
+copy /y %AGENTPATH%\open_src\7zip\lib\7z.exe %AGENTPATH%\third_party_groupware\7Zip
+copy /y %AGENTPATH%\open_src\7zip\lib\7z.dll %AGENTPATH%\third_party_groupware\7Zip
+
+echo Copy7zip success.
+
+rem==================1. opensource handle end========================
+
 rem==================1. set conf files begin======================
 rem 生成version文件
 echo %AGENT_VERSION%>%PACKAGE_FILE_DIR%\conf\version
@@ -180,9 +189,6 @@ COPY /Y %AGENTPATH%open_src\nginx_tmp\objs\nginx.exe           %PACKAGE_FILE_DIR
 
 COPY /Y %AGENTPATH%conf\backup\nginx.conf                          %PACKAGE_FILE_DIR%\nginx\conf\nginx.conf
 COPY /Y %AGENTPATH%conf\fastcgi_params                          %PACKAGE_FILE_DIR%\nginx\conf\fastcgi_params
-COPY /Y %AGENTPATH%conf\server.crt                          %PACKAGE_FILE_DIR%\nginx\conf\server.pem
-COPY /Y %AGENTPATH%conf\server.key                          %PACKAGE_FILE_DIR%\nginx\conf\server.key
-COPY /Y %AGENTPATH%conf\bcmagentca.crt                          %PACKAGE_FILE_DIR%\nginx\conf\pmca.pem
 COPY /Y %AGENTPATH%conf\kmc_store_bak.txt                          %PACKAGE_FILE_DIR%\nginx\conf\kmc_store_bak.txt
 
 echo  %DATE% %TIME% %1 copy nginx files >> %BUILD_LOG%
@@ -258,6 +264,14 @@ COPY /Y "%AGENTPATH%\src\inc\message\archivestream\ArchiveStreamService.h"  %AGE
 rem==================11. copy agent sdk end========================
 
 rem==================12. zip Agent begin========================
+echo "NSTALLSHIELD_PACKAGE_DIR=%INSTALLSHIELD_PACKAGE_DIR%, PACKAGE_FILE_DIR=%PACKAGE_FILE_DIR%"
+if not exist "%INSTALLSHIELD_PACKAGE_DIR%" (
+    md %INSTALLSHIELD_PACKAGE_DIR%
+)
+if not exist "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" (
+    echo "%AGENTPATH%\third_party_groupware\7Zip\7z.exe not exist."
+    exit /b 1
+)
 "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" a "%INSTALLSHIELD_PACKAGE_DIR%\protectclient-Windows-x64.zip" "%PACKAGE_FILE_DIR%\*"
 rem "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" a "%INSTALLSHIELD_PACKAGE_DIR%\plugin_sdk.zip" "%AGENT_SDK_DIR%\include" "%AGENT_SDK_DIR%\lib"
 

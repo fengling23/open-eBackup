@@ -9,7 +9,7 @@
 ::  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 ::  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 
-@echo off
+@echo on
 setlocal DisableDelayedExpansion
 
 rem 使用7z解压时，现将*gz格式解压为*tar格式，然后再次解压，jsoncpp是解压至\dist目录下
@@ -43,12 +43,6 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
-call :Check_open_src_packages
-if %ERRORLEVEL% NEQ 0 (
-    echo "Check open src package fail."
-    exit /b 1
-)
-
 endlocal
 goto :EOF
 
@@ -67,7 +61,7 @@ goto :EOF
         exit /b 1
     )
     xcopy /y /e "%win_third_path%\%platform_pkg_name%" "%AGENT_OPEN_PLATFORM_PATH%"
-    if not exist "%AGENT_OPEN_SRC_PATH%\%platform_pkg_name%" (
+    if not exist "%AGENT_OPEN_PLATFORM_PATH%\%platform_pkg_name%" (
         echo "No found platform."
         exit /b 1
     )
@@ -78,6 +72,7 @@ goto :EOF
         echo "Extract open 3rd fail."
         exit /b 1
     )
+	echo "Extract open 3rd success."
 
     cd "%AGENT_OPEN_PLATFORM_PATH%"
     7z.exe x -y "%platform_pkg_name%"
@@ -85,7 +80,10 @@ goto :EOF
         echo "Extract platform fail."
         exit /b 1
     )
-goto :EOF
+	echo "Extract open 3rd success."
+	
+	echo "GetThridParty success."
+	exit /b 0
 
 :Check_open_src_packages
     echo "Checking the open source package. Please wait..."
