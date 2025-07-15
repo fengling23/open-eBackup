@@ -1,6 +1,6 @@
 rem @echo on
 setlocal EnableDelayedExpansion
-
+set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 echo CurBatPath is %CurBatPath%
@@ -22,7 +22,7 @@ cd "%CurBatPath%"
 xcopy /y /e %MODULE_PATH%\Module\vsprj  %MODULE_PATH%\Windows_Compile\vsprj
 xcopy /y /e %MODULE_PATH%\Module  %MODULE_PATH%\Windows_Compile\Module > nul
 
-call %MODULE_PATH%Windows_Compile\Module\build\download_3rd.bat
+call %MODULE_PATH%Windows_Compile\Module\build\download_3rd_opensource.bat %open_source_obligation_path%
 
 xcopy /y /e %MODULE_PATH%Windows_Compile\Module\open_src\all_libs  %MODULE_PATH%\Windows_Compile\vsprj\bin\bin\
 
@@ -55,15 +55,6 @@ echo include is %INCLUDE%
 echo 1 is "%1"
 
 call :Compile64PluginFramework
-
-
-rem Copy lib into Module/libs
-IF EXIST %MODULE_PATH%\Module\libs  rd /S /Q "%MODULE_PATH%\Module\libs"
-IF not EXIST %MODULE_PATH%\Module\libs MKDIR  %MODULE_PATH%\Module\libs
-COPY /Y %MODULE_PATH%Windows_Compile\vsprj\bin\bin\*.dll      %MODULE_PATH%\Module\libs
-COPY /Y %MODULE_PATH%Windows_Compile\vsprj\bin\bin\*.lib      %MODULE_PATH%\Module\libs
-COPY /Y %MODULE_PATH%Windows_Compile\vsprj\bin\bin\*.pdb      %MODULE_PATH%\Module\libs
-COPY /Y %MODULE_PATH%Windows_Compile\vsprj\bin\bin\*.exe      %MODULE_PATH%\Module\libs
 
 echo End of Compile
 

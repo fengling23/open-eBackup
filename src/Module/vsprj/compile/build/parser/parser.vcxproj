@@ -21,6 +21,7 @@
     <ClCompile Include="..\..\..\..\Module\src\parser\RfiCtrlParser.cpp" />
     <ClCompile Include="..\..\..\..\Module\src\parser\XMetaParser.cpp" />
     <ClCompile Include="..\..\..\..\Module\src\parser\Win32PathUtils.cpp" />
+    <ClCompile Include="..\..\..\..\Module\src\parser\AdsParser.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\json\jsoncppobj.vcxproj">

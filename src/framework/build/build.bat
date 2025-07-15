@@ -14,6 +14,7 @@
 rem @echo off
 setlocal EnableDelayedExpansion
 
+set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 echo CurBatPath is %CurBatPath%
@@ -22,45 +23,24 @@ set build_type=%1
 set PLUGIN_FRAMEWORK_PATH=%CurBatPath%..\..\
 echo PLUGIN_FRAMEWORK_PATH is %PLUGIN_FRAMEWORK_PATH%
 
-if "%Module_Branch%" == "" (
-    if "%branch%" == "" (
-        set Module_Branch=debug_OceanProtect_DataBackup_1.6.0_openeBackup_v2
-    ) else (
-        set Module_Branch=%branch%
-    )
-)
-
 rem create windows compile folder
 cd "%CurBatPath%"
-if exist %PLUGIN_FRAMEWORK_PATH%Windows_Compile  rd /S /Q "%PLUGIN_FRAMEWORK_PATH%Windows_Compile"
+call %PLUGIN_FRAMEWORK_PATH%\\Module\build\build_module.bat %open_source_obligation_path%
+
+echo d | xcopy /y /e %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\libs %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj\bin\bin
 IF not EXIST %PLUGIN_FRAMEWORK_PATH%Windows_Compile   MKDIR  %PLUGIN_FRAMEWORK_PATH%Windows_Compile
 IF not EXIST %PLUGIN_FRAMEWORK_PATH%Windows_Compile\framework   MKDIR  %PLUGIN_FRAMEWORK_PATH%Windows_Compile\framework
 IF not EXIST %PLUGIN_FRAMEWORK_PATH%Windows_Compile\vsprj   MKDIR  %PLUGIN_FRAMEWORK_PATH%Windows_Compile\vsprj
 IF not EXIST %PLUGIN_FRAMEWORK_PATH%Windows_Compile\Module   MKDIR  %PLUGIN_FRAMEWORK_PATH%Windows_Compile\Module
-IF not EXIST %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj\bin   MD  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj\bin\bin
-
 
 rem Copy external pkg
 cd "%CurBatPath%"
-call download_dep_pkg.bat
+call download_dep_pkg.bat %open_source_obligation_path%
 
 rem copy the codes into windows compile folder
 xcopy /y /e %PLUGIN_FRAMEWORK_PATH%framework  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\framework >nul
-xcopy /y /e %PLUGIN_FRAMEWORK_PATH%vsprj  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj >nul
-xcopy /y /e %PLUGIN_FRAMEWORK_PATH%\Module  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module >nul
+xcopy /y /e %PLUGIN_FRAMEWORK_PATH%framework\vsprj  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj >nul
 
-cd %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module
-
-if "%build_type%" == "OPENSOURCE" (
-    call %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\build\download_3rd_opensource.bat
-) else (
-    call %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\build\download_3rd.bat
-)
-
-xcopy /y /e %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\all_libs  %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj\bin\bin\
-
-call %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\build\download_module_from_cmc.bat %Module_Branch%
-echo d | xcopy /y /e %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\Module\libs %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\vsprj\bin\bin
 
 rem Genrate thrift cpp file
 cd /d %PLUGIN_FRAMEWORK_PATH%\Windows_Compile\framework\thrift_files

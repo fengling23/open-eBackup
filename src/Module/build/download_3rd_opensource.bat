@@ -4,7 +4,8 @@ set CurBatPath=%~dp0
 echo CurBatPath is %CurBatPath%
 set ModuleRootPath=%CurBatPath%..\
 echo ModuleRootPath is %ModuleRootPath%
-set open_source_obligation_path=%CurBatPath%..\..\..\open-source-obligation
+set open_source_obligation_path=%1
+echo %open_source_obligation_path%
 set opensrc_platform_zip=%open_source_obligation_path%\ThirdParty\Windows2012\x64\third_party_groupware\opensrc_platform.zip
 set chksgfiles_zip=%open_source_obligation_path%\ThirdParty\Windows2012\x64\third_party_groupware\chksgfiles.zip
 
