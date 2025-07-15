@@ -150,6 +150,7 @@ goto :eof
 
     %Drive%
     call %VCVARSX86_AMD64_BAT% >> %BUILD_LOG%
+
     echo Generate AgentDB.db
     call :GenerateAgentDB
 
@@ -216,6 +217,9 @@ rem Generate AgentDB.db
 rem 
 :GenerateAgentDB
     cd %AGENTPATH%open_src\sqlite
+    if not exist %AGENTPATH%selfdevelop (
+        md %AGENTPATH%selfdevelop
+    )
     IF NOT EXIST %AGENTPATH%open_src\sqlite\sqlite3.exe (call :FileNotFound sqlite3.exe)
     if exist %AGENTPATH%selfdevelop\AgentDB.db (
         del %AGENTPATH%selfdevelop\AgentDB.db 1>NUL 2>NUL
