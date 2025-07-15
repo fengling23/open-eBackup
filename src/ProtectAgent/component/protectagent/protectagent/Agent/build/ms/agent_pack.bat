@@ -273,7 +273,7 @@ if not exist "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" (
     exit /b 1
 )
 "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" a "%INSTALLSHIELD_PACKAGE_DIR%\protectclient-Windows-x64.zip" "%PACKAGE_FILE_DIR%\*"
-rem "%AGENTPATH%\third_party_groupware\7Zip\7z.exe" a "%INSTALLSHIELD_PACKAGE_DIR%\plugin_sdk.zip" "%AGENT_SDK_DIR%\include" "%AGENT_SDK_DIR%\lib"
+"%AGENTPATH%\third_party_groupware\7Zip\7z.exe" a "%INSTALLSHIELD_PACKAGE_DIR%\plugin_sdk.zip" "%AGENT_SDK_DIR%\include" "%AGENT_SDK_DIR%\lib"
 
 echo  %DATE% %TIME% %1 zip Agent >> %BUILD_LOG%
 rem==================12. zip Agent end==========================
