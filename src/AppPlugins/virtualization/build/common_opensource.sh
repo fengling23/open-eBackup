@@ -24,8 +24,8 @@ PROJECT_ROOT_PATH=$(cd "${SCRIPT_PATH}/../../../"; pwd)
 OPEN_ROOT_PATH=$(cd "${SCRIPT_PATH}/../../../../../"; pwd)
 
 PLUGIN_VIRT_LIB_PATH="${PROJECT_ROOT_PATH}/libs"
-FRAMEWORK_PATH="${PROJECT_ROOT_PATH}/framework"
-MODULE_PATH="${PROJECT_ROOT_PATH}/Module"
+FRAMEWORK_PATH="${PROJECT_ROOT_PATH}/AppPlugins/common/framework"
+MODULE_PATH="${PROJECT_ROOT_PATH}/AppPlugins/common/Module"
 MODULE_OPEN_SRC_PATH="${MODULE_PATH}/third_open_src"
 MODULE_PLATFORM_PATH="${MODULE_PATH}/platform"
 OPENSOURCE_PATH="${OPEN_ROOT_PATH}/open-source-obligation/AppPlugins_virtualization"
@@ -36,15 +36,15 @@ OPEN_VIRT_LIB_PATH="${REST_API_PATH}/libs"
 numProc=$(cat /proc/cpuinfo | grep processor | wc -l)
 
 # 虚拟化插件第三方组件依赖包下载路径 AppPlugins_Virtualization/deps/ext_pkg
-VIRT_DEPS_EXT_PKG_PATH=${REST_API_PATH}/deps/ext_pkg
+VIRT_DEPS_EXT_PKG_PATH=${PROJECT_ROOT_PATH}/deps/ext_pkg
 
 # 虚拟化插件第三方组件依赖包 解压代码存放路径 AppPlugins_Virtualization/deps/srcs
-VIRT_DEPS_SRCS_PATH=${REST_API_PATH}/deps/src
+VIRT_DEPS_SRCS_PATH=${PROJECT_ROOT_PATH}/deps/src
 
 # 虚拟化插件第三方组件安装路径 AppPlugins_Virtualization/deps/local
-VIRT_DEPS_INSTALL_PATH=${REST_API_PATH}/deps/local
+VIRT_DEPS_INSTALL_PATH=${PROJECT_ROOT_PATH}/deps/local
 
-YAMLCPP=yaml-cpp-0.8.0
+YAMLCPP=yaml-cpp-yaml-cpp-0.6.3
 
 Framework_lib_list=(
     ${OPENSOURCE_PATH}/framework/lib

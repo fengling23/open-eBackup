@@ -13,8 +13,8 @@
 #
 # build plugin framework
 FILE_ROOT_DIR=$(cd $(dirname $0)/..; pwd)
-SCANNER_DIR=${FILE_ROOT_DIR}/../../FS_Scanner
-MODULE_DIR=${FILE_ROOT_DIR}/../../Module
+SCANNER_DIR=${FILE_ROOT_DIR}/../common/FS_Scanner
+MODULE_DIR=${FILE_ROOT_DIR}/../common/Module
 OBLIGATION_ROOT=$1
 if [ -z "$OBLIGATION_ROOT" ]; then
     echo "ERROR: Please provide open-source-obligation path"

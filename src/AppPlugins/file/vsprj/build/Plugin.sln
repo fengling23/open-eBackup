@@ -7,6 +7,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FilePlugin", "FilePlugin\Fi
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FS_Backup", "FS_Backup\FS_Backup.vcxproj", "{DA2F7C49-4D58-481B-8A30-ED121C09766E}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FS_Scanner", "FS_Scanner\FS_Scanner.vcxproj", "{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -29,6 +31,13 @@ Global
 		{DA2F7C49-4D58-481B-8A30-ED121C09766E}.Release|x64.ActiveCfg = Release|x64
 		{DA2F7C49-4D58-481B-8A30-ED121C09766E}.Release|x64.Build.0 = Release|x64
 		{DA2F7C49-4D58-481B-8A30-ED121C09766E}.Release|x86.ActiveCfg = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Debug|x64.ActiveCfg = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Debug|x64.Build.0 = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Debug|x86.ActiveCfg = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Debug|x86.Build.0 = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Release|x64.ActiveCfg = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Release|x64.Build.0 = Release|x64
+		{F971DA65-2EE3-4BA8-AEB9-FA973CC49F7C}.Release|x86.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
