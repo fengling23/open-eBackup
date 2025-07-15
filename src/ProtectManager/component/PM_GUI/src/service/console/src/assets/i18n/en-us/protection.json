@@ -1844,6 +1844,7 @@
   "protection_register_cloud_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the cloud platform. Exercise caution when performing this operation.",
   "protection_register_vmware_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the VMware. Exercise caution when performing this operation.",
   "protection_register_cnware_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the CNware. Exercise caution when performing this operation.",
+  "protection_register_hci_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the HCI. Exercise caution when performing this operation.",
   "protection_register_nutanix_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the Nutanix. Exercise caution when performing this operation.",
   "protection_register_vmware_tls_tips_label": "After this function is enabled, the system may use insecure encryption algorithms to connect to external servers, which poses security risks. Exercise caution when performing this operation.",
   "protection_register_fc_cert_tips_label": "Disabling this function may pose security risks for communications between the system and the FusionCompute. Exercise caution when performing this operation.",

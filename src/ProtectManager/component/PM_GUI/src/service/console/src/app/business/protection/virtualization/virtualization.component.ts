@@ -28,5 +28,6 @@ export class VirtualizationComponent implements OnInit {
     private appUtilsService: AppUtilsService
   ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+  }
 }

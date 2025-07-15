@@ -1,1 +1,8 @@
-!.gitkeep
+!.gitkeepsimsun.ttf
+.idea
+*.iml
+*/target
+*/target/*
+*.log
+/logs
+node_modules

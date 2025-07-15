@@ -28,6 +28,12 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
+        path: 'hci',
+        loadChildren: () =>
+          import('../hci/hci.module').then(mod => mod.HCIModule),
+        canActivateChild: [RedirectGuard]
+      },
+      {
         path: 'cnware',
         loadChildren: () =>
           import('../cnware/cnware.module').then(mod => mod.CnwareModule),

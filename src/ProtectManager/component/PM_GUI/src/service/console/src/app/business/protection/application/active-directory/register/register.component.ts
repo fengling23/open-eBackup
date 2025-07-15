@@ -130,6 +130,7 @@ export class RegisterComponent implements OnInit {
       }
       const params = this.getParams() as any;
       if (!!this.rowData) {
+        // 修改资源
         this.protectedResourceApiService
           .UpdateResource({
             resourceId: this.rowData.uuid,

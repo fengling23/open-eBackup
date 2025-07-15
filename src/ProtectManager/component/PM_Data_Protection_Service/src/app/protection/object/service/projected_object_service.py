@@ -1113,6 +1113,10 @@ def check_sla_can_be_bounded(sla_obj, resource):
 
 
 def fill_protection_ext_parameters(sla_obj, ext_parameters):
+    # 打印 ext_parameters 的所有属性和值
+    log.info("djf ext_parameters 内容:")
+    for attr, value in ext_parameters.__dict__.items():
+        log.info(f"djf->  {attr}: {value}")
     worm_switch = False
     for policy in sla_obj.get("policy_list"):
         worm_validity_type = policy.get("worm_validity_type", WormValidityTypeEnum.worm_not_open.value)
@@ -1214,6 +1218,7 @@ class ProtectedObjectService(object):
         :param backup_req: 备份请求
         :return:
         """
+        log.info(f"djf  manual_backup")
         protected_object = db.projected_object.query_one_by_resource_id(db=session, resource_id=resource_id)
         if protected_object is None:
             raise EmeiStorBizException(error=CommonErrorCodes.OBJ_NOT_EXIST,
