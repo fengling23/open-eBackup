@@ -1,4 +1,2 @@
 add_subdirectory(common)
-add_subdirectory(oceanstor)
-add_subdirectory(fusionstorage)
 add_subdirectory(cloud_volume)

@@ -12,8 +12,8 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 export VIRT_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
-FRAMEWORK_DIR=$(cd "${VIRT_ROOT_DIR}/../../framework"; pwd)
-MODULE_PATH=$(cd "${VIRT_ROOT_DIR}/../../Module"; pwd)
+FRAMEWORK_DIR=$(cd "${VIRT_ROOT_DIR}/../common/framework"; pwd)
+MODULE_PATH=$(cd "${VIRT_ROOT_DIR}/../common/Module"; pwd)
 COMMON_PATH=${FRAMEWORK_DIR}/build/common
 . ${COMMON_PATH}/common.sh
 SCRIPT_NAME=$(basename $0)
