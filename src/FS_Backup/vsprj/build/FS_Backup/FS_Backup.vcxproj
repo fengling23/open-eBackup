@@ -32,6 +32,7 @@
     <ClCompile Include="..\..\..\FS_Backup\src\engines\win32\Win32HardlinkWriter.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\engines\win32\Win32ServiceTask.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\engines\archive_client\ArchiveCopyReader.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\engines\archive_client\ArchiveDeleteReader.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\engines\archive_client\ArchiveHardlinkReader.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\engines\archive_client\ArchiveDirReader.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\engines\archive_client\ArchiveServiceTask.cpp" />
@@ -50,6 +51,21 @@
     <ClCompile Include="..\..\..\FS_Backup\src\service\hardlink\Hardlink.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\service\hardlink\HardlinkAggregator.cpp" />
     <ClCompile Include="..\..\..\FS_Backup\src\service\hardlink\HardlinkControlFileReader.cpp" />
+    <!-- for volume backup module -->
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\common\VolumeUtils.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\native\FileSystemAPI.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\native\RawIO.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\native\TaskResourceManager.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\native\win32\Win32RawIO.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\native\win32\Win32VirtualDiskMountProvider.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeBackupTask.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeBlockHasher.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeBlockReader.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeBlockWriter.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeProtectTaskContext.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\task\VolumeRestoreTask.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\VolumeCopyMountProvider.cpp" />
+    <ClCompile Include="..\..\..\FS_Backup\src\volume\VolumeProtector.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
@@ -114,6 +130,11 @@
                                     ..\..\..\FS_Backup\src\service\dir;
                                     ..\..\..\FS_Backup\src\service\hardlink;
                                     ..\..\..\FS_Backup\src\engines\hostcommon;
+                                    ..\..\..\FS_Backup\src\volume;
+                                    ..\..\..\FS_Backup\src\volume\common;
+                                    ..\..\..\FS_Backup\src\volume\native;
+                                    ..\..\..\FS_Backup\src\volume\task;
+                                    ..\..\..\FS_Backup\src\volume\win32;
       </AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <BufferSecurityCheck>true</BufferSecurityCheck>

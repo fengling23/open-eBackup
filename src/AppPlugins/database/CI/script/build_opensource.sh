@@ -20,7 +20,7 @@ else
     BASE_PATH="$(cd "$(dirname "$BASH_SOURCE")/../.." && pwd)"
 fi
 BUILD_SRC_PATH=${BASE_PATH}/build
-FRAMEWORK_PATH=${BASE_PATH}/../common/framework
+FRAMEWORK_PATH=${BASE_PATH}/../../framework
 FRAMEWORK_BUILD_PATH=${FRAMEWORK_PATH}/build
 DATABESE_PLUGIN_PATH=${BASE_PATH}/applications
 

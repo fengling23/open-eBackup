@@ -1,0 +1,116 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{846847A9-9DB9-3A38-9925-B2343510B205}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.17763.0</WindowsTargetPlatformVersion>
+    <Keyword>Win32Proj</Keyword>
+    <Platform>x64</Platform>
+    <ProjectName>AgentPlugin</ProjectName>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\..\bin\bin\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">AgentPlugin.dir\Release\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">AgentPlugin</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.exe</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\framework\inc\startup;..\..\..\framework\inc\rpc;..\..\..\framework\inc\rpc_server;..\..\..\framework\inc\common;..\..\..\framework\inc\rpc\certificateservice;..\..\..\framework\inc\rpc\thriftservice;..\..\..\framework\inc\rpc\servicefactory;..\..\..\framework\inc\job_mgr;..\..\..\framework\inc\lib_mgr;..\..\..\framework\inc\job;..\..\..\framework\inc\utils;..\..\..\framework\dme_src;..\..\..\framework\third_open_src\libevent_rel\include;..\..\..\framework\third_open_src\thrift_rel\include;..\..\..\framework\third_open_src\boost_rel\include;..\..\..\framework\inc\thrift_interface;..\..\..\Module\src;..\..\..\framework\dep\agent_sdk\include;..\..\..\Module\platform\securec\include;..\..\..\Module\platform\kmc\include;..\..\..\Module\open_src\jsoncpp\include;..\..\..\Module\open_src\thrift\.libs\include;..\..\..\Module\open_src\openssl\include;..\..\..\Module\open_src\boost\.libs\include;..\..\..\Module\open_src\libevent\.libs\include;..\..\..\Module\open_src\thrift\lib\cpp\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <ExceptionHandling>
+      </ExceptionHandling>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>Disabled</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>NDEBUG;CMAKE_INTDIR="Release";WIN32;__WINDOWS__;HAVE_STRUCT_TIMESPEC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <BrowseInformation>true</BrowseInformation>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>WIN32;NDEBUG;CMAKE_INTDIR=\"Release\";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\startup;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\lib_mgr\..\..\inc\lib_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\certificateservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\thriftservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\servicefactory;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\utils;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\dme_src;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job_mgr\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\openssl\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\startup;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\lib_mgr\..\..\inc\lib_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\certificateservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\thriftservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\rpc\servicefactory;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\inc\utils;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\startup\..\..\dme_src;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job_mgr\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\openssl\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Link>
+      <AdditionalDependencies>agentsdk.lib;rpc.lib;rpc_server.lib;basic_job.lib;lib_mgr_obj.lib;thrift_interface.lib;libthrift.lib;libthriftnb.lib;utils.lib;libevent.lib;libevent_core.lib;libevent_extras.lib;config_reader_util.lib;common_util.lib;servicefactory_obj.lib;log_util.lib;securec.lib;thrift_client.lib;thrift_server.lib;libcrypto.lib;libssl.lib;param_checker.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib;libssl.lib;libcrypto.lib;Iphlpapi.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\..\Module\open_src\all_libs;..\..\bin\bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64 -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -g --coverage</AdditionalOptions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImportLibrary>..\..\bin\bin\AgentPlugin.lib</ImportLibrary>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\job_mgr\job_mgr_obj.vcxproj">
+      <Project>{1d63c632-6f90-3ea8-b03d-1a5994f02d7a}</Project>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\lib_mgr\lib_mgr_obj.vcxproj">
+      <Project>{04C09840-612E-4FDB-9BCA-7FAF30A502B3}</Project>
+      <Name>lib_mgr_obj</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\rpc\rpc.vcxproj">
+      <Project>{94EA477E-32CE-376C-886D-912F7EC80D54}</Project>
+      <Name>rpc</Name>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\thrift_interface\thrift_interface.vcxproj">
+      <Project>{C1273D6C-5CA7-3C9E-9E8E-D6E5518B64A7}</Project>
+      <Name>thrift_interface</Name>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\utils\utils.vcxproj">
+      <Project>{2937D1F5-EF36-3751-9270-006A07FA1F83}</Project>
+      <Name>utils</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\framework\src\startup\PluginMain.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
