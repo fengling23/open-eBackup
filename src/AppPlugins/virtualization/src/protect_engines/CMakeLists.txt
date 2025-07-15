@@ -1,7 +1,4 @@
 add_subdirectory(engine_factory)
-add_subdirectory(kubernetes)
 add_subdirectory(openstack)
-add_subdirectory(hcs)
 add_subdirectory(cnware)
-add_subdirectory(apsara_stack)
 add_subdirectory(nutanix)
