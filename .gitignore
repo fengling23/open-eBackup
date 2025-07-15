@@ -1,1 +1,7 @@
 !.gitkeep
+src/EXT_PKG
+src/Windows_Compile/*
+src/AppPlugins/file/lib/*
+src/framework/lib
+src/framework/*.dll
+src/framework/vc_redist
