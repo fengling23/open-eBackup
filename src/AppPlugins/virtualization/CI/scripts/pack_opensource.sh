@@ -15,11 +15,10 @@
 VIRT_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
 APPPLUGINS_ROOT_PATH=$(cd "${VIRT_ROOT_DIR}/.."; pwd)
 PLUGINS_PATH="${APPPLUGINS_ROOT_PATH%/*}"
-FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/framework"; pwd)
+FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../framework"; pwd)
 OUTPUT_PKG_PATH=${FRAMEWORK_DIR}/output_pkg
-MODULE_PATH=$(cd "${APPPLUGINS_ROOT_PATH}/common/Module"; pwd)
-MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/Module/third_open_src"; pwd)
-MODULE_LIB_DIR=${APPPLUGINS_ROOT_PATH}/common/Module/lib
+MODULE_PATH=$(cd "${APPPLUGINS_ROOT_PATH}/../Module"; pwd)
+MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../Module/third_open_src"; pwd)
 FRAMEWORK_OUTPUT=${FRAMEWORK_DIR}/output_pkg
 COMMON_PATH=${FRAMEWORK_DIR}/build/common
 . ${COMMON_PATH}/common.sh
@@ -29,21 +28,26 @@ type=$1
 
 function copy_hcs()
 {
-    # 1、vrmVBSTools.jar
-    if [ ! -f "${VIRT_ROOT_DIR}/vbstool/lib/vrmVBSTool.jar" ]; then
-        echo "The vrmVBSTools.jar file cannot be found."
-        exit 1
-    else
-        cp -rf "${MODULE_PATH}/src/dsware/build/jar/vrmVBSTool.jar" "${OUTPUT_PKG_PATH}/vbstool/lib"
+    if [ ! -d "${OUTPUT_PKG_PATH}/vbstool" ]; then
+        mkdir -p "${OUTPUT_PKG_PATH}/vbstool"
+        mkdir -p "${OUTPUT_PKG_PATH}/vbstool/conf"
+        mkdir -p "${OUTPUT_PKG_PATH}/vbstool/lib"
     fi
+
+    # 1、vrmVBSTools.jar
+    # if [ ! -f "${VIRT_ROOT_DIR}/vbstool/lib/vrmVBSTool.jar" ]; then
+    #     echo "The vrmVBSTools.jar file cannot be found."
+    #     exit 1
+    # else
+    #     cp -rf "${MODULE_PATH}/src/dsware/build/jar/vrmVBSTool.jar" "${OUTPUT_PKG_PATH}/vbstool/lib"
+    # fi
  
     # 2、dependency lib
     if [ ! -d "${VIRT_ROOT_DIR}/vbstool/lib" ]; then
         echo "The vbstool depenency file[log4j/commons-lang3] cannot be found."
         exit 1
     else
-        cp -rf "${VIRT_ROOT_DIR}/vbstool/lib/log4j*.jar" "${OUTPUT_PKG_PATH}/vbstool/lib"
-        cp -rf "${VIRT_ROOT_DIR}/vbstool/lib/commons-lang3*.jar" "${OUTPUT_PKG_PATH}/vbstool/lib"
+        cp -arf ${VIRT_ROOT_DIR}/vbstool/lib/* "${OUTPUT_PKG_PATH}/vbstool/lib"
     fi
  
     # 3、depenency scripts
@@ -162,16 +166,19 @@ function copy_file()
     else
         cp -rf ${python3_file} "${OUTPUT_PKG_PATH}/install"
     fi
+
+    # copy apsara stack file
+    cp -rf ${VIRT_ROOT_DIR}/script/* ${OUTPUT_PKG_PATH}/script
 }
 
 main()
 {
     # build file plugin
-    # copy_file
+    copy_file
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
-    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh VirtualizationPlugin
+    # sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh VirtualizationPlugin
 }
 
 main "$@"
