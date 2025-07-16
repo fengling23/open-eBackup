@@ -16,7 +16,7 @@ from kubernetes.client import V1Pod, V1PodSpec, V1ObjectMeta, \
     V1PersistentVolumeClaimVolumeSource, V1NFSVolumeSource, \
     V1Container, V1ContainerPort, V1VolumeMount, V1Volume, V1PodStatus, V1SecurityContext, V1ResourceRequirements
 
-from k8s.common.const import UserIdentity, ResourceRequirements
+from k8s.common.const import UserIdentity, ResourceRequirements, JobInfo
 from k8s.common.kubernetes_client.k8s_api import ApiBase, api_exception_handler, InitKubernetesApiError
 from k8s.common.kubernetes_client.struct import ClusterAuthentication
 from k8s.logger import log
@@ -27,8 +27,9 @@ POSTFIX = "Core(.+?)Api"
 class BackupPod(ApiBase):
     """create Backup job """
 
-    def __init__(self, cluster_authentication: ClusterAuthentication):
-        super().__init__(cluster_authentication, f'Core{self.POSTFIX}')
+    def __init__(self, job: JobInfo):
+        super().__init__(job.resource.cluster_authentication, f'Core{self.POSTFIX}')
+        self._job = job
         self._pod_body = V1Pod()
         self._pod_body.api_version = 'v1'
         self._pod_body.kind = 'Pod'
@@ -165,8 +166,16 @@ class BackupPod(ApiBase):
     def _init_container_para(self):
         # some container para not sure
         security_context = V1SecurityContext(run_as_user=UserIdentity.ROOT.value)
-        resource_requirements = V1ResourceRequirements(limits=ResourceRequirements.LIMITS,
-                                                       requests=ResourceRequirements.REQUESTS)
+        # pm下发的规格，数据库没配置下发的None
+        limits_mem = self._job.advanced_params.get('limits_mem', ResourceRequirements.LIMITS['memory'])
+        limits_cpu = self._job.advanced_params.get('limits_cpu', ResourceRequirements.LIMITS['cpu'])
+        requests_mem = self._job.advanced_params.get('requests_mem', ResourceRequirements.REQUESTS['memory'])
+        requests_cpu = self._job.advanced_params.get('requests_cpu', ResourceRequirements.REQUESTS['cpu'])
+        limits = {'memory': limits_mem, 'cpu': limits_cpu}
+        requests = {'memory': requests_mem, 'cpu': requests_cpu}
+        log.info(f"Init pod info,limit:{limits},requests:{requests}")
+        resource_requirements = V1ResourceRequirements(limits=limits,
+                                                       requests=requests)
         self._agent_container = V1Container(name='agent', image_pull_policy='IfNotPresent',
                                             security_context=security_context, resources=resource_requirements)
         self._agent_container.image = ''
