@@ -285,6 +285,15 @@ export class RegisterVmComponent implements OnInit {
       }
     }
 
+    let defaultCert = true
+    if (includes([ResourceType.HCI], this.resourceType)) {
+        defaultCert = false
+    }else{
+      if (this.isModify) {
+        defaultCert = !isEmpty(this.treeSelection[0].cert_name)
+      }
+    }
+
     this.formGroup = this.fb.group({
       name: new FormControl(this.isModify ? this.treeSelection[0].name : '', {
         validators: [
@@ -333,9 +342,23 @@ export class RegisterVmComponent implements OnInit {
         ],
         updateOn: 'change'
       }),
-      cert: new FormControl(
-        this.isModify ? !isEmpty(this.treeSelection[0].cert_name) : true
+      ak: new FormControl('',
+        {
+          validators: [
+            this.baseUtilService.VALID.required(),
+            this.baseUtilService.VALID.maxLength(64)
+          ],
+          updateOn: 'change'
+        }
       ),
+      sk: new FormControl('', {
+        validators: [
+          this.baseUtilService.VALID.required(),
+          this.baseUtilService.VALID.maxLength(64)
+        ],
+        updateOn: 'change'
+      }),
+      cert: new FormControl(defaultCert),
       tls_compatible: new FormControl(false),
       rescan_interval_in_sec: new FormControl(1, {
         validators: [
