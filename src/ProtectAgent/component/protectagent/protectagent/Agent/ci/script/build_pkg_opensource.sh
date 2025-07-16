@@ -37,10 +37,6 @@ sh pack_opensource.sh
 cp -rf ${code_path}/src/AppPlugins/common/framework/output_pkg/Virtualization*.tar.xz  ${binary_path}/Plugins/Linux/
 echo "Virtualization build success."
 
-if [ $(uname -m) == "x86_64" ]; then
-    echo "This is a x86_64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg.sh OpenSource x86_64
-elif [ $(uname -m) == "aarch64" ]; then
-    echo "This is an aarch64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg.sh OpenSource aarch64
-fi
+# final pkg
+sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg.sh
+exit $?
