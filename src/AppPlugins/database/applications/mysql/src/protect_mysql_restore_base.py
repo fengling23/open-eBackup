@@ -11,7 +11,6 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-import difflib
 import os
 import time
 
@@ -26,16 +25,16 @@ from mysql.src.common.constant import RestoreType, \
     MySQLJsonConstant, MySQLClusterType, RoleType, MySQLRestoreStep, MysqlExecSqlError, \
     SystemConstant, SystemServiceType, ExecCmdResult, MySQLStrConstant, MysqlPrivilege
 from mysql.src.common.error_code import MySQLErrorCode
-from mysql.src.common.execute_cmd import exec_sql, safe_get_environ, get_change_master_cmd, \
+from mysql.src.common.execute_cmd import safe_get_environ, get_change_master_cmd, \
     get_cluster_type_from_target_env
 from mysql.src.common.parse_parafile import ReadFile
 from mysql.src.protect_mysql_base import MysqlBase
 from mysql.src.utils.common_func import exec_mysql_sql_cmd, SQLParam, get_version_from_sql, \
-    find_log_bin_path_dir_from_cnf, find_default_my_cnf_path
+    find_log_bin_path_dir_from_cnf
 from mysql.src.utils.mysql_utils import MysqlUtils
 from mysql.src.utils.restore_func import parse_time_stamp, parse_xtrabackup_info, \
     convert_to_timestamp, convert_restore_binlog_files_str, get_bin_log_names, parse_log_meta, stop_slave, \
-    reset_slave_all, start_slave
+    reset_slave_all, start_slave, show_master_status
 
 
 # coding=utf-8
@@ -199,7 +198,7 @@ class MysqlRestoreBase(MysqlBase):
         return sub_dir_list
 
     def get_skip_gtids_cmd(self):
-        version = self.get_mysql_version()
+        version = get_version_from_sql(self.generate_sql_param())
         if MysqlPrivilege.is_mariadb(version):
             return ""
         return "--skip-gtids"
@@ -209,9 +208,9 @@ class MysqlRestoreBase(MysqlBase):
         if channel:
             cmd = cmd + cmd_format(" for channel '{}'", channel)
         try:
-            exec_sql_param = self.generate_exec_sql_param()
-            exec_sql_param.sql_str = cmd
-            ret, output = exec_sql(exec_sql_param, self._data_path)
+            sql_param = self.generate_sql_param()
+            sql_param.sql = cmd
+            ret, output = exec_mysql_sql_cmd(sql_param)
         except Exception as exception_str:
             output = str(exception_str)
             ret = False
@@ -227,9 +226,9 @@ class MysqlRestoreBase(MysqlBase):
         if channel:
             cmd = cmd + cmd_format(" for channel '{}'", channel)
         try:
-            exec_sql_param = self.generate_exec_sql_param()
-            exec_sql_param.sql_str = cmd
-            ret, output = exec_sql(exec_sql_param, self._data_path)
+            sql_param = self.generate_sql_param()
+            sql_param.sql = cmd
+            ret, output = exec_mysql_sql_cmd(sql_param)
         except Exception as exception_str:
             output = str(exception_str)
             log.info(f"exec_stop_slave error:{exception_str}")
@@ -347,50 +346,29 @@ class MysqlRestoreBase(MysqlBase):
         log.info(f"cluster_type:{cluster_type}")
         if cluster_type != MySQLClusterType.AP:
             return True
-        passwd_str = ""
-        try:
-            passwd_str = f"{safe_get_environ(self._mysql_pwd)}"
-            master_info_parse_param = {
-                "master_port": self._mysql_port,
-                "master_user": self._mysql_user,
-                "master_password": passwd_str
-            }
-            exec_sql_param = self.generate_exec_sql_param()
-            exec_sql_param.sql_str = "show master status"
-            ret, output = exec_sql(exec_sql_param)
-            if not ret:
-                log.error(f"Exec sql failed. sql:show master status \
-                                                 ret:{ret}  pid:{self._p_id} jobId{self._job_id}")
-                return False
-            for i in output:
-                temp_str = i[0]
-                temp_list = [f"{temp_str}"]
-                log_bin_val = 'mysql_bin'
-                temp_log_bin_val = MysqlUtils.get_log_bin_by_config_file(self.my_cnf_path)
-                if (temp_log_bin_val is not None) and len(temp_log_bin_val) != 0 and (not temp_log_bin_val.isspace()):
-                    log_bin_val = temp_log_bin_val
-                temp_matches = difflib.get_close_matches(log_bin_val, temp_list, 9, 0.5)
-                if temp_matches:
-                    master_info_parse_param.update({
-                        "master_binlog_file": i[0],
-                        "master_binlog_pos": i[1]
-                    })
-                    break
-            node_list = self._json_param.get(MySQLJsonConstant.JOB, {}). \
-                get(MySQLJsonConstant.TARGETENV, {}).get(MySQLJsonConstant.NODES, [])
-            master_host = ""
-            for node in node_list:
-                if node.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.ROLE, "") == RoleType.ACTIVE_NODE:
-                    master_host = node.get("endpoint", "")
-            master_info_parse_param.update({"master_host": master_host})
-            self.set_cache_path()
-            if not self._cache_path:
-                return False
-            master_info_path = os.path.join(self._cache_path, "master_info.json")
-            exec_overwrite_file(master_info_path, master_info_parse_param)
-            return True
-        finally:
-            clear(passwd_str)
+        sql_param = self.generate_sql_param()
+        master_binlog_file, master_binlog_pos = show_master_status(sql_param=self.generate_sql_param())
+        if not master_binlog_file or not master_binlog_pos:
+            return False
+        master_info_parse_param = {
+            "master_port": sql_param.port,
+            "master_user": sql_param.user,
+            "master_password": sql_param.passwd,
+            "master_binlog_file": master_binlog_file,
+            "master_binlog_pos": master_binlog_pos
+        }
+        node_list = self._json_param.get(MySQLJsonConstant.JOB, {}). \
+            get(MySQLJsonConstant.TARGETENV, {}).get(MySQLJsonConstant.NODES, [])
+        master_host = ""
+        for node in node_list:
+            if node.get(MySQLJsonConstant.EXTENDINFO, {}).get(MySQLJsonConstant.ROLE, "") == RoleType.ACTIVE_NODE:
+                master_host = node.get("endpoint", "")
+        master_info_parse_param.update({"master_host": master_host})
+        self.set_cache_path()
+        master_info_path = os.path.join(self._cache_path, "master_info.json")
+        exec_overwrite_file(master_info_path, master_info_parse_param)
+        log.info(f"Exec write master status info. {self.get_log_comm()}")
+        return True
 
     def operate_master_node_in_ap_cluster(self, restore_type):
         if restore_type not in [RestoreType.AP_INSTANCE_CLUSTER_MASTER_NODE, RestoreType.AP_DB_CLUSTER_MASTER_NODE]:
@@ -422,6 +400,7 @@ class MysqlRestoreBase(MysqlBase):
             sql_param = self.generate_sql_param()
             sql_param.user = mysql_user
             sql_param.passwd = pass_str
+            sql_param.ignore_conn_error = True
             for _ in range(30):
                 version = get_version_from_sql(sql_param)
                 if version:

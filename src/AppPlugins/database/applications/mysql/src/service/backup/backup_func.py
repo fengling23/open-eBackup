@@ -12,6 +12,7 @@
 #
 
 import os
+import os
 import re
 import subprocess
 import time
@@ -22,14 +23,15 @@ from common.const import RpcParamKey, BackupTypeEnum
 from common.file_common import delete_file
 from common.util.cmd_utils import cmd_format
 from mysql import log
-from mysql.src.common.constant import MysqlPrivilege, MysqlBackupToolName, MySQLPreTableLockStatus, ExecCmdResult, \
+from mysql.src.common.constant import MysqlBackupToolName, MySQLPreTableLockStatus, ExecCmdResult, \
     XtrbackupErrStr, SystemConstant, SQLCMD
 from mysql.src.common.error_code import MySQLErrorCode
 from mysql.src.common.parse_parafile import ReadFile
 from mysql.src.protect_mysql_base_utils import get_lock_ddl_param
 from mysql.src.service.backup.backup_param import BackupParam
 from mysql.src.utils.common_func import ErrCodeException, SQLParam, exec_mysql_sql_cmd, get_version_from_sql, \
-    source_sql_script
+    source_sql_script, exec_cmd_spawn
+from mysql.src.utils.tool_utils import is_use_xtrabackup, is_use_xtrabackup2, is_use_xtrabackup8
 
 
 class BackupTaskConstant:
@@ -59,6 +61,7 @@ def check_sn_equals(backup_param: BackupParam, job_id: str):
         log.error(f"get last copy info fail.")
         return False
     copy_host_sn = out_info.get("extendInfo", {}).get("backupHostSN")
+    log.info(f"copy_host_sn:{copy_host_sn},local_host_sn:{local_host}")
     return local_host == copy_host_sn
 
 
@@ -75,16 +78,6 @@ def check_backup_sn_in_nodes_sn(backup_param: BackupParam, job_id: str):
             return True
     log.error(f"copy_sn:{copy_host_sn},nodes:{backup_param.get_nodes()} not matches")
     return False
-
-
-def get_backup_tool_name(version: str):
-    if MysqlPrivilege.is_mariadb(version):
-        if version.startswith("5."):
-            return MysqlBackupToolName.XTRBACKUP2
-        return MysqlBackupToolName.MARIADBBACKUP
-    if version.startswith("8.0"):
-        return MysqlBackupToolName.XTRBACKUP8
-    return MysqlBackupToolName.XTRBACKUP2
 
 
 def get_lock_ddl_cmd(backup_tool):
@@ -104,18 +97,35 @@ def get_apply_only(backup_tool):
     return "--apply-log-only"
 
 
-def exec_xtrabackup_cmd(cmd_param_str, tool_name=MysqlBackupToolName.XTRBACKUP2):
+def exec_xtrabackup_with_pass(cmd_param_str, tool_name, pass_str, library_path=None):
     env_cmd_str = f"{tool_name} {cmd_param_str}"
-    ret_code, std_out, std_err = execute_cmd(env_cmd_str)
-    if ret_code == ExecCmdResult.SUCCESS:
+    ret_code, std_err = exec_cmd_spawn(env_cmd_str, pass_str, library_path=library_path)
+    if str(ret_code) == ExecCmdResult.SUCCESS:
         # 成功不再打印输出
         return True, std_err
-    log.warning(f"output: {std_out}, std_err:{std_err}")
+    log.warning(f"ret_code: {ret_code}, std_err:{std_err}")
     # 兼容1.2 1.2是在备份完成后prepare的， 重复prepare会报错，但是可以忽略，不影响恢复
     if XtrbackupErrStr.DATABASE_COPY_IS_PREPARED in std_err:
         return True, std_err
     if XtrbackupErrStr.CORRUPT_DATABASE_PAGE in std_err and \
-            tool_name in [MysqlBackupToolName.XTRBACKUP2, MysqlBackupToolName.XTRBACKUP8]:
+            tool_name in is_use_xtrabackup(tool_name):
+        raise ErrCodeException(MySQLErrorCode.EXEC_BACKUP_RECOVER_LIVEMOUNT_CMD_FAIL,
+                               ["xtrabackup", XtrbackupErrStr.CORRUPT_DATABASE_PAGE], message=std_err)
+    return False, std_err
+
+
+def exec_xtrabackup_cmd(cmd_param_str, tool_name=MysqlBackupToolName.XTRBACKUP2, library_path=None):
+    env_cmd_str = f"{tool_name} {cmd_param_str}"
+    ret_code, std_out, std_err = execute_cmd(env_cmd_str, library_path=library_path)
+    if ret_code == ExecCmdResult.SUCCESS:
+        # 成功不再打印输出
+        return True, std_err
+    log.warning(f"std_out: {std_out}, std_err:{std_err}")
+    # 兼容1.2 1.2是在备份完成后prepare的， 重复prepare会报错，但是可以忽略，不影响恢复
+    if XtrbackupErrStr.DATABASE_COPY_IS_PREPARED in std_err:
+        return True, std_err
+    if XtrbackupErrStr.CORRUPT_DATABASE_PAGE in std_err and \
+            is_use_xtrabackup(tool_name):
         raise ErrCodeException(MySQLErrorCode.EXEC_BACKUP_RECOVER_LIVEMOUNT_CMD_FAIL,
                                ["xtrabackup", XtrbackupErrStr.CORRUPT_DATABASE_PAGE], message=std_err)
     return False, std_err
@@ -140,9 +150,9 @@ def parse_backup_lock_detail(output, backup_tool):
     # 获取MySQL的锁的时间
     try:
         log.info(f"backup_tool:{backup_tool}")
-        if backup_tool == MysqlBackupToolName.XTRBACKUP2:
+        if is_use_xtrabackup2(backup_tool):
             lock_time = _parse_xtrabackup2_lock_time(output)
-        elif backup_tool == MysqlBackupToolName.XTRBACKUP8:
+        elif is_use_xtrabackup8(backup_tool):
             lock_time = _parse_xtrabackup8_lock_time(output)
         elif backup_tool == MysqlBackupToolName.MARIADBBACKUP:
             lock_time = _parse_mariadb_lock_time(output)
@@ -155,14 +165,18 @@ def parse_backup_lock_detail(output, backup_tool):
     return lock_name, lock_time
 
 
+def strip_str(str_value):
+    return str_value.replace("\n", "").replace("\r", "").replace("\\r\\n", "").strip()
+
+
 def _parse_xtrabackup2_lock_time(output):
     start_pattern = r"Executing FLUSH TABLES WITH READ LOCK...(.*?)Starting to backup non-InnoDB tables and files"
     match_start = re.search(start_pattern, output)
     end_pattern = r"Executing UNLOCK TABLES(.*?)All tables unlocked"
     match_end = re.search(end_pattern, output)
     if match_start and match_end:
-        lock_time_start = time_str_convert_timestamp(f"20{match_start.group(1).strip()}")
-        lock_time_end = time_str_convert_timestamp(f"20{match_end.group(1).strip()}")
+        lock_time_start = time_str_convert_timestamp(f"20{strip_str(match_start.group(1))}")
+        lock_time_end = time_str_convert_timestamp(f"20{strip_str(match_end.group(1))}")
         log.info(f"lock_time_start:{lock_time_start},lock_time_end:{lock_time_end}")
         return time.strftime("%H:%M:%S", time.gmtime(lock_time_end - lock_time_start))
     return SystemConstant.DEFAULT_LOCK_TIME
@@ -207,9 +221,7 @@ def _parse_mariadb_lock_time(output):
 def check_copy_complete(copy_path):
     check_point_file = os.path.join(copy_path, "xtrabackup_checkpoints")
     if os.access(check_point_file, os.F_OK):
-        conf = ReadFile.read_conf(check_point_file)
-        if conf.get("last_lsn") == conf.get("flushed_lsn") and conf.get("last_lsn"):
-            return True
+        return True
     return False
 
 
@@ -281,3 +293,35 @@ def support_parameter(cmd: str, parameter):
     except Exception as e:
         log.error("is_support_parameter error:{}".format(e))
         return False
+
+
+def get_bin_log_sql_time(binlog):
+    # 该命令要使用管道，file_path是用户的本地目录，无法做特殊字符校验，加''进行防护
+    command = [
+        'mysqlbinlog',
+        '--no-defaults',
+        '--base64-output=decode-rows',
+        '-v',
+        binlog
+    ]
+    try:
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+        first_line = None
+        last_line = None
+        for line in process.stdout:
+            if "server id" not in line:
+                continue
+            if first_line is None:
+                first_line = line
+            last_line = line
+        process.wait()
+        log.info(f"first_line:{first_line}")
+        log.info(f"last_line:{last_line}")
+        start_time = time_str_convert_timestamp(f"20{first_line[1:16]}")
+        end_time = time_str_convert_timestamp(f"20{last_line[1:16]}")
+    except Exception as exception_str:
+        log.exception(exception_str)
+        log.error(f"Get start time format err.,error:{exception_str}")
+        return False, 0, 0
+    log.info(f"binlog_file_path:{binlog},start_time:{start_time},end_time:{end_time}")
+    return True, start_time, end_time

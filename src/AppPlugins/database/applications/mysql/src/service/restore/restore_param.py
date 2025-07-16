@@ -15,12 +15,14 @@ import json
 import os
 
 from common.cleaner import clear
+from common.common import get_host_sn
 from common.const import RepositoryDataTypeEnum
 from common.parse_parafile import get_env_variable
+from common.util.cmd_utils import get_livemount_path
 from common.util.kmc_utils import Kmc
 from mysql import log
 from mysql.src.common.constant import MariaDBNeedExcludeDir, SystemServiceType, MySQLParamType, RoleType, \
-    MySQLClusterType
+    MySQLClusterType, MySQLJsonConstant
 from mysql.src.common.execute_cmd import safe_get_environ
 from mysql.src.common.parse_parafile import ParseParaFile, ReadFile
 from mysql.src.protect_mysql_base_utils import MysqlBaseUtils
@@ -28,7 +30,7 @@ from mysql.src.utils.common_func import get_value, SQLParam
 
 
 class RestoreParam:
-    def __init__(self, pid, json_param):
+    def __init__(self, pid, json_param, job_id=""):
         self.pid = pid
         try:
             if json_param:
@@ -37,11 +39,12 @@ class RestoreParam:
                 self.old_param = False
                 json_param = ParseParaFile.parse_para_file(self.pid)
             self.json_param = json_param.get("job", {})
+            self.sub_job = json_param.get("subJob", {})
             job_extend = self.json_param.get("extendInfo", {})
             self.restore_time_stamp = job_extend.get("restoreTimestamp", "")
             self.target_object = self.json_param.get("targetObject", {})
             self.cluster_type = self.target_object.get("extendInfo", {}).get("clusterType")
-            self.endpoint = self.json_param.get("targetEnv", {}).get("endpoint")
+            self.version = self.target_object.get("extendInfo", {}).get("version")
             self.sub_type = self.target_object.get("subType")
             if self.cluster_type:
                 self.set_cluster_sql_param()
@@ -49,9 +52,11 @@ class RestoreParam:
                 self.set_single_sql_param()
             self.set_other_param()
             self.cache_path = self.get_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
-            self.log_path = self.get_mount_path(RepositoryDataTypeEnum.LOG_REPOSITORY.value)
-            self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
-            self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
+            self.log_path = get_livemount_path(job_id, self.get_mount_path(RepositoryDataTypeEnum.LOG_REPOSITORY.value))
+            self.data_path = get_livemount_path(job_id,
+                                                self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value))
+            self.meta_path = get_livemount_path(job_id,
+                                                self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value))
         except Exception as err:
             log.info(f"error:{err}")
             raise Exception(f"Failed to parse job param file for {err}") from err
@@ -98,12 +103,8 @@ class RestoreParam:
         return job_extend.get("restoreCopyId")
 
     @property
-    def version(self):
-        return self.target_object.get("extendInfo", {}).get("version")
-
-    @property
     def origin_log_path(self):
-        return os.path.dirname(self.get_mount_path(RepositoryDataTypeEnum.LOG_REPOSITORY.value))
+        return os.path.dirname(self.log_path)
 
     @property
     def get_force_recovery(self):
@@ -118,6 +119,12 @@ class RestoreParam:
         if not self.cluster_type:
             return False
         return self.cluster_type == MySQLClusterType.PXC
+
+    @property
+    def is_eapp_node(self):
+        if not self.cluster_type:
+            return False
+        return self.cluster_type == MySQLClusterType.EAPP
 
     @property
     def is_ap_node(self):
@@ -160,6 +167,21 @@ class RestoreParam:
     def is_pxc_master(self):
         return self.is_pxc_node and self.is_active_node
 
+    @property
+    def sub_job_name(self):
+        return self.sub_job.get("jobName")
+
+    @property
+    def copy_nodes(self):
+        copy = self.json_param.get("copies", [])[-1]
+        return copy.get("protectEnv", {}).get("nodes", [])
+
+    @property
+    def current_node_idx(self):
+        current_nodes_ids = [node.get('id', '') for node in self.nodes]
+        log.info(f"current_nodes_ids:{current_nodes_ids}")
+        return current_nodes_ids.index(get_host_sn())
+
     def get_mount_path(self, repo_type):
         copies_json = self.json_param.get("copies", [])
         for copy_json in copies_json:
@@ -174,16 +196,20 @@ class RestoreParam:
     def set_cluster_sql_param(self):
         current_ips = MysqlBaseUtils.get_local_ips()
         cluster_nodes = self.json_param.get("targetEnv", {}).get("nodes", [])
+        self.nodes = cluster_nodes
         for index, node in enumerate(cluster_nodes):
             if node.get("endpoint") not in current_ips:
                 continue
             node_extend = node.get("extendInfo")
-            auth_extend = node.get("auth")
+            auth_extend = node.get("auth", {}).get("extendInfo")
             self.mysql_ip = get_value(node_extend, "instanceIp", "127.0.0.1")
             self.port = get_value(auth_extend, "instancePort", "3306")
             self.charset = get_value(node_extend, "charset", "utf8mb4")
             self.my_cnf_path = node_extend.get("myCnfPath", "")
+            self.tool_path = get_value(node_extend, MySQLJsonConstant.TOOL_PATH, "")
+            self.ld_library_path = get_value(node_extend, MySQLJsonConstant.LIBRARY_PATH, "")
             self.log_bin_path = get_value(node_extend, "logBinIndexPath", "")
+            self.endpoint = get_value(node, "endpoint", "")
             if self.old_param:
                 self.user = safe_get_environ(f"job_targetEnv_nodes_{index}_auth_authKey_{self.pid}")
                 self.pass_wd = safe_get_environ(f"job_targetEnv_nodes_{index}_auth_authPwd_{self.pid}")
@@ -199,7 +225,10 @@ class RestoreParam:
         self.port = get_value(target_extend, "instancePort", "3306")
         self.charset = get_value(target_extend, "charset", "utf8mb4")
         self.my_cnf_path = target_extend.get("myCnfPath", "")
+        self.tool_path = get_value(target_extend, MySQLJsonConstant.TOOL_PATH, "")
+        self.ld_library_path = get_value(target_extend, MySQLJsonConstant.LIBRARY_PATH, "")
         self.log_bin_path = get_value(target_extend, "logBinIndexPath", "")
+        self.endpoint = self.json_param.get("targetEnv", {}).get("endpoint")
         if self.old_param:
             self.user = safe_get_environ(f"job_targetObject_auth_authKey_{self.pid}")
             self.pass_wd = safe_get_environ(f"job_targetObject_auth_authPwd_{self.pid}")
@@ -212,6 +241,7 @@ class RestoreParam:
     def set_other_param(self):
         current_ips = MysqlBaseUtils.get_local_ips()
         cluster_nodes = self.json_param.get("targetEnv", {}).get("nodes", [])
+        self.nodes = cluster_nodes
         for node in cluster_nodes:
             if node.get("endpoint") not in current_ips:
                 continue

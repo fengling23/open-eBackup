@@ -11,6 +11,41 @@ OPEN_EBACKUP_PACKAGE=$1
 ROOT_KEY=$(realpath $2)
 ROOT_CRT=$(realpath $3)
 
+permission_item() {
+    echo "permission_item start"
+
+    # 清理旧文件
+    rm -f sha256sum_sync sha256sum_sync.cms
+    # 初始化permission文件
+    > permission
+
+    # 添加固定文件权限
+    echo "root:root 644 ./sha256sum_sync" >> permission
+    echo "root:root 644 ./sha256sum_sync.cms" >> permission
+
+    # 递归处理函数
+    process_item() {
+        local item=$1
+        owner=$(stat -c "%U:%G" "$item")
+        perm=$(stat -c "%a" "$item")
+        echo "$owner $perm ./${item#./}" >> permission
+
+        # 如果是目录则递归处理
+        if [ -d "$item" ]; then
+            find "$item" -mindepth 1 -maxdepth 1 -print0 | while IFS= read -r -d '' subitem; do
+                process_item "$subitem"
+            done
+        fi
+    }
+
+    # 处理所有一级项目
+    find . -mindepth 1 -maxdepth 1 -print0 | while IFS= read -r -d '' item; do
+        process_item "$item"
+    done
+
+    echo "permission file is ok"
+}
+
 unzip $OPEN_EBACKUP_PACKAGE
 
 MASTER_SERVER_PACKAGE=open-eBackup_*_MasterServer.tgz
@@ -28,12 +63,18 @@ tar xvf $MASTER_SERVER_PACKAGE -C image
 tar xvf $MASTER_SERVER_CHART -C chart
 
 cd image
-find . -type f -exec sha256sum {} >> sha256sum_sync \;
+
+permission_item
+
+find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
 tar zcvf ../$MASTER_SERVER_PACKAGE *
 
 cd ../chart
-find . -type f -exec sha256sum {} >> sha256sum_sync \;
+
+permission_item
+
+find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
 tar zcvf ../$MASTER_SERVER_CHART *
 
@@ -43,15 +84,21 @@ tar zcvf ../$MASTER_SERVER_PACKAGE *.tgz
 cd ../media_server
 mkdir -p image chart
 tar xvf $MEDIA_SERVER_PACKAGE -C image
-tar xvf $MEDIA_SERVER_CHART -C image
+tar xvf $MEDIA_SERVER_CHART -C chart
 
 cd image
-find . -type f -exec sha256sum {} >> sha256sum_sync \;
+
+permission_item
+
+find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
 tar zcvf ../$MEDIA_SERVER_PACKAGE *
 
 cd ../chart
-find . -type f -exec sha256sum {} >> sha256sum_sync \;
+
+permission_item
+
+find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
 tar zcvf ../$MEDIA_SERVER_CHART *
 
