@@ -290,8 +290,8 @@ spec:
               memory: "800Mi"
               cpu: "0.3"
             limits:
-              memory: "800Mi"
-              cpu: "0.3"
+              memory: "1.6Gi"
+              cpu: "0.7"
           {{- end }}
       volumes:
         - name: pm-gui-oceanstor-100p
