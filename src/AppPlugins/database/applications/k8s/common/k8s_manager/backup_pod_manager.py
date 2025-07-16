@@ -37,6 +37,7 @@ from k8s.logger import log
 from k8s.common.kubernetes_client.k8s_api import InitKubernetesApiError
 
 
+
 class ImageNameIllegalError(Exception):
     def __init__(self):
         super().__init__()
@@ -214,14 +215,13 @@ class BackupPodManager:
         pod_uuid = str(uuid.uuid4())
 
         task_id = job_info.task_id
-        backup_pod = BackupPod(job_info.resource.cluster_authentication)
+        backup_pod = BackupPod(job_info)
         log.info(f"**************** Pod name is {pod_name}")
         backup_pod.set_job_name(pod_name)
         backup_pod.set_labels(create_pod_info.labels)
         if create_pod_info.logic_ip:
             backup_pod = BackupPodManager._handle_nfs_volume_for_check_logic_ip(backup_pod, job_info,
                                                                                 create_pod_info.logic_ip)
-            backup_pod.set_resource_requirement()
         else:
             backup_pod = BackupPodManager._handle_nfs_volume(backup_pod, job_info, pod_type)
         BackupPodManager._handle_pvc_volume(backup_pod, pvc_name_list)
