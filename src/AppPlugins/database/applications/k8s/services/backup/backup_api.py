@@ -91,7 +91,7 @@ class BackupApi:
         log.info(f'Exec backup prepare, jod id: {job_id}.')
         param_mgr = ParamMgr(req_id, job_id, sub_job_id)
         try:
-            BackupPod(param_mgr.job_info.resource.cluster_authentication)
+            BackupPod(param_mgr.job_info)
         except Exception as error:
             log.error("Check K8S Cluster Connection Failed!", error)
             param_mgr.clean_backup_auth_info()
