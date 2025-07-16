@@ -84,6 +84,8 @@ function main(){
     build_base
     cd ${PM_MS_DIR}/src/pm-plugins/pm-cnware-protection-plugin
     build_base
+    cd ${PM_MS_DIR}/src/pm-plugins/pm-hci-protection-plugin
+    build_base
     cd ${PM_MS_DIR}/src/pm-plugins/pm-database-plugins
     build_base
     cd ${PM_MS_DIR}/src/pm-plugins/pm-file-protection-plugins
