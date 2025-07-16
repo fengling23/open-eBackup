@@ -24,6 +24,7 @@ function copy_code(){
     cp -rf ${PM_MS_DIR}/src/pm-framework/pm-access-framework ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-framework/
     cp -rf ${PM_MS_DIR}/src/pm-framework/pm-access-provider-sdk ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-framework/
     cp -rf ${PM_MS_DIR}/src/pm-plugins/pm-cnware-protection-plugin ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-plugins/
+    cp -rf ${PM_MS_DIR}/src/pm-plugins/pm-hci-protection-plugin ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-plugins/
     cp -rf ${PM_MS_DIR}/src/pm-plugins/pm-database-plugins ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-plugins/
     cp -rf ${PM_MS_DIR}/src/pm-plugins/pm-file-protection-plugins ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-plugins/
     cp -rf ${PM_MS_DIR}/src/pm-plugins/pm-openstack-plugins ${CODE_PATH}/ProtectManager/component/PM_System_Base_Common_Service/src/pm-plugins/

@@ -55,6 +55,7 @@ class ResourceTypeEnum(str, Enum):
     NDMP = "NDMP"
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
+    HCI = "HCI"
 
 
 class AuthType(str, Enum):
@@ -237,6 +238,12 @@ class ResourceSubTypeEnum(str, Enum):
     CNWARE_HOST_POOL = "CNwareHostPool"
     CNWARE_VM = "CNwareVm"
     CNWARE_DISK = "CNwareDisk"
+    HCI = "HCI"
+    HCI_CLUSTER = "HCICluster"
+    HCI_HOST = "HCIHost"
+    HCI_HOST_POOL = "HCIHostPool"
+    HCI_VM = "HCIVm"
+    HCI_DISK = "HCIDisk"
     APSARA_STACK = "ApsaraStack"
     APSARA_STACK_ORGANIZATION = "APS-organization"
     APSARA_STACK_REGION = "APS-region"
@@ -525,6 +532,8 @@ class DeployTypeEnum(str, Enum):
     X9000 = "d6"
     PACIFIC = "d7"
     DEPENDENT = "d8"
+    OPENSOURCE = "d9"
+    OPENSERVER = "d10"
 
 
 class OcDeviceTypeEnum(str, Enum):

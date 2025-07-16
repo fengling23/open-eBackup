@@ -231,6 +231,11 @@
             </dependency>
             <dependency>
                 <groupId>com.huawei.oceanprotect</groupId>
+                <artifactId>pm-hci-protection-plugin</artifactId>
+                <version>${project.base.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.huawei.oceanprotect</groupId>
                 <artifactId>pm-aps-protection-plugin</artifactId>
                 <version>${project.base.version}</version>
             </dependency>

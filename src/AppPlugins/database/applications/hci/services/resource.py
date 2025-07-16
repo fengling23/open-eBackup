@@ -67,3 +67,15 @@ class ResourceSCP:
         self._auth.ak = None
         self._auth.sk = None
         log.info("SUCCESS! clean_auth_info")
+
+    def get_pages_info(self):
+        """
+        获取分页信息，用于查询资源
+        """
+        log.debug(f"Start get_pages_info, req_id:{self.pid}")
+        condition = self._body_param.get("condition")
+        pages_no = condition.get("pageNo")
+        page_size = condition.get("pageSize")
+        page_start = pages_no * page_size
+        log.debug(f"Page_no:{pages_no}, page_size:{page_size}, page_start:{page_start}")
+        return page_start, page_size, pages_no
