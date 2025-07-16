@@ -53,3 +53,21 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"get auth token API request failed: {e}")
             return None
+    
+    def list_all_servers(self):
+        """
+        Lists all servers from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/servers"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all servers API request failed: {e}")
+            return None, 0
