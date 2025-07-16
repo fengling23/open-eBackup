@@ -28,6 +28,7 @@ fun = {
     "AllowBackupInLocalNode": BackupAbility.allow_backup_in_local_node,
     "BackupPrerequisite": BackupAbility.backup_prerequisite,
     "Backup": BackupAbility.backup,
+    'QueryScanRepositories': BackupAbility.query_scan_repositories,
     "BackupPostJob": BackupAbility.backup_post_job,
     "QueryBackupCopy": BackupAbility.query_backup_copy
 }

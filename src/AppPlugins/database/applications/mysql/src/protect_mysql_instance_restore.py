@@ -14,14 +14,15 @@
 import os
 import uuid
 
-from common.common import exter_attack, check_command_injection_exclude_quote, is_clone_file_system
+from common.cleaner import clear_repository_dir
+from common.common import exter_attack, check_command_injection_exclude_quote
 from common.const import SubJobStatusEnum
-from common.file_common import get_user_info, exec_lchown_dir_recursively
+from common.file_common import get_user_info, exec_lchown_dir_recursively, exec_chmod_dir_recursively
 from common.util.check_utils import check_repo_path
 from common.util.cmd_utils import cmd_format
-from common.util.exec_utils import su_exec_rm_cmd, exec_mkdir_cmd, exec_cat_cmd, exec_mv_cmd, exec_cp_cmd
+from common.util.exec_utils import su_exec_rm_cmd, exec_mkdir_cmd, exec_cat_cmd, exec_cp_cmd
 from mysql import log
-from mysql.src.common.constant import MySQLStrConstant, RestorePath, MySQLRestoreStep, MysqlBackupToolName
+from mysql.src.common.constant import MySQLStrConstant, MySQLRestoreStep, MysqlBackupToolName
 from mysql.src.common.error_code import MySQLErrorCode
 from mysql.src.common.execute_cmd import check_delete_mysql_bin_log_file, \
     is_certificate_file
@@ -32,6 +33,7 @@ from mysql.src.protect_mysql_undo_service import MysqlUndoService
 from mysql.src.utils.mysql_job_param_util import MysqlJobParamUtil
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 from mysql.src.utils.mysql_utils import MysqlUtils
+from mysql.src.utils.restore_func import is_e1000_mount_type, copy_directory
 
 
 class MysqlInstanceRestore(MysqlRestoreBase):
@@ -49,28 +51,19 @@ class MysqlInstanceRestore(MysqlRestoreBase):
             log.debug(f"Get restore_type: {restore_type} equal PXC INSTANCE COMMON NODE")
             self.write_restore_step_info(MySQLRestoreStep.OPERATE_NON_COMMON_NODE)
             return True
-        if not os.path.exists(mysql_data_dir):
-            self.write_restore_step_info(MySQLRestoreStep.OPERATE_NON_COMMON_NODE)
-            return True
-        log.debug(f"mysql_data_dir exists.")
-        if os.path.exists(mysql_data_dir + RestorePath.DOTOLD):
-            if not su_exec_rm_cmd(mysql_data_dir + RestorePath.DOTOLD, check_white_black_list_flag=False):
-                log.error(f"Rm file failed. path:[{mysql_data_dir + RestorePath.DOTOLD}]. "
-                          f"pid:{self._p_id} jobId:{self._job_id}")
-                return False
         user_name = MysqlUtils.get_data_path_user_name(self.my_cnf_path)
         user_group, user_info = get_user_info(user_name)
-        log.info(f"user_name:{user_name},user_group:{user_group}")
-        try:
-            ret = exec_mv_cmd(mysql_data_dir, f"{mysql_data_dir}{RestorePath.DOTOLD}",
-                              check_white_black_list_flag=False)
-            if not ret:
-                exec_mkdir_cmd(f"{mysql_data_dir}{RestorePath.DOTOLD}", is_check_white_list=False)
-                exec_lchown_dir_recursively(f"{mysql_data_dir}{RestorePath.DOTOLD}", user_name, user_group)
-                exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
-        except Exception as exception_str:
-            log.warning(f"Rename data path failed.{exception_str}")
-            self.clean_dir(mysql_data_dir)
+        log.info(f"user_name:{user_name},group_name:{user_group}")
+        if not os.path.exists(mysql_data_dir):
+            exec_mkdir_cmd(mysql_data_dir, is_check_white_list=False)
+            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
+            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
+        clear_repository_dir(mysql_data_dir)
+        if not os.path.exists(f"{mysql_data_dir}.old"):
+            exec_mkdir_cmd(f"{mysql_data_dir}.old", is_check_white_list=False)
+            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
+            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
+        clear_repository_dir(f"{mysql_data_dir}.old")
         self.write_restore_step_info(MySQLRestoreStep.OPERATE_NON_COMMON_NODE)
         return True
 
@@ -101,26 +94,70 @@ class MysqlInstanceRestore(MysqlRestoreBase):
             return False
         channel_number = self.get_channel_number()
         tool_name = self.get_backup_tool_name()
-        if tool_name != MysqlBackupToolName.MARIADBBACKUP and restore_type in G_NEED_PERPARE_MYSQL_TYPE:
-            log.info(f"Start prepare. pid:{self._p_id} jobId:{self._job_id}")
+        if self.mnt_restore_way(tool_name):
+            ret = self.mnt_restore(copy_path, mysql_data_dir, channel_number, tool_name, restore_type)
+        else:
+            ret = self.copy_back_restore(copy_path, mysql_data_dir, channel_number, tool_name)
+        if not ret:
+            return False
+        self.write_restore_step_info(MySQLRestoreStep.XTRABACKUP_RESTORE)
+        return True
+
+    def mnt_restore_way(self, tool_name):
+        if tool_name == MysqlBackupToolName.MARIADBBACKUP:
+            return True
+        if is_e1000_mount_type(self.get_json_param()):
+            return False
+        return True
+
+    def is_need_prepare(self, restore_type, tool_name):
+        log.info(f"tool_name:{tool_name},{self.get_log_comm()}")
+        if tool_name == MysqlBackupToolName.MARIADBBACKUP:
+            return False
+        if restore_type in G_NEED_PERPARE_MYSQL_TYPE:
+            return True
+        return False
+
+    def mnt_restore(self, copy_path, mysql_data_dir, channel_number, tool_name, restore_type):
+        if self.is_need_prepare(restore_type, tool_name):
+            log.info(f"Start prepare. {self.get_log_comm()}")
             # mysql 5.7 8.0需要再恢复前执行prepare做一次未提交事务的回滚
             prepare_param = cmd_format("--prepare {} --parallel={} --target-dir={}",
                                        self._restore_comm.get_force_recover_str(), channel_number, copy_path)
             ret, output = self.exec_xtrabackup_cmd(prepare_param, tool_name)
             if not ret:
-                log.error(f"Exec prepare cmd failed. output:{output} pid:{self._p_id} jobId:{self._job_id}")
-                return False
-        restore_way = "--copy-back" if is_clone_file_system(self.get_json_param()) else "--move-back"
-        restore_cmd_param = cmd_format(" {} --parallel={} --datadir={} {} --target-dir={}",
+                log.warn(f"Exec prepare cmd failed. output:{output} pid:{self._p_id} jobId:{self._job_id}")
+        restore_cmd_param = cmd_format(" {} --parallel={} --datadir={} --copy-back --target-dir={}",
                                        self._restore_comm.get_force_recover_str(), channel_number,
-                                       mysql_data_dir, restore_way, copy_path)
+                                       mysql_data_dir, copy_path)
         restore_cmd_param_undo = self.init_restore_cmd_param_undo(restore_cmd_param)
         ret, output = self.exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name)
         if not ret:
-            log.error(f"Exec restore cmd failed. pid:{self._p_id} jobId:{self._job_id}")
+            log.error(f"Exec mnt restore cmd failed. {self.get_log_comm()}")
             return False
-        log.info(f"Exec restore cmd success. pid:{self._p_id} jobId:{self._job_id}")
-        self.write_restore_step_info(MySQLRestoreStep.XTRABACKUP_RESTORE)
+        log.info(f"Exec mnt restore cmd success. {self.get_log_comm()}")
+        return True
+
+    def copy_back_restore(self, copy_path, mysql_data_dir, channel_number, tool_name):
+        old_data_dir = f"{mysql_data_dir}.old"
+        clear_repository_dir(old_data_dir)
+        exec_chmod_dir_recursively(copy_path, 0o755)
+        copy_directory(copy_path, old_data_dir)
+        log.info(f"Start prepare. {self.get_log_comm()}")
+        prepare_param = cmd_format("--prepare {} --parallel={} --target-dir={}",
+                                   self._restore_comm.get_force_recover_str(), channel_number, old_data_dir)
+        ret, output = self.exec_xtrabackup_cmd(prepare_param, tool_name)
+        if not ret:
+            log.warn(f"Exec prepare cmd failed. output:{output} pid:{self._p_id} jobId:{self._job_id}")
+        restore_cmd_param = cmd_format(" {} --parallel={} --datadir={} --move-back --target-dir={}",
+                                       self._restore_comm.get_force_recover_str(), channel_number,
+                                       mysql_data_dir, old_data_dir)
+        restore_cmd_param_undo = self.init_restore_cmd_param_undo(restore_cmd_param)
+        ret, output = self.exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name)
+        if not ret:
+            log.error(f"Exec copy back restore cmd failed. {self.get_log_comm()}")
+            return False
+        log.info(f"Exec copy back restore cmd success.{self.get_log_comm()}")
         return True
 
     def init_restore_cmd_param_undo(self, restore_cmd_param):
@@ -231,7 +268,7 @@ class MysqlInstanceRestore(MysqlRestoreBase):
         return True
 
     def prepare_restore(self, restore_type, mysql_data_dir, copy_path):
-        if is_clone_file_system(self.get_json_param()) and not check_repo_path(copy_path):
+        if not check_repo_path(copy_path):
             log.error("Check instance restore copy_path invalid.")
             return False
         if not self.validate_innodb_undo_size():
@@ -272,10 +309,6 @@ class MysqlInstanceRestore(MysqlRestoreBase):
         if not ret:
             log.error(f"Exec set restore all param failed. pid:{self._p_id} jobId:{self._job_id}")
             return False
-        if not is_clone_file_system(self.get_json_param()):
-            data_tmp_dir = os.path.join("/tmp", self._job_id)
-            exec_cp_cmd(copy_path, data_tmp_dir, is_check_white_list=False)
-            copy_path = data_tmp_dir
         progress_type = self._sub_job_id if self._sub_job_id else self._job_id
         self.write_progress_file(SubJobStatusEnum.RUNNING.value, 1, progress_type)
         log.debug(f"Get restore type: {restore_type}, log restore: {log_restore}")
