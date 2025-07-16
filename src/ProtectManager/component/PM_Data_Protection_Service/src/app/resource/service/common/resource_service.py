@@ -554,7 +554,7 @@ def summary_protection_resource(sub_types: List[str], token):
             resources.extend(get_redis_resource_protection_info(session, req_redis_sub_type_list, filters))
             req_clickhouse_sub_type_list = list(set(sub_types).intersection(clickhouse_sub_type_list))
             resources.extend(get_clickhouse_resource_protection_info(session, req_clickhouse_sub_type_list, filters))
-        log.debug("Get resources success.")
+        log.debug("djf Get resources success.")
     return convert_resource_to_summary_schema(resources)
 
 

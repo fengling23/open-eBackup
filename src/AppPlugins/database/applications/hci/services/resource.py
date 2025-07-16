@@ -1,0 +1,69 @@
+import os
+
+from common.exception.common_exception import ErrCodeException
+
+from hci.common.error_code import ErrorCode
+from hci.common.struct import SCP_AuthType, ScpAuthentication
+from hci.logger import log
+from hci.common.parse_param import parse_param_with_jsonschema
+from hci.common.utils import validate_auth_str, validate_ip_str, validate_port_str
+
+class ResourceSCP:
+    def __init__(self, pid):
+        self.pid = pid
+        self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
+        try:
+            self._body_param = parse_param_with_jsonschema(self.pid)
+            self._auth.id = pid
+            self.get_auth_info()
+        except ErrCodeException as e:
+            self.clean_auth_info()
+            raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
+        if not self._body_param:
+            raise Exception(f"Failed to parse job param file is none")
+
+    def get_auth_info(self):
+        """
+        从参数中获取hci的云管理平台scp地址
+        """
+        log.info("Start get_auth_info!!!")
+        self._auth.user_name = self._body_param.get("appEnv").get("extendInfo").get("user")
+        if not validate_auth_str(self._auth.user_name):
+            log.error(f"Validate user_name Failed! req_id:{self.pid}")
+            return False
+        self._auth.password = self._body_param.get("appEnv").get("extendInfo").get("password")
+        if not validate_auth_str(self._auth.password):
+            log.error(f"Validate password Failed! req_id:{self.pid}")
+            return False
+
+        self._auth.ak = self._body_param.get("appEnv").get("extendInfo").get("ak")
+        if not validate_auth_str(self._auth.ak):
+            log.error(f"Validate ak Failed! req_id:{self.pid}")
+            return False
+
+        self._auth.sk = self._body_param.get("appEnv").get("extendInfo").get("sk")
+        if not validate_auth_str(self._auth.sk):
+            log.error(f"Validate sk Failed! req_id:{self.pid}")
+            return False
+
+        self._auth.endpoint = self._body_param.get("appEnv").get("endpoint")
+        if not validate_ip_str(self._auth.endpoint):
+            log.error(f"Validate ip Failed! req_id:{self.pid}")
+            return False
+        self._auth.port = self._body_param.get("appEnv").get("port")
+        if not validate_port_str(self._auth.port):
+            log.error(f"Validate port Failed! req_id:{self.pid}")
+            return False
+        log.info("SUCCESS! get_auth_info")
+        return True
+
+    def clean_auth_info(self):
+        """
+        清理认证信息
+        """
+        log.info("Start clean_auth_info!!!")
+        self._auth.user_name = None
+        self._auth.password = None
+        self._auth.ak = None
+        self._auth.sk = None
+        log.info("SUCCESS! clean_auth_info")

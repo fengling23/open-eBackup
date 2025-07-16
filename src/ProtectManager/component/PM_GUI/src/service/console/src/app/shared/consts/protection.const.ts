@@ -114,7 +114,7 @@ export enum RetentionType {
   TEMPORARY_RESERVATION, // 临时保留
   SPECIFIED_DATE // 指定日期副本
 }
-
+// 废弃， 尽量少用
 // 资源大类
 export enum ResourceType {
   VM = 'VM',
@@ -160,7 +160,8 @@ export enum ResourceType {
   CLOUD_GROUP = 'CloudGroup',
   HCSProject = 'HCSProject',
   Virtualization = 'Virtualization',
-  VirtualPlatform = 'VirtualPlatform'
+  VirtualPlatform = 'VirtualPlatform',
+  HCI = 'HCI'
 }
 
 // 保护资源类型以及批量保护还是单个保护
@@ -212,7 +213,7 @@ export enum ApplicationTypeView {
   Specified
 }
 
-// 用于资源集的类型判断
+// 用于资源集的类型判断（新的）
 export enum ResourceSetType {
   VMware = 'VMware',
   CNware = 'CNware',
@@ -273,9 +274,11 @@ export enum ResourceSetType {
   LiveMount = 'LIVE_MOUNT_POLICY',
   Worm = 'PREVENT_EXTORTION_AND_WORM',
   Report = 'REPORT',
-  ReportSubscription = 'SCHEDULE_REPORT'
+  ReportSubscription = 'SCHEDULE_REPORT',
+  HCI = 'HCI'
 }
 
+// 用于资源集的类型（老的）
 export enum ApplicationType {
   Common = 'Common',
   AntDB = 'AntDB',
@@ -338,7 +341,8 @@ export enum ApplicationType {
   ObjectStorage = 'ObjectSet',
   CommonShare = 'CommonShare',
   ActiveDirectory = 'ADDS',
-  ApsaraStack = 'ApsaraStack'
+  ApsaraStack = 'ApsaraStack',
+  HCI="HCIVm"
 }
 
 export const allAppType = {
