@@ -532,7 +532,7 @@ spec:
       volumes:
         - name: osm-image
           hostPath:
-            path: /OSM/container_repo/DataBackup/image
+            path: /OSM/container_repo/MasterServer/image
         - name: protectengine-e-conf
           configMap:
             name: protectengine-e-conf

@@ -343,6 +343,22 @@
         "type": "string",
         "pattern": "^[a-zA-Z_0-9-]{0,64}$"
       },
+      "limits_mem": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "requests_mem": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "requests_cpu": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "limits_cpu": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
       "is_consistent": {
         "type": "string",
         "enum": [

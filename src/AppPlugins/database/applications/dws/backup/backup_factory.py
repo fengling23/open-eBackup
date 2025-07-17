@@ -11,7 +11,6 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-
 from dws.backup.cluster_backup import ClusterBackup
 from dws.backup.database_backup import DataBaseBackup
 from dws.backup.schema_backup import SchemaBackup

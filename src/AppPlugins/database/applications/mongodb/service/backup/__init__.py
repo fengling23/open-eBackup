@@ -147,3 +147,13 @@ class QueryJobPermission(BackupService):
 
     def get_steps(self):
         return []
+
+
+@JobManager.register(AllStepEnum.QUERY_SCAN_REPOSITORIES)
+class QueryScanRepositories(BackupService):
+    def __init__(self, job_manager, param_dict):
+        super().__init__(job_manager, param_dict)
+        self.need_report = False
+
+    def get_steps(self):
+        return [self.backup_manager.query_scan_repositories]
