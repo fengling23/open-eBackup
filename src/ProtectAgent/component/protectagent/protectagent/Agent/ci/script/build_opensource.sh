@@ -50,6 +50,12 @@ if [ "${systemtypeage}" != "ASAN" ];then
         sh ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
         if [ $? != 0 ]; then
             echo "Get open third party fail."
+            exit 1
+        fi
+        sh ${AGENT_HOME}/Agent/build/agent_prepare_platform.sh
+        if [ $? -ne 0 ]; then
+            echo "make open_src failed!"
+            exit 1
         fi
     fi
     cd ${AGENT_HOME}/
