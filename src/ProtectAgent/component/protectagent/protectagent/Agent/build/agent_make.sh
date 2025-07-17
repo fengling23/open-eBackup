@@ -640,7 +640,14 @@ main_enter
 
 main_result=$?
 
-compile_gcov_out
+if [ ${CLEAN} -eq 1 ]; then
+    echo "Do clean finish."
+elif [ ${main_result} -eq 0 ]; then
+    if [ ${AGENT} -eq 1 ] || [ ${SANCLIENT_PLUIN} -eq 1 ]; then
+        Create_python_executalbe_file
+    fi
+    compile_gcov_out
+fi
 
 if [ ${main_result} != 0 ]; then
     echo "#########################################################"
