@@ -151,6 +151,8 @@ def backup_tdsql(backup_param: BackupParam, backup_pwd, req_id, job_id, sub_id):
         return_code, out_str = exec_cmd_spawn(cmd, backup_pwd)
     if return_code != CMDResultInt.SUCCESS:
         set_failed_and_choose_node(file_name, node_info, req_id, job_id, sub_id)
+        out_str = check_output_result(out_str)
+        std_out = check_output_result(std_out)
         log.error(f"Execute command failed: {out_str}, std_out {std_out}.")
         return False
 
@@ -161,6 +163,19 @@ def backup_tdsql(backup_param: BackupParam, backup_pwd, req_id, job_id, sub_id):
         return False
     after_backup(file_name, node_info)
     return True
+
+
+def check_output_result(out_str):
+    if out_str:
+        index = out_str.find("password:")
+        if index != -1:
+            next_index = out_str[index:].find(', ')
+            replace_str = out_str[index: index + next_index]
+            if replace_str:
+                out_str = out_str.replace(replace_str, "******")
+            else:
+                out_str = out_str.replace(out_str[index:], "******")
+    return out_str
 
 
 def exec_cmd_spawn(cmd, passwd):
@@ -513,15 +528,15 @@ def request_post(url, body, headers):
     return True, ret_body, ret_headers
 
 
-def exec_mysql_sql(user, pwd, socket, sql_str):
+def exec_mysql_sql(user, pwd, host, port, sql_str):
     try:
-        mysql_conn = pymysql.connect(user=user, password=pwd, unix_socket=socket)
+        mysql_conn = pymysql.connect(user=user, password=pwd, host=host, port=int(port))
         cursor = mysql_conn.cursor()
         cursor.execute(sql_str)
         results = cursor.fetchall()
         mysql_conn.close()
-    except Exception:
-        log.error(f"execute sql {sql_str} failed!")
+    except Exception as ex:
+        log.error(f"execute sql {sql_str} failed!, ex: {ex}.")
         return False, {}
     return True, results
 
@@ -568,15 +583,15 @@ def set_failed_and_choose_node(file_name, node_info, req_id, job_id, sub_id):
         report_message(req_id, job_id, sub_id, nodes, "warn")
 
 
-def check_priv_is_ok(user, pwd, socket, mysql_version):
-    log.info(f"check_priv_is_ok mysql_version:{mysql_version}")
+def check_priv_is_ok(user, pwd, host, port, mysql_version):
+    log.info(f"check_priv_is_ok mysql_version:{mysql_version}, host: {host}, port: {port}")
     tdsql_config = get_tdsql_config()
-    need_privs = tdsql_config.get('needPrivs').get(mysql_version)
+    need_privs = tdsql_config.get('needPrivs').get(mysql_version, [])
     priv_ips = ["%", "localhost", "127.0.0.1"]
     for priv_ip in priv_ips:
         cnt = 0
         priv_cmd = f"show grants for '{user}'@'{priv_ip}';"
-        ret, output = exec_mysql_sql(user, pwd, socket, priv_cmd)
+        ret, output = exec_mysql_sql(user, pwd, host, port, priv_cmd)
         if not ret:
             continue
         for iter_priv in need_privs:
@@ -676,6 +691,7 @@ def get_version_path(db_version):
     if db_version and '-' in db_version:
         mysql_version = db_version.split('-')[0]
         tdsql_config = get_tdsql_config()
+        log.info(f"get_version_path mysql_version {mysql_version}")
         version_path = tdsql_config.get('versionPath').get(mysql_version, '')
     else:
         version_path = default_version_path
@@ -726,7 +742,7 @@ def generate_backup_cmd(backup_type, backup_param, base_dir):
     return cmd
 
 
-def exec_sql(user, passwd, connect_param: ConnectParam, sql_str):
+def exec_sql(user, passwd, connect_param: ConnectParam, sql_str, param=''):
     if not passwd:
         return False, "get passwd failed"
     try:
@@ -742,10 +758,15 @@ def exec_sql(user, passwd, connect_param: ConnectParam, sql_str):
             return False, MysqlExecSqlError.ERROR_ACCESS_DENINED
         return False, "exec_sql raise except"
     cursor = mysql_connection.cursor()
-    cursor.execute(sql_str)
+    if not param:
+        cursor.execute(sql_str)
+    else:
+        cursor.execute(sql_str, param)
+    mysql_connection.commit()
     results = cursor.fetchall()
     log.info(f"exec_sql success results {results}")
     mysql_connection.close()
+    cursor.close()
     return True, results
 
 
@@ -756,15 +777,33 @@ def get_online_data_nodes(data_nodes, oss_url, set_id, job_type, pid):
     ip_port_list = []
     for instance in instance_list:
         for db in dict(instance).get("db"):
-            ip_port_str = str(db.get("ip")) + ":" + str(db.get("port"))
-            ip_port_list.append(ip_port_str)
+            get_ip_port_list(db, ip_port_list, job_type)
     log.info(f"get_online_data_nodes ip_port_list {ip_port_list}")
-    for data_node in data_nodes:
-        ip_port_str = str(data_node.get("ip")) + ":" + str(data_node.get("port"))
-        if ip_port_str in ip_port_list:
-            nodes.append(data_node)
+    get_nodes(data_nodes, ip_port_list, nodes, job_type)
     log.info(f"get_online_data_nodes nodes {nodes}")
     return nodes
+
+
+def get_nodes(data_nodes, ip_port_list, nodes, job_type):
+    for data_node in data_nodes:
+        ip_port_str = str(data_node.get("ip")) + ":" + str(data_node.get("port"))
+        if job_type == "backup":
+            if data_node.get("linkStatus") == '0':
+                continue
+            if ip_port_str in ip_port_list:
+                nodes.append(data_node)
+        else:
+            if ip_port_str in ip_port_list:
+                nodes.append(data_node)
+
+
+def get_ip_port_list(db, ip_port_list, job_type):
+    ip_port_str = str(db.get("ip")) + ":" + str(db.get("port"))
+    if job_type == "backup":
+        if int(db.get('alive')) == 0:
+            ip_port_list.append(ip_port_str)
+    else:
+        ip_port_list.append(ip_port_str)
 
 
 def report_label_prompt(job_info: JobInfo, log_info):
