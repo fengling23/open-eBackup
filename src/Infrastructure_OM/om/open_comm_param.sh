@@ -1,5 +1,4 @@
 #!/bin/bash
-om_version=1.0
 om_name="om"
 gaussdb_version="505.1.0.SPC0800.B001"
 postgresql_version="15.2"
