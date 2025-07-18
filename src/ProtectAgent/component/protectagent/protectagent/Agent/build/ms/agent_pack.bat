@@ -170,7 +170,7 @@ COPY /Y %SOURCE_FILE_DIR%\bat\thirdparty\sample\*                    %PACKAGE_FI
 COPY /Y %SOURCE_FILE_DIR%\CustomScripts\Windows\*                    %PACKAGE_FILE_DIR%\bin\thirdparty\
 COPY /Y %SOURCE_FILE_DIR%\bat\thirdparty\rd_user\*                    %PACKAGE_FILE_DIR%\bin\thirdparty\rd_user\
 
-COPY /Y %AGENTPATH%third_party_groupware\msvc80\lib\*               %PACKAGE_FILE_DIR%\bin\
+COPY /Y %AGENTPATH%open_src\vc_redist\*               %PACKAGE_FILE_DIR%\bin\
 
 COPY /Y %AGENTPATH%open_src\openssl\out32\bin\openssl.exe               %PACKAGE_FILE_DIR%\bin\
 COPY /Y %AGENTPATH%open_src\openssl\apps\openssl.cnf                %PACKAGE_FILE_DIR%\conf\
