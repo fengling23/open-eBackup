@@ -39,9 +39,17 @@ set SYS_ARCH_3RD=x64
 
 call :GetThridParty "%~1"
 if %ERRORLEVEL% NEQ 0 (
-    echo "No found open 3rd."
+    echo "Get third party fail."
     exit /b 1
 )
+echo "Get third party success."
+
+call :GetVcRedist "%~1"
+if %ERRORLEVEL% NEQ 0 (
+    echo "Get vc_redist fail."
+    exit /b 1
+)
+echo "Get vc_redist success."
 
 endlocal
 goto :EOF
@@ -81,9 +89,14 @@ goto :EOF
         exit /b 1
     )
 	echo "Extract open 3rd success."
-	
-	echo "GetThridParty success."
+
 	exit /b 0
+
+:GetVcRedist
+    set binary_path=%~1
+    set win_third_path=%binary_path%\ThirdParty\%SYS_NAME_3RD%\%SYS_ARCH_3RD%\third_party_groupware
+    xcopy /y /e %binary_path%\vc_redist %AGENT_OPEN_SRC_PATH%
+    exit /b 0
 
 :Check_open_src_packages
     echo "Checking the open source package. Please wait..."
