@@ -33,8 +33,8 @@ function build_image() {
 
     mkdir -p "${PM_MS_DIR}/tmp/$MS_NAME/"
 
-    if [ -f "${OM_PATH}/pkg/$MS_NAME.tar.gz" ]; then
-        cp -rf "${OM_PATH}/pkg/${MS_NAME}.tar.gz"  "${PM_MS_DIR}/tmp/$MS_NAME/"
+    if [ -f "${OM_PATH}/pkg/om-*.tar.gz" ]; then
+        cp -rf "${OM_PATH}/pkg/om-*.tar.gz"  "${PM_MS_DIR}/tmp/$MS_NAME/"
         if [ $? -ne 0 ]; then
             echo "copy $MS_NAME.tar.gz failed"
             exit 1
