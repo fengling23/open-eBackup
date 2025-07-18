@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+# _*_ coding:utf-8 _*_
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.

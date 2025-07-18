@@ -11,6 +11,11 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+"""
+对应 ProtectAgent/Agent/src/src/servicecenter/thrift/ApplicationProtectBaseDataType.thrift
+通过别名适配 AppPlugins_GeneralDB\plugins\database\src\common\trjsontostruct.h
+"""
+
 from enum import Enum
 from typing import Optional
 

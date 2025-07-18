@@ -16,7 +16,6 @@
 ########################################
 set -x
 CURRENT_PATH=$(cd `dirname $0`; pwd)
-sed -i "s/^om_version=.*/om_version=${MS_IMAGE_TAG}/g" $CURRENT_PATH/commParam.sh
 source $CURRENT_PATH/commParam.sh
 PM_MS_DIR=${CURRENT_PATH}/..
 LCRP_XML_PATH=${PM_MS_DIR}/conf
@@ -33,9 +32,6 @@ function down_package_from_cmc()
     mkdir -p requirements
     cd requirements
     pip3 download -r ${PM_MS_DIR}/build/requirements.txt
-    # 利用lcrp命令从cmc下载库
-    #cd ${LCRP_XML_PATH}
-    #lcrp.sh d om_dependency_cmc.xml "agentpath:${PM_MS_DIR}/package/3rd" "deppath:${PM_MS_DIR}/dependency.json"
     #artget下载依赖
     cd ${LCRP_XML_PATH}
     artget pull -d om_dependency_cmc.xml -ap ${PM_MS_DIR}/package/3rd -user ${cmc_user} -pwd ${cmc_pwd}
@@ -168,10 +164,10 @@ function build_pkg()
     find "${PM_MS_DIR}/package/src" -type f -name "*.py" | xargs chmod 550
 
     chmod 750 package
-    tar -czf ${om_name}-${om_version}.tar.gz package/
+    tar -czf ${om_name}.tar.gz package/
     mkdir -p ${OM_PATH}
     mkdir -p ${OM_PATH}/pkg
-	  cp -f ${PM_MS_DIR}/${om_name}-${om_version}.tar.gz ${OM_PATH}/pkg/
+	  cp -f ${PM_MS_DIR}/${om_name}.tar.gz ${OM_PATH}/pkg/
 	  if [ $? -ne 0 ]; then
     echo "cp om tar.gz to WORKSPACE failed"
     exit 1
