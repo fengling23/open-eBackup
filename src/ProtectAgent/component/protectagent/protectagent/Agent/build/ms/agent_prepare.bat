@@ -95,7 +95,7 @@ goto :EOF
 :GetVcRedist
     set binary_path=%~1
     set win_third_path=%binary_path%\ThirdParty\%SYS_NAME_3RD%\%SYS_ARCH_3RD%\third_party_groupware
-    xcopy /y /e %binary_path%\vc_redist %AGENT_OPEN_SRC_PATH%
+    xcopy /y /e %win_third_path%\vc_redist %AGENT_OPEN_SRC_PATH%\
     exit /b 0
 
 :Check_open_src_packages
