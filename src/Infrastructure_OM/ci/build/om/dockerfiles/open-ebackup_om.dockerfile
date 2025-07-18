@@ -3,7 +3,6 @@
 FROM open-ebackup-1.0:base
 
 # om版本
-ENV OM_VERSION 1.6.RC2.010
 ENV PSYCOPG_VERSION 2_9_1
 ENV SQLALCHEMY_VERSION 1.4.49
 
@@ -14,7 +13,7 @@ WORKDIR /opt/om
 RUN rm -f /usr/bin/kmcdecrypt
 
 # 添加om安装包目录
-ADD om-${OM_VERSION}.tar.gz /opt/om
+ADD om-*.tar.gz /opt/om
 
 WORKDIR /opt/om/package
 
