@@ -43,7 +43,11 @@ PrepareDir()
 	MakeDir Plugins
 	MakeDir tmp_zip
 
-	MakeDir final_pkg
+	if [ -d "final_pkg" ]; then
+		rm -rf final_pkg/*
+	else
+		MakeDir final_pkg
+	fi
 	MakeDir final_pkg/ProtectClient-e
 	MakeDir final_pkg/third_party_software
 	MakeDir final_pkg/PackageScript
@@ -63,7 +67,7 @@ Clean()
 
 PreparePackageRule()
 {
-	cp -rf Agent/ci/script/PackingRules/* ${FINAL_PKG_PATH}/package
+	cp -rf Agent/ci/PackingRules/* ${FINAL_PKG_PATH}/package
 }
 
 PreparePlugins()
