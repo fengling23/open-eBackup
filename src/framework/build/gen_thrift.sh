@@ -50,6 +50,7 @@ generate_thrift_cpp()
 
 main()
 {
+    echo "===============start gen thrift file ==============="
     local type="$1"
     if [ "X$type" == Xclean ];then
         log_echo "DEBUG" "Begin to clean thrift cpp folder"
@@ -65,6 +66,7 @@ main()
         ls -1 ${THRIFT_CPP_DIR}/*.skeleton.cpp | xargs -I{} rm -f {}
     fi
     log_echo "INFO" "Finish to generate thrift cpp files"
+    echo "===============Finsh gen thrift file ==============="
 }
 
 main "$@"
