@@ -1,0 +1,94 @@
+/*
+* Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+* Description: channel manager
+* Author: d30071785
+* Create: 2025-01-02
+*/
+
+// ChannelManager.cpp
+#include "ChannelManager.h"
+#include <iostream>
+#include <sstream>
+#include "log/Log.h"
+using namespace std;
+
+size_t DEFAULT_CHANNEL_NUM = 10;
+
+namespace NasChannelManager {
+
+ChannelManager& ChannelManager::GetInstance()
+{
+    static ChannelManager instance;
+    return instance;
+}
+
+ChannelManager::ChannelManager() = default;
+
+// add subJobId to jobId
+void ChannelManager::AddSubJob(const std::string& jobId, const std::string& subJobId)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    std::unordered_set<std::string>& subJobs = m_subJobs[jobId]; //  subjob set of jobId
+
+    // 检查是否已经存在
+    if (subJobs.find(subJobId) != subJobs.end()) {
+        INFOLOG("SubJob ID: %s already exists in Job ID: %s.", subJobId.c_str(), jobId.c_str());
+        return; // 已存在，不需要添加
+    }
+
+    subJobs.insert(subJobId);
+    INFOLOG("Insert job to channel map success, jobId: %s, subJobId:%s, Curent size: %d",
+            jobId.c_str(), subJobId.c_str(), subJobs.size());
+}
+
+// 移除subJobId
+void ChannelManager::RemoveSubJob(const std::string& jobId, const std::string& subJobId)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_subJobs.find(jobId);
+    if (it != m_subJobs.end()) {
+        size_t erasedCount = it->second.erase(subJobId);
+        INFOLOG("Remove job from channel map, jobId: %s, subJobId: %s, Curent size: %d",
+                jobId.c_str(), subJobId.c_str(), it->second.size());
+        // 如果子任务集合为空，删除jobId
+        if (it->second.empty()) {
+            m_subJobs.erase(it);
+            INFOLOG("Job ID: %s has no SubJob IDs, remove it.", jobId.c_str());
+        }
+    }
+}
+
+int ChannelManager::GetSubJobCount(const std::string& jobId)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_subJobs.find(jobId);
+    if (it != m_subJobs.end()) {
+        return it->second.size();
+    }
+    return 0; // jobId not found
+}
+
+bool ChannelManager::AcceptSubJob(const std::string& jobId, const std::string& subJobId,
+                                  const std::string& numOfChannels)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    size_t limit;
+    try {
+        stringstream sstream(numOfChannels);
+        sstream >> limit;
+    } catch (const std::exception& e) {
+        WARNLOG("switch string to int for limit channel num failed, err: %s", WIPE_SENSITIVE(e.what()));
+        limit = DEFAULT_CHANNEL_NUM;
+    } catch (...) {
+        WARNLOG("switch string to int for limit channel num failed, unknown error");
+        limit = DEFAULT_CHANNEL_NUM;
+    }
+
+    std::unordered_set<std::string>& subJobs = m_subJobs[jobId]; //  subjob set of jobId
+    size_t currentSize = subJobs.size();
+    if (currentSize < limit) {
+        return true; //  允许
+    }
+    return false; //  拒绝
+}
+}

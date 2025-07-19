@@ -7,35 +7,49 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\plugins\file\src\common\application\ApplicationManager.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\common\host\HostCommonService.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\common\host\OsIdentifier.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\common\host\ConcurrentTaskManager.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\component\statistics\ShareResourceManager.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\file_resource\AppService.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_backup\HostBackup.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_index\HostIndex.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_archive\HostArchiveRestore.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_archive\ArchiveClient.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_archive\ArchiveDownloadFile.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_livemount\HostCancelLivemount.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\file_resource\Win32Handler.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_livemount\HostLivemount.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\host_restore\HostRestore.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\snapshot_provider\DeviceMount.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\snapshot_provider\FsDevice.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\snapshot_provider\VssClient.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\file_service\snapshot_provider\VssSnapshotProvider.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\job\CommonJobFactory.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\job\FilePlugin.cpp" />
-    <ClCompile Include="..\..\..\plugins\file\src\utils\PluginUtilities.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\application\ApplicationManager.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\host\HostCommonService.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\host\OsIdentifier.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\host\ConcurrentTaskManager.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\component\statistics\ShareResourceManager.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\file_resource\AppService.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_backup\HostBackup.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_index\HostIndex.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_archive\HostArchiveRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_archive\ArchiveClient.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_archive\ArchiveDownloadFile.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_livemount\HostCancelLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\file_resource\Win32Handler.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_livemount\HostLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\host_restore\HostRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\snapshot_provider\DeviceMount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\snapshot_provider\FsDevice.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\snapshot_provider\VssClient.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\snapshot_provider\VssSnapshotProvider.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_backup\VolumeBackup.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_backup\WinVolumeBackup.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_index\VolumeIndex.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_index\WinVolumeIndex.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_restore\VolumeRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_restore\WinVolumeRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_restore\VolumeFileGranularRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_restore\WinVolumeFileGranularRestore.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_livemount\VolumeLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_livemount\WinVolumeLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_livemount\VolumeCancelLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\volume_livemount\WinVolumeCancelLivemount.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\volume\VolumeCommonService.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\job\CommonJobFactory.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\job\FilePlugin.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\job\ChannelManager.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\utils\PluginUtilities.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\BCD.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\Registry.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\WMI.cpp" />
     </ItemGroup>
       <ItemGroup>
       <ProjectReference Include="..\FS_Backup\FS_Backup.vcxproj">
         <Project>{da2f7c49-4d58-481b-8a30-ed121c09766e}</Project>
-      </ProjectReference>
-      <ProjectReference Include="..\FS_Scanner\FS_Scanner.vcxproj">
-        <Project>{f971da65-2ee3-4ba8-aeb9-fa973cc49f7c}</Project>
       </ProjectReference>
     </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -102,27 +116,34 @@
                                     ..\..\..\FS_Backup\src\model;
                                     ..\..\..\FS_Backup\src\service;
                                     ..\..\..\FS_Backup\src\common;
+                                    ..\..\..\FS_Backup\src\volume;
+                                    ..\..\..\FS_Backup\src\volume\common;
                                     ..\..\..\FS_Backup\src\component\copy\service;
-                                    ..\..\..\FS_Scanner\localhost_src\interface;
-                                    ..\..\..\FS_Scanner\localhost_src;
-                                    ..\..\..\FS_Scanner\localhost_src\model;
-                                    ..\..\..\FS_Scanner\localhost_src\filter;
-                                    ..\..\..\plugins\file\src;
-                                    ..\..\..\plugins\file\src\component;
-                                    ..\..\..\plugins\file\src\file_service;
-                                    ..\..\..\plugins\file\src\common;
-                                    ..\..\..\plugins\file\src\utils;
-                                    ..\..\..\plugins\file\src\common\constant;
-                                    ..\..\..\plugins\file\src\common\application;
-                                    ..\..\..\plugins\file\src\common\host;
-                                    ..\..\..\plugins\file\src\component\statistics;
-                                    ..\..\..\plugins\file\src\file_service\host_backup;
-                                    ..\..\..\plugins\file\src\file_service\host_archive;
-                                    ..\..\..\plugins\file\src\file_service\host_index;
-                                    ..\..\..\plugins\file\src\file_service\host_livemount;
-                                    ..\..\..\plugins\file\src\file_service\host_restore;
-                                    ..\..\..\plugins\file\src\file_service\host_resource;
-                                    ..\..\..\plugins\file\src\file_service\snapshot_provider;
+                                    ..\..\..\FS_Scanner\include\interface;
+                                    ..\..\..\FS_Scanner\include;
+                                    ..\..\..\FS_Scanner\include\model;
+                                    ..\..\..\FS_Scanner\include\filter;
+                                    ..\..\..\AppPlugins\file\src;
+                                    ..\..\..\AppPlugins\file\src\component;
+                                    ..\..\..\AppPlugins\file\src\file_service;
+                                    ..\..\..\AppPlugins\file\src\common;
+                                    ..\..\..\AppPlugins\file\src\utils;
+                                    ..\..\..\AppPlugins\file\src\utils\win32;
+                                    ..\..\..\AppPlugins\file\src\common\constant;
+                                    ..\..\..\AppPlugins\file\src\common\application;
+                                    ..\..\..\AppPlugins\file\src\common\host;
+                                    ..\..\..\AppPlugins\file\src\common\volume;
+                                    ..\..\..\AppPlugins\file\src\component\statistics;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_backup;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_archive;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_index;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_livemount;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_restore;
+                                    ..\..\..\AppPlugins\file\src\file_service\host_resource;
+                                    ..\..\..\AppPlugins\file\src\file_service\snapshot_provider;
+                                    ..\..\..\AppPlugins\file\src\file_service\volume_backup;
+                                    ..\..\..\AppPlugins\file\src\file_service\volume_restore;
+                                    ..\..\..\AppPlugins\file\src\file_service\volume_livemount;
       </AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4716;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <BufferSecurityCheck>true</BufferSecurityCheck>
@@ -135,7 +156,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalLibraryDirectories>..\..\bin\bin</AdditionalLibraryDirectories>
-      <AdditionalDependencies>VssApi.lib;log_util.lib;system.lib;jsoncppobj.lib;metafile_parser.lib;config_reader_util.lib;parser.lib;common_util.lib;basic_job.lib;FS_Backup.lib;FS_Scanner.lib;rpc.lib;thrift_interface.lib;thrift_client.lib;thrift_server.lib;securec.lib;libssl.lib;libcrypto.lib;agentsdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>VssApi.lib;log_util.lib;system.lib;jsoncppobj.lib;metafile_parser.lib;config_reader_util.lib;parser.lib;common_util.lib;basic_job.lib;FS_Backup.lib;FS_Scanner.lib;rpc.lib;thrift_interface.lib;thrift_client.lib;thrift_server.lib;securec.lib;libssl.lib;libcrypto.lib;agentsdk.lib;Wbemuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
