@@ -22,9 +22,9 @@ else
 fi
 APPLICATIONS_BUILD_PATH="${DATABASE_PATH}/applications/build"
 PLUGINS_PATH="${DATABASE_PATH%/*}"
-FRAMEWORK_PATH="${PLUGINS_PATH%/*}/AppPlugins/common/framework"
-MODULE_PATH="${PLUGINS_PATH%/*}/AppPlugins/common/Module"
-OUTPUT_PKG_PATH="${PLUGINS_PATH%/*}/AppPlugins/common/framework/output_pkg"
+FRAMEWORK_PATH="${PLUGINS_PATH%/*}/framework"
+MODULE_PATH="${PLUGINS_PATH%/*}/Module"
+OUTPUT_PKG_PATH="${PLUGINS_PATH%/*}/framework/output_pkg"
 
 # open-eBackup-bin
 OPEN_OBLIGATION_ROOT_PATH=${binary_path}
@@ -262,74 +262,74 @@ copy_file() {
         cp -rf ${DATABASE_PATH}/conf/plugin_*.json ${OUTPUT_PKG_PATH}/conf
     fi
 
-    # # 2、copy so file
-    # if [ ! -f ${DATABASE_PATH}/lib/libdatabase* ]; then
-    #     echo "The generaldb plugin so file cannot be found."
-    #     exit 1
-    # else
-    #     cp -rf ${DATABASE_PATH}/lib/libdatabase* ${OUTPUT_PKG_PATH}/lib/service
-    # fi
+    # 2、copy so file
+    if [ ! -f ${DATABASE_PATH}/lib/libdatabase* ]; then
+        echo "The generaldb plugin so file cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/lib/libdatabase* ${OUTPUT_PKG_PATH}/lib/service
+    fi
 
-    # if [ "${SYS_NAME}" != "AIX" ]; then
-    #     if ! ls ${MODULE_PATH}/third_open_src/libevent_rel/lib/libevent-* 1>/dev/null 2>&1; then
-    #         echo "The libevent so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/libevent_rel/lib/libevent-* ${OUTPUT_PKG_PATH}/lib
-    #     fi
+    if [ "${SYS_NAME}" != "AIX" ]; then
+        if ! ls ${MODULE_PATH}/third_open_src/libevent_rel/lib/libevent-* 1>/dev/null 2>&1; then
+            echo "The libevent so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/libevent_rel/lib/libevent-* ${OUTPUT_PKG_PATH}/lib
+        fi
 
-    #     if ! ls ${MODULE_PATH}/third_open_src/openssl_rel/lib/libssl.so* 1>/dev/null 2>&1; then
-    #         echo "The libssl so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/openssl_rel/lib/libssl.so* ${OUTPUT_PKG_PATH}/lib/3rd
-    #     fi
+        if ! ls ${MODULE_PATH}/third_open_src/openssl_rel/lib/libssl.so* 1>/dev/null 2>&1; then
+            echo "The libssl so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/openssl_rel/lib/libssl.so* ${OUTPUT_PKG_PATH}/lib/3rd
+        fi
 
-    #     if ! ls ${MODULE_PATH}/third_open_src/curl_rel/lib/libcurl.so* 1>/dev/null 2>&1; then
-    #         echo "The libcurl so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/curl_rel/lib/libcurl.so* ${OUTPUT_PKG_PATH}/lib/3rd
-    #     fi
+        if ! ls ${MODULE_PATH}/third_open_src/curl_rel/lib/libcurl.so* 1>/dev/null 2>&1; then
+            echo "The libcurl so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/curl_rel/lib/libcurl.so* ${OUTPUT_PKG_PATH}/lib/3rd
+        fi
 
-    #     if ! ls ${MODULE_PATH}/third_open_src/openssl_rel/lib/libcrypto.so* 1>/dev/null 2>&1; then
-    #         echo "The libcrypto so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/openssl_rel/lib/libcrypto.so* ${OUTPUT_PKG_PATH}/lib/3rd
-    #     fi
+        if ! ls ${MODULE_PATH}/third_open_src/openssl_rel/lib/libcrypto.so* 1>/dev/null 2>&1; then
+            echo "The libcrypto so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/openssl_rel/lib/libcrypto.so* ${OUTPUT_PKG_PATH}/lib/3rd
+        fi
 
-    #     if ! ls ${MODULE_PATH}/platform/KMCv3_infra_rel/lib/libkmcv3.so 1>/dev/null 2>&1; then
-    #         echo "The libkmcv3 so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/platform/KMCv3_infra_rel/lib/libkmcv3.so ${OUTPUT_PKG_PATH}/lib
-    #     fi
+        if ! ls ${MODULE_PATH}/platform/KMCv3_infra_rel/lib/libkmcv3.so 1>/dev/null 2>&1; then
+            echo "The libkmcv3 so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/platform/KMCv3_infra_rel/lib/libkmcv3.so ${OUTPUT_PKG_PATH}/lib
+        fi
 
-    #     if ! ls ${MODULE_PATH}/third_open_src/c-ares_rel/lib/libcares.so* 1>/dev/null 2>&1; then
-    #         echo "The libcares so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/c-ares_rel/lib/libcares.so* ${OUTPUT_PKG_PATH}/lib/3rd
-    #     fi
+        if ! ls ${MODULE_PATH}/third_open_src/c-ares_rel/lib/libcares.so* 1>/dev/null 2>&1; then
+            echo "The libcares so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/c-ares_rel/lib/libcares.so* ${OUTPUT_PKG_PATH}/lib/3rd
+        fi
 
-    #     if ! ls ${MODULE_PATH}/third_open_src/libssh2_rel/lib/libssh2.so* 1>/dev/null 2>&1; then
-    #         echo "The libssh2 so file cannot be found."
-    #         exit 1
-    #     else
-    #         cp -rf ${MODULE_PATH}/third_open_src/libssh2_rel/lib/libssh2.so* ${OUTPUT_PKG_PATH}/lib/3rd
-    #     fi
-    # fi
+        if ! ls ${MODULE_PATH}/third_open_src/libssh2_rel/lib/libssh2.so* 1>/dev/null 2>&1; then
+            echo "The libssh2 so file cannot be found."
+            exit 1
+        else
+            cp -rf ${MODULE_PATH}/third_open_src/libssh2_rel/lib/libssh2.so* ${OUTPUT_PKG_PATH}/lib/3rd
+        fi
+    fi
 
-    # # 3、copy other conf file
-    # cp -rf ${DATABASE_PATH}/conf/*.conf ${OUTPUT_PKG_PATH}/conf
+    # 3、copy other conf file
+    cp -rf ${DATABASE_PATH}/conf/*.conf ${OUTPUT_PKG_PATH}/conf
 
-    # # 4、copy hcpconf.ini
-    # if [ ! -f ${DATABASE_PATH}/conf/hcpconf.ini ]; then
-    #     echo "The hcpconf.ini file cannot be found."
-    # else
-    #     cp -rf ${DATABASE_PATH}/conf/hcpconf.ini ${OUTPUT_PKG_PATH}/conf
-    # fi
+    # 4、copy hcpconf.ini
+    if [ ! -f ${DATABASE_PATH}/conf/hcpconf.ini ]; then
+        echo "The hcpconf.ini file cannot be found."
+    else
+        cp -rf ${DATABASE_PATH}/conf/hcpconf.ini ${OUTPUT_PKG_PATH}/conf
+    fi
 
     # 5、copy install.sh
     if [ ! -f ${DATABASE_PATH}/install/install.sh ]; then
@@ -355,22 +355,70 @@ copy_file() {
         cp -rf ${DATABASE_PATH}/build/python/python_env.sh ${OUTPUT_PKG_PATH}/install
     fi
 
-    # # 8、copy rpc tool file
-    # if [ ! -f ${DATABASE_PATH}/bin/dbrpctool ]; then
-    #     echo "The dbrpctool cannot be found."
-    #     exit 1
-    # else
-    #     cp -rf ${DATABASE_PATH}/bin/dbrpctool ${OUTPUT_PKG_PATH}/bin
-    # fi
-    # if [ ! -f ${DATABASE_PATH}/src//tools/script/rpctool.sh ]; then
-    #     echo "The dbrpctool script cannot be found."
-    #     exit 1
-    # else
-    #     cp -rf ${DATABASE_PATH}/src//tools/script/rpctool.sh ${OUTPUT_PKG_PATH}/bin
-    # fi
+    # 8、copy rpc tool file
+    if [ ! -f ${DATABASE_PATH}/bin/dbrpctool ]; then
+        echo "The dbrpctool cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/bin/dbrpctool ${OUTPUT_PKG_PATH}/bin
+    fi
+    if [ ! -f ${DATABASE_PATH}/src//tools/script/rpctool.sh ]; then
+        echo "The dbrpctool script cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/src//tools/script/rpctool.sh ${OUTPUT_PKG_PATH}/bin
+    fi
+
+        # 9、copy backint
+    if [ "${SYS_NAME}" = "AIX" ]; then
+        return 0
+    fi  
+    mkdir -p ${OUTPUT_PKG_PATH}/bin/backint/lib
+    if [ ! -f ${DATABASE_PATH}/bin/backint ]; then
+        echo "The backint file cannot be found."
+    else
+        cp ${DATABASE_PATH}/bin/backint ${OUTPUT_PKG_PATH}/bin/backint
+        cp ${DATABASE_PATH}/src/applications/backint/backint.conf ${OUTPUT_PKG_PATH}/bin/backint
+        cp ${DATABASE_PATH}/src/applications/backint/backint.sh ${OUTPUT_PKG_PATH}/bin/backint
+
+    #10、 copy libs deps by backint
+    THIRD_LIBS_PATH=${MODULE_PATH}/third_open_src
+    cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_atomic.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+    cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_filesystem.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+    cp -rf ${THIRD_LIBS_PATH}/jsoncpp_rel/libs/libjsoncpp.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+
+    cp -rf ${MODULE_PATH}/platform/SecureCLib_rel/lib/libsecurec.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+    cp ${MODULE_PATH}/lib/libcommon_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+    cp ${MODULE_PATH}/lib/libconfig_reader_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+    cp ${MODULE_PATH}/lib/liblog_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+    fi  
+
+    # 11、copy scan_repo.py
+    if [ ! -f ${DATABASE_PATH}/src/tools/script/scan_repos.py ]; then
+        echo "The scan_repos script cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/src/tools/script/scan_repos.py ${OUTPUT_PKG_PATH}/bin
+    fi  
+
+    # 12、copy app bin
+    if [ ! -d ${DATABASE_PATH}/applications ]; then
+        echo "The applications cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/applications/* ${OUTPUT_PKG_PATH}/bin/applications
+    fi  
+    
+    # 13、copy conf
+    if [ ! -d ${DATABASE_PATH}/conf ]; then
+        echo "The conf cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/applications/conf/* ${OUTPUT_PKG_PATH}/conf
+    fi
 
     if [ "${SYS_NAME}" != "AIX" ]; then
-        # 9、copy internal agent python requirements.txt
+        # 14、copy internal agent python requirements.txt
         if [ ! -f ${DATABASE_PATH}/install/requirements.txt ]; then
             echo "The requirements.txt file cannot be found."
             exit 1
@@ -658,8 +706,9 @@ main() {
     echo "#######################################################################################################"
     echo "Start pack GeneralDbPlugin."
     echo "#######################################################################################################"
+    # execute_build_script
 
-    create_dir
+    # create_dir
 
     # download_python3_pluginFrame
 
@@ -667,15 +716,13 @@ main() {
 
     # download_suse11_boost
 
-    copy_file
+    # copy_file
 
     # download_and_pack_module
 
     # download_and_pack_scanner
 
     # download_and_pack_backup
-
-    # copy_app_binary
 
     execute_pack_script
 
