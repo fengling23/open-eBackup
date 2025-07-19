@@ -128,7 +128,6 @@ PackLibcryptSO()
 
 PackLibSecurecSo()
 {
-    sys_arch=`uname -p`
     LIB_SECUREC_SO=`ls ${OPEN_PLATFORM_DIR}/securec/libsecurec.so*`
     if [ -f "${LIB_SECUREC_SO}" ]; then 
         /bin/cp -rf "${LIB_SECUREC_SO}" "${AGENT_ROOT}/bin"
