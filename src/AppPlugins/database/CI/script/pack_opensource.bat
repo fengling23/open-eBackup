@@ -16,7 +16,7 @@ setlocal enableextensions
 set Drive=%~d0
 set CurBatPath=%~dp0
 set PACK_LOG="%CurBatPath%CI_PACK.log"
-set BASE_PATH=%CurBatPath%..\..\plugins\database\
+set BASE_PATH=%CurBatPath%..\..\
 echo BASE_PATH is %BASE_PATH% >> %PACK_LOG%
 set APPLICATIONS_BUILD_PATH=%BASE_PATH%applications\build
 set FRAMEWORK_PATH=%BASE_PATH%..\..\framework
@@ -25,14 +25,14 @@ set OUTPUT_PKG_PATH=%BASE_PATH%..\..\framework\output_pkg
 set PLUGINS_ROOT_PATH=%CurBatPath%..\..\..\
 
 rem open-source-obligation
-set OPEN_OBLIGATION_ROOT_PATH=%CurBatPath%..\..\..\..\..\..\open-source-obligation
-set OPEN_OBLIGATION_TRDPARTY_PATH=%OPEN_OBLIGATION_ROOT_PATH%\ThirdParty
-set OPEN_OBLIGATION_PLUGIN_PATH=%OPEN_OBLIGATION_ROOT_PATH%\Plugin
+set open_source_obligation_path=%1
+set OPEN_OBLIGATION_TRDPARTY_PATH=%open_source_obligation_path%\ThirdParty
+set OPEN_OBLIGATION_PLUGIN_PATH=%open_source_obligation_path%\Plugin
 
-set PYTHON_PLG_PKG_PATH=%PLUGINS_ROOT_PATH%\python3_pluginFrame
+set PYTHON_PLG_PKG_PATH=%open_source_obligation_path%\thirdParty\Windows2012\x64\third_party_groupware
 set MODULE_PKG_PATH=%OPEN_OBLIGATION_PLUGIN_PATH%\Module
-set FS_SCANNER_PKG_PATH=%OPEN_OBLIGATION_PLUGIN_PATH%\FS_SCANNER
-set FS_BACKUP_PKG_PATH=%OPEN_OBLIGATION_PLUGIN_PATH%\FS_BACKUP
+set FS_SCANNER_PKG_PATH=%open_source_obligation_path%\FS_SCANNER
+set FS_BACKUP_PKG_PATH=%open_source_obligation_path%\FS_BACKUP
 
 set APP_GENERALDB_PKG_PATH=%OPEN_OBLIGATION_PLUGIN_PATH%\AppPlugins_GeneralDB\Windows
 
@@ -61,10 +61,11 @@ goto :eof
 
 :download_python3_pluginFrame
     set python3_file=python3.pluginFrame.win32.zip
+	echo %OUTPUT_PKG_PATH%\install\%python3_file%
     if exist %OUTPUT_PKG_PATH%\install\%python3_file% (
+	    %OUTPUT_PKG_PATH%\install\%python3_file%
         del %OUTPUT_PKG_PATH%\install\%python3_file%
     )
-
     xcopy /e/y %PYTHON_PLG_PKG_PATH%\%python3_file% %OUTPUT_PKG_PATH%\install
     if %errorlevel% NEQ 0 (
         echo Copy %python3_file% plugin error! >> %PACK_LOG%
@@ -86,7 +87,7 @@ goto :eof
         echo The sqlserverPlugin exe file cannot be found! >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\lib\*.dll %OUTPUT_PKG_PATH%\bin /e/y
+    xcopy %BASE_PATH%\framework\*.dll %OUTPUT_PKG_PATH%\bin /e/y
 
     ::copy sqlserver API file
     if not exist %BASE_PATH%\src\applications\sqlserver\backupAPI\x64\Release\*.exe (
@@ -97,6 +98,7 @@ goto :eof
 
     ::copy vssTool file
     if not exist %FRAMEWORK_PATH%\lib\VssTool.exe (
+
         echo VssTool file cannot be found! >> %PACK_LOG%
         exit 1
     )
@@ -144,6 +146,27 @@ goto :eof
         exit 1
     )
     xcopy %BASE_PATH%\src\tools\script\rpctool.bat %OUTPUT_PKG_PATH%\bin /e/y
+
+    ::copy scan_repo
+    if not exist %BASE_PATH%\src\tools\script\scan_repos.py (
+        echo The scan_repos.py cannot be found! >> %PACK_LOG%
+        exit 1
+    )
+    xcopy %BASE_PATH%\src\tools\script\scan_repos.py %OUTPUT_PKG_PATH%\bin /e/y
+goto :eof
+
+:copy_backint
+    mkdir %OUTPUT_PKG_PATH%\bin\backint
+    if not exist %BASE_PATH%\bin\backint.exe (
+        echo The backint.exe cannot be found! >> %PACK_LOG%
+        exit 1
+    )
+    xcopy %BASE_PATH%\bin\backint.exe %OUTPUT_PKG_PATH%\bin\backint /e/y
+    xcopy %FRAMEWORK_PATH%\lib\common_util.dll %OUTPUT_PKG_PATH%\bin\backint /e/y
+    xcopy %FRAMEWORK_PATH%\lib\log_util.dll %OUTPUT_PKG_PATH%\bin\backint /e/y
+    xcopy %FRAMEWORK_PATH%\lib\threadpool.dll %OUTPUT_PKG_PATH%\bin\backint /e/y
+    xcopy %FRAMEWORK_PATH%\vc_redist\*.dll   %OUTPUT_PKG_PATH%\bin\backint /e/y
+goto :eof
 goto :eof
 
 :download_and_pack_scanner
@@ -155,6 +178,8 @@ goto :eof
     )
     xcopy /e/y %FS_SCANNER_PKG_PATH%\Windows\%scanner_file% %BASE_PATH%\lib
     if %errorlevel% NEQ 0 (
+		echo 1111111
+		pause
         echo Download scanner from cmc error! >> %PACK_LOG%
         exit 1
     )
@@ -164,11 +189,14 @@ goto :eof
         echo "unzip scanner fail!" >> %PACK_LOG%
         exit 1
     )
-    if not exist %BASE_PATH%\lib\Scanner\*.dll (
+    echo %BASE_PATH%\lib\
+    if not exist %BASE_PATH%\lib\bin\*.dll (
+		echo 22222
+		pause
         echo "The Scanner dll file cannot be found!" >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\lib\Scanner\FS_Scanner.dll %OUTPUT_PKG_PATH%\bin /e/y
+    xcopy %BASE_PATH%\lib\bin\FS_Scanner.dll %OUTPUT_PKG_PATH%\bin /e/y
 goto :eof
 
 :download_and_pack_backup
@@ -228,21 +256,23 @@ goto :eof
     echo Start pack GeneralDbPlugin. >> %PACK_LOG%
     echo "#######################################################################################################"
 
-    call :execute_build_script
+    @REM call :execute_build_script
 
     call :create_dir
 
     call :download_python3_pluginFrame
-
+	
     call :copy_file
+
+    call :copy_backint
 
     call :download_and_pack_scanner
 
     call :download_and_pack_backup
 
-    call :execute_app_build
+    @REM call :execute_app_build
 
-    call :copy_app_binary
+    @REM call :copy_app_binary
 
     call :execute_pack_script
 

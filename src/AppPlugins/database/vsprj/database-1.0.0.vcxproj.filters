@@ -1,64 +1,64 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\JobDetail.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\JobDetail.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\LocalCmdExector.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\LocalCmdExector.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParamHandler.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParamHandler.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParseConfigFile.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParseConfigFile.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\UniqueId.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\UniqueId.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\CommonJobFactory.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\CommonJobFactory.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\DBPlugin.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\DBPlugin.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\JobControl.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\JobControl.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupService.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupService.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCancelLivemountJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCancelLivemountJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDBJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDBJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDelCopyJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDelCopyJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonLivemountJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonLivemountJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonRestoreJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonRestoreJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\ReportJobDetailHandler.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\ReportJobDetailHandler.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\cluster\cluster_obj.dir\$(Configuration)\ClusterOperation.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\cluster\cluster_obj.dir\$(Configuration)\ClusterOperation.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\common\common_obj.dir\$(Configuration)\DBPluginPath.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\common\common_obj.dir\$(Configuration)\DBPluginPath.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCheckCopyJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCheckCopyJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonInstantRestoreJob.obj">
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonInstantRestoreJob.obj">
       <Filter>Object Libraries</Filter>
     </Object>
   </ItemGroup>
