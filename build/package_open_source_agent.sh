@@ -12,36 +12,45 @@
 set -ex
 
 # env params
-export WORKSPACE=${1:-"/usr1/"} # 工作目录
+export workspace=${1:-"/usr1/"} # 工作目录
 export code_path=${2:-"${WORKSPACE}/REST_API"}  # 开源代码存放路径
 export binary_path=${3:-"${WORKSPACE}/open-source-obligation"} # 开源二进制文件存放路径
-export tag_image="release"
-export BUILD_TYPE="release"
-export SOURCE_TYPE=$4
-export MS_IMAGE_TAG=${5:-"1.6.RC2.010"}
-export Version=${6:-"1.6.RC2"}
-export INTERNAL_VERSION=${7:-"1.6.0-RC2"}
-export Compile_image="Y"
-export OPENSOURCE_BUILD="Y"
+export build_type="release"
 
-export CLOUD_BUILD_WORKSPACE="/usr1"
-export branch="debug_OceanProtect_DataBackup_1.6.0_openeBackup"
-export FusionCompute_Branch="$branch"
-export Virtualization_Branch="$branch"
-export product_branch="$branch"
+if [ "$4" == "agent" ];then
+    # build agent
+    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
+    echo "Pack Agent success."
 
-export componentVersion=1.1.0
-export HADOOP_BRANCH="$branch"
+elif [ "$4" == "file" ];then
+    # build file
+    sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
+    echo "Pack FilePlugin success."
 
-CURRENT_DIR=$(cd "$(dirname $0)" && pwd)
-export AGENT_CODE_HOME=$(readlink -f "${CURRENT_DIR}/../../../")
-echo AGENT_CODE_HOME=$AGENT_CODE_HOME
+elif [ "$4" == "database"  ];then
+    # build genaradb
+    sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
+    echo "Pack GeneralDBPlugin success."
 
-# 外置插件包编译
-if [ $(uname -m) == "x86_64" ]; then
-    echo "This is a x86_64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh x86 ${BUILD_TYPE} ${SOURCE_TYPE}
-elif [ $(uname -m) == "aarch64" ]; then
-    echo "This is an aarch64 system."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh arm ${BUILD_TYPE} ${SOURCE_TYPE}
+elif [ "$4" == "virtulization"  ];then
+    # build virtulization
+    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/pack_opensource.sh || exit 1
+    echo "Pack VirtualizationPlugin success."
+
+else
+    # Pack file
+    sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
+    echo "Pack FilePlugin success."
+
+    # Pack genaradb
+    sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
+    echo "Pack GeneralDBPlugin success."
+
+    # Pack virtulization
+    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/pack_opensource.sh || exit 1
+    echo "Pack VirtualizationPlugin success."
+
+    # Pack agent
+    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
+    echo "Pack Agent success."
 fi
