@@ -118,14 +118,3 @@ case "$system_name" in
 		exit 1
 	;;
 esac
-
-#if which apt >/dev/null 2>&1;then
-#	 ubuntu_install
-#	 echo "ubuntu systemtools install successful"
-#elif which yum >/dev/null 2>&1;then
-#	euler_install
-#	echo "EulerOS systemtools install sucessful"
-#elif which zypper >/dev/null 2>&1;then
-#	suse_install
-#	echo "SUSE systemtools install successful"
-#fi
