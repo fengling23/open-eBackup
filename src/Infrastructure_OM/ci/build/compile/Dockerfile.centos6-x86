@@ -1,0 +1,35 @@
+# oceanprotectx8000_centos7.6_arm_docker Dockerfile
+FROM centos:6.10
+#FROM open-ebackup-agent:centos-6-x86-2
+
+## Set public envs
+ENV OS_TYPE="CentOS-6"
+
+## prepare install for user defined
+## Add repo for image 
+RUN mkdir -p /repo_bak && cp -r /etc/yum.repos.d/ /repo_bak && rm -rf /etc/yum.repos.d/* \
+&& echo "proxy=http://10.244.106.180:3128" >>/etc/yum.conf \
+&& echo "[base]" >> /etc/yum.repos.d/CentOS-Base.repo \
+&& echo "name=centos-$releasever - Base" >> /etc/yum.repos.d/CentOS-Base.repo \
+&& echo "baseurl=http://mirrors.aliyun.com/centos-vault/6.10/os/x86_64/" >> /etc/yum.repos.d/CentOS-Base.repo \
+&& echo "gpgcheck=0" >> /etc/yum.repos.d/CentOS-Base.repo \
+&& echo "enable=1" >> /etc/yum.repos.d/CentOS-Base.repo \
+&& yum clean all && yum makecache \
+
+&& ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+&& echo 'Asia/Shanghai' > /etc/timezone
+RUN echo "export LC_ALL=en_US.UTF-8 " >>/etc/profile  \
+&& echo "export LANG=en_US.UTF-8 " >>/etc/profile
+
+## Install system tools
+COPY /centos6-x86/systemtools /systemtools
+RUN bash /systemtools/common/install.sh "systemtools"
+
+## Install build tools
+COPY /buildtools/common  /buildtools/common
+COPY /buildtools/scripts /buildtools/scripts
+RUN bash /buildtools/common/install.sh \
+&& rm -rf /buildtools /systemtools \
+&& echo "if [ -f /etc/profile ];then" >> /root/.bashrc \
+&& echo "source /etc/profile" >>  /root/.bashrc \
+&& echo "fi" >> /root/.bashrc
