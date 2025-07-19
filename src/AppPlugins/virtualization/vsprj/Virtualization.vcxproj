@@ -87,7 +87,7 @@
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\third_open_src\tinyxml2_rel\include;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\plugins\virtualization\src;..\..\plugins\virtualization\src\common;..\..\plugins\virtualization\src\common\cert_mgr;..\..\plugins\virtualization\src\common\checkpoint;..\..\plugins\virtualization\src\common\httpclient;..\..\plugins\virtualization\src\common\model;..\..\plugins\virtualization\src\common\sha256;..\..\plugins\virtualization\src\common\token_mgr;..\..\plugins\virtualization\src\common\utils;..\..\plugins\virtualization\src\common\uuid;..\..\plugins\virtualization\src\job_controller;..\..\plugins\virtualization\src\job_controller\factory;..\..\plugins\virtualization\src\job_controller\io_scheduler;..\..\plugins\virtualization\src\job_controller\jobs;..\..\plugins\virtualization\src\job_controller\jobs\backup;..\..\plugins\virtualization\src\job_controller\jobs\restore;..\..\plugins\virtualization\src\job_controller\jobs\verify;..\..\plugins\virtualization\src\job_controller\manager;..\..\plugins\virtualization\src\protect_engines;..\..\plugins\virtualization\src\repository_handlers;..\..\plugins\virtualization\src\repository_handlers\factory;..\..\plugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\third_open_src\tinyxml2_rel\include;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\AppPlugins\virtualization\src;..\..\AppPlugins\virtualization\src\common;..\..\AppPlugins\virtualization\src\common\cert_mgr;..\..\AppPlugins\virtualization\src\common\checkpoint;..\..\AppPlugins\virtualization\src\common\httpclient;..\..\AppPlugins\virtualization\src\common\model;..\..\AppPlugins\virtualization\src\common\sha256;..\..\AppPlugins\virtualization\src\common\token_mgr;..\..\AppPlugins\virtualization\src\common\utils;..\..\AppPlugins\virtualization\src\common\uuid;..\..\AppPlugins\virtualization\src\job_controller;..\..\AppPlugins\virtualization\src\job_controller\factory;..\..\AppPlugins\virtualization\src\job_controller\io_scheduler;..\..\AppPlugins\virtualization\src\job_controller\jobs;..\..\AppPlugins\virtualization\src\job_controller\jobs\backup;..\..\AppPlugins\virtualization\src\job_controller\jobs\restore;..\..\AppPlugins\virtualization\src\job_controller\jobs\verify;..\..\AppPlugins\virtualization\src\job_controller\manager;..\..\AppPlugins\virtualization\src\protect_engines;..\..\AppPlugins\virtualization\src\repository_handlers;..\..\AppPlugins\virtualization\src\repository_handlers\factory;..\..\AppPlugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <TargetMachine>MachineX86</TargetMachine>
@@ -114,7 +114,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\open_src\tinyxml2\include;..\..\Module\open_src\zlib;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\plugins\virtualization\src;..\..\plugins\virtualization\src\common;..\..\plugins\virtualization\src\common\cert_mgr;..\..\plugins\virtualization\src\common\checkpoint;..\..\plugins\virtualization\src\common\httpclient;..\..\plugins\virtualization\src\common\model;..\..\plugins\virtualization\src\common\sha256;..\..\plugins\virtualization\src\common\token_mgr;..\..\plugins\virtualization\src\common\utils;..\..\plugins\virtualization\src\common\uuid;..\..\plugins\virtualization\src\job_controller;..\..\plugins\virtualization\src\job_controller\factory;..\..\plugins\virtualization\src\job_controller\io_scheduler;..\..\plugins\virtualization\src\job_controller\jobs;..\..\plugins\virtualization\src\job_controller\jobs\backup;..\..\plugins\virtualization\src\job_controller\jobs\restore;..\..\plugins\virtualization\src\job_controller\jobs\verify;..\..\plugins\virtualization\src\job_controller\manager;..\..\plugins\virtualization\src\protect_engines;..\..\plugins\virtualization\src\repository_handlers;..\..\plugins\virtualization\src\repository_handlers\factory;..\..\plugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\open_src\tinyxml2\include;..\..\Module\open_src\zlib;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\AppPlugins\virtualization\src;..\..\AppPlugins\virtualization\src\common;..\..\AppPlugins\virtualization\src\common\cert_mgr;..\..\AppPlugins\virtualization\src\common\checkpoint;..\..\AppPlugins\virtualization\src\common\httpclient;..\..\AppPlugins\virtualization\src\common\model;..\..\AppPlugins\virtualization\src\common\sha256;..\..\AppPlugins\virtualization\src\common\token_mgr;..\..\AppPlugins\virtualization\src\common\utils;..\..\AppPlugins\virtualization\src\common\uuid;..\..\AppPlugins\virtualization\src\job_controller;..\..\AppPlugins\virtualization\src\job_controller\factory;..\..\AppPlugins\virtualization\src\job_controller\io_scheduler;..\..\AppPlugins\virtualization\src\job_controller\jobs;..\..\AppPlugins\virtualization\src\job_controller\jobs\backup;..\..\AppPlugins\virtualization\src\job_controller\jobs\restore;..\..\AppPlugins\virtualization\src\job_controller\jobs\verify;..\..\AppPlugins\virtualization\src\job_controller\manager;..\..\AppPlugins\virtualization\src\protect_engines;..\..\AppPlugins\virtualization\src\repository_handlers;..\..\AppPlugins\virtualization\src\repository_handlers\factory;..\..\AppPlugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WIN32;NDEBUG;_WINDOWS;_USRDLL;VIRTUALIZATION_EXPORTS;__WINDOWS__;AGENT_DLL_EXPORTS;_CRT_NO_VA_START_VALIDATION;log_util_EXPORTS;__cplusplus;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -132,7 +132,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\third_open_src\tinyxml2_rel\include;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\plugins\virtualization\src;..\..\plugins\virtualization\src\common;..\..\plugins\virtualization\src\common\cert_mgr;..\..\plugins\virtualization\src\common\checkpoint;..\..\plugins\virtualization\src\common\httpclient;..\..\plugins\virtualization\src\common\model;..\..\plugins\virtualization\src\common\sha256;..\..\plugins\virtualization\src\common\token_mgr;..\..\plugins\virtualization\src\common\utils;..\..\plugins\virtualization\src\common\uuid;..\..\plugins\virtualization\src\job_controller;..\..\plugins\virtualization\src\job_controller\factory;..\..\plugins\virtualization\src\job_controller\io_scheduler;..\..\plugins\virtualization\src\job_controller\jobs;..\..\plugins\virtualization\src\job_controller\jobs\backup;..\..\plugins\virtualization\src\job_controller\jobs\restore;..\..\plugins\virtualization\src\job_controller\jobs\verify;..\..\plugins\virtualization\src\job_controller\manager;..\..\plugins\virtualization\src\protect_engines;..\..\plugins\virtualization\src\repository_handlers;..\..\plugins\virtualization\src\repository_handlers\factory;..\..\plugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..;..\..\Module\platform\securec\include;..\..\Module\src;..\..\Module\src\parser;..\..\Module\src\common;..\..\Module\src\curl_http;..\..\Module\src\log;..\..\Module\src\metafile_parser;..\..\Module\open_src\jsoncpp\include;..\..\Module\open_src\boost\.libs\include;..\..\Module\open_src\thrift\lib\cpp\src;..\..\Module\third_open_src\curl_rel\include;..\..\Module\third_open_src\lz4_rel\include;..\..\Module\third_open_src\libaio_rel\include;..\..\Module\third_open_src\tinyxml2_rel\include;..\..\Module\open_src\openssl\include;..\..\framework\src;..\..\framework\inc;..\..\framework\inc\job;..\..\framework\inc\client;..\..\framework\inc\server;..\..\framework\inc\common;..\..\framework\inc\rpc;..\..\framework\inc\rpc\certificateservice;..\..\framework\inc\utils;..\..\framework\inc\thrift_interface;..\..\framework\dep\agent_sdk\include;..\..\framework\dep\agent_sdk\include\message\archivestream;..\..\AppPlugins\virtualization\src;..\..\AppPlugins\virtualization\src\common;..\..\AppPlugins\virtualization\src\common\cert_mgr;..\..\AppPlugins\virtualization\src\common\checkpoint;..\..\AppPlugins\virtualization\src\common\httpclient;..\..\AppPlugins\virtualization\src\common\model;..\..\AppPlugins\virtualization\src\common\sha256;..\..\AppPlugins\virtualization\src\common\token_mgr;..\..\AppPlugins\virtualization\src\common\utils;..\..\AppPlugins\virtualization\src\common\uuid;..\..\AppPlugins\virtualization\src\job_controller;..\..\AppPlugins\virtualization\src\job_controller\factory;..\..\AppPlugins\virtualization\src\job_controller\io_scheduler;..\..\AppPlugins\virtualization\src\job_controller\jobs;..\..\AppPlugins\virtualization\src\job_controller\jobs\backup;..\..\AppPlugins\virtualization\src\job_controller\jobs\restore;..\..\AppPlugins\virtualization\src\job_controller\jobs\verify;..\..\AppPlugins\virtualization\src\job_controller\manager;..\..\AppPlugins\virtualization\src\protect_engines;..\..\AppPlugins\virtualization\src\repository_handlers;..\..\AppPlugins\virtualization\src\repository_handlers\factory;..\..\AppPlugins\virtualization\src\volume_handlers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WIN32;_DEBUG;_WINDOWS;_USRDLL;VIRTUALIZATION_EXPORTS;__WINDOWS__;AGENT_DLL_EXPORTS;_CRT_NO_VA_START_VALIDATION;log_util_EXPORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
     </ClCompile>
@@ -142,105 +142,105 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\plugins\virtualization\src\common\cert_mgr\CertMgr.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\DirtyRanges.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\JobHandle.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\model\ModelBase.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\model\ResponseModel.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\sha256\Sha256.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\token_mgr\BaseTokenMgr.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\token_mgr\GetTokenResponse.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\utils\Utils.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\utils\Win32Utils.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\common\uuid\Uuid.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\factory\VirtualizationJobFactory.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\io_scheduler\TaskPool.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\io_scheduler\TaskScheduler.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\backup\BackupIoTask.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\backup\BackupJob.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\ArchiveRestoreJob.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\RestoreIOTask.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\RestoreJob.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\verify\BlockCheckTask.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\verify\VerifyJob.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\job_controller\jobs\VirtualizationBasicJob.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\PluginMain.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\engine_factory\EngineFactory.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\PSClient.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\wmi_client\WMIClient.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\hyperv\HyperVProtectEngine.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\hyperv\resource_discovery\HyperVResourceAccess.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\protect_engines\hyperv\utils\executor\WinCmdExector.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\repository_handlers\factory\RepositoryFactory.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\repository_handlers\vhd_handler\VhdHandler.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\repository_handlers\win32filesystem\Win32FileSystemHandler.cpp" />
-    <ClCompile Include="..\..\plugins\virtualization\src\volume_handlers\hyperv_volume\HyperVVolumeHandler.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\cert_mgr\CertMgr.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\DirtyRanges.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\JobHandle.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\model\ModelBase.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\model\ResponseModel.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\sha256\Sha256.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\token_mgr\BaseTokenMgr.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\token_mgr\GetTokenResponse.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\utils\Utils.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\utils\Win32Utils.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\common\uuid\Uuid.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\factory\VirtualizationJobFactory.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\io_scheduler\TaskPool.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\io_scheduler\TaskScheduler.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupIoTask.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\ArchiveRestoreJob.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreIOTask.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\verify\BlockCheckTask.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\VirtualizationBasicJob.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\PluginMain.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\engine_factory\EngineFactory.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\PSClient.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\wmi_client\WMIClient.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\HyperVProtectEngine.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\resource_discovery\HyperVResourceAccess.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\utils\executor\WinCmdExector.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\repository_handlers\factory\RepositoryFactory.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\repository_handlers\vhd_handler\VhdHandler.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\repository_handlers\win32filesystem\Win32FileSystemHandler.cpp" />
+    <ClCompile Include="..\..\AppPlugins\virtualization\src\volume_handlers\hyperv_volume\HyperVVolumeHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\plugins\virtualization\src\common\cert_mgr\CertMgr.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\checkpoint\Checkpoint.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\client\RestClient.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\Constants.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\DirtyRanges.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\httpclient\HttpClient.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\Macros.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\model\ModelBase.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\model\ResponseModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\Queue.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\Semaphore.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\sha256\Sha256.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\Structs.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\token_mgr\BaseTokenMgr.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\token_mgr\GetTokenResponse.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\token_mgr\TokenDetail.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\utils\RetryOper.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\utils\Utils.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\utils\Win32Utils.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\common\uuid\Uuid.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\factory\VirtualizationJobFactory.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\io_scheduler\BlockTask.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\io_scheduler\TaskPool.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\io_scheduler\TaskScheduler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\backup\BackupIoTask.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\backup\BackupJob.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\ArchiveRestoreJob.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\RestoreIOTask.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\verify\BlockCheckTask.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\jobs\VirtualizationBasicJob.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\job_controller\manager\JobManager.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\PluginMain.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\engine_factory\EngineFactory.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\common\HcsCommonInfo.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\common\HcsConstants.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\common\HcsHttpStatus.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\common\HcsMacros.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\HCSProtectEngine.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\resource_discovery\HcsMessageInfo.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\resource_discovery\HcsResourceAccess.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\utils\HCSTokenMgr.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hcs\utils\StorageMgr.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\model\CreateSnapshotModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\model\CreateVHDModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVmHardDiskDriveModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVMVolumesModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVmInfoModel.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\powershell\PSClient.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\api\wmi_client\WMIClient.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\HyperVProtectEngine.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\resource_discovery\HyperVResourceAccess.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\hyperv\utils\executor\WinCmdExector.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\kubernetes\KubernetesProtectEngine.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\openstack\OpenStackProtectEngine.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\protect_engines\ProtectEngine.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\repository_handlers\factory\RepositoryFactory.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\repository_handlers\filesystem\FileSystemHandler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\repository_handlers\RepositoryHandler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\repository_handlers\vhd_handler\VhdHandler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\repository_handlers\win32filesystem\Win32FileSystemHandler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\volume_handlers\hyperv_volume\HyperVVolumeHandler.h" />
-    <ClInclude Include="..\..\plugins\virtualization\src\volume_handlers\VolumeHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\cert_mgr\CertMgr.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\checkpoint\Checkpoint.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\client\RestClient.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\Constants.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\DirtyRanges.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\httpclient\HttpClient.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\Macros.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\model\ModelBase.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\model\ResponseModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\Queue.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\Semaphore.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\sha256\Sha256.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\Structs.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\token_mgr\BaseTokenMgr.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\token_mgr\GetTokenResponse.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\token_mgr\TokenDetail.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\utils\RetryOper.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\utils\Utils.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\utils\Win32Utils.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\common\uuid\Uuid.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\factory\VirtualizationJobFactory.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\io_scheduler\BlockTask.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\io_scheduler\TaskPool.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\io_scheduler\TaskScheduler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupIoTask.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\ArchiveRestoreJob.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreIOTask.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\verify\BlockCheckTask.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\jobs\VirtualizationBasicJob.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\job_controller\manager\JobManager.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\PluginMain.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\engine_factory\EngineFactory.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\common\HcsCommonInfo.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\common\HcsConstants.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\common\HcsHttpStatus.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\common\HcsMacros.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\HCSProtectEngine.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\resource_discovery\HcsMessageInfo.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\resource_discovery\HcsResourceAccess.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\utils\HCSTokenMgr.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hcs\utils\StorageMgr.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\model\CreateSnapshotModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\model\CreateVHDModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVmHardDiskDriveModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVMVolumesModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\model\GetVmInfoModel.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\powershell\PSClient.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\api\wmi_client\WMIClient.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\HyperVProtectEngine.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\resource_discovery\HyperVResourceAccess.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\hyperv\utils\executor\WinCmdExector.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\kubernetes\KubernetesProtectEngine.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\openstack\OpenStackProtectEngine.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\repository_handlers\factory\RepositoryFactory.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\repository_handlers\filesystem\FileSystemHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\repository_handlers\RepositoryHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\repository_handlers\vhd_handler\VhdHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\repository_handlers\win32filesystem\Win32FileSystemHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\volume_handlers\hyperv_volume\HyperVVolumeHandler.h" />
+    <ClInclude Include="..\..\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

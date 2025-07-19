@@ -3,6 +3,8 @@ aux_source_directory(cinder_volume CINDER_VOLUME_SRCS)
 aux_source_directory(cnware_volume CNWARE_VOLUME_SRCS)
 aux_source_directory(nutanix_volume NUTANIX_VOLUME_SRCS)
 
+add_subdirectory(apsara_volume)
+
 add_library(cloud_volume_obj
         OBJECT
         ${CLOUD_VOLUME_SRCS}

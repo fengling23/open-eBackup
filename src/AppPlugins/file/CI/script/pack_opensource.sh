@@ -14,9 +14,9 @@
 
 FILE_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
 APPPLUGINS_ROOT_PATH=$(cd "${FILE_ROOT_DIR}/.."; pwd)
-FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/framework"; pwd)
-MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/Module/third_open_src"; pwd)
-MODULE_LIB_DIR=${APPPLUGINS_ROOT_PATH}/common/Module/lib
+FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../framework"; pwd)
+MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../Module/third_open_src"; pwd)
+MODULE_LIB_DIR=${APPPLUGINS_ROOT_PATH}/../Module/lib
 FRAMEWORK_OUTPUT=${FRAMEWORK_DIR}/output_pkg
 COMMON_PATH=${FRAMEWORK_DIR}/build/common
 . ${COMMON_PATH}/common.sh
@@ -70,12 +70,12 @@ copy_file()
     find ${MODULE_LIB_DIR} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
     # Copy file plugin library
-    SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/FS_Scanner"; pwd)
+    SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Scanner"; pwd)
     SCANNER_LIB_PATH=${SCANNER_DIR}/lib
     find ${SCANNER_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
     # Copy file plugin library
-    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/FS_Backup"; pwd)
+    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
     find ${BACKUP_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
@@ -104,7 +104,7 @@ main()
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
-    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
+    # sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
 }
 
 main "$@"

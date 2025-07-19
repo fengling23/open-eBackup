@@ -29,7 +29,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\..\..\plugins\database\vsprj\Release\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\..\..\AppPlugins\database\vsprj\Release\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">database-1.0.0.dir\Release\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">libdatabase-1.0.0</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.dll</TargetExt>
@@ -38,7 +38,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\..\plugins\database\src\executor\..\common;..\..\..\plugins\database\src\executor\..\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\plugins\database\src\job\..\applications\cluster;..\..\..\plugins\database\src\job\..\applications\general;..\..\..\plugins\database\src\job\..\common;..\..\..\plugins\database\src\job\..\executor;..\..\..\plugins\database\src\applications\general\..\..\common;..\..\..\plugins\database\src\applications\general\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\plugins\database\src\applications\cluster\..\..\common;..\..\..\plugins\database\src\applications\cluster\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\AppPlugins\database\src\executor\..\common;..\..\..\AppPlugins\database\src\executor\..\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\AppPlugins\database\src\job\..\applications\cluster;..\..\..\AppPlugins\database\src\job\..\applications\general;..\..\..\AppPlugins\database\src\job\..\common;..\..\..\AppPlugins\database\src\job\..\executor;..\..\..\AppPlugins\database\src\applications\general\..\..\common;..\..\..\AppPlugins\database\src\applications\general\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) -Wno-error=deprecated-declarations -Wno-deprecated-declarations -fPIC -pipe -fstack-protector-strong -s -g</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <CompileAs>CompileAsCpp</CompileAs>
@@ -58,10 +58,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>WIN32;NDEBUG;__WINDOWS__;CMAKE_INTDIR=\"Release\";database_1_0_0_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\..\..\plugins\database\src\executor\..\common;..\..\..\plugins\database\src\executor\..\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\plugins\database\src\job\..\applications\cluster;..\..\..\plugins\database\src\job\..\applications\general;..\..\..\plugins\database\src\job\..\common;..\..\..\plugins\database\src\job\..\executor;..\..\..\plugins\database\src\applications\general\..\..\common;..\..\..\plugins\database\src\applications\general\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\plugins\database\src\applications\cluster\..\..\common;..\..\..\plugins\database\src\applications\cluster\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\AppPlugins\database\src\executor\..\common;..\..\..\AppPlugins\database\src\executor\..\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\AppPlugins\database\src\job\..\applications\cluster;..\..\..\AppPlugins\database\src\job\..\applications\general;..\..\..\AppPlugins\database\src\job\..\common;..\..\..\AppPlugins\database\src\job\..\executor;..\..\..\AppPlugins\database\src\applications\general\..\..\common;..\..\..\AppPlugins\database\src\applications\general\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>..\..\..\plugins\database\src\executor\..\common;..\..\..\plugins\database\src\executor\..\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\plugins\database\src\job\..\applications\cluster;..\..\..\plugins\database\src\job\..\applications\general;..\..\..\plugins\database\src\job\..\common;..\..\..\plugins\database\src\job\..\executor;..\..\..\plugins\database\src\applications\general\..\..\common;..\..\..\plugins\database\src\applications\general\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\plugins\database\src\applications\cluster\..\..\common;..\..\..\plugins\database\src\applications\cluster\..\..\executor;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\plugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\AppPlugins\database\src\executor\..\common;..\..\..\AppPlugins\database\src\executor\..\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\thrift_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\job;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\src\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\rpc\certificateservice;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\common;..\..\..\AppPlugins\database\src\job\..\applications\cluster;..\..\..\AppPlugins\database\src\job\..\applications\general;..\..\..\AppPlugins\database\src\job\..\common;..\..\..\AppPlugins\database\src\job\..\executor;..\..\..\AppPlugins\database\src\applications\general\..\..\common;..\..\..\AppPlugins\database\src\applications\general\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\common;..\..\..\AppPlugins\database\src\applications\cluster\..\..\executor;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\thrift_interface;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\openssl_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\libxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\jsoncpp_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\tinyxml2_rel\include;..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\..\dep\agent_sdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -74,8 +74,8 @@
       <AdditionalOptions>%(AdditionalOptions) /machine:x64 -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -g</AdditionalOptions>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ImportLibrary>..\..\..\plugins\database\vsprj\Release\libdatabase-1.0.0.lib</ImportLibrary>
-      <ProgramDataBaseFile>..\..\..\plugins\database\lib\libdatabase-1.0.0.pdb</ProgramDataBaseFile>
+      <ImportLibrary>..\..\..\AppPlugins\database\vsprj\Release\libdatabase-1.0.0.lib</ImportLibrary>
+      <ProgramDataBaseFile>..\..\..\AppPlugins\database\lib\libdatabase-1.0.0.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>
@@ -83,53 +83,53 @@
     </ProjectReference>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\JobDetail.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\LocalCmdExector.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParamHandler.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParseConfigFile.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\UniqueId.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\CommonJobFactory.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\DBPlugin.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\job\job_obj.dir\$(Configuration)\JobControl.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupService.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCancelLivemountJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDBJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDelCopyJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonLivemountJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonRestoreJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\ReportJobDetailHandler.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\cluster\cluster_obj.dir\$(Configuration)\ClusterOperation.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\common\common_obj.dir\$(Configuration)\DBPluginPath.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCheckCopyJob.obj" />
-    <Object Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonInstantRestoreJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\JobDetail.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\LocalCmdExector.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParamHandler.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\ParseConfigFile.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.dir\$(Configuration)\UniqueId.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\CommonJobFactory.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\DBPlugin.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.dir\$(Configuration)\JobControl.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonBackupService.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCancelLivemountJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDBJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonDelCopyJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonLivemountJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonRestoreJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\ReportJobDetailHandler.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\cluster\cluster_obj.dir\$(Configuration)\ClusterOperation.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\common\common_obj.dir\$(Configuration)\DBPluginPath.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonCheckCopyJob.obj" />
+    <Object Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.dir\$(Configuration)\CommonInstantRestoreJob.obj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\plugins\database\vsprj\applications\cluster\cluster_obj.vcxproj">
+    <ProjectReference Include="..\..\..\AppPlugins\database\vsprj\applications\cluster\cluster_obj.vcxproj">
       <Project>{E685AA82-8CDD-3FDF-A69F-28A0195ACFE4}</Project>
       <Name>cluster_obj</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\plugins\database\vsprj\common\common_obj.vcxproj">
+    <ProjectReference Include="..\..\..\AppPlugins\database\vsprj\common\common_obj.vcxproj">
       <Project>{2EC0F953-69C0-3E03-A45B-B606673758FC}</Project>
       <Name>common_obj</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\plugins\database\vsprj\executor\executor_obj.vcxproj">
+    <ProjectReference Include="..\..\..\AppPlugins\database\vsprj\executor\executor_obj.vcxproj">
       <Project>{E9A79D4B-6008-3D2C-8EC2-B798369B46F8}</Project>
       <Name>executor_obj</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\plugins\database\vsprj\applications\general\general_obj.vcxproj">
+    <ProjectReference Include="..\..\..\AppPlugins\database\vsprj\applications\general\general_obj.vcxproj">
       <Project>{63384E3B-0D4C-3CDA-AF8D-C66FF8C4D066}</Project>
       <Name>general_obj</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\plugins\database\vsprj\job\job_obj.vcxproj">
+    <ProjectReference Include="..\..\..\AppPlugins\database\vsprj\job\job_obj.vcxproj">
       <Project>{333D5803-AE4E-3A5F-9A57-913709B629DF}</Project>
       <Name>job_obj</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
