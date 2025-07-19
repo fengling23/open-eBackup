@@ -1,10 +1,20 @@
 #!/bin/bash
-# ***********************************************************************
-# Copyright: (c) Huawei Technologies Co., Ltd. 2023. All rights reserved.
-# script for install openEuler:make 4.3-4.oe2203sp3
-# version: 4.3-4.oe2203sp3
-# change log:
-# ***********************************************************************
+########################################
+#  This file is part of the open-eBackup project.
+# Copyright (c) 2024 Huawei Technologies Co.,Ltd.
+#
+# open-eBackup is licensed under MPL v2.
+# You can use this software according to the terms and conditions of the MPL v2.
+# You may obtain a copy of MPL v2 at:
+#
+#          https://www.mozilla.org/en-US/MPL/2.0
+#
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the MPL v2 for more details.
+########################################
+
 set -eux
 set -o pipefail
 
@@ -25,9 +35,6 @@ rpm -ivh make-4.3-4.oe2203sp3.src.rpm
 cd /root/rpmbuild/SOURCES/
 tar -zxvf make-4.3.tar.gz
 cd make-4.3
-#打补丁
-patch --no-backup-if-mismatch  -p1 --fuzz=0 <../make-4.3-j8k.patch
-patch --no-backup-if-mismatch  -p1 --fuzz=0 <../make-4.3-weird-shell.patch
 
 #开始编译
 tmp_cpus=$(grep -w processor /proc/cpuinfo|wc -l)

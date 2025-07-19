@@ -1,10 +1,19 @@
 #!/bin/bash
-# ***********************************************************************
-# Copyright: (c) Huawei Technologies Co., Ltd. 2019. All rights reserved.
-# script for install ccache
-# version: 1.0.0
-# change log:
-# ***********************************************************************
+########################################
+#  This file is part of the open-eBackup project.
+# Copyright (c) 2024 Huawei Technologies Co.,Ltd.
+#
+# open-eBackup is licensed under MPL v2.
+# You can use this software according to the terms and conditions of the MPL v2.
+# You may obtain a copy of MPL v2 at:
+#
+#          https://www.mozilla.org/en-US/MPL/2.0
+#
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the MPL v2 for more details.
+########################################
 
 set -eux
 set -o pipefail
@@ -18,16 +27,6 @@ tmp_cpus=$(grep -w processor /proc/cpuinfo | wc -l)
 
 # check install files
 cp ccache-4.6.1.tar.gz /opt/buildtools
-
-#cp zstd-1.5.0-2.oe2203sp1.src.rpm /opt/buildtools
-#pushd /opt/buildtools
-#rpm2cpio zstd-1.5.0-2.oe2203sp1.src.rpm | cpio -di
-#tar -zxf zstd-1.5.0.tar.gz
-#cd zstd-1.5.0
-#make -j ${tmp_cpus}
-#make install
-#cp /opt/buildtools/zstd-1.5.0/lib/libzstd.so.1.5.0 /usr/lib64/
-#ln -sf  /usr/lib64/libzstd.so.1.5.0 /usr/lib64/libzstd.so.1
 
 cd /opt/buildtools
 tar -zxf ccache-4.6.1.tar.gz
