@@ -24,7 +24,7 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{blockSizeLabel}}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{'system_block_size_tip_label' | i18n}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{'system_block_size_tip_label' | i18n}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]='blockRangeErrorTip'>
@@ -37,7 +37,7 @@
         <lv-form-label lvRequired>
             {{compressionLabel}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'system_data_compression_tip_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
             <lv-radio-group formControlName="compressionStatus" [lvGroupName]="'compressionGroup'" [lvDisabled]="data">
@@ -130,7 +130,7 @@
             <lv-form-label lvRequired>
                 {{'common_alarm_threshold_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'system_alarm_threshold_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="rangeErrorTip">
                 <input lv-input formControlName="alarmThreshold" class="form-control-input" />

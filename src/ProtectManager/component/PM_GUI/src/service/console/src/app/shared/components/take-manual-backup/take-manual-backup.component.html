@@ -25,7 +25,7 @@
         <lv-form-label>
             {{ 'protection_backup_mode_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_take_manual_backup_worm_tip_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
             <lv-radio-group formControlName="action" [lvGroupName]="'backupModeGroup'" style="padding: 8px 0;">
@@ -33,7 +33,7 @@
                     <ng-container *ngFor="let item of items">
                         <lv-radio [lvValue]="item.id" *ngIf="item.id"
                             [lvDisabled]="getDisableActionByActionId(item.id)">
-                            {{item.label}}<i lv-icon="aui-icon-help" lv-tooltip="{{item.tips}}" lvTooltipTheme="light"
+                            {{item.label}}<i lv-icon="aui-icon-help" lv-tooltip="{{item.tips}}"
                                 *ngIf="item.tips" class="configform-constraint tip-top" lvColorState='true'></i>
                         </lv-radio>
                     </ng-container>
