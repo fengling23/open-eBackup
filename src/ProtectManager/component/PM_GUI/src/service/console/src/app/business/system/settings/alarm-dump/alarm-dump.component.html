@@ -121,20 +121,20 @@
         <ng-container *ngFor='let item of lvTable.renderData;trackBy:trackById'>
           <tr>
             <td>
-              <span lv-overflow lvTooltipTheme="light">{{item.startTime}}</span>
+              <span lv-overflow >{{item.startTime}}</span>
             </td>
             <td>
-              <span lv-overflow lvTooltipTheme="light">{{item.endTime}}</span>
+              <span lv-overflow >{{item.endTime}}</span>
             </td>
             <td>
               <aui-status [value]="item.result" type="Dump_History_Result">
               </aui-status>
             </td>
             <td>
-              <span lv-overflow lvTooltipTheme="light">{{item.node | nil}}</span>
+              <span lv-overflow >{{item.node | nil}}</span>
             </td>
             <td>
-              <span lv-overflow lvTooltipTheme="light" [ngClass]="{'aui-link': item.resultLink}"
+              <span lv-overflow  [ngClass]="{'aui-link': item.resultLink}"
                 (click)="exportFile(item)">
                 {{item.resultLink | nil}}
               </span>

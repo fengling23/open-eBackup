@@ -20,7 +20,7 @@
 </lv-group>
 
 <ng-container *ngIf="!isGroup">
-  <lv-tooltip [lvContent]="(_getDisableStatus(button) && button?.disabledTips) || ''" lvTooltipTheme="light">
+  <lv-tooltip [lvContent]="(_getDisableStatus(button) && button?.disabledTips) || ''" >
     <ng-container *ngIf="!button.items || button.items?.length === 0">
       <button *ngIf="_getDisplayStatus(button)" lv-button
         [ngClass]="{ 'lv-pro-button-progress': !button?.showLoading && isLoading }"

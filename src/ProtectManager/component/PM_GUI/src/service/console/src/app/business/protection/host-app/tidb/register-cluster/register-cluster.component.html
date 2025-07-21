@@ -34,7 +34,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>
                 {{'protection_clients_label' | i18n}}
-                <i lv-icon="aui-icon-help" [lv-tooltip]="infoTip" lvTooltipTheme="light" class="configform-constraint"
+                <i lv-icon="aui-icon-help" [lv-tooltip]="infoTip"  class="configform-constraint"
                     lvColorState='true' (mouseenter)="helpHover()"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
@@ -46,7 +46,7 @@
             <lv-form-label lvRequired>
                 {{'protection_tidb_tiup_path_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_tiup_path_info_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
                 <input lv-input formControlName="path" type="text">

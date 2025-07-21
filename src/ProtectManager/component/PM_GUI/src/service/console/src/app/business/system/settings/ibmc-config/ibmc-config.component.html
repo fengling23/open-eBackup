@@ -82,7 +82,7 @@
                           <lv-form-label lvRequired>
                               {{'common_username_label' | i18n}}
                               <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_ibmc_config_username_tip_label' | i18n }}"
-                                 lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                                  class="configform-constraint" lvColorState="true"></i>
                           </lv-form-label>
                           <lv-form-control [lvErrorTip]="userNameErrorTip">
                               <input lv-input type="text" formControlName="username" autocomplete="new-password" />
@@ -104,7 +104,7 @@
                               <lv-form-control [lvErrorTip]='passwordErrorTip'>
                                   <aui-inupt-with-eye formControlName="newPassword" [lvPasteAllowed]="false"
                                                       [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
-                                                      lvTooltipTheme="light">
+                                                      >
                                   </aui-inupt-with-eye>
                               </lv-form-control>
                           </lv-form-item>
