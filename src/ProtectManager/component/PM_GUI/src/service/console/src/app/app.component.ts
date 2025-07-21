@@ -1585,6 +1585,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     [
                       DataMap.Deploy_Type.x3000.value,
                       DataMap.Deploy_Type.e6000.value,
+                      DataMap.Deploy_Type.openOem.value,
                       DataMap.Deploy_Type.decouple.value,
                       DataMap.Deploy_Type.openServer.value
                     ],

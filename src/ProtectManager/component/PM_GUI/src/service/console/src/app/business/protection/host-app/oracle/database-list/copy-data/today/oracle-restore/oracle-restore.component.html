@@ -19,7 +19,7 @@
   <lv-form-item *ngIf="[_restoreV2Type.CommonRestore,_restoreV2Type.InstanceRestore].includes(restoreType) && !isDrill">
     <lv-form-label lvRequired>
       {{'protection_restore_to_label' | i18n}}
-      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_oracle_recovery_desc_label' | i18n}}" lvTooltipTheme="light"
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_oracle_recovery_desc_label' | i18n}}"
         class="configform-constraint" lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control>
@@ -28,7 +28,7 @@
           <lv-radio [lv-tooltip]="restoreToNewLocationOnly ? ('protection_origin_restore_disabled_label'| i18n):''"
             [lvDisabled]="restoreToNewLocationOnly" [lvValue]="restoreLocationType.ORIGIN">
             {{'common_restore_to_origin_location_label' | i18n}}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_restore_tip_label' | i18n}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_restore_tip_label' | i18n}}"
               lvColorState='true' class="origin-help"></i>
           </lv-radio>
           <lv-radio [lvValue]="restoreLocationType.NEW" [lvDisabled]="disableNewLocation">
@@ -43,14 +43,14 @@
     <lv-form-label lvRequired>
       {{'protection_restore_to_label' | i18n}}
       <!-- 表级恢复需要目标主机在线 提示内容待修改 -->
-      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_oracle_recovery_desc_label' | i18n}}" lvTooltipTheme="light"
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_oracle_recovery_desc_label' | i18n}}"
         class="configform-constraint" lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control>
       <lv-radio-group formControlName="restoreTo" [lvGroupName]="'restoreToGroup'">
         <lv-radio [lvValue]="restoreLocationType.ORIGIN">
           {{'common_restore_to_origin_location_label' | i18n}}
-          <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_restore_tip_label' | i18n}}" lvTooltipTheme="light"
+          <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_restore_tip_label' | i18n}}"
             lvColorState='true'></i>
         </lv-radio>
       </lv-radio-group>
@@ -163,7 +163,7 @@
       <lv-form-label>
         {{'common_destination_path_label' | i18n}}
         <i lv-icon="aui-icon-help" [lv-tooltip]="destinationPathTpl" lvTooltipClassName="customer"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+           class="configform-constraint" lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]='destinationPathErrorTip'>
         <lv-group>
@@ -269,7 +269,7 @@
         <lv-form-item *ngIf="!isDrill">
           <lv-form-label>
             {{'protection_script_label' | i18n}}
-            <i lv-icon="aui-icon-help" lvTooltipTheme="light" class="mgl-4"
+            <i lv-icon="aui-icon-help"  class="mgl-4"
               lv-tooltip="{{ 'protection_recovery_advance_params_desc2_label' | i18n }}" lvColorState='true'>
             </i>
           </lv-form-label>
@@ -282,7 +282,7 @@
                   <i lv-icon="aui-icon-help"
                     lv-tooltip="{{rowCopy.environment_os_type ===
                     dataMap.Os_Type.windows.value ? i18n.get('common_script_agent_windows_position_label') : i18n.get('common_script_agent_position_label')}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]='scriptErrorTip'>
                   <lv-group>
@@ -298,7 +298,7 @@
                   <i lv-icon="aui-icon-help"
                     lv-tooltip="{{rowCopy.environment_os_type ===
                     dataMap.Os_Type.windows.value ? i18n.get('common_script_agent_windows_position_label') : i18n.get('common_script_agent_position_label')}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]='scriptErrorTip'>
                   <lv-group>
@@ -314,7 +314,7 @@
                   <i lv-icon="aui-icon-help"
                     lv-tooltip="{{rowCopy.environment_os_type ===
                     dataMap.Os_Type.windows.value ? i18n.get('common_script_agent_windows_position_label') : i18n.get('common_script_agent_position_label')}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]='scriptErrorTip'>
                   <lv-group>
@@ -403,5 +403,5 @@
 
 <ng-template #targetDiskThTpl>
   <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_oracle_restore_target_disk_tips_label'|i18n"
-    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+     class="configform-constraint" lvColorState='true'></i>
 </ng-template>

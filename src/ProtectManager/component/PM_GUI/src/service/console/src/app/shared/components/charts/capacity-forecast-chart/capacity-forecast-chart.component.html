@@ -15,7 +15,7 @@
   <div class="forecast-title">
     <h1 class="tittle">{{ 'common_capacity_forecast_label' | i18n }}</h1>
     <div class="forecast-subtitle" *ngIf="!(reachTo80 < 0 && reachTo100 < 0) && !isNoData">
-      <p lvTooltipTheme="light" lvTooltipPosition="bottomLeft"
+      <p  lvTooltipPosition="bottomLeft"
         lv-tooltip="{{!forecastData.length ? ('common_capacity_trend_view_label' | i18n) : reachTo80Tip}}">
         <ng-container *ngIf="!forecastData.length">
           <span class="forecast-subtitle-symbol">
@@ -31,7 +31,7 @@
           {{'common_reach_to_label'|i18n}}{{spaceLabel}}80%
         </span>
       </p>
-      <p lvTooltipTheme="light" lvTooltipPosition="bottomLeft"
+      <p  lvTooltipPosition="bottomLeft"
         lv-tooltip="{{!forecastData.length ? ('common_capacity_trend_view_label' | i18n) : reachTo100Tip}}">
         <ng-container *ngIf="!forecastData.length">
           <span class="forecast-subtitle-symbol">

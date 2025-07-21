@@ -55,7 +55,7 @@
                         <th>
                             <span>{{ 'common_name_label' | i18n}}
                                 <i lv-icon="lv-icon-search" [lvColorState]="true" lv-popover
-                                    [lvPopoverContent]="objectTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                                    [lvPopoverContent]="objectTpl"  lvPopoverPosition="bottom"
                                     lvPopoverTrigger="click" #objectPopover="lvPopover"
                                     [ngClass]="{active: !!name?.length}"></i>
                             </span>
@@ -110,7 +110,7 @@
                                 <span>
                                     {{ 'common_name_label' | i18n }}
                                     <i lv-icon="lv-icon-search" [lvColorState]="true" lv-popover
-                                        [lvPopoverContent]="selectedObjectTpl" lvPopoverTheme="light"
+                                        [lvPopoverContent]="selectedObjectTpl"
                                         lvPopoverPosition="bottom" lvPopoverTrigger="click"
                                         #selectedObjectPopover="lvPopover"
                                         [ngClass]="{active: !!selectedName?.length}"></i>
@@ -124,7 +124,7 @@
                         <td>
                             <lv-group class="th-group" style="height: 37px;">
                                 <span lv-overflow style="width: 300px;">{{ item?.name | nil }}</span>
-                                <i lv-icon="lv-icon-close" lvTooltipTheme="light" lvColorState="true"
+                                <i lv-icon="lv-icon-close"  lvColorState="true"
                                     (click)="removeSingle(item)"></i>
                             </lv-group>
                         </td>
@@ -143,7 +143,7 @@
 <div>
     <lv-group class="header" lvGutter='2px'>
         <h2>{{'protection_object_filter_condition_label'| i18n}}</h2>
-        <i lv-icon="aui-icon-help" [lv-tooltip]="prefixTipTpl" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+        <i lv-icon="aui-icon-help" [lv-tooltip]="prefixTipTpl" lvTooltipPosition="rightTop"
             lvColorState='true'></i>
     </lv-group>
     <ng-container *ngIf="filters">
@@ -190,8 +190,8 @@
     </ng-container>
     <span class="aui-link">
         <button lv-button lvType="link" #popover="lvPopover" lv-popover [lvPopoverHeader]="titleTemplate"
-            [lvPopoverContent]="contentTemplate" lvPopoverTheme="light" lvPopoverTrigger="customize"
-            lvPopoverShowArrow="false" lvPopoverTheme="light" lvPopoverTrigger="click"
+            [lvPopoverContent]="contentTemplate"  lvPopoverTrigger="customize"
+            lvPopoverShowArrow="false"  lvPopoverTrigger="click"
             lvPopoverClassName="object-filter-pop" lvPopoverPosition="topLeft">
             <i lv-icon="aui-icon-add-enable"></i>
             <span class="text-middle">{{'common_new_add_label' | i18n}}</span>

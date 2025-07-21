@@ -94,7 +94,8 @@ export class AppUtilsService {
       DataMap.Deploy_Type.x3000.value,
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
+      DataMap.Deploy_Type.x9000.value,
+      DataMap.Deploy_Type.openOem.value
     ],
     this.i18n.get('deploy_type')
   );

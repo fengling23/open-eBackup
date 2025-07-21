@@ -24,12 +24,12 @@
                 {{col.label}}
                 <div lvCustom *ngIf="col.key === 'resourceName'">
                     <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!resourceName }" lv-popover
-                        [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                        [lvPopoverContent]="nameFilterTpl"  lvPopoverPosition="bottom"
                         lvPopoverTrigger="click" #sourceNamePopover="lvPopover"></i>
                 </div>
                 <div lvCustom *ngIf="col.key === 'resourceLocation'">
                     <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!resourceLocation }"
-                        lv-popover [lvPopoverContent]="locationFilterTpl" lvPopoverTheme="light"
+                        lv-popover [lvPopoverContent]="locationFilterTpl"
                         lvPopoverPosition="bottom" lvPopoverTrigger="click" #resourceLocationPopover="lvPopover"></i>
                 </div>
             </th>

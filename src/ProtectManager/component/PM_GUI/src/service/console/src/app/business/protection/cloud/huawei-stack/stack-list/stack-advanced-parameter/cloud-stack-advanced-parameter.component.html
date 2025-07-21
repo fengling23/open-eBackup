@@ -18,7 +18,7 @@
                 <lv-form-label>
                     {{'protection_clients_label' | i18n}}
                     <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_hcs_proxy_server_tip_label' | i18n"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                         class="configform-constraint" lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control>
                     <lv-select [lvOptions]="hostOptions" formControlName="proxyHost" lvValueKey='value' lvShowFilter
@@ -49,7 +49,7 @@
                     <lv-form-label>
                         {{'protection_overwrite_policy_label' | i18n}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_overwrite_policy_hcs_help_label' | i18n}}"
-                            lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                            lvTooltipPosition="rightTop"  class="configform-constraint"
                             lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
@@ -75,7 +75,7 @@
                                 <lv-checkbox lvValue="APPLY_TO_ALL">
                                     {{'protection_apply_sla_in_hcs_project_label' | i18n:[selectedTitle] }}
                                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_hcs_sla_help_label' | i18n}}"
-                                        lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                                        lvTooltipPosition="rightTop"  lvColorState='true'></i>
                                 </lv-checkbox>
                                 <lv-checkbox lvValue="APPLY_TO_NEW">
                                     {{'protection_apply_sla_in_new_hcs_project_label' | i18n:[selectedTitle] }}

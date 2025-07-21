@@ -19,7 +19,7 @@
                 <lv-form-label>
                     {{'protection_clients_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_proxy_host_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -82,7 +82,7 @@
                     <lv-form-label>
                         {{'protection_overwrite_policy_label' | i18n}}
                         <i lv-icon="aui-icon-help" [lv-tooltip]="slaOverwriteHelp" lvTooltipPosition="rightTop"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
                         <lv-radio-group formControlName="slaOverwrite">
@@ -94,7 +94,7 @@
                                     {{'protection_not_overwrite_sla_label' | i18n}}
                                     <i lv-icon="aui-icon-help" *ngIf="!isGroupRule"
                                         lv-tooltip="{{'protection_not_overwrite_modify_sla_label' | i18n:[selectedTitle]}}"
-                                        lvTooltipTheme="light" style="vertical-align: sub;" lvColorState='true'></i>
+                                         style="vertical-align: sub;" lvColorState='true'></i>
                                 </lv-radio>
                             </lv-group>
                         </lv-radio-group>
@@ -111,7 +111,7 @@
                                     <lv-checkbox lvValue="APPLY_TO_ALL">
                                         {{'protection_apply_sla_in_host_label' | i18n:[selectedTitle] }}
                                         <i lv-icon="aui-icon-help" [lv-tooltip]="slaApplyAllHelp"
-                                            lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                                            lvTooltipPosition="rightTop"  lvColorState='true'></i>
                                     </lv-checkbox>
                                     <lv-checkbox lvValue="APPLY_TO_NEW">
                                         {{'protection_apply_sla_in_new_vm_label' | i18n:[selectedTitle]}}

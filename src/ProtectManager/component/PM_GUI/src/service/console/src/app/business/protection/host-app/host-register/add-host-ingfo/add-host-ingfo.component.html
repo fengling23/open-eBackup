@@ -24,7 +24,7 @@
                 <lv-form-label lvRequired>
                     {{'protection_manage_ip_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_manage_ip_tip_label' | i18n}}"
-                    class="configform-constraint" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                    class="configform-constraint" lvTooltipPosition="rightTop"
                     lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="ipsErrorTip">
@@ -35,7 +35,7 @@
                 <lv-form-label>
                     {{'protection_business_ip_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_business_ip_tip_label' | i18n}}"
-                    class="configform-constraint" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                    class="configform-constraint" lvTooltipPosition="rightTop"
                     lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="ipsErrorTip">
@@ -59,7 +59,7 @@
             ? ('protection_agent_ssh_port_label' | i18n)
             : ('common_port_label' | i18n) }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_agent_ports_label' | i18n}}"
-                class="configform-constraint" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                class="configform-constraint" lvTooltipPosition="rightTop"
                 lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="portErrorTip">
@@ -87,7 +87,7 @@
         <lv-form-label lvRequired>
             {{'common_isbusiness_ip_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'common_isbusiness_ip_tips_label' | i18n}}"
-                class="configform-constraint" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                class="configform-constraint" lvTooltipPosition="rightTop"
                 lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
@@ -100,7 +100,7 @@
                 {{'common_user_type_label' | i18n}}
                 <i lv-icon="aui-icon-help" class="configform-constraint"
                     lv-tooltip="{{'common_user_type_help_label' | i18n}}" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" lvColorState='true'></i>
+                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-select [lvOptions]='userTypeOptions' lvValueKey='value' formControlName='userType'>
@@ -112,7 +112,7 @@
                 {{'common_sudo_no_pwd_label' | i18n}}
                 <i lv-icon="aui-icon-help" class="configform-constraint"
                     lv-tooltip="{{'common_sudo_no_pwd_tip_label' | i18n}}" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" lvColorState='true'></i>
+                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-select [lvOptions]="passwordTypeOptions" lvValueKey='value'

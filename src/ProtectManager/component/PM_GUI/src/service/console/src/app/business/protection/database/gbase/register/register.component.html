@@ -34,7 +34,7 @@
         <lv-form-label lvRequired>
             {{ 'common_log_backup_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_enable_sqlserver_log_label' |i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                 class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>
             <lv-switch formControlName="logBackup"></lv-switch>
@@ -42,7 +42,7 @@
                 <lv-form-label lvRequired>
                     {{ 'protection_logbackup_file_path_label' | i18n }}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_gbase_cluster_path_tip_label' |i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                         class="configform-constraint" lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="pathErrorTip">
                     <input lv-input type="text" formControlName="path"
