@@ -253,16 +253,34 @@ download_python3_pluginFrame() {
     echo "======================Copy python3 plugin package successfully========================="
 }
 
-copy_file() {
-    # 1、copy plugin_attribute_1.2.1.json
-    if [ ! -f ${DATABASE_PATH}/conf/plugin_attribute_*.json ]; then
-        echo "The plugin attribute file cannot be found."
-        exit 1
-    else
-        cp -rf ${DATABASE_PATH}/conf/plugin_*.json ${OUTPUT_PKG_PATH}/conf
+copy_backint()
+{
+    if [ "${SYS_NAME}" = "AIX" ]; then
+        return 0
     fi
+    mkdir -p ${OUTPUT_PKG_PATH}/bin/backint/lib
+    if [ ! -f ${DATABASE_PATH}/bin/backint ]; then
+        echo "The backint file cannot be found."
+    else
+        cp ${DATABASE_PATH}/bin/backint ${OUTPUT_PKG_PATH}/bin/backint
+        cp ${DATABASE_PATH}/src/applications/backint/backint.conf ${OUTPUT_PKG_PATH}/bin/backint
+        cp ${DATABASE_PATH}/src/applications/backint/backint.sh ${OUTPUT_PKG_PATH}/bin/backint
 
-    # 2、copy so file
+        # copy libs deps by backint
+        THIRD_LIBS_PATH=${MODULE_PATH}/third_open_src
+        cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_atomic.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+        cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_filesystem.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+        cp -rf ${THIRD_LIBS_PATH}/jsoncpp_rel/libs/libjsoncpp.* ${OUTPUT_PKG_PATH}/bin/backint/lib
+
+        cp -rf ${MODULE_PATH}/platform/SecureCLib_rel/lib/libsecurec.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+        cp ${MODULE_PATH}/lib/libcommon_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+        cp ${MODULE_PATH}/lib/libconfig_reader_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+        cp ${MODULE_PATH}/lib/liblog_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
+    fi
+}
+
+copy_pack_file() {
+    # 1.copy so file
     if [ ! -f ${DATABASE_PATH}/lib/libdatabase* ]; then
         echo "The generaldb plugin so file cannot be found."
         exit 1
@@ -321,41 +339,17 @@ copy_file() {
         fi
     fi
 
-    # 3、copy other conf file
+    # 2. copy other conf file
     cp -rf ${DATABASE_PATH}/conf/*.conf ${OUTPUT_PKG_PATH}/conf
 
-    # 4、copy hcpconf.ini
+    # 3. copy hcpconf.ini
     if [ ! -f ${DATABASE_PATH}/conf/hcpconf.ini ]; then
         echo "The hcpconf.ini file cannot be found."
     else
         cp -rf ${DATABASE_PATH}/conf/hcpconf.ini ${OUTPUT_PKG_PATH}/conf
     fi
 
-    # 5、copy install.sh
-    if [ ! -f ${DATABASE_PATH}/install/install.sh ]; then
-        echo "The install file cannot be found."
-        exit 1
-    else
-        cp -rf ${DATABASE_PATH}/install/install.sh ${OUTPUT_PKG_PATH}/install
-    fi
-
-    # 6、copy start.sh
-    if [ ! -f ${DATABASE_PATH}/install/start.sh ]; then
-        echo "The start file cannot be found."
-        exit 1
-    else
-        cp -rf ${DATABASE_PATH}/install/start.sh ${OUTPUT_PKG_PATH}/install
-    fi
-
-    # 7、copy python_env.sh
-    if [ ! -f ${DATABASE_PATH}/build/python/python_env.sh ]; then
-        echo "The python_env file cannot be found."
-        exit 1
-    else
-        cp -rf ${DATABASE_PATH}/build/python/python_env.sh ${OUTPUT_PKG_PATH}/install
-    fi
-
-    # 8、copy rpc tool file
+    # 4、copy rpc tool file
     if [ ! -f ${DATABASE_PATH}/bin/dbrpctool ]; then
         echo "The dbrpctool cannot be found."
         exit 1
@@ -369,47 +363,23 @@ copy_file() {
         cp -rf ${DATABASE_PATH}/src//tools/script/rpctool.sh ${OUTPUT_PKG_PATH}/bin
     fi
 
-        # 9、copy backint
-    if [ "${SYS_NAME}" = "AIX" ]; then
-        return 0
-    fi  
-    mkdir -p ${OUTPUT_PKG_PATH}/bin/backint/lib
-    if [ ! -f ${DATABASE_PATH}/bin/backint ]; then
-        echo "The backint file cannot be found."
-    else
-        cp ${DATABASE_PATH}/bin/backint ${OUTPUT_PKG_PATH}/bin/backint
-        cp ${DATABASE_PATH}/src/applications/backint/backint.conf ${OUTPUT_PKG_PATH}/bin/backint
-        cp ${DATABASE_PATH}/src/applications/backint/backint.sh ${OUTPUT_PKG_PATH}/bin/backint
-
-    #10、 copy libs deps by backint
-    THIRD_LIBS_PATH=${MODULE_PATH}/third_open_src
-    cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_atomic.* ${OUTPUT_PKG_PATH}/bin/backint/lib
-    cp -rf ${THIRD_LIBS_PATH}/boost_rel/lib/libboost_filesystem.* ${OUTPUT_PKG_PATH}/bin/backint/lib
-    cp -rf ${THIRD_LIBS_PATH}/jsoncpp_rel/libs/libjsoncpp.* ${OUTPUT_PKG_PATH}/bin/backint/lib
-
-    cp -rf ${MODULE_PATH}/platform/SecureCLib_rel/lib/libsecurec.so ${OUTPUT_PKG_PATH}/bin/backint/lib
-    cp ${MODULE_PATH}/lib/libcommon_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
-    cp ${MODULE_PATH}/lib/libconfig_reader_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
-    cp ${MODULE_PATH}/lib/liblog_util.so ${OUTPUT_PKG_PATH}/bin/backint/lib
-    fi  
-
-    # 11、copy scan_repo.py
+    # 5、copy scan_repo.py
     if [ ! -f ${DATABASE_PATH}/src/tools/script/scan_repos.py ]; then
         echo "The scan_repos script cannot be found."
         exit 1
     else
         cp -rf ${DATABASE_PATH}/src/tools/script/scan_repos.py ${OUTPUT_PKG_PATH}/bin
-    fi  
+    fi
 
-    # 12、copy app bin
+    # 6、copy app bin
     if [ ! -d ${DATABASE_PATH}/applications ]; then
         echo "The applications cannot be found."
         exit 1
     else
         cp -rf ${DATABASE_PATH}/applications/* ${OUTPUT_PKG_PATH}/bin/applications
-    fi  
-    
-    # 13、copy conf
+    fi
+
+    # 7、copy conf
     if [ ! -d ${DATABASE_PATH}/conf ]; then
         echo "The conf cannot be found."
         exit 1
@@ -417,8 +387,43 @@ copy_file() {
         cp -rf ${DATABASE_PATH}/applications/conf/* ${OUTPUT_PKG_PATH}/conf
     fi
 
+}
+
+copy_file() {
+    # 1、copy plugin_attribute_1.2.1.json
+    if [ ! -f ${DATABASE_PATH}/conf/plugin_attribute_*.json ]; then
+        echo "The plugin attribute file cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/conf/plugin_*.json ${OUTPUT_PKG_PATH}/conf
+    fi
+
+    # 2、copy install.sh
+    if [ ! -f ${DATABASE_PATH}/install/install.sh ]; then
+        echo "The install file cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/install/install.sh ${OUTPUT_PKG_PATH}/install
+    fi
+
+    # 3、copy start.sh
+    if [ ! -f ${DATABASE_PATH}/install/start.sh ]; then
+        echo "The start file cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/install/start.sh ${OUTPUT_PKG_PATH}/install
+    fi
+
+    # 4、copy python_env.sh
+    if [ ! -f ${DATABASE_PATH}/build/python/python_env.sh ]; then
+        echo "The python_env file cannot be found."
+        exit 1
+    else
+        cp -rf ${DATABASE_PATH}/build/python/python_env.sh ${OUTPUT_PKG_PATH}/install
+    fi
+
     if [ "${SYS_NAME}" != "AIX" ]; then
-        # 14、copy internal agent python requirements.txt
+        # 12、copy internal agent python requirements.txt
         if [ ! -f ${DATABASE_PATH}/install/requirements.txt ]; then
             echo "The requirements.txt file cannot be found."
             exit 1
@@ -708,7 +713,7 @@ main() {
     echo "#######################################################################################################"
     # execute_build_script
 
-    # create_dir
+    create_dir
 
     # download_python3_pluginFrame
 
@@ -716,8 +721,12 @@ main() {
 
     # download_suse11_boost
 
-    # copy_file
+    copy_file
+    
+    # copy_pack_file
 
+    # copy_backint
+    
     # download_and_pack_module
 
     # download_and_pack_scanner
