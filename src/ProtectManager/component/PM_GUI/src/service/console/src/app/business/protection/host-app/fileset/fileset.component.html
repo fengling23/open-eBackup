@@ -56,7 +56,7 @@
                             </div>
                             <div lvCustom *ngIf="col.key === 'authorizedUser'" class="resource-sla-help">
                                 <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}"
-                                    lvTooltipTheme="light" lvColorState='true'></i>
+                                     lvColorState='true'></i>
                             </div>
                         </div>
                         <div lvCustom *ngIf="col.key === 'uuid'">
@@ -97,7 +97,7 @@
                     {{'common_operation_label'|i18n }}
                     <div lvCustom>
                         <i lv-icon='lv-icon-col-setting' #colPopover='lvPopover' lv-popover
-                            lvPopoverPosition='bottomRight' [lvPopoverContent]='colSelectTp' lvPopoverTheme='light'
+                            lvPopoverPosition='bottomRight' [lvPopoverContent]='colSelectTp'
                             lvPopoverTrigger='click' style="cursor: pointer;">
                         </i>
                     </div>

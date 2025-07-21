@@ -16,7 +16,7 @@
     <lv-form-label>
       {{'protection_control_file_count_label' | i18n}}
       <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_control_file_count_tip_label' | i18n}}"
-        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+         class="configform-constraint" lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control [lvErrorTip]="countErrorTip ">
       <ng-container *ngIf="!isDetail">
@@ -30,7 +30,7 @@
   <lv-form-item>
     <lv-form-label>
       {{'protection_control_file_size_label' | i18n}}
-      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_control_file_size_tip_label' | i18n}}" lvTooltipTheme="light"
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_control_file_size_tip_label' | i18n}}"
         class="configform-constraint" lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control [lvErrorTip]="sizeErrorTip ">

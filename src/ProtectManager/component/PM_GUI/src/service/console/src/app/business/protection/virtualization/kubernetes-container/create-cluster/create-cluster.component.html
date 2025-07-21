@@ -65,7 +65,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>
                 {{ 'protection_token_information_label' | i18n }}
-                <i lv-icon="aui-icon-help" [lv-tooltip]="tokenHelpTpl" lvTooltipTheme="light"
+                <i lv-icon="aui-icon-help" [lv-tooltip]="tokenHelpTpl"
                     class="configform-constraint" lvColorState='true' (mouseenter)="tokenHelpHover()"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="tokenErrorTip">
@@ -77,7 +77,7 @@
     <lv-form-item *ngIf="formGroup.value.type === dataMap.Cluster_Register_Mode.kubeconfig.value">
         <lv-form-label lvRequired>
             {{'protection_kubeconfig_file_label' | i18n}}
-            <i lv-icon="aui-icon-help" [lv-tooltip]="kubeconfigTpl" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help" [lv-tooltip]="kubeconfigTpl"  class="configform-constraint"
                 lvColorState='true' (mouseenter)="configHelpHover()"></i>
         </lv-form-label>
         <lv-form-control>
@@ -89,7 +89,7 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{ 'protection_kubernetes_pod_tag_label' | i18n }}
-            <i lv-icon="aui-icon-help" [lv-tooltip]="tagHelpTpl" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help" [lv-tooltip]="tagHelpTpl"  class="configform-constraint"
                 lvColorState='true' (mouseenter)="tagHelpHover()"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="podTagErrorTip">
@@ -99,7 +99,7 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{ 'protection_kubernetes_node_task_label' | i18n }}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_node_task_help_label' | i18n}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_node_task_help_label' | i18n}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="taskNumberErrorTip">

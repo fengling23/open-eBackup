@@ -75,7 +75,7 @@
                         {{ (isCloudResource(childResType) ?
                         'protection_restore_cloud_ip_label' : 'protection_restore_vm_ip_label') | i18n}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{getIpHelp()}}" lvTooltipPosition="rightTop"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
                         <ng-container *ngTemplateOutlet="vmIpTpl"></ng-container>
@@ -185,7 +185,7 @@
                                 {{ 'common_target_compute_position_label' | i18n }}
                                 <i lv-icon="aui-icon-help"
                                     lv-tooltip="{{'protection_computer_location_help_label' | i18n}}"
-                                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                                    lvTooltipPosition="rightTop"  class="configform-constraint"
                                     lvColorState='true'></i>
                             </lv-form-label>
                             <lv-form-control>
@@ -214,7 +214,7 @@
                 <lv-form-item>
                     <lv-form-label>
                         {{'protection_specified_path_label' | i18n}}
-                        <i lv-icon="aui-icon-help" lvTooltipTheme="light" lvTooltipPosition="bottom"
+                        <i lv-icon="aui-icon-help"  lvTooltipPosition="bottom"
                             [lv-tooltip]="helpTpl" class="configform-constraint" lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control [lvErrorTip]="pathErrorTip">
@@ -227,7 +227,7 @@
                         {{ (isCloudResource(childResType) ?
                         'protection_restore_cloud_ip_label' : 'protection_restore_vm_ip_label') | i18n}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{getIpHelp()}}" lvTooltipPosition="rightTop"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
                         <ng-container *ngTemplateOutlet="vmIpTpl"></ng-container>
