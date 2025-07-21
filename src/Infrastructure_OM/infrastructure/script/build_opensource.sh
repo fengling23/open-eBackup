@@ -20,7 +20,9 @@ CURRENT_PATH=$(
   pwd
 )
 source $CURRENT_PATH/open_comm_param.sh
-
+if ls "${binary_path}/Infrastructure_OM/infrastructure"/sftp-*.tar.gz >/dev/null 2>&1; then
+    mv "${binary_path}/Infrastructure_OM/infrastructure"/sftp-*.tar.gz ${binary_path}/Infrastructure_OM/infrastructure/sftp-${MS_IMAGE_TAG}.tar.gz
+fi 
 # base_image
 cd "${CURRENT_PATH}"
 sh open_build_base_image.sh
