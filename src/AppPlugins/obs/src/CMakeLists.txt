@@ -35,6 +35,18 @@ link_libraries(
     safe_cmplib
 )
 
+include_directories(
+    ${PLUGIN_SCANNER_PATH}/include
+    ${PLUGIN_SCANNER_PATH}/include/common
+    ${PLUGIN_SCANNER_PATH}/include/filter
+    ${PLUGIN_SCANNER_PATH}/include/interface
+    ${PLUGIN_SCANNER_PATH}/include/model
+    ${PLUGIN_SCANNER_PATH}/include/service
+    ${PLUGIN_SCANNER_PATH}/include/statistics
+    ${PLUGIN_SCANNER_PATH}/include/utils
+    ${PLUGIN_SCANNER_PATH}/include/checkpoint
+)
+
 # 定义依赖DME相关的接口
 add_library(interface_dme
     INTERFACE
@@ -237,7 +249,7 @@ target_link_directories(obs_plugin
     PRIVATE
     ${PLUGIN_FRAMEWORK_PATH}/lib
     ${OBS_ROOT_PATH}/build-cmake/system
-    ${PLUGIN_SCANNER_PATH}/build-cmake-file
+    ${PLUGIN_SCANNER_PATH}/lib
     ${PLUGIN_BACKUP_PATH}/build-cmake
 )
 

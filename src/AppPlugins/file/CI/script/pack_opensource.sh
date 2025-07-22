@@ -104,9 +104,8 @@ main()
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
-
     if [ "${OS_TYPE}" = "AIX" ]; then
-        bash ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
+        echo "======================AIX no need generate full pkg========================="
     else
         sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
     fi
