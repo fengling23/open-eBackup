@@ -32,7 +32,11 @@ xcopy /y /e %PLUGIN_PATH%\FS_Backup\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj
 echo d | xcopy /y /e %PLUGIN_PATH%\FS_Backup  %PLUGIN_PATH%\Windows_Compile\FS_Backup
 echo d | xcopy /y /e %PLUGIN_PATH%\AppPlugins\file  %PLUGIN_PATH%\Windows_Compile\AppPlugins\file
 
-7z.exe x -y %open_source_obligation_path%\FS_SCANNER\Windows\Scanner.zip -o%PLUGIN_PATH%\Windows_Compile\FS_Scanner
+echo d | xcopy /y /e %PLUGIN_PATH%\FS_Scanner  %PLUGIN_PATH%\Windows_Compile\FS_Scanner
+7z.exe x -y %open_source_obligation_path%\FS_SCANNER\Windows\Scanner.zip -o%PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin
+move "%PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin\Scanner\*" "%PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin\"
+rd "%PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin\Scanner"
+
 echo d | xcopy /y /e %PLUGIN_PATH%\Windows_Compile\FS_Scanner\bin %PLUGIN_PATH%\Windows_Compile\vsprj\bin\bin
 
 @REM download module、Scanner、Backup from cmc
