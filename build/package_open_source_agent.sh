@@ -11,46 +11,110 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 set -ex
 
+CUR_PATH=$(cd $(dirname $0);pwd)
+
 # env params
-export workspace=${1:-"/usr1/"} # 工作目录
-export code_path=${2:-"${WORKSPACE}/REST_API"}  # 开源代码存放路径
-export binary_path=${3:-"${WORKSPACE}/open-source-obligation"} # 开源二进制文件存放路径
+export code_path="${CUR_PATH}/.."  # 开源代码存放路径
+export binary_path="${code_path}/../open-source-obligation" # 开源二进制文件存放路径
 export build_type="release"
 
-if [ "$4" == "agent" ];then
-    # build agent
+module="all"
+
+# Get parameters
+while getopts "p:m:" opt
+do
+    case $opt in
+      m)
+        module="$OPTARG"
+        ;;
+      p)
+        binary_path="$OPTARG"
+        ;;
+      *)
+        echo "Invalid option."
+        help
+        exit 1
+        ;;
+    esac
+done
+
+# Pack agent
+function Pack_agent() {
+    echo "Start to pack Agent."
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
     echo "Pack Agent success."
+}
 
-elif [ "$4" == "file" ];then
-    # build file
+# Pack file
+function build_file() {
+    echo "Start to pack FilePlugin..."
     sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
     echo "Pack FilePlugin success."
+}
 
-elif [ "$4" == "database"  ];then
-    # build genaradb
-    sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
-    echo "Pack GeneralDBPlugin success."
+# Pack nas
+function pack_nas() {
+    echo "Start to pack nasPlugin..."
+    sh ${code_path}/src/AppPlugins/nas/CI/script/pack_opensource.sh || exit 1
+    echo "Pack nasPlugin success."
+}
 
-elif [ "$4" == "virtulization"  ];then
-    # build virtulization
-    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/pack_opensource.sh || exit 1
-    echo "Pack VirtualizationPlugin success."
-
-else
-    # Pack file
-    sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
+# Pack object
+function pack_object() {
+    echo "Start to pack FilePlugin..."
+    sh ${code_path}/src/AppPlugins/obs/CI/script/pack_opensource.sh || exit 1
     echo "Pack FilePlugin success."
+}
 
-    # Pack genaradb
+# Pack genaradb
+function Pack_database() {
+    echo "Start to pack GeneralDBPlugin..."
     sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
     echo "Pack GeneralDBPlugin success."
+}
 
-    # Pack virtulization
+# Pack virtulization
+function pack_virtulization() {
+    echo "Start to pack VirtualizationPlugin..."
     sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/pack_opensource.sh || exit 1
     echo "Pack VirtualizationPlugin success."
+}
 
-    # Pack agent
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
-    echo "Pack Agent success."
-fi
+# Help
+function help() {
+    echo "sh build_open_source_agent.sh  -m <module> -p <binary path>"
+    echo "  -m: The module will be compiled."
+    echo "  -p: The binary package path of open-eBackup."
+}
+
+
+
+case $module in
+    "agent")
+        pack_agent
+        ;;
+    "file")
+        pack_file
+        ;;
+    "nas")
+        pack_nas
+        ;;
+    "object")
+        pack_object
+        ;;
+    "database")
+        pack_database
+        ;;
+    "virtulization")
+        pack_virtualization
+        ;;
+    *)
+        pack_agent
+        pack_file
+        pack_nas
+        pack_object
+        pack_database
+        pack_virtualization
+        ;;
+esac
+

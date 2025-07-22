@@ -9,48 +9,113 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-set -ex
+set -eux
+
+CUR_PATH=$(cd $(dirname $0);pwd)
 
 # env params
-export workspace=${1:-"/usr1/"} # 工作目录
-export code_path=${2:-"${WORKSPACE}/REST_API"}  # 开源代码存放路径
-export binary_path=${3:-"${WORKSPACE}/open-source-obligation"} # 开源二进制文件存放路径
 export build_type="release"
+export code_path="${CUR_PATH}/.."  # 开源代码存放路径
+binary_path="${code_path}/../open-source-obligation" # 开源二进制文件存放路径
 
-if [ $4 == "agent" ];then
-    # build agent
+module="all"
+
+# Get parameters
+while getopts "p:m:" opt
+do
+    case $opt in
+      m)
+        module="$OPTARG" 
+        ;;
+      p)
+        binary_path="$OPTARG"
+        ;;
+      *)
+        echo "Invalid option."
+        help
+        exit 1
+        ;;
+    esac
+done
+
+export "$binary_path"
+
+# build agent
+function build_agent() {
+    echo "Start to build Agent..."
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh || exit 1
     echo "Build Agent success."
+}
 
-elif [ $4 == "file" ];then
-    # build file
+# build file
+function build_file() {
+    echo "Start to build FilePlugin..."
     sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     echo "Build FilePlugin success."
+}
 
-elif [ $4 == "database"  ];then
-    # build genaradb
-    sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
-    echo "Build GeneralDBPlugin success."
+# build nas
+function build_nas() {
+    echo "Start to build nasPlugin..."
+    sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
+    echo "Build nasPlugin success."
+}
 
-elif [ $4 == "virtulization"  ];then
-    # build virtulization
-    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/build_opensource.sh || exit 1
-    echo "Build VirtualizationPlugin success."
-
-else
-    # build agent
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh || exit 1
-    echo "Build Agent success."
-
-    # build file
-    sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+# build object
+function build_object() {
+    echo "Start to build FilePlugin..."
+    sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
     echo "Build FilePlugin success."
+}
 
-    # build genaradb
+# build genaradb
+function build_database() {
+    echo "Start to build GeneralDBPlugin..."
     sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     echo "Build GeneralDBPlugin success."
+}
 
-    # build virtulization
+# build virtulization
+function build_virtulization() {
+    echo "Start to build VirtualizationPlugin..."
     sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/build_opensource.sh || exit 1
     echo "Build VirtualizationPlugin success."
-fi
+}
+
+# Help
+function help() {
+    echo "sh build_open_source_agent.sh  -m <module> -p <binary path>"
+    echo "  -m: The module will be compiled."
+    echo "  -p: The binary package path of open-eBackup."
+}
+
+
+
+case $module in
+    "agent")
+        build_agent
+        ;;
+    "file")
+        build_file
+        ;;
+    "nas")
+        build_nas
+        ;;
+    "object")
+        build_object
+        ;;
+    "database")
+        build_database
+        ;;
+    "virtulization")
+        build_virtualization
+        ;;
+    *)
+        build_agent
+        build_file
+        build_nas
+        build_object
+        build_database
+        build_virtualization
+        ;;
+esac
