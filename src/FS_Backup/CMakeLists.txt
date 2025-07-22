@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.14)
 project(FS_Backup)
 add_definitions(-DBOOST_ASIO_DISABLE_STD_ALIGNED_ALLOC)
 MESSAGE(STATUS "Current config path: ${CMAKE_CURRENT_SOURCE_DIR}")

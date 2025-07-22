@@ -205,6 +205,9 @@ copy_3rd_for_AIX()
         echo "[ERROR] Copy failed, please check."
         exit 1
     fi
+
+    # 给thrift二进制文件增加执行权限
+    chmod +x "${MODULE_ROOT}/third_open_src/thrift_rel/bin/thrift"
 }
 
 
