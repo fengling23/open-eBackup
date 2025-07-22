@@ -15,7 +15,7 @@ endlocal
 goto :eof
 
 :execute_build_script
-    call %CurBatPath%\build_opensource.bat
+    call %CurBatPath%\build_opensource.bat %open_source_obligation_path%
     if %errorlevel% NEQ 0 (
         echo Failed to execute the build script! >> %PACK_LOG%
         exit 1
