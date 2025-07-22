@@ -80,7 +80,6 @@ goto :eof
     ::copy plugin_attribute json file
     if not exist %BIN_PKG_PATH%\conf\plugin_attribute_*.json (
         echo %BIN_PKG_PATH%\conf\
-        pause
         echo The plugin attribute json file cannot be found! >> %PACK_LOG%
         exit 1
     )

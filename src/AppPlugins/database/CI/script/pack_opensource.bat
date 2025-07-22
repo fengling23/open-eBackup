@@ -178,8 +178,6 @@ goto :eof
     )
     xcopy /e/y %FS_SCANNER_PKG_PATH%\Windows\%scanner_file% %BASE_PATH%\lib
     if %errorlevel% NEQ 0 (
-		echo 1111111
-		pause
         echo Download scanner from cmc error! >> %PACK_LOG%
         exit 1
     )
@@ -190,9 +188,7 @@ goto :eof
         exit 1
     )
     echo %BASE_PATH%\lib\
-    if not exist %BASE_PATH%\lib\bin\*.dll (
-		echo 22222
-		pause
+    if not exist %BASE_PATH%\lib\bin\*.dll (	
         echo "The Scanner dll file cannot be found!" >> %PACK_LOG%
         exit 1
     )
