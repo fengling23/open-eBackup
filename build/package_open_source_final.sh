@@ -16,9 +16,11 @@
 ########################################
 set -x
 
+CUR_PATH=$(cd $(dirname $0);pwd)
+
 # env params
 export WORKSPACE=${1:-"/usr1/"} # 工作目录
-export code_path=${2:-"${WORKSPACE}/REST_API"}  # 开源代码存放路径
+export code_path=${2:-"${CUR_PATH}/.."}  # 开源代码存放路径
 export binary_path=${3:-"${WORKSPACE}/open-source-obligation"} # 开源二进制文件存放路径
 export gui_code_path=${4:-"${WORKSPACE}/gui"} # gui代码存放路径
 export tag_image="release"
@@ -30,8 +32,7 @@ export Compile_image="Y"
 export OPENSOURCE_BUILD="Y"
 
 # 外置插件包编译
-cd ${code_path}/src
-sh ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
+sh ${CUR_PATH}/package_open_source_agent.sh -p ${binary_path} -m all || exit 1
 
 # 镜像模块编译
 
@@ -47,7 +48,6 @@ sh DataMoveEngine/build/build_opensource.sh ${binary_path}/ || exit 1
 
 # build final pkg
 cd ${code_path}/src
-
 
 # INF & PM 大包
 # open-eBackup_1.x.0_MasterServer.tgz
