@@ -22,7 +22,7 @@ echo AGENT_CODE_HOME=$AGENT_CODE_HOME
 # file build_opensource
 cd ${code_path}/src/AppPlugins/file/CI/script/
 sh pack_opensource.sh
-cp -rf ${code_path}/src/AppPlugins/common/framework/output_pkg/FilePlugin*.tar.xz  ${binary_path}/Plugins/Linux/
+cp -rf ${code_path}/src/framework/output_pkg/FilePlugin*.tar.xz  ${binary_path}/Plugins/Linux/
 echo "FilePlugin build success."
 
 # genaradb build 

@@ -6,7 +6,7 @@ add_library(agent_platform
 if(NOT WIN32)
     target_include_directories(agent_platform
         INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/../obj/libsecurec/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/SecureCLib_rel/include
         ${CMAKE_CURRENT_SOURCE_DIR}/KMCV3_rel/
         ${CMAKE_CURRENT_SOURCE_DIR}/KMCV3_rel/include/
         ${CMAKE_CURRENT_SOURCE_DIR}/KMCV3_rel/common/
@@ -17,7 +17,7 @@ if(NOT WIN32)
 
     target_link_directories(agent_platform
         INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/../obj/libsecurec/lib
+        ${CMAKE_CURRENT_SOURCE_DIR}/SecureCLib_rel/lib
         ${CMAKE_CURRENT_SOURCE_DIR}/KMCV3_rel/lib/
     )
 endif()

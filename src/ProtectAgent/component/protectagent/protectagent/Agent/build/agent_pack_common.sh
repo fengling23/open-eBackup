@@ -459,7 +459,7 @@ AgentCompile()
 
     if [ $? != 0 ]; then
         echo "#########################################################"
-        echo "   Agent src files Compile Faild."
+        echo "   Agent src files Compile Faild. pram $*"
         echo "   begin at ${StartTime}"
         echo "   end   at ${EndTime}"
         echo "#########################################################"
