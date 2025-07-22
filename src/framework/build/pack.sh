@@ -18,6 +18,7 @@ COMMON_PATH=${SCRIPT_PATH}/common
 . ${COMMON_PATH}/common.sh
 SCRIPT_NAME=$(basename $0)
 PACK_SUFFIX=".tar.xz"
+OBLIGATION_ROOT=${binary_path}
 
 SYS_NAME=`uname -s`
 if [ "${SYS_NAME}" = "SunOS" ]; then
@@ -105,10 +106,14 @@ package_nas_plugin()
     if [ "${system_type}" = "SunOS" ]; then
         tar -cvf ${PLUGIN_NAME}_${cpu_type}.tar ${PLUGIN_NAME}_${system_type}_${cpu_type}.tar.gz *.sh *.json
         gzip ${PLUGIN_NAME}_${cpu_type}.tar
+        cp -rf ${PLUGIN_NAME}_${cpu_type}.tar.gz ${OBLIGATION_ROOT}/Plugins/${system_type}/${cpu_type}/
     else
         tar cvf ${PLUGIN_NAME}_${cpu_type}.tar ${PLUGIN_NAME}_${system_type}_${cpu_type}.tar.xz *.sh *.json
         xz -v ${PLUGIN_NAME}_${cpu_type}.tar
+        cp -rf ${PLUGIN_NAME}_${cpu_type}.tar.xz ${OBLIGATION_ROOT}/Plugins/${system_type}/${cpu_type}/
     fi
+
+
 
     # delete plugin.tar
     rm -rf *.sh *.json ${PLUGIN_NAME}_${system_type}_${cpu_type}${PACK_SUFFIX}
