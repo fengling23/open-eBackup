@@ -15,7 +15,7 @@ CUR_PATH=$(cd $(dirname $0);pwd)
 
 # env params
 export code_path="${CUR_PATH}/.."  # 开源代码存放路径
-export binary_path="${code_path}/../open-source-obligation" # 开源二进制文件存放路径
+export binary_path="${code_path}/../open-eBackup-bin" # 开源二进制文件存放路径
 export build_type="release"
 
 module="all"
