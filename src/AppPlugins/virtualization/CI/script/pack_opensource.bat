@@ -9,8 +9,17 @@ echo BASE_PATH is %BASE_PATH% >> %PACK_LOG%
 set FRAMEWORK_PATH=%BASE_PATH%..\..\framework
 set OUTPUT_PKG_PATH=%FRAMEWORK_PATH%\output_pkg
 set FINAL_PKG_PATH=%BASE_PATH%\output_pkg
+set open_source_obligation_path=%1
 call :main
 endlocal
+goto :eof
+
+:execute_build_script
+    call %CurBatPath%\build_opensource.bat
+    if %errorlevel% NEQ 0 (
+        echo Failed to execute the build script! >> %PACK_LOG%
+        exit 1
+    )
 goto :eof
 
 :create_dir
@@ -84,6 +93,10 @@ goto :eof
     xcopy %OUTPUT_PKG_PATH% %FINAL_PKG_PATH% /e/y
 goto :eof
 
+:upload_pack
+    xcopy "%FRAMEWORK_PATH%\output_pkg\VirtualizationPlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /e/y
+goto :eof
+
 :main
     echo "#######################################################################################################"
     echo Start pack VirtualizationPlugin.
@@ -92,6 +105,7 @@ goto :eof
 
     rd /s /q  %OUTPUT_PKG_PATH%
     rd /s /q  %FINAL_PKG_PATH%
+    call :execute_build_script
     
     call :create_dir
 
