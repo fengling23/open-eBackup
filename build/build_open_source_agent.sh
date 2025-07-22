@@ -17,11 +17,12 @@ CUR_PATH=$(cd $(dirname $0);pwd)
 export build_type="release"
 export code_path="${CUR_PATH}/.."  # 开源代码存放路径
 binary_path="${code_path}/../open-eBackup-bin" # 开源二进制文件存放路径
+share_path=""
 
 module="all"
 
 # Get parameters
-while getopts "p:m:" opt
+while getopts "p:m:i:" opt
 do
     case $opt in
       m)
@@ -29,6 +30,9 @@ do
         ;;
       p)
         binary_path="$OPTARG"
+        ;;
+      i)
+        share_path="$OPTARG"
         ;;
       *)
         echo "Invalid option."
@@ -38,7 +42,16 @@ do
     esac
 done
 
-export "$binary_path"
+if [ "$(uname -a |grep 'Linux')" != "" ]; then
+    mount -t nfs $share_path $binary_path
+elif [ $(uname -a | grep "AIX") != "" ];then
+    mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
+else
+   "Not support the OS [`uname -a`]."
+   exit 1
+fi
+
+export "binary_path=$binary_path"
 
 # build agent
 function build_agent() {
@@ -76,9 +89,9 @@ function build_database() {
 }
 
 # build virtulization
-function build_virtulization() {
+function build_virtualization() {
     echo "Start to build VirtualizationPlugin..."
-    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/build_opensource.sh || exit 1
+    sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
     echo "Build VirtualizationPlugin success."
 }
 
@@ -107,7 +120,7 @@ case $module in
     "database")
         build_database
         ;;
-    "virtulization")
+    "virtualization")
         build_virtualization
         ;;
     *)
