@@ -103,7 +103,7 @@ goto :eof
 goto :eof
 
 :upload_pack
-    xcopy "%FRAMEWORK_PATH%\output_pkg\FilePlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /e/y
+    xcopy "%FRAMEWORK_PATH%\output_pkg\FilePlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /y
 goto :eof
 
 :main
