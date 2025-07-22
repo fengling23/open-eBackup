@@ -47,7 +47,7 @@ build_scanner()
 
     if [ "${os_type}" = "AIX" ]; then
          # AIX 使用 xzcat + tar 替代 -xJf
-    xzcat "${OBLIGATION_ROOT}/FS_SCANNER/AIX/scanner.tar.xz" | tar -xvf -
+        xzcat "${OBLIGATION_ROOT}/FS_SCANNER/AIX/SCANNER_rel.tar.xz" | tar -xvf -
     else
         # 其他系统使用 .tar.gz
         tar -xzf "${OBLIGATION_ROOT}/FS_SCANNER/Linux/${arch_type_dir}/SCANNER_rel.tar.gz"
