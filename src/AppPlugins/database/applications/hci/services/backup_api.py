@@ -1,0 +1,37 @@
+from common.exception.common_exception import ErrCodeException
+from common.const import ParamConstant
+from common.const import ExecuteResultEnum
+from common.util.exec_utils import exec_overwrite_file
+from requests.exceptions import HTTPError
+from urllib3.exceptions import MaxRetryError
+from hci.common.scp_client import SCPAPIClient
+from hci.common.error_code import ErrorCode
+from hci.services.resource import ResourceSCP
+from hci.logger import log
+from hci.services.resource_api import SCPResourceAPI
+
+class BackupApi:
+    def __init__(self):
+        pass
+
+    @exter_attack
+    def allow_backup_in_local_node(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'Step 1: execute allow_backup_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        SCPResourceAPI.check_application(req_id, job_id, sub_job_id, std_in)
+
+    @exter_attack
+    def check_backup_job_type(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'Step 2: start execute check_backup_job_type, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_job_id}')
+        scp_info = ResourceSCP(req_id)
+        try:
+            if not scp_info.check_backup_job_type():
+                log.error(f"Step 2: execute check_backup_job_type interface failed")
+                output_result_file(req_id, ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                                        message=ErrorCode.PARAM_FAILED.value).dict(by_alias=True))
+            else:
+                output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
+                log.info(f"Step 2: execute check_backup_job_type interface success")
+        finally:
+            scp_info.clean_auth_info()

@@ -1,6 +1,7 @@
 import os
 
 from common.exception.common_exception import ErrCodeException
+from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
 
 from hci.common.error_code import ErrorCode
 from hci.common.struct import SCP_AuthType, ScpAuthentication
@@ -21,6 +22,14 @@ class ResourceSCP:
             raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
         if not self._body_param:
             raise Exception(f"Failed to parse job param file is none")
+
+    def check_backup_job_type(self):
+        log.info(f'Start execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
+        backup_type = self._body_param.get("job", {}).get("jobParam", {}).get("backupType", BackupTypeEnum.FULL_BACKUP)
+        if backup_type and (backup_type == BackupTypeEnum.FULL_BACKUP or backup_type == BackupTypeEnum.INCRE_BACKUP):
+            return True
+        log.error(f"Get wrong backup type! Type:{backup_type}")
+        return False
 
     def get_auth_info(self):
         """

@@ -18,7 +18,7 @@ import requests
 from common.process_handle import process_handle
 from hci.logger import log
 from hci.services.resource_api import SCPResourceAPI
-
+from hci.services.backup_api import BackupApi
 
 '''
 功能映射字典
@@ -26,6 +26,10 @@ from hci.services.resource_api import SCPResourceAPI
 fun = {
     'CheckApplication': SCPResourceAPI.check_application,
     'ListApplicationResourceV2': SCPResourceAPI.list_application_resource,
+
+    'AllowBackupInLocalNode': BackupApi.allow_backup_in_local_node,
+    'AllowBackupSubJobInLocalNode': BackupApi.allow_backup_in_local_node,
+    'CheckBackupJobType': BackupApi.check_backup_job_type,
 }
 
 # hci Plugin API 入口

@@ -71,3 +71,57 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
+
+    def list_all_hosts(self):
+        """
+        Lists all hosts from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/hosts"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None, 0
+
+    def list_all_clusters(self):
+        """
+        Lists all clusters from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/clusters"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None, 0
+
+    def list_all_storages(self):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/storages"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None, 0
