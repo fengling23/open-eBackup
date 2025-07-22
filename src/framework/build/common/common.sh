@@ -43,7 +43,7 @@ PRODUCT="dorado"
 OS_TYPE=$(uname -s)
 if [ "${OS_TYPE}" = "AIX" ]; then
     export OBJECT_MODE=64
-    export CFLAGS=-maix64 && export CXXFLAGS=-maix64  # AIX Cmake必需先声明这两个变量，否则cmake的test会编译报错
+    export CFLAGS="-maix64 -fPIC -pthread" && export CXXFLAGS="-maix64 -fPIC -pthread" # AIX Cmake必需先声明这两个变量，否则cmake的test会编译报错
 fi
 
 log_echo()
