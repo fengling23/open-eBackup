@@ -1,5 +1,6 @@
 #!/bin/bash
 FILE_ROOT_DIR=$(cd "$(dirname ${BASH_SOURCE[0]})/../.."; pwd)
+APPPLUGINS_ROOT_PATH=$(cd "${FILE_ROOT_DIR}/.."; pwd)
 FRAMEWORK_DIR=$(cd "${FILE_ROOT_DIR}/../../framework"; pwd)
 MODULE_THIRD_DIR=$(cd "${FILE_ROOT_DIR}/../../Module/third_open_src"; pwd)
 source ${FRAMEWORK_DIR}/build/common/common.sh
@@ -24,16 +25,15 @@ function copy_file()
     # Copy Module library
     find ${MODULE_LIB_DIR} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
-
-    # Copy file plugin library
-    SCANNER_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Scanner"; pwd)
-    SCANNER_LIB_PATH=${SCANNER_DIR}/build-cmake-file
+    # Copy Scanner library
+    SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Scanner"; pwd)
+    SCANNER_LIB_PATH=${SCANNER_DIR}/lib
     find ${SCANNER_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
-    # Copy file plugin library
-    BACKUP_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Backup"; pwd)
+    # Copy Backup library
+    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
-    find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
+    find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
     # Copy opensource
     OPENSRC_LIST="lnfs lsmb2 jsoncpp openssl libiconv libssh2 esdk 7z icu"
@@ -47,18 +47,12 @@ function copy_file()
 
 function main()
 {
-    # build plugin
-    sh ${FILE_ROOT_DIR}/CI/script/build.sh $@
-    if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building file lib failed"
-        exit 1
-    fi
-
     # build file plugin
     copy_file
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
+    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh NasPlugin
 }
 
 main "$@"
