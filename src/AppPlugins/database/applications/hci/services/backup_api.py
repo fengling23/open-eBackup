@@ -2,6 +2,7 @@ from common.exception.common_exception import ErrCodeException
 from common.const import ParamConstant
 from common.const import ExecuteResultEnum
 from common.util.exec_utils import exec_overwrite_file
+from common.common_models import ActionResult, SubJobDetails, LogDetail
 from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
 from hci.common.scp_client import SCPAPIClient
@@ -35,3 +36,9 @@ class BackupApi:
                 log.info(f"Step 2: execute check_backup_job_type interface success")
         finally:
             scp_info.clean_auth_info()
+
+    def query_job_permission(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'Step 3: execute query_job_permission, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
+        log.info(f"Step 3: execute query_job_permission interface success")

@@ -30,6 +30,7 @@ fun = {
     'AllowBackupInLocalNode': BackupApi.allow_backup_in_local_node,
     'AllowBackupSubJobInLocalNode': BackupApi.allow_backup_in_local_node,
     'CheckBackupJobType': BackupApi.check_backup_job_type,
+    'QueryJobPermission': BackupApi.query_job_permission,
 }
 
 # hci Plugin API 入口
