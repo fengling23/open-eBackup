@@ -73,26 +73,6 @@ goto:eof
     echo "Build file successfully." 
 goto:eof
 
-:build_nas
-    echo "Start to build nas..."
-    call %code_path%\src\AppPlugins\nas\CI\script\build_opensource.bat %binary_path%
-    if %ERRORLEVEL% NEQ 0 (
-        echo "Failed to build nas." 
-        exit /b 1
-    )
-    echo "Build nas successfully." 
-goto:eof
-
-:build_object
-    echo "Start to build object..."
-    call %code_path%\src\AppPlugins\obs\CI\script\build_opensource.bat %binary_path%
-    if %ERRORLEVEL% NEQ 0 (
-        echo "Failed to build object." 
-        exit /b 1
-    )
-    echo "Build object successfully." 
-goto:eof
-
 :build_database
     echo "Start to build database..."
     call %code_path%\src\AppPlugins\database\CI\script\build_opensource.bat %binary_path%
@@ -105,7 +85,7 @@ goto:eof
 
 :build_virtualization
     echo "Start to build virtualization..."
-    call %code_path%\src\AppPlugins\virtualization\CI\script\build_opensource.bat "%binary_path%
+    call "%code_path%\src\AppPlugins\virtualization\CI\script\build_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to build virtualization." 
         exit /b 1
