@@ -146,10 +146,9 @@ uncompress_platform_pkg()
         echo "${pkg_name} not exist, pls check"
         exit 1
     fi
-    mkdir -p ${ext_pkg_path}
+    mkdir -p ${ext_pkg_path}/platform
     if [ "$OS_TYPE" == "AIX6" ]; then
         # 解压 .tar.gz 文件（AIX 兼容写法）
-        mkdir -p "${ext_pkg_path}/platform"
         (cd "${ext_pkg_path}" && tar -xf "${pkg_name}")
     else
         tar -zxf ${pkg_name} -C ${ext_pkg_path}/platform
