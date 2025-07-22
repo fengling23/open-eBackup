@@ -135,6 +135,7 @@ create_output_pkg_dir()
 
     # 拷贝可执行文件到bin
     mkdir -p ${PLUGIN_PACKAGE_PATH}/bin
+    echo "创建目录: ${PLUGIN_PACKAGE_PATH}/bin"
     typeset cmakeDir=${PLUGIN_ROOT_DIR}/build-cmake
     typeset executable_file=AgentPlugin
     if [ ! -f ${cmakeDir}/startup/${executable_file} ];then
