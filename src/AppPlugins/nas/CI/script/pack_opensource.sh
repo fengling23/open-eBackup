@@ -25,13 +25,12 @@ function copy_file()
     # Copy Module library
     find ${MODULE_LIB_DIR} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
-
-    # Copy file plugin library
+    # Copy Scanner library
     SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Scanner"; pwd)
     SCANNER_LIB_PATH=${SCANNER_DIR}/lib
-    find ${SCANNER_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
+    find ${SCANNER_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
-    # Copy file plugin library
+    # Copy Backup library
     BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
     find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
@@ -53,6 +52,7 @@ function main()
 
     # Execute framework package
     sh ${FRAMEWORK_DIR}/build/pack.sh
+    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh NasPlugin
 }
 
 main "$@"
