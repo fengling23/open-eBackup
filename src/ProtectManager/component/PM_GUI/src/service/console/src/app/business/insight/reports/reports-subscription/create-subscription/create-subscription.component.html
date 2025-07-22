@@ -34,7 +34,7 @@
         *ngIf="formGroup.get('type').value.includes(dataMap.Report_Type.storageSpace.value)">
         <span [innerHTML]="i18n.get('insight_storage_space_tip_label')"></span>
     </lv-alert>
-    <lv-form-item *ngIf="!isDecoupleAndOpenServer">
+    <lv-form-item *ngIf="!isDecoupleAndOpenDecouple">
         <lv-form-label lvRequired>
             {{ 'common_data_source_label' | i18n }}
         </lv-form-label>
