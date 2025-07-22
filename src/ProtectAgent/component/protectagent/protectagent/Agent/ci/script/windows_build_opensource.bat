@@ -39,11 +39,9 @@ if not exist "%BINARY_PATH%\dependency\Windows" (
 COPY /Y %AGENT_WORK_SPACE%\build\ms\package\protectclient-Windows-x64.zip %BINARY_PATH%\dependency\Windows\
 COPY /Y %AGENT_WORK_SPACE%\build\ms\package\plugin_sdk.zip %BINARY_PATH%\dependency\Windows\
 echo "======================= pack finish ========================"
-pause
 cd %CURRENTPATH%
 exit /b 0
 
 :Exit
-    pause
     cd %CURRENTPATH%
     exit /b 1
