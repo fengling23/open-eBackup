@@ -24,7 +24,7 @@ build_backup()
 
     # 判断是否是 AIX
     if [ "$OS_TYPE" = "AIX" ]; then
-        bash "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}"\
+        bash "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}"
     else
         sh "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}" --mode=VOLUME
     fi
