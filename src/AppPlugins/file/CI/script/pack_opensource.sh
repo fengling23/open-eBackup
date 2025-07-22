@@ -58,7 +58,7 @@ copy_file()
     # Copy conf files
     mkdir -p  ${FRAMEWORK_OUTPUT}/conf
     cp -f ${FILE_ROOT_DIR}/conf/* ${FRAMEWORK_OUTPUT}/conf
-
+    cp -f ${FRAMEWORK_DIR}/conf/* ${FRAMEWORK_OUTPUT}/conf
     # Copy bin script files
     mkdir -p  ${FRAMEWORK_OUTPUT}/bin
     cp -f ${FILE_ROOT_DIR}/bin/* ${FRAMEWORK_OUTPUT}/bin
@@ -69,12 +69,12 @@ copy_file()
     find ${NAS_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
     find ${MODULE_LIB_DIR} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
-    # Copy file plugin library
+    # Copy Scanner library
     SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Scanner"; pwd)
     SCANNER_LIB_PATH=${SCANNER_DIR}/lib
     find ${SCANNER_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
-    # Copy file plugin library
+    # Copy Backup library
     BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
     find ${BACKUP_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service

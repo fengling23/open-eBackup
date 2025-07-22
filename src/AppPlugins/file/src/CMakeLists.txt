@@ -21,7 +21,7 @@ SET(MODULE_PLATFORM_PATH ${MODULE_ROOT_PATH}/platform)
 SET(OPENSRC_THRIFT_INC_PATH ${MODULE_ROOT_PATH}/third_open_src/thrift_rel/include/)
 
 # 打开编译告警
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 add_definitions(-DBOOST_FILESYSTEM_DEPRECATED)
 
 # 定义依赖Scanner相关的依赖接口
