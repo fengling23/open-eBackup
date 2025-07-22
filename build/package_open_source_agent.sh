@@ -17,7 +17,7 @@ CUR_PATH=$(cd $(dirname $0);pwd)
 export code_path="${CUR_PATH}/.."  # 开源代码存放路径
 export binary_path="${code_path}/../open-eBackup-bin" # 开源二进制文件存放路径
 export build_type="release"
-
+share_path=""
 module="all"
 
 # Get parameters
@@ -30,6 +30,9 @@ do
       p)
         binary_path="$OPTARG"
         ;;
+      i)
+        share_path="$OPTARG"
+        ;;
       *)
         echo "Invalid option."
         help
@@ -38,8 +41,17 @@ do
     esac
 done
 
+if [ "$(uname -a |grep 'Linux')" != "" ]; then
+    mount -t nfs $share_path $binary_path
+elif [ $(uname -a | grep "AIX") != "" ];then
+    mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
+else
+   "Not support the OS [`uname -a`]."
+   exit 1
+fi
+
 # Pack agent
-function pack_agent() {
+function Pack_agent() {
     echo "Start to pack Agent."
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
     echo "Pack Agent success."
@@ -73,10 +85,10 @@ function Pack_database() {
     echo "Pack GeneralDBPlugin success."
 }
 
-# Pack virtulization
-function pack_virtulization() {
+# Pack virtualization
+function pack_virtualization() {
     echo "Start to pack VirtualizationPlugin..."
-    sh ${code_path}/src/AppPlugins/virtualization/CI/scripts/pack_opensource.sh || exit 1
+    sh ${code_path}/src/AppPlugins/virtualization/CI/script/pack_opensource.sh || exit 1
     echo "Pack VirtualizationPlugin success."
 }
 
@@ -105,7 +117,7 @@ case $module in
     "database")
         pack_database
         ;;
-    "virtulization")
+    "virtualization")
         pack_virtualization
         ;;
     *)
