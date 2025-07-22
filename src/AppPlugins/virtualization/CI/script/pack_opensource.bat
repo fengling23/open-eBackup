@@ -94,7 +94,7 @@ goto :eof
 goto :eof
 
 :upload_pack
-    xcopy "%FRAMEWORK_PATH%\output_pkg\VirtualizationPlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /e/y
+    xcopy "%FRAMEWORK_PATH%\output_pkg\VirtualizationPlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /y
 goto :eof
 
 :main
@@ -112,6 +112,8 @@ goto :eof
     call :copy_file
 
     call :execute_pack_script
+
+    call :upload_pack
 
     echo "#######################################################################################################"
     echo VirtualizationPlugin pack success.
