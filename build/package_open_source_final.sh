@@ -19,9 +19,9 @@ set -x
 CUR_PATH=$(cd $(dirname $0);pwd)
 
 # env params
-export WORKSPACE=${1:-"/usr1/"} # 工作目录
+export WORKSPACE=${1:-"/code/"} # 工作目录
 export code_path=${2:-"${CUR_PATH}/.."}  # 开源代码存放路径
-export binary_path=${3:-"${WORKSPACE}/open-source-obligation"} # 开源二进制文件存放路径
+export binary_path=${3:-"${WORKSPACE}/open-eBackup-bin"} # 开源二进制文件存放路径
 export gui_code_path=${4:-"${WORKSPACE}/gui"} # gui代码存放路径
 export tag_image="release"
 export BUILD_TYPE="release"
