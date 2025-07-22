@@ -117,7 +117,7 @@ build_module() {
         echo "ERROR" "make error"
         exit 1
     fi
-    # 把Module的头文件和动态库打包到Module_rel，用于upload_pkg_to_cmc上传Module包到cmc上
+
     module_list=`ls ${BUILD_ROOT}/src/ | grep -v CMakeLists.txt`
     mkdir -p ${BUILD_ROOT}/Module_rel/lib/
     mkdir -p ${BUILD_ROOT}/lib/

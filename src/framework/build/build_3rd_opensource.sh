@@ -24,6 +24,17 @@ if [ -z "$OBLIGATION_ROOT" ]; then
     exit 1
 fi
 
+
+
+echo "====== 编译变量 ======"
+echo "CC=$CC"
+echo "CXX=$CXX"
+echo "CFLAGS=$CFLAGS"
+echo "CXXFLAGS=$CXXFLAGS"
+echo "LDFLAGS=$LDFLAGS"
+echo "======================"
+
+
 download_module_opensrc() {
     log_echo "DEBUG" "make module open src"
     if [ ! -d ${MODULE_ROOT} ];then
@@ -36,7 +47,11 @@ download_module_opensrc() {
         exit 1
     fi
 
-    sh ${MODULE_ROOT}/build/download_3rd_opensource.sh ${OBLIGATION_ROOT}
+    if [ "$(uname)" = "AIX" ]; then
+        bash "${MODULE_ROOT}/build/download_3rd_opensource.sh" "${OBLIGATION_ROOT}"
+    else
+        bash "${MODULE_ROOT}/build/download_3rd_opensource.sh" "${OBLIGATION_ROOT}"
+    fi
     if [ $? -ne 0 ]; then
         log_echo "ERROR" "download open src failed"
         exit 1
@@ -52,7 +67,8 @@ main()
         return 0
     fi
     if [ "${OS_TYPE}" = "AIX" ] || [ "${OS_TYPE}" = "SunOS" ]; then
-        log_echo "WARNING" "##########download_module_opensrc need to implement##########"
+        log_echo "WARNING" "##########download_module_opensrc test##########"
+        download_module_opensrc
     else
         download_module_opensrc
         if [ $? -ne 0 ];then
@@ -84,8 +100,17 @@ main()
 
     # 插件统一使用BR_Dev分支的agent SDK
     if [ "${OS_TYPE}" = "AIX" ] || [ "${OS_TYPE}" = "SunOS" ]; then
-        log_echo "WARNING" "##########download_Agent_SDK need to implement##########"
-        cd ${PLUGIN_ROOT_DIR}/dep/agent_sdk
+        log_echo "INFO" "##########download_Agent_SDK##########"
+        arch_type=$(uname -m)
+        mkdir -p ${FRAMEWORK_ROOT_DIR}/dep/agent_sdk
+        mkdir -p ${FRAMEWORK_ROOT_DIR}/ext_pkg
+        cp ${OBLIGATION_ROOT}/ThirdParty/Unix/AIX6/plugin_sdk.tar.gz ${FRAMEWORK_ROOT_DIR}/ext_pkg/
+        echo cp ${OBLIGATION_ROOT}/ThirdParty/Unix/AIX6/plugin_sdk.tar.gz ${FRAMEWORK_ROOT_DIR}/ext_pkg/
+        gunzip -f ${FRAMEWORK_ROOT_DIR}/ext_pkg/plugin_sdk.tar.gz
+        cd ${FRAMEWORK_ROOT_DIR}/dep/agent_sdk
+        tar -xf ${FRAMEWORK_ROOT_DIR}/ext_pkg/plugin_sdk.tar
+        cp -r plugin_sdk/* ./
+        # rm -rf plugin_sdk
     else
         arch_type=$(uname -m)
         mkdir -p ${FRAMEWORK_ROOT_DIR}/dep/agent_sdk
