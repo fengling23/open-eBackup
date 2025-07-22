@@ -39,7 +39,7 @@ do
 done
 
 # Pack agent
-function Pack_agent() {
+function pack_agent() {
     echo "Start to pack Agent."
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
     echo "Pack Agent success."
