@@ -29,7 +29,7 @@ set open_source_obligation_path=%1
 set OPEN_OBLIGATION_TRDPARTY_PATH=%open_source_obligation_path%\ThirdParty
 set OPEN_OBLIGATION_PLUGIN_PATH=%open_source_obligation_path%\Plugin
 
-set PYTHON_PLG_PKG_PATH=%open_source_obligation_path%\thirdParty\Windows2012\x64\third_party_groupware
+set PYTHON_PLG_PKG_PATH=%open_source_obligation_path%\Plugins\python3_pluginFrame
 set MODULE_PKG_PATH=%OPEN_OBLIGATION_PLUGIN_PATH%\Module
 set FS_SCANNER_PKG_PATH=%open_source_obligation_path%\FS_SCANNER
 set FS_BACKUP_PKG_PATH=%open_source_obligation_path%\FS_BACKUP
@@ -41,7 +41,7 @@ endlocal
 goto :eof
 
 :execute_build_script
-    call %CurBatPath%build_opensource.bat
+    call %CurBatPath%\build_opensource.bat %open_source_obligation_path%
     if %errorlevel% NEQ 0 (
         echo Failed to execute the build script! >> %PACK_LOG%
         exit 1
@@ -246,13 +246,17 @@ goto :eof
     )
 goto :eof
 
+:upload_pack
+    xcopy "%FRAMEWORK_PATH%\output_pkg\GeneralDBPlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /y
+goto :eof
+
 :main
     echo "#######################################################################################################"
     echo Start pack GeneralDbPlugin.
     echo Start pack GeneralDbPlugin. >> %PACK_LOG%
     echo "#######################################################################################################"
 
-    @REM call :execute_build_script
+    call :execute_build_script
 
     call :create_dir
 
@@ -271,6 +275,8 @@ goto :eof
     @REM call :copy_app_binary
 
     call :execute_pack_script
+
+    call :upload_pack
 
     echo "#######################################################################################################"
     echo GeneralDbPlugin pack success.

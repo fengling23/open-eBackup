@@ -14,7 +14,7 @@ if exist %FrameworkRootPath%\vc_redist  rd /S /Q %FrameworkRootPath%\vc_redist
 if not exist %FrameworkRootPath%\vc_redist  mkdir %FrameworkRootPath%\vc_redist
 
 copy /y %open_source_obligation_path%\dependency\Windows\plugin_sdk.zip %PluginRootPath%\EXT_Pkg
-copy /y %open_source_obligation_path%\dependency\Windows\vc_redist %FrameworkRootPath%\vc_redist
+copy /y %open_source_obligation_path%\ThirdParty\Windows2012\x64\third_party_groupware\vc_redist %FrameworkRootPath%\vc_redist
 
 7z.exe x -y "%PluginRootPath%\EXT_Pkg\plugin_sdk.zip" -o%PluginRootPath%\EXT_Pkg
 
