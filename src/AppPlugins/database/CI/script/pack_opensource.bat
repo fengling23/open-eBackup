@@ -19,8 +19,8 @@ set PACK_LOG="%CurBatPath%CI_PACK.log"
 set BASE_PATH=%CurBatPath%..\..\
 echo BASE_PATH is %BASE_PATH% >> %PACK_LOG%
 set APPLICATIONS_BUILD_PATH=%BASE_PATH%applications\build
-set FRAMEWORK_PATH=%BASE_PATH%..\..\framework
-set OUTPUT_PKG_PATH=%BASE_PATH%..\..\framework\output_pkg
+set FRAMEWORK_PATH=%BASE_PATH%\framework
+set OUTPUT_PKG_PATH=%BASE_PATH%\framework\output_pkg
 
 set PLUGINS_ROOT_PATH=%CurBatPath%..\..\..\
 
@@ -153,6 +153,20 @@ goto :eof
         exit 1
     )
     xcopy %BASE_PATH%\src\tools\script\scan_repos.py %OUTPUT_PKG_PATH%\bin /e/y
+
+    ::copy applications
+    if not exist %BASE_PATH%\applications (
+        echo applications cannot be found! >> %PACK_LOG%
+        exit 1
+    )
+    xcopy %BASE_PATH%\applications\. %OUTPUT_PKG_PATH%\bin\applications /e/y
+
+    ::copy confs
+    if not exist %BASE_PATH%\applications\conf\. (
+        echo conf cannot be found! >> %PACK_LOG%
+        exit 1
+    )
+    xcopy %BASE_PATH%\applications\conf\. %OUTPUT_PKG_PATH%\bin\conf /e/y
 goto :eof
 
 :copy_backint
@@ -178,7 +192,6 @@ goto :eof
     )
     xcopy /e/y %FS_SCANNER_PKG_PATH%\Windows\%scanner_file% %BASE_PATH%\lib
     if %errorlevel% NEQ 0 (
-        echo Download scanner from cmc error! >> %PACK_LOG%
         exit 1
     )
     echo "======================Copy scanner package successfully=========================" >> %PACK_LOG%
@@ -188,11 +201,11 @@ goto :eof
         exit 1
     )
     echo %BASE_PATH%\lib\
-    if not exist %BASE_PATH%\lib\bin\*.dll (	
+    if not exist %BASE_PATH%\lib\Scanner\*.dll (	
         echo "The Scanner dll file cannot be found!" >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\lib\bin\FS_Scanner.dll %OUTPUT_PKG_PATH%\bin /e/y
+    xcopy %BASE_PATH%\lib\Scanner\FS_Scanner.dll %OUTPUT_PKG_PATH%\bin /e/y
 goto :eof
 
 :download_and_pack_backup
@@ -268,13 +281,14 @@ goto :eof
 
     call :download_and_pack_scanner
 
-    call :download_and_pack_backup
+    @REM call :download_and_pack_backup
 
     @REM call :execute_app_build
 
     @REM call :copy_app_binary
 
     call :execute_pack_script
+
 
     call :upload_pack
 
