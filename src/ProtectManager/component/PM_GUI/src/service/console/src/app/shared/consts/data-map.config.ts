@@ -7455,11 +7455,11 @@ export const DataMap = {
       value: 'd8',
       label: 'decouple'
     },
-    openOem: {
+    openX3000: {
       value: 'd9', // 开源x3000
       label: 'open-eBackup'
     },
-    openServer: {
+    openDecouple: {
       value: 'd10', // 开源e1000
       label: 'open-eBackup'
     }
