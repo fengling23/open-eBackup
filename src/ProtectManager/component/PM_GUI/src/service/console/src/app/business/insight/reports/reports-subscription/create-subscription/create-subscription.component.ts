@@ -136,7 +136,7 @@ export class CreateSubscriptionComponent implements OnInit {
     this.MIN_DAY,
     this.MAX_DAY
   ]);
-  isDecoupleAndOpenServer = false;
+  isDecoupleAndOpenDecouple = this.appUtilsService.isDecouple;
 
   constructor(
     private fb: FormBuilder,
@@ -147,17 +147,14 @@ export class CreateSubscriptionComponent implements OnInit {
     public baseUtilService: BaseUtilService,
     private clusterApiService: ClustersApiService,
     private scheduleReportService: ScheduleReportService
-  ) {
-    this.isDecoupleAndOpenServer =
-      this.appUtilsService.isDecouple || this.appUtilsService.isOpenServer; // e1000和开源e1000
-  }
+  ) {}
 
   ngOnInit() {
     this.initReportList();
     this.initForm();
     this.listenForm();
     this.updateForm();
-    if (!this.isDecoupleAndOpenServer) {
+    if (!this.isDecoupleAndOpenDecouple) {
       this.getClusterOptions();
     }
     this.updateMonthDays();
@@ -168,7 +165,7 @@ export class CreateSubscriptionComponent implements OnInit {
   }
 
   initReportList() {
-    if (this.isDecoupleAndOpenServer) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.reportTypeOptions = reject(this.reportTypeOptions, item =>
         includes(
           [
@@ -281,7 +278,7 @@ export class CreateSubscriptionComponent implements OnInit {
       ),
       createTime: new FormControl('') // 订阅创建时间，值为点击确认时的时间
     });
-    if (this.isDecoupleAndOpenServer) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.formGroup.get('cluster').disable();
       this.formGroup
         .get('type')
@@ -651,7 +648,7 @@ export class CreateSubscriptionComponent implements OnInit {
 
     set(reportParam, 'reportDataSources', reportClusterList);
 
-    if (this.isDecoupleAndOpenServer) {
+    if (this.isDecoupleAndOpenDecouple) {
       // 不需要填写数据源的时候，发送空值
       set(reportParam, 'reportDataSources', []);
     }

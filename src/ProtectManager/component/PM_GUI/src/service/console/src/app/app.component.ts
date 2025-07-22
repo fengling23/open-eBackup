@@ -1037,8 +1037,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 !this.isDataBackup &&
                 !this.appUtilsService.isDistributed &&
                 !this.appUtilsService.isDecouple &&
-                !this.appUtilsService.isOpenOem &&
-                !this.appUtilsService.isOpenServer,
+                !this.appUtilsService.isOpenX3000 &&
+                !this.appUtilsService.isOpenDecouple,
               type: 'group',
               description: this.i18n.get(
                 'common_comer_guidance_recovery_drill_tips_label'
@@ -1299,8 +1299,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               DataMap.Deploy_Type.e6000.value,
               DataMap.Deploy_Type.x9000.value,
               DataMap.Deploy_Type.decouple.value,
-              DataMap.Deploy_Type.openOem.value,
-              DataMap.Deploy_Type.openServer.value
+              DataMap.Deploy_Type.openX3000.value,
+              DataMap.Deploy_Type.openDecouple.value
             ],
             this.i18n.get('deploy_type')
           )
@@ -1456,7 +1456,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               hidden: !includes(
                 [
                   DataMap.Deploy_Type.decouple.value,
-                  DataMap.Deploy_Type.openServer.value
+                  DataMap.Deploy_Type.openDecouple.value
                 ],
                 this.i18n.get('deploy_type')
               ),
@@ -1532,7 +1532,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                       DataMap.Deploy_Type.cyberengine.value,
                       DataMap.Deploy_Type.decouple.value,
                       DataMap.Deploy_Type.e6000.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   ),
@@ -1569,8 +1569,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                       DataMap.Deploy_Type.cyberengine.value,
                       DataMap.Deploy_Type.e6000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openOem.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   ),
@@ -1585,9 +1585,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     [
                       DataMap.Deploy_Type.x3000.value,
                       DataMap.Deploy_Type.e6000.value,
-                      DataMap.Deploy_Type.openOem.value,
+                      DataMap.Deploy_Type.openX3000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   )
@@ -1629,7 +1629,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                         DataMap.Deploy_Type.x3000.value,
                         DataMap.Deploy_Type.x6000.value,
                         DataMap.Deploy_Type.x9000.value,
-                        DataMap.Deploy_Type.openOem.value
+                        DataMap.Deploy_Type.openX3000.value
                       ],
                       this.i18n.get('deploy_type')
                     )
@@ -1648,8 +1648,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                       DataMap.Deploy_Type.x9000.value,
                       DataMap.Deploy_Type.e6000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openOem.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   )
@@ -1662,8 +1662,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 this.isDataBackup ||
                 this.appUtilsService.isDecouple ||
                 this.appUtilsService.isDistributed ||
-                this.appUtilsService.isOpenOem ||
-                this.appUtilsService.isOpenServer
+                this.appUtilsService.isOpenX3000 ||
+                this.appUtilsService.isOpenDecouple
               ),
               type: 'group',
               description: this.i18n.get(
@@ -2073,7 +2073,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (link.rel === faviconRel) {
         link.href = this.whitebox.isWhitebox
           ? `${IMAGE_PATH_PREFIX}logo.ico`
-          : this.appUtilsService.isOpenOem || this.appUtilsService.isOpenServer
+          : this.appUtilsService.isOpenX3000 ||
+            this.appUtilsService.isOpenDecouple
           ? '/console/assets/img/open-eBackup.ico'
           : '/console/favicon.ico';
       }
