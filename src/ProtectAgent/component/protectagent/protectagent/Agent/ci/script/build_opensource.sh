@@ -15,6 +15,8 @@ systemtype=$1
 systemtypeage=$2
 packagetype=$3
 
+SYS_NAME=`uname -s`
+
 OUTPUT_CODE_DIR=${WORKSPACE}/output/code
 OUTPUT_DIR_ASAN=${WORKSPACE}/output/finalpkg_ASAN/
 SDK_DIR=${binary_path}/PluginSDK/${systemtypeage}/
@@ -27,7 +29,12 @@ if [ ! -d ${OUTPUT_DIR} ];then
 fi
 
 CURRENT_DIR=$(cd "$(dirname $0)" && pwd)
-AGENT_HOME=$(readlink -f "${CURRENT_DIR}/../../../")
+if [ "${SYS_NAME}" = "Linux" ]; then
+    AGENT_HOME=$(readlink -f "${CURRENT_DIR}/../../../")
+else
+    AGENT_HOME=${CURRENT_DIR}/../../../
+fi
+
 echo AGENT_HOME=$AGENT_HOME
 
 
@@ -36,6 +43,12 @@ if [ ! -d ${SDK_DIR} ];then
 fi
 if [ ! -d ${AGENT_PKG} ];then
     mkdir -p ${AGENT_PKG}
+fi
+
+if [ "${SYS_NAME}" = "AIX" ]; then
+    echo "Aix build."
+    bash ${AGENT_HOME}/Agent/ci/script/build_aix.sh "${binary_path}"
+    exit $?
 fi
 
 #set bep
@@ -47,7 +60,7 @@ fi
 # build
 if [ "${systemtypeage}" != "ASAN" ];then
     if [ "${packagetype}" != "no_opensrc" ];then
-        sh ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
+        bash ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
         if [ $? != 0 ]; then
             echo "Get open third party fail."
             exit 1

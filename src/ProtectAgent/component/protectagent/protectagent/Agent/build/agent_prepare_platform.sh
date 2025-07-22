@@ -10,6 +10,8 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 
+SYS_NAME=`uname -s`
+
 CURRENT_DIR=$(cd "$(dirname $0)" && pwd)
 
 AGENT_ROOT=$CURRENT_DIR/..
@@ -54,6 +56,11 @@ PreparePlatform()
 
 main()
 {
+    if [ "$SYS_NAME" != "Linux" ]; then
+        echo "Not linux."
+        return 0
+    fi
+
     if [ ! -d "$PLATFORM_DIR" ]; then
         echo "No platform dir $PLATFORM_DIR."
         return 1
