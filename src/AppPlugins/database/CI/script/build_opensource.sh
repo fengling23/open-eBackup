@@ -23,10 +23,23 @@ BUILD_SRC_PATH=${BASE_PATH}/build
 FRAMEWORK_PATH=${BASE_PATH}/../../framework
 FRAMEWORK_BUILD_PATH=${FRAMEWORK_PATH}/build
 DATABESE_PLUGIN_PATH=${BASE_PATH}/applications
+MODULE_PATH=$(cd "${BASE_PATH}/../../Module"; pwd)
+
+build_type=$1
+if [ -z "${build_type}" ];then
+    build_type="Debug"
+fi
 
 main()
 {
-    sh ${FRAMEWORK_BUILD_PATH}/build.sh
+    # build Module
+    sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
+    if [ $? -ne 0 ]; then
+        log_echo "ERROR" "Building Module failed"
+        exit 1
+    fi
+
+    sh ${FRAMEWORK_BUILD_PATH}/build.sh 
     if [ $? -ne 0 ] ; then
         echo "build framework failed."
         exit 1
