@@ -95,7 +95,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
   showPeriod = false;
   showPeriodTips = false;
   hideDataSource = false; // 资源使用报表不需要数据源
-  isDecoupleAndOpenServer = false;
+  isDecoupleAndOpenDecouple = this.appUtilsService.isDecouple; // e1000和开源e1000;
   isRequired = true;
 
   nameErrorTip = {
@@ -122,15 +122,13 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
     private reportService: ReportService,
     public appUtilsService: AppUtilsService
   ) {
-    this.isDecoupleAndOpenServer =
-      this.appUtilsService.isDecouple || this.appUtilsService.isOpenServer; // e1000和开源e1000
-    this.showPeriod = this.isDecoupleAndOpenServer; // 默认情况下e1000和开源e1000展示统计范围和频率
+    this.showPeriod = this.isDecoupleAndOpenDecouple; // 默认情况下e1000和开源e1000展示统计范围和频率
   }
 
   ngOnInit() {
     this.initReportList();
     this.initForm();
-    if (!this.isDecoupleAndOpenServer) {
+    if (!this.isDecoupleAndOpenDecouple) {
       this.getClusterOptions();
     }
     this.getFrequencyOptions();
@@ -151,7 +149,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
 
   initReportList() {
     // decouple和开源只支持非存储空间报表
-    if (this.isDecoupleAndOpenServer) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.reportTypeOptions = reject(this.reportTypeOptions, item =>
         includes(
           [
@@ -183,7 +181,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
         ]
       }),
       type: new FormControl(
-        this.isDecoupleAndOpenServer
+        this.isDecoupleAndOpenDecouple
           ? DataMap.Report_Type.backupJob.value
           : DataMap.Report_Type.storageSpace.value
       ),
@@ -199,7 +197,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
       autoSendEmail: new FormControl(false),
       emailAddress: new FormControl('')
     });
-    if (this.isDecoupleAndOpenServer) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.formGroup.get('cluster').disable();
       this.formGroup
         .get('period')
@@ -491,7 +489,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
 
     set(params, 'reportDataSources', reportClusterList);
 
-    if (this.hideDataSource || this.isDecoupleAndOpenServer) {
+    if (this.hideDataSource || this.isDecoupleAndOpenDecouple) {
       // 不需要填写数据源的时候，发送空值
       set(params, 'reportDataSources', []);
     }
