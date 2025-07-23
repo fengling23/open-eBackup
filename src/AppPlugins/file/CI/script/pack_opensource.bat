@@ -14,6 +14,7 @@
 @echo ons
 setlocal enableextensions
 
+set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 set PACK_LOG="%CurBatPath%CI_PACK.log"
@@ -27,7 +28,7 @@ endlocal
 goto :eof
 
 :execute_build_script
-    call build_file_openrepo.bat
+    call %CurBatPath%\build_opensource.bat %open_source_obligation_path%
     if %errorlevel% NEQ 0 (
         echo Failed to execute the build script! >> %PACK_LOG%
         exit 1
@@ -101,6 +102,10 @@ goto :eof
     )
 goto :eof
 
+:upload_pack
+    xcopy "%FRAMEWORK_PATH%\output_pkg\FilePlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /y
+goto :eof
+
 :main
     echo "#######################################################################################################"
     echo Start pack FilePlugin.
@@ -114,6 +119,8 @@ goto :eof
     call :copy_file
 
     call :execute_pack_script
+
+    call :upload_pack
 
     echo "#######################################################################################################"
     echo FilePlugin pack success.
