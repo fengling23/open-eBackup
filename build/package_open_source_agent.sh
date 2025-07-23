@@ -19,6 +19,7 @@ export binary_path="${code_path}/../open-eBackup-bin" # 开源二进制文件存
 export build_type="release"
 share_path=""
 module="all"
+NO_NEED_MOUNT=0
 
 # Get parameters
 while getopts "p:m:i:" opt
@@ -32,6 +33,7 @@ do
         ;;
       i)
         share_path="$OPTARG"
+        NO_NEED_MOUNT=1
         ;;
       *)
         echo "Invalid option."
@@ -59,7 +61,7 @@ fi
 # Pack agent
 function pack_agent() {
     echo "Start to pack Agent."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
+    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/pack_final_agent.sh || exit 1
     echo "Pack Agent success."
 }
 
@@ -67,6 +69,7 @@ function pack_agent() {
 function pack_file() {
     echo "Start to pack FilePlugin..."
     sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
+    cp -rf ${code_path}/src/framework/output_pkg/FilePlugin*.tar.xz  ${binary_path}/Plugins/Linux/
     echo "Pack FilePlugin success."
 }
 
@@ -74,6 +77,7 @@ function pack_file() {
 function pack_nas() {
     echo "Start to pack nasPlugin..."
     sh ${code_path}/src/AppPlugins/nas/CI/script/pack_opensource.sh || exit 1
+    cp -rf ${code_path}/src/framework/output_pkg/NasPlugin*.tar.xz  ${binary_path}/Plugins/Linux/
     echo "Pack nasPlugin success."
 }
 
@@ -88,6 +92,7 @@ function pack_object() {
 function pack_database() {
     echo "Start to pack GeneralDBPlugin..."
     sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
+    cp -rf ${code_path}/src/framework/output_pkg/GeneralDBPlugin*.tar.xz  ${binary_path}/Plugins/Linux/
     echo "Pack GeneralDBPlugin success."
 }
 
@@ -95,6 +100,7 @@ function pack_database() {
 function pack_virtualization() {
     echo "Start to pack VirtualizationPlugin..."
     sh ${code_path}/src/AppPlugins/virtualization/CI/script/pack_opensource.sh || exit 1
+    cp -rf ${code_path}/src/framework/output_pkg/Virtualization*.tar.xz  ${binary_path}/Plugins/Linux/
     echo "Pack VirtualizationPlugin success."
 }
 
@@ -129,7 +135,7 @@ case $module in
     *)
         pack_file
         pack_nas
-        pack_object
+        # pack_object
         pack_database
         pack_virtualization
         pack_agent

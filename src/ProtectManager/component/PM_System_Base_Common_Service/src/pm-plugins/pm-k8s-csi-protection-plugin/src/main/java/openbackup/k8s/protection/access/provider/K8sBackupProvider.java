@@ -10,10 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
-
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
+package openbackup.k8s.protection.access.provider;
 
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
@@ -25,6 +22,8 @@ import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
@@ -60,8 +59,7 @@ public class K8sBackupProvider implements BackupInterceptorProvider {
     public BackupTask initialize(BackupTask backupTask) {
         ProtectedEnvironment environment = environmentService
                 .getEnvironmentById(backupTask.getProtectObject().getRootUuid());
-        commonService.addIpRule(environment.getEndpoint(),
-                environment.getPort());
+        commonService.addIpRule(environment);
         checkConnectivity(backupTask);
         handleRepositories(backupTask);
         setDeployType(backupTask);
@@ -81,7 +79,7 @@ public class K8sBackupProvider implements BackupInterceptorProvider {
     public void finalize(PostBackupTask postBackupTask) {
         ProtectedEnvironment environment =
             environmentService.getEnvironmentById(postBackupTask.getProtectedObject().getEnvUuid());
-        commonService.deleteIpRule(environment.getEndpoint(), environment.getPort());
+        commonService.deleteIpRule(environment);
     }
 
     private void checkConnectivity(BackupTask backupTask) {
