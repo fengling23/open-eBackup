@@ -15,7 +15,7 @@ import {
   ChangeDetectorRef,
   Component,
   EventEmitter,
-  Input,
+  Input, OnDestroy, OnInit,
   Output,
   TemplateRef,
   ViewChild
@@ -82,7 +82,7 @@ import { Subject, Subscription } from 'rxjs';
   styleUrls: ['./client-template.component.less'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ClientTemplateComponent {
+export class ClientTemplateComponent implements OnInit,OnDestroy{
   @Input() allSelectionMap;
   @Input() data;
   @Input() isDetail;
@@ -298,7 +298,7 @@ export class ClientTemplateComponent {
   ngOnInit() {
     if (
       includes(
-        [DataMap.Deploy_Type.x3000.value, DataMap.Deploy_Type.x6000.value],
+        [DataMap.Deploy_Type.x3000.value,DataMap.Deploy_Type.openX3000.value, DataMap.Deploy_Type.x6000.value,DataMap.Deploy_Type.openX6000.value],
         this.i18n.get('deploy_type')
       )
     ) {
