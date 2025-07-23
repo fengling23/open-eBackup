@@ -10,9 +10,10 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.util;
+package openbackup.k8s.protection.access.util;
 
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.util.K8sUtil;
 
 import org.junit.Assert;
 import org.junit.Test;

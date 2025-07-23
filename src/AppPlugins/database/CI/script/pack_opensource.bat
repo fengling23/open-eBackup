@@ -87,7 +87,7 @@ goto :eof
         echo The sqlserverPlugin exe file cannot be found! >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\framework\*.dll %OUTPUT_PKG_PATH%\bin /e/y
+    xcopy %BASE_PATH%\lib\*.dll %OUTPUT_PKG_PATH%\bin /e/y
 
     ::copy sqlserver API file
     if not exist %BASE_PATH%\src\applications\sqlserver\backupAPI\x64\Release\*.exe (
@@ -95,7 +95,6 @@ goto :eof
         exit 1
     )
     xcopy %BASE_PATH%\src\applications\sqlserver\backupAPI\x64\Release\*.exe %OUTPUT_PKG_PATH%\bin /e/y
-
     ::copy vssTool file
     if not exist %FRAMEWORK_PATH%\lib\VssTool.exe (
 
@@ -153,20 +152,22 @@ goto :eof
         exit 1
     )
     xcopy %BASE_PATH%\src\tools\script\scan_repos.py %OUTPUT_PKG_PATH%\bin /e/y
-
+	
     ::copy applications
     if not exist %BASE_PATH%\applications (
         echo applications cannot be found! >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\applications\. %OUTPUT_PKG_PATH%\bin\applications /e/y
-
+    xcopy %BASE_PATH%\applications\* %OUTPUT_PKG_PATH%\bin\applications\ /e/y
+	echo %BASE_PATH%\applications\
+	echo %OUTPUT_PKG_PATH%\bin\applications
+	
     ::copy confs
-    if not exist %BASE_PATH%\applications\conf\. (
+    if not exist %BASE_PATH%\applications\conf\ (
         echo conf cannot be found! >> %PACK_LOG%
         exit 1
     )
-    xcopy %BASE_PATH%\applications\conf\. %OUTPUT_PKG_PATH%\bin\conf /e/y
+    xcopy %BASE_PATH%\applications\conf\* %OUTPUT_PKG_PATH%\conf\ /e/y
 goto :eof
 
 :copy_backint
@@ -260,7 +261,7 @@ goto :eof
 goto :eof
 
 :upload_pack
-    xcopy "%FRAMEWORK_PATH%\output_pkg\GeneralDBPlugin.zip" "%open_source_obligation_path%\Plugins\Windows\" /y
+    xcopy %OUTPUT_PKG_PATH%\GeneralDBPlugin.zip "%open_source_obligation_path%\Plugins\Windows\" /y
 goto :eof
 
 :main
@@ -283,9 +284,6 @@ goto :eof
 
     @REM call :download_and_pack_backup
 
-    @REM call :execute_app_build
-
-    @REM call :copy_app_binary
 
     call :execute_pack_script
 

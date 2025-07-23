@@ -10,9 +10,10 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
+package openbackup.k8s.protection.access.provider;
 
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.k8s.protection.access.provider.K8sNameSpaceResourceProvider;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.junit.Assert;
 import org.junit.Before;

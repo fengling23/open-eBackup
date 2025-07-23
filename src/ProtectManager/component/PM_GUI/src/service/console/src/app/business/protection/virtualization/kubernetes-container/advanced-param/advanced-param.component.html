@@ -14,7 +14,24 @@
 <lv-collapse [lvMultiExpansion]="'false'" lvType="simple">
     <lv-collapse-panel [lvTitle]="titleTpl" [lvExpanded]="true">
         <lv-form [formGroup]="formGroup" [lvLabelColon]="false" class="formGroup" lvKeepRequiredWidth>
-            <lv-form-item>
+          <lv-form-item>
+            <lv-form-label>
+              {{'protection_clients_label' | i18n}}
+            </lv-form-label>
+            <lv-form-control>
+              <lv-select [lvOptions]="hostOptions" formControlName="proxyHost" lvValueKey='value'
+                         lvMode="multiple" [lvContentTemplate]="contentTpl"></lv-select>
+              <ng-template #contentTpl let-item>
+                <lv-group lvGutter="4px">
+                  <i lv-icon="{{
+                                  item.linkStatus === dataMap.resource_LinkStatus_Special.normal.value ? 'aui-host-online' : 'aui-host-offline'
+                                }}"></i>
+                  <span>{{ item.label }}</span>
+                </lv-group>
+              </ng-template>
+            </lv-form-control>
+          </lv-form-item>
+          <lv-form-item>
                 <lv-form-label>
                     {{'protection_ensure_consistency_backup_label' | i18n}}
                     <i lv-icon="aui-icon-help" [lv-tooltip]="backupHelpTpl"

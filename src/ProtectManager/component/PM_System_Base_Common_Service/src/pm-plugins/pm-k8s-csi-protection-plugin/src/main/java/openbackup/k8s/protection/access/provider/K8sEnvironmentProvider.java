@@ -10,19 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
-
-import com.huawei.oceanprotect.k8s.protection.access.common.K8sQueryParam;
-import com.huawei.oceanprotect.k8s.protection.access.common.util.YamlUtil;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sExtendInfoKey;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sKind;
-import com.huawei.oceanprotect.k8s.protection.access.dto.Cluster;
-import com.huawei.oceanprotect.k8s.protection.access.dto.Clusters;
-import com.huawei.oceanprotect.k8s.protection.access.dto.Contexts;
-import com.huawei.oceanprotect.k8s.protection.access.dto.KubeConfig;
-import com.huawei.oceanprotect.k8s.protection.access.dto.TaskTimeOut;
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
+package openbackup.k8s.protection.access.provider;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +26,17 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource
 import openbackup.data.protection.access.provider.sdk.resource.ResourceDeleteParams;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceExtendInfoService;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.k8s.protection.access.common.K8sQueryParam;
+import openbackup.k8s.protection.access.common.util.YamlUtil;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.constant.K8sKind;
+import openbackup.k8s.protection.access.dto.Cluster;
+import openbackup.k8s.protection.access.dto.Clusters;
+import openbackup.k8s.protection.access.dto.Contexts;
+import openbackup.k8s.protection.access.dto.KubeConfig;
+import openbackup.k8s.protection.access.dto.TaskTimeOut;
+import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.TokenBo;
 import openbackup.system.base.common.enums.PMModuleEnum;
@@ -247,6 +246,7 @@ public class K8sEnvironmentProvider implements EnvironmentProvider {
             throw new LegoCheckedException(CommonErrorCode.ILLEGAL_PARAM, "k8s TIMEOUT is illegal");
         }
     }
+
     private void checkMinute(String minutes) {
         checkNum(minutes);
         checkMinuteOrSeconds(minutes);
@@ -276,7 +276,7 @@ public class K8sEnvironmentProvider implements EnvironmentProvider {
         }
         if (SSL_DISABLED.equals(env.getExtendInfo().get(K8sExtendInfoKey.IS_VERIFY_SSL)) || env.getAuth()
                 .getAuthType() == Authentication.OTHER) {
-            log.info("k8s cluster dont need check ssl,Env name is {},Env id is {}", env.getName(), env.getUuid());
+            log.info("k8s cluster do not need check ssl,Env name is {},Env id is {}", env.getName(), env.getUuid());
             return;
         }
         if (VerifyUtil.isEmpty(env.getAuth().getExtendInfo().get(K8sExtendInfoKey.CERTIFICATE_AUTHORITY_DATA))) {
@@ -358,10 +358,10 @@ public class K8sEnvironmentProvider implements EnvironmentProvider {
     @Override
     public void validate(ProtectedEnvironment environment) {
         try {
-            commonService.addIpRule(environment.getEndpoint(), environment.getPort());
+            commonService.addIpRule(environment);
             unifiedConnectionCheckProvider.checkConnection(environment);
         } finally {
-            commonService.deleteIpRule(environment.getEndpoint(), environment.getPort());
+            commonService.deleteIpRule(environment);
         }
     }
 
