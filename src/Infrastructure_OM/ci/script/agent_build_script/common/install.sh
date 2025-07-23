@@ -32,7 +32,7 @@ sed -i 's/   packages/    packages/g' /systemtools/tools_sed.yml
 chmod +x /systemtools/common/config.sh
 
 ##取出系统工具的包名
-packages_array=($(bash /systemtools/common/config.h -f /systemtools/tools_sed.yml| awk -F \" '{print $2}' | sed '1d'))
+packages_array=($(bash /systemtools/common/config.sh -f /systemtools/tools_sed.yml| awk -F \" '{print $2}' | sed '1d'))
 
 ##判断OS的类型
 system_name=$(bash /systemtools/common/config.sh -f /systemtools/tools_sed.yml|awk -F "toolName=" '{print $2}' |sed 's/"$//' | sed 's/"//' | sed '/^$/d')

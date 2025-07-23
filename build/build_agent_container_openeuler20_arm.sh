@@ -29,4 +29,4 @@ cp -rf ${BIN_PATH}/agent_build_bin/common $BIN_PATH/agent_build_bin/openeuler20-
 cp -rf ${CUR_PATH}/../src/Infrastructure_OM/ci/build/compile/Dockerfile.* $BIN_PATH/agent_build_bin || exit 1
 
 cd ${BIN_PATH}/agent_build_bin
-docker build . -f Dockerfile.openeuler20-aarch64 --network host -t open-ebackup-agent:openeuler-20-arm
+docker build . -f Dockerfile.openeuler20-arm --network host -t open-ebackup-agent:openeuler-20-arm
