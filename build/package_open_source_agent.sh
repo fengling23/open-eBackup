@@ -21,7 +21,7 @@ share_path=""
 module="all"
 
 # Get parameters
-while getopts "p:m:" opt
+while getopts "p:m:i:" opt
 do
     case $opt in
       m)
@@ -41,24 +41,30 @@ do
     esac
 done
 
-if [ "$(uname -a |grep 'Linux')" != "" ]; then
-    mount -t nfs $share_path $binary_path
-elif [ $(uname -a | grep "AIX") != "" ];then
-    mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
-else
-   "Not support the OS [`uname -a`]."
-   exit 1
+export "binary_path=$(cd $binary_path;pwd)"
+
+if [ "$share_path" != "" ]; then
+    if [ "$(mount | grep $share_path | grep $binary_path)" == "" ]; then
+        if [ "$(uname -a |grep 'Linux')" != "" ]; then
+            mount -t nfs $share_path $binary_path
+        elif [ $(uname -a | grep "AIX") != "" ];then
+            mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
+        else
+           "Not support the OS [`uname -a`]."
+           exit 1
+        fi
+    fi
 fi
 
 # Pack agent
-function Pack_agent() {
+function pack_agent() {
     echo "Start to pack Agent."
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
     echo "Pack Agent success."
 }
 
 # Pack file
-function build_file() {
+function pack_file() {
     echo "Start to pack FilePlugin..."
     sh ${code_path}/src/AppPlugins/file/CI/script/pack_opensource.sh || exit 1
     echo "Pack FilePlugin success."
@@ -79,7 +85,7 @@ function pack_object() {
 }
 
 # Pack genaradb
-function Pack_database() {
+function pack_database() {
     echo "Start to pack GeneralDBPlugin..."
     sh ${code_path}/src/AppPlugins/database/CI/script/pack_opensource.sh || exit 1
     echo "Pack GeneralDBPlugin success."
@@ -121,12 +127,12 @@ case $module in
         pack_virtualization
         ;;
     *)
-        pack_agent
         pack_file
         pack_nas
         pack_object
         pack_database
         pack_virtualization
+        pack_agent
         ;;
 esac
 
