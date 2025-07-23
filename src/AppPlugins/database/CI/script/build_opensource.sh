@@ -548,12 +548,10 @@ function download_backup_pkg() {
     local opensrc_pkg_name=BACKUP_rel.tar.gz
     cp ${FS_BACKUP_PKG_PATH}/Linux/${ARCH}/${opensrc_pkg_name} ${ext_pkg_path}
     if [ $? -ne 0 ]; then
-        echo "Upload BACKUP pkgs from cmc error"
         return 1
     fi
     cd ${ext_pkg_path}
     tar -xf ${opensrc_pkg_name}
-    echo "Finish to down BACKUP pkgs into cmc"
     return 0
 }
 
@@ -610,7 +608,6 @@ execute_pack_script() {
         echo "Failed to execute framework pack script."
         exit 1
     fi
-    sh ${FRAMEWORK_PATH}/build/generate_full_pkg.sh GeneralDBPlugin
     echo "execute pack script end"
 }
 
@@ -727,12 +724,6 @@ download_suse11_boost() {
 
 main()
 {
-    # build Module
-    sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
-    if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building Module failed"
-        exit 1
-    fi
 
     # build Framework
     sh ${FRAMEWORK_BUILD_PATH}/build.sh 
@@ -741,6 +732,12 @@ main()
         exit 1
     fi
 
+    # build Module
+    sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
+    if [ $? -ne 0 ]; then
+        log_echo "ERROR" "Building Module failed"
+        exit 1
+    fi
 
     echo "#######################################################################################################"
     echo "Start build GeneralDbPlugin."
