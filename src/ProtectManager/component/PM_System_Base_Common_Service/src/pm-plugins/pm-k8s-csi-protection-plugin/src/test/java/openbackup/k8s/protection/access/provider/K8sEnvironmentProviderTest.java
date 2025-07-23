@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
+package openbackup.k8s.protection.access.provider;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -26,10 +26,11 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceExtendInfoService;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
-import com.huawei.oceanprotect.k8s.protection.access.common.K8sQueryParam;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sExtendInfoKey;
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
+import openbackup.k8s.protection.access.common.K8sQueryParam;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.provider.K8sEnvironmentProvider;
+import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.scurity.TokenVerificationService;
