@@ -10,11 +10,12 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.service;
+package openbackup.k8s.protection.access.service;
 
 import static org.mockito.Mockito.spy;
 
 import openbackup.access.framework.resource.service.AgentBusinessService;
+import openbackup.access.framework.resource.persistence.dao.ProtectedResourceMapper;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AgentBaseDto;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
@@ -25,11 +26,12 @@ import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.ActionResult;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
-import com.huawei.oceanprotect.k8s.protection.access.common.K8sQueryParam;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.common.K8sQueryParam;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
 import openbackup.system.base.bean.DeviceNetworkInfo;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
@@ -65,9 +67,11 @@ public class K8sCommonServiceTest {
     private final NetworkService networkService = Mockito.mock(NetworkService.class);
     private final DeployTypeService deployTypeService = Mockito.mock(DeployTypeService.class);
     private final SystemConfigService systemConfigService = Mockito.mock(SystemConfigService.class);
+    private final ProtectedEnvironmentService environmentService = Mockito.mock(ProtectedEnvironmentService.class);
+    private final ProtectedResourceMapper protectedResourceMapper = Mockito.mock(ProtectedResourceMapper.class);
     private final K8sCommonService commonService = new K8sCommonService(agentBusinessService, agentUnifiedService,
-            memberClusterService, resourceService, iVpcService, networkServiceApi, domainService, networkService,
-            deployTypeService, systemConfigService);
+            memberClusterService, resourceService, iVpcService, networkServiceApi, domainService, environmentService,
+            protectedResourceMapper, networkService, deployTypeService, systemConfigService);
 
     /**
      * 用例场景：检查K8S集群连通性
@@ -81,8 +85,8 @@ public class K8sCommonServiceTest {
         AgentBaseDto successResp = new AgentBaseDto();
         successResp.setErrorCode(K8sConstant.SUCCESS);
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentBusinessService.queryInternalAgentEnv()).thenReturn(agents);
         Mockito.when(agentUnifiedService.checkApplication(k8sCluster, agents.get(0))).thenReturn(successResp);
         spyCommonService.checkConnectivity(k8sCluster);
@@ -99,8 +103,8 @@ public class K8sCommonServiceTest {
         ProtectedEnvironment k8sCluster = new ProtectedEnvironment();
         List<ProtectedEnvironment> agents = Collections.emptyList();
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentBusinessService.queryInternalAgentEnv()).thenReturn(agents);
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
                 () -> spyCommonService.checkConnectivity(k8sCluster));
@@ -122,8 +126,8 @@ public class K8sCommonServiceTest {
         result.setBodyErr(String.valueOf(CommonErrorCode.KUBE_CONFIG_ERROR));
         failedResp.setErrorMessage(JsonUtil.json(result));
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentBusinessService.queryInternalAgentEnv()).thenReturn(agents);
         Mockito.when(agentUnifiedService.checkApplication(k8sCluster, agents.get(0))).thenReturn(failedResp);
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
@@ -148,8 +152,8 @@ public class K8sCommonServiceTest {
         response.setTotalCount(20);
 
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentUnifiedService.getDetailPageList(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
                 .thenReturn(response);
 
@@ -174,8 +178,8 @@ public class K8sCommonServiceTest {
         appEnvResponse.getExtendInfo().put(K8sConstant.CLUSTER_VERSION, "1.17.0");
 
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentUnifiedService.getClusterInfo(Mockito.any(), Mockito.any())).thenReturn(appEnvResponse);
 
         AppEnvResponse res = spyCommonService.queryClusterInfo(k8sCluster);
@@ -213,8 +217,8 @@ public class K8sCommonServiceTest {
         agent1.setUuid("agent2");
         List<ProtectedEnvironment> agents = new ArrayList<>(Collections.singletonList(agent1));
         K8sCommonService spyCommonService = spy(commonService);
-        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
-        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster.getEndpoint(), k8sCluster.getPort());
+        Mockito.doNothing().when(spyCommonService).addIpRule(k8sCluster);
+        Mockito.doNothing().when(spyCommonService).deleteIpRule(k8sCluster);
         Mockito.when(agentBusinessService.queryInternalAgentEnv()).thenReturn(agents);
         Mockito.when(memberClusterService.clusterEstablished()).thenReturn(true);
         LegoCheckedException legoCheckedException = Assert.assertThrows(LegoCheckedException.class,
