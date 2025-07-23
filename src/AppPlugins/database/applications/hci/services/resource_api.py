@@ -17,7 +17,7 @@ class SCPResourceAPI:
         功能描述: 检查HCI项目连通性
         """
         log.info("Start action: check_application!!!")
-        scp_info = ResourceSCP(req_id)
+        scp_info = ResourceSCP(req_id, job_id, sub_id)
         scp_client = SCPAPIClient(req_id, scp_info) 
         result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
 
@@ -58,7 +58,7 @@ class SCPResourceAPI:
     @exter_attack
     def list_application_resource(req_id, job_id, sub_id, std_in):
         log.info("Start action: list_application_resource!!!")
-        scp_info = ResourceSCP(req_id)
+        scp_info = ResourceSCP(req_id, job_id, sub_id)
         scp_client = SCPAPIClient(req_id, scp_info) 
         try:
             all_servers, total = scp_client.list_all_servers()

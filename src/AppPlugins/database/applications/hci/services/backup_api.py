@@ -26,7 +26,7 @@ class BackupApi:
     def check_backup_job_type(req_id, job_id, sub_job_id, std_in):
         log.info(
             f'Step 2: start execute check_backup_job_type, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_job_id}')
-        scp_info = ResourceSCP(req_id)
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
         try:
             if not scp_info.check_backup_job_type():
                 log.error(f"Step 2: execute check_backup_job_type interface failed")
@@ -46,7 +46,7 @@ class BackupApi:
 
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'Exec backup prepare, jod id: {job_id}.')
+        log.info(f'Step 4: execute backup prepare, jod id: {job_id}.')
         response = ActionResponse()
         output_result_file(req_id, response.dict(by_alias=True))
         log_detail = LogDetail(logInfo="plugin_execute_prerequisit_task_success_label",
@@ -56,7 +56,7 @@ class BackupApi:
         report_job_details(req_id, sub_dict)
         log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
 
-    @staticmethod
+    @exter_attack
     def backup_prerequisite_progress(req_id, job_id, sub_id):
         """
         功能描述：备份前置任务进度上报
@@ -71,4 +71,20 @@ class BackupApi:
         progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100,
                                  taskStatus=SubJobStatusEnum.COMPLETED.value)
         output_result_file(req_id, progress.dict(by_alias=True))
+
+    @exter_attack
+    def backup_gen_sub_job(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'Step 5: execute backup_gen_sub_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        sub_job_array = []
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
+        try:
+            
+            sub_job = scp_info.get_sub_job()
+            sub_job_array.append(sub_job)
+            log.debug(f"Sub_job arrary!:{sub_job_array}")
+            output_result_file(req_id, sub_job_array)
+            log.info(f"step 5: execute backup_gen_sub_job interface success")
+        finally:
+            scp_info.clean_auth_info()
 

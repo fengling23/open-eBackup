@@ -9,12 +9,23 @@ from hci.logger import log
 from hci.common.parse_param import parse_param_with_jsonschema
 from hci.common.utils import validate_auth_str, validate_ip_str, validate_port_str
 
+class HCISubType:
+    """
+    HCI子任务涉及的类型
+    """
+    SUBTYPE_CLUSTER = "HCICluster"
+    SUBTYPE_VM = "HCIVm"
+    SUBTYPE_HOST = "HCIHost"
+
 class ResourceSCP:
-    def __init__(self, pid):
+    def __init__(self, pid, job_id, sub_id):
         self.pid = pid
+        self.job_id = job_id
+        self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
             self._body_param = parse_param_with_jsonschema(self.pid)
+            self._backup_type = self._body_param.get("job", {}).get("jobParam", {}).get("backupType", BackupTypeEnum.FULL_BACKUP)
             self._auth.id = pid
             self.get_auth_info()
         except ErrCodeException as e:
@@ -25,10 +36,9 @@ class ResourceSCP:
 
     def check_backup_job_type(self):
         log.info(f'Start execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
-        backup_type = self._body_param.get("job", {}).get("jobParam", {}).get("backupType", BackupTypeEnum.FULL_BACKUP)
-        if backup_type and (backup_type == BackupTypeEnum.FULL_BACKUP or backup_type == BackupTypeEnum.INCRE_BACKUP):
+        if self._backup_type and (self._backup_type == BackupTypeEnum.FULL_BACKUP or self._backup_type == BackupTypeEnum.INCRE_BACKUP):
             return True
-        log.error(f"Get wrong backup type! Type:{backup_type}")
+        log.error(f"Get wrong backup type! Type:{self._backup_type}")
         return False
 
     def get_auth_info(self):
@@ -88,3 +98,24 @@ class ResourceSCP:
         page_start = pages_no * page_size
         log.debug(f"Page_no:{pages_no}, page_size:{page_size}, page_start:{page_start}")
         return page_start, page_size, pages_no
+
+    def get_sub_job(self):
+        log.info("Step 5-1 start to gen_sub_job!")
+        if self._sub_type == HCISubType.SUBTYPE_CLUSTER:
+            log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
+            sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
+                                  jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
+            log.debug(f"Sub job:{sub_job}")
+            return sub_job
+        elif self._sub_type == HCISubType.SUBTYPE_VM:
+            sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
+                                  jobName="sub_vm", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
+            return sub_job
+        elif self._sub_type == HCISubType.SUBTYPE_HOST:
+            sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
+                                  jobName="sub_host", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
+            return sub_job
+        raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))
