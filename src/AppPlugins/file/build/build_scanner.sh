@@ -50,7 +50,7 @@ build_scanner()
         xzcat "${OBLIGATION_ROOT}/FS_SCANNER/AIX/SCANNER_rel.tar.xz" | tar -xvf -
     else
         # 其他系统使用 .tar.gz
-        tar -xzf "${OBLIGATION_ROOT}/FS_SCANNER/Linux/${arch_type_dir}/SCANNER_rel.tar.gz"
+        tar -xzf "${OBLIGATION_ROOT}/FS_SCANNER/Linux/${arch_type_dir}/scanner.tar.gz"
     fi
 }
 

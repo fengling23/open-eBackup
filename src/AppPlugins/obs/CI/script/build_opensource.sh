@@ -38,7 +38,7 @@ main()
     fi
 
     # build Module
-    sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
+    sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}" -NAS=ON
     if [ $? -ne 0 ]; then
         log_echo "ERROR" "Building Module failed"
         exit 1

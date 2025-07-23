@@ -55,6 +55,11 @@ copy_file()
     else
         libName="*.so*"
     fi
+
+    # Copy framework/lib files
+    mkdir -p ${FRAMEWORK_OUTPUT}/lib
+    cp -rf ${FRAMEWORK_DIR}/lib/* ${FRAMEWORK_OUTPUT}/lib
+
     # Copy conf files
     mkdir -p  ${FRAMEWORK_OUTPUT}/conf
     cp -f ${FILE_ROOT_DIR}/conf/* ${FRAMEWORK_OUTPUT}/conf
