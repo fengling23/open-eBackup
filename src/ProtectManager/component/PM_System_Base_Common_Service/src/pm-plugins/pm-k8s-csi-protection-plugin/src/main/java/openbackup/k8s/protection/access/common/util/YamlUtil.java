@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.common.util;
+package openbackup.k8s.protection.access.common.util;
 
 import com.alibaba.fastjson.JSONObject;
 

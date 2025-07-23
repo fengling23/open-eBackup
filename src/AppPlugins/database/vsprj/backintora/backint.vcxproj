@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{5ABE0828-B38B-450C-9D35-01D745AAC55B}</ProjectGuid>
+    <RootNamespace>backint</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0.17763.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <TargetExt>.exe</TargetExt>
+    <TargetName>backint</TargetName>
+    <OutDir>..\..\bin\</OutDir>
+    <IntDir>backint.dir\Release\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\open_src\jsoncpp\include;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\open_src\boost\.libs\include;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\framework\inc\common;..\..\..\..\AppPlugins\database\src\common;..\..\..\..\AppPlugins\database\src\applications\backintora\inc</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;WIN32;__WINDOWS__;CMAKE_INTDIR="Release";_MBCS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalLibraryDirectories>..\..\..\..\framework\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>common_util.lib;log_util.lib;threadpool.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <HeapReserveSize>
+      </HeapReserveSize>
+      <HeapCommitSize>
+      </HeapCommitSize>
+      <StackReserveSize>100000000</StackReserveSize>
+      <StackCommitSize>100000000</StackCommitSize>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\applications\backintora\src\backint.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\BackintConst.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\BackintTool.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\BackupHandler.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\InquireHandler.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\ParseParamsBase.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\ParseParamVOneFive.cpp" />
+    <ClCompile Include="..\..\src\applications\backintora\src\RestoreHandler.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\src\applications\backintora\inc\BackintConst.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\BackintTool.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\BackupHandler.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\InquireHandler.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\ParseParamsBase.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\ParseParamVOneFive.h" />
+    <ClInclude Include="..\..\src\applications\backintora\inc\RestoreHandler.h" />
+    <ClInclude Include="resource.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

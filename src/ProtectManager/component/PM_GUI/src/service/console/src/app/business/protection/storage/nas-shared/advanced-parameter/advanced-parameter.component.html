@@ -40,7 +40,7 @@
                 </lv-form-item>
                 <lv-form-item>
                     <lv-form-label>{{ 'protection_channel_number_label' | i18n }}
-                        <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel" lvTooltipTheme="light"
+                        <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel"
                             class="configform-constraint" lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control [lvErrorTip]="channelsErrorTip">
@@ -52,7 +52,7 @@
                 <lv-form-item *ngIf="resourceData.extendInfo.shareMode === dataMap.Shared_Mode.cifs.value">
                     <lv-form-label>{{ 'protection_sparse_file_detect_label' | i18n }}
                       <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sparse_file_detect_tips_label' | i18n }}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                         class="configform-constraint" lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control>
                       <ng-container *ngIf="!isDetail">
@@ -69,7 +69,7 @@
                     <lv-form-label>{{ 'protection_small_file_aggregation_label' | i18n }}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{
                           (appUtilsService.isDistributed ? 'protection_e6000_small_file_aggregation_tips_label' : 'protection_small_file_aggregation_tips_label') | i18n
-                        }}" lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                        }}"  class="configform-constraint" lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control>
                         <lv-switch formControlName="smallFile"
@@ -87,7 +87,7 @@
                     *ngIf="subResourceType !== dataMap.Resource_Type.NASFileSystem.value && resourceData.extendInfo.shareMode ===dataMap.Shared_Mode.cifs.value">
                     <lv-form-label>{{ 'protection_smb_hardlink_protection_label' | i18n }}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_smb_protection_tips_label'|i18n}}"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                             class="configform-constraint" lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control>
                         <lv-switch formControlName="smbHardlinkProtection">
@@ -98,7 +98,7 @@
                     *ngIf="subResourceType !== dataMap.Resource_Type.NASFileSystem.value && resourceData.extendInfo.shareMode === dataMap.Shared_Mode.cifs.value ">
                     <lv-form-label>{{ 'protection_smb_acl_protection_label' | i18n }}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_smb_protection_tips_label'|i18n}}"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                             class="configform-constraint" lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control>
                         <lv-switch formControlName="smbAclProtection">
@@ -312,7 +312,7 @@
             <lv-form-item>
                 <lv-form-label>
                     {{'protection_ndmp_protect_filters_label' | i18n}}
-                    <i lv-icon="aui-icon-help" [lv-tooltip]="filterHelpTpl" lvTooltipTheme="light"
+                    <i lv-icon="aui-icon-help" [lv-tooltip]="filterHelpTpl"
                         class="configform-constraint" lvColorState="true" *ngIf="!isDetail"></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="filterErrorTip">

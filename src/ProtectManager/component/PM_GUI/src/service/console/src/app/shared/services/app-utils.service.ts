@@ -71,16 +71,19 @@ export class AppUtilsService {
   isDistributed =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.e6000.value;
   isDecouple = includes(
-    [DataMap.Deploy_Type.decouple.value, DataMap.Deploy_Type.openServer.value],
+    [
+      DataMap.Deploy_Type.decouple.value,
+      DataMap.Deploy_Type.openDecouple.value
+    ],
     this.i18n.get('deploy_type')
   );
   // 开源x3000
-  isOpenOem =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openOem.value;
+  isOpenX3000 =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openX3000.value;
   // 开源e1000
-  isOpenServer =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openServer.value;
-  isOpenVersion = this.isOpenOem || this.isOpenServer;
+  isOpenDecouple =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openDecouple.value;
+  isOpenVersion = this.isOpenX3000 || this.isOpenDecouple;
   isJumpToStorageUnits = false;
   isWhitebox = this.whitebox.isWhitebox;
 
@@ -94,7 +97,8 @@ export class AppUtilsService {
       DataMap.Deploy_Type.x3000.value,
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
+      DataMap.Deploy_Type.x9000.value,
+      DataMap.Deploy_Type.openX3000.value
     ],
     this.i18n.get('deploy_type')
   );

@@ -27,26 +27,26 @@
                         {{ col.label}}
                         <div lvCustom *ngIf="col.key === 'resource_name'">
                             <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!resource_name }"
-                                lv-popover [lvPopoverContent]="resourceNameFilterTpl" lvPopoverTheme="light"
+                                lv-popover [lvPopoverContent]="resourceNameFilterTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click" #namePopover="lvPopover"></i>
                         </div>
                         <div lvCustom *ngIf="col.key === 'resource_environment_ip'">
                             <i lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!resource_environment_ip }" lv-popover
-                                [lvPopoverContent]="resourceEvironmentIpFilterTpl" lvPopoverTheme="light"
+                                [lvPopoverContent]="resourceEvironmentIpFilterTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click" #ipPopover="lvPopover"></i>
                         </div>
                         <div lvCustom *ngIf="col.key === 'resource_environment_name'">
                             <i lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!resource_environment_name }" lv-popover
-                                [lvPopoverContent]="resourceEnvironmentNameFilterTpl" lvPopoverTheme="light"
+                                [lvPopoverContent]="resourceEnvironmentNameFilterTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click"
                                 #environmentNamePopover="lvPopover"></i>
                         </div>
                         <div lvCustom *ngIf="col.key === 'resource_location'">
                             <i lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!resource_location }" lv-popover
-                                [lvPopoverContent]="resourceLocationFilterTpl" lvPopoverTheme="light"
+                                [lvPopoverContent]="resourceLocationFilterTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click" #locationPopover="lvPopover"></i>
                         </div>
                     </th>
