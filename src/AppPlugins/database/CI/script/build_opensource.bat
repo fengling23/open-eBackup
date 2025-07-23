@@ -21,15 +21,25 @@ echo BASE_PATH is %BASE_PATH% >> %BUILD_LOG%
 set PLUGIN_BUILD_BAT=%BASE_PATH%\..\..\build\build.bat
 set PLUGIN_SQLSERVER_BUILD_BAT=%BASE_PATH%..\..\src\applications\sqlserver\backupAPI\build.bat
 
-set FRAMEWORK_PATH=%BASE_PATH%..\..\framework
+set FRAMEWORK_PATH=%BASE_PATH%\..\..\..\..\framework
 echo FRAMEWORK_PATH is %FRAMEWORK_PATH% >> %BUILD_LOG%
 set FRAMEWORK_BUILD_BAT=%FRAMEWORK_PATH%\build\build.bat
 
+set open_source_obligation_path=%1
+
 xcopy %CurBatPath%\..\..\..\..\framework %CurBatPath%\..\..\framework\ /e/y
-echo %CurBatPath%\..\..\..\..\AppPlugins\database\vsprj
+rem echo %CurBatPath%\..\..\..\..\AppPlugins\database\vsprj
 @REM pause
 @REM xcopy %CurBatPath%\..\..\..\..\AppPlugins\database\vsprj %CurBatPath%\..\..\vsprj\ /e/y
 
+call %FRAMEWORK_BUILD_BAT% %open_source_obligation_path%
+if %errorlevel% NEQ 0 (
+    echo build framework failed! >> %BUILD_LOG%
+    echo build framework failed!
+    exit 1
+)
+
+xcopy %CurBatPath%\..\..\..\..\framework %CurBatPath%\..\..\framework\ /e/y
 
 call %PLUGIN_BUILD_BAT%
 if %errorlevel% NEQ 0 (
