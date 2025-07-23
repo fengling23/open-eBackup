@@ -34,11 +34,8 @@ tar -xf openssl-1.1.1q.tar.gz
 pushd openssl-1.1.1q
 ./config shared --prefix=$SSL_PATH shared zlib
 make -j ${tmp_cpus} && make install
-ln -sf $SSL_PATH /usr/lib64/libssl.so.1.1
-ln -sf $SSL_PATH/lib/libcrypto.so.1.1 /usr/lib64/libcrypto.so.1.1
-ln -sf $SSL_PATH/bin/openssl /usr/bin/openssl
 export LD_LIBRARY_PATH="$SSL_PATH/lib:$LD_LIBRARY_PATH"
-echo "export LD_LIBRARY_PATH=$SSL_PATH/lib:$LD_LIBRARY_PATH" >>  /etc/profile
+echo "export LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >>  /etc/profile
 popd
 
 if [ $OS_TYPE == "CentOS-6" ];then
