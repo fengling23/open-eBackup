@@ -7462,6 +7462,10 @@ export const DataMap = {
     openDecouple: {
       value: 'd10', // 开源e1000
       label: 'open-eBackup'
+    },
+    openX6000: {
+      value: 'd11', // 开源x6000
+      label: 'open-eBackup'
     }
   },
   Fileset_Template_Os_Type: {

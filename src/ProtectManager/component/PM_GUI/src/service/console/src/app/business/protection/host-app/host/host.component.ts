@@ -387,7 +387,7 @@ export class HostComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (
       includes(
-        [DataMap.Deploy_Type.x3000.value, DataMap.Deploy_Type.x6000.value],
+        [DataMap.Deploy_Type.x3000.value,DataMap.Deploy_Type.openX3000.value, DataMap.Deploy_Type.x6000.value,DataMap.Deploy_Type.openX6000.value],
         this.i18n.get('deploy_type')
       )
     ) {
