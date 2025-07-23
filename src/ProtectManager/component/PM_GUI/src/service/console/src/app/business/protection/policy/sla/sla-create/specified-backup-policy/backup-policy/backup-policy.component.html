@@ -14,7 +14,7 @@
 <ng-container *ngIf="!cookieService.isCloudBackup && !isHyperdetect; else elseBasicTemplate">
     <lv-group lvGutter='2px' class="aui-gutter-column-sm">
         <h2>{{'protection_backup_setting_label' | i18n}}</h2>
-        <i lv-icon="aui-icon-help" [lv-tooltip]="backupTipTpl" lvTooltipTheme="light"></i>
+        <i lv-icon="aui-icon-help" [lv-tooltip]="backupTipTpl" ></i>
     </lv-group>
     <ng-template #backupTipTpl>
         <span innerHTML="{{'protection_backup_tip_label' | i18n}}"></span>
@@ -194,7 +194,7 @@
                                             <i *ngIf="item.get('action').value === policyAction.LOG"
                                                 lv-icon="aui-icon-help"
                                                 lv-tooltip="{{ 'protection_sla_log_retained_tip_label' | i18n }}"
-                                                lvTooltipTheme="light" lvTooltipPosition="top"
+                                                 lvTooltipPosition="top"
                                                 class="configform-constraint" lvColorState="true"></i>
                                         </lv-form-label>
                                     </ng-container>
@@ -204,7 +204,7 @@
                                             <i *ngIf="item.get('action').value === policyAction.LOG"
                                                 lv-icon="aui-icon-help"
                                                 lv-tooltip="{{ 'protection_sla_log_retained_tip_label' | i18n }}"
-                                                lvTooltipTheme="light" lvTooltipPosition="top"
+                                                 lvTooltipPosition="top"
                                                 class="configform-constraint" lvColorState="true"></i>
                                         </lv-form-label>
                                     </ng-container>
@@ -316,7 +316,7 @@
                                             <lv-form-control [lvErrorTip]="daysOfMonthErrorTip"
                                                 class="groupInControl daysOfMonthGroup">
                                                 <lv-input-group [lvSuffix]="suffixTpl" #popover="lvPopover" lv-popover
-                                                    [lvPopoverContent]="daysOfMonthTpl" lvPopoverTheme="light"
+                                                    [lvPopoverContent]="daysOfMonthTpl"
                                                     lvPopoverPosition="bottom" lvPopoverTrigger="click"
                                                     lvPopoverShowArrow="false" lvPopoverBackdrop="true"
                                                     lvPopoverMaskTransparent="true"
@@ -480,7 +480,7 @@
             <ng-container *ngIf="!isCyber&&!isDistributed&&applicationType!==appType.CommonShare">
                 <lv-form-item>
                     <lv-form-label style="font-size: 14px;font-weight: 700;">{{'WORM' | i18n}} <i
-                            lv-icon="aui-icon-help" [lv-tooltip]="wormTipTpl" lvTooltipTheme="light"
+                            lv-icon="aui-icon-help" [lv-tooltip]="wormTipTpl"
                             style="margin-left:4px"></i>
                     </lv-form-label>
                     <lv-form-control>
@@ -500,7 +500,7 @@
                                                     {{'common_worm_same_validity_label' | i18n}}
                                                     <i lv-icon="aui-icon-help"
                                                         lv-tooltip="{{ 'common_worm_same_validity_tip_label' | i18n }}"
-                                                        lvTooltipTheme="light" lvTooltipPosition="top"
+                                                         lvTooltipPosition="top"
                                                         class="configform-constraint" lvColorState="true"
                                                         style="margin-bottom:3px"></i>
                                                 </lv-radio>

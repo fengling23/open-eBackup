@@ -34,7 +34,7 @@
         *ngIf="formGroup.get('type').value.includes(dataMap.Report_Type.storageSpace.value)">
         <span [innerHTML]="i18n.get('insight_storage_space_tip_label')"></span>
     </lv-alert>
-    <lv-form-item *ngIf="!isDecoupleAndOpenServer">
+    <lv-form-item *ngIf="!isDecoupleAndOpenDecouple">
         <lv-form-label lvRequired>
             {{ 'common_data_source_label' | i18n }}
         </lv-form-label>
@@ -47,7 +47,7 @@
     <lv-form-item *ngIf="showScopeAndFrequency">
         <lv-form-label lvRequired>
             {{ 'insight_report_scope_label' | i18n }}
-            <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate"  class="configform-constraint"
                 lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control lvErrorTip="rangeErrorTip">
@@ -133,7 +133,7 @@
             <ng-template #daysOfMonthControlTpl>
                 <lv-form-control [lvErrorTip]="daysOfMonthErrorTip">
                     <lv-input-group [lvSuffix]="suffixTpl" #popover="lvPopover" lv-popover
-                        [lvPopoverContent]="daysOfMonthTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                        [lvPopoverContent]="daysOfMonthTpl"  lvPopoverPosition="bottom"
                         lvPopoverTrigger="click" lvPopoverShowArrow="false" lvPopoverBackdrop="true"
                         lvPopoverMaskTransparent="true" lvPopoverClassName="customer-popover" style="width: 2.2rem">
                         <input lv-input formControlName="daysOfMonth" readonly="readonly"

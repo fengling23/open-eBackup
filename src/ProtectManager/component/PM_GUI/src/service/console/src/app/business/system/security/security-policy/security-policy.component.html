@@ -97,7 +97,7 @@
               <lv-form-label lvRequired>
                 {{ complexityLabel}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_complex_tip_label'|i18n }}"
-                  lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                  lvTooltipPosition="rightTop"  class="configform-constraint"
                   lvColorState='true'></i>
               </lv-form-label>
               <lv-form-control>
@@ -110,7 +110,7 @@
               <lv-form-label lvRequired>
                 {{ 'system_recent_passwords_number_label' | i18n }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_recent_passwords_number_desc_label'|i18n }}"
-                  lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                  lvTooltipPosition="rightTop"  class="configform-constraint"
                   lvColorState='true'></i>
               </lv-form-label>
               <lv-form-control [lvErrorTip]="passwordsNumberErrorTip">
@@ -121,7 +121,7 @@
               <lv-form-label lvRequired>
                 {{ 'system_history_passwords_duration_label' | i18n }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_history_passwords_duration_desc_label'|i18n }}"
-                  lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                  lvTooltipPosition="rightTop"  class="configform-constraint"
                   lvColorState='true'></i>
               </lv-form-label>
               <lv-form-control [lvErrorTip]="passwordsDurationErrorTip">
@@ -153,7 +153,7 @@
                 <lv-form-label lvRequired="{{ this.pwdFormGroup.value.passCtrl }}">
                   {{ pwdSavePeriodLabel}}
                   <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_retaintime_tip_label'|i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="minLifeTimeErrorTip">
@@ -271,7 +271,7 @@
               <lv-form-label lvRequired>
                 {{ errorCountLabel}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_error_tip_label'|i18n }}"
-                  lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                  lvTooltipPosition="rightTop"  class="configform-constraint"
                   lvColorState='true'></i>
               </lv-form-label>
               <lv-form-control [lvErrorTip]="passErrNumErrorTip">
@@ -282,7 +282,7 @@
               <lv-form-label lvRequired>
                 {{ lockDurationLabel }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_lock_tip_label'|i18n }}"
-                  lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                  lvTooltipPosition="rightTop"  class="configform-constraint"
                   lvColorState='true'></i>
               </lv-form-label>
               <lv-form-control [lvErrorTip]="passLockTimeErrorTip">
@@ -326,11 +326,11 @@
       </div>
       <ng-template #logInfoTipsTpl>
         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_login_info_tips_label' | i18n }}"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+           class="configform-constraint" lvColorState='true'></i>
       </ng-template>
       <ng-template #userDefInfoTipsTpl>
         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_policy_user_defined_info_tips_label' | i18n }}"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+           class="configform-constraint" lvColorState='true'></i>
       </ng-template>
       <div class="aui-block aui-gutter-column-md"
         [ngClass]="{'security-right-4-container': isCyberEngine || isDataBackup}">
@@ -409,7 +409,7 @@
           <h2>
             {{'system_weak_password_manage_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'system_weak_password_help_label' | i18n}}"
-              lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+              lvTooltipPosition="rightTop"  class="configform-constraint" lvColorState='true'></i>
           </h2>
         </div>
         <div class="dashed-line"></div>
@@ -434,7 +434,7 @@
                   {{'system_weak_password_label' | i18n}}
                   <i #weakPassowrdPopover="lvPopover" lv-icon="lv-icon-search" [lvColorState]="true"
                     [ngClass]="{ active: !!weakPassowrd }" lv-popover [lvPopoverContent]="nameFilterTpl"
-                    lvPopoverTheme="light" lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
+                     lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
                 </th>
                 <th width="250px">
                   {{'common_operation_label'|i18n }}

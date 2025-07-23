@@ -96,7 +96,7 @@
                     <lv-form-label lvRequired>{{'common_username_label' | i18n}}</lv-form-label>
                     <lv-form-control [lvErrorTip]="userErrorTip">
                         <input lv-input formControlName="customUserName" [lv-tooltip]="userComplexTipTpl"
-                            lvTooltipTrigger="focus" lvTooltipPosition="topLeft" lvTooltipTheme="light" />
+                            lvTooltipTrigger="focus" lvTooltipPosition="topLeft"  />
                     </lv-form-control>
                 </lv-form-item>
                 <lv-form-item>
@@ -105,7 +105,7 @@
                         <div>
                             <aui-inupt-with-eye formControlName="customUserPwd" autocomplete="new-password"
                                 [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
-                                lvTooltipTheme="light"></aui-inupt-with-eye>
+                                ></aui-inupt-with-eye>
                         </div>
                     </lv-form-control>
                 </lv-form-item>
@@ -154,7 +154,7 @@
     </ng-container>
     <ng-template #targetPathHeaderTpl>
         <i style="margin-left:4px" lv-icon="aui-icon-help"
-            lv-tooltip="{{'protection_volume_target_path_tip_label' | i18n}}" lvTooltipTheme="light"
+            lv-tooltip="{{'protection_volume_target_path_tip_label' | i18n}}"
             lvColorState='true'></i>
     </ng-template>
     <ng-template #targetPathTpl let-item>
@@ -162,7 +162,7 @@
             <lv-form-item>
                 <lv-form-control [lvErrorTip]="volumePathErrorTip">
                     <input lv-input type="text" formControlName="path" [lv-tooltip]="getPathTips(item)"
-                        lvTooltipTrigger="focus" lvTooltipPosition="top" lvTooltipTheme="light" (ngModelChange)="volumePathChange($event)">
+                        lvTooltipTrigger="focus" lvTooltipPosition="top"  (ngModelChange)="volumePathChange($event)">
                 </lv-form-control>
             </lv-form-item>
         </lv-form>
@@ -285,7 +285,7 @@
                         <input lv-input type="text" formControlName="burst_time" class="advanced-input-container"
                             placeholder="1~999999999" />
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_burst_desc_label' | i18n}}"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-control>
                 </lv-form-item>
             </ng-container>

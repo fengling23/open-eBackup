@@ -90,12 +90,12 @@
                     {{ col.label}}
                     <div lvCustom *ngIf="col.key === 'name' && async">
                         <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!name }" lv-popover
-                            [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                            [lvPopoverContent]="nameFilterTpl"  lvPopoverPosition="bottom"
                             lvPopoverTrigger="click" #namePopover="lvPopover"></i>
                     </div>
                     <div lvCustom *ngIf="col.key === 'parent_name' && async">
                         <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!parent_name }"
-                            lv-popover [lvPopoverContent]="parentNameFilterTpl" lvPopoverTheme="light"
+                            lv-popover [lvPopoverContent]="parentNameFilterTpl"
                             lvPopoverPosition="bottom" lvPopoverTrigger="click" #parentNamePopover="lvPopover"></i>
                     </div>
                 </th>

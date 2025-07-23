@@ -19,7 +19,7 @@
                     {{'protection_same_snapshot_label' | i18n}}
                     <i lv-icon="aui-icon-help"
                         lv-tooltip="{{(isFusionOne ? 'protection_fo_consistency_snapshot_help_label' : 'protection_fc_consistency_snapshot_help_label') | i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
                     <lv-switch formControlName="isConsistent" [lvDisabled]='!isSupport'></lv-switch>
@@ -35,7 +35,7 @@
                 <lv-form-label>
                     {{'protection_fc_snap_delete_speed_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_fc_snap_delete_speed_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                        lvTooltipPosition="rightTop"  lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="speedErrorTip">
                     <input formControlName="snapDeleteSpeed" lv-input />
@@ -74,7 +74,7 @@
                     <lv-form-label>
                         {{'protection_overwrite_policy_label' | i18n}}
                         <i lv-icon="aui-icon-help" [lv-tooltip]="slaOverwriteHelp" lvTooltipPosition="rightTop"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
                         <lv-radio-group formControlName="slaOverwrite">
@@ -102,7 +102,7 @@
                                     {{ (resourceType === ResourceType.HOST ? 'protection_apply_sla_in_cna_vmware_label'
                                     : 'protection_apply_sla_in_cluster_vmware_label') | i18n }}
                                     <i lv-icon="aui-icon-help" [lv-tooltip]="slaApplyAllHelp"
-                                        lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                                        lvTooltipPosition="rightTop"  lvColorState='true'></i>
                                 </lv-checkbox>
                                 <lv-checkbox lvValue="APPLY_TO_NEW">
                                     {{ (resourceType === ResourceType.HOST ?

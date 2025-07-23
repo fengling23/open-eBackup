@@ -23,7 +23,7 @@
         <lv-form-label lvRequired>
             {{ 'protection_file_system_name_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_commonshare_file_system_name_tip_label'  | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'
+                 class="configform-constraint" lvColorState='true'
                 lvTooltipClassName="customer-name"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="filesystemNameErrorTip">
@@ -81,7 +81,7 @@
             <lv-form-label [lvRequired]="!isHcsUser">
                 {{'protection_share_client_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_commonshare_whitelist_tips_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <div formArrayName="whitelist" class="whitelist">

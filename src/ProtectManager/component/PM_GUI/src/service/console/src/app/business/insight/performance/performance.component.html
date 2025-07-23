@@ -21,7 +21,7 @@
             <lv-switch [(ngModel)]="showMonitor" [lvLoading]="loading" [lvControl]="true" (click)="switchMonitor()">
             </lv-switch>
             <i lv-icon="aui-icon-help" [lv-tooltip]="contentTemplate" lvTooltipPosition="rightTop"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
             <ng-template #contentTemplate>
                 <span [innerHTML]="switchHelp"></span>
             </ng-template>
@@ -32,7 +32,7 @@
             <div *ngIf="!appUtilsService.isDecouple" class="setting-container">
                 <lv-group lvGutter='4px' (click)="setting()" lv-popover *ngIf="!popoverFlag && allClose"
                     [lvPopoverHeader]="settingHeaderTpl"
-                    lvPopoverContent="{{'insight_perfomance_switch_tips_label' | i18n}}" lvPopoverTheme="light"
+                    lvPopoverContent="{{'insight_perfomance_switch_tips_label' | i18n}}"
                     lvPopoverPosition="leftTop" [lvPopoverClosable]="true" lvPopoverTrigger="hover">
                     <img src="assets/img/setting.svg" />
                     <span>{{'common_setting_label' | i18n}}</span>
@@ -41,7 +41,7 @@
                 <lv-group lvGutter='4px' (click)="setting()"
                     *ngIf="(popoverFlag && allClose) || (!popoverFlag && !allClose)" lv-popover
                     [lvPopoverHeader]="settingHeaderTpl"
-                    lvPopoverContent="{{'insight_perfomance_switch_tips_label' | i18n}}" lvPopoverTheme="light"
+                    lvPopoverContent="{{'insight_perfomance_switch_tips_label' | i18n}}"
                     lvPopoverPosition="leftTop" [lvPopoverClosable]="true" lvPopoverTrigger="customize"
                     [lvPopoverVisible]="tipShow" [lvPopoverBeforeClose]="close">
                     <img src="assets/img/setting.svg" />

@@ -100,8 +100,8 @@ export class PerformanceComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
       DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openOem.value,
-      DataMap.Deploy_Type.openServer.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openDecouple.value
     ],
     this.i18n.get('deploy_type')
   );

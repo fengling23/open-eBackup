@@ -14,6 +14,7 @@
 @echo ons
 setlocal enableextensions
 
+set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 set PACK_LOG="%CurBatPath%CI_PACK.log"
@@ -22,7 +23,6 @@ echo BASE_PATH is %BASE_PATH% >> %PACK_LOG%
 set FRAMEWORK_PATH=%BASE_PATH%..\..\framework
 set OUTPUT_PKG_PATH=%FRAMEWORK_PATH%\output_pkg
 set PLUGIN_PATH=%CurBatPath%..\..\..\..
-set open_source_obligation_path=%BASE_PATH%..\..\..\open-source-obligation
 
 call :main
 endlocal
@@ -42,14 +42,14 @@ goto :eof
 
 :main
     echo "#######################################################################################################"
-    echo Start pack FilePlugin.
-    echo Start pack FilePlugin. >> %PACK_LOG%
+    echo Start build FilePlugin.
+    echo Start build FilePlugin. >> %PACK_LOG%
     echo "#######################################################################################################"
 
-    call :execute_build_script
+    call %CurBatPath%..\..\build\build_file.bat %open_source_obligation_path%
 
     echo "#######################################################################################################"
-    echo FilePlugin pack success.
-    echo FilePlugin pack success. >> %PACK_LOG%
+    echo FilePlugin build success.
+    echo FilePlugin build success. >> %PACK_LOG%
     echo "#######################################################################################################"
 goto :eof

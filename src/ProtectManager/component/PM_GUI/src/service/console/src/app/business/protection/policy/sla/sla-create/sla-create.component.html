@@ -17,7 +17,7 @@
       <lv-form-label [lvRequired]="action === protectResourceAction.Create">
         <span>{{ 'common_type_label' | i18n }}</span>
         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sla_create_help_label' | i18n }}"
-          lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+          lvTooltipPosition="rightTop"  class="configform-constraint" lvColorState="true"></i>
       </lv-form-label>
       <ng-container *ngIf="action !== protectResourceAction.Create">
         <lv-form-control>
@@ -216,7 +216,7 @@
     </ng-container>
     <div class="archival-checked-general-container" *ngIf="archival.policyList.length">
       <ng-container *ngFor="let item of archival.policyList">
-        <div class="text" lv-overflow lvTooltipTheme="light" lvTooltipPosition="left">
+        <div class="text" lv-overflow  lvTooltipPosition="left">
           <span (click)="selectSpecifiedArchivalPolicy(item)" class="aui-link">
             {{ item.name }}
           </span>
@@ -227,7 +227,7 @@
       [ngClass]="{'no-archival-replication-checked-general-container': isHcsUser, 'replication-checked-general-container': !isHcsUser}"
       *ngIf="replication.policyList.length">
       <ng-container *ngFor="let item of replication.policyList">
-        <div class="text" lv-overflow lvTooltipTheme="light" lvTooltipPosition="left">
+        <div class="text" lv-overflow  lvTooltipPosition="left">
           <span (click)="selectSpecifiedReplicationPolicy(item)" class="aui-link">
             {{ item.name }}
           </span>

@@ -51,7 +51,7 @@
       </lv-group>
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item *ngIf="!hideDataSource&&!isDecoupleAndOpenServer">
+  <lv-form-item *ngIf="!hideDataSource&&!isDecoupleAndOpenDecouple">
     <lv-form-label [lvRequired]="isRequired">
       {{ 'common_data_source_label' | i18n }}
     </lv-form-label>
@@ -72,7 +72,7 @@
       <i
         lv-icon="aui-icon-help"
         [lv-tooltip]="tipsTemplate"
-        lvTooltipTheme="light"
+
         class="configform-constraint"
         lvColorState="true"
       ></i>

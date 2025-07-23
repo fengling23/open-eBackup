@@ -46,7 +46,7 @@
         <lv-form-label lvRequired>
             {{'system_sftp_username_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'system_sftp_user_info_label' | i18n}}" lvTooltipPosition="top"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="destUsernameErrorTip">
             <input lv-input type="text" formControlName="destUsername" />
@@ -72,7 +72,7 @@
         <lv-form-label>
             {{'system_backup_dest_label' | i18n}}
             <i *ngIf="isCyberengine || isOceanProtect" lv-icon="aui-icon-help" lv-tooltip="{{backupPathTip}}"
-                lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                lvTooltipPosition="top"  class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="destPathErrorTip">
             <input lv-input type="text" formControlName="destPath" />
@@ -81,12 +81,12 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{'system_trap_data_encryption_password_label' | i18n}}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{encryptionPasswordTip}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{encryptionPasswordTip}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="encryptedPwdErrorTip">
             <aui-inupt-with-eye [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
-                lvTooltipTheme="light" formControlName="backupPwd" [lvPasteAllowed]="false"></aui-inupt-with-eye>
+                 formControlName="backupPwd" [lvPasteAllowed]="false"></aui-inupt-with-eye>
         </lv-form-control>
     </lv-form-item>
     <lv-form-item>
