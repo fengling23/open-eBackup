@@ -55,7 +55,7 @@ fi
 # Pack agent
 function pack_agent() {
     echo "Start to pack Agent."
-    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_pkg_opensource.sh || exit 1
+    sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/pack_final_agent.sh || exit 1
     echo "Pack Agent success."
 }
 
@@ -71,6 +71,7 @@ function pack_file() {
 function pack_nas() {
     echo "Start to pack nasPlugin..."
     sh ${code_path}/src/AppPlugins/nas/CI/script/pack_opensource.sh || exit 1
+    cp -rf ${code_path}/src/framework/output_pkg/NasPlugin*.tar.xz  ${binary_path}/Plugins/Linux/
     echo "Pack nasPlugin success."
 }
 
@@ -127,7 +128,7 @@ case $module in
         ;;
     *)
         pack_file
-        # pack_nas
+        pack_nas
         # pack_object
         pack_database
         pack_virtualization
