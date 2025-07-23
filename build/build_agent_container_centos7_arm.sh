@@ -29,4 +29,4 @@ cp -rf ${BIN_PATH}/agent_build_bin/common $BIN_PATH/agent_build_bin/centos7-aarc
 cp -rf ${CUR_PATH}/../src/Infrastructure_OM/ci/build/compile/Dockerfile.* $BIN_PATH/agent_build_bin || exit 1
 
 cd ${BIN_PATH}/agent_build_bin
-docker build . -f Dockerfile.centos7-aarch64 --network host -t open-ebackup-agent:centos-7-arm
+docker build . -f Dockerfile.centos7-arm --network host -t open-ebackup-agent:centos-7-arm

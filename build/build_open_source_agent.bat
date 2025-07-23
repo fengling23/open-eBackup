@@ -41,14 +41,14 @@ if "%module%" == "agent" (
     call :build_virtualization
     if %ERRORLEVEL% NEQ 0 (exit /b 1)	
 ) else (
-    call :build_agent
-    if %ERRORLEVEL% NEQ 0 ( exit /b 1)	
     call :build_file
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)
     call :build_database
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)
     call :build_virtualization
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)
+    call :build_agent
+    if %ERRORLEVEL% NEQ 0 ( exit /b 1)	
 )
 
 exit /b 0
@@ -85,7 +85,7 @@ goto:eof
 
 :build_virtualization
     echo "Start to build virtualization..."
-    call "%code_path%\src\AppPlugins\virtualization\CI\script\build_opensource.bat %binary_path%
+    call %code_path%\src\AppPlugins\virtualization\CI\script\build_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to build virtualization." 
         exit /b 1
