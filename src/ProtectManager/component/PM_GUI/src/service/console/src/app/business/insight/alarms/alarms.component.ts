@@ -242,7 +242,8 @@ export class AlarmsComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.openX3000.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );

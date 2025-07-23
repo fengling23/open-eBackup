@@ -81,7 +81,8 @@ export class RegisterNasShareComponent implements OnInit {
       DataMap.Deploy_Type.e6000.value,
       DataMap.Deploy_Type.decouple.value,
       DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openDecouple.value
+      DataMap.Deploy_Type.openDecouple.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );
