@@ -63,6 +63,10 @@ main()
         log_echo "ERROR" "Building file lib failed"
         exit 1
     fi
+    echo "==========pack file plugin=========="
+    # pack file plugin
+    sh ${FILE_ROOT_DIR}/CI/script/pack.sh "${build_type}"
+
     exit 0
 }
 
