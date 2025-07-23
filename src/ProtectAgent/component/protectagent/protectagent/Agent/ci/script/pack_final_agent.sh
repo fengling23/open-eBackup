@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -ex
 CURRENT_DIR=$(cd "$(dirname $0)" && pwd)
 BASE_PATH=$(readlink -f "${CURRENT_DIR}/../../../")
 OPENSOURCE_REPOSITORY_DIR=${binary_path}
