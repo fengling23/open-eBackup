@@ -63,6 +63,13 @@ main()
         log_echo "ERROR" "Building file lib failed"
         exit 1
     fi
+
+    # pack nas plugin
+    echo "==========pack nas plugin=========="
+    sh ${NAS_ROOT_DIR}/CI/script/pack.sh "${build_type}"
+    exit 0
+
+
     exit 0
 }
 
