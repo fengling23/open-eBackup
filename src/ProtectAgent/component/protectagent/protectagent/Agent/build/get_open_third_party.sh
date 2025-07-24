@@ -217,6 +217,18 @@ decompress_opensource()
     mv "${CURRENT_PATH}/../bin/nginx/nginx" "${CURRENT_PATH}/../bin/nginx/rdnginx"
 }
 
+get_kmc_conf()
+{
+    if [ ! -f "${OPENSOURCE_REPOSITORY_DIR}/common/kmc_conf_agent.tar.xz" ]; then
+        echo "No kmc conf found."
+        exit 1
+    fi
+    cp -rf ${OPENSOURCE_REPOSITORY_DIR}/common/kmc_conf_agent.tar.xz ${AGENT_ROOT}/conf/
+    cd ${AGENT_ROOT}/conf/
+    tar -xvf kmc_conf_agent.tar.xz
+    cd -
+}
+
 # #1. Initialize the download directory and obtain the system information.
 init_artget_opensource_env
 
@@ -228,6 +240,8 @@ decompress_opensource
 
 # 4. get platform pkg
 get_platform
+
+get_kmc_conf
 
 echo "#########################################################"
 echo "    Get open third party finish."
