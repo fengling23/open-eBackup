@@ -231,7 +231,7 @@ export class AlarmsComponent implements OnInit, OnDestroy {
   isV1AlarmQuery =
     this.isCyberEngine || this.isDecouple || this.appUtilsService.isDistributed;
   deviceNameMap = [];
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   isDistributed = this.appUtilsService.isDistributed;
   alarmHelp = this.isDistributed
     ? this.i18n.get('protetion_e6000_alarm_help_label')
