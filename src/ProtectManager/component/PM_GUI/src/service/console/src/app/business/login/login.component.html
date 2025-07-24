@@ -122,7 +122,7 @@
       <lv-form-item>
         <lv-form-label></lv-form-label>
         <lv-form-control [lvErrorTip]="baseUtilService.pwdErrorTip">
-          <input [lv-tooltip]="pwdComplexTipTpl" lvTooltipTheme="light" lvTooltipPosition="left" lvTooltipTrigger="focus" lv-input
+          <input [lv-tooltip]="pwdComplexTipTpl"  lvTooltipPosition="left" lvTooltipTrigger="focus" lv-input
             lvSize="large" type="password" autocomplete="new-password" placeholder="{{ newPasswordLabel }}"
             formControlName="newPassword" (keydown.enter)="modify($event)" (focus)="setNewPasswordValidator()"
             (ngModelChange)='resetErrorMessage()' />

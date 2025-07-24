@@ -64,7 +64,7 @@
                         <ng-container *ngIf="!['Gold','Silver','Bronze'].includes(item.name); else elseTemplate">
                             <i class="sla-icon" lv-icon="aui-sla-icon-user-define"
                                [ngClass]="{'user-define-disabled':disableSLA || item.disabled}"></i>
-                            <span class="sla-name" [ngClass]="{'sla-disabled':disableSLA || item.disabled}" lv-overflow lvTooltipTheme="light"
+                            <span class="sla-name" [ngClass]="{'sla-disabled':disableSLA || item.disabled}" lv-overflow
                                   lvTooltipPosition="topLeft">{{item.name}}</span>
                             <span class="guide-recommend-label mgt-8" *ngIf="showGuideNew(item)">
                         {{'protection_guide_new_resource_label' | i18n}}
@@ -116,7 +116,7 @@
               </ng-container>
               <th width="20px" style="padding: 0;">
                 <i lv-icon="lv-icon-col-setting" #colPopover="lvPopover" lv-popover lvPopoverPosition="bottomRight"
-                  [lvPopoverContent]="colHideTpl" lvPopoverTheme="light" lvPopoverTrigger="click"
+                  [lvPopoverContent]="colHideTpl"  lvPopoverTrigger="click"
                   style="cursor: pointer;">
                 </i>
               </th>

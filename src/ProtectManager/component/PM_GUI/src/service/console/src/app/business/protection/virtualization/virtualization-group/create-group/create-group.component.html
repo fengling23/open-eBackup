@@ -23,7 +23,7 @@
     <lv-form-item *ngIf="isVmwareGroup">
       <lv-form-label>
         {{'protection_select_vm_by_label' | i18n}}
-        <i lv-icon="aui-icon-help" [lv-tooltip]="groupByHelpTpl" lvTooltipTheme="light" lvTooltipPosition="right"
+        <i lv-icon="aui-icon-help" [lv-tooltip]="groupByHelpTpl"  lvTooltipPosition="right"
           class="configform-constraint" lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control>
@@ -64,7 +64,7 @@
       <div style="margin-top:20px">
         <h2 style="margin-bottom:20px">
           {{'protection_select_resource_label' | i18n}}<i lv-icon="aui-icon-help"
-            lv-tooltip="{{'protection_select_resource_tips_label' | i18n}}" lvTooltipTheme="light"
+            lv-tooltip="{{'protection_select_resource_tips_label' | i18n}}"
             class="configform-constraint" lvColorState="true"></i>
         </h2>
         <ng-container

@@ -36,7 +36,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\..\Windows_Compile\Module\platform\securec\include;..\..\..\..\Windows_Compile\framework\dep\agent_sdk\include;..\..\..\..\Windows_Compile\framework\dep\agent_sdk\include\securec;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;..\..\..\..\Windows_Compile\Module\platform\securec\include;..\..\..\..\Windows_Compile\framework\dep\agent_sdk\include;..\..\..\..\Windows_Compile\framework\dep\agent_sdk\include\securec;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <CompileAs>CompileAsCpp</CompileAs>
       <ExceptionHandling>
@@ -55,10 +55,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>WIN32;NDEBUG;__WINDOWS__;CMAKE_INTDIR=\"Release\";%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\plugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\src;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\platform\SecureCLib_rel\include;..\..\..\..\AppPlugins\database\src\..\..\..\Windows_Compile\Module\third_open_src\boost_rel\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -70,7 +70,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\plugins\database\src\common\DBPluginPath.cpp" />
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\common\DBPluginPath.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

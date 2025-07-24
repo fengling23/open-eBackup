@@ -32,7 +32,7 @@
         <th lvShowSort lvCellKey='name' width="15%">
           {{'common_name_label'|i18n}}
           <i lv-icon="lv-icon-search" [ngClass]="{ active: !!name }" [lvColorState]="true" lv-popover
-            [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+            [lvPopoverContent]="nameFilterTpl"  lvPopoverPosition="bottom"
             lvPopoverTrigger="click" #namePopover="lvPopover"></i>
         </th>
         <th *ngIf="!isHyperdetect" width="12%" lvCellKey='appliation' lvShowFilter [(lvFilters)]='applicationFilterMap'

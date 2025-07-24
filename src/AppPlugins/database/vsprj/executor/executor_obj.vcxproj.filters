@@ -1,19 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\plugins\database\src\executor\JobDetail.cpp">
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\executor\JobDetail.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\plugins\database\src\executor\LocalCmdExector.cpp">
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\executor\LocalCmdExector.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\plugins\database\src\executor\ParamHandler.cpp">
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\executor\ParamHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\plugins\database\src\executor\ParseConfigFile.cpp">
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\executor\ParseConfigFile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\plugins\database\src\executor\UniqueId.cpp">
+    <ClCompile Include="..\..\..\..\AppPlugins\database\src\executor\UniqueId.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

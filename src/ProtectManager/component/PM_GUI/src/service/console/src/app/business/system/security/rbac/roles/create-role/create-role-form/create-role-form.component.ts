@@ -90,7 +90,7 @@ export class CreateRoleFormComponent implements OnInit {
   }
 
   dealPermissionTable() {
-    if (this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value) {
+    if (this.appUtilsService.isX3000) {
       const tmpSecurity = find(this.permissionTable, { value: 'DataSecurity' });
       tmpSecurity.children.pop();
       tmpSecurity.children[1].label = this.i18n.get('system_manage_worm_label');

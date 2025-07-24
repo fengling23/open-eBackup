@@ -10,10 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
-
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
-import com.huawei.oceanprotect.k8s.protection.access.util.K8sUtil;
+package openbackup.k8s.protection.access.provider;
 
 import openbackup.access.framework.resource.service.AgentBusinessService;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
@@ -25,7 +22,10 @@ import openbackup.data.protection.access.provider.sdk.resource.CheckResult;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.k8s.protection.access.service.K8sCommonService;
+import openbackup.k8s.protection.access.util.K8sUtil;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.util.BeanTools;
 
 import org.springframework.stereotype.Component;
 
@@ -73,11 +73,12 @@ public class K8sConnectionChecker extends UnifiedResourceConnectionChecker {
 
     @Override
     public CheckResult<Object> generateCheckResult(ProtectedResource protectedResource) {
+        ProtectedEnvironment protectedEnvironment = BeanTools.copy(protectedResource, ProtectedEnvironment::new);
         try {
-            commonService.addIpRule(protectedResource.getEndpoint(), protectedResource.getPort());
+            commonService.addIpRule(protectedEnvironment);
             return super.generateCheckResult(protectedResource);
         } finally {
-            commonService.deleteIpRule(protectedResource.getEndpoint(), protectedResource.getPort());
+            commonService.deleteIpRule(protectedEnvironment);
         }
     }
 

@@ -61,7 +61,7 @@
                 <lv-form-label>
                     {{'common_encryption_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_sla_data_encryption_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -79,7 +79,7 @@
                 <lv-form-label>
                     {{'protection_concurrent_number_label' | i18n}}
                     <i lv-icon="aui-icon-help" [lv-tooltip]="getConcurrentTip()" lvTooltipPosition="rightTop"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'
+                         class="configform-constraint" lvColorState='true'
                         *ngIf="hasConcurrentTip"></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="concurrentNumberErrorTip">
@@ -98,7 +98,7 @@
                     {{'protection_use_memory_label' | i18n}}
                     <i lv-icon="aui-icon-help"
                         lv-tooltip="{{'protection_tdsql_distributed_use_memory_tips_label' | i18n}}"
-                        lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="top"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="memoryErrorTip">
@@ -118,7 +118,7 @@
                 <lv-form-label>
                     {{'common_copies_verification_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protect_copy_verify_tip_label' | i18n }}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -141,7 +141,7 @@
                 <lv-form-label>
                     {{'protection_delete_archive_log_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_delete_archive_log_tips_label' | i18n }}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -158,7 +158,7 @@
                 <lv-form-label>
                     {{'protection_backup_node_preferred_label' | i18n}}
                     <i lv-icon="aui-icon-help" [lv-tooltip]="getBackupNodeTip()" lvTooltipPosition="rightTop"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'
+                         class="configform-constraint" lvColorState='true'
                         *ngIf="hasBackupNodeTip"></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -174,7 +174,7 @@
             <lv-form-item *ngIf="!isHcsUser && isAutoIndex && false">
                 <lv-form-label>
                     <span>{{'protection_auto_indexing_label' | i18n}}</span>
-                    <i lv-icon="aui-icon-help" [lv-tooltip]="getAutoIndexTip() " lvTooltipTheme="light"
+                    <i lv-icon="aui-icon-help" [lv-tooltip]="getAutoIndexTip() "
                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control *ngIf="!isVirtualCloud">
@@ -214,7 +214,7 @@
                     <lv-form-label>
                         {{getRateLimitLabel()}}&nbsp;{{getRateLimitUnit()}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_tidb_speed_limit_label' | i18n }}"
-                            lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                            lvTooltipPosition="rightTop"  class="configform-constraint"
                             lvColorState="true" *ngIf="appType === applicationType.TiDB"></i>
                     </lv-form-label>
                     <lv-form-control [lvErrorTip]="rateLimitTip">
@@ -291,7 +291,7 @@
             <lv-form-item *ngIf="!appUtilsService.isDistributed && isDeduplication">
                 <lv-form-label>
                     <span>{{'protection_deduplication_label' | i18n}}</span>
-                    <i lv-icon="aui-icon-help" [lv-tooltip]="getDeduplicationTip()" lvTooltipTheme="light"
+                    <i lv-icon="aui-icon-help" [lv-tooltip]="getDeduplicationTip()"
                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -315,7 +315,7 @@
                 <lv-form-label>
                     {{'protection_sla_source_deduplication_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protect_sla_source_deduplication_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -335,7 +335,7 @@
                     {{'protection_block_level_incremental_backup_label' | i18n}}
                     <i lv-icon="aui-icon-help"
                         lv-tooltip="{{'protection_block_level_incremental_backup_tips_label' | i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
                     <ng-container *ngIf="!isSlaDetail">
@@ -351,7 +351,7 @@
                 <lv-form-label>
                     {{'common_delete_sanpshot_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'common_delete_sanpshot_help_label' | i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
                     <ng-container *ngIf="!isSlaDetail">
@@ -367,7 +367,7 @@
                 <lv-form-label>
                     {{'protection_clients_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_gaussdb_sla_agent_tip_label' | i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
                     <ng-container *ngIf="isSlaDetail">
@@ -414,7 +414,7 @@
                     {{'protection_parallel_process_label' | i18n}}
                     <i lv-icon="aui-icon-help" *ngIf="showParallelNumberTip"
                         lv-tooltip="{{'protect_sla_parallel_process_help_label' | i18n}}" lvTooltipPosition="rightTop"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="parallelNumberErrorTip">
                     <ng-container *ngIf="!isSlaDetail">
@@ -431,7 +431,7 @@
                 <lv-form-label>
                     {{'protection_job_timeout_alarm_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_job_timeout_alarm_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -448,7 +448,7 @@
                 <lv-form-label>
                     {{'protection_job_failed_alarm_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_alarm_after_failure_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -465,7 +465,7 @@
                 <lv-form-label [lvRequired]="!isSlaDetail">
                     {{'protection_vmware_capacity_threshold_label' | i18n}}
                     <i lv-icon="aui-icon-help" [lv-tooltip]="capacityThresholdToolTip" lvTooltipPosition="rightTop"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                         class="configform-constraint" lvColorState='true'></i>
                 </lv-form-label>
                 <ng-container *ngIf="!isSlaDetail">
                     <lv-form-control [lvErrorTip]="capacityThresholdErrorTip">

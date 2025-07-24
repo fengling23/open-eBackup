@@ -10,11 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
-
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sExtendInfoKey;
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
+package openbackup.k8s.protection.access.provider;
 
 import com.alibaba.fastjson.JSON;
 
@@ -27,10 +23,14 @@ import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
 import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
 import openbackup.data.protection.access.provider.sdk.lock.LockType;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.enums.WorkLoadTypeEnum;
 import openbackup.system.base.common.exception.EmeiStorDefaultExceptionHandler;
@@ -44,6 +44,7 @@ import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.request.AdvancedConfigReq;
 import openbackup.system.base.sdk.job.model.request.ScParameter;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.util.BeanTools;
 
 import org.springframework.stereotype.Component;
 
@@ -140,7 +141,8 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
-        commonService.addIpRule(task.getTargetEnv().getEndpoint(), task.getTargetEnv().getPort());
+        ProtectedEnvironment targetEnv = BeanTools.copy(task.getTargetEnv(), ProtectedEnvironment::new);
+        commonService.addIpRule(targetEnv);
         Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         setRestoreMode(task, copy);
         setDeployType(task);
@@ -163,7 +165,8 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
 
     @Override
     public void postProcess(RestoreTask task, ProviderJobStatusEnum jobStatus) {
-        commonService.deleteIpRule(task.getTargetEnv().getEndpoint(), task.getTargetEnv().getPort());
+        ProtectedEnvironment targetEnv = BeanTools.copy(task.getTargetEnv(), ProtectedEnvironment::new);
+        commonService.deleteIpRule(targetEnv);
     }
 
     private void fillTargetEnvExtendInfo(RestoreTask task) {
@@ -176,8 +179,10 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
             extendInfo = new HashMap<>();
         }
         Map<String, String> advanceParams = task.getAdvanceParams();
+
         // 填充环境变量参数
         fillEnvConfig(extendInfo, advanceParams);
+
         // 填充Sc参数
         fillScParameter(extendInfo, advanceParams);
         targetEnv.setExtendInfo(extendInfo);

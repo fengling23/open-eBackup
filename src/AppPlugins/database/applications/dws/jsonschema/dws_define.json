@@ -1,0 +1,1164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/custom_jsonschema.json",
+  "auth_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "extendInfo": {
+        "type": [
+          "object",
+          "null"
+        ]
+      }
+    }
+  },
+  "appEnv_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "patternProperties": {
+      "^\\$": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "^agent_last_update_time_": {
+        "$ref": "#/definitions/common/properties/id"
+      }
+    },
+    "properties": {
+      "oldName": {
+        "$ref": "#/definitions/common/properties/name"
+      },
+      "table": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+      },
+      "agentId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "agentUpgradeable": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "agentUpgradeableVersion": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,64}$"
+      },
+      "agentIpList": {
+        "$ref": "#/definitions/common/properties/multiple_ip"
+      },
+      "agent_applications": {
+        "type": "string",
+        "description": "json转义字符串,由dws单独校验",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "agent_connected_ip": {
+        "type": "string",
+        "description": "json转义字符串，应用未使用，使用黑名单校验",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "agent_domain_available_ip": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "availableZone": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,64}$"
+      },
+      "install_path": {
+        "$ref": "#/definitions/common/properties/path"
+      },
+      "internal_agent_esn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "pushRegister": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "register_user_id": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "scenario": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "src_deduption": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "trustworthiness": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "clusterAgent": {
+        "$ref": "#/definitions/common/properties/multiple_ip"
+      },
+      "connection_result": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      },
+      "envFile": {
+        "$ref": "#/definitions/common/properties/path"
+      },
+      "hostAgent": {
+        "$ref": "#/definitions/common/properties/multiple_ip"
+      },
+      "nodeType": {
+        "$ref": "#/definitions/common/properties/digital"
+      },
+      "next_backup_change_cause": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "next_backup_type": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "database": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "DwsUser": {
+        "$ref": "#/definitions/common/properties/name_without_cn"
+      },
+      "linkStatus": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "agentNginxPort": {
+        "type": "string",
+        "pattern": "^([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$"
+      },
+      "deployType": {
+        "$ref": "#/definitions/common/properties/digital"
+      }
+    },
+    "additionalProperties": false
+  },
+  "copy_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "associatedCopies": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+        }
+      },
+      "backupHostSN": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "beginSCN": {
+        "type": "null"
+      },
+      "cluster_id": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "endSCN": {
+        "type": "null"
+      },
+      "backupTime": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "beginTime": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "endTime": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "copyId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "copyIdList": {
+        "type": [
+          "null",
+          "array"
+        ],
+        "items": {
+          "type": "string",
+          "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+        }
+      },
+      "cycle": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "BackAgent_id": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "backupToolType": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999999999999
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]*$"
+          }
+        ]
+      },
+      "cluster_nodes": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/definitions/common/properties/name_without_cn"
+        }
+      },
+      "copy_id": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "dataAfterReduction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "dataBeforeReduction": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "dws_backup_id": {
+        "$ref": "#/definitions/common/properties/id"
+      },
+      "fsRelations": {
+        "$ref": "#/definitions/copy_extendInfo_fsRelations"
+      },
+      "host_ip": {
+        "$ref": "#/definitions/common/properties/ip"
+      },
+      "hostname": {
+        "$ref": "#/definitions/common/properties/name_without_cn"
+      },
+      "isSanClient": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "metadataPath": {
+        "$ref": "#/definitions/common/properties/path"
+      },
+      "multiFileSystem": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "storage_esn": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/common/properties/id"
+        }
+      },
+      "totalDataSize": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "version": {
+        "type": "string",
+        "pattern": "^[0-9.]*$"
+      },
+      "repositories": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/definitions/repositories"
+        }
+      },
+      "firstFullBackupTime": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "logDirName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "level": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "firstLsn": {
+        "type": "object",
+        "description": "默认为空"
+      },
+      "lastLsn": {
+        "type": "object",
+        "description": "默认为空"
+      },
+      "extendInfo": {
+        "$ref": "#/copy_extendInfo"
+      },
+      "metaPath": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "metaPathFSID": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "nodes": {
+        "type": "array",
+        "items": {
+          "$ref": "http://example.com/common_define.json#definitions/node"
+        }
+      },
+      "point": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "pre_log_index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "originCopyTimeStamp": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "storage_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "storage_type": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/common/properties/name_without_cn"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "storage_unit",
+              "storage_unit_group"
+            ]
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "job_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "backupTask_sla": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$"
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/job_extendInfo_agent"
+        }
+      },
+      "alarm_after_failure": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "backupToolType": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "pattern": "^[0-9]{0,2}$"
+      },
+      "channel_number": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "customParams": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "pattern": "^[^|;&$><`'!\\n]*$"
+      },
+      "create_lvm_percent": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "data_after_reduction_before_backup": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "data_before_reduction_before_backup": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999999999999
+      },
+      "esn": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-=]{0,254}$"
+      },
+      "failedAgents": {
+        "type": [
+          "null",
+          "array"
+        ],
+        "items": {
+          "$ref": "#/definitions/job_extendInfo_agent"
+        }
+      },
+      "forceRecovery": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "forbidWormFileSystem": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "metadataPath": {
+        "type": "string",
+        "anyOf": [
+          {
+            "pattern": "^(?!.*\\.\\.)([A-z]:(\\\\([^\\\\/:*?\"<>|\\n]{1,2048}))+$)$|([A-z]:\\\\$)"
+          },
+          {
+            "pattern": "^(?!.*\\.\\.)(^(/[^/|;&$><`\\\\!+ \\[\\]]{1,2048})+$)$|^/$"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      },
+      "multiFileSystem": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "multiPostJob": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "true",
+              "false",
+              "0",
+              "1"
+            ]
+          }
+        ]
+      },
+      "next_cause_param": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "restoreCopyId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "restoreTimestamp": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "sanclientInvolved": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "copyProtectObjectVersion": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,64}$"
+      },
+      "speedStatistics": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "slave_node_first": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "start_instance_user": {
+        "type": "string",
+        "enum": [
+          ""
+        ]
+      },
+      "targetLocation": {
+        "type": "string",
+        "enum": [
+          "original",
+          "native",
+          "new"
+        ]
+      },
+      "restoreMode": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "restoreType": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "resourceSubType": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "is_consistent": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "isEnableChangeEnv": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "originBackupId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "restoreOption": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "first_backup_esn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "first_backup_target": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "failed_node_esn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "last_backup_esn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "last_backup_target": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "priority_backup_esn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "priority_backup_target": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+      },
+      "storage_id": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "storage_type": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/common/properties/name_without_cn"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "storage_unit",
+              "storage_unit_group"
+            ]
+          }
+        ]
+      },
+      "database": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      }
+    }
+  },
+  "subJob_jobInfo": {
+    "type": [
+      "string",
+      "null"
+    ],
+    "pattern": "^[a-zA-Z_0-9-. {}\":,]{0,254}$"
+  },
+  "jobParam_advanceParams": {
+    "type": [
+      "null",
+      "object"
+    ],
+    "properties": {
+    },
+    "additionalProperties": false
+  },
+  "condition_conditions": {
+    "oneOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "properties": {
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "definitions": {
+    "common": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+        },
+        "digital": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]*$"
+        },
+        "name_without_cn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+        },
+        "ip": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            },
+            {
+              "pattern": "^$"
+            }
+          ]
+        },
+        "multiple_ip": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9A-Za-z.;:%/,]*$"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "anyOf": [
+            {
+              "pattern": "^(?!.*\\.\\.)([A-z]:(\\\\([^\\\\/:*?\"<>|\\n]{1,2048}))+$)$|([A-z]:\\\\$)"
+            },
+            {
+              "pattern": "^(?!.*\\.\\.)(^(/[^/|;&$><`\\\\!+ \\[\\]]{1,2048})+$)$|^/$"
+            },
+            {
+              "pattern": "^$"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[\\u4e00-\\u9fa5a-zA-Z_0-9-. ()/]{0,64}$"
+        }
+      }
+    },
+    "repositories": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "auth": {
+          "type": "null"
+        },
+        "cifsAuth": {
+          "type": "null"
+        },
+        "endpoint": {
+          "$ref": "#/definitions/job_extendInfo_agent"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-=]{0,64}$"
+        },
+        "isLocal": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "true",
+                "false",
+                "0",
+                "1"
+              ]
+            }
+          ]
+        },
+        "path": {
+          "$ref": "#/definitions/common/properties/path"
+        },
+        "protocol": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        "remoteHost": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/job_extendInfo_agent"
+          }
+        },
+        "remotePath": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/common/properties/id"
+              },
+              "parentId": {
+                "$ref": "#/definitions/common/properties/id"
+              },
+              "path": {
+                "$ref": "#/definitions/common/properties/path"
+              },
+              "remoteHost": {
+                "$ref": "#/definitions/repositories/properties/remoteHost"
+              },
+              "shareName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "anyOf": [
+                  {
+                    "pattern": "^$"
+                  },
+                  {
+                    "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+                  }
+                ]
+              },
+              "type": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 9999999999999
+              }
+            }
+          }
+        },
+        "role": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        "type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        "extendAuth": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "authKey": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]*$"
+                },
+                {
+                  "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+                }
+              ]
+            },
+            "authPwd": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-zA-Z0-9\\W_]*$"
+            },
+            "authType": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9999999999999
+            },
+            "extendInfo": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "isLocalCluster": {
+          "type": "boolean"
+        },
+        "poolId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "pattern": "^[a-zA-Z0-9]{0,64}$"
+        },
+        "extendInfo": {
+          "$ref": "#/definitions/repositories_extendInfo"
+        }
+      }
+    },
+    "job_extendInfo_agent": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "advanceParams": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "agentConnectedIps": {
+              "type": "string",
+              "pattern": "^[^|;&$><`'!\\n]*$",
+              "description": "该参数未使用，使用黑单校验"
+            }
+          },
+          "additionalProperties": false
+        },
+        "agentOS": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+        },
+        "ip": {
+          "$ref": "#/definitions/common/properties/multiple_ip"
+        },
+        "iqns": {
+          "type": "null"
+        },
+        "port": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "端口",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "portType": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "pattern": "^[0-9]*$"
+        },
+        "sanClients": {
+          "type": "null"
+        },
+        "status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "supportProtocol": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "wwpns": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": false
+    },
+    "copy_extendInfo_fsRelations": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "newEsn": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "newFsId": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "newFsName": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "oldEsn": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "oldFsId": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "oldFsName": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+              },
+              "role": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "repositories_extendInfo": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "esn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z_0-9-=]{0,64}$"
+        },
+        "copy_format": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9999999999999
+        },
+        "fsId": {
+          "$ref": "#/definitions/common/properties/digital"
+        },
+        "storage_info": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "storage_device": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_0-9-]{0,254}$"
+            },
+            "storage_pool": {
+              "type": "string",
+              "pattern": "^[0-9]*$"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

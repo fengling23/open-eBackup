@@ -47,7 +47,7 @@
             <lv-form-label lvRequired>
                 {{ 'common_domain_label' | i18n }}
                 <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_hcs_domain_tips_label' | i18n"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="domainNameErrorTip">
                 <input lv-input formControlName="domain" type="text"
@@ -58,11 +58,11 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{ipLabel}}
-            <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_hcs_ip_tips_label' | i18n" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_hcs_ip_tips_label' | i18n"
                 class="configform-constraint" lvColorState="true"
                 *ngIf="isHcsEnvir && formGroup.get('replicationClusterType')?.value === 1"></i>
             <i lv-icon="aui-icon-help" [lv-tooltip]="'system_target_cluster_limit_tip_label' | i18n"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState="true"
+                 class="configform-constraint" lvColorState="true"
                 *ngIf="addType===0 && appUtilsService.isDataBackup"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="baseUtilService.ipErrorTip">
@@ -75,7 +75,7 @@
         <lv-form-label lvRequired>
             {{portLabel}}
             <i *ngIf="formGroup.value.role === targetClusterRole.replication.value" lv-icon="aui-icon-help"
-                lv-tooltip="{{ 'protection_rep_target_cluster_ip_tips_label' | i18n }}" lvTooltipTheme="light"
+                lv-tooltip="{{ 'protection_rep_target_cluster_ip_tips_label' | i18n }}"
                 class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="portErrorTip">

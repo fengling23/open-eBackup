@@ -104,7 +104,7 @@
             <div class="info-card-sub-title aui-gutter-column-lg">
               {{ 'explore_suspicious_file_list_label' | i18n }}
               <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_infected_file_label' | i18n:[1000]}}"
-                lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                lvTooltipPosition="rightTop"  lvColorState='true'></i>
             </div>
             <lv-pro-table #poTnfectedFileTable [config]="poTnfectedFileTableConfig" [data]="poTnfectedFileTableData">
             </lv-pro-table>
@@ -212,7 +212,7 @@
             <div class="sub-title aui-gutter-column-lg">
               {{'explore_suspicious_file_list_label' | i18n}}
               <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_infected_file_label' | i18n:[1000]}}"
-                lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                lvTooltipPosition="rightTop"  lvColorState='true'></i>
             </div>
             <ng-container *ngIf="isIoDetectionReport; else elseInfectedFileTemplate">
               <lv-pro-table [config]="ioInfectedFileTableConfig" [data]="ioInfectedFileTableData">
@@ -264,25 +264,25 @@
 
 <ng-template #addFileCountTpl>
   <div class="custom-icon">
-    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_add_file_label' | i18n}}" lvTooltipTheme="light"
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_add_file_label' | i18n}}"
       lvColorState='true'></i>
   </div>
 </ng-template>
 <ng-template #changeFileCountTpl>
   <div class="custom-icon">
-    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_modify_file_label' | i18n}}" lvTooltipTheme="light"
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_modify_file_label' | i18n}}"
       lvColorState='true'></i>
   </div>
 </ng-template>
 <ng-template #deleteFileCountTpl>
   <div class="custom-icon">
-    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_delete_file_label' | i18n}}" lvTooltipTheme="light"
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_delete_file_label' | i18n}}"
       lvColorState='true'></i>
   </div>
 </ng-template>
 <ng-template #infectedFileCountTpl>
   <div class="custom-icon">
-    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_infected_file_help_label' | i18n}}" lvTooltipTheme="light"
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_infected_file_help_label' | i18n}}"
       lvColorState='true'></i>
   </div>
 </ng-template>
@@ -376,7 +376,7 @@
 </ng-template>
 
 <ng-template #subjectUserTpl>
-  <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_subject_user_tip_label' | i18n}}" lvTooltipTheme="light"
+  <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_subject_user_tip_label' | i18n}}"
     class="operation-help-icon" lvColorState='true'></i>
 </ng-template>
 
