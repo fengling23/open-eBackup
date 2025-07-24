@@ -94,14 +94,8 @@ export class AddStorageComponent implements OnInit {
     })
     .filter(item => {
       if (
-        includes(
-          [
-            DataMap.Deploy_Type.e6000.value,
-            DataMap.Deploy_Type.decouple.value,
-            DataMap.Deploy_Type.openDecouple.value
-          ],
-          this.i18n.get('deploy_type')
-        )
+        this.appUtilsService.isDistributed ||
+        this.appUtilsService.isDecouple
       ) {
         return !includes(this.isNasSupportType, item.value);
       }

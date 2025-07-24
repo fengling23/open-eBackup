@@ -93,10 +93,13 @@ export class AppUtilsService {
   // 开源x3000
   isOpenX3000 =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.openX3000.value;
+  // 开源x6000
+  isOpenX6000 =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openX6000.value;
   // 开源e1000
   isOpenDecouple =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.openDecouple.value;
-  isOpenVersion = this.isOpenX3000 || this.isOpenDecouple;
+  isOpenVersion = this.isOpenX3000 || this.isOpenDecouple || this.isOpenX6000;
   isJumpToStorageUnits = false;
   isWhitebox = this.whitebox.isWhitebox;
 

@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {
@@ -36,6 +36,7 @@ import {
   KmcApiService,
   SecurityApiService
 } from 'app/shared/api/services';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { I18NService } from 'app/shared/services/i18n.service';
 import { InfoMessageService } from 'app/shared/services/info-message.service';
 import { IpUtilService } from 'app/shared/services/ip-util.service';
@@ -147,10 +148,8 @@ export class SecuritypolicyComponent implements OnInit {
     ],
     this.i18n.get('deploy_type')
   );
-  isDecouple =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.decouple.value;
-  isDistributed =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.e6000.value;
+  isDecouple = this.appUtilsService.isDecouple;
+  isDistributed = this.appUtilsService.isDistributed;
   updatePwdTip = this.isCyberEngine
     ? this.i18n.get('system_password_update_cycle_cyberengin_label')
     : this.isHyperdetect
@@ -256,6 +255,7 @@ export class SecuritypolicyComponent implements OnInit {
     private datePipe: DatePipe,
     private message: MessageService,
     private kmcApiService: KmcApiService,
+    private appUtilsService: AppUtilsService,
     public securityApiService: SecurityApiService,
     public baseUtilService: BaseUtilService,
     public infoMessageService: InfoMessageService,

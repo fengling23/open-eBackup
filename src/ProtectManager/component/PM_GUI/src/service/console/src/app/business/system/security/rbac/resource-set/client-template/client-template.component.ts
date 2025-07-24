@@ -1,21 +1,23 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   EventEmitter,
-  Input, OnDestroy, OnInit,
+  Input,
+  OnDestroy,
+  OnInit,
   Output,
   TemplateRef,
   ViewChild
@@ -82,7 +84,7 @@ import { Subject, Subscription } from 'rxjs';
   styleUrls: ['./client-template.component.less'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ClientTemplateComponent implements OnInit,OnDestroy{
+export class ClientTemplateComponent implements OnInit, OnDestroy {
   @Input() allSelectionMap;
   @Input() data;
   @Input() isDetail;
@@ -246,7 +248,7 @@ export class ClientTemplateComponent implements OnInit,OnDestroy{
   currentDetailItemUuid;
   hostListSub$: Subscription;
   destroy$ = new Subject();
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
   isDataProtectionAdmin =
     this.cookieService.role === RoleType.DataProtectionAdmin;
@@ -296,12 +298,7 @@ export class ClientTemplateComponent implements OnInit,OnDestroy{
   }
 
   ngOnInit() {
-    if (
-      includes(
-        [DataMap.Deploy_Type.x3000.value,DataMap.Deploy_Type.openX3000.value, DataMap.Deploy_Type.x6000.value,DataMap.Deploy_Type.openX6000.value],
-        this.i18n.get('deploy_type')
-      )
-    ) {
+    if (this.appUtilsService.isX3000 || this.appUtilsService.isX6000) {
       this.VERSION_VERIFY = EXPORT_LOG_MAXMUM.x6000Num;
     }
     if (!!this.allSelectionMap[ResourceSetType.Agent]?.isAllSelected) {

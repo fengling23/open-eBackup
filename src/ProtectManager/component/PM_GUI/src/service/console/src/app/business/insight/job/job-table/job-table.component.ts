@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   AfterViewInit,
@@ -127,7 +127,7 @@ export class JobTableComponent implements OnInit, AfterViewInit {
   isHandled = false;
   isHyperdetect =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-
+  isX3000 = this.appUtilsService.isX3000;
   isCyberEngine =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
   @Input() activeIndex;
@@ -386,18 +386,17 @@ export class JobTableComponent implements OnInit, AfterViewInit {
           showCheckAll: true,
           showSearch: true,
           template: this.filterTypeTpl,
-          options:
-            this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-              ? reject(this.getTypeOptions(), item =>
-                  includes(
-                    [
-                      DataMap.Job_type.db_desesitization.value,
-                      DataMap.Job_type.db_identification.value
-                    ],
-                    item.value
-                  )
+          options: this.isX3000
+            ? reject(this.getTypeOptions(), item =>
+                includes(
+                  [
+                    DataMap.Job_type.db_desesitization.value,
+                    DataMap.Job_type.db_identification.value
+                  ],
+                  item.value
                 )
-              : this.getTypeOptions()
+              )
+            : this.getTypeOptions()
         },
         cellRender: this.typeTpl
       },
@@ -714,7 +713,7 @@ export class JobTableComponent implements OnInit, AfterViewInit {
       );
     }
 
-    if (this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value) {
+    if (this.isX3000) {
       remove(options, option =>
         includes(
           [

@@ -112,7 +112,7 @@ export class DoradoNasRestoreComponent implements OnInit {
   );
   isNdmp = false;
   isSupportReg = false;
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   exterAgent = includes(
     [
       DataMap.Deploy_Type.x3000.value,
