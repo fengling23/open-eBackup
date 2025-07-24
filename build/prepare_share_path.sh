@@ -12,20 +12,14 @@
 
 set -eux
 
-share_path=$1
-binary_path=$2
-
-if [ $share_path == "" ];then
-    echo "Share path is empty."
-    exit 1
-fi
+binary_path=$1
 
 if [ $binary_path == "" ];then
     echo "Binary path is empty."
     exit 1
 fi
 
-yum install -y nfs-utils cifs-utils | exit 1
+yum install -y nfs-utils samba || exit 1
 
 echo "$" | sed "s#\/#\\\/#g"
 sed -i '/$binary_path/d' /etc/exports  || exit 1
@@ -38,4 +32,4 @@ echo "[open-eBackup]
         path = $binary_path
         create mask = 600
         read only = No" >> /etc/samba/smb.conf
-systemctl restart samba
+systemctl restart smb
