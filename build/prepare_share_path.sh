@@ -21,8 +21,8 @@ fi
 
 yum install -y nfs-utils samba || exit 1
 
-echo "$" | sed "s#\/#\\\/#g"
-sed -i '/$binary_path/d' /etc/exports  || exit 1
+tmp=$(echo "$binary_path" | sed "s#\/#\\\/#g")
+sed -i "/$tmp/d" /etc/exports  || exit 1
 echo "$binary_path *(rw,sync,no_subtree_check,no_root_squash)" >>/etc/exports
 systemctl restart nfs
 
