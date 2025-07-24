@@ -17,7 +17,7 @@ FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../framework"; pwd)
 
 execute_pack_script() {
 
-    sh ${FRAMEWORK_PATH}/build/generate_full_pkg.sh GeneralDBPlugin
+    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh GeneralDBPlugin
     echo "execute pack script end"
 }
 
