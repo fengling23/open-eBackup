@@ -99,7 +99,8 @@ public class DoradoInitNetworkServiceImpl implements InitNetworkService {
      */
     private static final ImmutableList<String> APPLICABLE_DEPLOY_TYPE_LIST = ImmutableList.of(
             DeployTypeEnum.X9000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.X6000.getValue(),
-            DeployTypeEnum.X3000.getValue(), DeployTypeEnum.OPEN_SOURCE.getValue());
+            DeployTypeEnum.X3000.getValue(), DeployTypeEnum.OPEN_SOURCE.getValue(),
+            DeployTypeEnum.OPEN_SOURCE_K6.getValue());
 
     @Autowired
     private InfrastructureRestApi infrastructureRestApi;
