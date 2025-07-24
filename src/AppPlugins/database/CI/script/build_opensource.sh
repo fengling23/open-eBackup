@@ -532,47 +532,35 @@ download_and_pack_scanner() {
     fi
 }
 
-function download_backup_pkg() {
-    if [ "${SYS_ARCH}" == "aarch64" ]; then
-        ARCH="aarch64"
-    elif grep -q "release 6" /etc/redhat-release; then
-        ARCH="x86_64_centos6"
+FILE_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
+BACKUP_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Backup"; pwd)
+MODULE_DIR=$(cd "${FILE_ROOT_DIR}/../../Module"; pwd)
+build_backup()
+{
+    export MODULE_ROOT_PATH=${MODULE_DIR}
+    # 获取系统类型（如：Linux、AIX、Darwin）
+    OS_TYPE=$(uname)
+
+    # 判断是否是 AIX
+    if [ "$OS_TYPE" = "AIX" ]; then
+        bash "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}"
     else
-        ARCH="x86_64_centos7"
+        sh "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}" --mode=VOLUME
     fi
-
-    local ext_pkg_path=${PLUGINS_PATH}/opensrc_temp/FS_BACKUP
-    [ -d ${ext_pkg_path} ] && rm -rf ${ext_pkg_path}
-    mkdir -p ${ext_pkg_path}
-
-    local opensrc_pkg_name=BACKUP_rel.tar.gz
-    cp ${FS_BACKUP_PKG_PATH}/Linux/${ARCH}/${opensrc_pkg_name} ${ext_pkg_path}
-    if [ $? -ne 0 ]; then
-        return 1
-    fi
-    cd ${ext_pkg_path}
-    tar -xf ${opensrc_pkg_name}
-    return 0
 }
 
-download_and_pack_backup() {
-    if [ "${SYS_NAME}" = "AIX" ]; then
-        return 0
-    fi
-
-    #下载BACKUP_rel.tar.gz
-    download_backup_pkg
-    if [ $? -ne 0 ]; then
-        return 1
-    fi
-    local ext_pkg_path=${PLUGINS_PATH}/opensrc_temp/FS_BACKUP
-    if [ ! -f ${ext_pkg_path}/lib/libBackup.so ]; then
-        echo "The libBackup.so file cannot be found."
-        exit 1
+APPPLUGINS_ROOT_PATH=$(cd "${FILE_ROOT_DIR}/.."; pwd)
+pack_backup()
+{
+    # Copy Backup library
+    if [ "${OS_TYPE}" = "AIX" ]; then
+        libName="*.a"
     else
-        cp -rf ${ext_pkg_path}/lib/libBackup.so ${OUTPUT_PKG_PATH}/lib
-        cp -rf ${ext_pkg_path}/Module/* ${OUTPUT_PKG_PATH}/lib
+        libName="*.so*"
     fi
+    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
+    BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
+    find ${BACKUP_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${OUTPUT_PKG_PATH}/lib/
 }
 
 execute_app_build() {
@@ -772,7 +760,9 @@ main()
 
     download_and_pack_scanner
 
-    download_and_pack_backup
+    build_backup
+
+    pack_backup
 
     execute_pack_script
 
