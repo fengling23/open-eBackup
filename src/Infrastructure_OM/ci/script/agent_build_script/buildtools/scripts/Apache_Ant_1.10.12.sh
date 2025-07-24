@@ -19,12 +19,15 @@ set -eux
 set -o pipefail
 
 install_dir=$1
-#check install files
-ls apache-ant-1.10.12-bin.zip
-
 [ -d "${install_dir}" ] && rm -rf ${install_dir}
 mkdir -p ${install_dir}
-unzip -o apache-ant-1.10.12-bin.zip
+
+if [ -z "$(uname -a | grep aarch64)" ];then
+    unzip -o x86/apache-ant-1.10.12-bin.zip
+else
+    unzip -o arch/apache-ant-1.10.12-bin.zip
+fi
+
 cp -fr apache-ant-1.10.12/* ${install_dir}
 
 #set env

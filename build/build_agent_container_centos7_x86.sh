@@ -17,16 +17,49 @@
 
 set -x
 
-BIN_PATH=$1
 CUR_PATH=$(cd $(dirname $0);pwd)
+
+BIN_PATH=""
+SHARE_PATH=""
+while getopts "p:i:" opt
+do
+    case $opt in
+      p)
+        BIN_PATH="$OPTARG"
+        ;;
+      i)
+        SHARE_PATH="$OPTARG"
+        ;;
+      *)
+        echo "Invalid option."
+        help
+        exit 1
+        ;;
+    esac
+done
+
 if [ -z "$BIN_PATH" ];then
     BIN_PATH=${CUR_PATH}/../../open-eBackup-bin
 fi
-echo $BIN_PATH
+echo "BIN_PATH=$BIN_PATH"
+
+echo "SHARE_PATH=$SHARE_PATH"
+if [ "$SHARE_PATH" != "" ]; then
+    if [ "$(mount | grep $SHARE_PATH | grep $BIN_PATH)" == "" ]; then
+        if [ "$(uname -a |grep 'Linux')" != "" ]; then
+            mount -t nfs $SHARE_PATH $BIN_PATH
+        elif [ $(uname -a | grep "AIX") != "" ];then
+            mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $SHARE_PATH $BIN_PATH
+        else
+           "Not support the OS [`uname -a`]."
+           exit 1
+        fi
+    fi
+fi
 
 cp -rf ${CUR_PATH}/../src/Infrastructure_OM/ci/script/agent_build_script/* $BIN_PATH/agent_build_bin || exit 1
 cp -rf ${BIN_PATH}/agent_build_bin/common $BIN_PATH/agent_build_bin/centos7-x86/systemtools || exit 1
-cp -rf ${CUR_PATH}/../src/Infrastructure_OM/ci/build/compile/Dockerfile.* $BIN_PATH/agent_build_bin || exit 1
+cp -rf ${CUR_PATH}/../src/Infrastructure_OM/ci/build/compile/Dockerfile.centos7-x86 $BIN_PATH/agent_build_bin || exit 1
 
 cd ${BIN_PATH}/agent_build_bin
 docker build . -f Dockerfile.centos7-x86 --network host -t open-ebackup-agent:centos-7-x86
