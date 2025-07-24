@@ -43,7 +43,8 @@ import javax.servlet.http.HttpServletRequest;
 @Slf4j
 public class TrustAspect {
     private static final Set<DeployTypeEnum> NEED_CHECK_CLIENT_TRUST_DEPLOY_TYPE =
-        ImmutableSet.of(DeployTypeEnum.X9000, DeployTypeEnum.X8000, DeployTypeEnum.X6000);
+        ImmutableSet.of(DeployTypeEnum.X9000, DeployTypeEnum.X8000, DeployTypeEnum.X6000,
+            DeployTypeEnum.OPEN_SOURCE_K6);
 
     private ResourceService resourceService;
 

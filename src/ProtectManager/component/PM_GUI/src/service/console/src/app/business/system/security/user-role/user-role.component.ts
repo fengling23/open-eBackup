@@ -145,11 +145,7 @@ export class UserroleComponent implements OnInit {
         ['Role_DP_Admin', 'Role_DR_Admin'].includes(item.key)) ||
       (this.appUtilsService.isDistributed &&
         ['Role_RD_Admin', 'Role_DR_Admin'].includes(item.key)) ||
-      ([
-        DataMap.Deploy_Type.decouple.value,
-        DataMap.Deploy_Type.openDecouple.value
-      ].includes(deployType) &&
-        item.key === 'Role_DR_Admin')
+      (this.appUtilsService.isDecouple && item.key === 'Role_DR_Admin')
     ) {
       return false;
     } else if (['d5', 'cyberengine'].includes(deployType)) {
@@ -426,11 +422,7 @@ export class UserroleComponent implements OnInit {
             ['Role_DP_Admin', 'Role_DR_Admin'].includes(item.roleName)) ||
           (this.appUtilsService.isDistributed &&
             ['Role_RD_Admin', 'Role_DR_Admin'].includes(item.roleName)) ||
-          ([
-            DataMap.Deploy_Type.decouple.value,
-            DataMap.Deploy_Type.openDecouple.value
-          ].includes(deployType) &&
-            item.roleName === 'Role_DR_Admin')
+          (this.appUtilsService.isDecouple && item.roleName === 'Role_DR_Admin')
         ) {
           return false;
         }

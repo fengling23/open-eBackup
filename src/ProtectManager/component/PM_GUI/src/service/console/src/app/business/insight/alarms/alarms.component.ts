@@ -231,7 +231,7 @@ export class AlarmsComponent implements OnInit, OnDestroy {
   isV1AlarmQuery =
     this.isCyberEngine || this.isDecouple || this.appUtilsService.isDistributed;
   deviceNameMap = [];
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   isDistributed = this.appUtilsService.isDistributed;
   alarmHelp = this.isDistributed
     ? this.i18n.get('protetion_e6000_alarm_help_label')
@@ -242,7 +242,8 @@ export class AlarmsComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.openX3000.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );

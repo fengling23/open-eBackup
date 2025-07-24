@@ -160,6 +160,9 @@ PrepareThirdParty()
 	zip -r ${FINAL_PKG_PATH}/third_party_software/3rd-windows.zip .
 	rm -rf ${BASE_PATH}/tmp_zip/*
 
+	# AIX xz
+	CpFile ${OPENSOURCE_REPOSITORY_DIR}/ThirdParty/Unix/AIX/opensrc_xz.zip ${FINAL_PKG_PATH}/third_party_software/opensrc_xz.zip
+
 	cd ${BASE_PATH}/
 	rm -rf ${WORK_HOME}/dataturbo_pkg
 	rm -rf ${WORK_HOME}/fileclient_pkg

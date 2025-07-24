@@ -575,10 +575,7 @@ export class CreateuserComponent implements OnInit {
               ['Role_DP_Admin', 'Role_DR_Admin'].includes(item.roleName)) ||
             (this.appUtilsService.isDistributed &&
               ['Role_RD_Admin', 'Role_DR_Admin'].includes(item.roleName)) ||
-            ([
-              DataMap.Deploy_Type.decouple.value,
-              DataMap.Deploy_Type.openDecouple.value
-            ].includes(deployType) &&
+            (this.appUtilsService.isDecouple &&
               item.roleName === 'Role_DR_Admin')
           ) {
             return false;

@@ -57,6 +57,8 @@ function compile_gaussdb_package()
   cp -a ${CURRENT_PATH}/gaussdb/check_health.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
   cp -a ${CURRENT_PATH}/gaussdb/check_gaussdb_readiness.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
 
+  cp -a ${CURRENT_PATH}/gaussdb/back_up.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
+  cp -a ${CURRENT_PATH}/gaussdb/exec_database_drop.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
   cp -a ${CURRENT_PATH}/gaussdb/log.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
   cp -a ${CURRENT_PATH}/gaussdb/cert_install.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
   cp -a ${CURRENT_PATH}/gaussdb/set_kmc_password.sh GaussDB-${gaussdb_version}-aarch-64bit-Green
@@ -72,6 +74,9 @@ function compile_gaussdb_package()
   cp -a ${CURRENT_PATH}/gaussdb/change_permission.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   cp -a ${CURRENT_PATH}/gaussdb/common_sudo.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   cp -a ${CURRENT_PATH}/gaussdb/gauss_operation.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
+  cp -a ${CURRENT_PATH}/gaussdb/manage_data.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
+  chmod 500 GaussDB-${gaussdb_version}-aarch-64bit-Green/script/manage_data.sh
+  cp -a ${CURRENT_PATH}/gaussdb/manage_db_data.py GaussDB-${gaussdb_version}-aarch-64bit-Green/script
 
   cp -r "${CURRENT_PATH}"/common GaussDB-${gaussdb_version}-aarch-64bit-Green/script/
   cp -r "${CURRENT_PATH}"/kmc GaussDB-${gaussdb_version}-aarch-64bit-Green/script/
@@ -101,10 +106,12 @@ function build_image() {
       echo "${PKG_DIR}/${L_MS_NAME}.tar.gz not found for build"
       exit 1
   fi
+
   if [ "${NAME}" == "gaussdb" ]; then
       tar -zxpf ${PKG_DIR}/tmp/${L_MS_NAME}/${L_MS_NAME}.tar.gz -C ${PKG_DIR}/tmp/${L_MS_NAME}/
   fi
-      if [ "${NAME}" == "zookeeper" ] || [ "${NAME}" == "elasticsearch" ]; then
+
+  if [ "${NAME}" == "zookeeper" ] || [ "${NAME}" == "elasticsearch" ]; then
     tar -zxvf ${PKG_DIR}/tmp/${L_MS_NAME}/${L_MS_NAME}.tar.gz -C ${PKG_DIR}/tmp/${L_MS_NAME}/
   fi
 
@@ -136,7 +143,7 @@ function build() {
           echo "${MS_NAME} docker iamge build failed"
           exit 1
       fi
-   done
+  done
 }
 
 function main() {
