@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -35,6 +35,7 @@ import {
   WarningMessageService
 } from 'app/shared';
 import { TableData } from 'app/shared/components/pro-table';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { assign, cloneDeep, each, filter, find, includes, size } from 'lodash';
 import { combineLatest } from 'rxjs';
@@ -68,13 +69,7 @@ export class ManualConfigPortComponent implements OnInit {
   networkType = [];
   orginalNetworkType = [];
   controllers = [];
-  isCloudBackup = includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isCloudBackup = this.appUtilsService.isCloudBackup;
   isWorked = true;
 
   @ViewChild('operationTpl', { static: true }) operationTpl: TemplateRef<any>;
@@ -82,6 +77,7 @@ export class ManualConfigPortComponent implements OnInit {
 
   constructor(
     public message: MessageService,
+    private appUtilsService: AppUtilsService,
     public baseUtilService: BaseUtilService,
     private i18n: I18NService,
     private cdr: ChangeDetectorRef,

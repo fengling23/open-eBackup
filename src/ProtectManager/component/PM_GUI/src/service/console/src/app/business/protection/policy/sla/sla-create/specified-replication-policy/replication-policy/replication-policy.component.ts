@@ -194,18 +194,7 @@ export class ReplicationPolicyComponent implements OnInit {
       this.maxRetentionWeek
     ])
   };
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openX6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
   backupStorageTypesAll = this.dataMapService.toArray('backupStorageTypeSla');
   backupStorageTypesWithoutGroup = this.backupStorageTypesAll.filter(type => {
     return !(type.value === DataMap.backupStorageTypeSla.group.value);

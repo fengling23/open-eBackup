@@ -69,30 +69,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   performanceTimeOption;
   topTimeOption;
   backupSoftWareTimeOption;
-  isNoXSeries = includes(
-    [
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isNoXSeries =
+    this.appUtilsService.isHyperDetect ||
+    this.appUtilsService.isCloudBackup ||
+    this.appUtilsService.isCyberEngine;
   isX3000 = this.appUtilsService.isX3000;
-  isDataBackupOrDecouple = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.openX6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openDecouple.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackupOrDecouple =
+    this.appUtilsService.isDataBackup || this.appUtilsService.isDecouple;
   constructor(
     @Inject(DOCUMENT) private document: Document,
     private i18n: I18NService,
@@ -100,7 +83,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private clusterApiService: ClustersApiService,
     private dataMapService: DataMapService,
     private cookieService: CookieService,
-    private BackupClustersApiService: BackupClustersApiService
+    private backupClustersApiService: BackupClustersApiService
   ) {}
 
   ngOnInit(): void {
@@ -241,7 +224,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         const nodeRequests = this.clusterOption.map(item => {
           return this.appUtilsService.isDecouple
             ? of(item)
-            : this.BackupClustersApiService.queryAllMembers({
+            : this.backupClustersApiService.queryAllMembers({
                 clustersType: item.clusterType,
                 clustersId: item.clusterId,
                 akLoading: false
