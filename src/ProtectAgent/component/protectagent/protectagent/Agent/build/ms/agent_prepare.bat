@@ -37,6 +37,13 @@ set VERSION_3RD=1.2.1RC1
 set SYS_NAME_3RD=Windows2012
 set SYS_ARCH_3RD=x64
 
+call :GetKmcConf "%~1"
+if %ERRORLEVEL% NEQ 0 (
+    echo "Get kmc conf fail."
+    exit /b 1
+)
+echo "Get kmc conf success."
+
 call :GetThridParty "%~1"
 if %ERRORLEVEL% NEQ 0 (
     echo "Get third party fail."
@@ -50,13 +57,6 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 echo "Get vc_redist success."
-
-call :GetKmcConf "%~1"
-if %ERRORLEVEL% NEQ 0 (
-    echo "Get kmc conf fail."
-    exit /b 1
-)
-echo "Get kmc conf success."
 
 endlocal
 goto :EOF
@@ -110,13 +110,13 @@ goto :EOF
 
 :GetKmcConf
     set binary_path=%~1
-    if not exist %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz (
-        echo "No kmc conf file %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz exist."
+    if not exist %binary_path%\ThirdParty\common\kmc_conf_agent.zip (
+        echo "No kmc conf file %binary_path%\ThirdParty\common\kmc_conf_agent.zip exist."
         exit /b 1
     )
-    xcopy /y /e %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz %AGENT_ROOT_PATH%\conf\
+    xcopy /y /e %binary_path%\ThirdParty\common\kmc_conf_agent.zip %AGENT_ROOT_PATH%\conf\
     cd "%AGENT_ROOT_PATH%\conf\"
-    7z.exe x -y kmc_conf_agent.tar.xz
+    7z.exe x -y kmc_conf_agent.zip
     if %ERRORLEVEL% NEQ 0 (
         echo "Extract kmc conf fail."
         exit /b 1
@@ -197,5 +197,3 @@ goto :EOF
 
     endlocal
 goto :EOF
-
-
