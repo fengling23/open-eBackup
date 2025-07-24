@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "menus": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "additionalProperties": false,
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "applications": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "appDesc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "anyOf": [
+                    {
+                      "pattern": "^[^|;&$><`'!+\\n]*$"
+                    },
+                    {
+                      "pattern": "^$"
+                    }
+                  ]
+                },
+                "appLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-zA-Z_0-9- ./()]{0,254}$"
+                    },
+                    {
+                      "pattern": "^$"
+                    }
+                  ]
+                },
+                "appValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-zA-Z_0-9-.,]{0,254}$"
+                    },
+                    {
+                      "pattern": "^$"
+                    }
+                  ]
+                },
+                "isChosen": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "pluginName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-zA-Z_0-9-.,]{0,254}$"
+                    },
+                    {
+                      "pattern": "^$"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "isChosen": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "menuDesc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "anyOf": [
+              {
+                "pattern": "^[^|;&$><`'!+\\n]*$"
+              },
+              {
+                "pattern": "^$"
+              }
+            ]
+          },
+          "menuLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z_0-9- ./()]{0,254}$"
+              },
+              {
+                "pattern": "^$"
+              }
+            ]
+          },
+          "menuValue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z_0-9- .,]{0,254}$"
+              },
+              {
+                "pattern": "^$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pluginNames": {
+      "type": "array",
+      "additionalProperties": false,
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "anyOf": [
+          {
+            "pattern": "^[a-zA-Z_0-9-.,]{0,254}$"
+          },
+          {
+            "pattern": "^$"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "additionalProperties": false
+}

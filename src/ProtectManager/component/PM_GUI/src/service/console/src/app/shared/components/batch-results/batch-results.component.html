@@ -55,10 +55,10 @@
         <ng-container *ngFor='let item of lvTable.renderData'>
             <tr>
                 <td>
-                    <span lv-overflow lvTooltipTheme="light">{{item.name | nil }}</span>
+                    <span lv-overflow >{{item.name | nil }}</span>
                 </td>
                 <td *ngFor="let extend of extendCols">
-                    <span lv-overflow lvTooltipTheme="light">{{item[extend.key] | nil }}</span>
+                    <span lv-overflow >{{item[extend.key] | nil }}</span>
                 </td>
                 <td>
                     <aui-status [value]="item.status" [type]="resultDataMap"></aui-status>
@@ -71,7 +71,7 @@
                 </ng-container>
                 <ng-template #descTpl>
                     <td>
-                        <span lv-overflow lvTooltipTheme="light" [innerHTML]="item.desc"></span>
+                        <span lv-overflow  [innerHTML]="item.desc"></span>
                     </td>
                 </ng-template>
                 <ng-template #successfulTpl>

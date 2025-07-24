@@ -82,7 +82,7 @@
         {{ 'protection_database_file_path_label' | i18n }}
         <i
           lv-icon="aui-icon-help"
-          lvTooltipTheme="light"
+
           [lv-tooltip]="dbFilePathTips"
           lvColorState="true"
           class="configform-constraint"
@@ -100,7 +100,7 @@
         {{ 'protection_log_file_path_label' | i18n }}
         <i
           lv-icon="aui-icon-help"
-          lvTooltipTheme="light"
+
           [lv-tooltip]="logFilePathTips"
           lvColorState="true"
           class="configform-constraint"
@@ -129,7 +129,7 @@
         <lv-form-label lvRequired>
             {{'protection_exchange_database_log_restore_time_label'|i18n}}
             <i lv-icon="aui-icon-help" [lv-tooltip]="'protection_exchange_database_log_restore_time_tips_label'|i18n"
-               lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+               lvTooltipPosition="top"  class="configform-constraint"
                lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
@@ -143,7 +143,7 @@
     <lv-form-label lvRequired>
       {{'protection_exchange_restore_auto_dismount_database_label'|i18n}}
       <i lv-icon="aui-icon-help" [lv-tooltip]="autoMountTipTpl"
-         lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+         lvTooltipPosition="top"  class="configform-constraint"
          lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control>
@@ -160,7 +160,7 @@
     <lv-form-label lvRequired>
       {{'protection_exchange_restore_auto_mount_database_label'|i18n}}
       <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_exchange_restore_auto_mount_database_tips_label' | i18n}}"
-         lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+         lvTooltipPosition="top"  class="configform-constraint"
          lvColorState='true'></i>
     </lv-form-label>
     <lv-form-control>
@@ -184,7 +184,7 @@
       <lv-form-label>
         {{'protection_databasename_prefix_label'|i18n}}
         <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_databasename_prefix_tips_label' | i18n}}"
-           lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+           lvTooltipPosition="top"  class="configform-constraint"
            lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="databaseNameErrorTip">
@@ -197,7 +197,7 @@
       <lv-form-label>
         {{'protection_databasename_suffix_label'|i18n}}
         <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_databasename_suffix_tips_label' | i18n}}"
-           lvTooltipPosition="top" lvTooltipTheme="light" class="configform-constraint"
+           lvTooltipPosition="top"  class="configform-constraint"
            lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="databaseNameErrorTip">
@@ -241,7 +241,7 @@
            {{'common_database_label'|i18n}}
            <div lvCustom >
              <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!querySourceName }" lv-popover
-                [lvPopoverContent]="sourceNameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                [lvPopoverContent]="sourceNameFilterTpl"  lvPopoverPosition="bottom"
                 lvPopoverTrigger="click" #namePopover="lvPopover"></i>
            </div>
          </th>
@@ -285,14 +285,14 @@
             {{'common_database_label'|i18n}}
             <div lvCustom >
               <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!queryTargetName }" lv-popover
-                 [lvPopoverContent]="targetNameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                 [lvPopoverContent]="targetNameFilterTpl"  lvPopoverPosition="bottom"
                  lvPopoverTrigger="click" #namePopover="lvPopover"></i>
             </div>
           </th>
           <th lvCellKey="new_db_name" lvShowCustom>
             {{'protection_exchange_after_restore_database_label'|i18n}}
             <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!queryTargetDBName }" lv-popover
-               [lvPopoverContent]="targetNameDBFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+               [lvPopoverContent]="targetNameDBFilterTpl"  lvPopoverPosition="bottom"
                lvPopoverTrigger="click" #namePopover="lvPopover"></i>
           </th>
           <th width="64px"> {{'common_operation_label'|i18n}} </th>
@@ -333,7 +333,7 @@
         <lv-form-item>
           <lv-form-label>
             {{ 'protection_restore_pre_script_label' | i18n }}
-            <i lv-icon="aui-icon-help" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help"  class="configform-constraint"
                [lv-tooltip]="scriptToolTip" lvColorState="true">
             </i>
           </lv-form-label>
@@ -348,7 +348,7 @@
         <lv-form-item>
           <lv-form-label>
             {{ 'protection_restore_post_script_label' | i18n }}
-            <i lv-icon="aui-icon-help" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help"  class="configform-constraint"
                [lv-tooltip]="scriptToolTip" lvColorState="true">
             </i>
           </lv-form-label>
@@ -363,7 +363,7 @@
         <lv-form-item>
           <lv-form-label>
             {{ 'protection_restore_fail_script_label' | i18n }}
-            <i lv-icon="aui-icon-help" lvTooltipTheme="light" class="configform-constraint"
+            <i lv-icon="aui-icon-help"  class="configform-constraint"
                [lv-tooltip]="scriptToolTip" lvColorState="true">
             </i>
           </lv-form-label>
@@ -401,7 +401,7 @@
       }}</span>
     <i
       lv-icon="aui-icon-help"
-      lvTooltipTheme="light"
+
       lv-tooltip="{{'protection_fileset_restore_script_windows_tips_label'|i18n}}"
       lvColorState="true"
     >

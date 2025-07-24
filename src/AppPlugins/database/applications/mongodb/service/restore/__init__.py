@@ -161,7 +161,7 @@ class RestoreExecuteService(RestoreService, ExecuteInterfaceMixin):
             MongoSubJob.RESTORE_MONGOS_NODES.value: restore_manager.restore_mongos_nodes
         }
         sub_job_name = self.param.get_sub_job_name()
-        LOGGER.debug("Mongodb sub job restore, start sub job name: %s, job id: %s.", sub_job_name, self.param.job_id)
+        LOGGER.debug(f"Mongodb sub job restore, start sub job name: {sub_job_name}, job id: {self.param.job_id}.")
         if isinstance(sub_job_name, str) and func_restore_sub_job.get(sub_job_name):
             return [func_restore_sub_job.get(sub_job_name)]
         else:

@@ -77,7 +77,7 @@
     <lv-form-item>
         <lv-form-label>
             {{'protection_over_write_rule_label' | i18n}}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_pvc_overwrite_label' | i18n}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_pvc_overwrite_label' | i18n}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
@@ -96,6 +96,16 @@
     <div class="advanced">
         <lv-collapse [lvType]="'simple'">
             <lv-collapse-panel [lvTitle]="titleTpl" [lvExpanded]="true">
+              <lv-form-item>
+                <lv-form-label>
+                  {{'protection_clients_label' | i18n}}
+                </lv-form-label>
+                <lv-form-control>
+                  <lv-select [lvOptions]="proxyOptions" formControlName="proxyHost" lvValueKey='value'
+                             lvShowCheckAll lvShowFilter lvFilterKey="label" lvFilterMode="contains" lvMode="multiple">
+                  </lv-select>
+                </lv-form-control>
+              </lv-form-item>
                 <lv-form-item>
                     <lv-form-label>
                         {{ 'protetion_modify_env_config_label' | i18n }}

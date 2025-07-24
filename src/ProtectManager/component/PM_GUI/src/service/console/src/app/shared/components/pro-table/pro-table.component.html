@@ -191,7 +191,7 @@
                       : initConfig.table.rows?.disabledTooltip
                   "
                   lvTooltipPosition="right"
-                  lvTooltipTheme="light"
+
                   lv-checkbox
                   class="lv-cell-checkbox"
                   (ngModelChange)="_toggleCheckboxSelect(item)"
@@ -212,7 +212,7 @@
                       : initConfig.table.rows?.disabledTooltip
                   "
                   lvTooltipPosition="right"
-                  lvTooltipTheme="light"
+
                   lv-radio
                   [ngModel]="lvTable.isSelected(item)"
                   [lvControl]="true"
@@ -264,25 +264,25 @@
                 </ng-container>
                 <!-- 容量 -->
                 <ng-container *ngIf="col.cellRender?.type === 'capacity'">
-                  <div lv-overflow lvTooltipTheme="light">
+                  <div lv-overflow >
                     {{ item[col.key] | capacity: col.cellRender?.config?.decimals:undefined:col.cellRender?.config?.method }}
                   </div>
                 </ng-container>
                 <!-- 百分比 -->
                 <ng-container *ngIf="col.cellRender?.type === 'percent'">
-                  <div lv-overflow lvTooltipTheme="light">
+                  <div lv-overflow >
                     {{ item[col.key] | percent: col.cellRender?.config?.decimals:col.cellRender?.config?.method }}
                   </div>
                 </ng-container>
                 <!-- 数字 -->
                 <ng-container *ngIf="col.cellRender?.type === 'number'">
-                  <div lv-overflow lvTooltipTheme="light">
+                  <div lv-overflow >
                     {{ item[col.key] | number: col.cellRender?.config?.decimals:col.cellRender?.config?.method }}
                   </div>
                 </ng-container>
                 <!-- 日期 -->
                 <ng-container *ngIf="col.cellRender?.type === 'date'">
-                  <div lv-overflow lvTooltipTheme="light">
+                  <div lv-overflow >
                     {{ dateService.format(item[col.key], col.cellRender?.config?.format, col.cellRender?.config?.timezoneOffset) | nil }}
                   </div>
                 </ng-container>
@@ -303,7 +303,7 @@
                 </ng-container>
                 <!-- 默认 -->
                 <ng-container *ngIf="!col.cellRender">
-                  <div lv-overflow lvTooltipTheme="light">{{ item[col.key] | nil }}</div>
+                  <div lv-overflow >{{ item[col.key] | nil }}</div>
                 </ng-container>
               </td>
             </ng-container>

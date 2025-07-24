@@ -244,7 +244,7 @@
         <ng-container *ngIf="rowCopy.resource_sub_type === dataMap.Resource_Type.NASShare.value || isShowChannels">
             <lv-form-item>
                 <lv-form-label>{{ 'protection_channel_number_label' | i18n }}
-                    <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel" lvTooltipTheme="light"
+                    <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel"
                         class="configform-constraint" lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="channelsErrorTip">
@@ -325,7 +325,7 @@
             <lv-form-label>
                 {{'protection_nas_file_restore_order_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_nas_file_restore_order_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-switch formControlName="restoreOrder"></lv-switch>

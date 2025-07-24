@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit } from '@angular/core';
 import {
   CommonConsts,
@@ -183,13 +183,8 @@ export class SystemComponent implements OnInit {
         label: this.i18n.get('common_license_label'),
         icon: 'aui-icon-license',
         routerLink: '/system/license',
-        hidden: !includes(
-          [
-            DataMap.Deploy_Type.cyberengine.value,
-            DataMap.Deploy_Type.decouple.value,
-            DataMap.Deploy_Type.openServer.value
-          ],
-          this.i18n.get('deploy_type')
+        hidden: !(
+          this.appUtilsService.isCyberEngine || this.appUtilsService.isDecouple
         )
       },
       {
@@ -240,6 +235,7 @@ export class SystemComponent implements OnInit {
               [
                 DataMap.Deploy_Type.cyberengine.value,
                 DataMap.Deploy_Type.decouple.value,
+                DataMap.Deploy_Type.openDecouple.value,
                 DataMap.Deploy_Type.e6000.value
               ],
               this.i18n.get('deploy_type')
@@ -277,7 +273,9 @@ export class SystemComponent implements OnInit {
                 DataMap.Deploy_Type.cyberengine.value,
                 DataMap.Deploy_Type.e6000.value,
                 DataMap.Deploy_Type.decouple.value,
-                DataMap.Deploy_Type.openServer.value
+                DataMap.Deploy_Type.openX3000.value,
+                DataMap.Deploy_Type.openX6000.value,
+                DataMap.Deploy_Type.openDecouple.value
               ],
               this.i18n.get('deploy_type')
             ),
@@ -288,15 +286,10 @@ export class SystemComponent implements OnInit {
             id: 'sftp-service',
             label: this.i18n.get('system_sftp_label'),
             routerLink: '/system/settings/sftp-service',
-            hidden: includes(
-              [
-                DataMap.Deploy_Type.x3000.value,
-                DataMap.Deploy_Type.e6000.value,
-                DataMap.Deploy_Type.decouple.value,
-                DataMap.Deploy_Type.openServer.value
-              ],
-              this.i18n.get('deploy_type')
-            )
+            hidden:
+              this.appUtilsService.isDistributed ||
+              this.appUtilsService.isX3000 ||
+              this.appUtilsService.isDecouple
           },
           {
             id: 'ibmc',
@@ -334,7 +327,9 @@ export class SystemComponent implements OnInit {
                   DataMap.Deploy_Type.a8000.value,
                   DataMap.Deploy_Type.x3000.value,
                   DataMap.Deploy_Type.x6000.value,
-                  DataMap.Deploy_Type.x9000.value
+                  DataMap.Deploy_Type.x9000.value,
+                  DataMap.Deploy_Type.openX3000.value,
+                  DataMap.Deploy_Type.openX6000.value
                 ],
                 this.i18n.get('deploy_type')
               )

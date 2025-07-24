@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
@@ -78,14 +78,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     ],
     this.i18n.get('deploy_type')
   );
+  isX3000 = this.appUtilsService.isX3000;
   isDataBackupOrDecouple = includes(
     [
       DataMap.Deploy_Type.a8000.value,
       DataMap.Deploy_Type.x3000.value,
+      DataMap.Deploy_Type.openX3000.value,
       DataMap.Deploy_Type.x6000.value,
+      DataMap.Deploy_Type.openX6000.value,
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.decouple.value
+      DataMap.Deploy_Type.decouple.value,
+      DataMap.Deploy_Type.openDecouple.value
     ],
     this.i18n.get('deploy_type')
   );
@@ -157,8 +161,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         (item: any) => ![8, 7, 5].includes(item.index)
       );
     }
-    if (this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value) {
-      // x3000 不支持防勒索
+    if (this.isX3000) {
+      // x3000和开源x3000 不支持防勒索
       this.cardList = this.cardList.filter((item: any) => item.index !== 5);
     }
     // 自定义用户或者数据保护管理员不支持查看DPA纳管

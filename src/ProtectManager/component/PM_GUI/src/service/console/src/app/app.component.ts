@@ -203,7 +203,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // 开源
   isOpenVersion = this.appUtilsService.isOpenVersion;
-
+  // X3000
+  isX3000 = this.appUtilsService.isX3000;
   cyberDarkHeader = false;
   customVeriosnLoaded = false;
   supportChangeTheme =
@@ -1037,8 +1038,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 !this.isDataBackup &&
                 !this.appUtilsService.isDistributed &&
                 !this.appUtilsService.isDecouple &&
-                !this.appUtilsService.isOpenOem &&
-                !this.appUtilsService.isOpenServer,
+                !this.appUtilsService.isOpenX3000 &&
+                !this.appUtilsService.isOpenDecouple,
               type: 'group',
               description: this.i18n.get(
                 'common_comer_guidance_recovery_drill_tips_label'
@@ -1098,38 +1099,30 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
             },
             {
               id: 'anti-ransomware',
-              label:
-                this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-                  ? this.i18n.get('common_worm_policy_label')
-                  : this.i18n.get('common_anti_ransomware_label'),
+              label: this.isX3000
+                ? this.i18n.get('common_worm_policy_label')
+                : this.i18n.get('common_anti_ransomware_label'),
               hidden: [
                 DataMap.Deploy_Type.cloudbackup.value,
                 DataMap.Deploy_Type.cloudbackup2.value
               ].includes(this.i18n.get('deploy_type')),
-              description:
-                this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-                  ? this.i18n.get(
-                      'common_comer_guidance_worm_policy_tips_label'
-                    )
-                  : this.i18n.get(
-                      'common_comer_guidance_anti-ransomware_tips_label'
-                    ),
+              description: this.isX3000
+                ? this.i18n.get('common_comer_guidance_worm_policy_tips_label')
+                : this.i18n.get(
+                    'common_comer_guidance_anti-ransomware_tips_label'
+                  ),
               type: 'group',
               items: [
                 {
                   id: 'anti-ransomware-overview',
                   label: this.i18n.get('explore_detection_overview_label'),
-                  hidden:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value,
+                  hidden: this.isX3000,
                   routerLink: RouterUrl.ExploreAntiRansomware
                 },
                 {
                   id: 'anti-ransomware-cloud-backup-overview',
                   label: this.i18n.get('common_summary_label'),
-                  hidden:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value,
+                  hidden: this.isX3000,
                   routerLink: RouterUrl.ExploreRansomwareCloudBackupOverview
                 },
                 {
@@ -1137,9 +1130,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get(
                     'explore_ransomware_dectetion_setting_label'
                   ),
-                  hidden:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value,
+                  hidden: this.isX3000,
                   routerLink: RouterUrl.ExploreRansomwareDetectionSetting
                 },
                 {
@@ -1147,8 +1138,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get('explore_file_blocking_label'),
                   hidden:
                     !(this.isHyperdetect && SupportLicense.isFile) ||
-                    this.i18n.get('deploy_type') ===
-                      DataMap.Deploy_Type.x3000.value,
+                    this.isX3000,
                   routerLink: RouterUrl.ExploreRansomwareBlockingRuleList
                 },
                 {
@@ -1156,25 +1146,20 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get('explore_real_time_detection_label'),
                   hidden:
                     !(this.isHyperdetect && SupportLicense.isFile) ||
-                    this.i18n.get('deploy_type') ===
-                      DataMap.Deploy_Type.x3000.value,
+                    this.isX3000,
                   routerLink: RouterUrl.ExploreRansomwareRealtimeDetection
                 },
                 {
                   id: 'anti-ransomware-detection-model-list',
                   label: this.i18n.get('explore_detection_model_label'),
-                  hidden:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value,
+                  hidden: this.isX3000,
                   routerLink: RouterUrl.ExploreRansomwareDetectionModelList
                 },
                 {
                   id: 'anti-ransomware-policy',
-                  label:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value
-                      ? this.i18n.get('common_worm_policy_label')
-                      : this.i18n.get('common_anti_policy_setting_label'),
+                  label: this.isX3000
+                    ? this.i18n.get('common_worm_policy_label')
+                    : this.i18n.get('common_anti_policy_setting_label'),
                   routerLink: RouterUrl.ExplorePolicyAntiPolicySetting
                 }
               ]
@@ -1192,11 +1177,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ExploreRansomwareLocalFileSystem
                 }
               ],
-              hidden: [
-                DataMap.Deploy_Type.cloudbackup.value,
-                DataMap.Deploy_Type.cloudbackup2.value,
-                DataMap.Deploy_Type.x3000.value
-              ].includes(this.i18n.get('deploy_type'))
+              hidden:
+                [
+                  DataMap.Deploy_Type.cloudbackup.value,
+                  DataMap.Deploy_Type.cloudbackup2.value
+                ].includes(this.i18n.get('deploy_type')) || this.isX3000
             },
             {
               id: 'airgap-group',
@@ -1221,9 +1206,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               description: this.i18n.get(
                 'common_comer_guidance_data_desensitization_tips_label'
               ),
-              hidden:
-                this.i18n.get('deploy_type') ===
-                DataMap.Deploy_Type.x3000.value,
+              hidden: this.isX3000,
               type: 'group',
               items: [
                 {
@@ -1234,9 +1217,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 {
                   id: 'policy-desensitization-policy',
                   label: this.i18n.get('common_desensitization_policy_label'),
-                  hidden:
-                    this.i18n.get('deploy_type') ===
-                    DataMap.Deploy_Type.x3000.value,
+                  hidden: this.isX3000,
                   routerLink: RouterUrl.ExplorePolicyDesensitizationPolicy
                 }
               ]
@@ -1299,8 +1280,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               DataMap.Deploy_Type.e6000.value,
               DataMap.Deploy_Type.x9000.value,
               DataMap.Deploy_Type.decouple.value,
-              DataMap.Deploy_Type.openOem.value,
-              DataMap.Deploy_Type.openServer.value
+              DataMap.Deploy_Type.openX3000.value,
+              DataMap.Deploy_Type.openX6000.value,
+              DataMap.Deploy_Type.openDecouple.value
             ],
             this.i18n.get('deploy_type')
           )
@@ -1453,13 +1435,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
             },
             {
               id: 'license-group',
-              hidden: !includes(
-                [
-                  DataMap.Deploy_Type.decouple.value,
-                  DataMap.Deploy_Type.openServer.value
-                ],
-                this.i18n.get('deploy_type')
-              ),
+              hidden: !this.appUtilsService.isDecouple,
               type: 'group',
               items: [
                 {
@@ -1527,14 +1503,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 },
                 {
                   id: 'alarm-notify-settings',
-                  hidden: !includes(
-                    [
-                      DataMap.Deploy_Type.cyberengine.value,
-                      DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.e6000.value,
-                      DataMap.Deploy_Type.openServer.value
-                    ],
-                    this.i18n.get('deploy_type')
+                  hidden: !(
+                    includes(
+                      [
+                        DataMap.Deploy_Type.cyberengine.value,
+                        DataMap.Deploy_Type.e6000.value
+                      ],
+                      this.i18n.get('deploy_type')
+                    ) || this.appUtilsService.isDecouple
                   ),
                   label: this.i18n.get('system_alarm_term_notify_label'),
                   routerLink: '/system/settings/alarm-notify-settings'
@@ -1569,8 +1545,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                       DataMap.Deploy_Type.cyberengine.value,
                       DataMap.Deploy_Type.e6000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openOem.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openX6000.value,
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   ),
@@ -1585,8 +1562,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     [
                       DataMap.Deploy_Type.x3000.value,
                       DataMap.Deploy_Type.e6000.value,
+                      DataMap.Deploy_Type.openX3000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   )
@@ -1628,7 +1606,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                         DataMap.Deploy_Type.x3000.value,
                         DataMap.Deploy_Type.x6000.value,
                         DataMap.Deploy_Type.x9000.value,
-                        DataMap.Deploy_Type.openOem.value
+                        DataMap.Deploy_Type.openX3000.value,
+                        DataMap.Deploy_Type.openX6000.value
                       ],
                       this.i18n.get('deploy_type')
                     )
@@ -1647,8 +1626,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                       DataMap.Deploy_Type.x9000.value,
                       DataMap.Deploy_Type.e6000.value,
                       DataMap.Deploy_Type.decouple.value,
-                      DataMap.Deploy_Type.openOem.value,
-                      DataMap.Deploy_Type.openServer.value
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openX6000.value,
+                      DataMap.Deploy_Type.openDecouple.value
                     ],
                     this.i18n.get('deploy_type')
                   )
@@ -1661,8 +1641,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 this.isDataBackup ||
                 this.appUtilsService.isDecouple ||
                 this.appUtilsService.isDistributed ||
-                this.appUtilsService.isOpenOem ||
-                this.appUtilsService.isOpenServer
+                this.appUtilsService.isOpenX3000 ||
+                this.appUtilsService.isOpenDecouple
               ),
               type: 'group',
               description: this.i18n.get(
@@ -2072,7 +2052,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (link.rel === faviconRel) {
         link.href = this.whitebox.isWhitebox
           ? `${IMAGE_PATH_PREFIX}logo.ico`
-          : this.appUtilsService.isOpenOem || this.appUtilsService.isOpenServer
+          : this.appUtilsService.isOpenX3000 ||
+            this.appUtilsService.isOpenDecouple
           ? '/console/assets/img/open-eBackup.ico'
           : '/console/favicon.ico';
       }

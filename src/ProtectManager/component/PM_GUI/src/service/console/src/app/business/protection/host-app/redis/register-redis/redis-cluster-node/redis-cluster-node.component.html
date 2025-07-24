@@ -36,7 +36,7 @@
         <lv-form-label lvRequired>
             {{'common_business_ip_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'common_input_redis_business_ip_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="baseUtilService.ipErrorTip">
             <input lv-input type="text" formControlName="business_ip" />
@@ -68,7 +68,7 @@
             <lv-form-label lvRequired>
                 {{'common_kerberos_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_hdfs_register_cluster_kerberos_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
                 <lv-group lvGutter="8px">
@@ -86,7 +86,7 @@
         <lv-form-label>
             {{'protection_register_redis_ssl_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_redis_ssl_help_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
             <lv-switch formControlName="ssl"></lv-switch>

@@ -27,7 +27,7 @@
       {{ 'common_name_label' | i18n }}
     </lv-form-label>
     <lv-form-control [lvErrorTip]="userNameErrorTip">
-      <input [lv-tooltip]="nameToolTips" lvTooltipTrigger="focus" lvTooltipPosition="topLeft" lvTooltipTheme="light"
+      <input [lv-tooltip]="nameToolTips" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
         lv-input type="text" formControlName="userName" autocomplete="new-password" />
     </lv-form-control>
   </lv-form-item>
@@ -36,7 +36,7 @@
     <lv-form-item *ngIf="isOceanProtect">
       <lv-form-label>
         {{'common_login_method_label' | i18n}}
-        <i lv-icon="aui-icon-help" lv-tooltip="{{'system_login_method_help_label' | i18n}}" lvTooltipTheme="light"
+        <i lv-icon="aui-icon-help" lv-tooltip="{{'system_login_method_help_label' | i18n}}"
           class="configform-constraint" lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control>
@@ -53,7 +53,7 @@
       </lv-form-label>
       <lv-form-control [lvErrorTip]="baseUtilService.pwdErrorTip">
         <aui-inupt-with-eye [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
-          lvTooltipTheme="light" formControlName="userPassword" [lvPasteAllowed]="false"></aui-inupt-with-eye>
+           formControlName="userPassword" [lvPasteAllowed]="false"></aui-inupt-with-eye>
       </lv-form-control>
     </lv-form-item>
     <lv-form-item>
@@ -67,7 +67,7 @@
       <lv-form-item>
         <lv-form-label lvRequired>{{ 'system_recipient_email_address_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{'system_email_address_placeholder_label' | i18n}}"
-            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+             class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="emailErrorTip">
           <input lv-input formControlName="dynamicCodeEmail" />
@@ -94,7 +94,7 @@
     <lv-form-item>
       <lv-form-label>
         {{ 'system_user_maxconnections_label' | i18n }}
-        <i lv-icon="aui-icon-help" lvTooltipTheme="light" lvTooltipPosition="bottom"
+        <i lv-icon="aui-icon-help"  lvTooltipPosition="bottom"
           lv-tooltip="{{ 'system_maxconnection_tip_label' | i18n }}" class="configform-constraint"
           lvColorState='true'></i>
       </lv-form-label>

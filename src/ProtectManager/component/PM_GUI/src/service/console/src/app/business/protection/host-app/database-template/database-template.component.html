@@ -93,7 +93,7 @@
  <span lv-overflow>
      {{item?.mysql_version | nil}}
      <i *ngIf="!!item?.incompatibleVersion" lv-icon="aui-icon-help" lv-tooltip="{{'protection_tdsql_mysql_version_incompatible_version_label' | i18n}}"
-        lvTooltipTheme="light" class="configform-constraint lv-operation-menu-text-icon" lvColorState='true'></i>
+         class="configform-constraint lv-operation-menu-text-icon" lvColorState='true'></i>
  </span>
 </ng-template>
 
@@ -102,6 +102,6 @@
 </ng-template>
 
 <ng-template #userHelpTpl>
-  <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}" lvTooltipTheme="light"
+  <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}"
       class="custom-icon" lvColorState='true'></i>
 </ng-template>

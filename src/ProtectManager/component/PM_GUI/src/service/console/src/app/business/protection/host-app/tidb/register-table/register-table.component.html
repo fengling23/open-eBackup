@@ -119,7 +119,7 @@
                   <span class="name" lv-overflow>{{ item?.name | nil }}</span>
                   <span class="info-fail" *ngIf="item?.hasDelete"> {{
                     'protection_absent_label' | i18n}} </span>
-                  <i class="icon" lv-icon="lv-icon-close" lvTooltipTheme="light" lvColorState="true"
+                  <i class="icon" lv-icon="lv-icon-close"  lvColorState="true"
                     (click)="removeSingle(item)"></i>
                 </lv-group>
               </td>

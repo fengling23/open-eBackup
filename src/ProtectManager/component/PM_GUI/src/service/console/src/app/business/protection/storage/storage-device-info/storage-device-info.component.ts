@@ -47,6 +47,7 @@ import {
   TableCols,
   TableConfig
 } from 'app/shared/components/pro-table';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { VirtualScrollService } from 'app/shared/services/virtual-scroll.service';
@@ -110,6 +111,7 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
 
   constructor(
     private i18n: I18NService,
+    private appUtilsService: AppUtilsService,
     private dataMapService: DataMapService,
     private drawModalService: DrawModalService,
     private warningMessageService: WarningMessageService,
@@ -375,14 +377,8 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
             })
             .filter(item => {
               if (
-                includes(
-                  [
-                    DataMap.Deploy_Type.e6000.value,
-                    DataMap.Deploy_Type.decouple.value,
-                    DataMap.Deploy_Type.openServer.value
-                  ],
-                  this.i18n.get('deploy_type')
-                )
+                this.appUtilsService.isDistributed ||
+                this.appUtilsService.isDecouple
               ) {
                 return !includes(this.isNasSupportType, item.value);
               }

@@ -16,7 +16,7 @@
         <lv-form-label lvRequired>
             {{(isSshPort ? 'protection_agent_ssh_port_label' : 'common_port_label') | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_agent_ports_label' | i18n}}"
-                class="configform-constraint" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                class="configform-constraint" lvTooltipPosition="rightTop"
                 lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="portErrorTip">
@@ -38,7 +38,7 @@
                 {{'common_user_type_label' | i18n}}
                 <i lv-icon="aui-icon-help" class="configform-constraint"
                     lv-tooltip="{{'common_user_type_help_label' | i18n}}" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" lvColorState='true'></i>
+                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-select [lvOptions]='userTypeOptions' lvValueKey='value' formControlName='userType'>
@@ -50,7 +50,7 @@
                 {{'common_sudo_no_pwd_label' | i18n}}
                 <i lv-icon="aui-icon-help" class="configform-constraint"
                     lv-tooltip="{{'common_sudo_no_pwd_tip_label' | i18n}}" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" lvColorState='true'></i>
+                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-select [lvOptions]="passwordTypeOptions" lvValueKey='value'
@@ -90,7 +90,7 @@
             <lv-form-label lvRequired>
                 {{'common_message_signature_algorithm_label'|i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'common_help_signature_algorithm_label' | i18n }}"
-                    lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint"
+                     lvTooltipPosition="right" class="configform-constraint"
                     lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control>
