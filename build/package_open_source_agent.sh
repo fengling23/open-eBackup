@@ -21,6 +21,18 @@ share_path=""
 module="all"
 NO_NEED_MOUNT=0
 
+echo "Version=${Version}"
+if [ "${Version}" = "" ]; then
+    echo "No version set"
+    exit 1
+fi
+
+echo "MS_IMAGE_TAG=${MS_IMAGE_TAG}"
+if [ "${MS_IMAGE_TAG}" = "" ]; then
+    echo "No MS_IMAGE_TAG set"
+    exit 1
+fi
+
 # Get parameters
 while getopts "p:m:i:" opt
 do
