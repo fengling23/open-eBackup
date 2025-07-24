@@ -51,6 +51,13 @@ if %ERRORLEVEL% NEQ 0 (
 )
 echo "Get vc_redist success."
 
+call :GetKmcConf "%~1"
+if %ERRORLEVEL% NEQ 0 (
+    echo "Get kmc conf fail."
+    exit /b 1
+)
+echo "Get kmc conf success."
+
 endlocal
 goto :EOF
 
@@ -100,6 +107,22 @@ goto :EOF
     )
     xcopy /y /e %win_third_path%\vc_redist\* %AGENT_OPEN_SRC_PATH%\vc_redist
     exit /b 0
+
+:GetKmcConf
+    set binary_path=%~1
+    if not exist %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz (
+        echo "No kmc conf file %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz exist."
+        exit /b 1
+    )
+    xcopy /y /e %binary_path%\ThirdParty\common\kmc_conf_agent.tar.xz %AGENT_ROOT_PATH%\conf\
+    cd "%AGENT_ROOT_PATH%\conf\"
+    7z.exe x -y kmc_conf_agent.tar.xz
+    if %ERRORLEVEL% NEQ 0 (
+        echo "Extract kmc conf fail."
+        exit /b 1
+    )
+    exit /b 0
+
 
 :Check_open_src_packages
     echo "Checking the open source package. Please wait..."
