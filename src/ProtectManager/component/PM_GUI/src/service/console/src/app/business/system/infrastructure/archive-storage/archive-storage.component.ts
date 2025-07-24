@@ -104,7 +104,7 @@ export class ArchiveStorageComponent implements OnInit {
   pageSize = CommonConsts.PAGE_SIZE;
   sizeOptions = CommonConsts.PAGE_SIZE_OPTIONS;
   disabledDelete = true;
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   isDataBackup = includes(
     [
       DataMap.Deploy_Type.a8000.value,
@@ -112,7 +112,8 @@ export class ArchiveStorageComponent implements OnInit {
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.openX3000.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );

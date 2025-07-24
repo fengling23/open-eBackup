@@ -89,7 +89,7 @@ export class SlaInfoComponent implements OnInit {
   daysOfMonthType = DataMap.Days_Of_Month_Type;
   scheduleTrigger = ScheduleTrigger;
   slaBackupName = cloneDeep(SLA_BACKUP_NAME);
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   specialApplication = [
     DataMap.Resource_Type.oracleCluster.value,
     ApplicationType.Oracle,
@@ -136,6 +136,7 @@ export class SlaInfoComponent implements OnInit {
       DataMap.Deploy_Type.e6000.value,
       DataMap.Deploy_Type.decouple.value,
       DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value,
       DataMap.Deploy_Type.openDecouple.value
     ],
     this.i18n.get('deploy_type')

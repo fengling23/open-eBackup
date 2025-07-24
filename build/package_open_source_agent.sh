@@ -21,8 +21,20 @@ share_path=""
 module="all"
 NO_NEED_MOUNT=0
 
+echo "Version=${Version}"
+if [ "${Version}" = "" ]; then
+    echo "No version set"
+    exit 1
+fi
+
+echo "MS_IMAGE_TAG=${MS_IMAGE_TAG}"
+if [ "${MS_IMAGE_TAG}" = "" ]; then
+    echo "No MS_IMAGE_TAG set"
+    exit 1
+fi
+
 # Get parameters
-while getopts "p:m:" opt
+while getopts "p:m:i:" opt
 do
     case $opt in
       m)
@@ -43,13 +55,19 @@ do
     esac
 done
 
-if [ "$(uname -a |grep 'Linux')" != "" ]; then
-    if [ "$NO_NEED_MOUNT" = "1" ]; then
-        mount -t nfs $share_path $binary_path
+export "binary_path=$(cd $binary_path;pwd)"
+
+if [ "$share_path" != "" ]; then
+    if [ "$(mount | grep $share_path | grep $binary_path)" == "" ]; then
+        if [ "$(uname -a |grep 'Linux')" != "" ]; then
+            mount -t nfs $share_path $binary_path
+        elif [ $(uname -a | grep "AIX") != "" ];then
+            mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
+        else
+           "Not support the OS [`uname -a`]."
+           exit 1
+        fi
     fi
-else
-   "Not support the OS [`uname -a`]."
-   exit 1
 fi
 
 # Pack agent

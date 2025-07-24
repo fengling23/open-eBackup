@@ -55,7 +55,9 @@ export class SpecifiedArchivalPolicyComponent implements OnInit {
     [
       DataMap.Deploy_Type.a8000.value,
       DataMap.Deploy_Type.x3000.value,
+      DataMap.Deploy_Type.openX3000.value,
       DataMap.Deploy_Type.x6000.value,
+      DataMap.Deploy_Type.openX6000.value,
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value
     ],

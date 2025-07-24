@@ -42,16 +42,20 @@ do
     esac
 done
 
-if [ "$(uname -a |grep 'Linux')" != "" ]; then
-    mount -t nfs $share_path $binary_path
-elif [ $(uname -a | grep "AIX") != "" ];then
-    mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
-else
-   "Not support the OS [`uname -a`]."
-   exit 1
-fi
+export "binary_path=$(cd $binary_path;pwd)"
 
-export "binary_path=$binary_path"
+if [ "$share_path" != "" ]; then
+    if [ "$(mount | grep $share_path | grep $binary_path)" == "" ]; then
+        if [ "$(uname -a |grep 'Linux')" != "" ]; then
+            mount -t nfs $share_path $binary_path
+        elif [ $(uname -a | grep "AIX") != "" ];then
+            mount -o rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600 $share_path $binary_path
+        else
+           "Not support the OS [`uname -a`]."
+           exit 1
+        fi
+    fi
+fi
 
 # build agent
 function build_agent() {
