@@ -57,20 +57,24 @@ if [ "${BEP}" == "YES" ]; then
 	source bep_env.sh -s ${AGENT_HOME}/Agent/ci/conf/bep_env.conf
 fi
 
+bash ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
+if [ $? != 0 ]; then
+    echo "Get open third party fail."
+    exit 1
+fi
+sh ${AGENT_HOME}/Agent/build/agent_prepare_platform.sh
+if [ $? -ne 0 ]; then
+    echo "prepare platform failed!"
+    exit 1
+fi
+sh ${AGENT_HOME}/Agent/build/agent_make_pre.sh
+if [ $? -ne 0 ]; then
+    echo "make pre failed!"
+    exit 1
+fi
+
 # build
 if [ "${systemtypeage}" != "ASAN" ];then
-    if [ "${packagetype}" != "no_opensrc" ];then
-        bash ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
-        if [ $? != 0 ]; then
-            echo "Get open third party fail."
-            exit 1
-        fi
-        sh ${AGENT_HOME}/Agent/build/agent_prepare_platform.sh
-        if [ $? -ne 0 ]; then
-            echo "make open_src failed!"
-            exit 1
-        fi
-    fi
     cd ${AGENT_HOME}/
     source ${AGENT_HOME}/Agent/build/env.sh
     if [[ ${packagetype} == 'sdk' ]] ;then
