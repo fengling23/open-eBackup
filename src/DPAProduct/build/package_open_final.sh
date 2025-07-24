@@ -114,7 +114,7 @@ function package_final() {
     fi
     echo "Package final pkg finish"
     cd ${G_BASE_DIR}/package
-    zip -r open-ebackup-1.0.zip  ./*.tgz
+    zip -r open-ebackup-${G_VERSION}.zip  ./*.tgz
     echo "The address where the package exists is：${G_BASE_DIR}/package/ "
     return 0
 }
