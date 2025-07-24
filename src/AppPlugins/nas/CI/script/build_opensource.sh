@@ -44,6 +44,7 @@ main()
     fi
 
     # build backup
+    echo "=========build backup==========="
     sh ${NAS_ROOT_DIR}/build/build_backup.sh "-type=${build_type}"
     if [ $? -ne 0 ]; then
         log_echo "ERROR" "Building backup module failed"

@@ -2,10 +2,14 @@
 FILE_ROOT_DIR=$(cd "$(dirname ${BASH_SOURCE[0]})/../.."; pwd)
 APPPLUGINS_ROOT_PATH=$(cd "${FILE_ROOT_DIR}/.."; pwd)
 FRAMEWORK_DIR=$(cd "${FILE_ROOT_DIR}/../../framework"; pwd)
+FS_BACKUP_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Backup"; pwd)
+FS_SCANNER_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Scanner"; pwd)
+MODULE_DIR=$(cd "${FILE_ROOT_DIR}/../../Module"; pwd)
 MODULE_THIRD_DIR=$(cd "${FILE_ROOT_DIR}/../../Module/third_open_src"; pwd)
 source ${FRAMEWORK_DIR}/build/common/common.sh
 SCRIPT_NAME="${BASH_SOURCE[0]##*/}"
 MODULE_LIB_DIR="${FILE_ROOT_DIR}/../../Module/lib"
+PLUGIN_PACKAGE_PATH="${FRAMEWORK_DIR}/output_pkg"
 
 function copy_file()
 {
@@ -25,7 +29,7 @@ function copy_file()
     NAS_LIB_PATH=${FILE_ROOT_DIR}/build-cmake
     mkdir -p ${PLUGIN_PACKAGE_PATH}/lib/service
     find ${NAS_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
-    
+
     # Copy Module library
     find ${MODULE_LIB_DIR} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
@@ -35,8 +39,8 @@ function copy_file()
     find ${SCANNER_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
     # Copy Backup library
-    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
-    BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
+    # BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
+    BACKUP_LIB_PATH=${FS_BACKUP_DIR}/build-cmake
     find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
     # Copy opensource
