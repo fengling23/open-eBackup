@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
@@ -59,7 +59,6 @@ export class CreateResourcesetComponent implements OnInit {
   activeIndex = 0;
   singleLayerApp = allAppType.singleLayerApp;
   virtualCloudApp = allAppType.virtualCloudApp;
-
   lastSelection = [];
   allSelectionMap: any = {};
   modifyResourceGroupList = []; // 用于存放修改时修改了的资源组
@@ -197,10 +196,9 @@ export class CreateResourcesetComponent implements OnInit {
         type: ResourceSetType.LiveMount
       },
       {
-        label:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-            ? this.i18n.get('common_worm_policy_label')
-            : this.i18n.get('common_anti_policy_label'),
+        label: this.appUtilsService.isX3000
+          ? this.i18n.get('common_worm_policy_label')
+          : this.i18n.get('common_anti_policy_label'),
         type: ResourceSetType.Worm
       },
       {
