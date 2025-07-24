@@ -10,12 +10,33 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 
-set -ex
+set -x
 systemtype=$1
 systemtypeage=$2
 packagetype=$3
 
 SYS_NAME=`uname -s`
+SYS_ARCH=`uname -p`
+
+if [ "${SYS_ARCH}" = "x86_64" ]; then
+    cat /etc/*release | grep -i "CentOS release 6.10"
+    os0=$?
+    if [ ${os0} -ne 0 ]; then
+        echo "No support x86_64 os."
+        exit 0
+    fi
+elif [ "${SYS_ARCH}" = "aarch64" ]; then
+    cat /etc/*release | grep -i "CentOS Linux release 7.6"
+    os1=$?
+    cat /etc/*release | grep -i "openEuler release 20.03"
+    os2=$?
+    if [ ${os1} -ne 0 ] && [ ${os2} -ne 0 ]; then
+        echo "No support aarch64 os."
+        exit 0
+    fi
+else
+    echo "Unknown arch ${SYS_ARCH}."
+fi
 
 OUTPUT_CODE_DIR=${WORKSPACE}/output/code
 OUTPUT_DIR_ASAN=${WORKSPACE}/output/finalpkg_ASAN/
