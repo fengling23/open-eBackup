@@ -148,7 +148,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
       ])
     : this.i18n.get('common_version_label', [], true) +
       this.i18n.get(
-        this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value
+        this.appUtilsService.isHyperDetect
           ? 'common_oceancyber_product_version_label'
           : 'common_product_version_label'
       );
@@ -159,23 +159,17 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
   recentAlarmLabel = this.i18n.get('common_recent_alarms_label');
   showAllTaskLabel = this.i18n.get('common_view_all_jobs_label');
   showAllAlarmLabel = this.i18n.get('common_view_all_alarms_label');
-  isHyperdetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isHyperdetect = this.appUtilsService.isHyperDetect;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
   isDataBackup = this.appUtilsService.isDataBackup;
   tempToken;
   latest = 'latest';
   taskLoading = false;
   seesionTimeOut = 60;
-  isCloudBackup = includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDistributed = this.appUtilsService.isDistributed;
+  isCloudBackup = this.appUtilsService.isCloudBackup;
+  isCloudBackupOrHyperDetect =
+    this.appUtilsService.isCloudBackup || this.appUtilsService.isHyperDetect;
   isHcsUser = false;
   isDmeUser = false;
   isV1Alarm =
@@ -803,13 +797,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
             },
             {
               id: 'cloudStorage',
-              hidden: !includes(
-                [
-                  DataMap.Deploy_Type.cloudbackup.value,
-                  DataMap.Deploy_Type.cloudbackup2.value
-                ],
-                this.i18n.get('deploy_type')
-              ),
+              hidden: !this.isCloudBackup,
               label: this.i18n.get('common_storage_label'),
               type: 'group',
               items: [
@@ -822,10 +810,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
             },
             {
               id: 'hyperStorage',
-              hidden: !includes(
-                [DataMap.Deploy_Type.hyperdetect.value],
-                this.i18n.get('deploy_type')
-              ),
+              hidden: !this.isHyperdetect,
               label: this.i18n.get('common_storage_label'),
               type: 'group',
               items: [
@@ -869,14 +854,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               description: this.i18n.get(
                 'common_comer_guidance_copy_data_tips_label'
               ),
-              hidden: includes(
-                [
-                  DataMap.Deploy_Type.hyperdetect.value,
-                  DataMap.Deploy_Type.cloudbackup.value,
-                  DataMap.Deploy_Type.cloudbackup2.value
-                ],
-                this.i18n.get('deploy_type')
-              ),
+              hidden: this.isCloudBackupOrHyperDetect,
               type: 'group',
               items: [
                 {
@@ -992,13 +970,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ExploreCopyLocalFileSystem
                 }
               ],
-              hidden: !includes(
-                [
-                  DataMap.Deploy_Type.cloudbackup.value,
-                  DataMap.Deploy_Type.cloudbackup2.value
-                ],
-                this.i18n.get('deploy_type')
-              )
+              hidden: !this.isCloudBackup
             },
             {
               id: 'live-mount',
@@ -1038,7 +1010,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 !this.isDataBackup &&
                 !this.appUtilsService.isDistributed &&
                 !this.appUtilsService.isDecouple &&
-                !this.appUtilsService.isOpenX3000 &&
                 !this.appUtilsService.isOpenDecouple,
               type: 'group',
               description: this.i18n.get(
@@ -1069,11 +1040,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
           id: 'data-security',
           icon: 'aui-menu-security',
           label: this.i18n.get('protection_data_security_label'),
-          hidden: [
-            DataMap.Deploy_Type.cloudbackup.value,
-            DataMap.Deploy_Type.cloudbackup2.value,
-            DataMap.Deploy_Type.e6000.value
-          ].includes(this.i18n.get('deploy_type')),
+          hidden: this.isCloudBackup || this.isDistributed,
           items: [
             {
               id: 'file-interception',
@@ -1102,10 +1069,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               label: this.isX3000
                 ? this.i18n.get('common_worm_policy_label')
                 : this.i18n.get('common_anti_ransomware_label'),
-              hidden: [
-                DataMap.Deploy_Type.cloudbackup.value,
-                DataMap.Deploy_Type.cloudbackup2.value
-              ].includes(this.i18n.get('deploy_type')),
+              hidden: this.isCloudBackup,
               description: this.isX3000
                 ? this.i18n.get('common_comer_guidance_worm_policy_tips_label')
                 : this.i18n.get(
@@ -1177,11 +1141,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ExploreRansomwareLocalFileSystem
                 }
               ],
-              hidden:
-                [
-                  DataMap.Deploy_Type.cloudbackup.value,
-                  DataMap.Deploy_Type.cloudbackup2.value
-                ].includes(this.i18n.get('deploy_type')) || this.isX3000
+              hidden: this.isCloudBackup || this.isX3000
             },
             {
               id: 'airgap-group',
@@ -1271,20 +1231,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
           description: this.i18n.get(
             'common_comer_guidance_menu_report_tips_label'
           ),
-          hidden: !includes(
-            [
-              DataMap.Deploy_Type.x3000.value,
-              DataMap.Deploy_Type.x6000.value,
-              DataMap.Deploy_Type.x8000.value,
-              DataMap.Deploy_Type.a8000.value,
-              DataMap.Deploy_Type.e6000.value,
-              DataMap.Deploy_Type.x9000.value,
-              DataMap.Deploy_Type.decouple.value,
-              DataMap.Deploy_Type.openX3000.value,
-              DataMap.Deploy_Type.openX6000.value,
-              DataMap.Deploy_Type.openDecouple.value
-            ],
-            this.i18n.get('deploy_type')
+          hidden: !(
+            this.isDataBackup ||
+            this.appUtilsService.isDecouple ||
+            this.isDistributed
           )
         },
         {
@@ -1375,13 +1325,15 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 {
                   id: 'rbac',
                   label: this.i18n.get('system_rbac_label'),
-                  hidden: this.isCloudBackup || this.isCyberEngine,
+                  hidden: this.isCloudBackupOrHyperDetect || this.isCyberEngine,
                   routerLink: '/system/security/rbac'
                 },
                 {
                   id: 'userrole',
                   label: this.i18n.get('system_user_role_label'),
-                  hidden: !(this.isCloudBackup || this.isCyberEngine),
+                  hidden: !(
+                    this.isCloudBackupOrHyperDetect || this.isCyberEngine
+                  ),
                   routerLink: '/system/security/userrole'
                 },
                 {
@@ -1640,9 +1592,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               hidden: !(
                 this.isDataBackup ||
                 this.appUtilsService.isDecouple ||
-                this.appUtilsService.isDistributed ||
-                this.appUtilsService.isOpenX3000 ||
-                this.appUtilsService.isOpenDecouple
+                this.appUtilsService.isDistributed
               ),
               type: 'group',
               description: this.i18n.get(

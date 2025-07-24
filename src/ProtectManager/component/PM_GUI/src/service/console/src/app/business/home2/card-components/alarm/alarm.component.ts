@@ -40,8 +40,7 @@ export class AlarmComponent implements OnInit {
   alarmConsts = AlarmColorConsts;
   isMultiCluster = true;
   alarmSeverityType = DataMap.Alarm_Severity_Type;
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
   isDecouple = this.appUtilsService.isDecouple;
   isV1AlarmQuery =
     this.isCyberEngine || this.isDecouple || this.appUtilsService.isDistributed;
