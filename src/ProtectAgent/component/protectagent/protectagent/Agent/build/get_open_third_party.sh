@@ -226,6 +226,7 @@ get_kmc_conf()
     cp -rf ${OPENSOURCE_REPOSITORY_DIR}/common/kmc_conf_agent.tar.xz ${AGENT_ROOT}/conf/
     cd ${AGENT_ROOT}/conf/
     tar -xvf kmc_conf_agent.tar.xz
+    rm -f kmc_conf_agent.tar.xz
     cd -
 }
 
