@@ -31,9 +31,6 @@ export INTERNAL_VERSION=${7:-"1.6.0-RC2"}
 export Compile_image="Y"
 export OPENSOURCE_BUILD="Y"
 
-# 外置插件包编译
-sh ${CUR_PATH}/package_open_source_agent.sh -p ${binary_path} -m all || exit 1
-
 # 镜像模块编译
 
 cd ${code_path}/src
