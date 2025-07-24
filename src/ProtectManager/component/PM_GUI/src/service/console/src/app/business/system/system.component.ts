@@ -64,13 +64,9 @@ export class SystemComponent implements OnInit {
           {
             id: 'local-storage',
             label: this.i18n.get('system_local_storage_label'),
-            hidden: !includes(
-              [
-                DataMap.Deploy_Type.hyperdetect.value,
-                DataMap.Deploy_Type.cloudbackup.value,
-                DataMap.Deploy_Type.cloudbackup2.value
-              ],
-              this.i18n.get('deploy_type')
+            hidden: !(
+              this.appUtilsService.isHyperDetect ||
+              this.appUtilsService.isCloudBackup
             ),
             routerLink: '/system/infrastructure/local-storage'
           },

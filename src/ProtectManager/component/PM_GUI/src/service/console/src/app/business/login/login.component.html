@@ -81,7 +81,7 @@
       <span>{{ isLogging ? loggingLabel : loginLabel }}</span>
     </button>
     <div
-      *ngIf="!_includes([dataMap.loginUserType.ldap.value, dataMap.loginUserType.ldapGroup.value],loginFormGroup.value.userType) && !isCloudBackup"
+      *ngIf="!_includes([dataMap.loginUserType.ldap.value, dataMap.loginUserType.ldapGroup.value],loginFormGroup.value.userType) && !isCloudBackupOrHyperDetect"
       class="reset-pwd-container">
       <button lv-button lvType="link" class="reset-pwd-btn" lvSize="small" (click)="restPassword()">
         {{ 'system_reset_password_label' | i18n }}

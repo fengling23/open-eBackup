@@ -170,18 +170,7 @@ export class JobTableComponent implements OnInit, AfterViewInit {
     ],
     this.i18n.get('deploy_type')
   );
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.openX6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
 
   // 备份软件,包含X系列，E6000，软硬解耦
   isOceanProtect =
