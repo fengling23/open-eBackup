@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -23,6 +23,7 @@ import {
   PolicyType,
   RetentionType
 } from 'app/shared';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { SlaValidatorService } from 'app/shared/services/sla-validator.service';
 import {
   assign,
@@ -51,23 +52,13 @@ export class SpecifiedArchivalPolicyComponent implements OnInit {
   applicationData;
   formGroup: FormGroup;
   applicationType = ApplicationType;
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.openX6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
 
   @ViewChild('headerTpl', { static: true }) headerTpl: TemplateRef<any>;
 
   constructor(
     public baseUtilService: BaseUtilService,
+    private appUtilsService: AppUtilsService,
     public i18n: I18NService,
     public fb: FormBuilder,
     public modal: ModalRef,

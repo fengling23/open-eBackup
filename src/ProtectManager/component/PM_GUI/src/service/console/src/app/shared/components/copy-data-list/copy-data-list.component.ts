@@ -142,17 +142,8 @@ export class CopyDataListComponent
   _parse = JSON.parse;
   _get = get;
   tableColumnKey = 'copy_data_list_table';
-  isHyperdetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isHyperdetect = this.appUtilsService.isHyperDetect;
+  isOceanProtect = this.appUtilsService.isOceanProtect;
   isHcsUser = this.appUtilsService.isHcsUser;
   storageUnitOptions = [];
   isExpirationTips = !includes(
@@ -771,8 +762,7 @@ export class CopyDataListComponent
         key: 'location',
         label: this.i18n.get('common_location_label'),
         isShow: true,
-        hidden:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
+        hidden: this.appUtilsService.isHyperDetect
       },
       {
         key: 'storage_unit_status',
@@ -802,8 +792,7 @@ export class CopyDataListComponent
         filters: getBackupTypeOpts(),
         hidden:
           [this.resourceType.ImportCopy.value].includes(this.resType) ||
-          this.i18n.get('deploy_type') ===
-            DataMap.Deploy_Type.hyperdetect.value,
+          this.appUtilsService.isHyperDetect,
         isShow: true
       },
       {

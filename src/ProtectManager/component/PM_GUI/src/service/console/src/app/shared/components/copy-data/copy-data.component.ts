@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   Component,
@@ -28,6 +28,7 @@ import {
   MODAL_COMMON
 } from 'app/shared';
 import { CopiesService } from 'app/shared/api/services/copies.service';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { InfoMessageService } from 'app/shared/services/info-message.service';
 import { assign, find, isEmpty, trim } from 'lodash';
@@ -53,10 +54,8 @@ export class CopyDataComponent implements OnInit {
   groupOptions = GROUP_COMMON;
   resourceResourceType = DataMap.Resource_Type;
   dataMap = DataMap;
-  isHyperdetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isHyperdetect = this.appUtilsService.isHyperDetect;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
   isOpenGaussPanweiDB = false; // openGauss该数据库的实例支持日志备份
 
@@ -83,6 +82,7 @@ export class CopyDataComponent implements OnInit {
 
   constructor(
     public i18n: I18NService,
+    private appUtilsService: AppUtilsService,
     private drawModalService: DrawModalService,
     public copiesApiService: CopiesService,
     public datePipe: DatePipe,
