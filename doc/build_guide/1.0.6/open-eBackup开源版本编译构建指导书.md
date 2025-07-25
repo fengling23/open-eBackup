@@ -152,8 +152,7 @@
 4.  下载[open-eBackup-bin.tgz](https://support.huawei.com/carrier/navi?coltype=software#col=software&detailId=PBI1-263970951&path=PBI1-262732232/PBI1-262732236/PBI1-261607562/PBI1-251366310/PBI1-258115661)到当前目录并解压。 备注：如前期增加过下载白名单，可直接下载；如前期未增加下载白名单，则需向openebackup@163.com发送下载申请，并提供华为support账号。
 
     ```
-    mkdir -p open-eBackup-bin
-    tar -zxvf open-eBackup-bin.tgz -C open-eBackup-bin
+    tar -zxvf open-eBackup-bin.tgz
     ```
 
 5.  创建共享。
