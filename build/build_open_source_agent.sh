@@ -57,9 +57,28 @@ if [ "$share_path" != "" ]; then
     fi
 fi
 
+arch="x86"
+if [ ! -z "$(uname -a|grep aarch64)" ];then
+    arch="arm"
+fi
+
+os_type=""
+os_info=$(cat /etc/system-release)
+if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
+    os_type="CentOS-6"
+elif [ ! -z "$(echo $os_info | grep 'CentOS release 7')" ];then
+    os_type="CentOS-7"
+elif [ ! -z "$(echo $os_info | grep 'openEuler release 20')" ];then
+    os_type="openEuler-20"
+fi
+
 # build agent
 function build_agent() {
     echo "Start to build Agent..."
+    if [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     sh "$code_path"/src/ProtectAgent/component/protectagent/protectagent/Agent/ci/script/build_opensource.sh || exit 1
     echo "Build Agent success."
 }
@@ -67,35 +86,70 @@ function build_agent() {
 # build file
 function build_file() {
     echo "Start to build FilePlugin..."
-    sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
+        sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+    elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
+        sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+    else
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     echo "Build FilePlugin success."
 }
 
 # build nas
 function build_nas() {
     echo "Start to build nasPlugin..."
-    sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
+    if [ "$arch" == "arm" && "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
+    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
+    else
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     echo "Build nasPlugin success."
 }
 
 # build object
 function build_object() {
     echo "Start to build FilePlugin..."
-    sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
+    if [ "$arch" == "arm" && "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
+    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
+    else
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     echo "Build FilePlugin success."
 }
 
 # build genaradb
 function build_database() {
     echo "Start to build GeneralDBPlugin..."
-    sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+    if [ "$arch" == "arm" && "$os_type" == "openEuler-20" ];then
+        sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+    elif [ "$arch" == "x86" && "$os_type" == "CentOS-6" ];then
+        sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+    else
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     echo "Build GeneralDBPlugin success."
 }
 
 # build virtulization
 function build_virtualization() {
     echo "Start to build VirtualizationPlugin..."
-    sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
+    if [ "$arch" == "arm" && "$os_type" == "openEuler-20" ];then
+        sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
+    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
+    else
+        echo "Ignore the os:$os_type - $arch"
+        return
+    fi
     echo "Build VirtualizationPlugin success."
 }
 
@@ -105,7 +159,6 @@ function help() {
     echo "  -m: The module will be compiled."
     echo "  -p: The binary package path of open-eBackup."
 }
-
 
 
 case $module in

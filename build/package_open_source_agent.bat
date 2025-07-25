@@ -34,12 +34,6 @@ if "%module%" == "agent" (
 ) else if "%module%" == "file" (
     call :pack_file
     if %ERRORLEVEL% NEQ 0 (exit /b 1)	
-) else if "%module%" == "nas" (
-    call :pack_nas
-    if %ERRORLEVEL% NEQ 0 (exit /b 1)	
-) else if "%module%" == "object" (
-    call :pack_object
-    if %ERRORLEVEL% NEQ 0 (exit /b 1)	
 ) else if "%module%" == "database" (
     call :pack_database
     if %ERRORLEVEL% NEQ 0 (exit /b 1)	
@@ -51,10 +45,6 @@ if "%module%" == "agent" (
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)	
     call :pack_file
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)
-    call :pack_nas
-    if %ERRORLEVEL% NEQ 0 ( exit /b 1)
-    call :pack_object
-    if %ERRORLEVEL% NEQ 0 ( exit /b 1)
     call :pack_database
     if %ERRORLEVEL% NEQ 0 ( exit /b 1)
     call :pack_virtualization
@@ -65,7 +55,7 @@ exit /b 0
 
 :pack_agent
     echo "Start to pack agent..."
-    call "%code_path%\src\ProtectAgent\component\protectagent\protectagent\Agent\ci\script\windows_pack_opensource.bat "%binary_path%"
+    call %code_path%\src\ProtectAgent\component\protectagent\protectagent\Agent\ci\script\windows_build_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to pack agent." 
         exit /b 1
@@ -75,7 +65,7 @@ goto:eof
 
 :pack_file
     echo "Start to pack file..."
-    call "%code_path%\src\AppPlugins\file\CI\script\pack_opensource.bat "%binary_path%"
+    call %code_path%\src\AppPlugins\file\CI\script\pack_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to pack file." 
         exit /b 1
@@ -83,29 +73,9 @@ goto:eof
     echo "Pack file successfully." 
 goto:eof
 
-:pack_nas
-    echo "Start to pack nas..."
-    call "%code_path%\src\AppPlugins\nas\CI\script\pack_opensource.bat "%binary_path%"
-    if %ERRORLEVEL% NEQ 0 (
-        echo "Failed to pack nas." 
-        exit /b 1
-    )
-    echo "Pack nas successfully." 
-goto:eof
-
-:pack_object
-    echo "Start to pack object..."
-    call "%code_path%\src\AppPlugins\obs\CI\script\pack_opensource.bat "%binary_path%"
-    if %ERRORLEVEL% NEQ 0 (
-        echo "Failed to pack object." 
-        exit /b 1
-    )
-    echo "Pack object successfully." 
-goto:eof
-
 :pack_database
     echo "Start to pack database..."
-    call "%code_path%\src\AppPlugins\database\CI\script\pack_opensource.bat "%binary_path%"
+    call %code_path%\src\AppPlugins\database\CI\script\pack_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to pack database." 
         exit /b 1
@@ -115,7 +85,7 @@ goto:eof
 
 :pack_virtualization
     echo "Start to pack virtualization..."
-    call "%code_path%\src\AppPlugins\virtualization\CI\script\pack_opensource.bat "%binary_path%"
+    call %code_path%\src\AppPlugins\virtualization\CI\script\pack_opensource.bat %binary_path%
     if %ERRORLEVEL% NEQ 0 (
         echo "Failed to pack virtualization." 
         exit /b 1
