@@ -35,25 +35,25 @@ open-eBackup 1.0.6-beta Release版本，支持open-eBackup一键式界面软件�
 
 | 编译构建配套                 | 获取方式                                                     | 备注                                                         |
 | ---------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| open-eBackup软件包           | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-databackup-pid-258115661/software/266146420?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|258115661) | open-eBackup-1.0.6-beta版本软件包，用于open-eBackup安装部署与升级，包括open-ebackup-1.0.6.zip及open-eBackup_1.0.6_DataManager.tgz |
+| open-eBackup软件包           | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-databackup-pid-258115661/software/266146420?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|258115661) | open-eBackup-1.0.6-beta版本软件包，用于<br/>open-eBackup安装部署与升级，包括<br/>open-ebackup-1.0.6.zip及open-eBackup_1.0.6_DataManager.tgz |
 | open-eBackup源代码           | [下载链接](https://gitcode.com/eBackup/open-eBackup/tree/master/src) | 包含open-eBackup已开源部分源代码，用于软件包编译构建         |
-| open-eBackup编译构建二进制包 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-databackup-pid-258115661/software/266146420?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|258115661) | 包含open-eBackup未开源部分二进制包open-eBackup-bin.tgz，用于open-eBackup软件包编译构建 |
+| open-eBackup编译构建二进制包 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-databackup-pid-258115661/software/266146420?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|258115661) | 包含open-eBackup未开源部分二进制包<br/>open-eBackup-bin.tgz，用于open-eBackup软件包编译构建 |
 | open-eBackup编译构建指导书   | [下载链接](https://gitcode.com/eBackup/open-eBackup/blob/master/doc/build_guide/1.0.6/open-eBackup%E5%BC%80%E6%BA%90%E7%89%88%E6%9C%AC%E7%BC%96%E8%AF%91%E6%9E%84%E5%BB%BA%E6%8C%87%E5%AF%BC%E4%B9%A6.md) | open-eBackup编译构建指导文档                                 |
 
 **表2** 备份一体机部署模式配套关系
 
 | 配套关系             | 版本号                                    | 获取方式                                                     | 备注                                                         |
 | -------------------- | ----------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| 专用备份存储软件     | OceanProtect Storage X Series V200R001C10 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-storage-x-series-pid-262802350/software/263542789) | 备份存储软件配套版本，支持容器开放、支持备份软件页面安装部署与升级 |
+| 专用备份存储软件     | OceanProtect Storage X Series V200R001C10 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-storage-x-series-pid-262802350/software/263542789) | 备份存储软件配套版本，支持容器开放、支持<br/>备份软件页面安装部署与升级 |
 | 专用备份存储软件     | OceanProtect Storage X Series 1.7.0       | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-storage-x-series-pid-262802350/software/262802357?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|262802350) | 备份存储软件配套版本，仅支持备份软件手动安装部署与升级       |
-| 专用备份存储软件补丁 | OceanProtect Storage X Series 1.7.0.SPH16 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-storage-x-series-pid-262802350/software/265216179?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|262802350) | 备份存储软件配套补丁版本，请在安装OceanProtect Storage X Series 1.7.0版本后升级1.7.0.SPH16 |
+| 专用备份存储软件补丁 | OceanProtect Storage X Series 1.7.0.SPH16 | [下载链接](https://support.huawei.com/enterprise/zh/flash-storage/oceanprotect-storage-x-series-pid-262802350/software/265216179?idAbsPath=fixnode01\|7919749\|251366268\|250389224\|251366267\|262802350) | 备份存储软件配套补丁版本，请在安装<br/>OceanProtect Storage X Series 1.7.0版本后升级1.7.0.SPH16 |
 | 指导文档             | 安装部署与升级指导文档                    | [下载链接](https://gitcode.com/eBackup/open-eBackup/blob/master/doc/quick_guide/%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8.md) | 备份一体机部署模式安装部署与升级指导文档                     |
 
 **表3** 通用服务器部署模式配套关系
 
 | 配套关系  | 版本号                 | 获取方式                                                     | 备注                                                         |
 | --------- | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| openEuler | 22.03 TLS (aarch64)    | [下载链接](https://www.openeuler.openatom.cn/en/download/archive/detail/?version=openEuler%2022.03%20LTS%20SP1) | 通用服务器部署模式宿主机操作系统版本，目前服务端仅支持arm架构部署 |
+| openEuler | 22.03 TLS (aarch64)    | [下载链接](https://www.openeuler.openatom.cn/en/download/archive/detail/?version=openEuler%2022.03%20LTS%20SP1) | 通用服务器部署模式宿主机操作系统版本，目前服务端<br/>仅支持arm架构部署 |
 | Helm      | 3.13.3及后续版本       | 参考安装指南获取                                             | 用于管理与安装部署open-eBackup镜像文件。                     |
 | Docker    | 18.09.0及后续版本      | 参考安装指南获取                                             | 用于管理与运行open-eBackup镜像和容器。                       |
 | Kubenetes | 1.23及后续版本         | 参考安装指南获取                                             | 用于管理与运行open-eBackup应用。                             |
