@@ -31,4 +31,5 @@ RUN bash /buildtools/common/install.sh \
 && rm -rf /buildtools /systemtools \
 && echo "if [ -f /etc/profile ];then" >> /root/.bashrc \
 && echo "source /etc/profile" >>  /root/.bashrc \
-&& echo "fi" >> /root/.bashrc
+&& echo "fi" >> /root/.bashrc \
+&& sed -i '/#endif/i #define LOOP_CTL_ADD  0x4C80 \n#define LOOP_CTL_REMOVE 0x4C81 \n#define LOOP_CTL_GET_FREE 0x4C82' /usr/include/linux/loop.h

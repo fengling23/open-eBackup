@@ -107,7 +107,7 @@ agent-application:
           pluginName: VirtualizationPlugin
         - appLabel: KubernetesCommon
           appValue: KubernetesCommon,KubernetesClusterCommon,KubernetesNamespaceCommon,KubernetesDatasetCommon
-          pluginName: VirtualizationPlugin
+          pluginName: GeneralDBPlugin
     - menuLabel: agent.application.menu.cloudplatform
       menuValue: Cloud Platform
       applications:
