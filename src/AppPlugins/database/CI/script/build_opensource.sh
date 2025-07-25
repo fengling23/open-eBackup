@@ -236,7 +236,7 @@ download_python3_pluginFrame() {
     if [ "${SYS_NAME}" = "AIX" ]; then
         # CI下载python安装包，这里只负责拷贝
         python3_aix_file=python3.pluginFrame.AIX.tar.gz
-        cp ${PYTHON_PLG_PKG_PATH}/${python3_aix_file} ${OUTPUT_PKG_PATH}/install
+        cp ${OPEN_OBLIGATION_ROOT_PATH}/Plugins/python3_pluginFrame/${python3_aix_file} ${OUTPUT_PKG_PATH}/install
         if [ $? -ne 0 ]; then
             echo "Copy aix python package failed."
             exit 1
@@ -300,6 +300,7 @@ copy_backint()
 copy_pack_file() {
     # 1.copy so file
     if [ ! -f ${DATABASE_PATH}/lib/libdatabase* ]; then
+        echo ${DATABASE_PATH}/lib/
         echo "The generaldb plugin so file cannot be found."
         exit 1
     else
