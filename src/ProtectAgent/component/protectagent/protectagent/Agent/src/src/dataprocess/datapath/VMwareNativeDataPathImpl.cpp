@@ -26,14 +26,9 @@
 #include "dataprocess/ioscheduler/IOTask.h"
 #include "dataprocess/ioscheduler/VMwareIOEngine.h"
 #include "dataprocess/ioscheduler/FileIOEngine.h"
-#include "dataprocess/ioscheduler/VmfsIO.h"
-#include "dataprocess/ioscheduler/Vmfs5IOEngine.h"
-#include "dataprocess/ioscheduler/Vmfs6IOEngine.h"
 #include "dataprocess/jobqosmanager/JobQosManager.h"
 #include "dataprocess/datapath/AsioDataMoverForBackup.h"
 #include "dataprocess/datapath/AsioDataMoverForRestore.h"
-
-using namespace NSVmfsIO;
 
 namespace {
 const mp_int32 COMPLETED_PROGRESS = 100;
@@ -61,6 +56,7 @@ const std::unordered_map<mp_uint32, std::string> TRANSPORT_MODE_MAP = {
 const mp_string TMP_VMWARE_DIR = "/tmp/vmware-root";
 const mp_int32 ROOT_UID = 0;
 const mp_int32 ROOT_GID = 0;
+const mp_string NAS_MNT_POINT = "/opt/advbackup/vmware/data/";
 }  // namespace
 
 VMwareNativeDataPathImpl::VMwareNativeDataPathImpl() : m_reader(nullptr), m_writer(nullptr)
@@ -700,6 +696,7 @@ mp_int32 VMwareNativeDataPathImpl::ParseDirtyRangesParams(Json::Value &msg)
             iRet,
             m_strTaskID.c_str(),
             m_strParentTaskID.c_str());
+        dirtyRanges.clear();
         return iRet;
     }
 
@@ -731,6 +728,37 @@ mp_int32 VMwareNativeDataPathImpl::ParseProtectEnvParams(Json::Value &bodyMsg, v
     return MP_SUCCESS;
 }
 
+mp_int32 VMwareNativeDataPathImpl::JsonArray2PhysicDirtyRangeArr(const Json::Value& dirtyRange, dirty_range& dr)
+{
+    if (m_protectType == VMWARE_VM_RECOVERY) {
+        return MP_SUCCESS;
+    }
+    static const mp_string strKeyPhysicRange = "physicRanges";
+    std::vector<Json::Value> jsonDirtyRanges;
+    mp_int32 iRet = CJsonUtils::GetJsonArrayJson(dirtyRange, strKeyPhysicRange, jsonDirtyRanges);
+    if (iRet != MP_SUCCESS) {
+        return iRet;
+    }
+    for (mp_size j = 0; j < jsonDirtyRanges.size(); j++) {
+        Json::Value physicDirtyRange = jsonDirtyRanges[j];
+        if (!physicDirtyRange.isObject()) {
+            ERRLOG("JsonArray2PhysicDirtyRangeArr: The element of array is not a Json object.");
+            physicDirtyRange.clear();
+            return ERROR_COMMON_INVALID_PARAM;
+        }
+        physic_dirty_range pdr;
+        GET_JSON_UINT64(physicDirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_LOGIC_START, pdr.logicStart);
+        GET_JSON_UINT64(physicDirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_PHYSIC_START, pdr.physicStart);
+        GET_JSON_UINT64(physicDirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH, pdr.length);
+        if (VerifyParamsSize(pdr.physicStart, MAX_DISK_SIZE, PARAM_KEY_VOLUME_DIRTYRANGE_START) == MP_FAILED ||
+            VerifyParamsSize(pdr.length, DT_DATA_BLOCK, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH) == MP_FAILED) {
+            return ERROR_COMMON_INVALID_PARAM;
+        }
+        dr.physicDirtyRanges.push_back(pdr);
+    }
+    return MP_SUCCESS;
+}
+
 mp_int32 VMwareNativeDataPathImpl::JsonArray2DirtyRangeArr(
     const std::vector<Json::Value> &jsonArr, std::vector<dirty_range> &dirtyRanges)
 {
@@ -741,19 +769,25 @@ mp_int32 VMwareNativeDataPathImpl::JsonArray2DirtyRangeArr(
 
         if (!dirtyRange.isObject()) {
             ERRLOG("JsonArray2DirtyRangeArr: The element of array is not a Json object.");
-            dirtyRanges.clear();
             return ERROR_COMMON_INVALID_PARAM;
-        } else {
-            dirty_range dr;
-            GET_JSON_UINT64(dirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_START, dr.start);
-            GET_JSON_UINT64(dirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH, dr.length);
-            if (VerifyParamsSize(dr.start, MAX_DISK_SIZE, PARAM_KEY_VOLUME_DIRTYRANGE_START) == MP_FAILED ||
-                VerifyParamsSize(dr.length, DT_DATA_BLOCK, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH) == MP_FAILED) {
-                return ERROR_COMMON_INVALID_PARAM;
-            }
-
-            dirtyRanges.push_back(dr);
         }
+        dirty_range dr;
+        GET_JSON_UINT64(dirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_START, dr.start);
+        GET_JSON_UINT64(dirtyRange, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH, dr.length);
+        mp_int32 iRet = JsonArray2PhysicDirtyRangeArr(dirtyRange, dr);
+        if (iRet != MP_SUCCESS) {
+            ERRLOG("Unable to parse physical dirty range attrs, ret: '%d', task '%s', parent task '%s'.",
+                   iRet,
+                   m_strTaskID.c_str(),
+                   m_strParentTaskID.c_str());
+            return iRet;
+        }
+        if (VerifyParamsSize(dr.start, MAX_DISK_SIZE, PARAM_KEY_VOLUME_DIRTYRANGE_START) == MP_FAILED ||
+            VerifyParamsSize(dr.length, DT_DATA_BLOCK, PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH) == MP_FAILED) {
+            return ERROR_COMMON_INVALID_PARAM;
+        }
+
+        dirtyRanges.push_back(dr);
     }
 
     return MP_SUCCESS;
@@ -801,19 +835,24 @@ mp_int32 VMwareNativeDataPathImpl::PkgJsonBody(Json::Value &jsonMsgBody)
     if (m_protectType == VMWARE_VM_BACKUP) {
         GET_JSON_ARRAY_STRING(jsonMsgBody, PARAM_KEY_VOLUME_DISK_DATASTORE_WWN, m_volumeInfo.datastoreWwn);
         GET_JSON_STRING(jsonMsgBody, PARAM_KEY_VMFSIO_FLAG, m_volumeInfo.vmfsIOFlag);
+        GET_JSON_STRING(jsonMsgBody, PARAM_KEY_CLOSE_DISK_FLAG, m_volumeInfo.closeDiskFlag);
         GET_JSON_STRING(jsonMsgBody, PARAM_KEY_VOLUME_DISK_MOUNT_PATH, m_volumeInfo.nasIOFlag);
         GET_JSON_STRING(jsonMsgBody, PARAM_KEY_VOLUME_DISK_RELATIVE_PATH, m_volumeInfo.strDiskRelativePath);
 
-        DBGLOG("Get paramters, strDiskPath: %s, strDiskRelativePath: %s, vmfsIOFlag: %s, nasIOFlag: %s, DatastoreWwn:, "
-               "strDiskMountPath: %s",
+        DBGLOG("Get paramters, strDiskPath: %s, strDiskRelativePath: %s, vmfsIOFlag: %s, closeDiskFlag: %s, nasIOFlag: "
+               "%s, DatastoreWwn:, "
+            "strDiskMountPath: %s",
             m_volumeInfo.strDiskPath.c_str(), m_volumeInfo.strDiskRelativePath.c_str(), m_volumeInfo.vmfsIOFlag.c_str(),
-            m_volumeInfo.nasIOFlag.c_str());
-        for (const auto &wwn : m_volumeInfo.datastoreWwn) {
+            m_volumeInfo.closeDiskFlag.c_str(), m_volumeInfo.nasIOFlag.c_str());
+        for (const auto& wwn : m_volumeInfo.datastoreWwn) {
             DBGLOG("wwn: %s", wwn.c_str());
         }
     }
     /* storage snapshot backup - END */
     GET_JSON_UINT64(jsonMsgBody, PARAM_KEY_VOLUME_DISKSIZE, m_volumeInfo.ulDiskSize);
+    if (jsonMsgBody.isMember(PARAM_KEY_VOLUME_LUN_DISKSIZE)) {
+        GET_JSON_UINT64(jsonMsgBody, PARAM_KEY_VOLUME_LUN_DISKSIZE, m_volumeInfo.ulLunDiskSize);
+    }
     GET_JSON_INT32(jsonMsgBody, PARAM_KEY_HOSTAGENT_SYSTEM_VIRT, m_systemVirt);
     if (jsonMsgBody.isMember(PARAM_KEY_VOLUME_DISKTYPE)) {
         GET_JSON_STRING(jsonMsgBody, PARAM_KEY_VOLUME_DISKTYPE, m_volumeInfo.strDiskType);
@@ -821,8 +860,9 @@ mp_int32 VMwareNativeDataPathImpl::PkgJsonBody(Json::Value &jsonMsgBody)
     if (jsonMsgBody.isMember(PARAM_KEY_VOLUME_WWN)) {
         GET_JSON_STRING(jsonMsgBody, PARAM_KEY_VOLUME_WWN, m_volumeInfo.strWwn);
     }
-    DBGLOG("disktype %s, wwn %s, task '%s', parent task '%s' size %ld.", m_volumeInfo.strDiskType.c_str(),
-        m_volumeInfo.strWwn.c_str(), m_strTaskID.c_str(), m_strParentTaskID.c_str(), m_volumeInfo.ulDiskSize);
+    DBGLOG("disktype %s, wwn %s, task '%s', parent task '%s' size %ld, lun size %ld.", m_volumeInfo.strDiskType.c_str(),
+        m_volumeInfo.strWwn.c_str(), m_strTaskID.c_str(), m_strParentTaskID.c_str(), m_volumeInfo.ulDiskSize,
+        m_volumeInfo.ulLunDiskSize);
 
     if (VerifyParamsSize(m_volumeInfo.ulDiskSize, MAX_DISK_SIZE, PARAM_KEY_VOLUME_DISKSIZE) == MP_FAILED) {
         return MP_FAILED;
@@ -933,11 +973,11 @@ mp_int32 VMwareNativeDataPathImpl::TryToOpenDisk(
     const mp_uint32 &openMode, const mp_uint64 &chunkSize, mp_string &tryTransMode, mp_string &errDesc)
 {
     INFOLOG("Begin to try to open disk with modes: '%s'.", tryTransMode.c_str());
-    if (m_diskType == "rdm") {
+    if (m_diskType == "rdm" || !m_volumeInfo.vmfsIOFlag.empty()) {
         mp_uint32 rdmOpenMode = (openMode == VMWAREDISK_FLAG_OPEN_READ_ONLY)?O_RDONLY:O_RDWR;
-        m_transportModeSelected = VMWARE_TRANSMODE_RDM;
+        m_transportModeSelected = m_diskType == "rdm" ? VMWARE_TRANSMODE_RDM : VMWARE_TRANSMODE_STORAGE_LUN;
         return m_spVMwareDiskApi->OpenDiskByLocalDevice(m_localDevicePath, rdmOpenMode,
-            m_diskType, m_volumeInfo.ulDiskSize);
+            m_diskType, m_volumeInfo.ulLunDiskSize, m_volumeInfo.ulDiskSize);
     }
     int iRet = m_spVMwareDiskApi->OpenDisk(m_volumeInfo.strDiskPath,
         m_vmProtectionParams.vmInfo.strSnapshotRef,
@@ -1044,10 +1084,10 @@ mp_int32 VMwareNativeDataPathImpl::TryToOpenDiskForAfsBitmap(const std::shared_p
     const mp_uint32 &openMode, const mp_uint64 &chunkSize, mp_string &tryTransMode, mp_string &errDesc)
 {
     INFOLOG("Begin to try to open disk for afs bitmap with modes: '%s'.", tryTransMode.c_str());
-    if (m_diskType == "rdm") {
+    if (m_diskType == "rdm" || !m_volumeInfo.vmfsIOFlag.empty()) {
         mp_uint32 rdmOpenMode = (openMode == VMWAREDISK_FLAG_OPEN_READ_ONLY)?O_RDONLY:O_RDWR;
         return diskApi->OpenDiskByLocalDevice(m_localDevicePath, rdmOpenMode,
-            m_diskType, m_volumeInfo.ulDiskSize);
+            m_diskType, m_volumeInfo.ulLunDiskSize, m_volumeInfo.ulDiskSize);
     }
     int iRet = diskApi->OpenDisk(m_volumeInfo.strDiskPath,
         m_vmProtectionParams.vmInfo.strSnapshotRef,
@@ -1179,25 +1219,24 @@ mp_int32 VMwareNativeDataPathImpl::CloseDisk()
     }
     m_joinableThrs.clear();
 
-    if ((!m_volumeInfo.vmfsIOFlag.empty() || !m_volumeInfo.nasIOFlag.empty()) &&
-        m_spVMwareDiskApi == nullptr) {
-        INFOLOG("Vmware disk api not inited, no need to close in storage san access mode.");
-    } else {
-        if (m_spVMwareDiskApi == nullptr) {
-            COMMLOG(OS_LOG_ERROR,
+    if (!m_volumeInfo.nasIOFlag.empty() && m_spVMwareDiskApi == nullptr) {
+        INFOLOG("Vmware disk api not inited, no need to close in storage nas access mode.");
+        return MP_SUCCESS;
+    }
+    if (m_spVMwareDiskApi == nullptr) {
+        COMMLOG(OS_LOG_ERROR,
                 "CloseDisk: The VMwareDiskApi is not inited!,task '%s', parent task '%s'.",
                 m_strTaskID.c_str(),
                 m_strParentTaskID.c_str());
-            return vSphereErrorCodeInternalError;
-        }
+        return vSphereErrorCodeInternalError;
+    }
 
-        mp_string strErrDesc;
-        if (m_spVMwareDiskApi->CloseDisk(strErrDesc) != VIX_OK) {
-            ERRLOG("CloseDisk: Close disk failed, task '%s', parent task '%s'.",
-                m_strTaskID.c_str(),
-                m_strParentTaskID.c_str());
-            return DMVMWareErrorCodeInternalError;
-        }
+    mp_string strErrDesc;
+    if (m_spVMwareDiskApi->CloseDisk(strErrDesc) != VIX_OK) {
+        ERRLOG("CloseDisk: Close disk failed, task '%s', parent task '%s'.",
+               m_strTaskID.c_str(),
+               m_strParentTaskID.c_str());
+        return DMVMWareErrorCodeInternalError;
     }
     return MP_SUCCESS;
 }
@@ -1360,7 +1399,8 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeDataBlockBackup(Json::Value &body
     }
 
     // 设置备份任务的读写端，读为VMware，写为备份存储
-    if (m_iDirtyRangeSize != 0 && m_spVMwareDiskApi == nullptr && m_volumeInfo.vmfsIOFlag.empty()) {
+    if (m_iDirtyRangeSize != 0 && m_spVMwareDiskApi == nullptr && m_volumeInfo.vmfsIOFlag.empty() &&
+        m_volumeInfo.nasIOFlag.empty()) {
         strError = "VMware native datablock backup : product has not been initialized";
         ERRLOG("Product has not been initialized, task '%s', parent task '%s'.",
             m_strTaskID.c_str(),
@@ -1368,13 +1408,7 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeDataBlockBackup(Json::Value &body
         return MP_FAILED;
     }
 
-    if (m_volumeInfo.vmfsIOFlag == "vmfsio") {
-        m_reader = CreateVmfsIOEngine();
-        if (m_reader == nullptr) {
-            ERRLOG("Create vmfsio failed.");
-            return MP_FAILED;
-        }
-    } else if (!m_volumeInfo.nasIOFlag.empty()) {
+    if (!m_volumeInfo.nasIOFlag.empty()) {
         // VMWARE_VM_RECOVERY for here need to read from NFS.
         m_reader = std::make_shared<FileIOEngine>(m_volumeInfo, VMWARE_VM_NFS_BACKUP, m_snapType);
     } else {
@@ -1387,29 +1421,6 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeDataBlockBackup(Json::Value &body
     m_joinableThrs.push_back(std::thread(&VMwareNativeDataPathImpl::ProcessDiskBlocks, this));
 
     return MP_SUCCESS;
-}
-
-std::shared_ptr<IOEngine> VMwareNativeDataPathImpl::CreateVmfsIOEngine()
-{
-    m_vmfsio = std::make_shared<VmfsIO>(m_volumeInfo.datastoreWwn);
-    if (m_vmfsio->Init() != MP_SUCCESS) {
-        ERRLOG("Initialize vmfsio engine failed, disk: %s, task '%s', parent task '%s'.",
-            m_volumeInfo.strDiskRelativePath.c_str(),
-            m_strTaskID.c_str(),
-            m_strParentTaskID.c_str());
-        return nullptr;
-    }
-
-    VmfsVerT vmfsVer = m_vmfsio->GetVmfsVersion();
-    if (vmfsVer == VmfsVerT::VMFS5) {
-        auto reader = std::make_shared<Vmfs5IOEngine>(m_vmfsio->GetVmfsHandler(), m_volumeInfo, m_protectType);
-        return reader;
-    } else {
-        auto reader = std::make_shared<Vmfs6IOEngine>(m_vmfsio->GetVmfs6Handler(), m_volumeInfo, m_protectType);
-        return reader;
-    }
-
-    return nullptr;
 }
 
 mp_int32 VMwareNativeDataPathImpl::VMwareNativeBackupCloseDisk()
@@ -1425,21 +1436,28 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeBackupCloseDisk()
 }
 
 
-bool VMwareNativeDataPathImpl::IsRDMDisk()
+bool VMwareNativeDataPathImpl::IsNeedGetLocalDiskPath()
 {
-    INFOLOG("disk type is '%s', task '%s', parent task '%s'.",
+    INFOLOG("disk type is '%s', task '%s', parent task '%s', vmfsIOFlag '%s'.",
             m_volumeInfo.strDiskType.c_str(),
             m_strTaskID.c_str(),
-            m_strParentTaskID.c_str());
-    if (m_volumeInfo.strDiskType == "rdm") {
+            m_strParentTaskID.c_str(),
+            m_volumeInfo.vmfsIOFlag.c_str());
+    if (m_volumeInfo.strDiskType == "rdm" || !m_volumeInfo.vmfsIOFlag.empty()) {
         m_diskType = m_volumeInfo.strDiskType;
         return true;
     }
     return false;
 }
 
-mp_int32 VMwareNativeDataPathImpl::GetLocalDevicePathByWwn(const mp_string &wwn, mp_string &localDevicePath)
+mp_int32 VMwareNativeDataPathImpl::GetLocalDevicePathByWwn(mp_string &localDevicePath)
 {
+    std::string wwn = m_volumeInfo.strDiskType == "rdm" ? m_volumeInfo.strWwn : m_volumeInfo.datastoreWwn[0];
+    if (wwn.empty()) {
+        ERRLOG("GetLocalDevicePathByWwn wwn is empty.");
+        return MP_FAILED;
+    }
+    INFOLOG("GetLocalDevicePathByWwn wwn is %s", wwn.c_str());
     mp_int32 iRet;
     mp_string cmdQueryDeviceByWwn = "ls /dev/disk/by-id | grep " + wwn;
     std::vector<mp_string> vecDeviceInfo;
@@ -1481,10 +1499,8 @@ mp_int32 VMwareNativeDataPathImpl::GetLocalDevicePathByWwn(const mp_string &wwn,
             return MP_SUCCESS;
         }
     }
-    INFOLOG("GetLocalDevicePathByWwn failed, wwn is %s, task '%s', parent task '%s'.",
-            wwn.c_str(),
-            m_strTaskID.c_str(),
-            m_strParentTaskID.c_str());
+    ERRLOG("GetLocalDevicePathByWwn failed, wwn is %s, task '%s', parent task '%s'.", wwn.c_str(), m_strTaskID.c_str(),
+        m_strParentTaskID.c_str());
     return MP_FAILED;
 }
 
@@ -1561,6 +1577,13 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeBackupOpenDisk(Json::Value &bodyM
 
     // open disk
     if (!m_isDiskOpened) {
+        if (IsNeedGetLocalDiskPath() && GetLocalDevicePathByWwn(m_localDevicePath) != MP_SUCCESS) {
+            ERRLOG("Unable to Get local device by wwn, diskId '%s', task '%s', parent task '%s'.",
+                   m_volumeInfo.strDiskID.c_str(),
+                   m_strTaskID.c_str(),
+                   m_strParentTaskID.c_str());
+            return MP_FAILED;
+        }
         mp_int32 openMode = (m_protectType == VMWARE_VM_BACKUP) ? VMWAREDISK_FLAG_OPEN_READ_ONLY
                                                                 : VMWAREDISK_FLAG_OPEN_READ_WRITE;
         if (OpenDisk(openMode) != MP_SUCCESS) {
@@ -1571,34 +1594,24 @@ mp_int32 VMwareNativeDataPathImpl::VMwareNativeBackupOpenDisk(Json::Value &bodyM
             return MP_FAILED;
         }
         m_isDiskOpened = true;
-        // RDM disk
-        if (IsRDMDisk()) {
-            INFOLOG("disk is rdm disk, task '%s', parent task '%s'.",
-                    m_strTaskID.c_str(),
-                    m_strParentTaskID.c_str());
-            if (GetLocalDevicePathByWwn(m_volumeInfo.strWwn, m_localDevicePath) != MP_SUCCESS) {
-                ERRLOG("Unable to Get local device by wwn, diskId '%s', task '%s', parent task '%s'.",
-                       m_volumeInfo.strDiskID.c_str(),
-                       m_strTaskID.c_str(),
-                       m_strParentTaskID.c_str());
-                return MP_FAILED;
-            }
-        }
     }
 
     // Query Allocated Blocks
-    if (m_isDiskOpened) {
-        if (m_spVMwareDiskApi->QueryAllocatedBlocks(bodyMsg) != MP_SUCCESS) {
-            ERRLOG("Unable to query allocated blocks disk '%s', task '%s', parent task '%s'.",
-                m_volumeInfo.strDiskID.c_str(),
-                m_strTaskID.c_str(),
-                m_strParentTaskID.c_str());
-            return MP_FAILED;
+    if (m_spVMwareDiskApi->QueryAllocatedBlocks(bodyMsg) != MP_SUCCESS) {
+        ERRLOG("Unable to query allocated blocks disk '%s', task '%s', parent task '%s'.",
+               m_volumeInfo.strDiskID.c_str(),
+               m_strTaskID.c_str(),
+               m_strParentTaskID.c_str());
+        if (!m_volumeInfo.closeDiskFlag.empty()) {
+            CloseDisk();
+            m_isDiskOpened = false;
         }
-    } else {
         return MP_FAILED;
     }
-
+    if (!m_volumeInfo.closeDiskFlag.empty()) {
+        CloseDisk();
+        m_isDiskOpened = false;
+    }
     return MP_SUCCESS;
 }
 
@@ -1769,10 +1782,7 @@ bool VMwareNativeDataPathImpl::FillDiskHandleParams(
     handle.m_diskBitmapPath = nfsMountPoint + info.m_taskID + PATH_SEPARATOR + info.m_diskID;
 
     std::shared_ptr<IOEngine> reader;
-    if ((m_volumeInfo.vmfsIOFlag == "vmfsio")) {
-        INFOLOG("The vmfsio volume backup.");
-        reader = CreateVmfsIOEngine();
-    } else if (!m_volumeInfo.nasIOFlag.empty()) {
+    if (!m_volumeInfo.nasIOFlag.empty()) {
         INFOLOG("The nasIOFlag volume backup.");
         reader = std::make_shared<FileIOEngine>(m_volumeInfo, VMWARE_VM_NFS_BACKUP, m_snapType);
     } else {
@@ -1804,11 +1814,10 @@ void VMwareNativeDataPathImpl::CloseAllDisksForAfsBitmap(const std::vector<DiskH
 
 mp_int32 VMwareNativeDataPathImpl::GetDevicePathForRdm()
 {
-    if (!IsRDMDisk()) {
+    if (!IsNeedGetLocalDiskPath()) {
         return MP_SUCCESS;
     }
-    INFOLOG("disk is rdm disk, task '%s', parent task '%s'.", m_strTaskID.c_str(), m_strParentTaskID.c_str());
-    if (GetLocalDevicePathByWwn(m_volumeInfo.strWwn, m_localDevicePath) != MP_SUCCESS) {
+    if (GetLocalDevicePathByWwn(m_localDevicePath) != MP_SUCCESS) {
         ERRLOG("Unable to Get local device by wwn, diskId '%s', task '%s', parent task '%s'.",
             m_volumeInfo.strDiskID.c_str(),
             m_strTaskID.c_str(),
@@ -1829,7 +1838,7 @@ mp_int32 VMwareNativeDataPathImpl::OpenDisksForAfsBitmap(
             return MP_FAILED;
         }
         std::shared_ptr<VMwareDiskApi> diskApi;
-        if (!m_volumeInfo.nasIOFlag.empty() || !m_volumeInfo.vmfsIOFlag.empty()) {
+        if (!m_volumeInfo.nasIOFlag.empty()) {
             INFOLOG("Storage nas access");
         } else {
             if (OpenDiskForAfsBitmapInner(diskApi) != MP_SUCCESS) {
@@ -1957,12 +1966,15 @@ mp_int32 VMwareNativeDataPathImpl::PrepareProcessPreJob(Json::Value &bodyMsg, mp
         if (ParseExcludeDataParams(bodyMsg, info) == MP_SUCCESS && info.IsEnableDeleted()) {
             m_volumeInfo.dataExclude = info;
         }
+    // 当前恢复仅支持已删除文件排除
+    } else if (m_protectType == VMWARE_VM_RECOVERY) {
+        m_volumeInfo.dataExclude.m_deletedFiles = true;
     }
 
     // RDM disk
-    if (IsRDMDisk()) {
+    if (IsNeedGetLocalDiskPath()) {
         INFOLOG("disk is rdm disk, task '%s', parent task '%s'.", m_strTaskID.c_str(), m_strParentTaskID.c_str());
-        if (GetLocalDevicePathByWwn(m_volumeInfo.strWwn, m_localDevicePath) != MP_SUCCESS) {
+        if (GetLocalDevicePathByWwn(m_localDevicePath) != MP_SUCCESS) {
             ERRLOG("Unable to Get local device by wwn, diskId '%s', task '%s', parent task '%s'.",
                 m_volumeInfo.strDiskID.c_str(), m_strTaskID.c_str(), m_strParentTaskID.c_str());
             return MP_FAILED;
@@ -2000,11 +2012,6 @@ mp_int32 VMwareNativeDataPathImpl::PrepareProcess(Json::Value &bodyMsg, mp_strin
         m_isDiskOpened = true;
         m_transportModeSelected = VMWARE_TRANSMODE_STORAGE_NAS;
         INFOLOG("Storage nas access, set transport mode to '%s', taskId: %s, parent task id: %s",
-            m_transportModeSelected.c_str(), m_strTaskID.c_str(), m_strParentTaskID.c_str());
-    } else if (!m_volumeInfo.vmfsIOFlag.empty()) {
-        m_isDiskOpened = true;
-        m_transportModeSelected = VMWARE_TRANSMODE_STORAGE_LUN;
-        INFOLOG("Storage lun access, set transport mode to '%s', taskId: %s, parent task id: %s",
             m_transportModeSelected.c_str(), m_strTaskID.c_str(), m_strParentTaskID.c_str());
     } else {
         INFOLOG(
@@ -2073,21 +2080,27 @@ mp_int32 VMwareNativeDataPathImpl::ProcessDiskBlocksStart(
         if (m_exitFlag == true) {
             break;
         }
+        mp_uint64 diskSize = m_volumeInfo.vmfsIOFlag.empty() ? m_volumeInfo.ulDiskSize : m_volumeInfo.ulLunDiskSize;
 
         mp_uint64 bufSize = VMWARE_DATABLOCK_SIZE;
-        if (m_volumeInfo.ulDiskSize <= it->start) {
+        if (diskSize <= it->start) {
             ERRLOG("Invalid dirty range, disk size: '%llu', but IO offset: '%llu'", m_volumeInfo.ulDiskSize, it->start);
             break;
         }
-        if (m_volumeInfo.ulDiskSize < (it->start + VMWARE_DATABLOCK_SIZE)) {
+        if (diskSize < (it->start + VMWARE_DATABLOCK_SIZE)) {
             bufSize = m_volumeInfo.ulDiskSize - it->start;
             INFOLOG("The block that start '%llu' is small than '%d'", it->start, VMWARE_DATABLOCK_SIZE);
         }
 
         /* goNext用于标记能否继续往调度器中添加任务，如果不能则重新加入进行重试 */
-        std::shared_ptr<IOTask> task = std::make_shared<IOTask>(m_protectType, it->start, bufSize);
+        std::shared_ptr<IOTask> task =
+            std::make_shared<IOTask>(m_protectType, m_snapType, it->start, bufSize, it->physicDirtyRanges);
         task->Reader(m_reader);
         task->Writer(m_writer);
+        if (!m_volumeInfo.vmfsIOFlag.empty()) {
+            task->SetIsStorageLun(true);
+        }
+
         bool goNext = ExecIOTask(ts, task, nTasks, failure, jobThrsNum);
         if (goNext) {
             if (m_isQosLimitSpeed) {
@@ -2230,17 +2243,23 @@ void VMwareNativeDataPathImpl::PreFillDiskHandleParams(DiskHandleInfo &handle)
     (void)CConfigXmlParser::GetInstance().GetValueUint64(CFG_DATAPROCESS_SECTION, CFG_CHUNK_SIZE, chunkSize);
     handle.m_trunkSize = chunkSize;
 
-    const mp_string nfsMountPoint = "/opt/advbackup/vmware/data/";
-    handle.m_diskBitmapPath = nfsMountPoint + m_volumeInfo.strTaskID + PATH_SEPARATOR + m_volumeInfo.strDiskID;
+    if (m_protectType == VMWARE_VM_BACKUP) {
+        handle.m_diskBitmapPath = NAS_MNT_POINT + m_volumeInfo.strTaskID + PATH_SEPARATOR + m_volumeInfo.strDiskID;
+    } else if (m_protectType == VMWARE_VM_RECOVERY) {
+        handle.m_diskBitmapPath = NAS_MNT_POINT + m_volumeInfo.strTaskID + PATH_SEPARATOR +
+            m_volumeInfo.strBackupedDiskID;
+    } else {
+        ERRLOG("Invalid protect type: '%d'", m_protectType);
+    }
+
     handle.m_reader = m_reader;
     handle.m_diskApi = m_spVMwareDiskApi;
 }
 
-void VMwareNativeDataPathImpl::FilterAfsBitmapForBackup(AfsProcess &afs, DiskHandleInfo& info)
+void VMwareNativeDataPathImpl::FilterAfsBitmap(AfsProcess &afs, DiskHandleInfo& info)
 {
-    INFOLOG("Enter FilterAfsBitmapForBackup, blocks: %d", m_volumeInfo.vecDirtyRange.size());
+    INFOLOG("Enter FilterAfsBitmap, blocks: %d", m_volumeInfo.vecDirtyRange.size());
     size_t ogrBlocks = m_volumeInfo.vecDirtyRange.size();
-    PreFillDiskHandleParams(info);
     std::vector<tag_dirty_range_info> newDr;
     int32_t ret = afs.GetDiskFilterDirtyRanges(m_volumeInfo.vecDirtyRange, info, m_volumeInfo.dataExclude, newDr);
     if (ret != MP_SUCCESS) {
@@ -2264,10 +2283,20 @@ void VMwareNativeDataPathImpl::FilterDiskBitmap()
 {
     AfsProcess afs;
     DiskHandleInfo info;
-    bool enAbleAfs = (m_protectType == VMWARE_VM_BACKUP) && (m_volumeInfo.dataExclude.IsEnableDeleted());
+    PreFillDiskHandleParams(info);
+    AfsProcess tmpAfs;
+    std::string bitmapFile = tmpAfs.GetBitmapFile(info, AfsBitmapType::FreeBitmap);
+    INFOLOG("Set bitmapFile to be chekced:,  '%s'", bitmapFile.c_str());
+    bool enAbleAfs = (!bitmapFile.empty() && CMpFile::FileExist(bitmapFile));
+    if (m_protectType == VMWARE_VM_BACKUP && !m_volumeInfo.dataExclude.IsEnableDeleted()) {
+        if (CMpFile::FileExist(bitmapFile)) {
+            CMpFile::DeleteAllFileInPath(bitmapFile);
+            enAbleAfs = false;
+        }
+    }
     if (enAbleAfs) {
         INFOLOG("The InvalidDataReduction is anable.");
-        FilterAfsBitmapForBackup(afs, info);
+        FilterAfsBitmap(afs, info);
     }
 }
 

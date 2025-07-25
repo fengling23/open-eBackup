@@ -484,7 +484,7 @@ mp_int32 AppProtectService::MountType(const mp_string &lanFreeSwitch, AppProtect
     std::vector<mp_string> dtbMountPoints;
     AppProtect::PrepareFileSystem mountHandler;
     if (lanFreeSwitch == "true") {
-        mp_int32 iRet = mountHandler.MountDataturboFileSystem(param, mountPoints, dtbMountPoints);
+        mp_int32 iRet = mountHandler.TryMountDataturboFileSystem(param, mountPoints, dtbMountPoints);
         if (iRet == MP_SUCCESS) {
             ClearString(param.authPwd);
             INFOLOG("Mount dataturbo file system info success");

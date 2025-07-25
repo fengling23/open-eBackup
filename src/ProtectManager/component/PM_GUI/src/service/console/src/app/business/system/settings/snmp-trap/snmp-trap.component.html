@@ -103,7 +103,7 @@
                 <lv-form-label [lvRequired]="formGroup.value.authProtocol !='None'">
                   {{authProtocol}}
                   <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_auth_protocol_label'|i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -122,7 +122,7 @@
                   <div class="form-control-input">
                     <aui-inupt-with-eye formControlName="authPwd" [lvPasteAllowed]="false" (focus)="focusAuthPwd()"
                       [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft"
-                      lvTooltipTheme="light">
+                      >
                     </aui-inupt-with-eye>
                   </div>
                 </lv-form-control>
@@ -134,7 +134,7 @@
                   <div class="form-control-input">
                     <aui-inupt-with-eye formControlName="authConfirmPwd" [lvPasteAllowed]="false"
                       (focus)="focusAuthConfirmPwd()" [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus"
-                      lvTooltipPosition="topLeft" lvTooltipTheme="light"></aui-inupt-with-eye>
+                      lvTooltipPosition="topLeft" ></aui-inupt-with-eye>
                   </div>
                 </lv-form-control>
               </lv-form-item>
@@ -145,7 +145,7 @@
                   [lvRequired]="formGroup.value.authProtocol !='None' && formGroup.value.encryptProtocol !='None'">
                   {{encryptProtocol}}
                   <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_encrypted_protocol_label'|i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -165,7 +165,7 @@
                   <div class="form-control-input">
                     <aui-inupt-with-eye formControlName="encryptPwd" [lvPasteAllowed]="false"
                       (focus)="focusEncryptPwd()" [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus"
-                      lvTooltipPosition="topLeft" lvTooltipTheme="light">
+                      lvTooltipPosition="topLeft" >
                     </aui-inupt-with-eye>
                   </div>
                 </lv-form-control>
@@ -177,7 +177,7 @@
                   <div class="form-control-input">
                     <aui-inupt-with-eye formControlName="encryptConfirmPwd" [lvPasteAllowed]="false"
                       (focus)="focusEncryptConfirmPwd()" [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus"
-                      lvTooltipPosition="topLeft" lvTooltipTheme="light"></aui-inupt-with-eye>
+                      lvTooltipPosition="topLeft" ></aui-inupt-with-eye>
                   </div>
                 </lv-form-control>
               </lv-form-item>
@@ -191,7 +191,7 @@
                 <lv-form-label>{{contextEngineId}}</lv-form-label>
                 <lv-form-control [lvErrorTip]="contextEngineIdErrorTip">
                   <input lv-input type="text" formControlName="contextEngineId" class="form-control-input"
-                    lv-tooltip="{{'system_engineid_invalid_label'|i18n}}" lvTooltipTheme="light"
+                    lv-tooltip="{{'system_engineid_invalid_label'|i18n}}"
                     lvTooltipPosition="topLeft" />
                 </lv-form-control>
               </lv-form-item>
@@ -215,14 +215,14 @@
                 <lv-form-label lvRequired>
                     {{communityLabel}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{ 'common_community_tips_label'|i18n }}"
-                       lvTooltipPosition="topLeft" lvTooltipTheme="light" class="configform-constraint"
+                       lvTooltipPosition="topLeft"  class="configform-constraint"
                        lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]='securityNameV2CErrorTip'>
                   <div class="form-control-input">
                     <aui-inupt-with-eye formControlName="securityNameV2C" [lvPasteAllowed]="false"
                       (focus)="hasNewSecurityNameV2CHandle()" [lv-tooltip]="communityTipTpl" lvTooltipTrigger="focus"
-                      lvTooltipPosition="topLeft" lvTooltipTheme="light"></aui-inupt-with-eye>
+                      lvTooltipPosition="topLeft" ></aui-inupt-with-eye>
                   </div>
                 </lv-form-control>
               </lv-form-item>

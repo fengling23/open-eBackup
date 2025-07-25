@@ -20,7 +20,7 @@ from kingbase.common.const import KbConst
 from kingbase.common.kb_exception import ErrCodeException
 from kingbase.common.models import RestoreProgress
 from kingbase.common.util.kb_decorators import restore_exception_decorator
-from kingbase.common.util.resource_util import get_sys_rman_configuration_item
+from kingbase.common.util.resource_util import get_sys_rman_configuration_item, get_value_in_copy_extend_info
 from kingbase.restore.kb_restore_base import RestoreBase
 from kingbase.restore.kb_restore_process import KingbaseRestoreProcess
 from kingbase.restore.kb_restore_service import KingbaseRestoreService
@@ -61,12 +61,12 @@ class PitrRestore(RestoreBase):
             raise Exception("The copies value in the param file is empty or does not exist")
         # 全量副本挂载路径
         copy_mount_path = KingbaseRestoreService.get_copy_mount_paths(
-            copies[0], RepositoryDataTypeEnum.DATA_REPOSITORY.value)[0]
+            copies[-2], RepositoryDataTypeEnum.DATA_REPOSITORY.value)[0]
         # 主节点或单机备份配置文件
         tgt_role = KingbaseRestoreService.get_current_node_role(self.job_dict)
 
         # 区分新老副本
-        new_copy = copies[0].get("extendInfo", {}).get("new_copy")
+        new_copy = get_value_in_copy_extend_info(copies[0], "new_copy")
         if new_copy == KbConst.IS_NEW_COPY:
             LOGGER.info("Current copy is new.")
             repo_path = get_sys_rman_configuration_item(db_install_path, self.pid)

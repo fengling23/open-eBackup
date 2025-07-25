@@ -143,6 +143,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 };
 
 ScanTest::ScanTest(const ScanConfig& scanConfig) : Scanner(scanConfig) {};
@@ -170,6 +171,11 @@ SCANNER_STATUS ScanTest::GetStatus() {
 ScanStatistics ScanTest::GetStatistics() {
     ScanStatistics scanStats {};
     return scanStats;
+}
+
+ErrRecorder ScanTest::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
 }
 
 static void Stub_AddNewJob_SUCCESS(ActionResult& returnValue, void *obj)

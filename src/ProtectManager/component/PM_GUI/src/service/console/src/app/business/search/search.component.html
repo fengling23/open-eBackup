@@ -24,7 +24,7 @@
       <div class="global-search-btn" (click)="advanceSearch()">
         <i lv-icon="aui-icon-global-search"></i>
       </div>
-      <i lv-icon="aui-icon-help" [lv-tooltip]="contentTemplate" lvTooltipTheme="light" lvTooltipPosition="right"
+      <i lv-icon="aui-icon-help" [lv-tooltip]="contentTemplate"  lvTooltipPosition="right"
         lvTooltipClassName="searchTool" class="configform-constraint search-help" lvColorState="true"></i>
       <ng-template #contentTemplate>
         <span style="width: 330px;">{{'search_tip_label' | i18n}}</span>

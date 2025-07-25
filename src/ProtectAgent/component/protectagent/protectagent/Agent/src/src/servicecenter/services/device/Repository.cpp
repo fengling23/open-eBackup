@@ -55,10 +55,10 @@ mp_int32 Repository::Mount(PluginJobData &data, StorageRepository &stRep,
     PrepareFileSystem mountHandler;
     param.isDeduptionOn = IsDataturboMount(data);
     mp_bool ipLinkCondition = param.isDeduptionOn && ClusterSelectStorage(param.esn, data.appType) &&
-                            ((stRep.repositoryType == RepositoryDataType::type::DATA_REPOSITORY) ||
-                            (stRep.repositoryType == RepositoryDataType::type::LOG_REPOSITORY));
-    if (!data.IsSanClientMount() && (param.isFcOn || ipLinkCondition)) {  // 若开启源端重删功能，则使用源端重删方式挂载
-        mp_int32 iRet = mountHandler.MountDataturboFileSystem(param, mountPoints, dtbMountPoints);
+        IsRepositoryNeedDataturboMount(param);
+    if (!data.IsSanClientMount() && (param.isFcOn || ipLinkCondition)) {
+        // 若开启源端重删功能，则使用源端重删方式挂载
+        mp_int32 iRet = mountHandler.TryMountDataturboFileSystem(param, mountPoints, dtbMountPoints);
         if (iRet == MP_SUCCESS) {
             ClearPwd(param);
             InsertMountPoint(data, stRep, mountPoints);
@@ -89,6 +89,26 @@ mp_int32 Repository::Mount(PluginJobData &data, StorageRepository &stRep,
     }
     InsertMountPoint(data, stRep, mountPoints);
     return AssembleRepository(data, stRep, jsonRep_new);
+}
+
+bool Repository::IsRepositoryNeedDataturboMount(const MountNasParam &param)
+{
+    mp_bool allDataTurboMountEnable = MP_FALSE;
+    if (CConfigXmlParser::GetInstance().GetValueBool(
+        CFG_MOUNT_SECTION, CFG_MOUNT_ALL_DATATURBO_ENABLE_OPTION, allDataTurboMountEnable) != MP_SUCCESS) {
+        WARNLOG("Get all dataturbo enable fail.");
+    }
+    if (allDataTurboMountEnable == MP_TRUE) {
+        DBGLOG("All repo use dataturbo mount.");
+        return true;
+    }
+    DBGLOG("Repository type is %s.", param.repositoryType.c_str());
+    // 未配置all_dataturbo_mount_option时保持原有逻辑
+    if ((MainJobType)param.taskType == MainJobType::BACKUP_JOB &&
+        (param.repositoryType == "data" || param.repositoryType == "log")) {
+        return true;
+    }
+    return false;
 }
 
 mp_void Repository::ModifyParam(MountNasParam &param)
@@ -394,7 +414,6 @@ mp_int32 Repository::GetMountNasParam(MountNasParam& param, const PluginJobData 
         ERRLOG("Get Mount nas file system ip failed");
         return MP_FAILED;
     }
-    GetParamFromRepoExtenInfo(param, stRep);
 
     param.authKey = stRep.auth.authkey;
     param.authPwd = stRep.auth.authPwd;
@@ -403,9 +422,8 @@ mp_int32 Repository::GetMountNasParam(MountNasParam& param, const PluginJobData 
     mp_int32 taskType = 0; // Default taskType=UNDEFINE
     CJsonUtils::GetJsonInt32(data.param, "taskType", taskType);
     param.taskType = taskType;
-#ifdef WIN32
     GetCopyFormat(param, data, stRep);
-#else
+#ifndef WIN32
     mp_string runPluginName;
     mp_int32 iRet = ExternalPluginManager::GetInstance().GetPluginNameByAppType(data.appType, runPluginName);
     if (iRet != MP_SUCCESS) {
@@ -512,15 +530,23 @@ mp_int32 Repository::AssembleRemoteHost(const std::set<mp_string>& availStorageI
 
 mp_bool Repository::IsDataturboMount(PluginJobData &data)
 {
+    mp_bool allDataTurboMountEnable = MP_FALSE;
+    if (CConfigXmlParser::GetInstance().GetValueBool(
+        CFG_MOUNT_SECTION, CFG_MOUNT_ALL_DATATURBO_ENABLE_OPTION, allDataTurboMountEnable) != MP_SUCCESS) {
+        WARNLOG("Get all dataturbo enable fail.");
+    }
+
     if (data.param.isMember("taskParams") && data.param["taskParams"].isMember("dataLayout")) {
         if (data.param["taskParams"]["dataLayout"].isMember("srcDeduption") &&
             data.param["taskParams"]["dataLayout"]["srcDeduption"].isBool()) {
             if (data.param["taskParams"]["dataLayout"]["srcDeduption"].asBool()) {
+                data.param["extendInfo"]["srcDeduption"] = (allDataTurboMountEnable == MP_TRUE);
                 data.param["taskParams"]["dataLayout"]["extendInfo"]["srcDeduption"] = true;
                 DBGLOG("This backup need use dataturbo mount.");
                 return MP_TRUE;
             }
         }
+        data.param["extendInfo"]["srcDeduption"] = false;
         data.param["taskParams"]["dataLayout"]["extendInfo"]["srcDeduption"] = false;
     }
     DBGLOG("This backup do not need use dataturbo mount.");

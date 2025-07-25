@@ -12,6 +12,7 @@ rem MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 rem
 rem @echo on
 setlocal EnableDelayedExpansion
+set open_source_obligation_path=%1
 set Drive=%~d0
 set CurBatPath=%~dp0
 echo CurBatPath is %CurBatPath%
@@ -19,32 +20,22 @@ echo CurBatPath is %CurBatPath%
 set PLUGIN_PATH=%CurBatPath%..\..\..\
 set Ext_Pkg=%CurBatPath%..\..\..\Ext_pkg
 echo PLUGIN_PATH is %PLUGIN_PATH%
-if "%Module_Branch%" == "" (
-    set Module_Branch=master_OceanProtect_DataBackup_1.6.0_smoke
-)
+
 rem create windows compile folder
 cd "%CurBatPath%"
 @REM if exist %PLUGIN_PATH%Windows_Compile  rd /S /Q "%PLUGIN_PATH%Windows_Compile"
-IF not EXIST %PLUGIN_PATH%AppPlugins_NAS\Windows_Compile\plugins   MKDIR  %PLUGIN_PATH%AppPlugins_NAS\Windows_Compile\plugins
-cd %PLUGIN_PATH%AppPlugins_NAS\framework\build\
-call build.bat
+IF not EXIST %PLUGIN_PATH%Windows_Compile\AppPlugins   MKDIR  %PLUGIN_PATH%Windows_Compile\AppPlugins
+cd %PLUGIN_PATH%framework\build\
+call build.bat %open_source_obligation_path%
 cd "%CurBatPath%"
 @REM pause
 @REM rem Copy external pkg
 @REM if exist %PLUGIN_PATH%Windows_Compile  rd /S /Q "%PLUGIN_PATH%Windows_Compile"
-IF not EXIST %PLUGIN_PATH%Windows_Compile   MKDIR  %PLUGIN_PATH%Windows_Compile
-xcopy /y /e %PLUGIN_PATH%AppPlugins_NAS\Windows_Compile  %PLUGIN_PATH%Windows_Compile
-IF not EXIST %PLUGIN_PATH%Windows_Compile\plugins   MKDIR  %PLUGIN_PATH%Windows_Compile\plugins
-xcopy /y /e %PLUGIN_PATH%\plugins\virtualization\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj\build
-echo d | xcopy /y /e %PLUGIN_PATH%\plugins\virtualization  %PLUGIN_PATH%\Windows_Compile\plugins\virtualization
+xcopy /y /e %PLUGIN_PATH%\AppPlugins\virtualization\vsprj  %PLUGIN_PATH%\Windows_Compile\vsprj\build
+echo d | xcopy /y /e %PLUGIN_PATH%\AppPlugins\virtualization  %PLUGIN_PATH%\Windows_Compile\AppPlugins\virtualization
 
-
-@REM call %PLUGIN_PATH%\Windows_Compile\Module\build\download_3rd.bat
-call %PLUGIN_PATH%AppPlugins_NAS\Windows_Compile\Module\build\download_module_from_cmc.bat %Module_Branch%
-
-echo d | xcopy /y /e %PLUGIN_PATH%AppPlugins_NAS\Windows_Compile\Module\libs %PLUGIN_PATH%\Windows_Compile\vsprj\bin\bin
 cd "%PLUGIN_PATH%Windows_Compile%"
-git-bash.exe -c "cd plugins/virtualization/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
+git-bash.exe -c "cd AppPlugins/virtualization/src;find -name *.cpp | xargs unix2dos; find -name *.h | xargs unix2dos;"
 
 @REM copy zlib
 IF not EXIST %PLUGIN_PATH%Windows_Compile\Module\open_src\zlib   MKDIR  %PLUGIN_PATH%Windows_Compile\Module\open_src\zlib
@@ -80,11 +71,11 @@ echo 1 is "%1"
 call :Compile64PluginFramework
 
 
-rem Copy lib into plugins/file/lib
-IF EXIST %PLUGIN_PATH%\plugins\virtualization\lib  rd /S /Q "%PLUGIN_PATH%\plugins\virtualization\lib"
-IF not EXIST %PLUGIN_PATH%\plugins\virtualization\lib MKDIR  %PLUGIN_PATH%\plugins\virtualization\lib
-COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.dll      %PLUGIN_PATH%\plugins\virtualization\lib
-COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.pdb      %PLUGIN_PATH%\plugins\virtualization\lib
+rem Copy lib into AppPlugins/file/lib
+IF EXIST %PLUGIN_PATH%\AppPlugins\virtualization\lib  rd /S /Q "%PLUGIN_PATH%\AppPlugins\virtualization\lib"
+IF not EXIST %PLUGIN_PATH%\AppPlugins\virtualization\lib MKDIR  %PLUGIN_PATH%\AppPlugins\virtualization\lib
+COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.dll      %PLUGIN_PATH%\AppPlugins\virtualization\lib
+COPY /Y %PLUGIN_PATH%Windows_Compile\vsprj\bin\bin\*.pdb      %PLUGIN_PATH%\AppPlugins\virtualization\lib
 
 echo End of Compile
 goto :eof

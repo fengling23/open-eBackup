@@ -22,7 +22,7 @@ from common.common import output_result_file, output_execution_result_ex, check_
     read_tmp_json_file, check_command_injection_exclude_quote
 from common.common_models import SubJobDetails, LogDetail, SubJobModel
 from common.const import ParamConstant, SubJobTypeEnum, DBLogLevel, SubJobPolicyEnum, SubJobPriorityEnum, \
-    ExecuteResultEnum, SubJobStatusEnum
+    ExecuteResultEnum, SubJobStatusEnum, CMDResult
 from common.parse_parafile import get_env_variable
 from common.util.cmd_utils import cmd_format
 from oracle.common.common import write_tmp_json_file
@@ -30,17 +30,17 @@ from tdsql.common.const import ErrorCode, TdsqlRestoreSubJobName, ActionResponse
     ConnectParam, MySQLVersion
 from tdsql.common.const import TdsqlJsonConst
 from tdsql.common.tdsql_common import report_job_details, extract_ip, execute_cmd_list, get_log_uri
-from tdsql.common.util import is_slave, exec_sql, get_tdsql_status, get_version_path, get_online_data_nodes, \
-    get_mysql_version_path, get_backup_pre_from_defaults_file_path, get_mysql_version_from_defaults_file_path, \
-    check_status
+from tdsql.common.util import is_slave, exec_sql, get_tdsql_status, get_online_data_nodes, \
+    get_mysql_version_path, get_mysql_version_from_defaults_file_path, check_status
 from tdsql.handle.common.const import TDSQLReportLabel, TDSQLProtectKeyName, TDSQLDataNodeStatus, TDSQLRestoreTaskStatus
 from tdsql.handle.common.tdsql_param import JsonParam
 from tdsql.handle.requests.rest_requests import RestRequests
+from tdsql.handle.resource.resource_info import get_defaults_file
 from tdsql.handle.restore.restore_common import check_mysql_status, get_sub_job_name, \
     need_log_restore, write_progress_file, execute_command, check_permission, start_mysql_service, \
     stop_mysql_service, stop_mysqlagent, xtrabackup_prepare, xtrabackup_restore, get_data_dir, get_dblogs_path, \
     mv_data_and_log_dir, get_master, get_url, get_port_and_ip, clean_backup_dir, copy_back_cnf_and_pem_file, \
-    get_register_ip, get_nodes_info, create_deploy_conf, remove_deploy_conf, create_binlog_index
+    get_register_ip, get_nodes_info, create_deploy_conf, remove_deploy_conf, create_binlog_index, get_master_ip_and_port
 from tdsql.logger import log
 
 
@@ -107,7 +107,7 @@ class Restore:
     def get_instance_info(self):
         if self._create_new_instance == "true" and self._sub_name in (
                 TdsqlRestoreSubJobName.SUB_EXEC_PREPARE, TdsqlRestoreSubJobName.SUB_CHECK_MYSQL_VERSION,
-                TdsqlRestoreSubJobName.SUB_EXEC_RESTORE):
+                TdsqlRestoreSubJobName.SUB_EXEC_RESTORE, TdsqlRestoreSubJobName.SUB_EXEC_RESTORE_USER):
             instance_info = self.read_cluster_instance_info()
         else:
             instance_info_str = self._target_obj_extend_info.get("clusterInstanceInfo", "")
@@ -235,12 +235,7 @@ class Restore:
         except Exception as ex:
             log.error(f"write progress file failed {ex}")
             return False
-        sub_job_dict = {
-            TdsqlRestoreSubJobName.SUB_EXEC_CREATE_INSTANCE: self.sub_job_create_instance,
-            TdsqlRestoreSubJobName.SUB_EXEC_PREPARE: self.sub_job_prepare,
-            TdsqlRestoreSubJobName.SUB_CHECK_MYSQL_VERSION: self.sub_job_check,
-            TdsqlRestoreSubJobName.SUB_EXEC_RESTORE: self.sub_job_exec
-        }
+        sub_job_dict = self.get_sub_job_dict()
         progress_thread = threading.Thread(name='exec_restore', target=self.upload_restore_progress)
         progress_thread.daemon = True
         progress_thread.start()
@@ -253,8 +248,9 @@ class Restore:
             return False
         log.info(f"Exec sub job {sub_job_name} begin.{self.get_log_comm()}.")
         try:
-            # 新建实例子任务时未创建实例，不获取ip和port
-            if not (self._create_new_instance == "true" and self._sub_name == "sub_job_cre_instance"):
+            # 新建实例子任务时未创建实例，不获取ip和port; 恢复用户子任务，不获取ip和port
+            if (self._sub_name != "sub_job_exec_restore_user" and
+                    (self._create_new_instance != "true" or self._sub_name != "sub_job_cre_instance")):
                 ret, self._mysql_port, self._mysql_ip = get_port_and_ip(self.nodes)
                 if not ret:
                     log.error("get port and ip from target env failed")
@@ -282,6 +278,16 @@ class Restore:
         log.info(f"Exec sub job {sub_job_name} success.{self.get_log_comm()}.")
         progress_thread.join()
         return True
+
+    def get_sub_job_dict(self):
+        sub_job_dict = {
+            TdsqlRestoreSubJobName.SUB_EXEC_CREATE_INSTANCE: self.sub_job_create_instance,
+            TdsqlRestoreSubJobName.SUB_EXEC_PREPARE: self.sub_job_prepare,
+            TdsqlRestoreSubJobName.SUB_CHECK_MYSQL_VERSION: self.sub_job_check,
+            TdsqlRestoreSubJobName.SUB_EXEC_RESTORE: self.sub_job_exec,
+            TdsqlRestoreSubJobName.SUB_EXEC_RESTORE_USER: self.sub_job_restore_user
+        }
+        return sub_job_dict
 
     def report_before_sub_job(self):
         host_ip_list = get_nodes_info(self._json_param_object)
@@ -326,65 +332,63 @@ class Restore:
         执行生成子任务
         @return:
         """
-        cluster_id = self._cluster_id
         data_nodes_list = self.nodes if self._create_new_instance != "true" else self.gen_new_instance_nodes()
 
         file_path = os.path.join(ParamConstant.RESULT_PATH, f"result{self._pid}")
         sub_job_array = []
-        log.info("gen_sub_job sub_job_01")
+        log.info("gen_sub_job start.")
 
         if self._create_new_instance == "true":
             # 子任务0：执行创建新实例操作
             job_type = SubJobPolicyEnum.FIXED_NODE.value
             job_name = TdsqlRestoreSubJobName.SUB_EXEC_CREATE_INSTANCE
             job_priority = SubJobPriorityEnum.JOB_PRIORITY_1
-            node = data_nodes_list[0]
-            node_type = node.get(TdsqlJsonConst.NODETYPE, "")
-            node_id = node.get(TdsqlJsonConst.PARENTUUID, "")
-            job_info = f"{cluster_id} {node_type}"
-            sub_job = self.build_sub_job(job_priority, job_type, job_name, node_id, job_info)
-            log.info(f"sub job is {sub_job}")
-            sub_job_array.append(sub_job)
+            self.add_sub_job_one(data_nodes_list, job_name, job_priority, job_type, sub_job_array)
 
         # 子任务1：执行prepare操作
         job_type = SubJobPolicyEnum.FIXED_NODE.value
         job_name = TdsqlRestoreSubJobName.SUB_EXEC_PREPARE
         job_priority = SubJobPriorityEnum.JOB_PRIORITY_2
-        for node in data_nodes_list:
-            node_type = node.get(TdsqlJsonConst.NODETYPE, "")
-            node_id = node.get(TdsqlJsonConst.PARENTUUID, "")
-            job_info = f"{cluster_id} {node_type}"
-            sub_job = self.build_sub_job(job_priority, job_type, job_name, node_id, job_info)
-            log.info(f"sub job is {sub_job}")
-            sub_job_array.append(sub_job)
-            break
-        log.info(f"prepare sub job is {sub_job_array}")
+        self.add_sub_job_one(data_nodes_list, job_name, job_priority, job_type, sub_job_array)
 
         # 子任务2：检查mysql版本和服务状态
         job_type = SubJobPolicyEnum.FIXED_NODE.value
         job_name = TdsqlRestoreSubJobName.SUB_CHECK_MYSQL_VERSION
         job_priority = SubJobPriorityEnum.JOB_PRIORITY_3
-        for node in data_nodes_list:
-            node_type = node.get(TdsqlJsonConst.NODETYPE, "")
-            node_id = node.get(TdsqlJsonConst.PARENTUUID, "")
-            job_info = f"{cluster_id} {node_type}"
-            sub_job = self.build_sub_job(job_priority, job_type, job_name, node_id, job_info)
-            sub_job_array.append(sub_job)
+        self.add_sub_job_all(data_nodes_list, job_name, job_priority, job_type, sub_job_array)
 
         # 子任务3：执行恢复数据子任务
         job_type = SubJobPolicyEnum.FIXED_NODE.value
         job_name = TdsqlRestoreSubJobName.SUB_EXEC_RESTORE
         job_priority = SubJobPriorityEnum.JOB_PRIORITY_4
+        self.add_sub_job_all(data_nodes_list, job_name, job_priority, job_type, sub_job_array)
+
+        # 子任务4：执行恢复用户子任务
+        job_type = SubJobPolicyEnum.FIXED_NODE.value
+        job_name = TdsqlRestoreSubJobName.SUB_EXEC_RESTORE_USER
+        job_priority = SubJobPriorityEnum.JOB_PRIORITY_5
+        self.add_sub_job_one(self._scheduler_nodes, job_name, job_priority, job_type, sub_job_array)
+
+        log.info(f"Sub_job splitting succeeded. sub_job num: {len(sub_job_array)}, sub_job array: {sub_job_array}.")
+        output_execution_result_ex(file_path, sub_job_array)
+        return True
+
+    def add_sub_job_one(self, data_nodes_list, job_name, job_priority, job_type, sub_job_array):
         for node in data_nodes_list:
             node_type = node.get(TdsqlJsonConst.NODETYPE, "")
             node_id = node.get(TdsqlJsonConst.PARENTUUID, "")
-            job_info = f"{cluster_id} {node_type}"
+            job_info = f"{self._cluster_id} {node_type}"
             sub_job = self.build_sub_job(job_priority, job_type, job_name, node_id, job_info)
             sub_job_array.append(sub_job)
+            break
 
-        log.info(f"Sub-job splitting succeeded.sub-job num:{len(sub_job_array)}")
-        output_execution_result_ex(file_path, sub_job_array)
-        return True
+    def add_sub_job_all(self, data_nodes_list, job_name, job_priority, job_type, sub_job_array):
+        for node in data_nodes_list:
+            node_type = node.get(TdsqlJsonConst.NODETYPE, "")
+            node_id = node.get(TdsqlJsonConst.PARENTUUID, "")
+            job_info = f"{self._cluster_id} {node_type}"
+            sub_job = self.build_sub_job(job_priority, job_type, job_name, node_id, job_info)
+            sub_job_array.append(sub_job)
 
     def sub_job_check(self):
         log.info("check_mysql_version")
@@ -418,6 +422,7 @@ class Restore:
                 return False
             log.warn("re-check mysql status")
             check_mysql_status(self._mysql_port)
+        log.info("sub_job_check success.")
         return True
 
     def sub_job_prepare(self):
@@ -433,6 +438,72 @@ class Restore:
             log.error("xtrabackup prepare fail")
             return False
         log.info("xtrabackup prepare success")
+        return True
+
+    def sub_job_restore_user(self):
+        # restore_user只在scheduler节点执行一次
+        log.info("start sub_job_restore_user")
+
+        if not self.flush_usercheck_meta_history():
+            log.error("flush usercheck_meta_history fail.")
+            return False
+
+        scheduler_bin_path = self.get_scheduler_bin_path()
+        if not self.restore_user(scheduler_bin_path):
+            log.error("restore user fail.")
+            log_detail = LogDetail(logInfo=TDSQLReportLabel.TDSQL_RESTORE_USER_FAIL_LABEL,
+                                   logInfoParam=[],
+                                   logLevel=DBLogLevel.WARN.value)
+            report_job_details(self._pid,
+                               SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
+                                             logDetail=[log_detail],
+                                             taskStatus=SubJobStatusEnum.RUNNING.value).dict(
+                                   by_alias=True))
+            return False
+        log.info("restore_user success.")
+        return True
+
+    def get_scheduler_bin_path(self):
+        log.info("get_scheduler_bin_path start.")
+        scheduler_bin_path = ''
+        try:
+            exec_cmd_list = ["ps -ef", "grep scheduler", "grep -v grep"]
+            return_code, out_info, err_info = execute_cmd_list(exec_cmd_list)
+            log.info(f"get_scheduler_bin_path execute_cmd_list return_code {return_code},"
+                     f" out_info {out_info}, err_info {err_info}.")
+        except Exception as e:
+            log.error(f"get scheduler bin path failed, ex {str(e)}.")
+            return ''
+
+        if return_code != CMDResult.SUCCESS:
+            log.error(f'get scheduler bin path failed, err_info {err_info}.')
+            return ''
+
+        for item in out_info.splitlines():
+            if "./scheduler" in item:
+                scheduler_bin_path = item.split("./scheduler")[1].strip()
+        log.info(f"scheduler_bin_path {scheduler_bin_path}. jobId: {self._job_id}")
+        return scheduler_bin_path
+
+    def restore_user(self, scheduler_bin_path):
+        log.info(f"restore_user start.")
+        if not scheduler_bin_path:
+            log.error("get_scheduler_bin_path failed.")
+            return False
+
+        try:
+            cmd_str = (f"cd {scheduler_bin_path} && {scheduler_bin_path}/recover_zkinfo_from_db"
+                       f" -i '{self._set_id}' -c on")
+            log.info(f"restore_user cmd: {cmd_str}")
+            return_code = execute_command(cmd_str, 300)
+        except Exception as e:
+            log.error(f"restore user failed, ex {str(e)}")
+            return False
+
+        if not return_code:
+            log.error(f"restore_user execute_cmd failed, ret_code is {return_code}")
+            return False
+        log.info(f"restore_user execute_cmd succeed, return_code {return_code}")
         return True
 
     def sub_job_create_instance(self):
@@ -651,15 +722,12 @@ class Restore:
         log.info(f"Get time_stamp: {time_stamp}, date_time: {date_time}")
 
         restore_cmd = "mysqlbinlog --no-defaults "
-        id_list, log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
-        log.info(f"exec_restore_binlog log_uri {log_uri}, id_list {id_list}")
+        log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
         log_files = ""
-        for log_id in id_list:
-            log_path = os.path.join(log_uri, log_id)
-            ret, log_file_names = self.get_log_file_names(int(copy_start_time_stamp), int(restore_time_stamp), log_path)
-            if not ret:
-                return False
-            log_files += log_file_names
+        ret, log_file_names = self.get_log_file_names(int(copy_start_time_stamp), int(restore_time_stamp), log_uri)
+        if not ret:
+            return False
+        log_files += log_file_names
         log.info(f"exec_restore_binlog log_files {log_files}")
         restore_cmd += log_files
         if not self.log_restore_exec_cmd(restore_cmd, copy_start_time, date_time):
@@ -726,11 +794,30 @@ class Restore:
             del os.environ["MYSQL_PWD"]
         return ret
 
-    def get_log_file_names(self, copy_start_time_stamp, end_time_stamp, log_path):
+    def get_log_file_names(self, copy_start_time_stamp, end_time_stamp, log_path_parent_dir):
         """
         获取所有日志文件名
         """
-        log_path_parent_dir = os.path.dirname(log_path)
+        associated_log_copies = self._json_param_object.get("job", {}).get("extendInfo", {}).get(
+            "associated_log_copies", {})
+        log.info(f"associated log copies is: {associated_log_copies}")
+
+        if associated_log_copies:
+            log_meta_dict = [
+                {
+                    "copy_id": copy_id,
+                    "start_stamp": timestamps.split('~')[0],
+                    "end_stamp": timestamps.split('~')[1]
+                }
+                for copy_id, timestamps in associated_log_copies.items()
+            ]
+            # UBC下发的associated_log_copies是倒序，按照时间排序
+            log_meta_dict.sort(key=lambda x: x.get("start_stamp"))
+            log.info(f"get_log_file_names log_meta_dict {log_meta_dict}, log_path_parent_dir {log_path_parent_dir}")
+            res, ret_list = self.filter_associate_log_copies(log_meta_dict, log_path_parent_dir,
+                                                             copy_start_time_stamp, end_time_stamp)
+            return res, ret_list
+
         timestamp_id_dict = self.get_timestamp_id_dict(log_path_parent_dir)
         if not timestamp_id_dict:
             log.error(f"Get timestamp id dict is empty. pid:{self._pid} jobId:{self._job_id}")
@@ -760,6 +847,28 @@ class Restore:
                 return False, ""
             file_names += partial_file_name
 
+        return True, file_names
+
+    def filter_associate_log_copies(self, log_meta_dict, log_path_parent_dir, start_time, end_time):
+        file_names = ""
+        for log_copy in log_meta_dict:
+            sub_dir_path = os.path.join(log_path_parent_dir, log_copy.get("copy_id"))
+            log.info(f"filter_associate_log_copies sub_dir_path {sub_dir_path}")
+            if not os.path.isdir(sub_dir_path):
+                continue
+            log.info(f"filter_associate_log_copies start_time {start_time}, end_time {end_time}")
+            # 等于开始时间并且小于结束时间需要进行恢复
+            if int(log_copy.get("start_stamp")) >= int(end_time):
+                continue
+            # 只取第一次大于或等于结束时间的副本
+            if int(log_copy.get("end_stamp")) <= int(start_time):
+                continue
+            ret, partial_file_name = self.get_binlog_name(sub_dir_path, log_copy.get("copy_id"))
+            if not ret:
+                log.error(f"Check new path command injection. pid:{self._pid} jobId:{self._job_id}")
+                return False, ""
+            file_names += partial_file_name
+        log.info(f"filter_associate_log_copies file_names {file_names}, job_id: {self._job_id}")
         return True, file_names
 
     def get_timestamp_id_dict(self, log_path_parent_dir):
@@ -904,7 +1013,7 @@ class Restore:
             ret = False
         if not ret:
             log.error(f"Exec_sql failed. sql:stop slave ret:{ret} output is {output} "
-                      f"pid:{self._pid} jobId{self._job_id}")
+                      f"pid:{self._pid} jobId:{self._job_id}")
             return False
 
         try:
@@ -913,10 +1022,13 @@ class Restore:
             log.error(f"reset slave failed: {exception_str}")
             ret = False
         if not ret:
-            log.error(f"Exec failed, sql:reset slave. ret:{ret} pid:{self._pid} jobId{self._job_id}")
+            log.error(f"Exec failed, sql:reset slave. ret:{ret}  output is {output}"
+                      f" pid:{self._pid} jobId:{self._job_id}")
             return False
 
-        self.change_master(oss_url, agent_user, agent_pwd)
+        if not self.change_master(oss_url, agent_user, agent_pwd):
+            log.error(f"change_master failed.")
+            return False
 
         try:
             ret, output = exec_sql(agent_user, agent_pwd, connect_param, "start slave")
@@ -925,14 +1037,15 @@ class Restore:
             ret = False
 
         if not ret:
-            log.error(f"Exec failed, sql:start slave. ret:{ret} pid:{self._pid} jobId{self._job_id}")
+            log.error(f"Exec failed, sql:start slave. ret:{ret}  output is {output}"
+                      f"pid:{self._pid} jobId:{self._job_id}")
             return False
         return True
 
     def change_master(self, oss_url, agent_user, agent_pwd):
         ret, master_host = get_master(url=oss_url, set_id=self._set_id, task_type="restore", pid=self._pid)
         if not ret:
-            log.error(f"get master failed. pid:{self._pid} jobId{self._job_id}")
+            log.error(f"get master failed. pid:{self._pid} jobId:{self._job_id}")
             return False
 
         ret, master_user, master_password = self.get_master_user_and_password()
@@ -959,7 +1072,7 @@ class Restore:
             clear(master_password)
             clear(cmd_str)
         if not ret:
-            log.error(f"Exec_sql failed. sql:change master. ret:{ret} pid:{self._pid} jobId{self._job_id}")
+            log.error(f"Exec_sql failed. sql:change master. ret:{ret} pid:{self._pid} jobId:{self._job_id}")
             return False
         return True
 
@@ -998,6 +1111,12 @@ class Restore:
         log.info("06.start_mysql_service")
         if not start_mysql_service(self._mysql_port, self._mysql_conf_path):
             log.error("06.start_mysql_service fail")
+            log_detail = LogDetail(logInfo=TDSQLReportLabel.TDSQL_START_MYSQL_SERVICE_FAIL_LABEL,
+                                   logInfoParam=[], logLevel=DBLogLevel.ERROR.value)
+            report_job_details(self._pid,
+                               SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
+                                             logDetail=[log_detail], taskStatus=SubJobStatusEnum.FAILED.value).dict(
+                                   by_alias=True))
             return False
         log.info("07.change master")
         ret, url = get_url(self._oss_nodes)
@@ -1097,12 +1216,9 @@ class Restore:
                 data_node["ip"] = db.get("ip")
                 data_node["port"] = port
                 data_node["isMaster"] = db.get("master")
-                conf_file = "my_" + port + ".cnf"
                 log.info(f"port:{port}")
-                version_path = get_version_path(db_version)
-                backup_pre = get_backup_pre_from_defaults_file_path(self._mysql_conf_path)
-                log.info(f"gen_new_instance_info backup_pre {backup_pre}")
-                defaults_file = os.path.join(backup_pre, port, f"{version_path}/etc", conf_file)
+                defaults_file = get_defaults_file(port)
+                log.info(f"gen_new_instance_info defaults_file {defaults_file}")
                 data_node["defaultsFile"] = defaults_file
                 # 改成从my.conf文件读取
                 exec_cmd_list = [f"cat {defaults_file}", "grep mysql.sock", "head -n 1", "awk -F '=' '{print $2}'"]
@@ -1162,3 +1278,67 @@ class Restore:
         if not mysql_version:
             mysql_version = get_mysql_version_from_defaults_file_path(self._mysql_conf_path)
         return mysql_version
+
+    def flush_usercheck_meta_history(self):
+        log.info(f"flush_usercheck_meta_history start.")
+        ret, master_ip, master_port = get_master_ip_and_port(url=self.oss_url, set_id=self._set_id,
+                                                             task_type="restore", pid=self._pid)
+        if not ret:
+            log.error(f"get master_ip_and_port failed.")
+            return False
+
+        master_user = get_env_variable("job_copies_0_protectObject_auth_authKey_" + self._pid)
+        master_password = get_env_variable("job_copies_0_protectObject_auth_authPwd_" + self._pid)
+
+        mysql_version = self._mysql_version
+        log.info(f"Exec flush_usercheck_meta_history, mysql_version: {mysql_version}")
+        if mysql_version.startswith(MySQLVersion.MARIADB):
+            connect_param = ConnectParam(socket='', ip=master_ip, port=str(master_port))
+        else:
+            connect_param = ConnectParam(socket=self._mysql_socket, ip=master_ip, port=str(master_port))
+
+        host_and_user_map = self.get_host_and_user(master_user, master_password, connect_param)
+        if not host_and_user_map:
+            log.error(f"get host_and_user failed. host_and_user is null. "
+                      f"pid:{self._pid} jobId:{self._job_id}")
+            return False
+
+        for row in host_and_user_map:
+            cmd = (f"insert into sysdb.usercheck_meta_history (Host, User, user_ro, delay_thresh, "
+                   f"watch, same_idc, master_rw_split, slave_rw_split, slave_const, expiretime) "
+                   f"values(%s, %s, 0, 0, 0, 0, 0, 0, 0, 0) ON DUPLICATE KEY UPDATE User = User, Host = Host;")
+            log.info(f"row is {row}, insert cmd is {cmd}.")
+            try:
+                param = (row[0], row[1])
+                ret, output = exec_sql(master_user, master_password, connect_param, cmd, param)
+            except Exception as exception_str:
+                log.error(f"flush usercheck_meta_history failed: {exception_str}")
+                ret = False
+                output = exception_str
+
+            if not ret:
+                log.error(f"Exec_sql failed. sql: {cmd} ret:{ret} output is {output} "
+                          f"pid:{self._pid} jobId:{self._job_id}")
+                return False
+
+        log.info(f"flush_usercheck_meta_history succees.")
+        return True
+
+    def get_host_and_user(self, master_user, master_password, connect_param):
+        log.info(f"Exec get_host_and_user start.")
+        try:
+            ret, output = exec_sql(master_user, master_password, connect_param,
+                                   "SELECT Host, User FROM mysql.user "
+                                   "WHERE Host NOT IN ('127.0.0.1', 'localhost');")
+        except Exception as exception_str:
+            log.error(f"flush usercheck_meta_history failed: {exception_str}")
+            ret = False
+            output = exception_str
+
+        if not ret:
+            log.error(f"Exec_sql failed. sql: select Host, User from mysql.user; ret:{ret} output is {output} "
+                      f"pid:{self._pid} jobId:{self._job_id}")
+            return ""
+
+        log.info(f"get_host_and_user succeed, output is {output}.")
+        return output

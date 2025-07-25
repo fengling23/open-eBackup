@@ -34,10 +34,10 @@ import javax.sql.DataSource;
 @Configuration
 public class DataSourceConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger(DataSourceConfig.class);
-    private static final int MINIMUM_IDLE_MIN_VALUE = 5;
+    private static final int MINIMUM_IDLE_MIN_VALUE = 3;
     private static final int MINIMUM_IDLE_MAX_VALUE = 20;
-    private static final int MAXIMUM_POOL_SIZE_MIN_VALUE = 5;
-    private static final int MAXIMUM_POOL_SIZE_MAX_VALUE = 20;
+    private static final int MAXIMUM_POOL_SIZE_MIN_VALUE = 3;
+    private static final int MAXIMUM_POOL_SIZE_MAX_VALUE = 100;
 
     private String password;
 
@@ -53,11 +53,14 @@ public class DataSourceConfig {
     @Value("${spring.datasource.username}")
     private String username;
 
-    @Value("${DATASOURCE_CONFIG_MINIMUM_IDLE:20}")
+    @Value("${DATASOURCE_CONFIG_MINIMUM_IDLE:5}")
     private int minimumIdleValue;
 
-    @Value("${DATASOURCE_CONFIG_MAXIMUM_POOL_SIZE:20}")
+    @Value("${DATASOURCE_CONFIG_MAXIMUM_POOL_SIZE:10}")
     private int maximumPoolSizeValue;
+
+    @Value("${DATASOURCE_CONFIG_IDLE_TIMEOUT:120000}")
+    private int idleTimeout;
 
     @Autowired
     private ConfigMapServiceImpl configMapService;
@@ -127,7 +130,8 @@ public class DataSourceConfig {
         int maximumPoolSize = revise(maximumPoolSizeValue, Math.max(MAXIMUM_POOL_SIZE_MIN_VALUE, minimumIdle),
                 MAXIMUM_POOL_SIZE_MAX_VALUE);
         dataSource.setMaximumPoolSize(maximumPoolSize);
-        LOGGER.info("minimumIdle: {}, maximumPoolSize: {}", minimumIdle, maximumPoolSize);
+        dataSource.setIdleTimeout(idleTimeout);
+        LOGGER.info("minimumIdle: {}, maximumPoolSize: {}, idleTimeout: {}", minimumIdle, maximumPoolSize, idleTimeout);
     }
 
     /**

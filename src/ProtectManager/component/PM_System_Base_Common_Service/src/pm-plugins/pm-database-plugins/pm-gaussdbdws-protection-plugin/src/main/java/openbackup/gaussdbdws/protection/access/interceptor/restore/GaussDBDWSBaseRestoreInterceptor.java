@@ -195,7 +195,6 @@ public class GaussDBDWSBaseRestoreInterceptor extends AbstractDbRestoreIntercept
         advancedParams.put(DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE, backupToolTypeVaules);
         DwsBuildRepositoryUtil.addSpeedStatisticsAdvanceParam(advancedParams, DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE,
             TaskUtil.SPEED_STATISTICS);
-        gaussDBBaseService.modifyAdvanceParams(advancedParams, task.getTargetEnv().getUuid());
         task.setAdvanceParams(advancedParams);
     }
 

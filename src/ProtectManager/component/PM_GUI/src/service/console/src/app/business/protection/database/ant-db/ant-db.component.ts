@@ -38,6 +38,8 @@ export class AntDBComponent implements OnInit {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'subType',
         'version',
         'sla_name',

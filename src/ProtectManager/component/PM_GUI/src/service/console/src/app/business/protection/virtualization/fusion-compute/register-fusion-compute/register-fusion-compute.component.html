@@ -30,18 +30,6 @@
   <lv-form-item>
     <lv-form-label lvRequired
       >{{ 'common_username_label' | i18n }}
-      <i
-        lv-icon="aui-icon-help"
-        lv-tooltip="{{
-          (resType === DataMap.Resource_Type.fusionOne.value
-            ? 'common_fco_user_name_tips_label'
-            : 'common_fc_user_name_tips_label'
-          ) | i18n
-        }}"
-        lvTooltipTheme="light"
-        class="configform-constraint"
-        lvColorState="true"
-      ></i>
     </lv-form-label>
     <lv-form-control [lvErrorTip]="userNameErrorTip">
       <input
@@ -50,6 +38,19 @@
         formControlName="userName"
         autocomplete="new-password"
       />
+      <span class="user-tips">
+        <i
+          lv-icon="lv-icon-status-info"
+          class="icon-info"
+          lvColorState="true"
+        ></i>
+        {{
+          (resType === DataMap.Resource_Type.fusionOne.value
+            ? 'common_fco_user_name_tips_label'
+            : 'common_fc_user_name_tips_label'
+          ) | i18n
+        }}
+      </span>
     </lv-form-control>
   </lv-form-item>
   <lv-form-item>

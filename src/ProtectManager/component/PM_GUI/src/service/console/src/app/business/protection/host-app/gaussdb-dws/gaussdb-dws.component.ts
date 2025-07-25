@@ -50,6 +50,8 @@ export class GaussdbDWSComponent implements OnInit {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'version',
         'sla_name',
         'sla_compliance',
@@ -91,6 +93,8 @@ export class GaussdbDWSComponent implements OnInit {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'database',
         'sla_name',
@@ -108,6 +112,8 @@ export class GaussdbDWSComponent implements OnInit {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'database',
         'sla_name',

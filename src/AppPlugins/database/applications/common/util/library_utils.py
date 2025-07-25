@@ -14,6 +14,8 @@
 import os
 from typing import List
 
+from common.env_common import get_install_head_path
+
 
 def add_library(library_path: str) -> None:
     """
@@ -28,9 +30,10 @@ def add_library(library_path: str) -> None:
 
     ld_library_path = os.environ.get('LD_LIBRARY_PATH', '')
     # 使用 clean_ld_library_path 过滤掉指定的路径 这里需要过滤掉原xtrabackup的两个lib库，否则会报错
-    new_ld_library_path = clean_ld_library_path(ld_library_path,
-                                                ["/opt/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/lib/3rd",
-                                                 "/opt/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/lib"])
+    remove_paths = [
+        f"{get_install_head_path()}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/lib/3rd",
+        f"{get_install_head_path()}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/lib"]
+    new_ld_library_path = clean_ld_library_path(ld_library_path, remove_paths)
     if not new_ld_library_path or (library_path in new_ld_library_path.split(':')):
         os.environ['LD_LIBRARY_PATH'] = new_ld_library_path
         return

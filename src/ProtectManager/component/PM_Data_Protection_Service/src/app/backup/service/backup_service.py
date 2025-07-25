@@ -451,7 +451,8 @@ def create_backup_timeout_task(context, execute_type, policy, request_id, resour
             "action": ProtectionConstant.TOPIC_BACKUP_TIMEOUT_CHECK,
             "params": json.dumps({
                 "request_id": request_id,
-                "resource_id": resource_id
+                "resource_id": resource_id,
+                "policy": policy
             }),
             'start_date': end_time.strftime(ProtectionConstant.DATE_TIME_FORMATTER)
         }

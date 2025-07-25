@@ -265,46 +265,26 @@ def execute_cmd_list(cmd_list, locale_encoding=False, timeout=None):
 def get_log_uri(copies):
     restore_type = copies[len(copies) - 1]['type']
     data_uri = get_repository_path(copies[len(copies) - 1], RepositoryDataTypeEnum.DATA_REPOSITORY)
-    id_list = []
     log_uri = ''
     if restore_type == 'log':
         # 从后往前找到第一个不是日志的副本，然后记下id
-        restore_copy_id = None
         for copy in copies[::-1]:
             restore_type = copy['type']
             if restore_type != 'log':
-                restore_copy_id = copy['id']
                 data_uri = get_repository_path(copy, RepositoryDataTypeEnum.DATA_REPOSITORY)
                 break
         log_uri = get_repository_path(copies[len(copies) - 1], RepositoryDataTypeEnum.LOG_REPOSITORY)
         log_uri_strs = log_uri.split('/')
         log_uri = log_uri.replace(f'/{log_uri_strs[len(log_uri_strs) - 1]}', '')
-        id_list = get_id_list(log_uri, restore_copy_id)
-        log.info(f'get_log_uri, id_list is {id_list}')
     elif restore_type in ArchiveType.archive_array:
         # 日志恢复的最后一个副本是日志副本，倒数第二个是数据副本
         copy = copies[-2]
-        restore_copy_id = copy['id']
         data_uri = get_repository_path(copy, RepositoryDataTypeEnum.DATA_REPOSITORY)
         log_uri = get_repository_path(copies[len(copies) - 1], RepositoryDataTypeEnum.LOG_REPOSITORY)
         log_uri_strs = log_uri.split('/')
         log_uri = log_uri.replace(f'/{log_uri_strs[len(log_uri_strs) - 1]}', '')
-        id_list = get_id_list(log_uri, restore_copy_id)
-    return id_list, log_uri, data_uri
-
-
-def get_id_list(log_path_parent_dir, restore_copy_id):
-    restore_copy_id_file = restore_copy_id + ".meta"
-    dot_meta_path = os.path.join(log_path_parent_dir, restore_copy_id_file)
-    id_list = []
-    if not os.path.exists(dot_meta_path) or not dot_meta_path:
-        return id_list
-    with open(dot_meta_path, 'r', encoding='utf-8') as file_read:
-        for line in file_read.readlines():
-            key_value = line.strip('\n').split(";")
-            key = key_value[0].strip()
-            id_list.append(key)
-    return id_list
+    log.info(f"get_log_uri log_uri {log_uri}, data_uri {data_uri}.")
+    return log_uri, data_uri
 
 
 def get_repository_path(copy, repository_type):

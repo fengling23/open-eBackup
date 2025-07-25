@@ -333,14 +333,6 @@ else
     sudo /script/mount_oper.sh mount_bind "${PROTECT_MANAGER_PATH}/timezone" "/etc/timezone"
 fi
 
-if [ "$DEPLOY_TYPE" = "cloudbackup" ] || [ "$DEPLOY_TYPE" = "d3" ]; then
-  JAVA_OPTS="${JAVA_OPTS} -Ddatasource_pool_minimum_idle=5 -Ddatasource_pool_maximum_pool_size=30"
-elif [ "$DEPLOY_TYPE" = "d0" ] || [ "$DEPLOY_TYPE" = "d1" ] || [ "$DEPLOY_TYPE" = "d2" ]; then
-  JAVA_OPTS="${JAVA_OPTS} -Ddatasource_pool_minimum_idle=10 -Ddatasource_pool_maximum_pool_size=20"
-else
-  JAVA_OPTS="${JAVA_OPTS} -Ddatasource_pool_minimum_idle=20 -Ddatasource_pool_maximum_pool_size=100"
-fi
-
 RUN=1
 while [ $RUN -eq 1 ]; do
   if [ ! -f "${APP_JAR}" ]; then

@@ -353,6 +353,11 @@ public class DatabaseConstants {
     public static final String STATUS = "status";
 
     /**
+     * 实例状态
+     */
+    public static final String INSTANCE_STATUS = "instanceStatus";
+
+    /**
      * Kerberos的 keytab 认证方式
      */
     public static final String KERBEROS_CONFIG_MODEL = "configModel";

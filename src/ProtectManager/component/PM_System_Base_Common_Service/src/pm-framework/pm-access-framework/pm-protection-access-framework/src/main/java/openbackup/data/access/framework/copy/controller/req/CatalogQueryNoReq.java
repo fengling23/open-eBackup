@@ -38,4 +38,8 @@ public class CatalogQueryNoReq {
     private int pageNo = 0;
 
     private List<Object> searchAfter;
+
+    private String[] orders;
+
+    private String searchType;
 }

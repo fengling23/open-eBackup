@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{04C09840-612E-4FDB-9BCA-7FAF30A502B3}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.17763.0</WindowsTargetPlatformVersion>
+    <Keyword>Win32Proj</Keyword>
+    <Platform>x64</Platform>
+    <RootNamespace>lib_mgr_obj</RootNamespace>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\..\bin\bin\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">lib_mgr_obj.dir\Release\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">lib_mgr_obj</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\framework\inc;..\..\..\framework\inc\lib_mgr;..\..\..\framework\inc\job_mgr;..\..\..\framework\inc\job;..\..\..\framework\inc\common;..\..\..\framework\third_open_src\libevent_rel\include;..\..\..\framework\third_open_src\thrift_rel\include;..\..\..\framework\third_open_src\boost_rel\include;..\..\..\framework\inc\thrift_interface;..\..\..\framework\dep\agent_sdk\include;..\..\..\Module\src;..\..\..\Module\platform\securec\include;..\..\..\Module\platform\kmc\include;..\..\..\Module\open_src\jsoncpp\include;..\..\..\Module\open_src\thrift\.libs\include;..\..\..\Module\open_src\thrift\lib\cpp\src;..\..\..\Module\open_src\boost\.libs\include;..\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <ExceptionHandling>
+      </ExceptionHandling>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>Disabled</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>NDEBUG;CMAKE_INTDIR="Release";WIN32;__WINDOWS__;TEST_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <BrowseInformation>true</BrowseInformation>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>WIN32;NDEBUG;CMAKE_INTDIR=\"Release\";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\lib_mgr\..\..\inc\lib_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job_mgr\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\lib_mgr\..\..\inc\lib_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job_mgr\..\..\inc\job_mgr;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\job;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\job\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Link>
+      <AdditionalDependencies>log_util.lib;common_util.lib;jsoncppobj.lib;libthrift.lib;libthriftnb.lib;utils.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\bin\bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImportLibrary>..\..\bin\bin\lib_mgr_obj.lib</ImportLibrary>
+      <ProgramDataBaseFile>$(OutDir)$(TargetName).pdb</ProgramDataBaseFile>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <Lib>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+    </Lib>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\ZERO_CHECK.vcxproj">
+      <Project>{C54C84AC-7C50-3B61-B5FA-2B40308D8D96}</Project>
+      <Name>ZERO_CHECK</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </ProjectReference>
+    <ProjectReference Include="..\utils\utils.vcxproj">
+      <Project>{2937D1F5-EF36-3751-9270-006A07FA1F83}</Project>
+      <Name>utils</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\framework\src\lib_mgr\OpenLibMgr.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

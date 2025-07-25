@@ -127,7 +127,7 @@
                       <aui-status [value]='item.status' type='System_Backup_Status'></aui-status>
                       <ng-container *ngIf="[backupStatus.backupFailed.value, backupStatus.restoreFailed.value
                         , backupStatus.invalid.value].includes(item.status) && item.backupErrorcode">
-                        <i lv-icon="aui-icon-reasons" [lvColorState]="true" lvTooltipTheme="light"
+                        <i lv-icon="aui-icon-reasons" [lvColorState]="true"
                           lvTooltipPosition="right" [lv-tooltip]="errorCodeTpl"></i>
                         <ng-template #errorCodeTpl>
                           <span

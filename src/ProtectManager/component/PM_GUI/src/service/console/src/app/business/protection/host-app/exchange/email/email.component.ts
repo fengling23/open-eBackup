@@ -34,6 +34,8 @@ export class EmailComponent implements OnInit {
         'uuid',
         'name',
         'address',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'parentName',
         'sla_name',

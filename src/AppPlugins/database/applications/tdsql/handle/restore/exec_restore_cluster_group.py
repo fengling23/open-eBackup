@@ -70,10 +70,6 @@ class RestoreClusterGroup:
         self._osad_auth_port = get_std_in_variable(f"{EnvNameValue.IAM_OSADAUTHPORT}_{self._pid}")
         self._osad_server_port = self._job_extend_info.get("OSADServerPort", "")
 
-    @staticmethod
-    def restore_prerequisite():
-        error_code = SubJobStatusEnum.COMPLETED.value
-        return True, error_code
 
     @staticmethod
     def check_is_new_cluster(json_param):
@@ -134,15 +130,7 @@ class RestoreClusterGroup:
                     return False
         return True
 
-    @staticmethod
-    def exec_unlink(dir_path, filenames):
-        for file in filenames:
-            file_path = os.path.join(dir_path, file)
-            if os.path.islink(file_path):
-                log.info(f"exec unlink path is : {file_path}")
-                os.unlink(file_path)
-
-    def allow_restore_in_local_node(self):
+    def restore_prerequisite(self):
         # 如果是跨集群恢复，检查是否有zkmeta，没有就任务失败，提示没有zkmeta
         if self.is_new_cluster:
             extend_info_json = self.get_copy_extend_info()
@@ -161,6 +149,19 @@ class RestoreClusterGroup:
                                                  taskStatus=SubJobStatusEnum.FAILED.value).dict(
                                        by_alias=True))
                 return False
+
+        return True
+
+    @staticmethod
+    def exec_unlink(dir_path, filenames):
+        for file in filenames:
+            file_path = os.path.join(dir_path, file)
+            if os.path.islink(file_path):
+                log.info(f"exec unlink path is : {file_path}")
+                os.unlink(file_path)
+
+    def allow_restore_in_local_node(self):
+        log.info(f"execute the allow_restore_in_local_node task. {self.get_log_comm()}")
         return True
 
     def restore_prerequisite_progress(self):
@@ -495,7 +496,8 @@ class RestoreClusterGroup:
             chown_path_owner_to_tdsql(local_group_path)
             if self._restore_time_stamp:
                 # 异集群日志副本恢复，创建软链接
-                id_list, log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
+                log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
+                id_list = self.get_id_list()
                 if not self.new_cluster_link_log(local_group_path, id_list, log_uri):
                     log.error(f"step 2-5 sub_exec_mount new_cluster_link_log failed")
                     return False
@@ -505,12 +507,22 @@ class RestoreClusterGroup:
                 self.exec_mount_full_data(local_group_path)
             else:
                 # 原集群日志副本恢复，创建软链接
-                id_list, log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
+                log_uri, data_uri = get_log_uri(self._job_json.get("copies"))
                 local_group_path = os.path.join(local_group_path, "autocoldbackup/sets")
+                id_list = self.get_id_list()
                 self.log_copy_mlink(id_list, log_uri, local_group_path)
                 self.data_copy_mlink(data_uri, local_group_path)
         self.write_progress_file(SubJobStatusEnum.COMPLETED, 100)
         return True
+
+    def get_id_list(self):
+        associated_log_copies = self._json_param_object.get("job", {}).get("extendInfo", {}).get(
+            "associated_log_copies", {})
+        id_list = []
+        for key, _ in associated_log_copies.items():
+            id_list.append(key)
+        log.info(f'log copy id list is {id_list}, job_id: {self._job_id}')
+        return id_list
 
     def make_local_dirs(self, local_group_path):
         if self.is_new_cluster:
@@ -643,14 +655,7 @@ class RestoreClusterGroup:
             elif task_status == TDSQLRestoreTaskStatus.FAILED:
                 self._restore_status = TdsqlRestoreStatus.FAILED
                 self._restore_progress = 0
-                log_detail = LogDetail(logInfo=TDSQLReportLabel.TDSQL_GROUP_RESTORE_FAIL_LABEL,
-                                       logInfoParam=[err_msg],
-                                       logLevel=DBLogLevel.ERROR.value)
-                report_job_details(self._pid,
-                                   SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
-                                                 logDetail=[log_detail],
-                                                 taskStatus=SubJobStatusEnum.FAILED.value).dict(
-                                       by_alias=True))
+                self.report_job_details(err_msg)
                 break
             elif task_status >= TDSQLRestoreTaskStatus.RUNNING:
                 self._restore_status = TdsqlRestoreStatus.RUNNING
@@ -670,7 +675,9 @@ class RestoreClusterGroup:
         restore_param = RestoreParam(node_ips=node_ips, group_id=self._group_id, restore_time=restore_time,
                                      request_url=self._business_addr, env_variable=env_variable,
                                      job_extend_info=self._job_extend_info)
-        task_id = rest_request.start_restore_to_new(restore_param)
+        task_id, return_msg = rest_request.start_restore_to_new(restore_param)
+        if task_id == -1:
+            self.report_job_details(return_msg)
         log.info(f"step 2-6 exec_restore_to_new is task_id {task_id}")
         return task_id
 
@@ -680,7 +687,9 @@ class RestoreClusterGroup:
         restore_param = RestoreParam(node_ips=node_ips, group_id=self._group_id, restore_time=restore_time,
                                      request_url=self._business_addr, env_variable=env_variable,
                                      job_extend_info=self._job_extend_info)
-        task_id = rest_request.start_restore_to_original(restore_param)
+        task_id, return_msg = rest_request.start_restore_to_original(restore_param)
+        if task_id == -1:
+            self.report_job_details(return_msg)
         log.info(f"step 2-6 exec_restore_to_original is task_id {task_id}")
         return task_id
 
@@ -707,3 +716,14 @@ class RestoreClusterGroup:
             else:
                 log.info(f"No need to unlink this directory, job id: {self._job_id}")
         log.info(f"All files in {local_group_path} are unlinked, job id: {self._job_id}")
+
+    def report_job_details(self, return_msg):
+        log_detail = LogDetail(logInfo=TDSQLReportLabel.TDSQL_GROUP_RESTORE_FAIL_LABEL,
+                               logInfoParam=[return_msg],
+                               logLevel=DBLogLevel.ERROR.value)
+        report_job_details(self._pid,
+                           SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
+                                         logDetail=[log_detail],
+                                         taskStatus=SubJobStatusEnum.FAILED.value).dict(
+                               by_alias=True))
+

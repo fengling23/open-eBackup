@@ -38,7 +38,7 @@
             </ng-container>
             <ng-container *ngIf="formGroup.value.type == '2'">
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_limit_value_desc_label'|i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </ng-container>
         </lv-form-control>
@@ -64,7 +64,7 @@
             <input formControlName="matchTime" lv-input placeholder="1~10" />
             <ng-container *ngIf="formGroup.value.type == '2'">
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'system_match_time_desc_label'|i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </ng-container>
             <span class="config-notes">{{timesLabel}}</span>

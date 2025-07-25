@@ -62,20 +62,15 @@ mp_void initSSL()
 #endif
 
 /* ------------------------------------------------------------
-Description  : agent初始化
-Output       : pszFullBinPath---全路径，taskPool---任务池
+Description  : 初始化agent使用模块
+Output       : taskPool---任务池
 Return       :  MP_SUCCESS---初始化成功
                 iRet---对应的错误码
 ------------------------------------------------------------- */
-mp_int32 AgentInit(const mp_string& pszFullBinPath, TaskPool& taskPool)
+mp_int32 InitAgentMoudle(TaskPool& taskPool)
 {
-    mp_int32 iRet = InitCommonModules(pszFullBinPath);
-    if (iRet != MP_SUCCESS) {
-        return iRet;
-    }
-
     // 初始化通信模块
-    iRet = Communication::GetInstance().Init();
+    mp_int32 iRet = Communication::GetInstance().Init();
     if (iRet != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "Init Communication failed.");
         return iRet;
@@ -125,6 +120,33 @@ mp_int32 AgentInit(const mp_string& pszFullBinPath, TaskPool& taskPool)
         COMMLOG(OS_LOG_ERROR, "Start check certificate validity failed.");
         return iRet;
     }
+
+    return MP_SUCCESS;
+}
+
+/* ------------------------------------------------------------
+Description  : agent初始化
+Output       : pszFullBinPath---全路径，taskPool---任务池
+Return       :  MP_SUCCESS---初始化成功
+                iRet---对应的错误码
+------------------------------------------------------------- */
+mp_int32 AgentInit(const mp_string& pszFullBinPath, TaskPool& taskPool)
+{
+    mp_int32 iRet = InitCommonModules(pszFullBinPath);
+    if (iRet != MP_SUCCESS) {
+        return iRet;
+    }
+
+#ifdef WIN32
+    CLogger::GetInstance().SetlogRotateValue(false);
+#endif
+    
+   // 初始化Agent模块
+    iRet = InitAgentMoudle(taskPool);
+    if (iRet != MP_SUCCESS) {
+        COMMLOG(OS_LOG_ERROR, "Init agent module failed.");
+        return iRet;
+    }
 #if (defined LINUX) && (!defined ENABLE_TSAN)
     // tcmalloc 释放频率
     MallocExtension::instance()->SetMemoryReleaseRate(RELEASE_MEM_FRE);
@@ -158,12 +180,11 @@ Description  : agent服务
 ------------------------------------------------------------- */
 mp_void WINAPI AgentServiceMain(DWORD dwArgc, LPTSTR* lpszArgv)
 {
-    LOGGUARD("");
     SERVICE_STATUS_HANDLE sHandle = RegisterServiceCtrlHandlerExW((LPWSTR)AGENT_SERVICE_NAME.c_str(),
         AgentServiceHandler, NULL);
     WinServerStatus::GetInstace().InitServiceHandle(sHandle);
     if (!WinServerStatus::GetInstace().GetServiceHandle()) {
-        COMMLOG(OS_LOG_CRI, "Registe agent service failed.");
+        printf("Registe agent service failed.\n");
         return;
     }
 
@@ -179,6 +200,8 @@ mp_int32 RunAgentService()
 {
     LOGGUARD("");
     SERVICE_TABLE_ENTRY st[] = { {(LPSTR)AGENT_SERVICE_NAME.c_str(), AgentServiceMain}, {NULL, NULL} };
+
+    CLogger::GetInstance().SetlogRotateValue(true);
 
     mp_bool bRet = StartServiceCtrlDispatcher(st);
     if (!bRet) {

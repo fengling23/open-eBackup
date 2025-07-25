@@ -94,9 +94,11 @@ mp_int32 AppProtectPlugin::DoAction(CRequestMsg& req, CResponseMsg& rsp)
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::PluginResourceV1(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin PluginResourceV1.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().QueryPluginResource(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
+    INFOLOG("End PluginResourceV1.");
     return iRet;
 }
 
@@ -114,6 +116,7 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::PluginDetailV1(CRequestMsg& req, CRespon
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::PluginCheckV1(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin PluginCheckV1.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().CheckPlugin(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
@@ -121,27 +124,33 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::PluginCheckV1(CRequestMsg& req, CRespons
     if (iRet == MP_SUCCESS && strAppType.find("oracle") != mp_string::npos) {
         OraclePluginHandler::GetInstance().CreateCheckArchiveThread();
     }
+    INFOLOG("End PluginCheckV1.");
     return iRet;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::PluginClusterV1(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin PluginClusterV1.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().QueryRemoteCluster(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
+    INFOLOG("End PluginClusterV1.");
     return iRet;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::PluginDetailV2(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin PluginDetailV2.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().QueryPluginDetailV2(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
+    INFOLOG("End PluginDetailV2.");
     return iRet;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::PluginAsynDetailV2(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin PluginAsynDetailV2.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().PluginAsyncListApplicationResource(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
@@ -150,17 +159,21 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::PluginAsynDetailV2(CRequestMsg& req, CRe
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::FinalizeClear(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin FinalizeClear.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().PluginFinalizeClear(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
+    INFOLOG("End FinalizeClear.");
     return iRet;
 }
  
 EXTER_ATTACK mp_int32 AppProtectPlugin::RemoveProtect(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin RemoveProtect.");
     mp_string strAppType = req.GetURL().GetSpecialQueryParam("appType");
     mp_int32 iRet = ExternalPluginManager::GetInstance().RemoveProtect(strAppType, req, rsp);
     DealInvokePluginFailed(iRet, rsp);
+    INFOLOG("End RemoveProtect.");
     return iRet;
 }
 
@@ -264,15 +277,18 @@ mp_int32 AppProtectPlugin::SanclientPrepareJob(const Json::Value& jvReq)
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::SanclientJob(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin SanclientJob.");
     const Json::Value& jvReq = req.GetMsgBody().GetJsonValueRef();
     std::shared_ptr<AppProtectPlugin> timeHanlder = std::make_shared<AppProtectPlugin>();
     std::thread SanclientPrepareJobthread(&AppProtectPlugin::SanclientPrepareJob, timeHanlder, jvReq);
     SanclientPrepareJobthread.detach();
+    INFOLOG("End SanclientJob.");
     return MP_SUCCESS;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::SanclientJobForUbc(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin SanclientJobForUbc.");
     std::shared_ptr<AppProtectService> appProtectServiceInstance = AppProtectService::GetInstance();
     if (appProtectServiceInstance == nullptr) {
         ERRLOG("Init AppProtectService failed.");
@@ -280,11 +296,13 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::SanclientJobForUbc(CRequestMsg& req, CRe
     }
     Json::Value &jvReq = rsp.GetJsonValueRef();
     mp_int32 iRet = appProtectServiceInstance->SanclientJobForUbc(jvReq, req);
+    INFOLOG("End SanclientJobForUbc.");
     return MP_SUCCESS;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::SanclientCleanJob(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin SanclientCleanJob.");
     std::shared_ptr<AppProtectService> appProtectServiceInstance = AppProtectService::GetInstance();
     if (appProtectServiceInstance == nullptr) {
         ERRLOG("Init AppProtectService failed.");
@@ -305,11 +323,13 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::SanclientCleanJob(CRequestMsg& req, CRes
         return iRet;
     }
     jvRsp["result"] = "true";
+    INFOLOG("End SanclientCleanJob.");
     return MP_SUCCESS;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::WakeUpJob(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin WakeUpJob.");
     std::shared_ptr<AppProtectService> appProtectServiceInstance = AppProtectService::GetInstance();
     if (appProtectServiceInstance == nullptr) {
         ERRLOG("new AppProtectService failed.");
@@ -320,11 +340,13 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::WakeUpJob(CRequestMsg& req, CResponseMsg
         ERRLOG("Call appProtectService WakeUpJob failed, ret is %d.", iRet);
         return iRet;
     }
+    INFOLOG("End WakeUpJob.");
     return MP_SUCCESS;
 }
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::AbortJob(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin AbortJob.");
     std::shared_ptr<AppProtectService> appProtectServiceInstance = AppProtectService::GetInstance();
     if (appProtectServiceInstance == nullptr) {
         ERRLOG("new AppProtectService failed.");
@@ -335,6 +357,7 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::AbortJob(CRequestMsg& req, CResponseMsg&
         ERRLOG("Call appProtectService AbortJob failed, ret is %d.", iRet);
         return iRet;
     }
+    INFOLOG("End AbortJob.");
     return MP_SUCCESS;
 }
 
@@ -348,6 +371,7 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::PluginConfigV1(CRequestMsg& req, CRespon
 
 EXTER_ATTACK mp_int32 AppProtectPlugin::DeliverJobStatus(CRequestMsg& req, CResponseMsg& rsp)
 {
+    INFOLOG("Begin DeliverJobStatus.");
     std::shared_ptr<AppProtectService> appProtectServiceInstance = AppProtectService::GetInstance();
     if (appProtectServiceInstance == nullptr) {
         ERRLOG("new AppProtectService failed.");
@@ -359,6 +383,7 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::DeliverJobStatus(CRequestMsg& req, CResp
         ERRLOG("Call appProtectService DeliverJobStatus failed, ret is %d.", iRet);
         return iRet;
     }
+    INFOLOG("End DeliverJobStatus.");
     return MP_SUCCESS;
 }
 
@@ -373,6 +398,7 @@ EXTER_ATTACK mp_int32 AppProtectPlugin::GetESN(CRequestMsg& req, CResponseMsg& r
     }
     Json::Value& jValueRsp = rsp.GetJsonValueRef();
     jValueRsp["esn"] = esn;
+    INFOLOG("End to get esn.");
     return MP_SUCCESS;
 }
 

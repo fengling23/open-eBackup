@@ -10,13 +10,14 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BaseModule } from 'app/shared/base.module';
-import { DoradoNasRestoreComponent } from './dorado-nas-restore.component';
-import { CreateFileSystemModule } from './create-file-system/create-file-system.module';
-import { CreateKerberosModule } from 'app/business/system/security/kerberos/create-kerberos/create-kerberos.module';
+import { NgModule } from '@angular/core';
 import { RegisterNasShareModule } from 'app/business/protection/storage/nas-shared/register-nas-share/register-nas-share.module';
+import { CreateKerberosModule } from 'app/business/system/security/kerberos/create-kerberos/create-kerberos.module';
+import { BaseModule } from 'app/shared/base.module';
+import { ControlFileComponent } from '../control-file/control-file.component';
+import { CreateFileSystemModule } from './create-file-system/create-file-system.module';
+import { DoradoNasRestoreComponent } from './dorado-nas-restore.component';
 
 @NgModule({
   declarations: [DoradoNasRestoreComponent],
@@ -25,7 +26,8 @@ import { RegisterNasShareModule } from 'app/business/protection/storage/nas-shar
     BaseModule,
     CreateFileSystemModule,
     CreateKerberosModule,
-    RegisterNasShareModule
+    RegisterNasShareModule,
+    ControlFileComponent
   ],
   exports: [DoradoNasRestoreComponent]
 })

@@ -129,6 +129,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
   nutanixStatusTpl: TemplateRef<any>;
   @ViewChild('cnwareTagTpl', { static: true })
   cnwareTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -268,8 +270,6 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
       case DataMap.Resource_Type.cNwareCluster.value:
       case DataMap.Resource_Type.nutanixHost.value:
       case DataMap.Resource_Type.nutanixCluster.value:
-      case DataMap.Resource_Type.APSResourceSet.value:
-      case DataMap.Resource_Type.APSZone.value:
       case DataMap.Resource_Type.hyperVHost.value:
         this.optItems = getPermissionMenuItem(
           filter(opts, opt =>
@@ -283,6 +283,27 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
                 'manualBackup',
                 'addTag',
                 'removeTag'
+              ],
+              opt.id
+            )
+          )
+        );
+        break;
+      case DataMap.Resource_Type.APSResourceSet.value:
+      case DataMap.Resource_Type.APSZone.value:
+        this.optItems = getPermissionMenuItem(
+          filter(opts, opt =>
+            includes(
+              [
+                'protect',
+                'modifyProtection',
+                'removeProtection',
+                'activeProtection',
+                'deactiveProtection',
+                'manualBackup',
+                'addTag',
+                'removeTag',
+                'modifyUser'
               ],
               opt.id
             )
@@ -388,6 +409,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
           cols.sla,
           cols.slaCompliance,
           cols.protectionStatus,
+          cols.authorizedUser,
           cols.labelList,
           cols.operation
         ];
@@ -399,6 +421,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
           cols.sla,
           cols.slaCompliance,
           cols.protectionStatus,
+          cols.authorizedUser,
           cols.labelList,
           cols.operation
         ];
@@ -849,6 +872,20 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         onClick: data => this.manualBackup(data)
       },
       {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
+      {
         id: 'rescan',
         label: this.i18n.get('common_rescan_label'),
         permission: OperateItems.ScanHCSProject,
@@ -1066,6 +1103,15 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('Protection_Status')
+        }
+      },
+      authorizedUser: {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        hidden: true,
+        thExtra: this.userHelpTpl,
+        filter: {
+          type: 'search'
         }
       },
       vmChildren: {

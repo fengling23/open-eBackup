@@ -40,6 +40,6 @@
 <ng-template #operationTpl let-item>
     <div class="delete-operator">
         <span lv-overflow>{{item.capacity | capacityCalculateLabel:'1.1-3':unitconst.GB:true}}</span>
-        <i lv-icon="lv-icon-close" lvTooltipTheme="light" lvColorState='true' (click)="removeSingle(item)"></i>
+        <i lv-icon="lv-icon-close"  lvColorState='true' (click)="removeSingle(item)"></i>
     </div>
 </ng-template>

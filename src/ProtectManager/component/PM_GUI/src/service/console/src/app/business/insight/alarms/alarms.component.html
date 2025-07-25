@@ -19,7 +19,7 @@
         <i
           lv-icon="aui-icon-help"
           [lv-tooltip]="alarmHelpTpl"
-          lvTooltipTheme="light"
+
           lvTooltipPosition="right"
           class="configform-constraint alarm-help"
           lvColorState="true"
@@ -96,7 +96,7 @@
                     (click)="exportCurrentAlarms()"
                     lv-tooltip="{{ exportAlarmTipLabel }}"
                     lvTooltipPosition="bottom"
-                    lvTooltipTheme="light"
+
                   ></i>
                 </div>
               </div>
@@ -211,7 +211,7 @@
                               lv-popover
                               lvPopoverPosition="bottom"
                               [lvPopoverContent]="dateFilterTpl"
-                              lvPopoverTheme="light"
+
                               lvPopoverTrigger="click"
                               [lvPopoverScrollToClose]="false"
                             ></i>
@@ -234,7 +234,7 @@
                               lv-popover
                               lvPopoverPosition="bottom"
                               [lvPopoverContent]="dateFilterTpl"
-                              lvPopoverTheme="light"
+
                               lvPopoverTrigger="click"
                               [lvPopoverScrollToClose]="false"
                             ></i>
@@ -261,7 +261,7 @@
                           lv-popover
                           lvPopoverPosition="bottomRight"
                           [lvPopoverContent]="colSelectTp"
-                          lvPopoverTheme="light"
+
                           lvPopoverTrigger="click"
                           style="cursor: pointer;"
                         >
@@ -292,7 +292,7 @@
                                 col.key != 'desc'
                               "
                               lv-overflow
-                              lvTooltipTheme="light"
+
                               >{{ item[col.key] | nil }}</span
                             >
                             <span *ngIf="col.key == 'severity'">
@@ -305,7 +305,7 @@
                               id="outerClosable"
                               *ngIf="col.key == 'description'"
                               lv-overflow
-                              lvTooltipTheme="light"
+
                               class="aui-link"
                               (click)="openDetailModal(item)"
                               innerHTML="{{
@@ -317,7 +317,7 @@
                               id="outerClosable"
                               *ngIf="col.key == 'desc'"
                               lv-overflow
-                              lvTooltipTheme="light"
+
                               class="aui-link"
                               (click)="openDetailModal(item)"
                               innerHTML="{{
@@ -372,7 +372,7 @@
                     (click)="exportCurrentAlarms()"
                     lv-tooltip="{{ exportAlarmTipLabel }}"
                     lvTooltipPosition="bottom"
-                    lvTooltipTheme="light"
+
                   ></i>
                 </div>
                 <div class="insight-refresh">
@@ -493,7 +493,7 @@
                             lv-popover
                             lvPopoverPosition="bottom"
                             [lvPopoverContent]="dateFilterTpl"
-                            lvPopoverTheme="light"
+
                             lvPopoverTrigger="click"
                             [lvPopoverScrollToClose]="false"
                           ></i>
@@ -514,7 +514,7 @@
                             lv-popover
                             lvPopoverPosition="bottom"
                             [lvPopoverContent]="dateFilterTpl"
-                            lvPopoverTheme="light"
+
                             lvPopoverTrigger="click"
                             [lvPopoverScrollToClose]="false"
                           ></i>
@@ -541,7 +541,7 @@
                         lv-popover
                         lvPopoverPosition="bottomRight"
                         [lvPopoverContent]="colSelectTp"
-                        lvPopoverTheme="light"
+
                         lvPopoverTrigger="click"
                         style="cursor: pointer;"
                       >
@@ -580,7 +580,7 @@
                               col.key != 'desc'
                             "
                             lv-overflow
-                            lvTooltipTheme="light"
+
                             >{{ item[col.key] | nil }}</span
                           >
                           <span *ngIf="col.key == 'severity'">
@@ -593,7 +593,7 @@
                             id="outerClosable"
                             *ngIf="col.key == 'description'"
                             lv-overflow
-                            lvTooltipTheme="light"
+
                             class="aui-link"
                             (click)="openDetailModal(item)"
                             innerHTML="{{
@@ -605,7 +605,7 @@
                             id="outerClosable"
                             *ngIf="col.key == 'desc'"
                             lv-overflow
-                            lvTooltipTheme="light"
+
                             class="aui-link"
                             (click)="openDetailModal(item)"
                             innerHTML="{{
@@ -648,7 +648,7 @@
                     (click)="exportHistoryAlarms()"
                     lv-tooltip="{{ exportEventTipLabel }}"
                     lvTooltipPosition="bottom"
-                    lvTooltipTheme="light"
+
                   ></i>
                 </div>
                 <div class="insight-refresh">
@@ -767,7 +767,7 @@
                             lv-popover
                             lvPopoverPosition="bottom"
                             [lvPopoverContent]="dateFilterTpl"
-                            lvPopoverTheme="light"
+
                             lvPopoverTrigger="click"
                             [lvPopoverScrollToClose]="false"
                           ></i>
@@ -822,7 +822,7 @@
                         lv-popover
                         lvPopoverPosition="bottomRight"
                         [lvPopoverContent]="colSelectTp"
-                        lvPopoverTheme="light"
+
                         lvPopoverTrigger="click"
                         style="cursor: pointer;"
                       >
@@ -852,7 +852,7 @@
                               col.key != 'sourceType'
                             "
                             lv-overflow
-                            lvTooltipTheme="light"
+
                             >{{ item[col.key] | nil }}</span
                           >
                           <span *ngIf="col.key == 'severity'">
@@ -865,7 +865,7 @@
                             id="outerClosable"
                             *ngIf="col.key == 'desc'"
                             lv-overflow
-                            lvTooltipTheme="light"
+
                             class="aui-link"
                             (click)="openDetailModal(item)"
                           >

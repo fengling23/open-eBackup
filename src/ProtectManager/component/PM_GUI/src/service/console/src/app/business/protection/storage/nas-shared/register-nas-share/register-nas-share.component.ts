@@ -26,6 +26,7 @@ import {
   CommonConsts,
   DataMap,
   DataMapService,
+  getAgentEndpoint,
   I18NService,
   KerberosAPIService,
   LANGUAGE,
@@ -79,8 +80,9 @@ export class RegisterNasShareComponent implements OnInit {
       DataMap.Deploy_Type.x9000.value,
       DataMap.Deploy_Type.e6000.value,
       DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openOem.value,
-      DataMap.Deploy_Type.openServer.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openDecouple.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );
@@ -300,7 +302,7 @@ export class RegisterNasShareComponent implements OnInit {
               ...item,
               key: item.uuid,
               value: item.rootUuid || item.parentUuid,
-              label: `${item.name}(${item.endpoint})`,
+              label: `${item.name}(${getAgentEndpoint(item)})`,
               isLeaf: true
             });
           });

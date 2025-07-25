@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   AfterViewInit,
@@ -96,16 +96,7 @@ export class SubTaskResultComponent implements OnInit, AfterViewInit {
 
   colors = [[0, JobColorConsts.SUCCESSFUL]];
   abortingColors = [[0, JobColorConsts.ABORTED]];
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
 
   isOceanProtect = !includes(
     [
@@ -694,6 +685,7 @@ export class SubTaskResultComponent implements OnInit, AfterViewInit {
       case DataMap.Job_type.unmout.value:
       case DataMap.Job_type.host_register.value:
       case DataMap.Job_type.protect_agent_update.value:
+      case DataMap.Job_type.agent_check_modification.value:
       case DataMap.Job_type.job_type_manual_scan_environment.value:
         desc = job.sourceLocation
           ? `${this.i18n.get('common_location_label', [], true)}${

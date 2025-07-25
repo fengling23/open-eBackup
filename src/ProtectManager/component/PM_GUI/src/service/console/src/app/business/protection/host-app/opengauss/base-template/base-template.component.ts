@@ -23,6 +23,7 @@ import {
   DataMap,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -346,6 +347,15 @@ export class BaseTemplateComponent implements OnInit, AfterViewInit {
 
     let baseColumns: TableCols[] = [
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'belong_cluster',
         name: this.i18n.get('insight_report_belong_cluster_label'),
         filter: {
@@ -500,6 +510,7 @@ export class BaseTemplateComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args: any) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -592,6 +603,7 @@ export class BaseTemplateComponent implements OnInit, AfterViewInit {
             });
           }
           extendSlaInfo(item);
+          extendCustomAgent(item);
         });
         let records = res.records;
         if (filters.conditions) {

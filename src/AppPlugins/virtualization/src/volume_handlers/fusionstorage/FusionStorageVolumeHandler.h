@@ -59,6 +59,7 @@ public:
     int32_t Flush();
     std::shared_ptr<JobHandle> GetJobHandleInTask();
     int32_t QueryStoragePoolUsedRate(double &usedCapacityRate) override;
+    int32_t DeleteBitmapVolume();
     std::shared_ptr<DiskDeviceFile> GetDiskDeviceFile() override
     {
         return m_spDeviceFile;

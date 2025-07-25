@@ -43,7 +43,8 @@ import {
   hasResourcePermission,
   getLabelList,
   SetTagType,
-  disableDeactiveProtectionTips
+  disableDeactiveProtectionTips,
+  extendCustomAgent
 } from 'app/shared';
 import { ProButton } from 'app/shared/components/pro-button/interface';
 import {
@@ -410,6 +411,15 @@ export class BackupSetComponent implements OnInit, AfterViewInit {
           : null
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'cluster_name',
         name: this.i18n.get('insight_report_belong_cluster_label'),
         filter: {
@@ -562,6 +572,7 @@ export class BackupSetComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -642,6 +653,7 @@ export class BackupSetComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })

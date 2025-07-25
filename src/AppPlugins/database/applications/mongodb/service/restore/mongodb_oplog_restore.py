@@ -12,6 +12,7 @@
 #
 
 import os.path
+import json
 
 from mongodb import LOGGER
 from mongodb.comm.const import MongoDBCode, ErrorCode, ParamField, MongoRoles, DefaultValue, MongoTool
@@ -37,23 +38,25 @@ class OplogRestore:
         :return: 错误码
         """
         host_url = node.get(ParamField.HOSTURL, "")
-        LOGGER.info("Job id: %s log copies data paths length is: %s.", self.job_id, len(log_copies_data_paths))
+        LOGGER.info(f"Job id: {self.job_id} log copies data paths length is: {len(log_copies_data_paths)}.")
         try:
             for log_copie_path in log_copies_data_paths:
-                LOGGER.debug("Job id: %s log copies data, log copy path is: %s.", self.job_id, log_copie_path)
+                LOGGER.debug(f"Job id: {self.job_id} log copies data, log copy path is: {log_copie_path}.")
                 if not os.path.exists(log_copie_path):
-                    LOGGER.error("Job id: %s Oplog copie data path is not exist, log copy path: %s.", self.job_id,
-                                 log_copie_path)
+                    LOGGER.error(f"Job id: {self.job_id} Oplog copie data path is not exist, log copy path: "
+                                 f"{log_copie_path}.")
                     return ErrorCode.LOG_COPIES_DATA_PATH_NOT_EXIST.value, "Oplog copy data path is not exist."
                 mongorestore_bin_dir = self.param.get_mongo_bin_path(ParamField.MOBGODUMP_BIN_PATH.value,
                                                                      MongoTool.MONGORESTORE.value, node)
-                ret, res_cont = self.cmd.oplog_restore_copy(mongorestore_bin_dir, host_url, log_copie_path)
-                LOGGER.debug("Job id: %s execute mongorestore command res_cont: %s", self.job_id, res_cont)
+                restore_timestamp = self.get_restore_timestamp()
+                ret, res_cont = self.cmd.oplog_restore_timestamp(mongorestore_bin_dir, host_url, restore_timestamp,
+                                                                 log_copie_path)
+                LOGGER.debug(f"Job id: {self.job_id} execute mongorestore command res_cont: {res_cont}")
                 if not ret:
-                    LOGGER.error("Job: %s excute oplog restore cmd result failed.", self.job_id)
+                    LOGGER.error(f"Job: {self.job_id} execute oplog restore cmd result failed.")
                     return ErrorCode.EXECUTE_OPLOG_NORMAL_RESTORE_FAILED.value, "execute oplog normal restore failed."
         except Exception:
-            LOGGER.error("Job id: %s execute oplog normal restore raise exception.", self.job_id)
+            LOGGER.error(f"Job id: {self.job_id} execute oplog normal restore raise exception.")
             return ErrorCode.EXECUTE_OPLOG_NORMAL_RESTORE_FAILED.value, "execute oplog normal restore failed."
         return MongoDBCode.SUCCESS.value, ""
 
@@ -63,7 +66,7 @@ class OplogRestore:
         :param primary_node:
         :return:
         """
-        LOGGER.info("Job id: %s Start oplog replset restore.", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} Start oplog replset restore.")
         # 获取到node节点上所有的副本信息
         sorted_oplog_copie_dirs = self.param.get_oplog_copie_dirs()
         if not sorted_oplog_copie_dirs:
@@ -82,14 +85,14 @@ class OplogRestore:
         :param node: 节点
         :return: 检验结果
         """
-        LOGGER.info("Job id: %s Start check replset primary role.", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} Start check replset primary role.")
         host_url = node.get(ParamField.HOSTURL, "")
         with self.param.db_command(node) as mongo:
             status = mongo.get_replset_status()
             for cnf_member in status['members']:
                 if cnf_member.get("stateStr") == "PRIMARY" and cnf_member.get("name") == host_url:
                     return True, node
-            LOGGER.error("Job id: %s Check replset role is primary failed.", self.job_id)
+            LOGGER.error(f"Job id: {self.job_id} Check replset role is primary failed.")
         return False, {}
 
     def check_shard_primary_role(self, node):
@@ -99,17 +102,17 @@ class OplogRestore:
         :param node:
         :return:
         """
-        LOGGER.info("Job id: %s Start check shard primary role.", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} Start check shard primary role.")
         with self.param.db_command(node) as mongo:
             line_opts = mongo.get_cmd_line_opts()
             server_type = check_node_server_type(line_opts)
         if server_type != MongoRoles.SHARD:
             return ErrorCode.EXECUTE_OPLOG_TIMESTAMP_RESTORE_FAILED.value, "Node server type is not shard."
-        LOGGER.info("Job id: %s Check node server type is shard.", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} Check node server type is shard.")
         return MongoDBCode.SUCCESS.value, ""
 
     def oplog_shard_start_process(self, primary_node):
-        LOGGER.info("Job id: %s Start oplog shard restore.", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} Start oplog shard restore.")
         body_err_code, msg = self.oplog_replset_start_process(primary_node)
         if body_err_code:
             return body_err_code, msg
@@ -117,10 +120,10 @@ class OplogRestore:
 
     def get_replset_copies_chain_info(self, sorted_oplog_copie_dirs, node):
         """
-        功能描述： 获取oplog元数据的路劲
+        功能描述： 获取oplog元数据的路径
         元数据目录 + log_directory + copy_id + "0" + local + oplog.rs.bson
         """
-        LOGGER.info("Job id: %s Start get sorted copies chain path.", self.job_id)
+        LOGGER.info(f"Job id:{self.job_id} Start get sorted copies chain path.")
         log_copies_data_path = []
         shard_index = node.get("shardIndex", "0")
         if not shard_index:
@@ -146,7 +149,7 @@ class OplogRestore:
         # endLsn "1623547821:14"
         last_copie_end_lsn = sorted_copies[-1].get(ParamField.LAST_LSN)
         last_copie_timestamp = last_copie_end_lsn.split(":")[0]
-        LOGGER.info("Job id: %s Mongo oplog last copie timestamp:%s.", last_copie_timestamp, self.job_id)
+        LOGGER.info(f"Job id: {last_copie_timestamp} Mongo oplog last copie timestamp:{self.job_id}.")
         mongorestore_bin_dir = self.param.get_mongo_bin_path(ParamField.MOBGODUMP_BIN_PATH.value,
                                                              MongoTool.MONGORESTORE.value, node)
         ret, res_cont = self.cmd.oplog_restore_timestamp(mongorestore_bin_dir, host_url, last_copie_end_lsn,

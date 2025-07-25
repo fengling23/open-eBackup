@@ -13,11 +13,12 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { BaseModule } from 'app/shared';
+import { ControlFileComponent } from 'app/shared/components/control-file/control-file.component';
 import { ObjectRestoreComponent } from './object-restore.component';
 
 @NgModule({
   declarations: [ObjectRestoreComponent],
-  imports: [CommonModule, BaseModule],
+  imports: [CommonModule, BaseModule, ControlFileComponent],
   exports: [ObjectRestoreComponent]
 })
 export class ObjectRestoreModule {}

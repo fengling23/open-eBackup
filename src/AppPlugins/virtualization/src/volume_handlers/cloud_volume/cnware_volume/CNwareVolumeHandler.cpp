@@ -436,10 +436,12 @@ int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode, const BackupSubJobInf
     }
 
     if (!CheckAndAttachVolume()) {
+        ERRLOG("CheckAndAttachVolume failed.");
         return FAILED;
     }
 
     if (!ChangeFilePriviledge(m_diskDevicePath, mode)) {
+        ERRLOG("ChangeFilePriviledge failed. path: %s", m_diskDevicePath.c_str());
         return FAILED;
     }
     int32_t owMode = (mode == VolOpenMode::READ_WRITE) ? O_WRONLY : O_RDONLY;
@@ -457,10 +459,12 @@ int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode)
 {
     LOGGUARD("Enter");
     if (!CheckAndAttachVolume()) {
+        ERRLOG("CheckAndAttachVolume failed.");
         return FAILED;
     }
 
     if (!ChangeFilePriviledge(m_diskDevicePath, mode)) {
+        ERRLOG("ChangeFilePriviledge failed. path: %s", m_diskDevicePath.c_str());
         return FAILED;
     }
     int32_t owMode = (mode == VolOpenMode::READ_WRITE) ? O_WRONLY : O_RDONLY;

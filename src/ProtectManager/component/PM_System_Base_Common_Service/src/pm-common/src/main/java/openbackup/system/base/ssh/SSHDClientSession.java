@@ -232,7 +232,8 @@ public class SSHDClientSession implements AutoCloseable {
     public void initSsh() throws IOException, AuthenticationException {
         RetryCallback<Object, Throwable> retryCallback = context -> {
             sshdSession = sshClient.connect(sshUser.getUsername(), sshUser.getIp(), sshUser.getPort())
-                    .verify(waitTimeForAuthMS, TimeUnit.MILLISECONDS).getSession();
+                .verify(waitTimeForAuthMS, TimeUnit.MILLISECONDS)
+                .getSession();
             sshdSession.addPasswordIdentity(sshUser.getPassword());
             sshdSession.auth().verify();
             if (!sshdSession.isAuthenticated()) {
@@ -244,7 +245,7 @@ public class SSHDClientSession implements AutoCloseable {
             throw new AuthenticationException("Authenticate Failed");
         };
         RetryTemplate retryTemplate = RetryTemplateUtil.fixedBackOffRetryTemplate(3, 1000L,
-                Collections.singletonMap(Exception.class, true));
+            Collections.singletonMap(Exception.class, true));
         try {
             retryTemplate.execute(retryCallback, recoveryCallback);
         } catch (Throwable throwable) {

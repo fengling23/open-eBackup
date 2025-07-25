@@ -116,17 +116,17 @@ public enum PMModuleEnum {
     /**
      * 任务模块
      */
-    TASK_MODULE("Task",
-        Arrays.asList("Task_RUNNING_JOB_LIMIT_COUNT_ONE_NODE", "Task_ANTI_RANSOMWARE_JOB_LIMIT_COUNT_ONE_NODE",
-            "Task_backup_job_limit_count", "Task_archive_job_limit_count", "Task_restore_job_limit_count",
-            "Task_exercise_job_limit_count", "Task_copy_delete_job_limit_count", "Task_copy_expire_job_limit_count",
-            "Task_copy_verify_job_limit_count", "Task_copy_import_job_limit_count",
-            "Task_desensitization_import_job_limit_count", "Task_identification_import_job_limit_count",
-            "Task_live_mount_job_limit_count", "Task_cancel_live_mount_job_limit_count",
-            "Task_agent_install_job_limit_count", "Task_agent_update_job_limit_count",
-            "Task_agent_change_app_update_job_limit_count", "Task_resource_scan_job_limit_count",
-            "Task_resource_rescan_job_limit_count", "Task_resource_protect_job_limit_count",
-            "Task_modify_protect_job_limit_count")),
+    TASK_MODULE("Task", Arrays.asList("Task_RUNNING_JOB_LIMIT_COUNT_ONE_NODE",
+            "Task_TOTAL_JOB_LIMIT_COUNT_ONE_NODE",
+            "Task_ANTI_RANSOMWARE_JOB_LIMIT_COUNT_ONE_NODE", "Task_backup_job_limit_count",
+            "Task_archive_job_limit_count", "Task_restore_job_limit_count", "Task_exercise_job_limit_count",
+            "Task_copy_delete_job_limit_count", "Task_copy_expire_job_limit_count", "Task_copy_verify_job_limit_count",
+            "Task_copy_import_job_limit_count", "Task_desensitization_import_job_limit_count",
+            "Task_identification_import_job_limit_count", "Task_live_mount_job_limit_count",
+            "Task_cancel_live_mount_job_limit_count", "Task_agent_install_job_limit_count",
+            "Task_agent_update_job_limit_count", "Task_agent_change_app_update_job_limit_count",
+            "Task_resource_scan_job_limit_count", "Task_resource_rescan_job_limit_count",
+            "Task_resource_protect_job_limit_count", "Task_modify_protect_job_limit_count")),
 
     /**
      * UBC模块

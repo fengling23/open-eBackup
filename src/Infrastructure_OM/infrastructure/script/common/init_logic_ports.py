@@ -46,6 +46,7 @@ X9000_LOCATION_MAP = {
         'lower_half': 'DABC'
     }
 }
+HOST_ROUTE_MASK = '255.255.255.255'
 
 class HOMEPORTTYPE:
     ETH = '1'
@@ -639,6 +640,17 @@ class DMClient:
         logger.error(f'Did not find the eth port for lif: {lif_info.ip_address}, current controller: {cur_controller}')
         return False
 
+    def create_eth_route(self, port_id, destination, mask, gateway):
+        url = '/eth_port_route'
+        body = {
+            'DESTINATION': destination,
+            'MASK': mask,
+            'GATEWAY': gateway,
+            'PORTID': port_id,
+            'TYPE': '1' if mask == HOST_ROUTE_MASK else '0',  # mask为255.255.255.255则添加主机路由，否则添加网段路由
+        }
+        return self.send_request(url, 'POST', body=body)
+
     @staticmethod
     def get_label_name_dict_to_node():
         try:
@@ -808,19 +820,29 @@ if __name__ == '__main__':
     # 创建新的逻辑端口
     # 1. 以太口 2.绑定端口 3. Vlan
     if lif_info.home_port_type == HOMEPORTTYPE.ETH:
-        if not dm_client.create_logic_port(lif_info, cur_controller):
-            logger.error(f'Failed to create the logic port: {lif_info.ip_address}')
-            os._exit(1)
+        created_port_info = dm_client.create_logic_port(lif_info, cur_controller)
     elif lif_info.home_port_type == HOMEPORTTYPE.BOND:
-        if not dm_client.create_bond_port(lif_info, cur_controller, pod_name):
-            logger.error(f'Failed to create the bond port: {lif_info.ip_address}')
-            os._exit(1)
+        created_port_info = dm_client.create_bond_port(lif_info, cur_controller, pod_name)
     elif lif_info.home_port_type == HOMEPORTTYPE.VLAN:
-        if not dm_client.create_vlan_port(lif_info, cur_controller, pod_name):
-            logger.error(f'Failed to create the vlan port for {lif_info.ip_address}')
-            os._exit(1)
+        created_port_info = dm_client.create_vlan_port(lif_info, cur_controller, pod_name)
     else:
         logger.error(f'Unknown home port type: {lif_info.home_port_type}')
         os._exit(1)
-    logger.info(f'Succeed to create logic port')
+
+    if not created_port_info:
+        logger.error(f'Failed to create the port for {lif_info.ip_address}, port_type={lif_info.home_port_type}')
+        os._exit(1)
+
+    port_id = created_port_info['ID']
+    for route in net_plane_info.get('routes', []):
+        resp, code = dm_client.create_eth_route(
+            port_id=port_id,
+            destination=route.get('destination'),
+            mask=route.get('mask'),
+            gateway=route.get('gateWay')
+        )
+        if code != 0:
+            logger.error(f"Failed to add route {route}")
+            sys.exit(1)
+    logger.info('Succeed to create logic port')
     os._exit(0)

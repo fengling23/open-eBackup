@@ -211,7 +211,7 @@ cmakeall()
         export OBJECT_MODE=64
     fi
 
-    make ${MAKE_JOB}
+    gmake ${MAKE_JOB}
     if [ $? -ne 0 ]; then
         echo "make error."
         exit 1
@@ -383,7 +383,7 @@ copy_generate_object()
             libsecurecom.a      \
         "
         for FILE in ${PLUGINS_LIB_LISTS}; do
-            [ -f "${AGENT_ROOT}/build-cmake/${FILE}" ] && mv ${AGENT_ROOT}/build-cmake/${FILE} ${AGENT_ROOT}/bin/plugins
+            [ -f "${AGENT_ROOT}/bin/${FILE}" ] && mv ${AGENT_ROOT}/bin/${FILE} ${AGENT_ROOT}/bin/plugins
         done
 
         for STATIC_FILE in ${PLUGINS_STATIC_LIB_LISTS}; do
@@ -650,10 +650,8 @@ process_enter()
 main()
 {
     param_init $*
-    echo "param_init finish."
 
     process_enter
-    echo "process_enter finish."
 
     return $?
 }

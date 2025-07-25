@@ -34,7 +34,7 @@
             <lv-form-label>
                 {{'protection_computer_location_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_origin_mount_location_help_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
@@ -62,7 +62,7 @@
             <lv-form-label lvRequired>
                 {{'protection_computer_location_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_mount_computer_location_help_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
@@ -80,7 +80,7 @@
             <lv-form-label lvRequired>
                 {{'protection_vm_storage_location_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_vm_profile_help_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
@@ -154,7 +154,7 @@
                     <lv-form-label lvRequired>
                         {{'explore_cores_per_virtual_label' | i18n}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_number_cores_help_label' | i18n}}"
-                            lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                            lvTooltipPosition="rightTop"  class="configform-constraint"
                             lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control [lvErrorTip]="coresPerErrorTip">
@@ -201,7 +201,7 @@
             <div [ngClass]="{'auto-power-switch-en-us': isEn, 'auto-power-switch-zh-cn': !isEn}" lv-overflow>
                 {{'protection_startup_network_adaptor_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_startup_network_adaptor_mount_desc_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </div>
         </lv-form-label>
@@ -353,7 +353,7 @@
                         <input lv-input type="text" formControlName="burst_time" class="advanced-input-container"
                             placeholder="1~999999999" />
                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_burst_desc_label' | i18n}}"
-                            lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                             class="configform-constraint" lvColorState='true'></i>
                     </lv-form-control>
                 </lv-form-item>
             </ng-container>

@@ -116,28 +116,28 @@ class MetaRestore:
         功能描述： 执行复制集主实例恢复任务
         :return:
         """
-        LOGGER.debug("Restore primary node, start cluster primary node process, job id: %s", self.param.job_id)
+        LOGGER.debug(f"Restore primary node, start cluster primary node process, job id: {self.param.job_id}")
         nodes = self.get_local_role_nodes(MongoRolesStatus.PRIMARY.value)
         body_err_code, msg = self.process_replset_base_restore(nodes)
         if body_err_code:
             return body_err_code, msg
-        LOGGER.debug("Restore secondary node , start cluster secondary node process, job id: %s", self.param.job_id)
+        LOGGER.debug(f"Restore secondary node , start cluster secondary node process, job id: {self.param.job_id}")
         nodes = self.get_local_role_nodes(MongoRolesStatus.SECENDARY.value)
         body_err_code, msg = self.process_replset_base_restore(nodes)
         if body_err_code:
             return body_err_code, msg
-        LOGGER.debug("Restore fault node , start cluster fault node process, job id: %s", self.param.job_id)
+        LOGGER.debug(f"Restore fault node , start cluster fault node process, job id: {self.param.job_id}")
         nodes = self.get_local_role_nodes(MongoRolesStatus.NONE_TYPE.value)
         body_err_code, msg = self.process_replset_base_restore(nodes)
         if body_err_code:
             return body_err_code, msg
-        LOGGER.debug("Restore arbiter node , start cluster arbiter node process, job id: %s", self.param.job_id)
+        LOGGER.debug(f"Restore arbiter node , start cluster arbiter node process, job id: {self.param.job_id}")
         nodes = self.get_local_role_nodes(MongoRolesStatus.ARBITER.value)
         for node in nodes:
             body_err_code, msg = self.snapshot_restore.arbiter_node_process(node)
             if body_err_code:
                 return body_err_code, msg
-        LOGGER.debug("Restore replset nodes finished, job id: %s.", self.job_id)
+        LOGGER.debug(f"Restore replset nodes finished, job id: {self.job_id}.")
         return MongoDBCode.SUCCESS.value, ""
 
     def restore_replset_init(self):
@@ -145,7 +145,7 @@ class MetaRestore:
         功能描述： 执行复制集主实例重建恢复子任务
         :return:
         """
-        LOGGER.info("Mongo restore replset init, job id: %s.", self.job_id)
+        LOGGER.info(f"Mongo restore replset init, job id: {self.job_id}.")
         primary_nodes = self.get_local_role_nodes(MongoRolesStatus.PRIMARY.value)
         secendary_nodes = self.get_local_role_nodes(MongoRolesStatus.SECENDARY.value)
         secendary_nodes.extend(self.get_local_role_nodes(MongoRolesStatus.NONE_TYPE.value))
@@ -156,7 +156,7 @@ class MetaRestore:
         if primary_nodes and len(primary_nodes) >= 1:
             primary_node = primary_nodes[0]
         if not primary_node:
-            LOGGER.info("Job %s, primary node is not find", self.job_id)
+            LOGGER.info(f"Job {self.job_id}, primary node is not find")
             return ErrorCode.PRIMARY_NODE_NOT_FOUND.value, "Primary node is not find."
         all_instances = self.param.get_all_instances_dic_info()
         body_err_code, msg = self.snapshot_restore.initiate_cluster(primary_node, all_instances)
@@ -197,11 +197,11 @@ class MetaRestore:
         LOGGER.info("Start get mongo primary node.")
         for node in nodes:
             node_inst_uri = node.get(ParamField.HOSTURL, "")
-            LOGGER.info("Oplog Node inst uri: %s", node_inst_uri)
+            LOGGER.info(f"Oplog Node inst uri: {node_inst_uri}.")
             ret, primary_node = self.oplog_restore.check_and_find_replset_primary_role(node)
             if ret:
                 return primary_node
-        LOGGER.info("Job id: %s is not mongo replset primary role", self.job_id)
+        LOGGER.info(f"Job id: {self.job_id} is not mongo replset primary role")
         return {}
 
     def execute_log_restore(self):
@@ -212,16 +212,16 @@ class MetaRestore:
         :return: status_code, msg
         """
         restore_type = self.param.get_copy_type()
-        LOGGER.info("Oplog restore type is %s", restore_type)
+        LOGGER.info(f"Oplog restore type is {restore_type}", )
         if restore_type != ParamField.LOG_COPY:
             return MongoDBCode.SUCCESS.value, "Skip log execute restore because restore type is not log"
-        LOGGER.info("Check and get replset primary role.")
+        LOGGER.info(f"Check and get replset primary role.")
         primary_node = self.get_mongo_primary_node()
         if not primary_node:
-            LOGGER.warn("Can not find replset primary role, job id: %s", self.job_id)
+            LOGGER.warn(f"Can not find replset primary role, job id: {self.job_id}")
             return MongoDBCode.SUCCESS.value, "can not find replset primary role"
         primary_node_type = primary_node.get(ParamField.SHARD_CLUSTER_TYPE, "")
-        LOGGER.info("Primary node type is :%s, job id: %s.", primary_node_type, self.job_id)
+        LOGGER.info(f"Primary node type is: {primary_node_type}, job id: {self.job_id}.")
         # 副本集或单节点副本集支持日志恢复
         if primary_node_type == MongoRoles.REPLICATION.value or primary_node_type == MongoRoles.SINGLE_NODE_REPL.value:
             body_err_code, msg = self.oplog_restore.oplog_replset_start_process(primary_node)
@@ -230,7 +230,7 @@ class MetaRestore:
             else:
                 return MongoDBCode.SUCCESS.value, msg
         elif primary_node_type == MongoRoles.SHARD.value:
-            LOGGER.info("Job:%s, Start Shard oplog restore.", self.job_id)
+            LOGGER.info(f"Job: {self.job_id}, Start Shard oplog restore.")
             body_err_code, msg = self.oplog_restore.oplog_shard_start_process(primary_node)
             if body_err_code:
                 return body_err_code, msg
@@ -251,7 +251,7 @@ class MetaRestore:
         功能描述： 后置任务,删除生成的conf启动文件
         参数：
         """
-        LOGGER.info('Start post restore! job id: %s', self.job_id)
+        LOGGER.info(f'Start post restore! job id: { self.job_id}')
         conf_dir = os.path.join(TMP_CONF_PATH, self.job_id)
         if not su_exec_rm_cmd(conf_dir, check_white_black_list_flag=False):
             msg = f"Mongo post restore failed! job id: {self.job_id}"

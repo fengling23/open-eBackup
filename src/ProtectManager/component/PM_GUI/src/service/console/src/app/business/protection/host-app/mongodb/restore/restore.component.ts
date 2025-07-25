@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import {
   BaseUtilService,
@@ -29,12 +29,13 @@ import { Observable, Observer } from 'rxjs';
   templateUrl: './restore.component.html',
   styleUrls: ['./restore.component.less']
 })
-export class RestoreComponent implements OnInit {
+export class RestoreComponent implements OnInit, OnDestroy {
   @Input() rowCopy;
   @Input() childResType;
   @Input() restoreType;
 
   resource;
+  timeOutId;
   formGroup: FormGroup;
   restoreLocationType = RestoreV2LocationType;
   restoreToNewLocationOnly = false;
@@ -53,6 +54,12 @@ export class RestoreComponent implements OnInit {
   ngOnInit() {
     this.initForm();
     this.getCluster();
+  }
+
+  ngOnDestroy() {
+    if (this.timeOutId) {
+      clearTimeout(this.timeOutId);
+    }
   }
 
   getCluster(recordsTemp?: any[], startPage?: number) {
@@ -158,7 +165,9 @@ export class RestoreComponent implements OnInit {
     });
 
     if (this.restoreToNewLocationOnly) {
-      this.formGroup.get('restoreTo').setValue(RestoreV2LocationType.NEW);
+      this.timeOutId = setTimeout(() => {
+        this.formGroup.get('restoreTo').setValue(RestoreV2LocationType.NEW);
+      }, 500);
     }
   }
 

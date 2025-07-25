@@ -44,6 +44,7 @@ const mp_string PARAM_MEDIUMID_STR = "mediumID";
 const mp_string PARAM_DISKTYPE_STR = "diskType";
 const mp_string VMWARE_NORMAL_DISK = "normal";
 const mp_string VMWARE_RDM_DISK = "rdm";
+const mp_string VMWARE_STORAGE_LUN_DISK = "lun";
 
 // mount params' key
 const mp_string KEY_PARENTTASK_ID = "parentTaskID";
@@ -118,12 +119,24 @@ typedef struct tag_vmware_protect_env_info {
     vmware_pm_info productManager;
 } vmware_pe_info;
 
-typedef struct tag_dirty_range_info {
-    tag_dirty_range_info() : start(0), length(0)
-    {}
-    tag_dirty_range_info(mp_uint64 start, mp_uint64 size) : start(start), length(size)
+typedef struct tag_physical_dirty_range_info {
+    tag_physical_dirty_range_info() : length(0), physicStart(0), logicStart(0) {}
+    tag_physical_dirty_range_info(mp_uint64 uLength, mp_uint64 physicStart, mp_uint64 logicStart)
+        : length(uLength), physicStart(physicStart), logicStart(logicStart)
     {}
 
+    mp_uint64 length;
+    mp_uint64 physicStart;
+    mp_uint64 logicStart;
+} physic_dirty_range;
+
+typedef struct tag_dirty_range_info {
+    tag_dirty_range_info() : start(0), length(0) {}
+    tag_dirty_range_info(mp_uint64 start, mp_uint64 size) : start(start), length(size) {}
+    tag_dirty_range_info(mp_uint64 start, mp_uint64 size, std::vector<physic_dirty_range> range)
+        : start(start), length(size), physicDirtyRanges(range)
+    {}
+    std::vector<physic_dirty_range> physicDirtyRanges;
     mp_uint64 start;
     mp_uint64 length;
 } dirty_range;
@@ -296,10 +309,12 @@ typedef struct tag_vmware_volume_info {
     mp_string strDiskRelativePath;
     mp_string vmfsIOFlag;
     mp_string nasIOFlag;
+    mp_string closeDiskFlag;
     /* storage snapshot backup - END */
     mp_string strTargetLunPath;
     mp_bool bIsSystem;
     mp_uint64 ulDiskSize;
+    mp_uint64 ulLunDiskSize;
     mp_uint32 uLimitSpeed;
     mp_string strEagerlyCrub;
     mp_uint32 uBackupLevel;  // 1-incr, 2-full

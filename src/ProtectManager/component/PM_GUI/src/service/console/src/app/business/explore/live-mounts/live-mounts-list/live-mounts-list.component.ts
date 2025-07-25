@@ -1088,7 +1088,12 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
         )
           ? this.i18n.get('protection_migrate_disable_esx_label')
           : '',
-        hidden: this.resourceType !== ResourceType.VM,
+        hidden:
+          this.resourceType !== ResourceType.VM ||
+          includes(
+            this.childResourceType,
+            DataMap.Resource_Type.cNwareVm.value
+          ),
         label: this.i18n.get('common_migrate_label'),
         permission: OperateItems.MigrateLiveMount,
         onClick: () => this.migrate(item)

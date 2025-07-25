@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Object Include="..\rpc\certificateservice\certificate_service_obj.dir\Release\CertificateHandler.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\certificateservice\certificate_service_obj.dir\Release\CertificateService.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\certificateservice\certificate_service_obj.dir\Release\PluginCertificatePathProxy.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\servicefactory\servicefactory_obj.dir\Release\IServiceCenter.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\servicefactory\servicefactory_obj.dir\Release\ServiceCenter.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\servicefactory\servicefactory_obj.dir\Release\ServiceFactory.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\SslSocketPasswordFactory.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThreadFactoryProxy.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThreadProxy.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThriftClient.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThriftFactory.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThriftServer.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\ThriftService.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="..\rpc\thriftservice\thriftservice_obj.dir\Release\TServerEventHandlerImpl.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Object Libraries">
+      <UniqueIdentifier>{51B14F5B-B328-358D-B686-3CBC58BA653C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{C53D2299-6264-3E03-82C9-FD2E878B16B2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\framework\src\rpc_server\PluginThriftServer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
