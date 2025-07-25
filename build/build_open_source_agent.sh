@@ -66,9 +66,9 @@ os_type=""
 os_info=$(cat /etc/system-release)
 if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
     os_type="CentOS-6"
-elif [ ! -z "$(echo $os_info | grep 'CentOS release 7')" ];then
+elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
     os_type="CentOS-7"
-elif [ ! -z "$(echo $os_info | grep 'openEuler release 20')" ];then
+elif [ ! -z "$(echo $os_info | grep 'openEuler.* release 20')" ];then
     os_type="openEuler-20"
 fi
 
@@ -100,9 +100,9 @@ function build_file() {
 # build nas
 function build_nas() {
     echo "Start to build nasPlugin..."
-    if [ "$arch" == "arm" && "$os_type" == "CentOS-7" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
-    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+    elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
@@ -114,9 +114,9 @@ function build_nas() {
 # build object
 function build_object() {
     echo "Start to build FilePlugin..."
-    if [ "$arch" == "arm" && "$os_type" == "CentOS-7" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
-    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+    elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
@@ -128,9 +128,9 @@ function build_object() {
 # build genaradb
 function build_database() {
     echo "Start to build GeneralDBPlugin..."
-    if [ "$arch" == "arm" && "$os_type" == "openEuler-20" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
-    elif [ "$arch" == "x86" && "$os_type" == "CentOS-6" ];then
+    elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
@@ -142,9 +142,9 @@ function build_database() {
 # build virtulization
 function build_virtualization() {
     echo "Start to build VirtualizationPlugin..."
-    if [ "$arch" == "arm" && "$os_type" == "openEuler-20" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
-    elif [ "$arch" == "x86" && "$os_type" == "CentOS-7" ];then
+    elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
