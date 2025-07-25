@@ -32,19 +32,10 @@ echo "CXXFLAGS=$CXXFLAGS"
 echo "LDFLAGS=$LDFLAGS"
 echo "======================"
 
-# 日构建环境使用branch
-if [ -z "$THIRD_BRANCH" ];then
-    THIRD_BRANCH=$branch
-fi
-if [ -z "$THIRD_BRANCH" ]; then
-    THIRD_BRANCH="debug_OceanProtect_DataBackup_1.6.0_openeBackup_v2"
-fi
-
 init_env_para()
 {
     uname_s=$(uname -s)
     system_arch=$(uname -m)
-
     # 判断是否为 AIX
     if [ "$uname_s" == "AIX" ]; then
         OS_TYPE="AIX6"
@@ -188,13 +179,15 @@ copy_3rd_for_AIX()
         echo "[ERROR] Source path ${EXT_PKG_DOWNLOAD_PATH}/third_open_src does not exist."
         exit 1
     fi
-
+    echo "===================clean target path========================="
     # 清空目标路径（可选：如果你希望先清空）
     rm -rf "${MODULE_ROOT}/platform"
     rm -rf "${MODULE_ROOT}/third_open_src"
 
     # 执行复制操作
+    echo "===================copy platform========================="
     cp -r "${EXT_PKG_DOWNLOAD_PATH}/platform" "${MODULE_ROOT}/"
+    echo "===================copy third_open_src========================="
     cp -r "${EXT_PKG_DOWNLOAD_PATH}/third_open_src" "${MODULE_ROOT}/"
 
     # 结果确认

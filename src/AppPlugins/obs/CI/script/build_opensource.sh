@@ -65,6 +65,11 @@ main()
         exit 1
     fi
     exit 0
+
+    # pack nas plugin
+    echo "==========pack obs plugin=========="
+    sh ${OBS_ROOT_DIR}/CI/script/pack.sh "${build_type}"
+    exit 0
 }
 
 main
