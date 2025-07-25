@@ -53,7 +53,7 @@ open-eBackup 1.0.6-beta Release版本，支持open-eBackup一键式界面软件�
 
 | 配套关系  | 版本号                 | 获取方式                                                     | 备注                                                         |
 | --------- | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| openEuler | 22.03 TLS (aarch64)    | [下载链接](https://www.openeuler.org/en/download/archive/detail/?version=openEuler 22.03 LTS SP1) | 通用服务器部署模式宿主机操作系统版本，目前服务端仅支持arm架构部署 |
+| openEuler | 22.03 TLS (aarch64)    | [下载链接](https://www.openeuler.openatom.cn/en/download/archive/detail/?version=openEuler%2022.03%20LTS%20SP1) | 通用服务器部署模式宿主机操作系统版本，目前服务端仅支持arm架构部署 |
 | Helm      | 3.13.3及后续版本       | 参考安装指南获取                                             | 用于管理与安装部署open-eBackup镜像文件。                     |
 | Docker    | 18.09.0及后续版本      | 参考安装指南获取                                             | 用于管理与运行open-eBackup镜像和容器。                       |
 | Kubenetes | 1.23及后续版本         | 参考安装指南获取                                             | 用于管理与运行open-eBackup应用。                             |
