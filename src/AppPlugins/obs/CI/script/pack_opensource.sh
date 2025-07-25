@@ -47,11 +47,6 @@ function copy_file()
 
 function main()
 {
-    # build file plugin
-    copy_file
-
-    # Execute framework package
-    sh ${FRAMEWORK_DIR}/build/pack.sh
     sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh NasPlugin
 }
 
