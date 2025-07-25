@@ -28,13 +28,13 @@
                         <div lvCustom *ngIf="col.key === 'location'">
                             <i #copyLocationPopover="lvPopover" lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!copyLocation }" lv-popover
-                                [lvPopoverContent]="copyLocationFilterTpl" lvPopoverTheme="light"
+                                [lvPopoverContent]="copyLocationFilterTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
                         </div>
                         <div lvCustom *ngIf="col.key === 'name'">
                             <i #copyNamePopover="lvPopover" lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!copyName }" lv-popover [lvPopoverContent]="copyNameFilterTpl"
-                                lvPopoverTheme="light" lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
+                                 lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
                         </div>
                 </ng-container>
             </tr>
@@ -111,7 +111,7 @@
                     {{ col.label}}
                     <div lvCustom *ngIf="col.key === 'name'">
                         <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!policyName }"
-                            lv-popover [lvPopoverContent]="policyNameFilterTpl" lvPopoverTheme="light"
+                            lv-popover [lvPopoverContent]="policyNameFilterTpl"
                             lvPopoverPosition="bottom" lvPopoverTrigger="click" #policyNamePopover="lvPopover"></i>
                     </div>
                 </th>

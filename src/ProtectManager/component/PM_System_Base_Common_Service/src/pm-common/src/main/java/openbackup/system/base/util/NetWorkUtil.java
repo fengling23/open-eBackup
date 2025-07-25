@@ -13,10 +13,14 @@
 package openbackup.system.base.util;
 
 import lombok.extern.slf4j.Slf4j;
+import openbackup.system.base.bean.NetWorkConfigInfo;
+import openbackup.system.base.bean.NetWorkLogicIp;
 import openbackup.system.base.common.cmd.Command;
+import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.HcsConstant;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.service.NetworkService;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -46,6 +50,8 @@ public class NetWorkUtil {
      * socket连接超时时间
      */
     public static final int SOCKET_TIMEOUT = 5000;
+
+    private static final String DELIMITER = ",";
 
     /**
      * 根据域名获取全部IP
@@ -181,5 +187,22 @@ public class NetWorkUtil {
         // 输出HTTP状态码和命令的退出状态
         log.info("Exit Code: " + exitCode);
         return exitCode;
+    }
+
+    /**
+     * 获取当前节点的ip列表，逗号分隔
+     *
+     * @return 当前节点的ip列表，逗号分隔
+     */
+    public static String getLocalIp() {
+        // 1.6.0新的初始化逻辑修改，从初始化信息表中获取业务逻辑ip
+        NetworkService networkService = SpringBeanUtils.getBean(NetworkService.class);
+        List<NetWorkConfigInfo> netWorkConfigInfos = networkService.getNetWork(Constants.BACKUP_NET_PLANE);
+
+        return StringUtils.join(netWorkConfigInfos.stream()
+                .map(NetWorkConfigInfo::getLogicIpList)
+                .flatMap(List::stream)
+                .map(NetWorkLogicIp::getIp)
+                .toArray(), DELIMITER);
     }
 }

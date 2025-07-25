@@ -313,6 +313,8 @@ struct ListResourceRequest {
     3:required QueryByPage condition
     /** condition for list resource */
     4:optional string id
+    /** list of the ip to reply */
+    5:optional string ipLists
 }
 
 /** list resource by page request */

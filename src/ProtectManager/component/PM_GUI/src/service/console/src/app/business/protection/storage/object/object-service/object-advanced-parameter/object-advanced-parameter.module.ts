@@ -13,12 +13,13 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { BaseModule } from 'app/shared';
-import { ObjectAdvancedParameterComponent } from './object-advanced-parameter.component';
+import { ControlFileComponent } from 'app/shared/components/control-file/control-file.component';
 import { UpdateIndexModule } from 'app/shared/components/update-index/update-index.module';
+import { ObjectAdvancedParameterComponent } from './object-advanced-parameter.component';
 
 @NgModule({
   declarations: [ObjectAdvancedParameterComponent],
-  imports: [CommonModule, BaseModule, UpdateIndexModule],
+  imports: [CommonModule, BaseModule, UpdateIndexModule, ControlFileComponent],
   exports: [ObjectAdvancedParameterComponent]
 })
 export class ObjectAdvancedParameterModule {}

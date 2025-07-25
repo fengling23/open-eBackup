@@ -263,11 +263,7 @@ export class AddNetworkComponent implements OnInit {
         }
       ),
       gaussIp: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.ipv4(),
-          this.validSameIp(1)
-        ]
+        validators: [this.baseUtilService.VALID.ipv4(), this.validSameIp(1)]
       }),
       infraIp: new FormControl('', {
         validators: [
@@ -302,7 +298,6 @@ export class AddNetworkComponent implements OnInit {
         this.routConfigComponent.ipTypeChange();
       }
       const gaussIpValidators = [
-        this.baseUtilService.VALID.required(),
         res === '0'
           ? this.baseUtilService.VALID.ipv4()
           : this.baseUtilService.VALID._ipv6(),
@@ -869,7 +864,7 @@ export class AddNetworkComponent implements OnInit {
       ? this.routConfigComponent.getTargetParams()
       : [];
     const params = {
-      gaussIp: this.formGroup.value.gaussIp,
+      gaussIp: this.formGroup.value.gaussIp || null,
       infraIp: this.formGroup.value.infraIp,
       ipType: this.formGroup.value.ipType,
       mask:

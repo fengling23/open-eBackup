@@ -38,6 +38,7 @@ import {
 } from 'app/shared/components/pro-table';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
+import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { SlaService } from 'app/shared/services/sla.service';
 import { VirtualScrollService } from 'app/shared/services/virtual-scroll.service';
 import {
@@ -49,6 +50,7 @@ import {
   includes,
   isEmpty,
   isUndefined,
+  map,
   size
 } from 'lodash';
 
@@ -63,6 +65,8 @@ export class BackupPolicyComponent implements OnInit, AfterViewInit {
   tableData: TableData;
   selectionData = [];
   optItems: any[];
+
+  currentPolicy: string;
 
   @Output() refreshPolicy = new EventEmitter();
 
@@ -80,6 +84,7 @@ export class BackupPolicyComponent implements OnInit, AfterViewInit {
     private slaService: SlaService,
     public slaApiService: SlaApiService,
     private appUtilsService: AppUtilsService,
+    private drawModalService: DrawModalService,
     private virtualScroll: VirtualScrollService,
     private batchOperateService: BatchOperateService,
     private warningMessageService: WarningMessageService
@@ -259,11 +264,26 @@ export class BackupPolicyComponent implements OnInit, AfterViewInit {
       if (policyName && find(res.items, item => item.name === policyName)) {
         this.getPolicyDetail(find(res.items, item => item.name === policyName));
       }
+      if (
+        !policyName &&
+        this.currentPolicy &&
+        find(res.items, item => item.uuid === this.currentPolicy) &&
+        !args?.isAutoPolling &&
+        includes(
+          map(this.drawModalService.modals, 'key'),
+          'antiSlaDetailModalKey'
+        )
+      ) {
+        this.getPolicyDetail(
+          find(res.items, item => item.uuid === this.currentPolicy)
+        );
+      }
       this.refreshPolicy.emit();
     });
   }
 
   getPolicyDetail(item, isResource?) {
+    this.currentPolicy = item.uuid;
     if (isResource) {
       assign(item, { isResource });
     }

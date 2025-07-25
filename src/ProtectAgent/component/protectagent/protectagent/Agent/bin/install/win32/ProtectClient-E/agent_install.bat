@@ -71,21 +71,20 @@ if "%~1" == "upgrade" (
 call :Log "AGENT_ROOT_PATH=%AGENT_ROOT_PATH%."
 
 rem =================add working user=====================
-echo Start add working user
+echo Start set working user
 set /a RETRY_TIMES=3
 set WORKING_USER_PWD=
-call :Log "Start add working user, type=%~1."
+call :Log "Start set working user, type=%~1."
 if "%UPGRADE_VALUE%" == "1" (
     echo The upgrade process does not require users and groups to be reset.
 ) else if "%~1" == "push" (
     set /p WORKING_USER_PWD=
-    call :addworkinguser push
-    if not "!errorlevel!" == "0" (
-        call :LogError "add working user failed" %ERR_WORKINGUSER_ADD_FAILED%
+    if "!WIN_RELEASE_VERSION!" == "6.1" (
+        call :LogError "Win 2008 not support push mode."
         exit /b %ERR_WORKINGUSER_ADD_FAILED_RETCODE%
     )
 ) else (
-    if /i "!InDomain!"=="TRUE" (
+    if /i "!UserExist!"=="TRUE" (
         echo "Use the !WORKING_USER! existed"
         call :Log "Use the !WORKING_USER! existed"
         call :addworkinguser manualdomain
@@ -100,7 +99,8 @@ if "%UPGRADE_VALUE%" == "1" (
     )
 )
 call "%AGENT_BIN_PATH%\xmlcfg.exe" write System name !WORKING_USER!
-call :Log "Add working user successfully."
+(echo USER=!WORKING_USER!) >> "!AGENT_ROOT_PATH!\conf\testcfg.tmp"
+call :Log "Set working user successfully."
 
 rem =================get tmp info=========================
 call :Log "Start parsing the parameter file testcfg.tmp."
@@ -300,8 +300,8 @@ if not "%~1" == "upgrade" (
     rem These systems are included in version 6.1:
     rem Windows 7 RTM, Windows Server 2008 R2 RTM, Windows Server 2008 R2 SP1, Windows Home Server 2011
     if "!WIN_RELEASE_VERSION!" == "6.1" (
-        call :registServices rdagent rdagent !WORKING_USER!
         call :Log "Set working user of rdagent process rdadmin."
+        call :registServices rdagent rdagent !WORKING_USER!
     ) else (
         call :registServices rdagent rdagent
     )
@@ -311,7 +311,8 @@ if not "%~1" == "upgrade" (
         exit /b %ERR_SERVICE_REGISTER_FAILED_RETCODE% 
         )
 
-    call :registServices rdnginx nginx !WORKING_USER!
+    set NGINX_WORKING_USER=NetworkService
+    call :registServices rdnginx nginx !NGINX_WORKING_USER!
     if not "!errorlevel!" == "0" ( 
         call :LogError "regist services failed" %ERR_SERVICE_REGISTER_FAILED%
         exit /b %ERR_SERVICE_REGISTER_FAILED_RETCODE% 
@@ -416,19 +417,19 @@ exit /b 0
 rem ==================register to pm end===================
 :addworkinguser
     rem add user
+    if not "!WIN_RELEASE_VERSION!" == "6.1" (
+        echo No need to use user to regist service.
+        call :Log "No need to use user to regist service."
+        exit /b 0
+    )
     set OPRATE=%~1
     if !RETRY_TIMES! GTR 0 (
         echo Please enter password to set user !WORKING_USER!, you still have !RETRY_TIMES! chances:
         call :Log "Please enter password to set user !WORKING_USER!, you still have !RETRY_TIMES! chances:"
         call "!AGENT_BIN_PATH!\agentcli.exe" setuser !WORKING_USER! !OPRATE! !WORKING_USER_PWD!
         if not "!errorlevel!" == "0" (
-            if "!OPRATE!" == "manualdomain" (
-                echo The password is incorrect.
-	            call :Log "The password is incorrect."
-            ) else (
-                echo The password is invalid.
-	            call :Log "The password is invalid."
-            )
+            echo The password is invalid.
+	        call :Log "The password is invalid."
             set /a RETRY_TIMES-=1
             goto :addworkinguser
         ) else (
@@ -446,41 +447,35 @@ rem ==================register to pm end===================
         goto :gotoexit
         exit /b 1
     )
-
+ 
     rem set password never expires
     wmic useraccount where "Name='!WORKING_USER!'" set PasswordExpires=FALSE >nul 2>&1
     call :Log "set user !WORKING_USER! succ."
-
-    for /f "skip=1 delims= " %%a in ('wmic OS Get Locale') do (
-        if "%%a" equ "040c" (
-            net localgroup administrateurs !WORKING_USER! /add >nul 2>&1
-            if not %errorlevel% == 0 (
-                echo Add user !WORKING_USER! to localgroup administrators failed.
-                call :Log "Add user !WORKING_USER! to localgroup administrators failed."
-                goto :gotoexit
-		        exit /b 1
-                
-            )
-            goto :addFinish
-        ) else (
-            net localgroup administrators !WORKING_USER! /add >nul 2>&1
-            if not %errorlevel% == 0 (
-                echo Add user !WORKING_USER! to localgroup administrators failed.
-                call :Log "Add user !WORKING_USER! to localgroup administrators failed."
-                goto :gotoexit
-		        exit /b 1
-            )
-            goto :addFinish
-        )
+ 
+    set "adminSid=S-1-5-32-544"
+ 
+    for /f "skip=1 tokens=*" %%A in ('wmic group where "SID='%adminSid%'" get Name') do (
+        set "WORKING_GROUP=%%A"
+        goto :searchGroupFinish
     )
-    :addFinish
+    :searchGroupFinish
+    set WORKING_GROUP=%WORKING_GROUP: =%
+ 
+    net localgroup !WORKING_GROUP! !WORKING_USER! /add >nul 2>&1
+    if not %errorlevel% == 0 (
+        echo Add user !WORKING_USER! to localgroup !WORKING_GROUP! failed.
+        call :Log "Add user !WORKING_USER! to localgroup !WORKING_GROUP! failed."
+        goto :gotoexit
+        exit /b 1
+    )
+
 	call :seservicelogonright
     if not "!errorlevel!" == "0" (
         goto :gotoexit
 		exit /b 1
     )
 
-    call :Log "Add user !WORKING_USER! to localgroup administrators succ."
+    call :Log "set user !WORKING_USER! servicelogonright successfully."
     exit /b 0
 	
 :deleteworkinguser    
@@ -528,7 +523,7 @@ rem %~1:/d delete !WORKING_USER! from the seservicelogonright
         if "SeServiceLogonRight" == "!V_KEY!" (
             set SESLOR_VAL=%%a,%WORKING_USER%
         )
-        
+       
         if "SeDenyRemoteInteractiveLogonRight" == "!V_KEY!" (
             set SEDRILOR_VAL=%%a,%WORKING_USER%
         )
@@ -777,7 +772,11 @@ rem ~1: dst_ip, 2: dst_port 3: src_ip
     set SERVICE_PARAM=%~2
     set REGISTER_USER=
 	
-    if not "" == "%~3" (set REGISTER_USER=.\%~3)
+    if "NetworkService" == "%~3" (
+        set REGISTER_USER=%~3
+    ) else if not "" == "%~3" (
+        set REGISTER_USER=.\%~3
+    )
     
     call :Log "Register Service !SERVICE_NAME! of DataBackup Agent."
     
@@ -816,6 +815,22 @@ rem ~1: dst_ip, 2: dst_port 3: src_ip
     set NEW_BIN_PATH=%~2
 
     sc stop !SERVICE_NAME! >> %LOGFILE_PATH% 2>&1
+    if "!SERVICE_NAME!" == "rdnginx" (
+        set NGINX_USER_NAME=
+        for /f "tokens=2 delims='='" %%a in ('wmic service where "name='rdnginx'" get startname /value') do (
+            set NGINX_USER_NAME=%%a
+        )
+        echo !NGINX_USER_NAME! | findstr rdadmin > nul && (
+            call :Log "set nginx service user to NetworkService"
+            sc config !SERVICE_NAME! obj= "NT AUTHORITY\NetworkService" password= ""
+            if not "!errorlevel!" == "0" (
+                echo Service !SERVICE_NAME! modify user failed.
+                call :Log "Service !SERVICE_NAME! modify user failed."
+                goto :gotoexit
+                exit /b 1
+            )
+        )
+    )
     sc config !SERVICE_NAME! binPath= "!NEW_BIN_PATH!" >> %LOGFILE_PATH% 2>&1
     if not "!errorlevel!" == "0" (
         echo Service !SERVICE_NAME! modify bin path failed.
@@ -944,14 +959,14 @@ exit /b 0
 			exit /b 0
     )
     exit /b 0
-	
+
 :clearsource
     rem ----------delete user rdadmin------------
     if "!UPGRADE_VALUE!" == "1" (
         echo The upgrade process does not require users and groups to be reset.
         exit /b 0
     )
-    if /i "!InDomain!"=="TRUE" (
+    if /i "!UserExist!"=="TRUE" (
         echo "Agent working user !WORKING_USER! exists before install, no need to clear."
         call :Log "Agent working user !WORKING_USER! exists before install, no need to clear."
     ) else (
@@ -984,8 +999,8 @@ exit /b 0
 	)
 	exit /b 0
 	
-:gotoexit	
-	call :clearsource
+:gotoexit
+    call :clearsource
 	call :collectlog
 
 	exit /b 1

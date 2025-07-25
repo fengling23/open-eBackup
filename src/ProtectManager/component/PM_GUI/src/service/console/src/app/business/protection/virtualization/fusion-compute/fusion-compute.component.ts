@@ -55,6 +55,7 @@ import { switchMap, takeUntil } from 'rxjs/operators';
 import { EnvironmentInfoComponent } from './fusion-list/environment-info/environment-info.component';
 import { RegisterFusionComputeComponent } from './register-fusion-compute/register-fusion-compute.component';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-fusion-compute',
@@ -120,7 +121,8 @@ export class FusionComputeComponent implements OnInit, OnDestroy {
     public globalService: GlobalService,
     private protectedResourceApiService: ProtectedResourceApiService,
     private messageService: MessageService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private protectService: ProtectService
   ) {}
 
   ngOnDestroy() {
@@ -255,6 +257,18 @@ export class FusionComputeComponent implements OnInit, OnDestroy {
         permission: OperateItems.RescanVirtualizationPlatform,
         label: this.i18n.get('common_rescan_label'),
         onClick: () => this.rescanEnv()
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !this.treeSelection.length,
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(this.treeSelection[0])
+            .subscribe(() => this.getTreeData());
+        }
       },
       {
         id: 'modify_register',

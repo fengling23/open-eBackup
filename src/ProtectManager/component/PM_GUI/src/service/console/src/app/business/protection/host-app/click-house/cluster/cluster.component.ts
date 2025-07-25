@@ -75,6 +75,7 @@ import {
 } from 'lodash';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { GetLabelOptionsService } from 'app/shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-cluster',
@@ -97,6 +98,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
   slaComplianceExtraTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -112,7 +115,8 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private protectedResourceApiService: ProtectedResourceApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngOnInit() {
@@ -134,6 +138,20 @@ export class ClusterComponent implements OnInit, AfterViewInit {
         label: this.i18n.get('common_register_label'),
         type: 'primary',
         onClick: () => this.register()
+      },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        label: this.i18n.get('common_modify_owned_user_label'),
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
       },
       rescan: {
         id: 'rescan',
@@ -272,6 +290,16 @@ export class ClusterComponent implements OnInit, AfterViewInit {
       {
         key: 'version',
         name: this.i18n.get('common_version_label')
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
+        }
       },
       {
         key: 'labelList',

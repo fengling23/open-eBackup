@@ -18,7 +18,7 @@
         <lv-form-label>
           {{'protection_delete_archived_log_label' | i18n}}
             <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="'protection_delete_archived_log_tips_label'|i18n"
-               lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+               lvTooltipPosition="rightTop"  class="configform-constraint"
                lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
@@ -69,7 +69,7 @@
         <lv-form-label>
           {{'protection_snapshot_backup_label' | i18n}}
           <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="snapshotTipTpl"
-             lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+             lvTooltipPosition="rightTop"  class="configform-constraint"
              lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
@@ -179,7 +179,7 @@
       <lv-form-item>
         <lv-form-label>
           {{'protection_protect_pre_script_label' | i18n}}
-          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip" lvTooltipTheme="light" class="configform-constraint"
+          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
             lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="scriptErrorTip">
@@ -194,7 +194,7 @@
       <lv-form-item>
         <lv-form-label>
           {{'protection_protect_post_script_label' | i18n}}
-          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip" lvTooltipTheme="light" class="configform-constraint"
+          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
             lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="scriptErrorTip">
@@ -209,7 +209,7 @@
       <lv-form-item>
         <lv-form-label>
           {{'protection_protect_fail_script_label' | i18n}}
-          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip" lvTooltipTheme="light" class="configform-constraint"
+          <i *ngIf="!isDetail" lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
             lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="scriptErrorTip">
@@ -228,7 +228,7 @@
 <ng-template #titleTpl>
   <lv-group lvGutter='8px'>
     <span class="aui-h3">{{'common_advanced_label'|i18n}}</span>
-    <i *ngIf="!isDetail" lv-icon="aui-icon-help" lvTooltipTheme="light"
+    <i *ngIf="!isDetail" lv-icon="aui-icon-help"
       lv-tooltip="{{ 'protection_protect_advance_params_desc2_label' | i18n }}" lvColorState='true'>
     </i>
   </lv-group>

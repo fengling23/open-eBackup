@@ -126,17 +126,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.i18n.language.toLowerCase() === LANGUAGE.CN
       ? this.i18n.get('common_english_label')
       : this.i18n.get('common_chinese_label');
-  isCloudBackup = includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isCloudBackupOrHyperDetect =
+    this.appUtilsService.isCloudBackup || this.appUtilsService.isHyperDetect;
 
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
   userTypeOptions = this.dataMapService
     .toArray('loginUserType')
     .filter(item => {
@@ -149,15 +142,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   needDynamicCode = false;
   showSendDynamicCodeBtn = true;
   nextSendDynamicCodeTime = 60;
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isOceanProtect = this.appUtilsService.isOceanProtect;
   DYNAMIC_CODE_ERROR_CODE = '1677752064';
 
   productName = this.whitebox.isWhitebox

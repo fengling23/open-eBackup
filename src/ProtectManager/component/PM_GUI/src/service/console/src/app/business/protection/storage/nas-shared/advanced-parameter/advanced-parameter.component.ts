@@ -10,7 +10,14 @@
  * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output
+} from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -26,6 +33,7 @@ import {
   CommonConsts,
   DataMap,
   DataMapService,
+  getAgentEndpoint,
   GlobalService,
   I18NService,
   PermissonsAttributes,
@@ -59,8 +67,9 @@ import { Subject, Subscription } from 'rxjs';
 export class AdvancedParameterComponent implements OnInit, OnDestroy {
   includes = includes;
   formGroup: FormGroup;
-  resourceData;
-  subResourceType;
+  @Input() resourceData;
+  @Input() subResourceType;
+  @Output() statusChange = new EventEmitter();
   dataMap = DataMap;
   permissonsAttributes = PermissonsAttributes;
   proxyHostSelectMode = ProxyHostSelectMode;
@@ -82,12 +91,13 @@ export class AdvancedParameterComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.x9000.value,
       DataMap.Deploy_Type.e6000.value,
       DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openOem.value,
-      DataMap.Deploy_Type.openServer.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openDecouple.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );
-  isX3000 = this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value;
+  isX3000 = this.appUtilsService.isX3000;
   hostOptions = [];
   isAgentExternal = false;
   externalAgentLists = [];
@@ -285,7 +295,12 @@ export class AdvancedParameterComponent implements OnInit, OnDestroy {
             hostArray.push({
               ...item,
               key: item.uuid,
-              label: `${item.name}(${item.endpoint})`,
+              label: `${item.name}(${
+                this.subResourceType ===
+                DataMap.Resource_Type.NASFileSystem.value
+                  ? getAgentEndpoint(item)
+                  : item.endpoint
+              })`,
               value: item.rootUuid || item.parentUuid,
               isLeaf: true
             });
@@ -526,11 +541,12 @@ export class AdvancedParameterComponent implements OnInit, OnDestroy {
       }
     });
     this.formGroup.statusChanges.subscribe(res => {
-      this.valid$.next(
+      const valid =
         this.formGroup.valid &&
-          this.formGroup.get('fileSize').value >=
-            this.formGroup.get('maxFileSize').value
-      );
+        this.formGroup.get('fileSize').value >=
+          this.formGroup.get('maxFileSize').value;
+      this.valid$.next(valid);
+      this.statusChange.emit(valid);
     });
   }
 
@@ -625,7 +641,13 @@ export class AdvancedParameterComponent implements OnInit, OnDestroy {
             this.formGroup.value.enableColdData && this.formGroup.value.coldData
               ? this.formGroup.value.coldData * this.formGroup.value.coldUnit
               : 0,
-          coldUnit: this.formGroup.value.coldUnit
+          coldUnit: this.formGroup.value.coldUnit,
+          fileSizeThreshold: toNumber(
+            this.formGroup.get('fileSizeThreshold').value
+          ),
+          fileCountThreshold: toNumber(
+            this.formGroup.get('fileCountThreshold').value
+          )
         };
     if (
       includes(

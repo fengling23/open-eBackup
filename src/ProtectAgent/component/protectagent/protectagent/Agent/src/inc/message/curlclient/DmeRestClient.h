@@ -66,7 +66,6 @@ private:
     EXTER_ATTACK mp_int32 UpdateUrlIp(HttpRequest& req, const mp_string& ip, const HttpReqParam &httpParam);
     bool IsNetworkError(mp_int32 statusCode);
     mp_int32 UpdateSecureInfo();
-    mp_bool IsDmeIpValid(const mp_string& dmeIp);
     mp_int32 CheckEcsIpConnect(mp_string& metadataServerIp, mp_string& metadataServerPort);
     mp_void ChangeCertForInternalTask(const HttpReqParam &httpParam, HttpRequest &req);
 private:

@@ -60,8 +60,7 @@ class BackupTask(MetaServiceWorker):
         """
         instances = self.backup_obj.get_local_online_instances()
         if not instances:
-            msg = "No assigned instance running on this node, job id: %s, sub job id: %s." % (
-                self.job_id, self.sub_job_id)
+            msg = f"No assigned instance running on this node, job id: {self.job_id,}, sub job id: {self.sub_job_id}."
             LOGGER.error(msg)
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=ErrorCode.NO_INSTANCE_RUNNING.value, msg=msg)
@@ -73,8 +72,8 @@ class BackupTask(MetaServiceWorker):
         """
         inst_role = self.backup_obj.get_local_role()
         if not inst_role:
-            LOGGER.error("Local instance role is %s, not allow backup on this role, job id: %s, sub job id: %s.",
-                         inst_role, self.job_id, self.sub_job_id)
+            LOGGER.error(f"Local instance role is {inst_role}, not allow backup on this role, "
+                         f"job id: {self.job_id}, sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=ErrorCode.NO_INSTANCE_RUNNING.value)
 
@@ -85,8 +84,8 @@ class BackupTask(MetaServiceWorker):
         """
         status = self.backup_obj.get_local_insts_status()
         if status != Status.ONLINE:
-            LOGGER.error("Local instance status is %s, not allow backup on this role, job id: %s, sub job id: %s.",
-                         status, self.job_id, self.sub_job_id)
+            LOGGER.error(f"Local instance status is {status}, not allow backup on this role, "
+                         f"job id: {self.job_id}, sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=ErrorCode.NO_INSTANCE_RUNNING.value)
 
@@ -98,8 +97,8 @@ class BackupTask(MetaServiceWorker):
         code, msg, err_param = self.backup_obj.check_lvm()
         if code:
             LOGGER.error(
-                "Check local instance lvm failed. errcode:%s, msg:%s, job id: %s, sub job id: %s, err_param: %s.",
-                code, msg, self.job_id, self.sub_job_id, err_param)
+                f"Check local instance lvm failed. errcode: {code}, msg: {msg}, job id: {self.job_id}, "
+                f"sub job id: {self.sub_job_id}, err_param: {err_param}.")
             log_detail = LogDetail(logInfo="plugin_backup_subjob_fail_label",
                                    logInfoParam=[self.sub_job_id], logDetail=code,
                                    logDetailParam=err_param, logDetailInfo=[msg], logLevel=DBLogLevel.ERROR.value)
@@ -112,8 +111,8 @@ class BackupTask(MetaServiceWorker):
         """
         code, msg = self.backup_obj.check_oplog()
         if code:
-            LOGGER.error("Check local instance oplog failed. errcode: %s, msg: %s, job id: %s , sub job id: %s.", code,
-                         msg, self.job_id, self.sub_job_id)
+            LOGGER.error(f"Check local instance oplog failed. errcode: {code}, msg: {msg}, "
+                         f"job id: {self.job_id}, sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value, body_err_code=code, msg=msg)
 
     def check_backup_type(self):
@@ -134,7 +133,7 @@ class BackupTask(MetaServiceWorker):
         if not sub_jobs or len(sub_jobs) < 1:
             code = ErrorCode.OPERATE_FAILED.value
             msg = "Gen sub job failed."
-            LOGGER.error("Backup failed. errcode:%s, msg:%s, job id: %s.", code, msg, self.param.job_id)
+            LOGGER.error(f"Backup failed. errcode: {code}, msg: {msg}, job id: {self.param.job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=code, msg=msg)
         self.return_result = sub_jobs
@@ -147,34 +146,34 @@ class BackupTask(MetaServiceWorker):
         """
         code, msg = self.backup_obj.backup()
         if code:
-            LOGGER.error("Backup failed. errcode: %s, msg: %s, job id: %s, sub job id: %s.", code, msg, self.job_id,
-                         self.sub_job_id)
+            LOGGER.error(f"Backup failed. errcode: {code}, msg: {msg}, job id: {self.job_id}, "
+                         f"sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value, body_err_code=code, msg=msg)
 
     def report_copy_info(self):
         # 上报副本信息之前上报备份任务进度(数据量给UBC)
-        LOGGER.debug("Sub job name is :%s", self.param.get_sub_job_name())
+        LOGGER.debug(f"Sub job name is: {self.param.get_sub_job_name()}")
         dirs = self.backup_obj.gen_back_dir()
-        LOGGER.info("Gen back dirs is: %s, jod id: %s", dirs, self.job_id)
+        LOGGER.info(f"Gen back dirs is: {dirs}, jod id: {self.job_id}")
         flag, data_size = scan_dir_size(self.job_id, dirs)
-        LOGGER.info("MongoDB backup data size is: %s, jod id: %s, flag: %s", data_size, self.job_id, flag)
+        LOGGER.info(f"MongoDB backup data size is: {data_size}, jod id: {self.job_id}, flag: {flag}.")
         progress = 100
         if not flag:
             data_size = 0
-            LOGGER.error("Query copy data failed, data_size:%s jod id: %s", self.job_id, data_size)
+            LOGGER.error(f"Query copy data failed, data_size: {self.job_id}, jod id: {data_size}.")
         # status=6表示成功
         self.update_report_result(SubJobStatusEnum.COMPLETED.value, progress, data_size)
         LOGGER.info("Update report backup task progress completed.")
         copy_info = self.backup_obj.gen_copy_info()
         if not copy_info:
-            LOGGER.error("Generate copy info failed, job id: %s , sub job id: %s.", self.job_id, self.sub_job_id)
+            LOGGER.error(f"Generate copy info failed, job id: {self.job_id}, sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=ErrorCode.FAILED_COPY_INFO.value)
             return
         result = copy_info_report(self.job_id, copy_info)
         if not result:
-            LOGGER.error("Report backup failed with no report tool result, job id: %s , sub job id: %s.", self.job_id,
-                         self.sub_job_id)
+            LOGGER.error(f"Report backup failed with no report tool result, job id: {self.job_id}, "
+                         f"sub job id: {self.sub_job_id}.")
             self.update_action_result(code=ExecuteResultEnum.INTERNAL_ERROR.value,
                                       body_err_code=ErrorCode.FAILED_REPORT_COPY.value)
             return
@@ -182,8 +181,8 @@ class BackupTask(MetaServiceWorker):
         if code:
             errcode = result.get("bodyErr", 0)
             msg = result.get("message", "")
-            LOGGER.error("Report backup failed with errcode: %s, msg: %s, job id: %s , sub job id: %s.", errcode, msg,
-                         self.job_id, self.sub_job_id)
+            LOGGER.error(f"Report backup failed with errcode: {errcode}, msg: {msg}, "
+                         f"job id: {self.job_id}, sub job id: {self.sub_job_id}.")
             self.update_action_result(
                 code=ExecuteResultEnum.INTERNAL_ERROR.value,
                 body_err_code=ErrorCode.FAILED_REPORT_COPY.value,
@@ -207,8 +206,8 @@ class BackupTask(MetaServiceWorker):
         if not insts and local_host and len(local_host) > 0:
             insts.extend(local_host[0])
         if code:
-            LOGGER.error("Execute post job failed. errcode: %s, msg: %s, job id: %s, sub job id: %s, host ip: %s.",
-                         code, msg, self.job_id, self.sub_job_id, ''.join(get_local_ips()))
+            LOGGER.error(f"Execute post job failed. errcode: {code}, msg: {msg}, job id: {self.job_id}, "
+                         f"sub job id: {self.sub_job_id}, host ip: {''.join(get_local_ips())}.")
             log_detail = LogDetail(logInfo="agent_execute_post_task_fail_label",
                                    logInfoParam=[''.join(insts), self.sub_job_id], logDetail=code,
                                    logDetailParam=err_param, logDetailInfo=[msg], logLevel=DBLogLevel.ERROR.value)
@@ -223,3 +222,8 @@ class BackupTask(MetaServiceWorker):
         }
         backup_obj = backup_obj_map.get(cluster_type)
         return backup_obj(self.pid, self.param)
+
+    def query_scan_repositories(self):
+        LOGGER.info(f'MongoDB query scan repositories.')
+        self.backup_obj.query_scan_repositories()
+

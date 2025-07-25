@@ -24,6 +24,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "job_obj", "job\job_obj.vcxp
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "dbrpctool", "dbrpctool\dbrpctool.vcxproj", "{F76A7EB4-631F-4836-BE5F-1FDA54526412}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "backint", "backintora\backint.vcxproj", "{5ABE0828-B38B-450C-9D35-01D745AAC55B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Release|x64 = Release|x64
@@ -43,6 +45,8 @@ Global
 		{333D5803-AE4E-3A5F-9A57-913709B629DF}.Release|x64.Build.0 = Release|x64
 		{F76A7EB4-631F-4836-BE5F-1FDA54526412}.Release|x64.ActiveCfg = Release|x64
 		{F76A7EB4-631F-4836-BE5F-1FDA54526412}.Release|x64.Build.0 = Release|x64
+		{5ABE0828-B38B-450C-9D35-01D745AAC55B}.Release|x64.ActiveCfg = Release|x64
+		{5ABE0828-B38B-450C-9D35-01D745AAC55B}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

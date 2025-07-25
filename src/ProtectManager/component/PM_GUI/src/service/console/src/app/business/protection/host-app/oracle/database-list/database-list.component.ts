@@ -42,6 +42,7 @@ import {
   SetTagType,
   WarningMessageService,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -131,6 +132,16 @@ export class DatabaseListComponent implements OnInit, OnDestroy {
       isShow: true
     },
     {
+      label: this.i18n.get('common_agent_id_label'),
+      key: 'customAgentId',
+      isShow: false
+    },
+    {
+      label: this.i18n.get('common_agent_name_label'),
+      key: 'customAgentName',
+      isShow: true
+    },
+    {
       label: this.i18n.get('common_ip_address_label'),
       key: 'path',
       isShow: true
@@ -188,6 +199,11 @@ export class DatabaseListComponent implements OnInit, OnDestroy {
       filter: true,
       filterMap: this.dataMapService.toArray('Protection_Status'),
       isShow: true
+    },
+    {
+      key: 'authorizedUser',
+      label: this.i18n.get('common_owned_user_label'),
+      isShow: false
     },
     {
       key: 'labelList',
@@ -526,6 +542,7 @@ export class DatabaseListComponent implements OnInit, OnDestroy {
             item.link_status = item.extendInfo?.linkStatus;
             item.verify_status = item.extendInfo?.verify_status === 'true';
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         }),
@@ -572,7 +589,8 @@ export class DatabaseListComponent implements OnInit, OnDestroy {
   getParams() {
     const params = {
       pageNo: this.pageNo,
-      pageSize: this.pageSize
+      pageSize: this.pageSize,
+      queryAgents: true
     };
 
     each(this.filterParams, (value, key) => {
@@ -948,6 +966,18 @@ export class DatabaseListComponent implements OnInit, OnDestroy {
         label: this.i18n.get('protection_connectivity_test_label'),
         disabled: !hasResourcePermission(data),
         onClick: () => this.connectTest(data)
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !hasResourcePermission(data),
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.refresh());
+        }
       },
       {
         id: 'modify',

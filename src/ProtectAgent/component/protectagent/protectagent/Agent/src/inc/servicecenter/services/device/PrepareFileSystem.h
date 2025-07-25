@@ -76,6 +76,7 @@ namespace AppProtect {
 
         mp_string ip;
         mp_string mountPath;
+        mp_string mountReportPath;    // provide it to plugin
         mp_string subPath;
         mp_string mountOption;
         mp_string mountProtocol;
@@ -129,10 +130,12 @@ namespace AppProtect {
         MountChainInfo(const MountNasParam& mountNasParam);
 
         mp_string repositoryType;
-        mp_string storageIp;
+        std::vector<mp_string> storageIps;
         mp_string protocolType;
         mp_string protocolPort;
         mp_string sharePath;
+        mp_string mountPath;
+        mp_string mountReportPath;
     };
 
 class PrepareFileSystem {
@@ -144,7 +147,7 @@ public:
 
     EXTER_ATTACK mp_int32 MountNasFileSystem(MountNasParam &mountNasParam,
         std::vector<mp_string> &successMountPath);
-    EXTER_ATTACK  mp_int32 MountDataturboFileSystem(MountNasParam &mountNasParam,
+    mp_int32 TryMountDataturboFileSystem(MountNasParam &mountNasParam,
         std::vector<mp_string> &successMountPath, std::vector<mp_string> &dtbMountPath);
     EXTER_ATTACK mp_int32 MountFileIoSystem(MountNasParam &mountNasParam,
         std::vector<mp_string> &successMountPath, const mp_string &recordFile);
@@ -166,15 +169,19 @@ public:
     }
 
     static bool IsMountChainGood(const mp_string& jobId);      // it is used when read or write fail
+    static mp_string GetMountPublicPath();
 private:
-    mp_string GetMountPublicPath();
     mp_string GenerateSubPath(const MountNasParam &mountNasParam);
     mp_string SplitFileClientMountPath(const mp_string &mountPath);
     mp_void GetMountPath(const MountNasParam &mountNasParam, const mp_string iterIp, mp_string &mountPath);
     mp_int32 CheckAndCreateDataturboLink(const mp_string &storageName, const MountNasParam &mountNasParam);
     bool GetMountOption(const MountNasParam &mountNasParam, mp_string &mountOptionKey, mp_string &mountOption);
+    mp_string GeneMountPathForDataturbo(const MountNasParam &mountNasParam);
 
+    mp_string GetMountDataturboParama(MountNasParam &mountNasParam,
+        const mp_string& storageName);
 #ifdef WIN32
+    static mp_void CheckSystemDiskForMountPath(mp_string &mountPublicPath);
     mp_int32 WinMountOperation(MountNasKeyParam& mountKeyParam, mp_string& mountPath);
     mp_int32 WinMountOperationInner(const MountNasKeyParam& mountKeyParam, mp_string& driveLetter);
     mp_string GetWinMountScriptParama(const MountNasKeyParam &mountKeyParam);
@@ -211,12 +218,23 @@ private:
     static std::map<mp_string, uint64_t> m_mountFailIpMap;    // ip, record time
     static std::mutex m_mountFailIpMapMutex;
 
+    // dataturbo cli only support one user
+    static std::mutex m_checkDataturboLinkMtx;
+    static std::atomic<bool> m_checkDataturboRunning;
+    static std::condition_variable m_pnCond;
+
+    static void CheckMountDataturboFsRunning();
+    static void CheckMountDataturboFsRelease();
+    mp_int32 MountDataturboFileSystem(MountNasParam &mountNasParam,
+        std::vector<mp_string> &successMountPath, std::vector<mp_string> &dtbMountPath);
+
     void HandleAfterMountSuccess(const MountNasParam &mountNasParam);
     void HandleAfterMountFail(const MountNasParam &mountNasParam, mp_int32 &errCode);
-    void HandleAfterUMountSuccess(const mp_string& jobId, const mp_string& mountPath);
+    void HandleAfterUMountSuccess(const mp_string& jobId, const mp_string& mountPath = "");
 
     static void JobAddMountChainInfo(const mp_string& jobId, const MountChainInfo& mountChainInfo);
-    static void JobReleaseMountChainInfo(const mp_string& jobId);
+    static void JobReleaseMountChainInfo(const mp_string& jobId, const mp_string& mountPath = "");
+    mp_string GetRealUmountPathFromChain(const mp_string& jobId, const mp_string& inputPath);
 
     // job mount chain info
     static std::map<mp_string, std::vector<MountChainInfo>> m_mountChainInfoMap;       // jobid, chainList

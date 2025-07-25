@@ -30,7 +30,6 @@
 #include "dataprocess/ioscheduler/TaskScheduler.h"
 #include "dataprocess/ioscheduler/IOEngine.h"
 #include "afs/AfsProcess.h"
-#include "dataprocess/ioscheduler/VmfsIO.h"
 
 typedef struct storage_lun_info_ {
     mp_string arrayVendor;
@@ -105,15 +104,16 @@ private:
     void *ReadDataLunFun(mp_int32 type);
     void *WriteVMwareDiskFun(mp_int32 type);
 
-    bool IsRDMDisk();
+    bool IsNeedGetLocalDiskPath();
     void ScanDiskByIscsiAndFc();
 
     // parse storage lun
     mp_int32 ParseStorageLunMounted(Json::Value &msg);
-    mp_int32 GetLocalDevicePathByWwn(const mp_string &wwn, mp_string &localDevicePath);
+    mp_int32 GetLocalDevicePathByWwn(mp_string &localDevicePath);
     mp_int32 MatchSpecificTargetLun(mp_string &wwn);
     mp_int32 ParseDirtyRangesParams(Json::Value &msg);
     mp_int32 ParseProtectEnvParams(Json::Value &msg, vmware_pe_info &peInfo);
+    mp_int32 JsonArray2PhysicDirtyRangeArr(const Json::Value &dirtyRange, dirty_range &dr);
     mp_int32 JsonArray2DirtyRangeArr(const std::vector<Json::Value> &jsonArr, std::vector<dirty_range> &dirtyRanges);
     mp_int32 JsonArray2StorageLunArr(const std::vector<Json::Value> &jsonArr, std::vector<storage_lun> &lunList);
     mp_int32 PkgJsonBody(Json::Value &jsonMsgBody);
@@ -165,10 +165,9 @@ private:
     mp_int32 CheckVmwareVmInfo(vmware_vm_info &params);
     mp_int32 CheckVmwarePmInfo(vmware_pm_info &params);
     mp_int32 CheckVmwareVolumeInfo(vmware_volume_info &params);
-    std::shared_ptr<IOEngine> CreateVmfsIOEngine();
     // 无效数据识别 BEGIN
     void FilterDiskBitmap();
-    void FilterAfsBitmapForBackup(AfsProcess &afs, DiskHandleInfo &info);
+    void FilterAfsBitmap(AfsProcess &afs, DiskHandleInfo &info);
     void BuildConnectParams(VddkConnectParams &connectParams);
     void JsonArray2SpecifiedArr(const Json::Value &jsonVal, std::vector<std::string> &specifiedLst);
     mp_int32 JsonArray2ExcludeDataArr(const Json::Value &jsonVal, DataExclusion &excludeInfos);
@@ -231,7 +230,6 @@ private:
     std::atomic<std::uint64_t> m_totalCompletedBlocks; // 记录任务完成的总数据块数量
     std::shared_ptr<IOEngine> m_reader; // 任务的读端，如备份任务读端为VMware，恢复任务则读端为存储
     std::shared_ptr<IOEngine> m_writer; // 任务的写端，如备份任务写端为存储，恢复任务则写端为VMware
-    std::shared_ptr<NSVmfsIO::VmfsIO> m_vmfsio; // 存储层备份vmfsio
 
     std::atomic<std::uint64_t> m_reducedBlocks;  // 记录无效数据识别减少的数据块数量
 

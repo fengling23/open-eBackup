@@ -125,7 +125,7 @@ public class TaskRepositoryManagerTest {
      * 检查点：成功
      */
     @Test
-    public void testCapacityLimitExceeded()
+    public void testCapacityWarningQuotaLimitExceeded()
             throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         BackupClusterVo backupClusterVo = new BackupClusterVo();
         backupClusterVo.setUsedCapacity(new BigDecimal(150));
@@ -143,7 +143,7 @@ public class TaskRepositoryManagerTest {
      * 检查点：False
      */
     @Test
-    public void testCapacityLimitExceededFalse()
+    public void testCapacityWarningQuotaLimitExceededFalse()
             throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         BackupClusterVo backupClusterVo = new BackupClusterVo();
         backupClusterVo.setUsedCapacity(new BigDecimal(190));

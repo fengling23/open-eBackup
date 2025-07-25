@@ -17,6 +17,7 @@ import com.huawei.oceanprotect.job.sdk.JobService;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeUnifiedRestApi;
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
+import openbackup.data.access.framework.copy.mng.util.CopyUtil;
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.common.constants.TaskParamConstants;
 import openbackup.data.access.framework.core.copy.CopyManagerService;
@@ -24,6 +25,7 @@ import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.access.framework.protection.common.util.FibreUtil;
 import openbackup.data.access.framework.protection.service.SanClientService;
 import openbackup.data.access.framework.protection.service.repository.RepositoryStrategyManager;
+import openbackup.data.access.framework.servitization.util.OpServiceHelper;
 import openbackup.data.protection.access.provider.sdk.agent.CommonAgentService;
 import openbackup.data.protection.access.provider.sdk.base.v2.BaseStorageRepository;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
@@ -91,6 +93,9 @@ public class UnifiedCopyProvider implements CopyProvider {
 
     private CommonAgentService commonAgentService;
 
+    @Autowired
+    private OpServiceHelper opServiceHelper;
+
     /**
      * 构造函数
      *
@@ -143,19 +148,7 @@ public class UnifiedCopyProvider implements CopyProvider {
     @Override
     public void deleteCopy(String requestId, CopyInfoBo copy) {
         DeleteCopyTask task = new DeleteCopyTask();
-        task.setTaskId(requestId);
-        task.setRequestId(requestId);
-        task.setCopyId(copy.getUuid());
-
-        // force delete
-        RMap<String, String> jobMap = redissonClient.getMap(requestId, StringCodec.INSTANCE);
-        String isForcedFromRedis = jobMap.get(ContextConstants.IS_FORCED);
-        log.debug("requestId: {}, is forced param from redis value is {}.", requestId, isForcedFromRedis);
-        task.setIsForceDeleted(Boolean.valueOf(isForcedFromRedis));
-
-        String isDeleteDataFromRedis = jobMap.get(ContextConstants.IS_DELETE_DATA);
-        log.debug("requestId: {}, is delete data param from redis value is {}.", requestId, isDeleteDataFromRedis);
-        task.setIsDeleteData(Boolean.valueOf(isDeleteDataFromRedis));
+        fillBaseInfo(requestId, copy, task);
         Copy newCopy = new Copy();
         BeanUtils.copyProperties(copy, newCopy);
         task.setProtectObject(copyManagerService.buildTaskResource(newCopy));
@@ -184,8 +177,10 @@ public class UnifiedCopyProvider implements CopyProvider {
                 copyDeleteInterceptor.initialize(task, copy);
             }
             setAgentMountType(task, copyDeleteInterceptor, copy);
+            task.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(newCopy));
             // 设置lanfree
             setLanFreeConfig(task, copy.getResourceSubType());
+            opServiceHelper.injectVpcInfoForDelete(task);
             // 下发任务到dme
             sendJobToDme(requestId, copy, task);
             jobService.updateJob(requestId, JobUpdateUtil.getDeliverReq());
@@ -195,6 +190,22 @@ public class UnifiedCopyProvider implements CopyProvider {
         } finally {
             task.getRepositories().forEach(StorageRepository::cleanAuth);
         }
+    }
+
+    private void fillBaseInfo(String requestId, CopyInfoBo copy, DeleteCopyTask task) {
+        task.setTaskId(requestId);
+        task.setRequestId(requestId);
+        task.setCopyId(copy.getUuid());
+
+        // force delete
+        RMap<String, String> jobMap = redissonClient.getMap(requestId, StringCodec.INSTANCE);
+        String isForcedFromRedis = jobMap.get(ContextConstants.IS_FORCED);
+        log.debug("requestId: {}, is forced param from redis value is {}.", requestId, isForcedFromRedis);
+        task.setIsForceDeleted(Boolean.valueOf(isForcedFromRedis));
+
+        String isDeleteDataFromRedis = jobMap.get(ContextConstants.IS_DELETE_DATA);
+        log.debug("requestId: {}, is delete data param from redis value is {}.", requestId, isDeleteDataFromRedis);
+        task.setIsDeleteData(Boolean.valueOf(isDeleteDataFromRedis));
     }
 
     private void setAgentMountType(DeleteCopyTask task, CopyDeleteInterceptor interceptor, CopyInfoBo copy) {

@@ -85,4 +85,15 @@ public class ResourceDistributedLockService {
     public String getResourceLockKey(String keyPrefix, ProtectedResource resource) {
         return keyPrefix + "_" + resource.getType() + "_" + resource.getSubType();
     }
+
+    /**
+     * 获取资源分布式锁的key
+     *
+     * @param keyPrefix keyPrefix
+     * @param resId resId
+     * @return lock key
+     */
+    public String getResourceLockKey(String keyPrefix, String resId) {
+        return keyPrefix + "_" + resId;
+    }
 }

@@ -35,7 +35,7 @@
         <lv-form-label lvRequired>
             Endpoint
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_object_storage_endpoint_tip_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="endpointErrorTip">
             <input lv-input formControlName="endpoint" type="text">
@@ -82,7 +82,7 @@
         <lv-form-label>
             {{'protection_clients_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_object_storage_proxy_tip_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="agentErrorTip">
             <lv-select [lvOptions]="proxyOptions" formControlName="agent" lvValueKey="value" lvMode="multiple"
@@ -101,7 +101,7 @@
         <lv-form-label lvRequired>
             {{'protection_server_url_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_object_url_http_tip_label' | i18n }}"
-                lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint" lvColorState="true"></i>
+                 lvTooltipPosition="right" class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="urlErrorTip">
             <input lv-input type="text" formControlName="serverUrl">

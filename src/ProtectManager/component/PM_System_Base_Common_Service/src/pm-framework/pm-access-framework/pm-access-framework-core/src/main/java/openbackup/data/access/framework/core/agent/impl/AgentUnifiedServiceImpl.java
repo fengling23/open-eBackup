@@ -73,6 +73,8 @@ import openbackup.system.base.sdk.cert.request.PushUpdateCertToAgentReq;
 import openbackup.system.base.service.AvailableAgentManagementDomainService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.util.BeanTools;
+import openbackup.system.base.util.IdUtil;
+import openbackup.system.base.util.NetWorkUtil;
 import openbackup.system.base.util.RequestUriUtil;
 
 import org.apache.commons.lang3.StringUtils;
@@ -205,44 +207,54 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
     @Override
     public PageListResponse<ProtectedResource> getAsyncDetailPageList(String endpoint, Integer port,
             AsyncListResourceReq request, boolean isUseLongTimeApi) {
-        return getAsyncDetailPageList(request.getJobId(),
+        return getAsyncDetailPageList(request.getResourceId(),
                 new AgentCommonParam(request.getAppType(), endpoint, port, true), request.getListResourceV2Req(),
                 isUseLongTimeApi);
     }
 
-    private PageListResponse<ProtectedResource> getAsyncDetailPageList(String jobId, AgentCommonParam agentCommonParam,
-            ListResourceV2Req listResourceV2Req, boolean isUseLongTimeApi) {
+    private PageListResponse<ProtectedResource> getAsyncDetailPageList(String resourceId,
+            AgentCommonParam agentCommonParam, ListResourceV2Req listResourceV2Req, boolean isUseLongTimeApi) {
         URI uri = RequestUriUtil.getRequestUri(agentCommonParam.getEndpoint(), agentCommonParam.getPort());
-        log.info("[Scan] jobId: {}, begin to page async query resources, appType: {}, apiType: {}, uri: {}.", jobId,
-                agentCommonParam.getAppType(), isUseLongTimeApi, uri);
+        log.info("[Scan] resourceId: {}, begin to page async query resources, appType: {}, apiType: {}, uri: {}.",
+                resourceId, agentCommonParam.getAppType(), isUseLongTimeApi, uri);
 
         AgentUnifiedRestApi agentApi = agentCommonParam.isRetry()
                 ? getAgentUnifiedRestApi(agentCommonParam.getEndpoint())
                 : getNoRetryAgentUnifiedRestApi(agentCommonParam.getEndpoint());
 
+        PageListResponse<ProtectedResource> response = new PageListResponse<>();
+        String subJobId = IdUtil.randomUUID();
         try {
-            RBucket<Boolean> statusBucket = redissonClient.getBucket("scan_status_" + jobId);
+            RBucket<Boolean> statusBucket = redissonClient.getBucket("scan_status_" + subJobId);
             // 不能使用setIfAbsent，该方法仅在key不存在时设置，当前场景无论key存在与否都需要设置初始化值
             statusBucket.set(false);
-            RBucket<String> resultBucket = redissonClient.getBucket("scan_result_" + jobId);
+            RBucket<String> resultBucket = redissonClient.getBucket("scan_result_" + subJobId);
             resultBucket.set("");
 
             // 5s查询一次agent上报状态，最长等待1小时
             int waitReportCount = 0;
             while (!statusBucket.get() && waitReportCount < SCAN_COUNT_LIMIT) {
-                AsyncListResourceReq req = new AsyncListResourceReq(jobId, agentCommonParam.getAppType(),
+                AsyncListResourceReq req = new AsyncListResourceReq(resourceId, subJobId, agentCommonParam.getAppType(),
                         listResourceV2Req);
+                req.getListResourceV2Req().setIpList(NetWorkUtil.getLocalIp());
                 int count = retryInvokeAgent(uri, waitReportCount, agentApi, req);
                 count++;
                 waitReportCount = count;
                 CommonUtil.sleep(SCAN_SLEEP_INTERVAL, TimeUnit.SECONDS);
             }
+
+            response = convertAsyncScanList(resourceId, subJobId);
         } catch (LegoUncheckedException | FeignException e) {
-            log.error("[Scan] jobId: {}, call async agent api failed, uri: {}", jobId, uri, e);
+            log.error("[Scan] resourceId: {}, jobId: {}, call async agent api failed, uri: {}", resourceId, subJobId,
+                    uri, e);
             throw new LegoCheckedException(CommonErrorCode.AGENT_NETWORK_ERROR, "Agent network error.");
+        } finally {
+            // 清除redis key
+            redissonClient.getKeys().deleteByPattern("scan_status_" + subJobId);
+            redissonClient.getKeys().deleteByPattern("scan_result_" + subJobId);
         }
 
-        return convertAsyncScanList(jobId);
+        return response;
     }
 
     private int retryInvokeAgent(URI uri, int count, AgentUnifiedRestApi agentApi, AsyncListResourceReq req) {
@@ -280,15 +292,16 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         return waitReportCount;
     }
 
-    private PageListResponse<ProtectedResource> convertAsyncScanList(String jobId) {
-        RBucket<String> resultBucket = redissonClient.getBucket("scan_result_" + jobId);
+    private PageListResponse<ProtectedResource> convertAsyncScanList(String resourceId, String subJobId) {
+        RBucket<String> resultBucket = redissonClient.getBucket("scan_result_" + subJobId);
         AsyncListResourceV2Req request = new AsyncListResourceV2Req();
         if (StringUtils.isNotBlank(resultBucket.get())) {
             request = JSON.parseObject(resultBucket.get(), AsyncListResourceV2Req.class);
         }
         // 上报接口报错直接结束任务抛出异常
         if (SCAN_SUCCESS_CODE != request.getCode()) {
-            log.error("[Scan] jobId: {}, async agent action report failed, code: {}", jobId, request.getCode());
+            log.error("[Scan] resourceId: {}, jobId: {}, async agent action report failed, code: {}", resourceId,
+                    subJobId, request.getCode());
             throw new LegoCheckedException(request.getCode(), "Agent async report error.");
         }
         PageListResponse<ProtectedResource> pageListResponse = new PageListResponse<>(0, new ArrayList<>());
@@ -299,7 +312,8 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         }
         List<AppResource> appResources = resourceListDto.getItems();
         List<ProtectedResource> records = appResources.stream()
-                .map(appResource -> BeanTools.copy(appResource, ProtectedResource::new)).collect(Collectors.toList());
+                .map(appResource -> BeanTools.copy(appResource, ProtectedResource::new))
+                .collect(Collectors.toList());
         pageListResponse.setRecords(records);
         return pageListResponse;
     }

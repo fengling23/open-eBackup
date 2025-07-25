@@ -108,6 +108,15 @@ export class MongodbComponent implements OnInit {
         }
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'version',
         name: this.i18n.get('common_version_label')
       },

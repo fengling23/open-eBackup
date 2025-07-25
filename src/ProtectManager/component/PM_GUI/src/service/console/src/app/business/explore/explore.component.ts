@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit } from '@angular/core';
 import {
   ApplicationType,
@@ -41,7 +41,7 @@ export class ExploreComponent implements OnInit {
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
   isHyperDetect =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-
+  isX3000 = this.appUtilsService.isX3000;
   constructor(
     public i18n: I18NService,
     public cookieService: CookieService,
@@ -335,8 +335,7 @@ export class ExploreComponent implements OnInit {
       {
         id: 'data-desensitization',
         label: this.i18n.get('common_data_desensitization_label'),
-        hidden:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value,
+        hidden: this.isX3000,
         icon: 'aui-icon-data-desensitization',
         items: [
           {
@@ -394,22 +393,22 @@ export class ExploreComponent implements OnInit {
             routerLink: '/explore/anti-ransomware/detection-model-list'
           }
         ],
-        hidden: [
-          DataMap.Deploy_Type.cloudbackup.value,
-          DataMap.Deploy_Type.cloudbackup2.value,
-          DataMap.Deploy_Type.x3000.value
-        ].includes(this.i18n.get('deploy_type'))
+        hidden:
+          [
+            DataMap.Deploy_Type.cloudbackup.value,
+            DataMap.Deploy_Type.cloudbackup2.value
+          ].includes(this.i18n.get('deploy_type')) || this.isX3000
       },
       {
         id: 'anti-detection-result',
         label: this.i18n.get('explore_ransomware_detection_result_label'),
         routerLink: '/explore/local-file-system',
         icon: 'aui-icon-anti-detection-result',
-        hidden: [
-          DataMap.Deploy_Type.cloudbackup.value,
-          DataMap.Deploy_Type.cloudbackup2.value,
-          DataMap.Deploy_Type.x3000.value
-        ].includes(this.i18n.get('deploy_type'))
+        hidden:
+          [
+            DataMap.Deploy_Type.cloudbackup.value,
+            DataMap.Deploy_Type.cloudbackup2.value
+          ].includes(this.i18n.get('deploy_type')) || this.isX3000
       },
       {
         id: 'airgap',
@@ -443,16 +442,14 @@ export class ExploreComponent implements OnInit {
           {
             id: 'policy-desensitization-policy',
             label: this.i18n.get('common_desensitization_policy_label'),
-            hidden:
-              this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value,
+            hidden: this.isX3000,
             routerLink: '/explore/policy/desensitization-policy'
           },
           {
             id: 'policy-anti_policy',
-            label:
-              this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-                ? this.i18n.get('common_worm_policy_label')
-                : this.i18n.get('common_anti_policy_label'),
+            label: this.isX3000
+              ? this.i18n.get('common_worm_policy_label')
+              : this.i18n.get('common_anti_policy_label'),
             routerLink: '/explore/policy/anti-policy'
           }
         ]

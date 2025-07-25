@@ -309,8 +309,8 @@ public class TpopsGaussDBClusterEnvironmentProviderTest {
         Map<String, String> extendInfo = new HashMap<>();
         extendInfo.put(TpopsGaussDBConstant.EXTEND_INFO_KEY_PROJECT_NAME, "PROJECT_NAME");
         extendInfo.put(TpopsGaussDBConstant.EXTEND_INFO_KEY_ACCOUNT_NAME, "ACCOUNT_NAME");
-        extendInfo.put(TpopsGaussDBConstant.EXTEND_INFO_KEY_PM_ADDRESS, "https://1.1.1.1:1");
-        extendInfo.put("businessAddr", "https://1.1.1.1");
+        extendInfo.put(TpopsGaussDBConstant.EXTEND_INFO_KEY_PM_ADDRESS, "51.20.1.2, 51.20.3.3");
+        extendInfo.put("businessAddr", "51.20.1.2, 51.20.3.6");
         extendInfo.put("projectId", "projectId");
 
         protectedEnvironment.setExtendInfo(extendInfo);

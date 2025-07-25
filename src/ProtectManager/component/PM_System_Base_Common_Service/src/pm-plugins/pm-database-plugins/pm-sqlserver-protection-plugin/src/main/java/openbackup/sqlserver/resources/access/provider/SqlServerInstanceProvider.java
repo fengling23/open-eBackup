@@ -19,8 +19,10 @@ import static openbackup.system.base.common.constants.CommonErrorCode.SYSTEM_ERR
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.plugin.PluginConfigManager;
+import openbackup.data.protection.access.provider.sdk.resource.ActionResult;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceCheckContext;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceConnectionCheckProvider;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceFeature;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
@@ -29,6 +31,7 @@ import openbackup.database.base.plugin.provider.DatabaseResourceProvider;
 import openbackup.sqlserver.common.SqlServerConstants;
 import openbackup.sqlserver.protection.service.SqlServerBaseService;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -96,8 +99,27 @@ public class SqlServerInstanceProvider extends DatabaseResourceProvider {
 
         // 校验是否已经存在实例
         sqlServerBaseService.checkInstanceExist(resource);
-        checkConnect(resource);
+        ResourceCheckContext checkContext = checkConnect(resource);
+        List<ActionResult> actionResults = checkContext.getActionResults();
+        setVersion(resource, actionResults);
+
         refreshInstanceInfo(resource);
+    }
+
+    private void setVersion(ProtectedResource resource, List<ActionResult> actionResults) {
+        Optional<ActionResult> successResult = actionResults.stream().filter(e -> e.getCode() == 0).findFirst();
+        if (!successResult.isPresent()) {
+            return;
+        }
+        ActionResult result = successResult.get();
+        if (!result.getMessage().contains(DatabaseConstants.VERSION)) {
+            return;
+        }
+        Map msg = JsonUtil.read(Optional.of(result.getMessage()).orElse("{}"), HashMap.class);
+        if (StringUtils.isNotEmpty(String.valueOf(msg.get(DatabaseConstants.VERSION)))) {
+            String version = String.valueOf(msg.get(DatabaseConstants.VERSION));
+            resource.setVersion(version);
+        }
     }
 
     private void refreshInstanceInfo(ProtectedResource resource) {
@@ -132,9 +154,9 @@ public class SqlServerInstanceProvider extends DatabaseResourceProvider {
         setInstanceParams(resource, protectedResource.getUuid());
     }
 
-    private void checkConnect(ProtectedResource resource) {
+    private ResourceCheckContext checkConnect(ProtectedResource resource) {
         // 校验联通性
-        providerManager.findProvider(ResourceConnectionCheckProvider.class, resource).checkConnection(resource);
+        return providerManager.findProvider(ResourceConnectionCheckProvider.class, resource).checkConnection(resource);
     }
 
     private void setInstanceParams(ProtectedResource resource, String hostId) {
@@ -152,7 +174,8 @@ public class SqlServerInstanceProvider extends DatabaseResourceProvider {
      */
     @Override
     public void beforeUpdate(ProtectedResource resource) {
-        checkConnect(resource);
+        ResourceCheckContext checkContext = checkConnect(resource);
+        setVersion(resource, checkContext.getActionResults());
         setInstanceParams(resource, resource.getParentUuid());
     }
 

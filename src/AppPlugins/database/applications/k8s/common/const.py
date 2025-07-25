@@ -205,7 +205,7 @@ CRONJOB = 'CronJob'
 
 
 class ResourceRequirements:
-    LIMITS = {'memory': '3Gi'}
+    LIMITS = {'memory': '3Gi', 'cpu': '1'}
     REQUESTS = {'memory': '128Mi', 'cpu': '0.5'}
 
 

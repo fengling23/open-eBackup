@@ -530,9 +530,10 @@ class AntiRansomwareTest(unittest.TestCase):
             detection_start_time='2021-11-29 00:00:00',
             report='report'
         )
-        _mock_session().__enter__().query().outerjoin().filter().filter().filter().filter().count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().filter().filter().filter().filter().order_by(
-            CopyTable.display_timestamp.asc()) \
+        _mock_session().__enter__().query().outerjoin().filter().filter().filter().distinct().order_by().filter() \
+            .count.return_value = 1
+        _mock_session().__enter__().query().outerjoin().filter().filter().filter().distinct().order_by().filter() \
+            .order_by(CopyTable.display_timestamp.asc()) \
             .limit(page_size).offset(page_no * page_size).all.return_value = [(copy, copyAntiRansomware)]
         condition = json.dumps({"uuid": "1"})
         result = query_anti_ransomware_copies("token", "aaa", page_no, page_size, orders, condition)
@@ -588,10 +589,10 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter() \
-            .count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter().order_by() \
-            .limit(page_size).offset(page_no * page_size).all.return_value = [
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
+            .filter().count.return_value = 1
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
+            .filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
             (copy, copyAntiRansomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})
@@ -649,10 +650,10 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter().filter() \
-            .count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter().filter() \
-            .order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
+            .filter().filter().count.return_value = 1
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
+            .filter().filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
             (copy, copy_anti_ransomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})
@@ -711,10 +712,10 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter().filter() \
-            .count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter().filter().filter() \
-            .order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by() \
+            .filter().filter().filter().count.return_value = 1
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
+            .filter().filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
             (copy, copy_anti_ransomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})

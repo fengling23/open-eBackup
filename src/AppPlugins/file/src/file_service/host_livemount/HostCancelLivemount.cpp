@@ -164,6 +164,12 @@ int HostCancelLivemount::GetCmdArgForWin32(std::string& exeCmd)
         ReportJob(SubJobStatus::FAILED);
         return Module::FAILED;
     }
+    int ret = IdentifyDataRepo();
+    if (ret != Module::SUCCESS || !m_dataRepo) {
+        ERRLOG("data repo not found");
+        ReportJob(SubJobStatus::FAILED);
+        return Module::FAILED;
+    }
     exeCmd = copyExtendInfo.driveInfo;
     return Module::SUCCESS;
 }
@@ -210,24 +216,38 @@ int HostCancelLivemount::ExecuteSubJobInner()
         ERRLOG("The mounting information does not meet the specifications. %s.", mp.c_str());
         return Module::FAILED;
     }
-    std::string mountPath = mp.substr(0, pos);
-    mp = mp.substr(pos + 1);
-    INFOLOG("MountPath: %s, NetShare: %s.", mountPath.c_str(), mp.c_str());
+    std::string netShare = mp.substr(pos + 1);
+    mp = mp.substr(0, pos);
+    INFOLOG("MountPath: %s, NetShare: %s.", mp.c_str(), netShare.c_str());
 #else
     if (GetCmdArgForLinux(mp) != Module::SUCCESS) {
         ERRLOG("get cancel livemount command argument for linux failed!");
         return Module::FAILED;
     }
 #endif
-
-    bool execret = ExecuteUmountCmd(mp);
-    if (!execret) {
+    vector<StorageRepository> dataRepoVec{*m_dataRepo.get()};
+    ActionResult ar;
+    PrepareRepositoryByPlugin repos;
+    JobPermission permission;
+    permission.__set_user("0");
+    permission.__set_group("0");
+    vector<string> path{};
+    // clear
+    dataRepoVec[0].__set_path(path);
+    path.emplace_back(mp); //windows不明确
+    // set
+    dataRepoVec[0].__set_path(path);
+    repos.__set_repository(dataRepoVec);
+    repos.__set_permission(permission);
+    repos.__set_extendInfo(m_cancelLivemountPara->extendInfo);
+    JobService::UnMountRepositoryByPlugin(ar, repos);
+    if (ar.code != 0) {
         ReportJob(SubJobStatus::FAILED);
         return Module::FAILED;
     }
 #ifdef WIN32
     // WIN下网络共享解除后需要删除挂载点
-    PluginUtils::Remove(mountPath);
+    PluginUtils::Remove(mp);
 #endif
     ReportJob(SubJobStatus::COMPLETED);
     INFOLOG("Finish to execute subjob , main job id: %s, subjob id: %s",

@@ -1,0 +1,169 @@
+#include "gtest/gtest.h"
+#include "gmock/gmock.h"
+#include "log/Log.h"
+#include "stub.h"
+#include "ArchiveDownloadFile.h"
+
+using ::testing::_;
+using ::testing::AtLeast;
+using testing::DoAll;
+using testing::InitGoogleMock;
+using ::testing::Return;
+using ::testing::Sequence;
+using ::testing::SetArgReferee;
+using ::testing::Throw;
+// using namespace FilePlugin;
+
+namespace {
+const int SUCCESS = 0;
+const int FAILED = -1;
+}
+int ret_tag = SUCCESS;
+
+class ArchiveClientTest : public testing::Test {
+public:
+    void SetUp();
+    void TearDown();
+    static void SetUpTestCase();
+    static void TearDownTestCase();
+    std::unique_ptr<ArchiveClient> m_client = nullptr;
+    Stub stub;
+};
+
+void ArchiveClientTest::SetUp()
+{
+    std::string jobId = "job123";
+    std::string copyId = "copy123";
+    m_client = std::make_unique<ArchiveClient>(jobId, copyId);
+}
+
+void ArchiveClientTest::TearDown()
+{}
+
+void ArchiveClientTest::SetUpTestCase()
+{}
+
+void ArchiveClientTest::TearDownTestCase()
+{}
+
+int InitClientstub(void* obj){
+    return ret_tag;
+}
+
+int Connectstub(void* obj){
+    return ret_tag;
+}
+
+int GetFileDataStub(void* obj, const ArchiveStreamGetFileReq &getFileReq, ArchiveStreamGetFileRsq &getFileRsp)
+{
+    getFileRsp.data = new char [10];
+    return ret_tag;
+}
+
+int DisconnectStub(void* obj)
+{
+    return ret_tag;
+}
+
+int EndRecoverStub(void* obj)
+{
+    return ret_tag;
+}
+
+/*
+ * 用例名称: 测试归档客户端赋值正常
+ * 前置条件：无
+ * check点：fsid赋值正常
+ */
+TEST_F(ArchiveClientTest, SetFsIdTest)
+{
+    std::string fsId = "fsid123";
+    m_client->SetFsId(fsId);
+    EXPECT_EQ(m_client->m_fsId, fsId);
+}
+
+/*
+ * 用例名称: 测试获取文件数据
+ * 前置条件：无
+ * check点：获取数据返回成功/失败
+ */
+TEST_F(ArchiveClientTest, GetFileDataTest)
+{
+    INFOLOG("enter GetFileData test");
+    ArchiveRequest req;
+    ArchiveResponse rsp;
+    req.m_fileName = "/home/1.txt";
+    req.m_offset = 0;
+
+    ret_tag = SUCCESS;
+    stub.set(ADDR(ArchiveStreamService, GetFileData), GetFileDataStub);
+    int ret = m_client->GetFileData(req, rsp);
+    EXPECT_EQ(ret, -1);
+
+    ret_tag = FAILED;
+    stub.set(ADDR(ArchiveStreamService, GetFileData), GetFileDataStub);
+    ret = m_client->GetFileData(req, rsp);
+    EXPECT_EQ(ret, FAILED);
+    stub.reset(ADDR(ArchiveStreamService, GetFileData));
+}
+
+/*
+ * 用例名称: 测试DisConnect
+ * 前置条件：无
+ * check点：返回成功/失败
+ */
+TEST_F(ArchiveClientTest, DisConnectTest)
+{
+    // 分支1
+    INFOLOG("enter DisConnect test");
+    int ret = m_client->DisConnect();
+    EXPECT_EQ(ret, SUCCESS);
+
+    //分支2
+    ret_tag = SUCCESS;
+    m_client->m_isInit = true;
+    INFOLOG("m_isInit=%d", m_client->m_isInit);
+    stub.set(ADDR(ArchiveStreamService, Disconnect), DisconnectStub);
+    ret = m_client->DisConnect();
+    EXPECT_EQ(ret, SUCCESS);
+    stub.reset(ADDR(ArchiveStreamService, Disconnect));
+
+    //分支3
+    ret_tag = FAILED;
+    stub.set(ADDR(ArchiveStreamService, Disconnect), DisconnectStub);
+    ret = m_client->DisConnect();
+    EXPECT_EQ(ret, FAILED);
+    stub.reset(ADDR(ArchiveStreamService, Disconnect));
+}
+
+ /*
+ * 用例名称: 测试EndRecover
+ * 前置条件：无
+ * check点：返回成功/失败
+ */
+static int Stub_Func_1()
+{
+    return -1;
+}
+TEST_F(ArchiveClientTest, EndRecoverTest)
+{
+    INFOLOG("enter EndRecoverTest test");
+    ret_tag = SUCCESS;
+    stub.set(ADDR(ArchiveStreamService, EndRecover), EndRecoverStub);
+    int ret = m_client->EndRecover();
+    EXPECT_EQ(ret, SUCCESS);
+    stub.reset(ADDR(ArchiveStreamService, EndRecover));
+
+    ret_tag = FAILED;
+    stub.set(ADDR(ArchiveStreamService, EndRecover), EndRecoverStub);
+    ret = m_client->EndRecover();
+    EXPECT_EQ(ret, FAILED);
+    stub.reset(ADDR(ArchiveStreamService, EndRecover));
+
+    stub.set(ADDR(ArchiveStreamService, Init), Stub_Func_1);
+    const std::vector<std::string> ipList;
+    int port;
+    EXPECT_EQ(m_client->InitClient(ipList, port, true), -1);
+    stub.reset(ADDR(ArchiveStreamService, Init));
+}
+

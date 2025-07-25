@@ -353,6 +353,12 @@ def get_present_full_copy(copy: dict):
     return copy if copy else None
 
 
+def query_copy_by_uuid(uuid: str):
+    with database.session() as session:
+        copy = session.query(CopyTable).filter(CopyTable.uuid == uuid).first()
+    return copy if copy else None
+
+
 def get_boolean_value_from_config_by_key(key: str):
     with database.session() as session:
         result = session.query(SystemConfigEntity.value).filter(SystemConfigEntity.key == key).scalar()

@@ -37,10 +37,6 @@ public class DataLayout extends BaseDataLayout {
     @JsonProperty("srcEncryption")
     private boolean isSrcEncryption = Boolean.FALSE;
 
-    // 是否开启源标端去重
-    @JsonProperty("srcDeduption")
-    private boolean isSrcDeduption = Boolean.FALSE;
-
     // 是否开启源标端压缩
     @JsonProperty("srcCompression")
     private boolean isSrcCompression = Boolean.FALSE;
@@ -79,14 +75,6 @@ public class DataLayout extends BaseDataLayout {
 
     public void setSrcEncryption(boolean isSrcEncryption) {
         this.isSrcEncryption = isSrcEncryption;
-    }
-
-    public boolean isSrcDeduption() {
-        return isSrcDeduption;
-    }
-
-    public void setSrcDeduption(boolean isSrcDeduption) {
-        this.isSrcDeduption = isSrcDeduption;
     }
 
     public boolean isSrcCompression() {

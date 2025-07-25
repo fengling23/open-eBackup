@@ -22,7 +22,7 @@ from common.util.check_utils import check_repo_path
 from common.util.cmd_utils import cmd_format
 from common.util.exec_utils import su_exec_rm_cmd, exec_mkdir_cmd, exec_cat_cmd, exec_cp_cmd
 from mysql import log
-from mysql.src.common.constant import MySQLStrConstant, MySQLRestoreStep, MysqlBackupToolName
+from mysql.src.common.constant import MySQLStrConstant, MySQLRestoreStep, MysqlBackupToolName, MysqlConfigFileKey
 from mysql.src.common.error_code import MySQLErrorCode
 from mysql.src.common.execute_cmd import check_delete_mysql_bin_log_file, \
     is_certificate_file
@@ -30,6 +30,7 @@ from mysql.src.protect_mysql_base import RestoreType
 from mysql.src.protect_mysql_restore_base import MysqlRestoreBase
 from mysql.src.protect_mysql_restore_common import MysqlRestoreCommon, G_NEED_PERPARE_MYSQL_TYPE
 from mysql.src.protect_mysql_undo_service import MysqlUndoService
+from mysql.src.utils.common_func import find_conf_dir_from_cnf, get_conf_by_key
 from mysql.src.utils.mysql_job_param_util import MysqlJobParamUtil
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 from mysql.src.utils.mysql_utils import MysqlUtils
@@ -51,21 +52,23 @@ class MysqlInstanceRestore(MysqlRestoreBase):
             log.debug(f"Get restore_type: {restore_type} equal PXC INSTANCE COMMON NODE")
             self.write_restore_step_info(MySQLRestoreStep.OPERATE_NON_COMMON_NODE)
             return True
-        user_name = MysqlUtils.get_data_path_user_name(self.my_cnf_path)
-        user_group, user_info = get_user_info(user_name)
-        log.info(f"user_name:{user_name},group_name:{user_group}")
-        if not os.path.exists(mysql_data_dir):
-            exec_mkdir_cmd(mysql_data_dir, is_check_white_list=False)
-            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
-            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
-        clear_repository_dir(mysql_data_dir)
         if not os.path.exists(f"{mysql_data_dir}.old"):
             exec_mkdir_cmd(f"{mysql_data_dir}.old", is_check_white_list=False)
-            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
-            exec_lchown_dir_recursively(mysql_data_dir, user_name, user_group)
-        clear_repository_dir(f"{mysql_data_dir}.old")
-        self.write_restore_step_info(MySQLRestoreStep.OPERATE_NON_COMMON_NODE)
+        self.clear_old_data(mysql_data_dir)
         return True
+
+    def clear_old_data(self, mysql_data_dir):
+        clear_dest = set(
+            [get_conf_by_key(self.my_cnf_path, key) for key in MysqlConfigFileKey.OLD_DATA_CONF])
+        clear_dest.add(mysql_data_dir)
+        clear_dest.add(self.get_restore_binlog_dir())
+        log.info(f"clear_dest:{clear_dest}")
+        for conf_dir in clear_dest:
+            if not os.path.exists(conf_dir):
+                continue
+            log.info(f"conf_dir:{conf_dir} exits,{self.get_log_comm()}")
+            clear_repository_dir(conf_dir)
+            log.info(f"conf_dir:{conf_dir} clear success,{self.get_log_comm()}")
 
     def call_xtrabackup(self, restore_type, copy_path, mysql_data_dir):
         """
@@ -94,6 +97,7 @@ class MysqlInstanceRestore(MysqlRestoreBase):
             return False
         channel_number = self.get_channel_number()
         tool_name = self.get_backup_tool_name()
+        log.info(f"tool_name:{tool_name}")
         if self.mnt_restore_way(tool_name):
             ret = self.mnt_restore(copy_path, mysql_data_dir, channel_number, tool_name, restore_type)
         else:
@@ -258,14 +262,29 @@ class MysqlInstanceRestore(MysqlRestoreBase):
         if not self.operate_chown(mysql_log_bin_dir) or \
                 not self.operate_chown(mysql_data_dir):
             return False
+        self.chown_datadir(mysql_data_dir)
         if not self._restore_comm.chown_ibd_files(self.my_cnf_path):
-            return False
-        if not MysqlRestoreCommon.operate_chcon_contest(mysql_data_dir) or \
-                not MysqlRestoreCommon.operate_chcon_contest(mysql_log_bin_dir):
             return False
         if not self._restore_comm.operate_chcon_contest_ibd():
             return False
         return True
+
+    def chown_datadir(self, mysql_data_dir):
+        user_name = MysqlUtils.get_data_path_user_name(self.my_cnf_path)
+        user_group, user_info = get_user_info(user_name)
+        log.info(f"user_name:{user_name},group_name:{user_group}")
+        chown_dest = set(
+            [get_conf_by_key(self.my_cnf_path, key) for key in MysqlConfigFileKey.OLD_DATA_CONF])
+        chown_dest.add(mysql_data_dir)
+        chown_dest.add(self.get_restore_binlog_dir())
+        log.info(f"chown_dest:{chown_dest}")
+        for conf_dir in chown_dest:
+            if not os.path.exists(conf_dir):
+                continue
+            log.info(f"conf_dir:{conf_dir} exists,{self.get_log_comm()}")
+            exec_lchown_dir_recursively(conf_dir, user_name, user_group)
+            MysqlRestoreCommon.operate_chcon_contest(conf_dir)
+            log.info(f"conf_dir:{conf_dir} chown success,{self.get_log_comm()}")
 
     def prepare_restore(self, restore_type, mysql_data_dir, copy_path):
         if not check_repo_path(copy_path):

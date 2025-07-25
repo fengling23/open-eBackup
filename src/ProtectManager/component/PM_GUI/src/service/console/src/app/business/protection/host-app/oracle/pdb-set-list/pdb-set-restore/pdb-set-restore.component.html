@@ -124,7 +124,7 @@
                 <lv-form-item>
                     <lv-form-label>
                         {{'protection_script_label' | i18n}}
-                        <i lv-icon="aui-icon-help" lvTooltipTheme="light" class="mgl-4"
+                        <i lv-icon="aui-icon-help"  class="mgl-4"
                            lv-tooltip="{{ 'protection_recovery_advance_params_desc2_label' | i18n }}" lvColorState='true'>
                         </i>
                     </lv-form-label>
@@ -162,5 +162,5 @@
 <ng-template #scriptTipTpl>
     <i lv-icon="aui-icon-help"
        lv-tooltip="{{isWindows ? i18n.get('common_script_agent_windows_position_label') : i18n.get('common_script_agent_position_label')}}"
-       lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+        class="configform-constraint" lvColorState='true'></i>
 </ng-template>

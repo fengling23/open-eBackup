@@ -26,7 +26,6 @@ import {
   DataMap,
   DataMapService,
   FileReplaceStrategy,
-  filterVersion,
   I18NService,
   ProtectedResourceApiService,
   RestoreApiV2Service,

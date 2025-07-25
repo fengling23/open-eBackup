@@ -804,6 +804,14 @@ def is_ubuntu():
     return 'Ubuntu' in platform.version()
 
 
+def is_aix():
+    return platform.system().lower() == 'aix'
+
+
+def is_windows():
+    return platform.system().lower() == "windows"
+
+
 def ismount_with_timeout(path, timeout=10):
     """
     带有超时的校验是否有挂载

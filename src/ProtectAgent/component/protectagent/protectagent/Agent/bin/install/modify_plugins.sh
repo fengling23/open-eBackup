@@ -526,6 +526,27 @@ RepalceBackupConf()
             CP -r -f "${MODIFY_BACKUP_PATH}/Plugins/${oldPlugin}/conf" "${PLUGIN_DIR}/${oldPlugin}"
         fi
     done
+
+    if [ -d "${MODIFY_BACKUP_PATH}/Plugins/VirtualizationPlugin/vbstool" ]; then
+        Log "restore the vbstool for VirtualizationPlugin."
+        cp -r -f "${MODIFY_BACKUP_PATH}/Plugins/VirtualizationPlugin/vbstool" "${PLUGIN_DIR}/VirtualizationPlugin/"
+    fi
+
+    if [ -d "${MODIFY_BACKUP_PATH}/Plugins/VirtualizationPlugin/cert" ]; then
+        Log "restore the cert for VirtualizationPlugin."
+        cp -r -f "${MODIFY_BACKUP_PATH}/Plugins/VirtualizationPlugin/cert" "${PLUGIN_DIR}/VirtualizationPlugin/"
+    fi
+
+    if [ -d "${MODIFY_BACKUP_PATH}/Plugins/FusionComputePlugin/bin/vbstool" ]; then
+        Log "restore the vbstool for FusionComputePlugin."
+        cp -r -f "${MODIFY_BACKUP_PATH}/Plugins/FusionComputePlugin/bin/vbstool" "${PLUGIN_DIR}/FusionComputePlugin/bin/"
+    fi
+
+    if [ -d "${MODIFY_BACKUP_PATH}/Plugins/FusionComputePlugin/tmp" ]; then
+        Log "restore the tmp for FusionComputePlugin."
+        cp -r -f "${MODIFY_BACKUP_PATH}/Plugins/FusionComputePlugin/tmp" "${PLUGIN_DIR}/FusionComputePlugin/"
+    fi
+
     cd ${tmpPath}
     Log "Modify: The backup DataBackup ProtectAgent Plugin conf has been replaced."
     echo "The backup DataBackup ProtectAgent Plugin conf has been replaced successfully."
@@ -569,7 +590,6 @@ UninstallPlugins()
     fi
     cd ${tmpPath}
 }
-
 
 ReplacePack()
 {

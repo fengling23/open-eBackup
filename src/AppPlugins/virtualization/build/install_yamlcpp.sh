@@ -14,7 +14,8 @@
 umask 0022
 
 # 初始化环境变量
-source ./common.sh
+REST_VIRT_PATH="${code_path}/src/AppPlugins/virtualization"
+source ${REST_VIRT_PATH}/build/common_opensource.sh
 
 YAMLCPP_EXTRACTED_FOLDER_PATH=${VIRT_DEPS_SRCS_PATH}/${YAMLCPP}
 YAMLCPP_INSTALL_PATH=${VIRT_DEPS_INSTALL_PATH}

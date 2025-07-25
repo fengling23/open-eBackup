@@ -51,6 +51,9 @@ class AntiRansomwareClient(object):
 
     @staticmethod
     def get_copy_expire_status(cur_copy) -> any:
+        if not cur_copy.worm_expiration_time:
+            LOGGER.info(f'Copy {cur_copy.uuid} permanent reservations, worm never expire!')
+            return False
         url = f'/v1/internal/anti-ransomware/worm/expire'
         expire_timestamp = int(time.mktime(cur_copy.worm_expiration_time.timetuple()))
         copy_properties = json.loads(cur_copy.properties)

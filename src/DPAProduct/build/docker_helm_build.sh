@@ -150,13 +150,13 @@ function build_open_helm() {
         cd ${G_BASE_DIR}/build/helm/components
         find ./ -name "*.yaml" | xargs -I {} sed -i "s/{{ .Values.global.version }}/${LAST_MS_TAG}/g" {}
         cp -rf ${G_BASE_DIR}/build/helm/components/protect-engine/conf ${G_BASE_DIR}/build/helm/components/infrastructure/
-        rm -rf ${G_BASE_DIR}/build/helm/components/protect-engine
+        #rm -rf ${G_BASE_DIR}/build/helm/components/protect-engine
         for h in $(ls "${G_BASE_DIR}/build/helm/components"); do
             sed -i "s/d8/d10/g" "${G_BASE_DIR}/build/helm/components/infrastructure/templates/MultiClusterConf.yaml"
             sed -i "s/^version:.*/version: ${INTERNAL_VERSION}/g" "${G_BASE_DIR}/build/helm/components/$h/Chart.yaml"
             sed -i "s/^appVersion:.*/appVersion: ${G_VERSION}/g" "${G_BASE_DIR}/build/helm/components/$h/Chart.yaml"
             sed -i "s/product_version/${LAST_MS_TAG}/g" "${G_BASE_DIR}/build/helm/databackup/values.yaml"
-            find ./ -name "*dee*.yaml" -exec rm -rf {} +
+            #find ./ -name "*dee*.yaml" -exec rm -rf {} +
             helm package "${G_BASE_DIR}/build/helm/components/$h" -d "${G_BASE_DIR}/build/helm/databackup/charts"
             if [ $? -ne 0 ]; then
                 echo "helm build ${h} failed"

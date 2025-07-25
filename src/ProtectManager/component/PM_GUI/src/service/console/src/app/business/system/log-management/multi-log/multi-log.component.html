@@ -30,7 +30,7 @@
       [lvPopoverContent]="contentTemplate"
       [lvPopoverFooter]="footerTemplate"
       lvPopoverPosition="bottomLeft"
-      lvPopoverTheme="light"
+
       (click)="settingAll()"
       lvPopoverTrigger="customize"
       [(lvPopoverVisible)]="visible"
@@ -79,7 +79,7 @@
           <lv-form-item>
               <lv-form-label>{{'common_job_id_label' | i18n}}
                   <i lv-icon="aui-icon-help" [lv-tooltip]="idTipTpl" (mouseenter)="helpHover()"
-                     lvTooltipTheme="light" class="configform-constraint" lvColorState='true'>
+                      class="configform-constraint" lvColorState='true'>
                   </i>
                   <ng-template #idTipTpl>
                       <span [innerHTML]="'protection_export_log_id_tips_label'|i18n"></span>

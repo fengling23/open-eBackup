@@ -16,7 +16,7 @@
   <lv-group lvGutter='16px'>
     <button lv-popover lv-button class="createBtn" lvType="primary" [lvPopoverHeader]="headerTemplate"
       [lvPopoverContent]="contentTemplate" [lvPopoverFooter]="footerTemplate" lvPopoverPosition="bottomLeft"
-      lvPopoverTheme="light" (click)="createTag()" lvPopoverTrigger="customize" [(lvPopoverVisible)]="visible">
+       (click)="createTag()" lvPopoverTrigger="customize" [(lvPopoverVisible)]="visible">
       {{ 'common_create_label' | i18n }}
     </button>
   </lv-group>
