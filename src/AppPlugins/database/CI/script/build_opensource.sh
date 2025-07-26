@@ -409,6 +409,15 @@ copy_pack_file() {
 }
 
 copy_file() {
+    if [ "${SYS_NAME}" == "AIX" ]; then
+        if [ ! -f ${DATABASE_PATH}/../../Module/lib/*.a ]; then
+            echo "The .a cannot be found."
+            exit 1
+        else
+            cp -rf ${DATABASE_PATH}/../../Module/lib/*.a ${OUTPUT_PKG_PATH}/lib/
+        fi
+    fi
+
     # 1、copy plugin_attribute_1.2.1.json
     if [ ! -f ${DATABASE_PATH}/conf/plugin_attribute_*.json ]; then
         echo "The plugin attribute file cannot be found."
@@ -724,7 +733,7 @@ main()
     # build Module
     sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
     if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building Module failed"
+        echo "Building Module failed"
         exit 1
     fi
 
