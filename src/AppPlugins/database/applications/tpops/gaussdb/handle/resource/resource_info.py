@@ -25,7 +25,7 @@ from tpops.gaussdb.common.gaussdb_common import get_std_in_variable, get_input_d
     get_token_fail_by_wrong_password
 from tpops.gaussdb.common.const import EnvName, ErrorCodeType, ErrorCode, VERSION, \
     BACKUP_RATE_LIMIT_MIN, BACKUP_RATE_LIMIT_MAX, BACKUP_RATE_LIMIT_NORMAL, RequestInfo, RequestMethodType, \
-    TPOPS_TIMEOUT_SIXTY_SECONDS
+    TPOPS_TIMEOUT_SIXTY_SECONDS, GaussDBRdsErrorCode
 from tpops.gaussdb.common.gaussdb_restful import get_request_post_http_code, \
     send_request
 from tpops.gaussdb.common.const import CertParam, ExtendInfoKeys, RoachConstant, QUERY_SIZE
@@ -602,6 +602,10 @@ class ResourceInfo:
         if not ret:
             log.error(f"Failed change backup media for instance {instance_id}!")
             raise Exception("change backup media failed")
+        if "job_id" not in ret_body:
+            if ret_body.get("errCode") != GaussDBRdsErrorCode.REPEAT_CHANGE_BACKUP_MEDIA_TO_XBSA:
+                log.error(f"Set xbsa backup media failed. {ret_body}")
+                raise Exception(f"Set xbsa backup media failed. {ret_body}")
         return ret_body
 
     @retry_when_exception(retry_times=5, delay=random.randint(15, 30))

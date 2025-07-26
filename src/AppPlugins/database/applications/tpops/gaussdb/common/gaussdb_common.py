@@ -15,6 +15,7 @@ import ast
 import glob
 import json
 import os
+import random
 import re
 import sqlite3
 import time
@@ -25,7 +26,7 @@ import socket
 import psutil
 
 from common.common import check_path_legal, execute_cmd, output_execution_result, execute_cmd_list, \
-    check_command_injection
+    check_command_injection, retry_when_exception
 from common.common_models import SubJobDetails, LogDetail
 from common.const import CMDResult, IPConstant, SysData, SubJobStatusEnum
 from common.util.exec_utils import exec_overwrite_file
@@ -202,6 +203,7 @@ def get_process_info(location):
     return stdout
 
 
+@retry_when_exception(retry_times=5, delay=random.randint(15, 30))
 def get_agent_roach_host_and_port():
     log.info(f"step2-3-1 start sub_job_roach host_port")
     host = get_process_info(RoachConstant.BACKUP_AGENT_IP_POS)
@@ -209,6 +211,48 @@ def get_agent_roach_host_and_port():
     if not host or not port:
         raise Exception("backUpAgent is not start")
     return host, port
+
+
+def merge_time_body_info(time_body_infos):
+    """
+    合并区间列表中的重叠或相邻区间
+
+    参数:
+    time_body_infos (list): 区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
+
+    返回:
+    merged (list): 合并后的区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
+    举例：
+    举例1：
+    输入：[[[10, 20], [21, 24]], [[23, 26]]
+
+    输出：[[10, 26]]
+
+
+    举例2：
+    输入：[[[10, 20]], [[25, 26]]]
+
+    输出：[[10, 20], [25, 26]]
+    """
+    # 将所有区间展平为一维列表
+    flattened = [
+        interval
+        for sublist in time_body_infos
+        for interval in sublist
+    ]
+
+    # 按照区间的起始时间排序
+    flattened.sort(key=lambda x: x[0])
+
+    merged = []
+    for interval in flattened:
+        # 如果merged为空，或者当前区间与merged中最后一个区间不重叠也不相邻，则直接添加
+        if not merged or interval[0] > merged[-1][1] + 1:
+            merged.append(interval)
+        else:
+            # 否则合并区间
+            merged[-1][1] = max(merged[-1][1], interval[1])
+    return merged
 
 
 def check_path_valid(input_path, parent_dir="/mnt/databackup/"):
