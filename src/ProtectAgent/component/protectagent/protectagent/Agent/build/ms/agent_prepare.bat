@@ -70,6 +70,7 @@ goto :EOF
     )
     set open_3rd_pkg_name=OceanProtect_X8000_%VERSION_3RD%_Opensrc_3rd_SDK_%SYS_NAME_3RD%_%SYS_ARCH_3RD%.zip
     set platform_pkg_name=OceanProtect_X8000_%VERSION_3RD%_Platform_SDK_%SYS_NAME_3RD%_%SYS_ARCH_3RD%.zip
+    set platform_pkg_name=platform_agent_windows.zip
     xcopy /y /e "%win_third_path%\%open_3rd_pkg_name%" "%AGENT_OPEN_SRC_PATH%"
     if not exist "%AGENT_OPEN_SRC_PATH%\%open_3rd_pkg_name%" (
         echo "No found open 3rd."
@@ -97,6 +98,17 @@ goto :EOF
     )
 	echo "Extract open 3rd success."
 
+    if not exist %AGENT_OPEN_PLATFORM_PATH%\kmc\lib\libsdp.lib (
+        echo "Not exist kmc lib %AGENT_OPEN_PLATFORM_PATH%\kmc\lib\libsdp.lib."
+        exit /b 1
+    )
+    xcopy /y /e  %AGENT_OPEN_PLATFORM_PATH%\kmc\lib\libsdp.lib %AGENT_ROOT_PATH%\bin\
+
+    if not exist %AGENT_OPEN_PLATFORM_PATH%\securec\lib\securec.lib (
+        echo "Not exist securec lib %AGENT_OPEN_PLATFORM_PATH%\securec\lib\securec.lib."
+        exit /b 1
+    )
+    xcopy /y /e  %AGENT_OPEN_PLATFORM_PATH%\securec\lib\securec.lib %AGENT_ROOT_PATH%\bin\
 	exit /b 0
 
 :GetVcRedist

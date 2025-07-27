@@ -957,6 +957,9 @@ KillProcMonitor()
 
 CheckEntropyEnough()
 {
+    if [ "${SYS_NAME}" != "Linux" ]; then
+        return 0
+    fi
     entropyValue=`cat /proc/sys/kernel/random/entropy_avail` >/dev/null 2>&1
     if [ "${entropyValue}" = "" ]; then
         return 1
