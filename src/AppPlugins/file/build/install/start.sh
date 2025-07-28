@@ -142,7 +142,7 @@ start_plugin()
 
     curPort=${startPort}
     while [ ${curPort} -le ${endPort} ]; do
-        netstat -anp | grep -q "\<$curPort\>"
+        netstat -an | grep -q "\<$curPort\>"
         if [ $? -ne 0 ];then
            break;
         fi
