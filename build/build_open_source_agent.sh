@@ -63,7 +63,11 @@ if [ ! -z "$(uname -a|grep aarch64)" ];then
 fi
 
 os_type=""
-os_info=$(cat /etc/system-release)
+# AIX 没有提供/etc/system-release
+if [ -z uname -a | grep AIX ];then
+    os_info=$(cat /etc/system-release)
+fi
+
 if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
     os_type="CentOS-6"
 elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
@@ -95,7 +99,7 @@ function build_file() {
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     elif [ "$os_type" == "AIX" ];then
-        sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+        bash ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
         return
@@ -141,7 +145,7 @@ function build_database() {
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     elif [ "$os_type" == "AIX" ];then
-        sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+        bash ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
         return
@@ -161,6 +165,53 @@ function build_virtualization() {
         return
     fi
     echo "Build VirtualizationPlugin success."
+}
+
+# remove repeat build-cmake
+function remove_repeat_dir() {
+    local BUILD_DIR="build-cmake"
+    local src_path="${code_path}/src"
+    local code_paths=(
+        "${src_path}/framework"
+        "${src_path}/Module"
+        "${src_path}/FS_Backup"
+    )
+
+    echo "Start to delete build-cmake"
+
+    for path in "${code_paths[@]}"; do
+        local dir_to_delete="$path/$BUILD_DIR"
+        
+        if [ -d "$dir_to_delete" ]; then
+            echo "$dir_to_delete exists"
+            prompt_delete "$dir_to_delete"
+        else
+            echo "$dir_to_delete doesn't exist, skip"
+        fi
+    done
+}
+
+# let user decide to delet build-cmake or not
+function prompt_delete() {
+    local dir_to_delete=$1
+    while true; do
+        read -p "Delete $dir_to_delete or not? (y/n): " choice
+        case "$choice" in
+            y|Y)
+                echo "Deleting $dir_to_delete..."
+                rm -rf "$dir_to_delete"
+                echo "$dir_to_delete has been deleted."
+                break
+                ;;
+            n|N)
+                echo "Cancel operation, skip delete."
+                break
+                ;;
+            *)
+                echo "Unrecognized input, enter y or n please."
+                ;;
+        esac
+    done
 }
 
 # Help
@@ -189,6 +240,9 @@ case $module in
         ;;
     "virtualization")
         build_virtualization
+        ;;
+    "remove")
+        remove_repeat_dir
         ;;
     *)
         build_agent
