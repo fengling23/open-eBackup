@@ -38,9 +38,9 @@ else
 fi
 
 if [ "${SYS_NAME}" = "SunOS" ]; then
-    AWK=nawk
+    MYAWK=nawk
 else
-    AWK=awk
+    MYAWK=awk
 fi
 
 if [ "`ls -al /bin/sh | ${MYAWK} '{print $NF}'`" = "bash" ]; then
