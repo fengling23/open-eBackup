@@ -62,22 +62,6 @@ if [ "$share_path" != "" ]; then
     fi
 fi
 
-if [ "$sys_name" = "Linux" ]; then
-    arch="x86"
-    if [ ! -z "$(uname -a|grep aarch64)" ];then
-        arch="arm"
-    fi
-    os_type=""
-    os_info=$(cat /etc/system-release)
-    if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
-        os_type="CentOS-6"
-    elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
-        os_type="CentOS-7"
-    elif [ ! -z "$(echo $os_info | grep 'openEuler.* release 20')" ];then
-        os_type="openEuler-20"
-    fi
-fi
-
 os_type=""
 # AIX 没有提供/etc/system-release
 if [ -z uname -a | grep AIX ];then
@@ -112,16 +96,7 @@ build_agent()
 build_file()
 {
     echo "Start to build FilePlugin..."
-    if [ "$sys_name" = "Linux" ]; then
-        if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
-            sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
-        elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
-            sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
-        else
-            echo "Ignore the os:$os_type - $arch"
-            return
-        fi
-    elif [ "$sys_name" = "AIX" ]; then
+    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
@@ -131,7 +106,6 @@ build_file()
         echo "Ignore the os:$os_type - $arch"
         return
     fi
-
     echo "Build FilePlugin success."
 }
 
