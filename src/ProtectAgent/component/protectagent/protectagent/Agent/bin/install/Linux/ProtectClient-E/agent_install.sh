@@ -1565,10 +1565,6 @@ ConfigDwsHost()
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libgcc_s.a" "${XBSA_INSTALL_LIB_DIR}"
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libcommon.a" "${XBSA_INSTALL_LIB_DIR}"
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libsecurecom.a" "${XBSA_INSTALL_LIB_DIR}"
-            cp "${INSTALL_PATH}/ProtectClient-E/bin/libcommon.a" /lib64/
-            cp "${INSTALL_PATH}/ProtectClient-E/bin/libsecurecom.a" /lib64/
-            chmod 555 /lib64/libcommon.a
-            chmod 555 /lib64/libsecurecom.a
         else
             cp ${INSTALL_PATH}/ProtectClient-E/bin/libstdc++.so.6.* "${XBSA_INSTALL_LIB_DIR}"
             ln -s ${XBSA_INSTALL_LIB_DIR}/libstdc++.so.6.* "${XBSA_INSTALL_LIB_DIR}/libstdc++.so.6"
