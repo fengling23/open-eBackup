@@ -58,7 +58,6 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 echo "agent make pre success."
-read m
 
 bash ${AGENT_HOME}/Agent/build/agent_pack_backup.sh no_opensrc
 if [ $? -ne 0 ]; then
