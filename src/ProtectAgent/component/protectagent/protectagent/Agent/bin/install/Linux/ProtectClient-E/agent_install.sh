@@ -1771,6 +1771,9 @@ ManualDealDataturbo()
 
 HandleInstallDataTurbo()
 {
+    if [ "$SYS_NAME" != "Linux" ]; then
+        return 0
+    fi
     if [ "$UPGRADE_FLAG_TEMPORARY" = "1" ]; then
         return
     fi
