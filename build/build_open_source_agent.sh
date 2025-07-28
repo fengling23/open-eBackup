@@ -70,6 +70,10 @@ elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
     os_type="CentOS-7"
 elif [ ! -z "$(echo $os_info | grep 'openEuler.* release 20')" ];then
     os_type="openEuler-20"
+elif [ ! -z "$(uname -a | grep AIX)" ];then
+    os_type="AIX"
+else
+    os_type="Undefined"
 fi
 
 # build agent
@@ -90,6 +94,8 @@ function build_file() {
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+    elif [ "$os_type" == "AIX" ];then
+        sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
         return
@@ -103,6 +109,8 @@ function build_nas() {
     if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
+        sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
+    elif [ "$os_type" == "AIX" ];then
         sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
@@ -131,6 +139,8 @@ function build_database() {
     if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
+        sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+    elif [ "$os_type" == "AIX" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
