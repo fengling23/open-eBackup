@@ -108,7 +108,7 @@ main()
         echo cp ${OBLIGATION_ROOT}/ThirdParty/Unix/AIX6/agent_sdk.tar.gz ${FRAMEWORK_ROOT_DIR}/ext_pkg/
         gunzip -f ${FRAMEWORK_ROOT_DIR}/ext_pkg/agent_sdk.tar.gz
         cd ${FRAMEWORK_ROOT_DIR}/dep/agent_sdk
-        tar -xf ${FRAMEWORK_ROOT_DIR}/ext_pkg/plugin_sdk.tar
+        tar -xf ${FRAMEWORK_ROOT_DIR}/ext_pkg/agent_sdk.tar
         cp -r plugin_sdk/* ./
         rm -rf plugin_sdk
     else

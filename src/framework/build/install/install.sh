@@ -40,6 +40,7 @@ set_agent_backup_scene()
     if [ "X${backup_scene}" = "X0" ];then
         sed_local_modify "s/AGENT_PLUGIN_USAGE_SCENE=.*/AGENT_PLUGIN_USAGE_SCENE=0/g" ${PLUGIN_CONF_FILE}
     fi
+    echo "[$(date "+%Y-%m-%d %H:%M:%S")][INFO][ Config plugin usage scene successfully ]" >> ${LOG_FILE}
 }
 
 change_Permission()
@@ -95,16 +96,16 @@ set_alias()
         return 0
     fi
     BASHRC_PATH=~/.bashrc
-	if [ ! -f ${BASHRC_PATH} ]; then
-		touch $BASHRC_PATH
+    if [ ! -f ${BASHRC_PATH} ]; then
+        touch $BASHRC_PATH
 	fi
-	sed_local_modify "/^alias log=/d" $BASHRC_PATH
-	sed_local_modify "/^alias slog=/d" $BASHRC_PATH
-	sed_local_modify "/^alias bin=/d" $BASHRC_PATH
-	echo "alias slog='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/slog/Plugins/${PLUGIN_NAME}'" >> $BASHRC_PATH
-	echo "alias log='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/log'" >> $BASHRC_PATH
-	echo "alias bin='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/Plugins/${PLUGIN_NAME}/bin'" >> $BASHRC_PATH
-	source $BASHRC_PATH
+    sed_local_modify "/^alias log=/d" $BASHRC_PATH
+    sed_local_modify "/^alias slog=/d" $BASHRC_PATH
+    sed_local_modify "/^alias bin=/d" $BASHRC_PATH
+    echo "alias slog='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/slog/Plugins/${PLUGIN_NAME}'" >> $BASHRC_PATH
+    echo "alias log='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/log'" >> $BASHRC_PATH
+    echo "alias bin='cd ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/Plugins/${PLUGIN_NAME}/bin'" >> $BASHRC_PATH
+    echo "[$(date "+%Y-%m-%d %H:%M:%S")][INFO][ Config bashrc successfully. ]" >> ${LOG_FILE}
     return 0
 }
 
@@ -132,22 +133,7 @@ unzip_cppframework()
     mkdir -p ${CPPFRAMEWORK_DIR}
 
     if [ "${OS_TYPE}" = "AIX" ]; then
-        cp "${PLUGIN_INSTALL_PATH}/${FRAMEWORK_PKG_NAME}" "${CPPFRAMEWORK_DIR}"
-        xz -d "${CPPFRAMEWORK_DIR}/${FRAMEWORK_PKG_NAME}"
-        cd "${CPPFRAMEWORK_DIR}"
-        tar xf "${CPPFRAMEWORK_DIR}/${FRAMEWORK_PKG_NAME_TAR}"
-        if [ $? -ne 0 ]; then
-            echo "Decompression failed."
-            cd -
-            return 1
-        fi
-        cd -
-        rm -rf "${PLUGIN_INSTALL_PATH}/${PLUGIN_NAME}/${FRAMEWORK_PKG_NAME_TAR}"
-        find ${CPPFRAMEWORK_DIR} ! -path ${CPPFRAMEWORK_DIR} -prune -type f | xargs -I{} cp -f {} ${PLUGIN_INSTALL_PATH}/${PLUGIN_NAME}/lib
-        if [ $? -ne 0 ]; then
-            echo "Failed to copy the framework library."
-            return 1
-        fi
+        echo "AIX detected, using framework from plugin pkg."
     elif [ "${OS_TYPE}" = "SunOS" ]; then
         curPath=`pwd`
         cd "${CPPFRAMEWORK_DIR}"
@@ -249,6 +235,8 @@ main()
     echo "[$(date "+%Y-%m-%d %H:%M:%S")][INFO] Unpacking plugin package. PLUGIN_NAME:${PLUGIN_NAME}, PKG_NAME:${PKG_NAME}" >> ${LOG_FILE}
     if [ "${OS_TYPE}" = "SunOS" ]; then
         gzip -d "${PKG_NAME}"
+    elif [ "${OS_TYPE}" = "AIX" ]; then
+        ${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/bin/xz -d "${PKG_NAME}"
     else
         xz -d "${PKG_NAME}"
     fi
@@ -271,6 +259,7 @@ main()
             return 1
         fi
         rm -rf ${PLUGIN_NAME}*.tar*
+        echo "[$(date "+%Y-%m-%d %H:%M:%S")][INFO][ Install agent plugin successfully. ]" >> ${LOG_FILE}
         return 0
     fi
     echo "[$(date "+%Y-%m-%d %H:%M:%S")][ERROR][ Failed to install agent plugin. ]" >> ${LOG_FILE}
