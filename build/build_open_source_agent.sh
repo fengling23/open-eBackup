@@ -62,6 +62,11 @@ if [ "$share_path" != "" ]; then
     fi
 fi
 
+arch="x86"
+if [ ! -z "$(uname -a|grep aarch64)" ];then
+    arch="arm"
+fi
+
 os_type=""
 # AIX 没有提供/etc/system-release
 if [ -z uname -a | grep AIX ];then
@@ -160,7 +165,7 @@ build_database()
     elif [ "$os_type" == "AIX" ];then
         bash ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     else
-        echo "Ignore the os name :$sys_name"
+        echo "Ignore the os:$os_type - $arch"
         return
     fi
     echo "Build GeneralDBPlugin success."
