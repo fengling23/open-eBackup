@@ -416,6 +416,13 @@ copy_file() {
         else
             cp -rf ${DATABASE_PATH}/../../Module/lib/*.a ${OUTPUT_PKG_PATH}/lib/
         fi
+
+        if [ ! -f ${DATABASE_PATH}/../../framework/lib/*.a ]; then
+            echo "The .a cannot be found."
+            exit 1
+        else
+            cp -rf ${DATABASE_PATH}/../../framework/lib/*.a ${OUTPUT_PKG_PATH}/lib/
+        fi
     fi
 
     # 1、copy plugin_attribute_1.2.1.json
@@ -479,6 +486,7 @@ function download_fscanner_pkg() {
     if [ "${SYS_NAME}" = "AIX" ]; then
         SYS_NAME_TMEP="AIX"
         opensrc_pkg_name="SCANNER_rel.tar.xz"
+        ARCH=""
     fi
     cp ${FS_SCANNER_PKG_PATH}/${SYS_NAME_TMEP}/${ARCH}/${opensrc_pkg_name} ${ext_pkg_path}
     if [ $? -ne 0 ]; then
