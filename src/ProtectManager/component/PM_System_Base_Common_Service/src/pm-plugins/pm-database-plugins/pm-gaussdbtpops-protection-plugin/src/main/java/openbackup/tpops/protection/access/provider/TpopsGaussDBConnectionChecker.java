@@ -119,6 +119,11 @@ public class TpopsGaussDBConnectionChecker extends UnifiedResourceConnectionChec
                 return true;
             }
         }));
+        protectedResourceListMap.forEach((checkingResource, value) -> {
+            if (CollectionUtils.isEmpty(value)) {
+                throw new LegoCheckedException("No agent is can use");
+            }
+        });
         if (shouldBreak.get()) {
             throw new LegoCheckedException("Scan tpops resource failed " +
                     "because of wrong tpops password");
