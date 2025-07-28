@@ -136,7 +136,7 @@ function build_object() {
 # build genaradb
 function build_database() {
     echo "Start to build GeneralDBPlugin..."
-    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
