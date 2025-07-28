@@ -1153,6 +1153,7 @@
   "resource_sub_type_ant_db_cluster_instance_label": "AntDB集群实例",
   "resource_sub_type_redis_label": "Redis集群",
   "resource_sub_type_fusion_compute_label": "FusionCompute",
+  "resource_sub_type_fusion_one_compute_label": "FusionOne Compute",
   "resource_sub_type_hcscontainer_label": "Huawei Cloud Stack",
   "resource_sub_type_hcstenant_label": "Huawei Cloud Stack",
   "resource_sub_type_hcsregion_label": "Huawei Cloud Stack",
