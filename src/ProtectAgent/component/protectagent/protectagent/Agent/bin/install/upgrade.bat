@@ -363,7 +363,7 @@ goto :EOF
 
     echo "    Current version is %OLD_VERSION%, and upgrade package version is %NEW_VERSION%."
     call :Log "Current version is %OLD_VERSION%, and upgrade package version is %NEW_VERSION%."
-    if "%NEW_VERSION%" LEQ "%OLD_VERSION%" (
+    if "%NEW_VERSION%" LSS "%OLD_VERSION%" (
         echo "    Version comparison failed"
         call :Log "    Version comparison failed"
         exit /b 1

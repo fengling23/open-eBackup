@@ -40,7 +40,7 @@ from tpops.gaussdb.common.gaussdb_common import report_job_details, \
     get_std_in_variable, set_backup_name, extract_ip, read_file, \
     get_agent_roach_host_and_port, invoke_rpc_tool_interface, aggregate_single_copy_object_data, \
     exec_rc_tool_cmd, write_progress_file_with_status_and_speed, get_all_db_files, set_permisson, set_user_and_group, \
-    get_mount_path
+    get_mount_path, merge_time_body_info
 from tpops.gaussdb.common.safe_get_information import ResourceParam
 from tpops.gaussdb.common.tpops_gaussdb_exception import GaussDBException
 from tpops.gaussdb.handle.resource.resource_info import ResourceInfo
@@ -734,30 +734,25 @@ class BackUp(ExecBase):
             backup_no_send_data_flag_path = os.path.join(self._cache_area, "meta", self._copy_id, "no_send_data_flag")
             flag_contend = {}
             exec_overwrite_file(backup_no_send_data_flag_path, flag_contend)
+            log.info(f"Get sqlite info is empty, no data received, no need save copy, job id: {self._job_id}")
+            return
 
         # 未产生cn_build_flag文件，保留副本，上报可恢复时间1s, 下次副本不转全备
-        restore_time_file_relative_path, file_system_name = self.query_restore_time_file_relative_path(source_path)
-        if restore_time_file_relative_path == "" or file_system_name == "":
+        restore_time_files = self.query_restore_time_file_relative_path(source_path)
+        log.info(f"Get restore time files: {restore_time_files}")
+        if not restore_time_files:
+            self.report_log_back_part_success()
+            return
+
+        time_body_infos = self.get_time_body_infos(restore_time_files)
+        log.info(f"Get restore time body infos: {time_body_infos}")
+        if not time_body_infos:
             self.report_log_back_part_success()
             return
 
         # 能取到可恢复时间，正常上报
-        mount_path = get_mount_path(file_system_name, self.get_repo_list())
-
-        # 组装路径
-        log.info(f"Cur backup type is log, mount path: {mount_path}")
-        log.info(f"Cur backup type is log, restore_time_file_relative_path: {restore_time_file_relative_path}")
-        restore_time_file_absolute_path = mount_path + restore_time_file_relative_path
-        # 组装basic_recovery_time文件绝对路径
-        log.info(f"upload_log_backup_info restore_time_file_absolute_path{restore_time_file_absolute_path}")
-        # 取出basic_recovery_time，取出开始时间, 结束时间列表, 以及cn重启标记
-        lines = self.read_xbsa_objects(restore_time_file_absolute_path)
-        time_body_info = self.get_restore_time_and_cn_build_flag(lines)
-
-        # 如果basic_recovery_time长度小于3, 那么说明没有返回可恢复时间段
-        if len(lines) < 3:
-            self.report_log_back_part_success()
-            return
+        time_body_info = merge_time_body_info(time_body_infos)
+        log.info(f"Get restore time body info: {time_body_info}")
 
         # 上报restore_time
         ret = self.update_restore_time(time_body_info, False)
@@ -766,6 +761,29 @@ class BackUp(ExecBase):
         self.save_show_archived_time(time_body_info)
         if not ret:
             log.error(f"update restore time error")
+
+    def get_time_body_infos(self, restore_time_files):
+        """
+        获取恢复时间信息
+
+        :param restore_time_files: 可恢复时间文件列表，每个元素是一个元组，包含相对路径和文件系统名称
+        :return: 返回恢复时间信息列表，每个元素是一个字典，包含恢复时间、开始时间、结束时间列表和cn重启标记
+        """
+        # 能取到可恢复时间，正常上报
+        time_body_infos = []
+        for restore_time_file_relative_path, file_system_name in restore_time_files:
+            mount_path = get_mount_path(file_system_name, self.get_repo_list())
+
+            # 组装路径
+            restore_time_file_absolute_path = mount_path + restore_time_file_relative_path
+
+            # 取出basic_recovery_time，取出开始时间, 结束时间列表, 以及cn重启标记
+            lines = self.read_xbsa_objects(restore_time_file_absolute_path)
+
+            if len(lines) >= 3:
+                time_body_info = self.get_restore_time_and_cn_build_flag(lines)
+                time_body_infos.append(time_body_info)
+        return time_body_infos
 
     def deal_with_log_intervel_too_long(self):
         self.report_log_back_part_success()
@@ -2056,20 +2074,19 @@ class BackUp(ExecBase):
         # 日志备份完成，需查询可恢复时间范围并上报，以及查询cn重启标志，并记录
         # 查询basic_recovery_time相对文件路径
         source_path = os.path.join(self._meta_area, "meta", self._copy_id, "objectmeta")
-        restore_time_file_relative_path, file_system_name = self.query_restore_time_file_relative_path(source_path)
+        restore_time_files = self.query_restore_time_file_relative_path(source_path)
+        if not restore_time_files:
+            log.error(f"not found basic_recovery_time file")
+            raise Exception(f"not found basic_recovery_time file")
+
+        time_body_infos = self.get_time_body_infos(restore_time_files)
+        if not time_body_infos:
+            log.error(f"get time body infos failed")
+            raise Exception(f"get time body infos failed")
 
         # 取出文件系统列表
-        mount_path = get_mount_path(file_system_name, self.get_repo_list())
-
-        # 组装路径
-        log.info(f"Cur backup type is log, mount path: {mount_path}")
-        log.info(f"Cur backup type is log, restore_time_file_relative_path: {restore_time_file_relative_path}")
-        restore_time_file_absolute_path = mount_path + restore_time_file_relative_path
-        # 组装basic_recovery_time文件绝对路径
-        log.info(f"upload_log_backup_info restore_time_file_absolute_path{restore_time_file_absolute_path}")
-        # 取出basic_recovery_time，取出开始时间, 结束时间列表, 以及cn重启标记
-        lines = self.read_xbsa_objects(restore_time_file_absolute_path)
-        time_body_info = self.get_restore_time_and_cn_build_flag(lines)
+        time_body_info = merge_time_body_info(time_body_infos)
+        log.info(f"Get restore time body info: {time_body_info}")
 
         # 上报restore_time
         ret = self.update_restore_time(time_body_info, True)
@@ -2105,16 +2122,21 @@ class BackUp(ExecBase):
 
     def query_restore_time_file_relative_path(self, object_data_path):
         """
-        功能描述：查询本次备份生成的可恢复时间
-        cache_path：合成的文件要存放的路径
-        object_data_path：被合成的对象数据文件存放路径
+        功能描述：查询本次备份生成的所有可恢复时间文件的相对路径。
+
+        参数:
+        object_data_path (str): 被合成的对象数据文件存放路径。
+
+        返回值:
+        list of tuples: 每个元组包含一个`basic_recovery_time`文件的相对路径和对应的文件系统。
+                        格式为：[(restore_time_file_path1, file_system1), (restore_time_file_path2, file_system2), ...]
+                        如果没有找到任何文件，则返回空列表。
         """
-        restore_time_file_path = ""
+        restore_time_files = []  # 用于存储所有找到的恢复时间文件信息
         db_file_list = get_all_db_files(object_data_path)
-        file_system = ''
+        log.info(f"Get db file list: {db_file_list}")
         if not db_file_list:
-            log.error("No db file")
-            return "", ""
+            return restore_time_files
         for db_file in db_file_list:
             log.info(f"start to read line from {db_file}")
             temp_object_cur = sqlite3.connect(db_file).cursor()
@@ -2123,12 +2145,15 @@ class BackUp(ExecBase):
             if not object_tables:
                 log.warning(f"do not find query basic_recovery_time {db_file}.")
                 continue
-            restore_time_file_path = object_tables[0][14]
-            file_system = object_tables[0][15]
-            log.info(f"end to read line from {db_file}")
+
+            for row in object_tables:
+                restore_time_file_path = row[14]
+                file_system = row[15]
+                restore_time_files.append((restore_time_file_path, file_system))
+                log.info(f"Found restore time file: {restore_time_file_path}, File System: {file_system}")
             temp_object_cur.close()
-            return restore_time_file_path, file_system
-        return restore_time_file_path, file_system
+        log.info(f"Get db file list: {restore_time_files}")
+        return restore_time_files
 
     def update_restore_time(self, time_body_info, can_restore):
         json_copy = self.build_log_backup_copy_info(time_body_info, can_restore)

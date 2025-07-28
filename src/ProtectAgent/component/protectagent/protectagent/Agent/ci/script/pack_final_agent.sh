@@ -92,6 +92,7 @@ PreparePlugins()
 	CpFile ${OPENSOURCE_REPOSITORY_DIR}/Plugins/Windows/GeneralDBPlugin.zip ${FINAL_PKG_PATH}/Plugins
 
 	CpFile ${OPENSOURCE_REPOSITORY_DIR}/Plugins/AIX/FilePlugin_ppc_64.tar.xz ${FINAL_PKG_PATH}/Plugins
+	CpFile ${OPENSOURCE_REPOSITORY_DIR}/Plugins/AIX/GeneralDBPlugin_ppc_64.tar.xz ${FINAL_PKG_PATH}/Plugins
 	CpFile ${OPENSOURCE_REPOSITORY_DIR}/Plugins/AIX/cppframework-AIX_ppc_64.tar.xz ${FINAL_PKG_PATH}/Plugins
 
 	CpFile ${OPENSOURCE_REPOSITORY_DIR}/Plugins/Solaris/FilePlugin_sun4v.tar.gz ${FINAL_PKG_PATH}/Plugins
