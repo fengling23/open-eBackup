@@ -29,6 +29,7 @@ import com.google.common.base.Joiner;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.copy.mng.service.CopyAuthVerifyService;
+import openbackup.data.access.framework.copy.mng.util.CopyUtil;
 import openbackup.data.access.framework.copy.verify.service.CopyVerifyTaskManager;
 import openbackup.data.access.framework.core.common.constants.TaskParamConstants;
 import openbackup.data.access.framework.core.common.enums.v2.RestoreTypeEnum;
@@ -632,6 +633,7 @@ public class RestoreTaskManager {
                     storageUnit.map(StorageUnitVo::getPoolId).orElse(getStorageRestorePool(importEsn)));
         }
         if (CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(copy.getGeneratedBy())
+            || CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(copy.getGeneratedBy())
             && memberClusterService.clusterEstablished()) {
             String currentEsn = memberClusterService.getCurrentClusterEsn();
             restoreTask.getAdvanceParams().put(RestoreConstant.CERTAIN_DEVICE_RESTORE_ESN, currentEsn);
@@ -643,6 +645,7 @@ public class RestoreTaskManager {
                 protectedEnvironment.getType(), protectedEnvironment));
         RestoreInterceptorProvider provider = getProvider(copy.getResourceSubType());
         setAgentMountType(restoreTask, provider, copy);
+        restoreTask.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(copy));
         // 各个插件恢复请求填充业务
         RestoreTask task = provider.initialize(restoreTask);
         paramCorrection(task);

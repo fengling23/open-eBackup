@@ -28,6 +28,8 @@ export class PdbSetListComponent implements OnInit {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'parentName',
         'environmentEndpoint',
         'osType',

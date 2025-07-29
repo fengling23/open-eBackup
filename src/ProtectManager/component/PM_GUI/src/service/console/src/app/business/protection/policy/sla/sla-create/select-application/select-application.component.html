@@ -17,10 +17,10 @@
             [ngClass]="{'mgb-specified': formGroup.value.type === applicationTypeView.Specified}">
             <lv-group lvDirection="vertical">
                 <lv-group lvDirection="horizontal">
-                    <lv-radio [lvViewType]="'button'" [lvValue]="applicationTypeView.General">
-                        {{'protection_general_sla_label'|i18n}}</lv-radio>
                     <lv-radio [lvViewType]="'button'" [lvValue]="applicationTypeView.Specified">
                         {{'protection_specifed_application_label'|i18n}}</lv-radio>
+                    <lv-radio [lvViewType]="'button'" [lvValue]="applicationTypeView.General">
+                        {{'protection_general_sla_label'|i18n}}</lv-radio>
                 </lv-group>
                 <div class="aui-text-help-sm desc text-center">{{'protection_select_application_desc_label'|i18n}}
                 </div>

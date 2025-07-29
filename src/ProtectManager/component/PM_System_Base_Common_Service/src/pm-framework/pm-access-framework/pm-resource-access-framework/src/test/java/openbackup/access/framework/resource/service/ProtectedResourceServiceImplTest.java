@@ -12,11 +12,16 @@
 */
 package openbackup.access.framework.resource.service;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.powermock.api.mockito.PowerMockito.when;
 
 import openbackup.access.framework.resource.persistence.dao.ProtectedResourceExtendInfoMapper;
 import openbackup.access.framework.resource.persistence.dao.ProtectedResourceMapper;
@@ -54,9 +59,15 @@ import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.quota.QuotaService;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
+import openbackup.system.base.sdk.resource.model.ResourceUserObjectReq;
 import openbackup.system.base.sdk.resource.model.UpdateCopyUserObjectReq;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.hostagent.AgentQueryService;
+
+import com.huawei.oceanprotect.system.base.label.service.LabelService;
+import com.huawei.oceanprotect.system.base.user.bo.DomainInfoBo;
+import com.huawei.oceanprotect.system.base.user.service.DomainResourceSetService;
+import com.huawei.oceanprotect.system.base.user.service.DomainService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 import openbackup.system.base.util.MessageTemplate;
 
@@ -69,16 +80,13 @@ import com.huawei.oceanprotect.system.sdk.service.SystemSwitchInternalService;
 
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.powermock.reflect.Whitebox;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Timestamp;
@@ -99,29 +107,29 @@ import java.util.stream.Collectors;
 @RunWith(PowerMockRunner.class)
 public class ProtectedResourceServiceImplTest {
     private static final String RESOURCE_ID = "266ea41d-adf5-480b-af50-15b940c2b846";
-    ProtectedResourceServiceImpl protectedResourceService;
+    ProtectedResourceServiceImpl protectedResourceService = new ProtectedResourceServiceImpl();
     @Mock
-    ProtectedResourceRepository repository;
+    private ProtectedResourceRepository repository;
 
     @Mock
-    MessageTemplate messageTemplate;
+    private MessageTemplate messageTemplate;
 
     @Mock
-    ProtectedResourceMonitorService protectedResourceMonitorService;
+    private ProtectedResourceMonitorService protectedResourceMonitorService;
 
     @Mock
-    EncryptorService encryptorService;
+    private EncryptorService encryptorService;
 
     @Mock
-    ProtectedResourceMapper protectedResourceMapper;
+    private ProtectedResourceMapper protectedResourceMapper;
 
     @Mock
-    ProtectedResourceDecryptService decryptService;
+    private ProtectedResourceDecryptService decryptService;
 
     @Mock
-    JobScheduleService jobScheduleService;
+    private JobScheduleService jobScheduleService;
     @Mock
-    DeployTypeService deployTypeService;
+    private DeployTypeService deployTypeService;
 
     @Mock
     private SystemSwitchInternalService systemSwitchInternalService;
@@ -153,6 +161,15 @@ public class ProtectedResourceServiceImplTest {
 
     @Mock
     private ResourceSetResourceService resourceSetResourceService;
+    @Mock
+    private LabelService labelService;
+
+    @Mock
+    private DomainService domainService;
+
+    @Mock
+    private DomainResourceSetService domainResourceSetService;
+
 
     @Before
     public void prepare() throws Exception {
@@ -165,13 +182,28 @@ public class ProtectedResourceServiceImplTest {
         protectedResourceService.setSessionService(sessionService);
         protectedResourceService.setResourceSetApi(resourceSetApi);
         ReflectionTestUtils.setField(protectedResourceService, "maxResourceNum", 20000);
+        ReflectionTestUtils.setField(protectedResourceService, "repository", repository);
+        ReflectionTestUtils.setField(protectedResourceService, "userService", userService);
+        ReflectionTestUtils.setField(protectedResourceService, "protectedResourceMonitorService", protectedResourceMonitorService);
+        ReflectionTestUtils.setField(protectedResourceService, "copyRestApi", copyRestApi);
+        ReflectionTestUtils.setField(protectedResourceService, "protectedResourceMapper", protectedResourceMapper);
+        ReflectionTestUtils.setField(protectedResourceService, "labelService", labelService);
+        ReflectionTestUtils.setField(protectedResourceService, "quotaService", quotaService);
+        ReflectionTestUtils.setField(protectedResourceService, "domainService", domainService);
+        ReflectionTestUtils.setField(protectedResourceService, "resourceSetService", resourceSetService);
+        ReflectionTestUtils.setField(protectedResourceService, "resourceSetResourceService", resourceSetResourceService);
+        ReflectionTestUtils.setField(protectedResourceService, "domainResourceSetService", domainResourceSetService);
+        ReflectionTestUtils.setField(protectedResourceService, "copyManagerService", copyManagerService);
+
+
+
         SystemSwitchDto systemSwitchDto = new SystemSwitchDto();
         systemSwitchDto.setStatus(SwitchStatusEnum.OFF);
         Mockito.when(systemSwitchInternalService.queryByName(Mockito.any())).thenReturn(systemSwitchDto);
 
-        PowerMockito.when(repository.groupQuery(ArgumentMatchers.any()))
+        when(repository.groupQuery(ArgumentMatchers.any()))
                 .thenReturn(mock_paged_protected_resource_group_result());
-        PowerMockito.when(repository.groupQuery(ArgumentMatchers.any()))
+        when(repository.groupQuery(ArgumentMatchers.any()))
                 .thenReturn(mock_paged_protected_resource_group_result());
     }
 
@@ -197,7 +229,7 @@ public class ProtectedResourceServiceImplTest {
         ResourceProvider resourceProvider = Mockito.mock(ResourceProvider.class);
         ProviderManager providerManager = Mockito.mock(ProviderManager.class);
         protectedResourceService.setProviderManager(providerManager);
-        Mockito.when(providerManager.findProvider(Mockito.eq(ResourceProvider.class), Mockito.any(), Mockito.eq(null)))
+        Mockito.when(providerManager.findProvider(eq(ResourceProvider.class), Mockito.any(), eq(null)))
             .thenReturn(resourceProvider);
         Mockito.when(protectedResourceMonitorService.invoke(Mockito.any(), Mockito.any(), Mockito.any()))
             .thenReturn(uuid);
@@ -226,7 +258,7 @@ public class ProtectedResourceServiceImplTest {
         ProviderManager providerManager = Mockito.mock(ProviderManager.class);
         protectedResourceService.setProviderManager(providerManager);
         ResourceProvider resourceProvider = Mockito.mock(ResourceProvider.class);
-        Mockito.when(providerManager.findProvider(Mockito.eq(ResourceProvider.class), Mockito.any(), Mockito.eq(null)))
+        Mockito.when(providerManager.findProvider(eq(ResourceProvider.class), Mockito.any(), eq(null)))
             .thenReturn(resourceProvider);
         ResourceDeleteContext resourceDeleteContext = new ResourceDeleteContext();
         ResourceDeleteContext.ResourceDeleteDependency resourceDeleteDependency
@@ -256,7 +288,7 @@ public class ProtectedResourceServiceImplTest {
      */
     @Test
     public void query_resource_success() {
-        PowerMockito.when(repository.query(any()))
+        when(repository.query(any()))
                 .thenReturn(mock_paged_resources()).thenReturn(mock_paged_environments());
         PageListResponse<ProtectedResource> pagedResources =
                 protectedResourceService.query(false, 1, 20, new HashMap<>());
@@ -386,16 +418,16 @@ public class ProtectedResourceServiceImplTest {
         basePage.setItems(Collections.singletonList(protectedResourcePo));
         protectedResourcePo.setCreatedTime(new Timestamp(System.currentTimeMillis()));
 
-        PowerMockito.when(repository.query(any())).thenReturn(basePage);
+        when(repository.query(any())).thenReturn(basePage);
 
         ResourceProvider resourceProvider = Mockito.mock(ResourceProvider.class);
         ProviderManager providerManager = Mockito.mock(ProviderManager.class);
         protectedResourceService.setProviderManager(providerManager);
-        Mockito.when(providerManager.findProvider(Mockito.eq(ResourceProvider.class), Mockito.any(), Mockito.eq(null)))
+        Mockito.when(providerManager.findProvider(eq(ResourceProvider.class), Mockito.any(), eq(null)))
             .thenReturn(resourceProvider);
         Mockito.when(resourceProvider.scan(resource)).thenThrow(new LegoCheckedException(123, "error"));
 
-        LegoCheckedException legoCheckedException = Assert.assertThrows(LegoCheckedException.class,
+        LegoCheckedException legoCheckedException = assertThrows(LegoCheckedException.class,
             () -> protectedResourceService.executeScanProtectedResource(resource));
         Assert.assertEquals(legoCheckedException.getErrorCode(), 123);
     }
@@ -424,7 +456,7 @@ public class ProtectedResourceServiceImplTest {
         resource2.setType(ResourceTypeEnum.HOST.getType());
         resource2.setSubType(ResourceSubTypeEnum.U_BACKUP_AGENT.getType());
         resources.add(resource2);
-        LegoCheckedException exception1 = Assert.assertThrows(LegoCheckedException.class,
+        LegoCheckedException exception1 = assertThrows(LegoCheckedException.class,
             () -> protectedResourceService.checkHostIfBeTrusted(resources));
         Assert.assertEquals(exception1.getErrorCode(), CommonErrorCode.RESOURCE_NOT_TRUST);
 
@@ -474,13 +506,13 @@ public class ProtectedResourceServiceImplTest {
         ResourceProvider resourceProvider = Mockito.mock(ResourceProvider.class);
         ProviderManager providerManager = Mockito.mock(ProviderManager.class);
         protectedResourceService.setProviderManager(providerManager);
-        Mockito.when(providerManager.findProvider(Mockito.eq(ResourceProvider.class), Mockito.any(), Mockito.eq(null)))
+        Mockito.when(providerManager.findProvider(eq(ResourceProvider.class), Mockito.any(), eq(null)))
                 .thenReturn(resourceProvider);
         Mockito.when(protectedResourceMonitorService.invoke(Mockito.any(), Mockito.any(), Mockito.any()))
                 .thenReturn(uuid);
         Mockito.when(protectedResourceMapper.selectCount(Mockito.any())).thenReturn(20002L);
 
-        LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
+        LegoCheckedException exception = assertThrows(LegoCheckedException.class,
                 () -> protectedResourceService.create(new ProtectedResource[]{protectedResource}, false));
         Assert.assertEquals(exception.getErrorCode(), CommonErrorCode.RESOURCE_NUM_EXCEED_LIMIT);
         Assert.assertEquals(exception.getMessage(),
@@ -564,7 +596,7 @@ public class ProtectedResourceServiceImplTest {
         JobBo jobBo = new JobBo();
         jobBo.setJobId("12");
         jobBos.add(jobBo);
-        PowerMockito.when(resourceScanService.queryManualScanRunningJobByResId("21D123")).thenReturn(jobBos);
+        when(resourceScanService.queryManualScanRunningJobByResId("21D123")).thenReturn(jobBos);
         Timer timer = Whitebox.invokeMethod(protectedResourceService, "setTimer", "21D123");
         verify(resourceScanService, times(1)).queryManualScanRunningJobByResId("21D123");
     }
@@ -575,7 +607,7 @@ public class ProtectedResourceServiceImplTest {
      * 检查点：无报错
      */
     @Test
-    public void test_update_copy_user() {
+    public void test_update_copy_user_success() {
         UpdateCopyUserObjectReq updateCopyUserObjectReq = new UpdateCopyUserObjectReq();
         updateCopyUserObjectReq.setResourceId("1212");
         updateCopyUserObjectReq.setUserId("12");
@@ -620,8 +652,8 @@ public class ProtectedResourceServiceImplTest {
         copy1.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
 
         Copy copy2 = new Copy();
-        copy1.setUuid("222211212");
-        copy1.setProperties(
+        copy2.setUuid("222211212");
+        copy2.setProperties(
             "\"{\\\"snapshots\\\":[{\\\"id\\\":\\\"1200@Snapshot_37bc5e1f_7d77_48a0_a46d_f0490c02387c\\\",\\\""
                 + "parentName\\\":\\\"Rep_131163_Huaage_Fileset_d1cb57ad584949e192634c43da5758bb_su0_0_0\\\"}],"
                 + "\\\"dataAfterReduction\\\":194536,\\\"dataBeforeReduction\\\":3855364,\\\"dataPathSuffix\\\":"
@@ -654,16 +686,81 @@ public class ProtectedResourceServiceImplTest {
                 + "metaPathSuffix\\\":\\\"\\\",\\\"multiFileSystem\\\":\\\"false\\\",\\\"originCopyTimeStamp\\\":173"
                 + "2951109},\\\"format\\\":0,\\\"verifyStatus\\\":\\\"3\\\",\\\"size\\\":976562,\\\"backup_id\\\":\\\""
                 + "46154c63-40b6-4d54-8703-0b6cd121d3ba\\\",\\\"replicate_count\\\":2,\\\"labelList\\\":[]}\",\n");
-        copy1.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
+        copy2.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
         List<Copy> copies = Arrays.asList(copy1, copy2);
         Mockito.when(userService.getUserInfoByUserId(Mockito.anyString())).thenReturn(userInfo);
         Mockito.when(userService.isDPAdminAndCustomizedUser(Mockito.anyString())).thenReturn(true);
-        Mockito.when(copyRestApi.queryCopiesByResourceIdAndGeneratedBy(Mockito.anyString(), Mockito.any()))
+        Mockito.when(copyRestApi.queryCopiesByResourceIdAndGeneratedBy(eq("1212"), eq(Collections.singletonList("BY_BACKUP"))))
             .thenReturn(copies);
+        Mockito.when(copyRestApi.queryCopiesByResourceIdAndGeneratedBy(eq("1212"),  eq(Arrays.asList("BY_REPLICATED", "BY_CASCADED_REPLICATION", "BY_REVERSE_REPLICATION"))))
+            .thenReturn(new ArrayList<>());
         Mockito.when(
                 quotaService.checkIsUserHasEnoughQuota(Mockito.anyString(), Mockito.anyList(), Mockito.anyString()))
             .thenReturn(true);
+        Mockito.when(domainService.getDomainInfoByUserId(Mockito.anyString())).thenReturn(new DomainInfoBo());
 
         protectedResourceService.updateCopyUser(updateCopyUserObjectReq);
+        Mockito.verify(copyManagerService, times(1)).updateCopiesUserId(any(), any());
+    }
+
+    /**
+     * 用例场景：修改用户失败
+     * 前置条件：传参用户不是数据保护管理员
+     * 检查点：抛出待更换的用户不是数据保护管理员异常
+     */
+    @Test
+    public void should_throws_exception_when_update_resource_user_NonDPAdmin() {
+        String userId = "non-dp-admin-user";
+        ResourceUserObjectReq req = new ResourceUserObjectReq();
+        req.setUserId(userId);
+        when(userService.isDPAdminAndCustomizedUser(userId)).thenReturn(false);
+        LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
+            () -> protectedResourceService.updateResourceUser(req));
+        assertThat(exception).isNotNull();
+        assertThat(exception.getErrorCode()).isEqualTo(CommonErrorCode.USER_NOT_DP_ADMIN);
+    }
+
+
+    /**
+     * 用例场景：修改用户失败
+     * 前置条件：传参用户不存在
+     * 检查点：抛出用户不存在的异常
+     */
+    @Test
+    public void should_throws_exception_when_update_resource_user_user_info_not_exist() {
+        String userId = "dp-admin-user";
+        ResourceUserObjectReq req = new ResourceUserObjectReq();
+        req.setUserId(userId);
+        req.setResourceId("res-123");
+
+        when(userService.isDPAdminAndCustomizedUser(userId)).thenReturn(true);
+        when(repository.queryRelatedResourceUuids(any(), any())).thenReturn(Collections.singleton("related-uuid"));
+        when(userService.getUserInfoByUserId(userId)).thenReturn(null);
+        LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
+            () -> protectedResourceService.updateResourceUser(req));
+        assertThat(exception).isNotNull();
+        assertThat(exception.getErrorCode()).isEqualTo(CommonErrorCode.OBJ_NOT_EXIST);
+        verify(protectedResourceMapper, never()).updateResourceUserId(any(), any(), any());
+    }
+
+    /**
+     * 用例场景：修改资源所属用户成功
+     * 前置条件：服务正常,所有传参正确
+     * 检查点：执行成功，执行过更新资源集域关联关系
+     */
+    @Test
+    public void should_success_when_update_resource_user_() {
+        String userId = "dp-admin-user";
+        ResourceUserObjectReq req = new ResourceUserObjectReq();
+        req.setUserId(userId);
+        req.setResourceId("res-123");
+
+        when(userService.isDPAdminAndCustomizedUser(userId)).thenReturn(true);
+        when(repository.queryRelatedResourceUuids(any(), any())).thenReturn(Collections.singleton("related-uuid"));
+        when(userService.getUserInfoByUserId(userId)).thenReturn(new UserInnerResponse());
+
+        protectedResourceService.updateResourceUser(req);
+        Mockito.verify(resourceSetApi, times(1)).updateResourceDomainRelations(any(), any(), any());
+        Mockito.verify(protectedResourceMapper, times(1)).updateResourceUserId(any(), any(), any());
     }
 }

@@ -18,8 +18,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import openbackup.system.base.common.constants.IsmNumberConstant;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * 存储单元VO
@@ -82,4 +84,28 @@ public class StorageUnitVo {
     private Integer clusterId;
 
     private double spaceReductionRate;
+
+    /**
+     * 获取存储单元还有多少容量到达 “容量告警阈值”
+     *
+     * @return 距离到达 “容量告警阈值” 的剩余容量
+     */
+    public BigDecimal getWarningFreeCapacity() {
+        return new BigDecimal(this.threshold)
+                .multiply(this.totalCapacity)
+                .divide(BigDecimal.valueOf(IsmNumberConstant.HUNDRED), RoundingMode.HALF_UP)
+                .subtract(this.usedCapacity);
+    }
+
+    /**
+     * 获取存储单元还有多少容量到达 “即将耗尽容量告警阈值”
+     *
+     * @return 距离到达 “即将耗尽容量告警阈值” 的剩余容量
+     */
+    public BigDecimal getEndingUpFreeCapacity() {
+        return new BigDecimal(this.endingUpThreshold)
+                .multiply(this.totalCapacity)
+                .divide(BigDecimal.valueOf(IsmNumberConstant.HUNDRED), RoundingMode.HALF_UP)
+                .subtract(this.usedCapacity);
+    }
 }

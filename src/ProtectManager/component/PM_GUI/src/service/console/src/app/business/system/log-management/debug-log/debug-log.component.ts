@@ -109,7 +109,7 @@ export class DebugLogComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.hyperdetect.value,
       DataMap.Deploy_Type.e6000.value,
       DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openServer.value
+      DataMap.Deploy_Type.openDecouple.value
     ],
     this.i18n.get('deploy_type')
   );

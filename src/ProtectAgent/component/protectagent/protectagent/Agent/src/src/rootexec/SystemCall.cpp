@@ -1123,12 +1123,6 @@ mp_void CCommandMap::InitOracleScriptMap()
         map<mp_int32, mp_string>::value_type(ROOT_COMMAND_SCRIPT_CLEAR_MOUNT_POINT, "clearmountpoint.sh"));
     (mp_void) m_mapCommand.emplace (
         map<mp_int32, mp_string>::value_type(ROOT_COMMAND_SCRIPT_SET_CGROUP, "setcgroup.sh"));
-    (mp_void) m_mapCommand.emplace (
-        map<mp_int32, mp_string>::value_type(ROOT_COMMAND_SCRIPT_VMFS_CHECK_TOOL, "vmfs_check_tool.sh"));
-    (mp_void) m_mapCommand.emplace (
-        map<mp_int32, mp_string>::value_type(ROOT_COMMAND_SCRIPT_VMFS_MOUNT, "vmfs_mount.sh"));
-    (mp_void) m_mapCommand.emplace (
-        map<mp_int32, mp_string>::value_type(ROOT_COMMAND_SCRIPT_VMFS_UMOUNT, "vmfs_umount.sh"));
 }
 
 mp_void CCommandMap::InitOracleBkScriptMap()

@@ -103,7 +103,8 @@ class BackUp:
                 if repository_type != RepositoryDataTypeEnum.DATA_REPOSITORY:
                     index = 0
                 repositories_path = repository["path"][index]
-                log.info(f"repository_type is {repository_type}, index is {index}")
+                log.info(f"repository_type is {repository_type}, index is {index}, "
+                         f"repository_path is {repositories_path}")
                 break
         return repositories_path
 
@@ -648,25 +649,12 @@ class BackUp:
         file_path = os.path.join(ParamConstant.RESULT_PATH, f"result{self._pid}")
         sub_job_array = []
 
-        # 子任务1：OSS
-        job_policy = SubJobPolicyEnum.FIXED_NODE.value
-        job_name = TdsqlSubJobName.SUB_OSS
-        job_priority = SubJobPriorityEnum.JOB_PRIORITY_1
-        for node in nodes:
-            node_id = node.get("parentUuid", "")
-            endpoint = node.get("ip", "")
-            port = str(node.get("port"))
-            host = endpoint + ":" + port
-            job_info = f"{host}"
-            sub_job = self.build_sub_job(job_priority, job_policy, job_name, node_id, job_info)
-            sub_job_array.append(sub_job)
-
-        # 子任务2：执行
+        # 子任务1：执行
         # 在每个节点执行，具体执行权限在执行子任务中实现判断
         log.info("start to gen sub_exec")
         job_policy = SubJobPolicyEnum.FIXED_NODE.value
         job_name = TdsqlSubJobName.SUB_EXEC
-        job_priority = SubJobPriorityEnum.JOB_PRIORITY_2
+        job_priority = SubJobPriorityEnum.JOB_PRIORITY_1
         for node in nodes:
             node_id = node.get("parentUuid", "")
             endpoint = node.get("ip", "")

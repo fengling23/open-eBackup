@@ -1,0 +1,38 @@
+{
+    "application": "NasFileSystem,NasShare,CloudBackupFileSystem",
+    "name": "NasPlugin",
+    "application_sub_job_cnt_max": {
+        "NasShare": 25,
+        "NasFileSystem": 25
+    },
+    "application_version": [{
+            "application": "NasFileSystem",
+            "min_version": "",
+            "max_version": ""
+        },
+        {
+            "application": "NasShare",
+            "min_version": "",
+            "max_version": ""
+        },
+        {
+            "application": "CloudBackupFileSystem",
+            "min_version": "",
+            "max_version": ""
+        }
+    ],
+    "mount": {
+        "NasShare_meta": "vers=4.1,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,lock,sync",
+        "NasShare_data": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "NasShare_cache": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "NasShare_log": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "NasShare_index": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync"
+    },
+    "run_account": "root",
+    "feature": [
+        "backup",
+        "restore",
+        "livemount",
+        "scan_resource"
+    ]
+}

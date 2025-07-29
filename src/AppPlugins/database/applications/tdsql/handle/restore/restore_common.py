@@ -76,7 +76,8 @@ def get_sub_job_name(param):
     sub_name = param.get("subJob", {}).get("jobName", "")
     log.info("get_sub_job_name", sub_name)
     if sub_name not in (TdsqlRestoreSubJobName.SUB_EXEC_PREPARE, TdsqlRestoreSubJobName.SUB_CHECK_MYSQL_VERSION,
-                        TdsqlRestoreSubJobName.SUB_EXEC_RESTORE, TdsqlRestoreSubJobName.SUB_EXEC_CREATE_INSTANCE):
+                        TdsqlRestoreSubJobName.SUB_EXEC_RESTORE, TdsqlRestoreSubJobName.SUB_EXEC_CREATE_INSTANCE,
+                        TdsqlRestoreSubJobName.SUB_EXEC_RESTORE_USER):
         log.error(f"{sub_name} not found in sub jobs!")
         return ""
     return sub_name
@@ -140,6 +141,9 @@ def execute_command(cmd, timeout):
         process = pexpect.spawn(f'bash -c "{cmd}"', timeout=timeout)
         ret = process.expect(pexpect.EOF)
         log.warn(process.before)
+        if "START FAILED" in process.before.decode():
+            log.error(f"execute_command {cmd} output: {process.before.decode()}.")
+            return False
     except Exception as ex:
         log.error(f"Spawn except an exception {ex}.")
         return False
@@ -171,11 +175,11 @@ def start_mysql_service(port, mysql_conf_path):
     mysql_path = get_mysql_install_path(mysql_conf_path)
     cmd = f'cd {mysql_path}/install && sh {mysql_path}/install/startmysql_cgroup.sh  {port}'
     try:
-        execute_command(cmd, 300)
+        ret = execute_command(cmd, 300)
     except Exception as ex:
         log.debug(f"start_mysql_service failed ex:{ex}")
         return False
-    return True
+    return ret
 
 
 def start_oc_agent():
@@ -349,9 +353,19 @@ def get_master(url, set_id, task_type, pid):
     for i in body:
         for j in dict(i).get("db"):
             if j.get('master') == 1:
-                log.info("url", j.get('ip', ""))
+                log.info(f"url: {j.get('ip', '')}")
                 return True, j.get('ip', "")
     return False, ""
+
+
+def get_master_ip_and_port(url, set_id, task_type, pid):
+    body = get_tdsql_status(url, set_id, task_type, pid)
+    for i in body:
+        for j in dict(i).get("db"):
+            if j.get('master') == 1:
+                log.info(f"master ip and port is {j.get('ip', '')}, {j.get('port', '')}")
+                return True, j.get('ip', ''), j.get('port', '')
+    return False, "", ""
 
 
 def get_url(oss_nodes):

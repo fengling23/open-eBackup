@@ -56,9 +56,6 @@ private:
     EXTER_ATTACK mp_int32 CleanupVMwareNativeVddkLib(CDppMessage &reqMsg, CDppMessage &rspMsg);
     EXTER_ATTACK mp_int32 CleanupVMwareNativeResources(CDppMessage &reqMsg, CDppMessage &rspMsg);
 
-    EXTER_ATTACK mp_int32 VmnativeVmfsCheckTool(CDppMessage &reqMsg, CDppMessage &rspMsg);
-    EXTER_ATTACK mp_int32 VmnativeVmfsMount(CDppMessage &reqMsg, CDppMessage &rspMsg);
-    EXTER_ATTACK mp_int32 VmnativeVmfsUmount(CDppMessage &reqMsg, CDppMessage &rspMsg);
     EXTER_ATTACK mp_int32 VmnativeStorageLayerNasMount(CDppMessage &reqMsg, CDppMessage &rspMsg);
     EXTER_ATTACK mp_int32 VmnativeStorageLayerNasUnMount(CDppMessage &reqMsg, CDppMessage &rspMsg);
     EXTER_ATTACK mp_int32 VmnativeLoginiScsiTarget(CDppMessage &reqMsg, CDppMessage &rspMsg);
@@ -74,6 +71,8 @@ private:
         CDppMessage &rspMsg, mp_int32 status, mp_int32 cmd, const mp_string &taskId, Json::Value &rspBody);
 
     void SendAttachedDiskAlarm(const std::string &strDiskPath);
+
+    mp_string GetAgentMoref();
 
 private:
     VMwareNativeBackup m_vmwareNativeBackup;

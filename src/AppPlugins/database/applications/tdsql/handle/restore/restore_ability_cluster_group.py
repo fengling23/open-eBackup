@@ -67,7 +67,7 @@ class RestoreAbilityClusterGroup:
             raise Exception(f"Failed to parse job param file for {err_code}") from err_code
         if not body_param:
             raise Exception(f"Failed to parse job param file is none")
-        ret, error_code = RestoreClusterGroup(req_id, job_id, sub_id, data, body_param).restore_prerequisite()
+        RestoreClusterGroup(req_id, job_id, sub_id, data, body_param).restore_prerequisite()
         return ExecuteResultEnum.SUCCESS
 
     @staticmethod

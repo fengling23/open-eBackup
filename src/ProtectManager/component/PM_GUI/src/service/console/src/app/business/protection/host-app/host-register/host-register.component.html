@@ -26,7 +26,7 @@
                         {{'protection_software_package_type_label' | i18n}}
                         <ng-container *ngIf="formGroup.value.type === dataMap.Backup_Proxy.VMware.value">
                             <i lv-icon="aui-icon-help" [lv-tooltip]="contentTemplate" lvTooltipPosition="rightTop"
-                                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                                 class="configform-constraint" lvColorState='true'></i>
                             <ng-template #contentTemplate>
                                 <span [innerHTML]="vmHelp"></span>
                             </ng-template>
@@ -83,7 +83,7 @@
                         <lv-form-label lvRequired>
                             {{'common_message_signature_algorithm_label'|i18n}}
                             <i lv-icon="aui-icon-help" lv-tooltip="{{ 'common_help_signature_algorithm_label' | i18n }}"
-                                lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint"
+                                 lvTooltipPosition="right" class="configform-constraint"
                                 lvColorState="true"></i>
                         </lv-form-label>
                         <lv-form-control>
@@ -109,7 +109,7 @@
                         <lv-form-label>{{'protection_multi-tenant_sharing_label' | i18n}}
                             <i lv-icon="aui-icon-help"
                                 lv-tooltip="{{'protection_multi-tenant_sharing_tips_label' | i18n}}"
-                                lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint"
+                                 lvTooltipPosition="right" class="configform-constraint"
                                 lvColorState="true"></i>
                         </lv-form-label>
                         <lv-form-control>
@@ -153,7 +153,7 @@
                     <lv-form-label>
                         {{'protection_sla_source_deduplication_label' | i18n}}
                         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_source_deduplication_tip_label' | i18n }}"
-                                lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint"
+                                 lvTooltipPosition="right" class="configform-constraint"
                                 lvColorState="true"></i>
                     </lv-form-label>
                     <lv-form-control>
@@ -172,7 +172,7 @@
                 <ng-container *ngIf="formGroup.value.proxyType === dataMap.agentType.ecs.value; else elseTemplate">
                     <div class="aui-gutter-column-xl">
                         <button lv-button class="aui-gutter-column-md" [disabled]="!selectionEcs.length" lv-popover
-                            [lvPopoverContent]="batchUsernameTpl" lvPopoverTrigger="click" lvPopoverTheme="light"
+                            [lvPopoverContent]="batchUsernameTpl" lvPopoverTrigger="click"
                             lvPopoverPosition="bottom" #batchUsernamePopover="lvPopover">
                             {{'protection_batch_user_password_label' | i18n}}
                         </button>
@@ -189,7 +189,7 @@
                                 {{'common_add_label' | i18n}}
                             </button>
                             <button lv-button [disabled]="!selectionAgents.length" lv-popover
-                                [lvPopoverContent]="batchUsernameTpl" lvPopoverTrigger="click" lvPopoverTheme="light"
+                                [lvPopoverContent]="batchUsernameTpl" lvPopoverTrigger="click"
                                 lvPopoverPosition="bottom" #batchUsernamePopover="lvPopover">
                                 {{'protection_batch_user_password_label' | i18n}}
                             </button>
@@ -214,7 +214,7 @@
                                                 : ('common_port_label' | i18n) }}
                                                 <i lv-icon="aui-icon-help" class="th-icon"
                                                     lv-tooltip="{{'protection_register_agent_ports_label' | i18n}}"
-                                                    lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                                                    lvTooltipPosition="rightTop"
                                                     lvColorState='true'></i>
                                             </span>
                                         </th>
@@ -232,7 +232,7 @@
                                                 {{'common_isbusiness_ip_label' | i18n}}
                                                 <i lv-icon="aui-icon-help"
                                                     lv-tooltip="{{'common_isbusiness_ip_tips_label' | i18n}}"
-                                                    lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                                                    lvTooltipPosition="rightTop"
                                                     lvColorState='true'></i>
                                             </th>
                                         </ng-container>
@@ -246,7 +246,7 @@
                                             {{'common_user_type_label' | i18n}}
                                             <i lv-icon="aui-icon-help" class="th-icon"
                                                 lv-tooltip="{{'common_user_type_help_label' | i18n}}"
-                                                lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                                                lvTooltipPosition="rightTop"
                                                 lvColorState='true'></i>
                                         </th>
                                         <th width="140px"
@@ -255,7 +255,7 @@
                                                 {{'common_sudo_no_pwd_label' | i18n}}
                                                 <i lv-icon="aui-icon-help" class="th-icon"
                                                     lv-tooltip="{{'common_sudo_no_pwd_tip_label' | i18n}}"
-                                                    lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                                                    lvTooltipPosition="rightTop"
                                                     lvColorState='true'></i>
                                             </span>
                                         </th>
@@ -353,7 +353,7 @@
                     <lv-form-item>
                         <lv-form-label>{{'protection_directory_label' | i18n}}
                             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_directory_tips_label' | i18n}}"
-                                lvTooltipTheme="light" lvTooltipPosition="right" class="configform-constraint"
+                                 lvTooltipPosition="right" class="configform-constraint"
                                 lvColorState="true"></i>
                         </lv-form-label>
                         <lv-form-control [lvErrorTip]="pathErrorTip">
@@ -362,7 +362,7 @@
                     </lv-form-item>
                     <lv-form-item>
                         <lv-form-label>{{'common_auto_sync_host_name_label' | i18n}}
-                            <i lv-icon="aui-icon-help" [lv-tooltip]="autoSyncTipTpl" lvTooltipTheme="light"
+                            <i lv-icon="aui-icon-help" [lv-tooltip]="autoSyncTipTpl"
                                 lvTooltipPosition="right" class="configform-constraint" lvColorState="true"></i>
                         </lv-form-label>
                         <lv-form-control>

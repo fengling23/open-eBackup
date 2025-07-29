@@ -332,10 +332,11 @@ service JobService {
             jobId : main job id
             code : return value code
             results : ResourceResultByPage
+            ipLists : List of ip to reply the result
         Return value
             validity if the ActionResult.code is 0, invalidity otherwise
     */
-    ActionResult ReportAsyncJobDetails(1:string jobId, 2:i32 code, 3:ResourceResultByPage results);
+    ActionResult ReportAsyncJobDetails(1:string jobId, 2:i32 code, 3:ResourceResultByPage results, 4:string ipLists);
 
     /**
         Function description

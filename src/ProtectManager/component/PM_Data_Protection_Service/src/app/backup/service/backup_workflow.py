@@ -27,7 +27,7 @@ from app.backup.models.sla_table import PolicyModel
 from app.backup.redis.context import Context
 from app.backup.service import backup_service
 from app.backup.service.backup_service import create_backup_job, unlock_resource_list, lock_resource_list, \
-    notify_backup_fail, create_backup_timeout_task, log_backup_job_lock_failed
+    notify_backup_fail, create_backup_timeout_task, log_backup_job_lock_failed, get_end_of_time_window
 from app.base.db_base import database
 from app.common import toolkit, logger, license
 from app.common.clients import job_center_client
@@ -671,37 +671,49 @@ def backup_timeout_check(request, **params):
     :return:
     """
     request_id = request.request_id
-    if not job_center_client.query_is_job_present(request_id):
+    conditions = {"jobId": request_id}
+    job_list = job_center_client.batch_query_job_list(conditions)
+    if not job_list or len(job_list) == 0:
+        log.info(
+            f'backup workflow [time window check], request_id: {request_id}, job is not exist')
         return
-    log.info(f'backup workflow [time window check], request_id: {request_id}')
-    context = Context(request_id)
-    if not context.exist() or len(context.exist()) == 1:
-        # 如果上下文不存在，说明任务已经执行完，不处理
+    if job_list[0].get("status") in [
+        JobStatus.FAIL.value,
+        JobStatus.SUCCESS.value,
+        JobStatus.ABORTED.value,
+        JobStatus.PARTIAL_SUCCESS.value,
+        JobStatus.CANCELLED.value,
+        JobStatus.ABORT_FAILED.value
+    ]:
+        # 如果任务已经终止，无需重复处理
         log.info(
             f'backup workflow [time window check], request_id: {request_id}, workflow has been completed')
         return
 
-    resource_id = context.get(BackupWorkflowConstants.RESOURCE_ID)
-    log.warn(
+    job = job_list[0]
+    resource_id = job.get("sourceId")
+    log.warning(
         f'backup workflow [time window check], request_id: {request_id},'
         + 'workflow exceeded the time window, will send alarm')
-    send_backup_execution_exceed_time_window_event(context)
+    send_backup_execution_exceed_time_window_event(job, request_id, params)
     # 时间窗超时，更新保护对象遵从度为不遵从
     ResourceClient.update_protected_object_compliance(
         resource_id=resource_id, compliance=False)
 
 
-def send_backup_execution_exceed_time_window_event(context):
-    resource = context.get(BackupWorkflowConstants.RESOURCE, dict)
-    resource_name = context.get(BackupWorkflowConstants.RESOURCE_NAME)
-    time_window_start = context.get(BackupWorkflowConstants.TIME_WINDOW_START)
-    time_window_end = context.get(BackupWorkflowConstants.TIME_WINDOW_END)
-    timestamp = int(time.time())
+def send_backup_execution_exceed_time_window_event(job, request_id, params):
+    resource_id = job.get("sourceId")
+    resource = ResourceClient.query_resource(resource_id=resource_id)
+    resource_name = resource.get("name")
     env_info = ResourceClient.query_resource(resource_id=resource.get("root_uuid"))
+    policy = params.get("policy")
+    start_time, end_time = get_end_of_time_window(policy)
+    time_window_start = start_time.strftime(ProtectionConstant.DATE_TIME_FORMATTER)
+    time_window_end = end_time.strftime(ProtectionConstant.DATE_TIME_FORMATTER)
+    timestamp = int(time.time())
     if DeployType().is_cyber_engine_deploy_type():
         event_id = ProtectionConstant.ALARM_SNAPSHOT_EXECUTION_EXCEEDS_TIME_WINDOW
-        params = [
-            env_info.get("name", ""),
+        params = [env_info.get("name", ""),
             env_info.get("uuid", ""),
             convert_storage_type(env_info.get("sub_type", "")),
             resource.get("parent_name", ""),
@@ -709,17 +721,15 @@ def send_backup_execution_exceed_time_window_event(context):
             resource.get("uuid", ""),
             resource_name,
             time_window_start,
-            time_window_end
-        ]
+            time_window_end]
     else:
         event_id = ProtectionConstant.EVENT_BACKUP_EXECUTION_EXCEEDS_TIME_WINDOW
         params = [resource_name, time_window_start, time_window_end]
 
-    policy = context.get(BackupWorkflowConstants.POLICY, dict)
     if policy.get("ext_parameters", {}).get("alarm_over_time_window", False):
         # 需要发送告警
-        log.warn(f"resource {resource_name}  job {context.name} will send alarm.")
-        params = resource_name + "," + context.name + "," + time_window_start + "," + time_window_end
+        log.warning(f"resource {resource_name}  job {request_id} will send alarm.")
+        params = resource_name + "," + request_id + "," + time_window_start + "," + time_window_end
         AlarmClient.send_alarm(SendAlarmReq(
             alarmId=ProtectionConstant.ALARM_BACKUP_EXECUTION_EXCEEDS_TIME_WINDOW,
             userId=env_info.get("user_id", None),
@@ -728,8 +738,7 @@ def send_backup_execution_exceed_time_window_event(context):
             createTime=timestamp,
             sequence=timestamp,
             sourceType=AlarmSourceType.SLA,
-            severity=LogRank.WARNING.value
-        ))
+            severity=LogRank.WARNING.value))
     else:
         EventClient.send_running_event(SendEventReq(
             userId=env_info.get("user_id", None),
@@ -738,11 +747,10 @@ def send_backup_execution_exceed_time_window_event(context):
             eventTime=timestamp,
             eventLevel=LogRank.WARNING.value,
             sourceId=event_id,
-            resourceId=context.get(BackupWorkflowConstants.RESOURCE_ID),
+            resourceId=resource_id,
             sourceType=AlarmSourceType.PROTECTION,
             eventSequence=timestamp,
-            isSuccess=False
-        ))
+            isSuccess=False))
 
 
 def query_agents_by_resource_id(resource_id):

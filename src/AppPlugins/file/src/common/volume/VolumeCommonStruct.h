@@ -101,7 +101,7 @@ struct VolumeLivemountExtend {
 struct VolumeIndexDetail {
     std::string volumeName;
     std::string dstPath;
-
+    bool isCurrentRepo  = false;
     BEGIN_SERIAL_MEMEBER
     SERIAL_MEMBER_TO_SPECIFIED_NAME(volumeName, volume_name)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(dstPath, dst_path)

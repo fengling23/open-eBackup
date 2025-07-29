@@ -10,8 +10,8 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-#ifndef C_DPP_MESSAGE_H
-#define C_DPP_MESSAGE_H
+#if !defined(EA_C7849FDE_421E_43f5_A7EB_6D01673A8C72__INCLUDED_)
+#define EA_C7849FDE_421E_43f5_A7EB_6D01673A8C72__INCLUDED_
 
 #include "jsoncpp/include/json/value.h"
 #include "jsoncpp/include/json/json.h"
@@ -103,15 +103,19 @@ static const mp_string PARAM_KEY_VOLUME_WWN = "wwn";
 static const mp_string PARAM_KEY_VOLUME_DISKID = "diskID";
 static const mp_string PARAM_KEY_VOLUME_DISKTYPE = "diskType";
 static const mp_string PARAM_KEY_VOLUME_DISKSIZE = "diskSize";
+static const mp_string PARAM_KEY_VOLUME_LUN_DISKSIZE = "lunDiskSize";
 static const mp_string PARAM_KEY_VOLUME_DISKPATH = "diskPath";
 static const mp_string PARAM_KEY_VOLUME_DISK_DATASTORE_WWN = "dsLunsnapWwn";
 static const mp_string PARAM_KEY_VOLUME_DISK_RELATIVE_PATH = "diskRelativePath";
 static const mp_string PARAM_KEY_VOLUME_DISK_MOUNT_PATH = "diskMountPath";
 static const mp_string PARAM_KEY_VMFSIO_FLAG = "vmfsioFlag";
+static const mp_string PARAM_KEY_CLOSE_DISK_FLAG = "closeDiskFlag";
 static const mp_string PARAM_KEY_VOLUME_ISSYSTEM = "isSystem";
 static const mp_string PARAM_KEY_VOLUME_DIRTYRANGE = "dirtyRange";
 static const mp_string PARAM_KEY_VOLUME_LIMITSPEED = "limitSpeed";
 static const mp_string PARAM_KEY_VOLUME_BACKUPLEVEL = "backupLevel";
+static const mp_string PARAM_KEY_VOLUME_DIRTYRANGE_LOGIC_START = "logicStart";
+static const mp_string PARAM_KEY_VOLUME_DIRTYRANGE_PHYSIC_START = "physicStart";
 static const mp_string PARAM_KEY_VOLUME_DIRTYRANGE_START = "start";
 static const mp_string PARAM_KEY_VOLUME_DIRTYRANGE_LENGTH = "length";
 static const mp_string PARAM_KEY_SCSITARGET_IP = "targetIp";

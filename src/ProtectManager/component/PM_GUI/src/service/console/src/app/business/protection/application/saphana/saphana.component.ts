@@ -43,8 +43,7 @@ export class SaphanaComponent implements OnInit {
       ],
       tableOpts: [
         'register',
-        'resourceAuth',
-        'resourceReclaiming',
+        'modifyUser',
         'connectivityTest',
         'modify',
         'deleteResource'
@@ -60,6 +59,8 @@ export class SaphanaComponent implements OnInit {
         'linkStatus',
         'sapHanaDbType',
         'sapHanaDbDeployType',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'environmentEndpoint',
         'sla_name',

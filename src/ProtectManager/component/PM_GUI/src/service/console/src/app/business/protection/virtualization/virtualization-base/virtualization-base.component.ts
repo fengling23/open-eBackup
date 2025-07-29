@@ -51,6 +51,7 @@ import { RegisterApsaraStackComponent } from '../../cloud/apsara-stack/register-
 import { RegisterComponent as HyperVRegisterComponent } from '../hyper-v/register/register.component';
 import { RegisterVmComponent } from '../vmware/register-vm/register-vm.component';
 import { EnvironmentInfoComponent } from './environment-info/environment-info.component';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 interface Tab {
   id: string;
@@ -84,6 +85,8 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject();
 
+  showAuthorizedUser = false;
+
   constructor(
     private i18n: I18NService,
     public globalService: GlobalService,
@@ -93,7 +96,8 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
     public virtualScroll: VirtualScrollService,
     private warningMessageService: WarningMessageService,
     private protectedResourceApiService: ProtectedResourceApiService,
-    private protectedEnvironmentApiService: ProtectedEnvironmentApiService
+    private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
+    private protectService: ProtectService
   ) {}
 
   ngOnDestroy(): void {
@@ -635,6 +639,23 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
                 );
               }
             });
+        }
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        displayCheck: ([data]) => {
+          return this.type !== ResourceType.ApsaraStack && !data?.environment;
+        },
+        disableCheck: data => {
+          return !data.length || !hasResourcePermission(first(data));
+        },
+        onClick: data => {
+          this.protectService
+            .modifyOwnedUser(first(data))
+            .subscribe(() => this.getTreeData());
         }
       },
       {

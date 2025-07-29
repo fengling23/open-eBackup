@@ -23,16 +23,19 @@ import {
   CommonConsts,
   DataMap,
   DataMapService,
+  extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
   GlobalService,
   GROUP_COMMON,
+  hasProtectPermission,
   hasResourcePermission,
   I18NService,
   MODAL_COMMON,
   OperateItems,
   ProtectedEnvironmentApiService,
   ProtectedResourceApiService,
+  ProtectResourceAction,
   RoleOperationMap,
   SetTagType,
   WarningMessageService
@@ -44,6 +47,7 @@ import {
   TableCols,
   TableConfig
 } from 'app/shared/components/pro-table';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { VirtualScrollService } from 'app/shared/services/virtual-scroll.service';
@@ -60,13 +64,17 @@ import {
   size,
   trim,
   values,
-  some
+  some,
+  every,
+  remove
 } from 'lodash';
 import { map } from 'rxjs/operators';
 import { AddStorageComponent } from './add-storage/add-storage.component';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
 import { GetLabelOptionsService } from '../../../../shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
+import { SlaService } from 'app/shared/services/sla.service';
 
 @Component({
   selector: 'aui-storage-device-info',
@@ -92,12 +100,18 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
     DataMap.Device_Storage_Type.OceanProtect.value
   ];
 
+  // 支持保护的存储类型
+  isSupportProtection = [DataMap.Device_Storage_Type.OceanStorPacific.value];
+
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
+    private appUtilsService: AppUtilsService,
     private dataMapService: DataMapService,
     private drawModalService: DrawModalService,
     private warningMessageService: WarningMessageService,
@@ -108,7 +122,9 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
     private protectedResourceApiService: ProtectedResourceApiService,
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private getLabelOptionsService: GetLabelOptionsService,
-    private setResourceTagService: SetResourceTagService
+    private setResourceTagService: SetResourceTagService,
+    private protectService: ProtectService,
+    private slaService: SlaService
   ) {}
 
   ngAfterViewInit() {
@@ -122,6 +138,23 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
 
   onChange() {
     this.ngOnInit();
+  }
+
+  protect(datas, action: ProtectResourceAction) {
+    const data = size(datas) > 1 ? datas : datas[0];
+    this.protectService.openProtectModal(
+      DataMap.Device_Storage_Type.OceanStorPacific.value,
+      action,
+      {
+        width: 780,
+        data,
+        onOK: () => {
+          this.dataTable.fetchData();
+          this.selectionData = [];
+          this.dataTable.setSelections([]);
+        }
+      }
+    );
   }
 
   initConfig() {
@@ -174,6 +207,102 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
             })
             .subscribe(res => {
               this.dataTable.fetchData();
+            });
+        }
+      },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
+      protect: {
+        id: 'protect',
+        label: this.i18n.get('common_protect_label'),
+        permission: OperateItems.Protection,
+        disableCheck: data => {
+          return (
+            !size(data) ||
+            !every(data, val => {
+              return (
+                isEmpty(val.sla_id) &&
+                val.protection_status !==
+                  DataMap.Protection_Status.creating.value &&
+                val.protection_status !==
+                  DataMap.Protection_Status.protected.value &&
+                hasProtectPermission(val)
+              );
+            })
+          );
+        },
+        displayCheck: data => {
+          return (
+            CommonConsts.DEVICE_PROTECT_SWITCH &&
+            every(data, val => includes(this.isSupportProtection, val.subType))
+          );
+        },
+        onClick: data => this.protect(data, ProtectResourceAction.Create)
+      },
+      modifyProtect: {
+        id: 'modifyProtect',
+        permission: OperateItems.ModifyProtection,
+        label: this.i18n.get('common_resource_protection_modify_label'),
+        disableCheck: data => {
+          return (
+            !size(data) ||
+            !every(
+              data,
+              val => !isEmpty(val.sla_id) && hasProtectPermission(val)
+            )
+          );
+        },
+        displayCheck: data => {
+          return (
+            CommonConsts.DEVICE_PROTECT_SWITCH &&
+            every(data, val => includes(this.isSupportProtection, val.subType))
+          );
+        },
+        onClick: data => this.protect(data, ProtectResourceAction.Modify)
+      },
+      removeProtection: {
+        id: 'removeProtection',
+        divide: true,
+        permission: OperateItems.RemoveProtection,
+        label: this.i18n.get('protection_remove_protection_label'),
+        disableCheck: data => {
+          return (
+            !size(data) ||
+            !every(data, val => {
+              return (
+                (!isEmpty(val.sla_id) ||
+                  val.protection_status ===
+                    DataMap.Protection_Status.protected.value) &&
+                hasProtectPermission(val)
+              );
+            })
+          );
+        },
+        displayCheck: data => {
+          return (
+            CommonConsts.DEVICE_PROTECT_SWITCH &&
+            every(data, val => includes(this.isSupportProtection, val.subType))
+          );
+        },
+        onClick: data => {
+          this.protectService
+            .removeProtection(_map(data, 'uuid'), _map(data, 'name'))
+            .subscribe(() => {
+              this.dataTable.fetchData();
+              this.selectionData = [];
+              this.dataTable.setSelections([]);
             });
         }
       },
@@ -248,14 +377,8 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
             })
             .filter(item => {
               if (
-                includes(
-                  [
-                    DataMap.Deploy_Type.e6000.value,
-                    DataMap.Deploy_Type.decouple.value,
-                    DataMap.Deploy_Type.openServer.value
-                  ],
-                  this.i18n.get('deploy_type')
-                )
+                this.appUtilsService.isDistributed ||
+                this.appUtilsService.isDecouple
               ) {
                 return !includes(this.isNasSupportType, item.value);
               }
@@ -296,6 +419,48 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
         name: this.i18n.get('common_serial_number_label')
       },
       {
+        key: 'sla_name',
+        name: this.i18n.get('common_sla_label'),
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
+        },
+        cellRender: {
+          type: 'text',
+          config: {
+            id: 'outerClosable',
+            iconPos: 'flow-text',
+            overflow: true,
+            click: data => {
+              this.slaService.getDetail({
+                uuid: data.sla_id,
+                name: data.sla_name
+              });
+            }
+          }
+        }
+      },
+      {
+        key: 'protectionStatus',
+        name: this.i18n.get('protection_protected_status_label'),
+        filter: {
+          type: 'select',
+          isMultiple: true,
+          showCheckAll: true,
+          options: this.dataMapService.toArray('Protection_Status')
+        },
+        cellRender: {
+          type: 'status',
+          config: this.dataMapService.toArray('Protection_Status')
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true
+      },
+      {
         key: 'labelList',
         name: this.i18n.get('common_tag_label'),
         filter: {
@@ -321,6 +486,10 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
         }
       }
     ];
+    // 不支持存储保护
+    if (!CommonConsts.DEVICE_PROTECT_SWITCH) {
+      remove(cols, col => includes(['sla_name', 'protectionStatus'], col.key));
+    }
     this.tableConfig = {
       table: {
         autoPolling: CommonConsts.TIME_INTERVAL_RESOURCE,
@@ -350,6 +519,8 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
     this.optsConfig = getPermissionMenuItem([
       opts.create,
       opts.delete,
+      opts.protect,
+      opts.removeProtection,
       opts.addTag,
       opts.removeTag
     ]);
@@ -445,8 +616,10 @@ export class StorageDeviceInfoComponent implements OnInit, AfterViewInit {
                 ? ''
                 : item.uuid,
               showLabelList: showList,
-              hoverLabelList: hoverList
+              hoverLabelList: hoverList,
+              sourceSubType: DataMap.Resource_Type.NASShare.value
             });
+            extendSlaInfo(item);
           });
           return res;
         })

@@ -27,9 +27,7 @@ spec:
     - port: {{ .Values.omImagePort}}
       name: om
     {{- end }}
-    {{- if or (eq $deploytype "d0") (eq $deploytype "d1") (eq $deploytype "d2") (eq $deploytype "d3")
-    (eq $deploytype "d4") (eq $deploytype "d6") (eq $deploytype "d7") (eq $deploytype "d8") (eq $deploytype "d9")
-    (eq $deploytype "d10") }}
+    {{- if or (eq $deploytype "d9") (eq $deploytype "d10") (eq $deploytype "d11")}}
     - port: {{ .Values.elasticsearchImagePort }}
       name: es
     - port: 9300

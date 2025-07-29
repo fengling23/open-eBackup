@@ -38,6 +38,7 @@
 #include "pluginfx/ExternalPluginManager.h"
 #include "pluginfx/ExternalFileClientManager.h"
 #include "host/host.h"
+#include "host/ConnectivityManager.h"
 #include "servicecenter/thriftservice/JsonToStruct/trjsonandstruct.h"
 #include "servicecenter/timerservice/include/ITimerService.h"
 #include "servicecenter/services/device/PrepareFileSystem.h"
@@ -60,7 +61,6 @@ constexpr int JOB_CNT_TEN = 10;
 constexpr int JOB_CNT_TWENTY = 20;
 constexpr int JOB_CNT_FORTY = 40;
 constexpr int JOB_DETAIL_REPORT_INTERVAL = 60000;
-constexpr int JOB_HEARTBEAT_INTERVAL = 60000;
 constexpr int ONE_THOUSAND_MILLISECONDS = 1000;
 constexpr int MAX_SUBSCRIBE_JOB_CNT = 10;
 constexpr int UNINIT_CHECK_RUN_IN_LOCAL = -999;
@@ -437,8 +437,8 @@ mp_int32 AppProtectJobHandler::ReportJobDetails(
     return _return.code;
 }
 
-mp_int32 AppProtectJobHandler::ReportAsyncJobDetails(AppProtect::ActionResult& _return, const std::string &jobId,
-    mp_int32 code, const AppProtect::ResourceResultByPage& results)
+mp_int32 AppProtectJobHandler::ReportAsyncJobDetails(AppProtect::ActionResult& _return, const mp_string &jobId,
+    mp_int32 code, const AppProtect::ResourceResultByPage& results, const mp_string& ipLists)
 {
     INFOLOG("Enter the ReportAsyncJobDetails.");
     HttpReqCommonParam req;
@@ -450,8 +450,8 @@ mp_int32 AppProtectJobHandler::ReportAsyncJobDetails(AppProtect::ActionResult& _
     StructToJson(results, body["results"]);
     req.body = body.toStyledString();
     HttpResponse response;
-    DBGLOG("ReportAsyncJobDetails Rest req: %s", req.body.c_str());
-    mp_int32 ret = PmRestClient::GetInstance().SendRequest(req, response);
+    DBGLOG("ReportAsyncJobDetails Rest req: %s, ipLists: %s", req.body.c_str(), ipLists.c_str());
+    mp_int32 ret = PmRestClient::GetInstance().SendRequest(req, response, ipLists);
     DBGLOG("The response body is : %s", response.body.c_str());
     Json::Value rspValue;
     CHECK_FAIL_EX(CJsonUtils::ConvertStringtoJson(response.body, rspValue));
@@ -720,10 +720,6 @@ EXTER_ATTACK mp_int32 AppProtectJobHandler::Initialize()
     }
     m_jobPool->CreatePool(cntOfMainJob + JOB_CNT_TEN);
     m_clearMountPoints->ClearMountPointsTimer();
-#ifdef WIN32
-    m_clearMountPoints->ClearMountPoints();
-#endif // WIN32
-    StartRedoProcess();
     return StartGettingJobSrv();
 }
 
@@ -774,8 +770,15 @@ mp_int32 AppProtectJobHandler::InitializeTimer()
             ERRLOG("Init heartbeat timer failed.");
             return MP_FAILED;
         }
+        int32_t job_heartbeat_interval;
+        mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueInt32(CFG_JOB_FRAM_SECTION,
+            CFG_GET_JOB_HEARTBEAT_INTERVAL, job_heartbeat_interval);
+        if (iRet != MP_SUCCESS) {
+            COMMLOG(OS_LOG_ERROR, "Get heartbeat failed.");
+            return MP_FAILED;
+        }
         m_heatBeatID = m_heartBeatTimer->AddTimeoutExecutor(
-            [this]() -> bool { return ReportHeartBeatImpl(); }, JOB_HEARTBEAT_INTERVAL);
+            [this]() -> bool { return ReportHeartBeatImpl(); }, job_heartbeat_interval);
         m_heartBeatTimer->Start();
         return MP_SUCCESS;
     }
@@ -799,7 +802,7 @@ mp_int32 AppProtectJobHandler::AddAcquireInfo(const MainJobInfoPtr mainJob)
         return MP_FAILED;
     }
     m_vecAcquireInfo.push_back(mainJob);
-    INFOLOG("AddAcquireInfo suc. %s", mainJob->mainID.c_str());
+    INFOLOG("AddAcquireInfo suc. %s, cnt: %d.", mainJob->mainID.c_str(), m_vecAcquireInfo.size());
     return MP_SUCCESS;
 }
 
@@ -1026,6 +1029,8 @@ mp_int32 AppProtectJobHandler::StartGettingJobSrv()
     m_started = true;
     m_thread.reset(new (std::nothrow) std::thread([this]() {
         DBGLOG("Start get job srv thread.");
+        StartRedoProcess();
+        DBGLOG("Redo process finish.");
         while (m_started) {
             ReloadPluginConfigInfo();
             auto mainJobInfos = GetAllAcquireInfo();
@@ -1057,6 +1062,9 @@ mp_void AppProtectJobHandler::StopGettingJobSrv()
 mp_void AppProtectJobHandler::StartRedoProcess()
 {
     LOGGUARD("");
+#ifdef WIN32
+    m_clearMountPoints->ClearMountPoints();
+#endif // WIN32
     std::vector<PluginJobData> result;
     mp_int32 iRet = JobStateDB::GetInstance().QueryAllJob(result);
     if (iRet != MP_SUCCESS) {
@@ -1364,12 +1372,68 @@ bool AppProtectJobHandler::IsNasLiveMountJob(std::shared_ptr<Job> job)
     return false;
 }
 
+mp_int32 AppProtectJobHandler::FilterValidDoradoIpEIPMode(std::shared_ptr<Job> job)
+{
+    INFOLOG("FilterValidDoradoIpEIPMode begin.");
+    if (job->GetData().appType == "CloudBackupFileSystem" ||
+        (job->GetData().IsCurAgentFcOn() && !job->GetData().IsSanClientMount()) || job->GetData().IsFileClientMount()) {
+        return MP_SUCCESS;
+    }
+    std::multimap<mp_string, std::vector<mp_string>> doradoIp;
+    mp_int32 iRet = ParseRspDoradoIP(job->GetData().param, doradoIp);
+    if (iRet != MP_SUCCESS) {
+        ReportCheckFailed(job->GetData(), iRet);
+        return MP_FAILED;
+    }
+
+    std::set<mp_string> doradoIps;
+    for (const auto &it : doradoIp) {
+        for (const auto &ip : it.second) {
+            doradoIps.insert(ip);
+            INFOLOG("FilterValidDoradoIpEIPMode ip is %s.", ip.c_str());
+        }
+    }
+
+    if (doradoIps.empty()) {
+        ERRLOG("Dorado ip is empty.");
+        return MP_FAILED;
+    }
+    std::vector<mp_string> doradoIpsVec(doradoIps.begin(), doradoIps.end());
+ 
+    std::vector<mp_string> noDataturboIps = ConnectivityManager::GetInstance().GetConnectedIps(
+        doradoIpsVec, CHECK_SHARE_SERVICE_PORT);
+    std::vector<mp_string> DataturboIps = ConnectivityManager::GetInstance().GetConnectedIps(
+        doradoIpsVec, DATATURBO_CHECK_CONNECT_PORT);
+
+    std::set<mp_string> uniqueIps;
+    uniqueIps.insert(noDataturboIps.begin(), noDataturboIps.end());
+    uniqueIps.insert(DataturboIps.begin(), DataturboIps.end());
+
+    std::vector<mp_string> validDoradoIps(uniqueIps.begin(), uniqueIps.end());
+
+    if (validDoradoIps.empty()) {
+        ERRLOG("The validDoardIp is empty, job id is %s.", job->GetData().mainID.c_str());
+        ReportCheckFailed(job->GetData(), ERR_DISCONNECT_STORAGE_NETWORK);
+        return MP_FAILED;
+    }
+
+    job->FilerUnvalidDoradoIps(validDoradoIps);
+    return MP_SUCCESS;
+}
+
 mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std::vector<mp_string>& validLocalIps)
 {
+    ERRLOG("ParseValidLocalIps begin.");
     mp_string eip;
     CConfigXmlParser::GetInstance().GetValueString(CFG_MOUNT_SECTION, CFG_EIP, eip);
     if (!eip.empty()) {
         validLocalIps.push_back(eip);
+        ERRLOG("EIP is %s.", eip.c_str());
+        if (FilterValidDoradoIpEIPMode(job) != MP_SUCCESS) {
+            ERRLOG("when using eip, there is no ip can connect with the storage, job id is %s.",
+                job->GetData().mainID.c_str());
+            return MP_FAILED;
+        }
         return MP_SUCCESS;
     } else if (job->GetData().appType == "CloudBackupFileSystem" ||
         (job->GetData().IsCurAgentFcOn() && !job->GetData().IsSanClientMount()) || job->GetData().IsFileClientMount()) {
@@ -1383,31 +1447,10 @@ mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std:
     }
 
     if (m_isDorado == MP_TRUE) {
-        mp_string net;
-        if (GetDoraDoLanNet(net) != MP_SUCCESS) {
-            ERRLOG("Get container backup ips fail.");
+        if (ParseValidLocalIpsInnerAgent(job, validLocalIps, doradoIp) != MP_SUCCESS) {
+            ERRLOG("InnerAgent parse valid local ips failed.");
             return MP_FAILED;
         }
-        if (IsAgentUsingLoopbackIpMount(job)) {
-            // if nas livemount, not replace to 127
-            if (!IsNasLiveMountJob(job)) {
-                validLocalIps = m_containerBackendIps;
-            }
-        } else {
-#ifdef LINUX
-            // only inner agent(linux) needs
-            AddIpPolicy(doradoIp);
-#endif
-            std::vector<mp_string> validDoradoIps;
-            iRet = CheckIpConnection(doradoIp, validLocalIps, validDoradoIps);
-            if (iRet != MP_SUCCESS) {
-                validLocalIps = m_containerBackendIps;
-            }
-            job->FilerUnvalidDoradoIps(validDoradoIps);
-        }
-
-        InnerAgentAdjustJobParam(job);
-        job->AddDoradoIpToExtendInfo(doradoIp);
     } else {
         std::vector<mp_string> validDoradoIps;
         iRet = CheckIpConnection(doradoIp, validLocalIps, validDoradoIps);
@@ -1419,6 +1462,37 @@ mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std:
         job->AddDoradoIpToExtendInfo(doradoIp);
         INFOLOG("****add storageLogicalIps****");
     }
+    return MP_SUCCESS;
+}
+
+mp_int32 AppProtectJobHandler::ParseValidLocalIpsInnerAgent(std::shared_ptr<Job> job,
+    std::vector<mp_string>& validLocalIps, const std::multimap<mp_string, std::vector<mp_string>>& doradoIp)
+{
+    mp_string net;
+    if (GetDoraDoLanNet(net) != MP_SUCCESS) {
+        ERRLOG("Get container backup ips fail.");
+        return MP_FAILED;
+    }
+    if (IsAgentUsingLoopbackIpMount(job)) {
+        // if nas livemount, not replace to 127
+        if (!IsNasLiveMountJob(job)) {
+            validLocalIps = m_containerBackendIps;
+        }
+    } else {
+#ifdef LINUX
+        // only inner agent(linux) needs
+        AddIpPolicy(doradoIp);
+#endif
+        std::vector<mp_string> validDoradoIps;
+        mp_int32 iRet = CheckIpConnection(doradoIp, validLocalIps, validDoradoIps);
+        if (iRet != MP_SUCCESS) {
+            validLocalIps = m_containerBackendIps;
+        }
+        job->FilerUnvalidDoradoIps(validDoradoIps);
+    }
+
+    InnerAgentAdjustJobParam(job);
+    job->AddDoradoIpToExtendInfo(doradoIp);
     return MP_SUCCESS;
 }
 

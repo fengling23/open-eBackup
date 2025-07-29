@@ -14,7 +14,6 @@
 import json
 from base64 import b64decode
 
-import subprocess
 import yaml
 
 from k8s.common.k8s_resource_map import K8SAPI
@@ -23,7 +22,6 @@ from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnu
 from common.parse_parafile import ParamFileUtil
 from common.exception.common_exception import ErrCodeException
 from common.common_models import SubJobModel
-from common.env_common import get_install_head_path
 from k8s.logger import log
 from k8s.common.const import K8sBackupKeyName, K8sSubType, ActionType, JobInfo, CONSISTENT_SCRIPT_TIMEOUT
 from k8s.common.kubernetes_client.struct import ClusterAuthentication, Token, Resource, Namespace, DataSet, AuthType, \
@@ -89,14 +87,7 @@ class ParamMgr:
         for repository in repositories:
             if repository['repositoryType'] == repository_type:
                 log.info(f"Extend info is {repository['extendInfo']}")
-                extend_info = repository.get('extendInfo', {})
-                if 'storageLogicalIps' in extend_info:
-                    logical_ip_list = extend_info['storageLogicalIps']
-                else:
-                    log.error(f"Failed to retrieve IPs from storageLogicalIps")
-                    raise Exception("Failed to retrieve IPs from storageLogicalIps")
-
-                return Repositories(logical_ip_list=logical_ip_list,
+                return Repositories(logical_ip_list=repository['extendInfo']["storageLogicalIps"],
                                     remote_path=repository["remotePath"],
                                     local_path=repository["path"][0])
         log.error(f"Not found repository {repository_type}")

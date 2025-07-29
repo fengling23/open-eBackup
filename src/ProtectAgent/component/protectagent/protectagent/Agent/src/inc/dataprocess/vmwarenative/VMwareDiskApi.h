@@ -14,6 +14,7 @@
 #define VMWARE_DISK_API_H__
 #include <memory>
 #include <mutex>
+#include "apps/vmwarenative/VMwareDef.h"
 #include "VMwareDiskApiDefine.h"
 #include "MessageLoopThread.h"
 #include "common/JsonUtils.h"
@@ -30,8 +31,8 @@ public:
         const std::string &snapshotRef, const uint32_t flags, const uint64_t chunkSize,
         const std::string &transportModes, std::string &selectedtransportMode,
         std::string &errDesc);
-    virtual VMWARE_DISK_RET_CODE OpenDiskByLocalDevice(const std::string &path,
-        const mp_uint32 &openMode, const std::string &diskType, const mp_uint64 &diskSize);
+    virtual VMWARE_DISK_RET_CODE OpenDiskByLocalDevice(const std::string& path, const mp_uint32& openMode,
+        const std::string& diskType, const mp_uint64 lunDiskSize, const mp_uint64 diskSize);
     virtual VMWARE_DISK_RET_CODE CloseDiskByLocalDevice(const std::string &path);
     EXTER_ATTACK virtual VMWARE_DISK_RET_CODE QueryAllocatedBlocks(Json::Value &bodyMsg);
     virtual VMWARE_DISK_RET_CODE CloseDisk(std::string &errDesc);
@@ -99,6 +100,7 @@ private:
     FILE* m_devHandle;
     std::string m_diskType;
     uint64_t m_diskSize;
+    uint64_t m_lunDiskSize;
     uint64_t m_diskCapacity;
     uint64_t m_chunkSize;
     std::mutex m_mutex;

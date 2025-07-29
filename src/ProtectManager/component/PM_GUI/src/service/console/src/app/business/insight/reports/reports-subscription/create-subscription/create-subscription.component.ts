@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import {
@@ -136,8 +136,7 @@ export class CreateSubscriptionComponent implements OnInit {
     this.MIN_DAY,
     this.MAX_DAY
   ]);
-  isDecouple =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.decouple.value; // e1000
+  isDecoupleAndOpenDecouple = this.appUtilsService.isDecouple;
 
   constructor(
     private fb: FormBuilder,
@@ -155,7 +154,7 @@ export class CreateSubscriptionComponent implements OnInit {
     this.initForm();
     this.listenForm();
     this.updateForm();
-    if (!this.appUtilsService.isDecouple) {
+    if (!this.isDecoupleAndOpenDecouple) {
       this.getClusterOptions();
     }
     this.updateMonthDays();
@@ -166,7 +165,7 @@ export class CreateSubscriptionComponent implements OnInit {
   }
 
   initReportList() {
-    if (this.appUtilsService.isDecouple) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.reportTypeOptions = reject(this.reportTypeOptions, item =>
         includes(
           [
@@ -279,7 +278,7 @@ export class CreateSubscriptionComponent implements OnInit {
       ),
       createTime: new FormControl('') // 订阅创建时间，值为点击确认时的时间
     });
-    if (this.isDecouple) {
+    if (this.isDecoupleAndOpenDecouple) {
       this.formGroup.get('cluster').disable();
       this.formGroup
         .get('type')
@@ -649,7 +648,7 @@ export class CreateSubscriptionComponent implements OnInit {
 
     set(reportParam, 'reportDataSources', reportClusterList);
 
-    if (this.isDecouple) {
+    if (this.isDecoupleAndOpenDecouple) {
       // 不需要填写数据源的时候，发送空值
       set(reportParam, 'reportDataSources', []);
     }

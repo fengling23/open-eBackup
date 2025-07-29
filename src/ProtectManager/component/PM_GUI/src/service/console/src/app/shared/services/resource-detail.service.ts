@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Injectable } from '@angular/core';
 import { JobResourceComponent } from 'app/business/insight/job/job-resource/job-resource.component';
 import { SummaryComponent as ActiveDirectorySummaryComponent } from 'app/business/protection/application/active-directory/summary/summary.component';
@@ -109,6 +109,7 @@ import { SummaryComponent as VmwareSummaryComponent } from 'app/business/protect
 import { AdvancedParameterComponent as NasAdvancedParameterComponent } from 'app/business/protection/storage/nas-shared/advanced-parameter/advanced-parameter.component';
 import { DataMap, MODAL_COMMON } from 'app/shared/consts';
 import { GlobalService, I18NService } from 'app/shared/services';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import {
   assign,
@@ -1899,6 +1900,7 @@ const DETAIL_CONFIG = {
 export class ResourceDetailService {
   constructor(
     private drawModalService: DrawModalService,
+    private appUtilsService: AppUtilsService,
     private i18n: I18NService,
     private globalService: GlobalService
   ) {}
@@ -1919,13 +1921,8 @@ export class ResourceDetailService {
       });
     }
     if (
-      includes(
-        [
-          DataMap.Deploy_Type.hyperdetect.value,
-          DataMap.Deploy_Type.cyberengine.value
-        ],
-        this.i18n.get('deploy_type')
-      )
+      this.appUtilsService.isHyperDetect ||
+      this.appUtilsService.isCyberEngine
     ) {
       each(config.tabs as any, item => {
         if (item.activeId === 'copydata') {
@@ -1978,9 +1975,7 @@ export class ResourceDetailService {
     });
 
     // 一体机资源详情
-    if (
-      this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value
-    ) {
+    if (this.appUtilsService.isCyberEngine) {
       assign(modalServiceParam, { lvWidth: this.i18n.isEn ? 1300 : 1200 });
     }
 

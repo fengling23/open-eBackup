@@ -29,6 +29,7 @@ std::shared_ptr<CNwareSession> CNwareSessionCache::GetCNwareSession(
     if (itr != m_sessionCache.end()) {
         return itr->second;
     }
+    WARNLOG("CNwareSession not found in cache.");
     return nullptr;
 }
 

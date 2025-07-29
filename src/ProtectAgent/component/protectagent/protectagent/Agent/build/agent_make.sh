@@ -526,11 +526,6 @@ main_enter()
             copy_shell
         fi
 
-        ${AGENT_ROOT}/build/agent_prepare_platform.sh
-        if [ $? -ne 0 ]; then
-            echo "make open_src failed!"
-            exit 1
-        fi
         modify_appversion
 
         CFLAGS=$CFLAGS" -Wl,--whole-archive"
@@ -576,48 +571,6 @@ compile_gcov_out()
     fi
 }
 
-Create_python_executalbe_file()
-{
-    if [ $sys != "Linux" ]; then
-        return 0
-    fi
-    pyinstaller -v
-    if [ $? -ne 0 ]; then
-        echo "Not install pyinstaller."
-        exit 1
-    fi
-
-    if ls ${AGENT_ROOT}/open_src/zlib/.libs/lib/ | grep "^libz.so.1."; then
-        cd ${AGENT_ROOT}/open_src/zlib/.libs/lib/
-        zlib_name=`ls libz.so.1.*`
-        cp -rf ${AGENT_ROOT}/open_src/zlib/.libs/lib/${zlib_name} /usr/lib64/
-        cd /usr/lib64/
-        ln -snf ${zlib_name} libz.so.1
-        if [ ! -h "/lib64" ]; then
-            cp -rf ${AGENT_ROOT}/open_src/zlib/.libs/lib/${zlib_name} /lib64/
-            cd /lib64/
-            ln -snf ${zlib_name} libz.so.1
-        fi
-    fi
-    cd ${AGENT_ROOT}/bin/install/Linux/ProtectClient-E
-    pyinstaller -F update_json_file.py
-    if [ ! -f ${AGENT_ROOT}/bin/install/Linux/ProtectClient-E/dist/update_json_file ]; then
-        echo "Not Create update_json_file execute file."
-        exit 1
-    fi
-    echo "Create update_json_file execute file success."
-
-    if [ $sys = "Linux" ]; then
-        cd ${AGENT_ROOT}/bin/shell
-        pyinstaller -F CreateDataturbolink.py
-        if [ ! -f ${AGENT_ROOT}/bin/shell/dist/CreateDataturbolink ]; then
-            echo "Not Create Dataturbo link execute file."
-            exit 1
-        fi
-        echo "Create Dataturbo link execute file success."
-    fi
-}
-
 echo "#########################################################"
 echo "   Copyright (C), 2013-2014, Huawei Tech. Co., Ltd."
 echo "   Start to compile Agent $*"
@@ -640,7 +593,11 @@ main_enter
 
 main_result=$?
 
-compile_gcov_out
+if [ ${CLEAN} -eq 1 ]; then
+    echo "Do clean finish."
+elif [ ${main_result} -eq 0 ]; then
+    compile_gcov_out
+fi
 
 if [ ${main_result} != 0 ]; then
     echo "#########################################################"

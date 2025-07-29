@@ -1,0 +1,10 @@
+配置参数说明:
+deployType: DWS部署的形态. 0: 部署在服务器宿主机; 1: 部署在沙箱中
+loginSandboxIp: 沙箱中DWS部署使用的IP地址
+sandboxPath: 沙箱在主机中的路径
+authmethod: 客户端认证策略,支持以下选项：
+            trust：不验密，禁止远程主机使用trust方式访问集群
+            reject：拒绝访问
+            md5、sha256、cert：客户端证书认证
+            gss：kerberos认证
+roachParam: roach可配置参数

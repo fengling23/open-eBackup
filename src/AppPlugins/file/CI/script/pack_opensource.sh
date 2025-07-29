@@ -14,9 +14,9 @@
 
 FILE_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
 APPPLUGINS_ROOT_PATH=$(cd "${FILE_ROOT_DIR}/.."; pwd)
-FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/framework"; pwd)
-MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/Module/third_open_src"; pwd)
-MODULE_LIB_DIR=${APPPLUGINS_ROOT_PATH}/common/Module/lib
+FRAMEWORK_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../framework"; pwd)
+MODULE_THIRD_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../Module/third_open_src"; pwd)
+MODULE_LIB_DIR=${APPPLUGINS_ROOT_PATH}/../Module/lib
 FRAMEWORK_OUTPUT=${FRAMEWORK_DIR}/output_pkg
 COMMON_PATH=${FRAMEWORK_DIR}/build/common
 . ${COMMON_PATH}/common.sh
@@ -58,7 +58,7 @@ copy_file()
     # Copy conf files
     mkdir -p  ${FRAMEWORK_OUTPUT}/conf
     cp -f ${FILE_ROOT_DIR}/conf/* ${FRAMEWORK_OUTPUT}/conf
-
+    cp -f ${FRAMEWORK_DIR}/conf/* ${FRAMEWORK_OUTPUT}/conf
     # Copy bin script files
     mkdir -p  ${FRAMEWORK_OUTPUT}/bin
     cp -f ${FILE_ROOT_DIR}/bin/* ${FRAMEWORK_OUTPUT}/bin
@@ -69,13 +69,13 @@ copy_file()
     find ${NAS_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
     find ${MODULE_LIB_DIR} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
-    # Copy file plugin library
-    SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/FS_Scanner"; pwd)
+    # Copy Scanner library
+    SCANNER_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Scanner"; pwd)
     SCANNER_LIB_PATH=${SCANNER_DIR}/lib
     find ${SCANNER_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
-    # Copy file plugin library
-    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/common/FS_Backup"; pwd)
+    # Copy Backup library
+    BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${BACKUP_DIR}/build-cmake
     find ${BACKUP_LIB_PATH} -name $libName | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
 
@@ -99,19 +99,11 @@ copy_file()
 
 main()
 {
-    # build plugin
-    sh ${FILE_ROOT_DIR}/CI/script/build_opensource.sh "$@"
-    if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building file lib failed"
-        exit 1
+    if [ "${OS_TYPE}" = "AIX" ]; then
+        echo "======================AIX no need generate full pkg========================="
+    else
+        sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
     fi
-
-    # build file plugin
-    copy_file
-
-    # Execute framework package
-    sh ${FRAMEWORK_DIR}/build/pack.sh
-    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh FilePlugin
 }
 
 main "$@"

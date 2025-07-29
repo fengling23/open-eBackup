@@ -62,7 +62,11 @@
                             </div>
                             <div lvCustom *ngIf="col.key === 'resourceGroupName'" class="resource-sla-help">
                                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_cloud_group_tip_label' | i18n}}"
-                                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                                     class="configform-constraint" lvColorState='true'></i>
+                            </div>
+                            <div lvCustom *ngIf="col.key === 'authorizedUser'" class="resource-sla-help">
+                                <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}"
+                                     class="custom-icon" lvColorState='true'></i>
                             </div>
                         </div>
                         <div lvCustom *ngIf="col.key === 'uuid'">
@@ -100,7 +104,7 @@
                 </th>
                 <th width='16px' style="padding: 0;" lvResizable="false" [lvRight]="tdAlign">
                     <i lv-icon='lv-icon-col-setting' #colPopover='lvPopover' lv-popover lvPopoverPosition='bottomRight'
-                        [lvPopoverContent]='colSelectTp' lvPopoverTheme='light' lvPopoverTrigger='click'
+                        [lvPopoverContent]='colSelectTp'  lvPopoverTrigger='click'
                         style="cursor: pointer;">
                     </i>
                 </th>
@@ -200,12 +204,14 @@
 </div>
 
 <ng-template #tenantTemp>
-    <lv-tooltip [lvContent]="disableaddTip">
-        <button lv-button lvType="primary" (click)="addTelnet()" pmpermission pmOperation='ProtectTENANT'
-            [disabled]="treeDataDisabled">
-            {{'common_add_label' | i18n}}
-        </button>
-    </lv-tooltip>
+    <ng-container *ngIf="addTelnetAuth">
+        <lv-tooltip [lvContent]="disableaddTip">
+            <button lv-button lvType="primary" (click)="addTelnet()" pmpermission pmOperation='ProtectTENANT'
+                [disabled]="treeDataDisabled">
+                {{'common_add_label' | i18n}}
+            </button>
+        </lv-tooltip>
+    </ng-container>
     <lv-tooltip [lvContent]="disableProtectionTip">
         <button lv-button (click)="deleteTelnet(selection)" pmpermission [disabled]="protectBtnDisabled"
             pmOperation='ProtectTENANT'>

@@ -23,8 +23,8 @@ from json import JSONDecodeError
 import pwd
 
 from common.common import check_command_injection, retry_when_exception, \
-    read_tmp_json_file, execute_cmd
-from common.const import RpcToolInterface, SysData, RpcParamKey, CMDResult
+    read_tmp_json_file, execute_cmd, ismount_with_timeout, invoke_rpc_tool_interface
+from common.const import RpcToolInterface, SysData, RpcParamKey, CMDResult, RepositoryDataTypeEnum
 from common.util.exec_utils import exec_overwrite_file, su_exec_rm_cmd
 from mongodb.comm.const import MongoRoles, ParamField
 
@@ -152,6 +152,18 @@ def get_previous_copy_info(job_id, protect_obj, backup_types, copy_id=""):
         RpcParamKey.JOB_ID: job_id
     }
     return rpc_tool_with_lock(job_id, RpcToolInterface.QUERY_PREVIOUS_COPY, query_info)
+
+
+@retry_when_exception()
+def get_last_copy_info(job_id, protect_obj, copy_id=""):
+    # 获取上次日志备份副本信息
+    query_info = {
+        RpcParamKey.APPLICATION: protect_obj,
+        RpcParamKey.TYPES: [RpcParamKey.LOG_COPY],
+        RpcParamKey.COPY_ID: copy_id,
+        RpcParamKey.JOB_ID: job_id
+    }
+    return invoke_rpc_tool_interface(job_id, RpcToolInterface.QUERY_PREVIOUS_COPY, query_info)
 
 
 class FileLock:
@@ -293,3 +305,36 @@ def check_real_path(path):
     if abs_path != path:
         return False
     return True
+
+
+def check_mount(mount_point):
+    """
+    带有超时的校验是否有挂载，默认返回True
+    :param mount_point:挂载点
+    :return: bool
+    """
+    try:
+        ismount = ismount_with_timeout(mount_point)
+    except Exception:
+        ismount = True
+    return ismount
+
+
+def parse_backup_path(repositories: list):
+    """
+    解析数据仓信息
+    :param repositories:
+    :return:
+    """
+    backup_dirs = dict()
+    for repository in repositories:
+        repository_type = repository.get("repositoryType")
+        if repository_type == RepositoryDataTypeEnum.DATA_REPOSITORY:
+            backup_dirs["data_repository"] = repository.get("path")
+        elif repository_type == RepositoryDataTypeEnum.CACHE_REPOSITORY:
+            backup_dirs["cache_repository"] = repository.get("path")
+        elif repository_type == RepositoryDataTypeEnum.LOG_REPOSITORY:
+            backup_dirs["log_repository"] = repository.get("path")
+        elif repository_type == RepositoryDataTypeEnum.META_REPOSITORY:
+            backup_dirs["meta_repository"] = repository.get("path")
+    return backup_dirs

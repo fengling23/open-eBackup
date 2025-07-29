@@ -36,6 +36,49 @@ CheckMountPath()
     return 0
 }
 
+UmountByStep()
+{
+    umountPoint=$1
+    # 尝试执行 umount
+    if [ ${SYS_NAME} = "AIX" ]; then
+        TimeoutWithoutOutput umount ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    else
+        Timeout umount ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    fi
+
+    if [ $? -eq 0 ]; then
+        Log "Umount nas mountpoint: ${umountPoint} success."
+        return 0 # 卸载成功
+    fi
+    
+    # 尝试执行 umount -f
+    if [ ${SYS_NAME} = "AIX" ]; then
+        TimeoutWithoutOutput umount -f ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    else
+        Timeout umount -f ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    fi
+
+    if [ $? -eq 0 ]; then
+        Log "Umount nas mountpoint: ${umountPoint} success after force unmount."
+        return 0 # 卸载成功
+    fi
+
+    # 尝试执行 umount -l
+    if [ ${SYS_NAME} = "AIX" ]; then
+        TimeoutWithoutOutput umount -l ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    else
+        Timeout umount -l ${umountPoint} >> $LOG_FILE_NAME 2>&1
+    fi
+
+    if [ $? -eq 0 ]; then
+        Log "Umount nas mountpoint: ${umountPoint} success after lazy unmount."
+        return 0 # 卸载成功
+    fi
+
+    Log "Mountpoint: ${umountPoint} still exist, umount failed after all attempts."
+    return 3 # 超过重试次数
+}
+
 # 卸载文件系统，失败重试三次
 UmountFs()
 {
@@ -48,30 +91,19 @@ UmountFs()
         return 1 # 检查路径不合法
     fi
     Timeout rm -f ${umountPoint}/*mounted.lock &
-    retryTime=1
-    while [ $retryTime -le 3 ]; do
-        if [ ${SYS_NAME} = "AIX" ]; then
-            TimeoutWithoutOutput umount -f ${umountPoint} >> $LOG_FILE_NAME 2>&1
-        else
-            Timeout umount -f ${umountPoint} >> $LOG_FILE_NAME 2>&1
-        fi
-        if [ $? -ne 0 ]; then
-            Log "Force umount nas mountpoint: ${umountPoint} failed, retry ${retryTime} times, suggest to delete it manually."
-            retryTime=`expr $retryTime + 1`
-            sleep 5
-            continue
-        fi
-        sourceFS=`mount | grep "${umountPoint}"`
-        if [ $? -eq 0 -o -n "${sourceFS}" ]; then
-            Log "Mountpoint: ${umountPoint} still exist, umount failed."
-            return 2  # 卸载后挂载点依然存在
-        else
-            chattr -i ${umountPoint}
-            Log "Umount nas mountpoint: ${umountPoint} success."
-            return 0 # 卸载成功
-        fi
-    done
-    return 3 # 超过重试次数
+    UmountByStep ${umountPoint}
+    if [ $? -eq 3 ]; then
+        return 3 # 超过重试次数
+    fi
+    sourceFS=`mount | grep "${umountPoint} "`
+    if [ $? -eq 0 -o -n "${sourceFS}" ]; then
+        Log "Mountpoint: ${umountPoint} still exist, umount failed."
+        return 2  # 卸载后挂载点依然存在
+    else
+        chattr -i ${umountPoint}
+        Log "Umount nas mountpoint: ${umountPoint} success."
+        return 0 # 卸载成功
+    fi
 }
 
 # 卸载文件系统，失败重试三次

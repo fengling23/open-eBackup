@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/custom_jsonschema.json",
+  "description": "基于custom_jsonschema_template补充的gbase8a参数",
+  "auth_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "appEnv_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "applicationVersion": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.]{0,64}$"
+      },
+      "cluster_info": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$",
+        "description": "json转义字符串，由gbase8a应用单独校验"
+      },
+      "customParams": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$",
+        "description": "目前传入参数为空字符串，使用黑名单校验"
+      },
+      "databaseTypeDisplay": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9- ]{0,64}$"
+      },
+      "firstClassification": {
+        "type": "string",
+        "pattern": "^[0-9]*$"
+      },
+      "relatedHostIds": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+      },
+      "relatedHostIps": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.:%/,]*$"
+      },
+      "script": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+      },
+      "scriptConf": {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!+\\n]*$",
+        "description": "json转义字符串，由gbase8a应用单独校验"
+      },
+      "shouldNextSupport": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ]
+      }
+    }
+  },
+  "jobParam_advanceParams": {
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+        }
+      },
+      {
+        "type": "string",
+        "pattern": "^[^|;&$><`'!\\n]*$"
+      }
+    ]
+  },
+  "subJob_jobInfo": {
+    "type": [
+      "string",
+      "null"
+    ],
+    "pattern": "^[a-zA-Z_0-9-]{0,64}$"
+  },
+  "condition_conditions": {
+    "oneOf": [
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "properties": {
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "job_extendInfo": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "copy_extendInfo": {
+    "type": [
+      "null",
+      "object"
+    ],
+    "additionalProperties": false,
+    "properties": {
+    }
+  },
+  "definitions": {
+  }
+}

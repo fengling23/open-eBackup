@@ -1,12 +1,12 @@
 #main.yml是组件内部的配置文件，对外的接口、版本等信息请在manifest.yml中描述
 Type:  Image
-Name:  DataBackup
+Name:  MasterServer
 Version:  current_version
 ReleaseTime:  current_time
 Description:  "DataBackup Software"
 DigitalVersion: current_digital_version
 
-PackageName: open-eBackup_current_version_package_name.tgz
+PackageName: open-eBackup_current_version_package_name.tar.xz
 ImageList:
   zookeeper:
     name: zookeeper

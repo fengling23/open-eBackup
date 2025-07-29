@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
@@ -40,6 +40,7 @@ import {
   I18NService,
   WarningMessageService
 } from 'app/shared/services';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
 import {
   assign,
@@ -74,6 +75,7 @@ export class TakeManualBackupComponent implements OnInit {
   disableIncrementAction = false;
   disableLogAction = false;
   concurrentNumber = 10;
+  isHyperDetect = this.appUtilsService.isHyperDetect;
   actionDisabledMap = new Map([
     [PolicyAction.LOG, 'disableLogAction'],
     [PolicyAction.INCREMENT, 'disableIncrementAction'],
@@ -91,10 +93,9 @@ export class TakeManualBackupComponent implements OnInit {
     ),
     [PolicyAction.DIFFERENCE]: this.i18n.get('common_diff_backup_tips_label')
   };
-  name =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
-      ? this.i18n.get('common_name_label')
-      : this.i18n.get('protection_copy_name_label');
+  name = this.isHyperDetect
+    ? this.i18n.get('common_name_label')
+    : this.i18n.get('protection_copy_name_label');
   basicActionConfig = [
     {
       id: PolicyAction.FULL,
@@ -429,7 +430,7 @@ export class TakeManualBackupComponent implements OnInit {
     ],
     [DataMap.Resource_Type.ndmp.value]: this.basicActionConfig,
     [DataMap.Resource_Type.LocalFileSystem.value]: [
-      this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
+      this.isHyperDetect
         ? {
             id: PolicyAction.SNAPSHOT,
             label: this.i18n.get('common_anti_detection_snapshot_label')
@@ -942,6 +943,7 @@ export class TakeManualBackupComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private i18n: I18NService,
+    private appUtilsService: AppUtilsService,
     private slaApiService: SlaApiService,
     private baseUtilService: BaseUtilService,
     private projectedObjectApiService: ProjectedObjectApiService,
@@ -962,12 +964,11 @@ export class TakeManualBackupComponent implements OnInit {
       };
       this.maxlen = 400;
     }
-    this.name =
-      this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
-        ? this.i18n.get('common_name_label')
-        : this.isBatched
-        ? this.i18n.get('protection_copy_name_prefix_label')
-        : this.i18n.get('protection_copy_name_label');
+    this.name = this.isHyperDetect
+      ? this.i18n.get('common_name_label')
+      : this.isBatched
+      ? this.i18n.get('protection_copy_name_prefix_label')
+      : this.i18n.get('protection_copy_name_label');
     this.getDisabledDiffAction();
     this.getDisabledIncrementalAction();
     this.getDisableLogAction();

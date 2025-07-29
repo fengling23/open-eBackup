@@ -11,6 +11,7 @@
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
 import { Component, Input, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { ApplicationType, DataMap } from 'app/shared';
 import { ProtectedResourceApiService } from 'app/shared/api/services';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
@@ -23,6 +24,7 @@ import { assign, findKey, get, isArray, isNumber } from 'lodash';
 })
 export class ProtectParameterDetailComponent implements OnInit {
   @Input() job;
+  formGroup: FormGroup;
   data: any = {};
   application;
   applicationType = ApplicationType;
@@ -43,11 +45,13 @@ export class ProtectParameterDetailComponent implements OnInit {
   isDetail = true;
 
   constructor(
+    private fb: FormBuilder,
     private appUtilsService: AppUtilsService,
     private protectedResourceApiService: ProtectedResourceApiService
   ) {}
 
   ngOnInit(): void {
+    this.formGroup = this.fb.group({});
     this.extendInfo = JSON.parse(this.job?.extendStr || '{}');
     this.data = this.extendInfo?.triggerPolicy?.protected_obj_ext_param;
     this.application = this.getTypeKey(
@@ -82,6 +86,7 @@ export class ProtectParameterDetailComponent implements OnInit {
       ApplicationType.Volume,
       ApplicationType.HDFS
     ].includes(this.application);
+
     if (
       (this.job.sourceSubType === ApplicationType.Oracle &&
         !!this.data?.storage_snapshot_flag) ||

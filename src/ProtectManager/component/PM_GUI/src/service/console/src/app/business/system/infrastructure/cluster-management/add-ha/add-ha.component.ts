@@ -31,7 +31,7 @@ import {
   TableConfig,
   TableData
 } from 'app/shared/components/pro-table';
-import { cloneDeep, defer, get, trim } from 'lodash';
+import { cloneDeep, defer, filter, get, map, trim } from 'lodash';
 import { Observable, Observer } from 'rxjs';
 
 @Component({
@@ -196,9 +196,10 @@ export class AddHaComponent implements OnInit {
         v => v.backupRoleType === 'STANDBY'
       )[0];
     } else {
-      this.standByInfo = this.haData[0];
+      const defaultVal = filter(this.haData, item => item?.gaussIp)[0];
+      this.standByInfo = defaultVal;
       defer(() => {
-        this.dataTable.setSelections([this.haData[0]]);
+        this.dataTable.setSelections([defaultVal]);
       });
     }
   }
@@ -249,7 +250,10 @@ export class AddHaComponent implements OnInit {
       }
     };
     this.tableData = {
-      data: this.haData,
+      data: map(this.haData, item => {
+        item.disabled = !item?.gaussIp;
+        return item;
+      }),
       total: this.haData.length
     };
   }

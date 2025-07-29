@@ -6,3 +6,14 @@
 *.log
 /logs
 node_modules
+!.gitkeep
+src/Windows_Compile/
+src/EXT_Pkg
+src/framework/lib
+src/framework/vc_redist
+src/framework/output_pkg
+*.dll
+*.lib
+*.pdb
+*.exe
+*.log

@@ -62,7 +62,15 @@ import {
   set,
   zip
 } from 'lodash';
-import { combineLatest, Subject, Subscription, takeUntil, timer } from 'rxjs';
+import {
+  combineLatest,
+  Observable,
+  Observer,
+  Subject,
+  Subscription,
+  takeUntil,
+  timer
+} from 'rxjs';
 import { MultiSettingComponent } from './multi-setting/multi-setting.component';
 
 @Component({
@@ -92,8 +100,9 @@ export class PerformanceComponent implements OnInit, OnDestroy {
       DataMap.Deploy_Type.x8000.value,
       DataMap.Deploy_Type.x9000.value,
       DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openOem.value,
-      DataMap.Deploy_Type.openServer.value
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openDecouple.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );
@@ -824,9 +833,8 @@ export class PerformanceComponent implements OnInit, OnDestroy {
         targetEsn: this.currentCluster
       });
     }
-    this.performanceApiService
-      .getPerformanceConfigUsingGET(params)
-      .subscribe(res => {
+    this.performanceApiService.getPerformanceConfigUsingGET(params).subscribe({
+      next: res => {
         this.showMonitor = isModify
           ? find(this.configData, { esn: this.currentCluster }).open
           : res.isPerformanceConfigOpen;
@@ -834,26 +842,27 @@ export class PerformanceComponent implements OnInit, OnDestroy {
           ? this.hasRemoveHistoryData
           : res.hasRemoveHistoryData === 1;
         this.autoReload();
-      });
+      },
+      error: () => {
+        this.processChartData({});
+      }
+    });
   }
 
   autoReload() {
     this.reloadView(true);
     this.performanceSub.unsubscribe();
-    this.performanceSub = timer(0, 10 * 1e3).subscribe(res => {
+    this.performanceSub = timer(10 * 1e3, 10 * 1e3).subscribe(res => {
       this.reloadView(false);
     });
   }
 
-  processEchartData(res) {
-    this.showIops = true;
-    this.showLatency = true;
-    this.showBindwidth = true;
-    this.showCopyIops = true;
-    this.showCopyLatency = true;
-    this.showCopyBindwidth = !this.storagePoolHiddenChart;
-    this.showNasBindwidth = !this.storagePoolHiddenChart;
+  processChartData(res) {
+    this.toggleChartStatus();
+    setTimeout(() => this.drawChart(res));
+  }
 
+  private drawChart(res) {
     // 备份/恢复：IOPS、I/O响应时间、带宽性能数据
     const iopsData = find(res, { indicator: 1 }) as any;
     const latencyData = find(res, { indicator: 2 }) as any;
@@ -879,13 +888,15 @@ export class PerformanceComponent implements OnInit, OnDestroy {
             name: item.name,
             color: item.color,
             values: map(item.values || [], dataItem => {
-              return isNaN(+dataItem) ? '-' : (+dataItem / 1000).toFixed(3);
+              return isNaN(Number(dataItem))
+                ? '-'
+                : (Number(dataItem) / 1000).toFixed(3);
             })
           };
         });
       } else {
         indicatorValues = map(latencyData.indicatorValues || [], item => {
-          return isNaN(+item) ? '-' : (+item / 1000).toFixed(3);
+          return isNaN(Number(item)) ? '-' : (Number(item) / 1000).toFixed(3);
         });
       }
       this.createChart(
@@ -909,13 +920,15 @@ export class PerformanceComponent implements OnInit, OnDestroy {
               name: item.name,
               color: item.color,
               values: map(item.values || [], dataItem => {
-                return isNaN(+dataItem) ? '-' : (+dataItem).toFixed(3);
+                return isNaN(Number(dataItem))
+                  ? '-'
+                  : Number(dataItem).toFixed(3);
               })
             };
           });
         } else {
           indicatorValues = map(copyLatencyData.indicatorValues || [], item => {
-            return isNaN(+item) ? '-' : (+item).toFixed(3);
+            return isNaN(Number(item)) ? '-' : Number(item).toFixed(3);
           });
         }
         this.createChart(
@@ -945,6 +958,16 @@ export class PerformanceComponent implements OnInit, OnDestroy {
     }
   }
 
+  private toggleChartStatus() {
+    this.showIops = true;
+    this.showLatency = true;
+    this.showBindwidth = true;
+    this.showCopyIops = true;
+    this.showCopyLatency = true;
+    this.showCopyBindwidth = !this.storagePoolHiddenChart;
+    this.showNasBindwidth = !this.storagePoolHiddenChart;
+  }
+
   getMonitoringData(mask = true) {
     if (isUndefined(this.currentCluster) && this.isDataBackupOrDecouple) {
       return;
@@ -970,13 +993,13 @@ export class PerformanceComponent implements OnInit, OnDestroy {
       this.performanceApiService
         .getStoragePoolPerformanceUsingGET(params)
         .subscribe(res => {
-          this.processEchartData(res);
+          this.processChartData(res);
         });
     } else {
       this.performanceApiService
         .getPerformanceUsingGET(params)
         .subscribe(res => {
-          this.processEchartData(res);
+          this.processChartData(res);
         });
     }
   }
@@ -1086,9 +1109,7 @@ export class PerformanceComponent implements OnInit, OnDestroy {
               pageSize: CommonConsts.PAGE_SIZE
             };
 
-            return this.clusterApiService.queryClusterNodeInfoUsingGET(
-              nodeParams
-            );
+            return this.handleCallback(nodeParams);
           }
         })
       ).subscribe(nodesArr => {
@@ -1111,6 +1132,23 @@ export class PerformanceComponent implements OnInit, OnDestroy {
         this.currentNode = first(this.clusters).label;
         this.getPerformanceConfig();
       });
+    });
+  }
+
+  handleCallback(nodeParams): Observable<any> {
+    return new Observable((observer: Observer<any>) => {
+      this.clusterApiService
+        .queryClusterNodeInfoUsingGET(nodeParams)
+        .subscribe({
+          next: res => {
+            observer.next(res);
+            observer.complete();
+          },
+          error: () => {
+            observer.next({ records: [] });
+            observer.complete();
+          }
+        });
     });
   }
 

@@ -18,6 +18,7 @@
 #include "Backup.h"
 #include "ScanMgr.h"
 
+
 using namespace std;
 using namespace FilePlugin;
 namespace{
@@ -99,6 +100,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 
 protected:
     ScanConfig m_config;
@@ -128,6 +130,10 @@ ScanStatistics Scanner_test::GetStatistics() {
     return scanStatistics;
 }
 
+ErrRecorder Scanner_test::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
+}
 static void returnVoidStub(void* obj)
 {
     return;

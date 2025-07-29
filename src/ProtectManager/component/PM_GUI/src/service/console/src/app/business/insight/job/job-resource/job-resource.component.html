@@ -18,7 +18,7 @@
         {{ 'insight_show_expired_copy_label' | i18n }}
     </label>
     <i *ngIf="disableCheckBox" lv-icon="aui-icon-help" lv-tooltip="{{ 'insight_show_copy_expired_tips_label' | i18n }}"
-        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+         class="configform-constraint" lvColorState="true"></i>
 </div>
 <lv-tabs [(lvActiveIndex)]="activeIndex" [lvAfterChange]="afterChange"
     lvType="{{!!selectedResource ? 'underline' : 'default'}}">

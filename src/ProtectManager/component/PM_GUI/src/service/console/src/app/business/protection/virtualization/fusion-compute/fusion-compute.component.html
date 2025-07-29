@@ -93,6 +93,7 @@
                 <span>{{item.label}}</span>
             </div>
         </lv-group>
-        <lv-group></lv-group>
+        <i *ngIf="item.authorized_user && item.authorize_user_label" [lv-icon]="item.authorize_user_label"
+            lvTooltipPosition="right" lv-tooltip="{{'common_new_assigned_label' | i18n: [item.authorized_user]}}"></i>
     </lv-group>
 </ng-template>

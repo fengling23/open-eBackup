@@ -106,10 +106,11 @@ class RestRequests:
                 log.error(f'Failed start_restore_to_original, ret_body is : {ret_body}')
                 continue
             if ret_body.get("returnMsg") != "ok":
-                log.error(f'start_restore_to_original error with return: {ret_body.get("returnMsg")}')
+                if retry_nums >= 3:
+                    return -1, ret_body.get("returnMsg")
                 continue
-            return ret_body.get("returnData").get("taskid")
-        return -1
+            return ret_body.get("returnData").get("taskid"), ""
+        return -1, ""
 
     def start_restore_to_new(self, restore_param: RestoreParam):
         user, passwd = self.get_user_passwd(restore_param.env_variable)
@@ -157,10 +158,11 @@ class RestRequests:
                 log.error(f'Failed start_restore_to_new, ret_body is : {ret_body}')
                 continue
             if ret_body.get("returnMsg") != "ok":
-                log.error(f'start_restore_to_new error with return: {ret_body.get("returnMsg")}')
+                if retry_nums >= 3:
+                    return -1, ret_body.get("returnMsg")
                 continue
-            return ret_body.get("returnData").get("taskid")
-        return -1
+            return ret_body.get("returnData").get("taskid"), ""
+        return -1, ""
 
     def query_restore_status_original(self, request_url, group_id, taskid, env_variable):
         user, passwd = self.get_user_passwd(env_variable)
@@ -188,7 +190,8 @@ class RestRequests:
                 log.error(f'Failed query_restore_status_original, ret_body is : {ret_body}')
                 continue
             if ret_body.get("returnMsg") != "ok":
-                log.error(f'query_restore_status_original error with return: {ret_body.get("returnMsg")}')
+                if retry_nums >= 3:
+                    return 1, "", ret_body.get("returnMsg")
                 continue
             status = ret_body.get("returnData").get("status")
             task_step = ret_body.get("returnData").get("cur_step")
@@ -222,6 +225,8 @@ class RestRequests:
                 continue
             if ret_body.get("returnMsg") != "ok":
                 log.error(f'query_restore_status_new error with return: {ret_body.get("returnMsg")}')
+                if retry_nums >= 3:
+                    return 1, "", ret_body.get("returnMsg")
                 continue
             status = ret_body.get("returnData").get("status")
             task_step = ret_body.get("returnData").get("cur_step")
@@ -349,6 +354,11 @@ class RestRequests:
                 continue
             if ret_body.get("returnMsg") != "ok":
                 log.error(f'query_instance_progress error with return: {ret_body.get("returnMsg")}')
+                if retry_nums >= 3:
+                    ret_data = {
+                        "err_msg": ret_body.get("returnMsg")
+                    }
+                    return 1, ret_data
                 continue
             ret_data = ret_body.get("returnData")
             status = ret_data.get("status")

@@ -60,6 +60,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,25 +122,18 @@ public class MysqlDbBackupInterceptor extends AbstractDbBackupInterceptor {
             List<ProtectedResource> singleInstanceResources = mysqlBaseService.getSingleInstanceByClusterInstance(
                 backupTask.getProtectObject().getUuid());
             mysqlBaseService.setNodesAuth(nodes, singleInstanceResources);
+        } else if (MYSQL_SINGLE_INSTANCE.getType().equals(subType)) {
+            List<TaskEnvironment> nodes = backupTask.getProtectEnv().getNodes();
+            ProtectedResource resource = mysqlBaseService.getResource(backupTask.getProtectObject().getUuid());
+            mysqlBaseService.setNodesAuth(nodes, Collections.singletonList(resource));
         } else if (MYSQL_DATABASE.getType().equals(subType)) {
             ProtectedResource parentResource = mysqlBaseService.getResource(
                 backupTask.getProtectObject().getParentUuid());
             if (backupTask.getProtectObject().getExtendInfo() == null) {
                 backupTask.getProtectObject().setExtendInfo(new HashMap<>());
             }
-            backupTask.getProtectObject()
-                .getExtendInfo()
-                .put(MysqlConstants.INSTANCE_IP, parentResource.getExtendInfoByKey(MysqlConstants.INSTANCE_IP));
-            if (parentResource.getExtendInfoByKey(DatabaseConstants.CHARSET) != null) {
-                backupTask.getProtectObject()
-                    .getExtendInfo()
-                    .put(DatabaseConstants.CHARSET, parentResource.getExtendInfoByKey(DatabaseConstants.CHARSET));
-            }
-            if (parentResource.getExtendInfoByKey(MysqlConstants.MY_CNF_PATH) != null) {
-                backupTask.getProtectObject()
-                    .getExtendInfo()
-                    .put(MysqlConstants.MY_CNF_PATH, parentResource.getExtendInfoByKey(MysqlConstants.MY_CNF_PATH));
-            }
+            Map<String, String> extendInfo = parentResource.getExtendInfo();
+            backupTask.getProtectObject().getExtendInfo().putAll(extendInfo);
         } else {
             log.info("Mysql single instance backup. no need supply nodes in plugin.");
         }
@@ -190,7 +184,7 @@ public class MysqlDbBackupInterceptor extends AbstractDbBackupInterceptor {
         log.info("mysql backup isPacific:{}", deployTypeService.isPacific());
         if (deployTypeService.isPacific()) {
             Map<String, String> advanceParams = Optional.ofNullable(backupTask.getAdvanceParams())
-                    .orElse(new HashMap<>());
+                .orElse(new HashMap<>());
             // 恢复时，副本是否需要可写，除 DWS 之外，所有数据库应用都设置为 True
             advanceParams.put(DatabaseConstants.IS_COPY_RESTORE_NEED_WRITABLE, Boolean.TRUE.toString());
             backupTask.setAdvanceParams(advanceParams);

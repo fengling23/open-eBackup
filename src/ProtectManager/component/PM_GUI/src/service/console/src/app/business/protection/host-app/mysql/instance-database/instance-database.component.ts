@@ -27,6 +27,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -111,6 +112,8 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
   slaComplianceExtraTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -396,6 +399,20 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       modify: {
         id: 'modify',
         permission: OperateItems.RegisterNasShare,
@@ -485,7 +502,8 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
                       'modify',
                       'deleteResource',
                       'rescan',
-                      'connectivityTest'
+                      'connectivityTest',
+                      'modifyUser'
                     ],
                     item.id
                   )
@@ -540,6 +558,15 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
           type: 'status',
           config: this.dataMapService.toArray('resource_LinkStatus_Special')
         }
+      },
+      {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
       },
       {
         key: 'cluster_name',
@@ -613,6 +640,12 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true
+      },
+      {
         key: 'labelList',
         name: this.i18n.get('common_tag_label'),
         filter: {
@@ -647,7 +680,10 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
           if (this.activeIndex === 'instance') {
             return !includes(['parentName'], col.key);
           } else if (this.activeIndex === 'database') {
-            return !includes(['version', 'auth_status'], col.key);
+            return !includes(
+              ['version', 'auth_status', 'authorizedUser'],
+              col.key
+            );
           }
           return col;
         }),
@@ -859,6 +895,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -940,6 +977,7 @@ export class InstanceDatabaseComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
 
             assign(item, {
               databaseType: includes(item.version, 'MariaDB')

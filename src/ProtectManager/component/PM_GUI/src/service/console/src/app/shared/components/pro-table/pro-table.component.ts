@@ -286,9 +286,14 @@ export class ProTableComponent implements OnInit, OnDestroy {
       });
     }
     if (source.sort) {
-      this._updateFilterMap({
-        sort: source.sort
-      });
+      const customSortChange = this.initConfig.table.customSortChange;
+      if (!this.initConfig.table.async && isFunction(customSortChange)) {
+        customSortChange(source.sort);
+      } else {
+        this._updateFilterMap({
+          sort: source.sort
+        });
+      }
     }
 
     // filter 变更时触发异步数据更新

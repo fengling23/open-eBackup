@@ -1398,6 +1398,7 @@ def batch_protect_pre_check(sla_obj, resource_obj, first_os_type, ext_params):
                               ResourceSubTypeEnum.Fileset.value, ResourceSubTypeEnum.Volume.value,
                               ResourceSubTypeEnum.MongoDB.value, ResourceSubTypeEnum.PostgreSQL.value,
                               ResourceSubTypeEnum.KingBase.value, ResourceSubTypeEnum.SQLServer.value,
+                              ResourceSubTypeEnum.TPOPS_GAUSSDB_INSTANCE.value,
                               ResourceSubTypeEnum.KUBERNETES_CLUSTER_COMMON.value, ResourceSubTypeEnum.AD.value]):
         raise EmeiStorBizException(error=CommonErrorCodes.ILLEGAL_PARAMS,
                                    message="The SLA type is inconsistent with the resource type")
@@ -1730,7 +1731,7 @@ def protect_pre_check(sla_obj, resource_obj, first_os_type, ext_params, is_sla_c
                               ResourceSubTypeEnum.MongoDB.value, ResourceSubTypeEnum.PostgreSQL.value,
                               ResourceSubTypeEnum.KingBase.value, ResourceSubTypeEnum.SQLServer.value,
                               ResourceSubTypeEnum.TiDB_CLUSTER.value, ResourceSubTypeEnum.TiDB_DATABASE.value,
-                              ResourceSubTypeEnum.TiDB_TABLE.value,
+                              ResourceSubTypeEnum.TiDB_TABLE.value, ResourceSubTypeEnum.TPOPS_GAUSSDB_INSTANCE.value,
                               ResourceSubTypeEnum.KUBERNETES_CLUSTER_COMMON.value, ResourceSubTypeEnum.AD.value]):
         raise EmeiStorBizException(error=CommonErrorCodes.ILLEGAL_PARAMS,
                                    message="The SLA type is inconsistent with the resource type")
@@ -1741,6 +1742,13 @@ def protect_pre_check(sla_obj, resource_obj, first_os_type, ext_params, is_sla_c
         return
     # ndmp和nas文件系统可以使用相同的sla
     if sla_type == ResourceSubTypeEnum.NasFileSystem.value and resource_type == ResourceSubTypeEnum.NdmpBackupSet.value:
+        return
+
+    # 存储和nas共享可以使用相同的sla
+    if (sla_type == ResourceSubTypeEnum.NasShare.value and
+            resource_type in [ResourceSubTypeEnum.OCEAN_STOR_V5.value,
+                              ResourceSubTypeEnum.OCEAN_STOR_PACIFIC.value,
+                              ResourceSubTypeEnum.NET_APP.value]):
         return
     # 资源类型和sla类型不一致抛异常
     if sla_type != ResourceSubTypeEnum.Common.value and sla_type != resource_type:

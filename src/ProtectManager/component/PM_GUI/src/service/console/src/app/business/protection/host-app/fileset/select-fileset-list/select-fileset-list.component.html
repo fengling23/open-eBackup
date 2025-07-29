@@ -86,12 +86,12 @@
                     {{ col.label}}
                     <div lvCustom *ngIf="col.key === 'name'">
                         <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!name }" lv-popover
-                            [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                            [lvPopoverContent]="nameFilterTpl"  lvPopoverPosition="bottom"
                             lvPopoverTrigger="click" #namePopover="lvPopover"></i>
                     </div>
                     <div lvCustom *ngIf="col.key === 'environment_endpoint'">
                         <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!environmentIp }"
-                            lv-popover [lvPopoverContent]="environmentIpFilterTpl" lvPopoverTheme="light"
+                            lv-popover [lvPopoverContent]="environmentIpFilterTpl"
                             lvPopoverPosition="bottom" lvPopoverTrigger="click" #environmentIpPopover="lvPopover"></i>
                     </div>
                 </th>

@@ -1,3 +1,4 @@
+# coding: utf-8
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -48,7 +49,7 @@ from kingbase.common.util import resource_util
 from kingbase.common.util.resource_util import check_special_character, check_black_list, \
     check_is_path_exists, check_white_list, convert_path_to_realpath, is_wal_file, \
     create_soft_link, get_parallel_process, get_db_version_id_and_system_id, \
-    delete_soft_link, get_sys_rman_configuration_item, extract_ip, get_current_repo_host, get_database_timeline
+    delete_soft_link, get_sys_rman_configuration_item, extract_ip, get_current_repo_host
 
 LOGGER = Logger().get_logger("kingbase.log")
 
@@ -477,7 +478,12 @@ class KbBackup(object):
         with open(pre_timeline_file, "r", encoding='utf-8') as copy_info:
             pre_timeline = copy_info.read().strip()
         # 获取本次备份时间线
-        current_timeline = get_database_timeline(self._install_path, self._data_path, self._os_user_name, self._job_id)
+        self._repo_path = get_sys_rman_configuration_item(self._install_path, self._job_id)
+        self.archive_dir = self.query_archive_dir_by_sys_rman()
+        if not self.archive_dir:
+            LOGGER.error(f"Failed to query archive dir, job id: {self._job_id}.")
+            return True
+        current_timeline = os.path.basename(self.archive_dir)
         LOGGER.info(f"get current_timeline {current_timeline}, pre_timeline {pre_timeline}, job id: {self._job_id}.")
 
         if current_timeline and current_timeline != pre_timeline:
@@ -490,7 +496,10 @@ class KbBackup(object):
         cache_path_parent = Path(self._cache_area).parent
         timeline_path = 'timeline'
         last_timeline_file = os.path.join(cache_path_parent, timeline_path)
-        current_timeline = get_database_timeline(self._install_path, self._data_path, self._os_user_name, self._job_id)
+        if not self.archive_dir:
+            LOGGER.error(f"Failed to query archive dir, job id: {self._job_id}.")
+            return
+        current_timeline = os.path.basename(self.archive_dir)
         exec_overwrite_file(last_timeline_file, current_timeline, json_flag=False)
         LOGGER.info(f"Save timeline:{current_timeline}")
 
@@ -741,6 +750,7 @@ class KbBackup(object):
             return False
 
         # 组装备份命令：全量备份参数full,增量备份参数incr
+        LOGGER.info(f"Current backup type is {self._backup_type}.")
         if self._backup_type == BackupTypeEnum.FULL_BACKUP.value:
             backup_type = BackupType.FULL
         elif self._backup_type == BackupTypeEnum.INCRE_BACKUP.value:
@@ -1117,7 +1127,6 @@ class KbBackup(object):
         file_list = sorted(timeline_list, key=lambda x: os.path.getmtime(x))
         if file_list:
             return os.path.join(version_id_dir, file_list[-1])
-        LOGGER.info(f"Archive dir:{self.archive_dir}")
         return ""
 
     def get_backup_info_file(self, wal_dir, index=-1):
@@ -1223,7 +1232,8 @@ class KbBackup(object):
         if self._backup_type == BackupTypeEnum.LOG_BACKUP.value and not os.path.exists(meta_file_name):
             # 首次日志备份读取全量备份的结束时间
             res, code = self.save_last_backup_meta(self.archive_dir)
-            return res, code
+            if not res:
+                return res, code
         # 存储上一次copy_id
         self.save_last_id()
         LOGGER.info(f"Succeed to save backup info file, job id: {self._job_id}.")
@@ -1617,7 +1627,7 @@ class KbBackup(object):
             f"Getting previous log copy backup time for log backup, pid: {self._pid}, job id: {self._job_id}.")
         ret, pre_log_copy_info = self.get_last_copy_info([CopyDataTypeEnum.LOG_COPY.value])
         if ret and pre_log_copy_info:
-            pre_copy_bak_time = pre_log_copy_info.get("extendInfo", {}).get("backupTime")
+            pre_copy_bak_time = pre_log_copy_info.get("extendInfo", {}).get("endTime")
             pre_copy_stop_wal = pre_log_copy_info.get("extendInfo", {}).get("stopWalFile")
             pre_copy_timeline = pre_copy_stop_wal[:8] if is_wal_file(pre_copy_stop_wal) else ""
             LOGGER.info(f"Succeed to get previous log copy info, backup time: {pre_copy_bak_time}, stop wal: "

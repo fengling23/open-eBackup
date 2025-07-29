@@ -17,13 +17,12 @@
       <lv-form-item>
         <lv-form-label>{{ 'protection_channel_number_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_fileset_channels_tips_label' | i18n }}"
-            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+             class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="channelsErrorTip">
           <ng-container *ngIf="!isDetail">
-            <input lv-input type="text" formControlName="channels" placeholder="1-40" style="width: 140px;" />
+            <input lv-input type="text" formControlName="channels" placeholder="1-40" class="input-width" />
           </ng-container>
-
           <ng-container *ngIf="isDetail">
             {{ protectData?.channels }}
           </ng-container>
@@ -32,7 +31,7 @@
       <lv-form-item>
         <lv-form-label>{{ 'protection_same_backup_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_same_backup_tips_label' | i18n }}"
-            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+             class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>
           <ng-container *ngIf="!isDetail">
@@ -50,7 +49,7 @@
           <lv-form-label>
             {{'protection_snapshot_size_percent_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_snapshot_size_percent_tips_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+               class="configform-constraint" lvColorState="true"></i>
           </lv-form-label>
           <lv-form-control [lvErrorTip]='percentErrorTip'>
             <ng-container *ngIf="!isDetail">
@@ -69,12 +68,12 @@
           <ng-container *ngIf="osType !== dataMap.Fileset_Template_Os_Type.windows.value">
             <i lv-icon="aui-icon-help" lv-tooltip="{{
                 'protection_cross_file_system_backup_tips_label' | i18n
-              }}" lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+              }}"  class="configform-constraint" lvColorState="true"></i>
           </ng-container>
           <ng-container *ngIf="osType === dataMap.Fileset_Template_Os_Type.windows.value">
             <i lv-icon="aui-icon-help" lv-tooltip="{{
                 'protection_cross_windows_file_system_backup_tips_label' | i18n
-              }}" lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+              }}"  class="configform-constraint" lvColorState="true"></i>
           </ng-container>
         </lv-form-label>
         <lv-form-control>
@@ -93,12 +92,12 @@
           <ng-container *ngIf="osType !== dataMap.Fileset_Template_Os_Type.windows.value">
             {{ 'protection_backup_nfs_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_backup_nfs_tips_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+               class="configform-constraint" lvColorState="true"></i>
           </ng-container>
           <ng-container *ngIf="osType === dataMap.Fileset_Template_Os_Type.windows.value">
             {{ 'protection_backup_smb_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_backup_cifs_tips_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+               class="configform-constraint" lvColorState="true"></i>
           </ng-container>
         </lv-form-label>
         <lv-form-control>
@@ -131,7 +130,7 @@
       <lv-form-item *ngIf="osType !== dataMap.Fileset_Template_Os_Type.aix.value">
         <lv-form-label>{{ 'protection_sparse_file_detect_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sparse_file_detect_tips_label' | i18n }}"
-            lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+             class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>
           <ng-container *ngIf="!isDetail">
@@ -148,7 +147,7 @@
         <lv-form-label>{{ 'protection_small_file_aggregation_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{
             (appUtilsService.isDistributed ? 'protection_e6000_small_file_aggregation_tips_label' : 'protection_small_file_aggregation_tips_label') | i18n
-            }}" lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+            }}"  class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>
           <ng-container *ngIf="!isDetail">
@@ -245,7 +244,7 @@
       </lv-form-item>
       <lv-form-item>
         <lv-form-label>{{ 'protection_script_label' | i18n }}
-          <i lv-icon="aui-icon-help" [lv-tooltip]="scriptTips" lvTooltipTheme="light" class="configform-constraint"
+          <i lv-icon="aui-icon-help" [lv-tooltip]="scriptTips"  class="configform-constraint"
             lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>

@@ -358,6 +358,11 @@ public class Constants {
     public static final String NODE_WITH_MANAGE_IP_CACHE_KEY = "NODE_WITH_MANAGE_IP";
 
     /**
+     * 更新agent升级标志--锁
+     */
+    public static final String AGENT_UPDATE_MARK_LOCK_KEY = "AGENT_UPDATE_MARK";
+
+    /**
      * 更新拥有管理ip的节点列表缓存--锁
      */
     public static final String MANAGE_IP_NODE_LOCK_KEY = "LOCK_NODE_WITHOUT_MANAGE_IP";

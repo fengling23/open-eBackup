@@ -34,21 +34,6 @@ class MysqlUndoService:
         return innodb_undo_directory
 
     @staticmethod
-    def backup_undo_files(job_id: str, my_cnf_path):
-        """
-        将当前环境的undo文件，在当前环境的undo目录下备份一份，以.old结尾。如果没有undo文件，则忽略
-        :return:
-        """
-        innodb_undo_directory = MysqlUndoService.get_undo_dir(my_cnf_path)
-        if not os.path.exists(innodb_undo_directory):
-            log.info(f"No undo files. job id: {job_id}")
-            return
-        undo_file_list = glob.glob(os.path.join(innodb_undo_directory, MySQLStrConstant.UNDO_PREFIX + '*'))
-        for undo_file_path in undo_file_list:
-            exec_mv_cmd(undo_file_path, f"{undo_file_path}{RestorePath.DOTOLD}", check_white_black_list_flag=False)
-            log.info(f"Backup undo file: {undo_file_path} success. jod id: {job_id}")
-
-    @staticmethod
     def delete_undo_files(job_id: str, my_cnf_path):
         innodb_undo_directory = MysqlUndoService.get_undo_dir(my_cnf_path)
         if not os.path.exists(innodb_undo_directory):
@@ -63,32 +48,6 @@ class MysqlUndoService:
             if not su_exec_rm_cmd(undo_file_path, check_white_black_list_flag=False):
                 raise Exception(f"The path[{undo_file_path}] remove failed. jod id: {job_id}")
             log.info(f"Delete undo file: {undo_file_path} success. jod id: {job_id}")
-
-    @staticmethod
-    def restore_undo_files(job_id: str, my_cnf_path):
-        """
-        在备份工具的恢复命令执行后，在起mysql服务前，需要用备份的undo文件，恢复回去。
-        场景：在数据库恢复时，会将原来的undo恢复到新环境，所以我们需要先备份以前的，在恢复命令执行后，在恢复回去。
-        :param job_id:
-        :param my_cnf_path:
-        :return:
-        """
-        innodb_undo_directory = MysqlUndoService.get_undo_dir(my_cnf_path)
-        if not os.path.exists(innodb_undo_directory):
-            log.info(f"No undo files. job id: {job_id}")
-            return
-        undo_file_list = glob.glob(os.path.join(innodb_undo_directory, MySQLStrConstant.UNDO_PREFIX + '*'))
-        for undo_file_path in undo_file_list:
-            # 先删除非.old结尾的
-            if undo_file_path.endswith(RestorePath.DOTOLD):
-                continue
-            if not su_exec_rm_cmd(undo_file_path, check_white_black_list_flag=False):
-                raise Exception(f"The path[{undo_file_path}] remove failed. jod id: {job_id}")
-        for undo_file_path in undo_file_list:
-            # 恢复undo文件回去
-            new_name = undo_file_path.replace(RestorePath.DOTOLD, "")
-            exec_mv_cmd(f"{undo_file_path}", new_name, check_white_black_list_flag=False)
-            log.info(f"Restore undo file: {undo_file_path} success. jod id: {job_id}")
 
     @staticmethod
     def change_undo_files_permission(job_id: str, my_cnf_path):

@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import {
@@ -167,8 +167,7 @@ export class SelectSlaComponent implements OnInit {
     true
   );
   persistentLabel = this.i18n.get('common_persistent_label');
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
   isCyber = includes(
     [
       DataMap.Deploy_Type.cyberengine.value,
@@ -601,30 +600,29 @@ export class SelectSlaComponent implements OnInit {
 
   getDataWormStatus(data) {
     const resourceIdList = _map(isArray(data) ? data : [data], 'uuid');
+    const chunkMaxNum = this.appUtilsService.isHcsUser ? 80 : 100;
     // 因为接口最多一次查100个，所以判断一下
-    if (size(resourceIdList) > 100) {
-      const chunks = this.chunkArray(resourceIdList, 100);
-      each(chunks, item => {
-        this.getWormStatus({
-          resourceIds: item
-        });
-      });
-    } else {
+    const chunks = this.chunkArray(resourceIdList, chunkMaxNum);
+    each(chunks, item => {
       this.getWormStatus({
-        resourceIds: resourceIdList
+        resourceIds: item
       });
-    }
+    });
   }
 
   private getWormStatus(resourceParams) {
     this.antiRansomwarePolicyApiService
       .ShowAntiRansomwarePolicies(resourceParams)
       .subscribe(res => {
-        this.isWormData = !!find(res.records, item => item.schedule.setWorm);
-        this.hasRansomware = !!find(
-          res.records,
-          item => item.schedule.needDetect
-        );
+        if (!this.isWormData) {
+          this.isWormData = !!find(res.records, item => item.schedule.setWorm);
+        }
+        if (!this.hasRansomware) {
+          this.hasRansomware = !!find(
+            res.records,
+            item => item.schedule.needDetect
+          );
+        }
         if (!this.hasAggregationApp) {
           return;
         }

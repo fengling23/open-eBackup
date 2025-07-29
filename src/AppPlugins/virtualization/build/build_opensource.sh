@@ -23,10 +23,11 @@ fi
 
 build_type=$1
 OPEN_VIRT_PATH="${OPEN_OBLIGATION_ROOT_PATH}/Plugins/Linux"
+OPEN_DEPS_PATH="${OPEN_OBLIGATION_ROOT_PATH}/ThirdParty/common"
 REST_VIRT_PATH="${code_path}/src/AppPlugins/virtualization"
 source ${REST_VIRT_PATH}/build/common_opensource.sh
-FRAMEWORK_PATH="${code_path}/src/AppPlugins/common/framework"
-MODULE_PATH="${code_path}/src/AppPlugins/common/Module"
+FRAMEWORK_PATH="${code_path}/src/framework"
+MODULE_PATH="${code_path}/src/Module"
 REST_VIRT_LIB_PATH="${REST_VIRT_PATH}/lib"
 
 SYS_NAME=`uname -m`
@@ -39,8 +40,6 @@ else
     exit 1
 fi
 OPEN_VIRT_PACK="${OPEN_VIRT_PATH}/${SYS_NAME}/${VIRT_PACK}"
-
-YAMLCPP=yaml-cpp-yaml-cpp-0.6.3
 
 Framework_lib_list=(
     ${FRAMEWORK_PATH}/lib
@@ -83,7 +82,6 @@ Module_inc_list=(
 
 FusionStorage_list=(
     ${REST_VIRT_PATH}/vbstool
-    ${REST_VIRT_PATH}/vbstool/conf
     ${REST_VIRT_PATH}/vbstool/lib
 )
 
@@ -107,9 +105,9 @@ function python_check()
 {
     if [ ! -f "/lib64/libpython3.so" ]; then
         echo "Do not find libpython3.so, ln python3."
-        if [ -f "/lib64/libpython3.9.so.1.0" ]; then
+        if [ -f "/opt/buildtools/python-3.9.11/lib/libpython3.9.so.1.0" ]; then
             echo "Link python3.9.so to 3.so!"
-            ln -s /lib64/libpython3.9.so.1.0 /lib64/libpython3.so
+            ln -s /opt/buildtools/python-3.9.11/lib/libpython3.9.so.1.0 /lib64/libpython3.so
         fi
     fi
 }
@@ -119,10 +117,8 @@ function uncompress_deps
     local tmp_path="${REST_VIRT_PATH}/tmps"
     mkdir -p "${tmp_path}"
     cp "${OPEN_VIRT_PACK}" "${tmp_path}"
-    xz -d "${tmp_path}/${VIRT_PACK}"
-    tar -xvf "${tmp_path}/VirtualizationPlugin_${SYS_NAME}.tar" -C ${tmp_path}
-    xz -d  "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar.xz"
-    tar -xvf "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar" -C ${tmp_path}
+    tar -xf "${tmp_path}/VirtualizationPlugin_${SYS_NAME}.tar.xz" -C ${tmp_path}
+    tar -xf "${tmp_path}/VirtualizationPlugin_Linux_${SYS_NAME}.tar.xz" -C ${tmp_path}
 
     if [ ! -d "${REST_VIRT_PATH}/lib" ]; then
         mkdir -p ${REST_VIRT_PATH}/lib
@@ -131,6 +127,8 @@ function uncompress_deps
 
     if [ ! -d "${REST_VIRT_PATH}/vbstool" ]; then
         mkdir -p ${REST_VIRT_PATH}/vbstool
+        mkdir -p ${REST_VIRT_PATH}/vbstool/lib
+        mkdir -p ${REST_VIRT_PATH}/vbstool/conf
     fi
     cp -arf ${tmp_path}/vbstool/* "${REST_VIRT_PATH}/vbstool"
 
@@ -141,6 +139,23 @@ function uncompress_deps
     cp -arf ${tmp_path}/install/python3.pluginFrame.${SYS_NAME}.tar.gz "${REST_VIRT_PATH}/deps"
 
     rm -rf "${tmp_path}"
+}
+
+function copy_opensource_deps
+{
+    if [ ! -d "${VIRT_DEPS_EXT_PKG_PATH}" ]; then
+        mkdir -p ${VIRT_DEPS_EXT_PKG_PATH}
+    fi
+
+    cp -arf ${OPEN_DEPS_PATH}/yaml-cpp-0.8.0.tar.gz "${VIRT_DEPS_EXT_PKG_PATH}"
+    cp -arf ${OPEN_DEPS_PATH}/patchelf-0.15.0.tar.gz "${VIRT_DEPS_EXT_PKG_PATH}"
+
+     if [ ! -d "${MODULE_PLATFORM_PATH}/DSware" ]; then
+        mkdir -p ${MODULE_PLATFORM_PATH}/DSware
+    fi
+
+    cp -arf ${OPEN_DEPS_PATH}/commons-lang3-3.14.0.jar "${MODULE_PLATFORM_PATH}/DSware"
+    cp -arf ${OPEN_DEPS_PATH}/apache-log4j-2.23.1-bin.zip "${MODULE_PLATFORM_PATH}/DSware"
 }
 
 function cmake_all()
@@ -221,7 +236,21 @@ function main()
         log_echo "INFO" "Finish to clean build-make folder"
         return 0
     fi
+
     uncompress_deps
+    copy_opensource_deps
+
+    sh ${REST_VIRT_PATH}/build/extracte_virt_deps.sh
+    if [ $? -ne 0 ]; then
+        log_echo "ERROR" "extracte_virt_deps.sh failed."
+        return 1
+    fi
+    sh ${REST_VIRT_PATH}/build/install_yamlcpp.sh
+    if [ $? -ne 0 ]; then
+        log_echo "ERROR" "install_yamlcpp.sh failed."
+        return 1
+    fi
+
     ### 检查Framework
     for path in "${Framework_lib_list[@]}"
     do

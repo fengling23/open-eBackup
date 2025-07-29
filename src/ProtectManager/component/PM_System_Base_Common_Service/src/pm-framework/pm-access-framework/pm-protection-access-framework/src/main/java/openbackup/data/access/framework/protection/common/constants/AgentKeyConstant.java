@@ -46,4 +46,9 @@ public class AgentKeyConstant {
      * 集群esn
      */
     public static final String CLUSTER_ESN = "esn";
+
+    /**
+     * 副本id
+     */
+    public static final String COPY_ID = "copy_id";
 }

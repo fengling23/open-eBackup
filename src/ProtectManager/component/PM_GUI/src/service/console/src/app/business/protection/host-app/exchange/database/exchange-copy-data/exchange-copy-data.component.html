@@ -44,7 +44,7 @@
             <lv-form-label lvRequired>
                 {{ 'common_target_host_label' | i18n }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_restore_version_help_label' | i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="usernameErrorTip">
@@ -56,7 +56,7 @@
             <lv-form-label lvRequired>
                 {{ 'common_destination_path_label' | i18n }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_restore_path_help_label' | i18n }}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="pathErrorTip">
@@ -67,7 +67,7 @@
             <lv-form-label lvRequired>
                 {{ 'protection_databasename_label' | i18n }}
                 <i lv-icon="aui-icon-help" [lv-tooltip]="dataBaseTip" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="nameErrorTip">
                 <input lv-input formControlName="dbName" />

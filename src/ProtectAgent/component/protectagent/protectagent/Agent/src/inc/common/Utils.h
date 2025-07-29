@@ -251,6 +251,7 @@ AGENT_API mp_int32 CheckFileSysFreezeParam(const mp_string& strDiskNames);
 AGENT_API mp_bool IsHuweiStorage(mp_string arrayVendor);
 // 敏感信息匿名处理
 AGENT_API mp_int32 WipeSensitiveForJsonData(const mp_string& rawBuffer, mp_string& strValue);
+AGENT_API mp_string WipeSensitiveForJsonData(const mp_string& rawBuffer);
 AGENT_API mp_void WipeJsonStringValue(Json::Value& v, const std::set<mp_string>& excludedKey = std::set<mp_string>());
 
 AGENT_API void ClearString(mp_string& strValue);
@@ -264,6 +265,7 @@ AGENT_API mp_int32 CalibrationFormatTaskId(mp_string &params);
 AGENT_API mp_int32 CalibrationFormatErrDetail(mp_string &params);
 AGENT_API mp_int32 CalibrationFormatStorProtocol(mp_uint64 params);
 AGENT_API mp_int32 ModifyLineData(const mp_string& fileName, const mp_string& key, const mp_string& value);
+AGENT_API mp_bool DPRestartCheck(const mp_string& CurrentVddkVersion);
 
 // common config
 AGENT_API bool IsInnerAgent();
