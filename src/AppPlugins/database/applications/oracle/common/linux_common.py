@@ -27,7 +27,7 @@ from oracle import logger
 from oracle.common.common import (get_dir_levels, get_database_node_list, get_last_log_scn, get_log_time,
                                   send_params_to_pexpect)
 from oracle.common.constants import ScriptExitCode, OracleInstallType
-from oracle.common.user_env_common import get_oracle_user_env_by_linux
+from oracle.common.user_env_common import get_oracle_user_env_by_linux, build_user_env
 
 
 def execute_linux_rman_cmd(pid, params, enc_type, sql_file, rst_file):
@@ -105,7 +105,7 @@ def execute_linux_cmd(pid, cmd, input_cmd: str):
 
 
 def get_linux_oracle_version(oracle_install_user):
-    oracle_user_env = get_oracle_user_env_by_linux()
+    oracle_user_env = build_user_env(user_name=oracle_install_user)
     sqlplus_cmd = f"{oracle_user_env}echo exit | sqlplus /nolog"
     output = subprocess.check_output(["su", "-", f"{oracle_install_user}", "-c", sqlplus_cmd])
     ora_version = ""
