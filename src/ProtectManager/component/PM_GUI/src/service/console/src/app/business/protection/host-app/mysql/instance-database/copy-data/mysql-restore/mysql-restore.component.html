@@ -40,7 +40,7 @@
         <lv-form-label [lvRequired]="formGroup.value.restoreTo === restoreLocationType.NEW">
             {{ location }}
             <i *ngIf="formGroup.value.restoreTo === restoreLocationType.NEW" lv-icon="aui-icon-help"
-                lv-tooltip="{{ 'protection_mysql_database_restore_tips_label' | i18n }}" lvTooltipTheme="light"
+                lv-tooltip="{{ 'protection_mysql_database_restore_tips_label' | i18n }}"
                 class="configform-constraint" lvColorState="true">
             </i>
         </lv-form-label>
@@ -59,7 +59,7 @@
                     {{ 'common_target_to_database_label' | i18n }}
                     <i lv-icon="aui-icon-help"
                         lv-tooltip="{{ 'protection_mysql_restore_same_database_tips_label' | i18n }}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState="true">
+                         class="configform-constraint" lvColorState="true">
                     </i>
                 </lv-form-label>
                 <lv-form-control>
@@ -79,7 +79,7 @@
                     <lv-form-item>
                         <lv-form-label lvRequired>
                             {{ 'protection_new_name_label' | i18n }}
-                            <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate" lvTooltipTheme="light"
+                            <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate"
                                 class="configform-constraint" lvColorState="true">
                             </i>
                             <ng-template #tipsTemplate>
@@ -105,7 +105,7 @@
         <lv-form-label>
             {{ 'explore_force_recovery_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_force_recovery_tips_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState="true">
+                 class="configform-constraint" lvColorState="true">
             </i>
         </lv-form-label>
         <lv-form-control>
@@ -116,7 +116,7 @@
         <lv-form-label>
             {{ 'common_forbidden_strict_mode_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'common_forbidden_strict_mode_tips_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState="true">
+                 class="configform-constraint" lvColorState="true">
             </i>
         </lv-form-label>
         <lv-form-control>
@@ -129,7 +129,7 @@
                 <lv-form-item>
                     <lv-form-label>
                         {{ 'protection_restore_pre_script_label' | i18n }}
-                        <i lv-icon="aui-icon-help" lvTooltipTheme="light" lv-tooltip="{{
+                        <i lv-icon="aui-icon-help"  lv-tooltip="{{
                 'common_script_oracle_linux_help_label' | i18n
               }}" class="configform-constraint" lvColorState="true">
                         </i>
@@ -142,7 +142,7 @@
                 <lv-form-item>
                     <lv-form-label>
                         {{ 'protection_restore_post_script_label' | i18n }}
-                        <i lv-icon="aui-icon-help" lvTooltipTheme="light" lv-tooltip="{{
+                        <i lv-icon="aui-icon-help"  lv-tooltip="{{
                 'common_script_oracle_linux_help_label' | i18n
               }}" class="configform-constraint" lvColorState="true">
                         </i>
@@ -155,7 +155,7 @@
                 <lv-form-item>
                     <lv-form-label>
                         {{ 'protection_restore_fail_script_label' | i18n }}
-                        <i lv-icon="aui-icon-help" lvTooltipTheme="light" lv-tooltip="{{
+                        <i lv-icon="aui-icon-help"  lv-tooltip="{{
                 'common_script_oracle_linux_help_label' | i18n
               }}" class="configform-constraint" lvColorState="true">
                         </i>
@@ -175,7 +175,7 @@
         <span class="aui-h3">{{
             'common_advanced_label' | i18n
             }}</span>
-        <i lv-icon="aui-icon-help" lvTooltipTheme="light"
+        <i lv-icon="aui-icon-help"
             lv-tooltip="{{ 'protection_fileset_restore_advance_params_label' | i18n }}" lvColorState="true">
         </i>
     </lv-group>

@@ -54,6 +54,7 @@ import {
 import { Observable, Observer } from 'rxjs';
 import { ModalRef } from '@iux/live';
 import { LinkComponent } from '../link/link.component';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 
 @Component({
   selector: 'aui-restore-commonshare',
@@ -123,6 +124,9 @@ export class RestoreCommonshareComponent implements OnInit {
     invalidMaxLength: this.i18n.get('common_valid_maxlength_label', [255])
   };
 
+  checkEsn =
+    this.appUtilsService.isDataBackup || this.appUtilsService.isDecouple;
+
   @ViewChild('headerTpl', { static: true }) headerTpl: TemplateRef<any>;
   @ViewChild(LinkComponent, { static: false })
   LinkComponent: LinkComponent;
@@ -131,6 +135,7 @@ export class RestoreCommonshareComponent implements OnInit {
     private fb: FormBuilder,
     public baseUtilService: BaseUtilService,
     public i18n: I18NService,
+    private appUtilsService: AppUtilsService,
     private dataMapService: DataMapService,
     private drawModalService: DrawModalService,
     private apiStorageBackupPluginService: ApiStorageBackupPluginService,
@@ -453,7 +458,9 @@ export class RestoreCommonshareComponent implements OnInit {
 
   getUsers() {
     this.apiStorageBackupPluginService
-      .ListNasUsersInfo({ esn: '0' })
+      .ListNasUsersInfo({
+        esn: this.checkEsn ? this.copyData?.device_esn || '0' : '0'
+      })
       .subscribe(res => {
         this.userOptions = reject(
           map(res.records, item => {
@@ -473,7 +480,7 @@ export class RestoreCommonshareComponent implements OnInit {
   getUserGroups() {
     this.apiStorageBackupPluginService
       .ListNasUserGroupsInfo({
-        esn: '0'
+        esn: this.checkEsn ? this.copyData?.device_esn || '0' : '0'
       })
       .subscribe(res => {
         this.userOptions = map(res['records'], item => {

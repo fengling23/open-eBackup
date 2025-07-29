@@ -25,6 +25,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -105,6 +106,8 @@ export class DamengComponent implements OnInit, AfterViewInit {
   slaComplianceExtraTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -356,6 +359,20 @@ export class DamengComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       modify: {
         id: 'modify',
         permission: OperateItems.RegisterDatabase,
@@ -468,6 +485,15 @@ export class DamengComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'subType',
         name: this.i18n.get('common_type_label'),
         filter: {
@@ -535,6 +561,12 @@ export class DamengComponent implements OnInit, AfterViewInit {
           type: 'status',
           config: this.dataMapService.toArray('Protection_Status')
         }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true
       },
       {
         key: 'labelList',
@@ -639,6 +671,7 @@ export class DamengComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args: { isAutoPolling: any }) {
     const params = {
+      queryDependency: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -708,6 +741,7 @@ export class DamengComponent implements OnInit, AfterViewInit {
             hoverLabelList: hoverList
           });
           extendSlaInfo(item);
+          extendCustomAgent(item);
         });
         this.appUtilsService.openDetailModalAfterQueryData(
           {

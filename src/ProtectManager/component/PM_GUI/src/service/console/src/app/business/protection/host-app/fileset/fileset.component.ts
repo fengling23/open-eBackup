@@ -121,6 +121,11 @@ export class FilesetComponent implements OnInit, OnDestroy {
       isShow: true
     },
     {
+      label: this.i18n.get('common_agent_id_label'),
+      key: 'environment_uuid',
+      isShow: false
+    },
+    {
       label: this.i18n.get('protection_client_name_label'),
       key: 'environment_name',
       isShow: true
@@ -177,6 +182,11 @@ export class FilesetComponent implements OnInit, OnDestroy {
       filter: true,
       filterMap: this.dataMapService.toArray('Protection_Status'),
       isShow: true
+    },
+    {
+      key: 'authorizedUser',
+      label: this.i18n.get('common_owned_user_label'),
+      isShow: false
     },
     // 新增标签
     {
@@ -448,6 +458,7 @@ export class FilesetComponent implements OnInit, OnDestroy {
 
           assign(item, {
             sub_type: item.subType,
+            environment_uuid: item.environment?.uuid,
             environment_name: item.environment?.name,
             environment_endpoint: item.environment?.endpoint,
             template_name: item.extendInfo?.templateName,
@@ -619,6 +630,18 @@ export class FilesetComponent implements OnInit, OnDestroy {
         onClick: () => this.deactiveProtection([item], item)
       },
       {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !hasResourcePermission(item),
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(item)
+            .subscribe(() => this.refresh());
+        }
+      },
+      {
         id: 'recovery',
         disabled: !hasRecoveryPermission(item),
         label: this.i18n.get('common_restore_label'),
@@ -743,6 +766,16 @@ export class FilesetComponent implements OnInit, OnDestroy {
       environment: {
         ...this.filterParams?.environment,
         name: [['~~'], trim(hostName)]
+      }
+    });
+    this.getFilesets();
+  }
+
+  searchByHostUuid(hostUuid) {
+    assign(this.filterParams, {
+      environment: {
+        ...this.filterParams?.environment,
+        uuid: [['~~'], trim(hostUuid)]
       }
     });
     this.getFilesets();

@@ -307,14 +307,7 @@ mp_int32 ChgCrtPwd::BuildCertFile(const mp_string& strNewCrtFileName)
         return MP_FAILED;
     }
 #ifdef WIN32
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strCrtFilePath + "\" /E /R Users > c:\\nul";
 
-    iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_ERROR, "cacls cert file failed %d.", iRet);
-
-        return MP_FAILED;
-    }
 #else
     if (ChmodFile(strCrtFilePath, S_IRUSR) != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "chmod crt file failed.");

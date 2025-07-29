@@ -133,10 +133,10 @@ class Snap:
         try:
             lv, vg = map(float, (lv_size, vg_size))
         except ValueError:
-            LOGGER.error("Trans size failed with vg: %s, lv: %s", vg_size, lv_size)
+            LOGGER.error(f"Trans size failed with vg: {vg_size}, lv: {lv_size}.")
             return False
         # 卷组剩余空间大于逻辑卷10%
-        LOGGER.info("Check lvm free size vg: %s, lv: %s", vg_size, lv_size)
+        LOGGER.info(f"Check lvm free size vg: {vg_size}, lv: {lv_size}.")
         return lv * snap_per / 100 < vg
 
     def create_snap_shot(self, size, name, lvm_path):
@@ -146,7 +146,7 @@ class Snap:
         """
         ret, info = self.cmd.create_snap_shot(size, name, lvm_path)
         if not ret:
-            LOGGER.info("Create snap failed, err_info:%s", info)
+            LOGGER.info(f"Create snap failed, err_info: {info}.")
             return ErrorCode.FAILED_CREATE_SNAP.value, info
         return MongoDBCode.SUCCESS.value, name
 
@@ -160,7 +160,7 @@ class Snap:
         else:
             ret, info = self.cmd.mount(snap_full_path, tmp_mount)
         if not ret:
-            LOGGER.info("mount lvm failed,err_info:%s", info)
+            LOGGER.info(f"mount lvm failed, err_info: {info}.")
         return ret
 
     def umount_lvm(self, snap_full_path):
@@ -170,7 +170,7 @@ class Snap:
         """
         ret, info = self.cmd.umount(snap_full_path)
         if not ret:
-            LOGGER.error("Umount lvm failed, ret:%s, info:%s, snap full path:%s.", ret, info, snap_full_path)
+            LOGGER.error(f"Umount lvm failed, ret: {ret}, info: {info}, snap full path: {snap_full_path}.")
             return ErrorCode.UMOUNT_SNAPSHOT_FILE_ERROR.value, info, snap_full_path
         return MongoDBCode.SUCCESS.value, info, snap_full_path
 
@@ -180,8 +180,8 @@ class Snap:
         :return:
         """
         ret, info = self.cmd.lvremove(snap_full_path)
-        LOGGER.debug("Release snap lv: %s with ret:%s, info:%s", snap_full_path, ret, info)
+        LOGGER.debug(f"Release snap lv: {snap_full_path} with ret: {ret}, info: {info}.")
         if not ret:
-            LOGGER.error("Release snap lv failed, ret:%s, info:%s, snap full path:%s.", ret, info, snap_full_path)
+            LOGGER.error(f"Release snap lv failed, ret: {ret}, info: {info}, snap full path: {snap_full_path}.")
             return ErrorCode.UMOUNT_SNAPSHOT_FILE_ERROR.value, info, snap_full_path
         return MongoDBCode.SUCCESS.value, info, snap_full_path

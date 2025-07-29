@@ -16,5 +16,9 @@
 ########################################
 
 set -x
-cd ../src/Infrastructure_OM/ci/build/compile
+
+CUR_PATH=$(cd $(dirname $0);pwd)
+echo $CUR_PATH
+
+cd $CUR/../src/Infrastructure_OM/ci/build/compile
 docker build -f compiler.dockerfile . -t open-ebackup:devel

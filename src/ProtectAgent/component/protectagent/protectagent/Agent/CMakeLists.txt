@@ -25,10 +25,13 @@ include_directories(${CMAKE_SOURCE_DIR}/open_src/zlib/.libs/include)
 include_directories(${CMAKE_SOURCE_DIR}/test/stubTest/src/gtest/include)
 include_directories(${CMAKE_SOURCE_DIR}/test/stubTest/src/gtest)
 include_directories(${CMAKE_SOURCE_DIR}/obj/libsecurec/include)
-include_directories(${CMAKE_SOURCE_DIR}/platform/kmc/include)
-include_directories(${CMAKE_SOURCE_DIR}/platform/kmc)
-include_directories(${CMAKE_SOURCE_DIR}/platform/kmc/src/sdp)
-include_directories(${CMAKE_SOURCE_DIR}/platform/securec/include)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/include)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/cac)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/kmc)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/sdp)
+include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/mip)
+include_directories(${CMAKE_SOURCE_DIR}/platform/SecureCLib_rel/include)
 
 # agent source headers
 include_directories(${CMAKE_SOURCE_DIR}/src/inc)
@@ -53,7 +56,8 @@ endif()
 link_directories(${CMAKE_SOURCE_DIR}/open_src/curl/lib/.libs/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/fcgi/libfcgi/.libs/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/openssl/.openssl/lib/)
-link_directories(${CMAKE_SOURCE_DIR}/platform/kmc/lib/)
+link_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/lib/)
+link_directories(${CMAKE_SOURCE_DIR}/platform/SecureCLib_rel/lib/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/snmp++/src/.libs)
 
 add_subdirectory(src)
@@ -184,28 +188,6 @@ function(GenDynamicLib)
         safe_cmplib
     )
 
-    # liboracle-${AGENT_BUILD_NUM}.so
-    add_library(${ORACLE}
-        SHARED
-    )
-
-    target_link_libraries(${ORACLE}
-        PUBLIC
-        oracleobj
-        pluginobj
-        pluginsOracleobj
-        datamessageobj
-        alarmobj
-        curlclientobj
-
-        securecom
-        common
-        ${SLIB_TCMALLOC}
-
-        # compile option
-        safe_cmplib
-    )
-
     # libapp-${AGENT_BUILD_NUM}.so
     add_library(${APP}
         SHARED
@@ -213,7 +195,6 @@ function(GenDynamicLib)
 
     target_link_libraries(${APP}
         PUBLIC
-        oracleobj
         pluginobj
         datamessageobj
         pluginsAppobj
@@ -231,35 +212,6 @@ function(GenDynamicLib)
     )
 
 if(LINUX_COMPILE AND NOT CMAKE_SYSTEM_NAME MATCHES "AIX" AND NOT ${CMAKE_HOST_SYSTEM_NAME} STREQUAL "SunOS")
-    # liboraclenative-${AGENT_BUILD_NUM}.so
-    add_library(${ORACLENATIVE}
-        SHARED
-    )
-
-    target_link_libraries(${ORACLENATIVE}
-        PUBLIC
-        oraclenativeobj
-        pluginobj
-        pluginsOracleNativeobj
-        datamessageobj
-        alarmobj
-        curlclientobj
-        plugininterfaceobj
-        pluginfxobj
-        oracleobj
-        taskmanagerobj
-        deviceobj
-        hostobj
-
-        ebkservicecenter
-        securecom
-        common
-        ${SLIB_TCMALLOC}
-
-        # compile option
-        safe_cmplib
-    )
-
     # libvmwarenative-${AGENT_BUILD_NUM}.so
     add_library(${VMWARENATIVE}
         SHARED
@@ -455,6 +407,8 @@ if(LINUX_COMPILE)
         arrayobj
         sqliteobj
 
+        hostobj
+
         jsoncppobj
         tinyxml2obj
 
@@ -492,6 +446,8 @@ else()
         tcpsslobj
         arrayobj
         sqliteobj
+
+        hostobj
 
         jsoncppobj
         tinyxml2obj
@@ -560,6 +516,8 @@ endif()
         monitorobj
         curlclientobj
         alarmobj
+
+        hostobj
 
         common
         securecom

@@ -69,13 +69,17 @@
 </ng-template>
 
 <ng-template #nodeTpl let-item>
-    <lv-group class="tree-resource">
-        <div style="max-width: 200px;" lv-overflow>
-            <span class="aui-gutter-row-sm">
-                <i [lv-icon]="item.contentToggleIcon"></i>
-            </span>
-            <span [ngClass]="{'tree-node-offline': item.rootNodeLinkStatus === 0}"
-                style="margin-right:0.01rem">{{item.label}}</span>
-        </div>
+    <lv-group class="tree-resource" lvGutter='4px'>
+        <lv-group>
+            <div style="max-width: 200px;" lv-overflow>
+                <span class="aui-gutter-row-xs">
+                    <i [lv-icon]="item.contentToggleIcon"></i>
+                </span>
+                <span [ngClass]="{'tree-node-offline': item.rootNodeLinkStatus === 0}"
+                    style="margin-right:0.01rem">{{item.label}}</span>
+            </div>
+        </lv-group>
+        <i lv-icon="aui-fc-auth-user" *ngIf="item.authorizedUser && !item.environment" lvTooltipPosition="right"
+            lv-tooltip="{{'common_new_assigned_label' | i18n: [item.authorizedUser]}}"></i>
     </lv-group>
 </ng-template>

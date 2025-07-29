@@ -32,22 +32,22 @@ import {
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
   assign,
+  difference,
   each,
+  filter,
   first,
+  includes,
+  intersection,
   isEmpty,
   isString,
   isUndefined,
   last,
+  map,
   reject,
   size,
+  some,
   toNumber,
-  uniqueId,
-  filter,
-  includes,
-  intersection,
-  map,
-  difference,
-  some
+  uniqueId
 } from 'lodash';
 import { Observable, Observer, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -94,7 +94,8 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
   };
   podTagErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
-    invalidPodTag: this.i18n.get('protection_kubernetes_pod_tag_vaild_label')
+    invalidPodTag: this.i18n.get('protection_kubernetes_pod_tag_vaild_label'),
+    invalidPodName: this.i18n.get('common_pod_name_valid_space_label')
   };
   keyErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
@@ -128,31 +129,6 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
     this.getProxyOptions();
     this.initConfigFileFilter();
     this.updateForm();
-  }
-
-  configHelpHover() {
-    const url1 = this.i18n.isEn
-      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199956493.html'
-      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00013.html';
-
-    const url2 = this.i18n.isEn
-      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002164590142.html'
-      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00016.html';
-    this.appUtilsService.openSpecialHelp([url1, url2]);
-  }
-
-  tagHelpHover() {
-    const url = this.i18n.isEn
-      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199990725.html'
-      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00018.html';
-    this.appUtilsService.openSpecialHelp(url);
-  }
-
-  tokenHelpHover() {
-    const url = this.i18n.isEn
-      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199990881.html'
-      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00026.html';
-    this.appUtilsService.openSpecialHelp(url);
   }
 
   getProxyOptions() {
@@ -240,6 +216,31 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
         }
       }
     );
+  }
+
+  configHelpHover() {
+    const url1 = this.i18n.isEn
+      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199956493.html'
+      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00013.html';
+
+    const url2 = this.i18n.isEn
+      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002164590142.html'
+      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00016.html';
+    this.appUtilsService.openSpecialHelp([url1, url2]);
+  }
+
+  tagHelpHover() {
+    const url = this.i18n.isEn
+      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199990725.html'
+      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00018.html';
+    this.appUtilsService.openSpecialHelp(url);
+  }
+
+  tokenHelpHover() {
+    const url = this.i18n.isEn
+      ? '/console/assets/help/a8000/en-us/index.html#en-us_topic_0000002199990881.html'
+      : '/console/assets/help/a8000/zh-cn/index.html#kubernetes_CSI_00026.html';
+    this.appUtilsService.openSpecialHelp(url);
   }
 
   updateForm() {
@@ -406,11 +407,14 @@ export class CreateClusterComponent implements OnInit, OnDestroy {
       }
       const reg = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,61}[a-zA-Z0-9]$|^[a-zA-Z0-9]$/;
 
-      if (isEmpty(first(values)) && values.length === 2) {
-        return { invalidPodTag: { value: control.value } };
+      const podTag: string = control.value;
+      const imageName = podTag.substring(0, podTag.lastIndexOf(':'));
+
+      if (/\s+/.test(imageName)) {
+        return { invalidPodName: { value: control.value } };
       }
 
-      if (!reg.test(last(values))) {
+      if (isEmpty(imageName) || !reg.test(last(values))) {
         return { invalidPodTag: { value: control.value } };
       }
       return null;

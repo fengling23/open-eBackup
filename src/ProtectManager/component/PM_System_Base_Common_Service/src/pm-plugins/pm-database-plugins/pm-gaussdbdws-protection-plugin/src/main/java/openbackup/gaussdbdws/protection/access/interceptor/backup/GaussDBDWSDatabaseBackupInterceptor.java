@@ -93,7 +93,6 @@ public class GaussDBDWSDatabaseBackupInterceptor extends AbstractDbBackupInterce
                 clusterBasicService.getCurrentClusterEsn());
         }
         gaussDBBaseService.modifyBackupTaskParam(backupTask);
-        gaussDBBaseService.modifyAdvanceParams(backupTask.getAdvanceParams(), backupTask.getProtectObject().getUuid());
         return backupTask;
     }
 

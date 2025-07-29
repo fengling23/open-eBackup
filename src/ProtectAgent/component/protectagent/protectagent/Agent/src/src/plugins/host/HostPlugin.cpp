@@ -803,6 +803,7 @@ EXTER_ATTACK mp_int32 HostPlugin::CheckCompressTool(CRequestMsg& req, CResponseM
     } else {
         jValueRsp["isSupportUnzip"] = "true";
     }
+    INFOLOG("Check supported compress tool success.");
     return MP_SUCCESS;
 }
 
@@ -1250,7 +1251,7 @@ mp_int32 HostPlugin::QueryWwpns(CRequestMsg& req, CResponseMsg& rsp)
     for (auto item : vecWwpns) {
         jValue["wwpns"].append(std::move(item));
     }
-
+    INFOLOG("End QueryWwpns");
     return MP_SUCCESS;
 }
 
@@ -1291,7 +1292,7 @@ mp_int32 HostPlugin::QueryWwpnsV2(CRequestMsg& req, CResponseMsg& rsp)
         jValue["wwpnInfoList"].append(std::move(wwpnInfo));
         jValue["wwpns"].append(std::move(item.first));
     }
-
+    INFOLOG("End QueryWwpnsV2");
     return MP_SUCCESS;
 }
 
@@ -1340,7 +1341,7 @@ mp_int32 HostPlugin::QueryIqns(CRequestMsg& req, CResponseMsg& rsp)
         jValue["wwpns"].append(std::move(iter));
         jValue["wwpnInfoList"].append(std::move(iqnValue));
     }
-
+    INFOLOG("End QueryIqns");
     return MP_SUCCESS;
 }
 
@@ -1382,7 +1383,7 @@ mp_int32 HostPlugin::ScanIqns(CRequestMsg& req, CResponseMsg& rsp)
         jValue["wwpnInfoList"].append(iqnValue);
     }
     mapIqns.clear();
-
+    INFOLOG("End ScanIqns");
     return MP_SUCCESS;
 }
 
@@ -1405,7 +1406,7 @@ mp_int32 HostPlugin::DataturboRescan(CRequestMsg& req, CResponseMsg& rsp)
         COMMLOG(OS_LOG_ERROR, "Scan disk faield, iRet %d.", iRet);
         return iRet;
     }
-
+    INFOLOG("End DataturboRescan");
     return MP_SUCCESS;
 }
 
@@ -1546,6 +1547,7 @@ Return       : MP_SUCCESS -- 成功
 EXTER_ATTACK mp_int32 HostPlugin::UpdateTrapServer(CRequestMsg& req, CResponseMsg& rsp)
 {
     LOGGUARD("");
+    COMMLOG(OS_LOG_INFO, "Begin to update trap server.");
     (mp_void) rsp;
     std::vector<trap_server> vecTrapServer;
     snmp_v3_param stParam;
@@ -1569,7 +1571,7 @@ EXTER_ATTACK mp_int32 HostPlugin::UpdateTrapServer(CRequestMsg& req, CResponseMs
         COMMLOG(OS_LOG_INFO, "test trap success");
     }
     CTrapSenderManager::CreateSender(A8000).ResumeAlarm(alarmParam);
-
+    COMMLOG(OS_LOG_INFO, "End to update trap server.");
     return iRet;
 }
 
@@ -1820,6 +1822,7 @@ Return       : MP_SUCCESS -- 成功
 ------------------------------------------------------------- */
 EXTER_ATTACK mp_int32 HostPlugin::CollectAgentLog(CRequestMsg& req, CResponseMsg& rsp)
 {
+    COMMLOG(OS_LOG_INFO, "Begin to connect agent log.");
     (mp_void) req;
     mp_int32 iRet = m_host.CollectLog();
     if (iRet != MP_SUCCESS) {
@@ -1845,6 +1848,7 @@ Return       : MP_SUCCESS -- 成功
 EXTER_ATTACK mp_int32 HostPlugin::CollectAgentLogStauts(CRequestMsg& req, CResponseMsg& rsp)
 {
     (mp_void) req;
+    COMMLOG(OS_LOG_INFO, "Begin CollectAgentLogStauts.");
     mp_uint32 collectStatus = m_host.GetCollectLogStatus();
     auto search = LogCollectStatusMap.find(collectStatus);
     if (search == LogCollectStatusMap.end()) {
@@ -1856,6 +1860,7 @@ EXTER_ATTACK mp_int32 HostPlugin::CollectAgentLogStauts(CRequestMsg& req, CRespo
     jValue[REST_PARAM_LOG_COLLECT_STATUS] = std::get<ITEM_COLLECT_STATUS>(colStatus);
     rsp.SetHttpStatus(std::get<ITEM_HTTP_CODE>(colStatus));
     COMMLOG(OS_LOG_INFO, std::get<ITEM_COLLECT_MSG>(colStatus));
+    COMMLOG(OS_LOG_INFO, "End CollectAgentLogStauts.");
     return std::get<ITEM_RET_CODE>(colStatus);
 }
 
@@ -1920,6 +1925,7 @@ Return       : MP_SUCCESS -- 成功
 ------------------------------------------------------------- */
 EXTER_ATTACK mp_int32 HostPlugin::ExportAgentLog(CRequestMsg& req, CResponseMsg& rsp)
 {
+    COMMLOG(OS_LOG_INFO, "Begin ExportAgentLog.");
     mp_string strLogId = req.GetURL().GetSpecialQueryParam(REST_PARAM_HOST_LOG_EXPORT_ID);
     mp_string strMaxSize = req.GetURL().GetSpecialQueryParam(REST_PARAM_HOST_LOG_EXPORT_MAXSIZE);
     /* check rest params */
@@ -1949,6 +1955,7 @@ EXTER_ATTACK mp_int32 HostPlugin::ExportAgentLog(CRequestMsg& req, CResponseMsg&
     jValue[REST_PARAM_ATTACHMENT_NAME] = logFileName;
     jValue[REST_PARAM_ATTACHMENT_PATH] = logFilePath;
     rsp.SetHttpType(CResponseMsg::RSP_ATTACHMENT_TYPE);
+    COMMLOG(OS_LOG_INFO, "End ExportAgentLog.");
     return MP_SUCCESS;
 }
 
@@ -1962,6 +1969,7 @@ EXTER_ATTACK mp_int32 HostPlugin::UpdateAgentLogLevel(CRequestMsg& req, CRespons
 
 EXTER_ATTACK mp_int32 HostPlugin::CleanAgentExportedLog(CRequestMsg& req, CResponseMsg& rsp)
 {
+    COMMLOG(OS_LOG_INFO, "Begin CleanAgentExportedLog.");
     const Json::Value& jv = req.GetMsgBody().GetJsonValueRef();
     mp_string collectId;
     GET_JSON_STRING(jv, REST_PARAM_HOST_LOG_EXPORT_ID, collectId);
@@ -1971,6 +1979,7 @@ EXTER_ATTACK mp_int32 HostPlugin::CleanAgentExportedLog(CRequestMsg& req, CRespo
         rsp.SetHttpStatus(SC_BAD_REQUEST);
         return ERROR_COMMON_INVALID_PARAM;
     }
+    COMMLOG(OS_LOG_INFO, "End CleanAgentExportedLog.");
     return m_host.CleanLogPackage(collectId);
 }
 

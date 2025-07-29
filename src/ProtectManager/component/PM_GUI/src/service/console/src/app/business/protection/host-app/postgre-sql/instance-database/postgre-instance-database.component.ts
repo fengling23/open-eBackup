@@ -43,7 +43,8 @@ import {
   hasResourcePermission,
   getLabelList,
   SetTagType,
-  disableDeactiveProtectionTips
+  disableDeactiveProtectionTips,
+  extendCustomAgent
 } from 'app/shared';
 import { ProButton } from 'app/shared/components/pro-button/interface';
 import {
@@ -108,6 +109,8 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
   slaComplianceExtraTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -344,6 +347,20 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
           this.connectTest(data);
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       modify: {
         id: 'modify',
         permission: OperateItems.RegisterNasShare,
@@ -469,6 +486,15 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'cluster_name',
         name: this.i18n.get('protection_host_cluster_name_label'),
         filter: {
@@ -541,6 +567,15 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
         cellRender: {
           type: 'status',
           config: this.dataMapService.toArray('Protection_Status')
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search'
         }
       },
       {
@@ -775,6 +810,7 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -832,6 +868,7 @@ export class PostgreInstanceDatabaseComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })

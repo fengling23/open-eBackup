@@ -93,6 +93,13 @@ spec:
         - name: elasticsearch
           image: elasticsearch:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "3"
+              memory: "7.5G"
+            limits:
+              cpu: "6"
+              memory: "15G"
           securityContext:
             runAsUser: 99
             readOnlyRootFilesystem: true
@@ -150,6 +157,13 @@ spec:
         - name: zookeeper
           image: zookeeper:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "2"
+              memory: "5G"
+            limits:
+              cpu: "5"
+              memory: "10G"
           securityContext:
             runAsUser: 99
             readOnlyRootFilesystem: true
@@ -202,6 +216,13 @@ spec:
         - name: kafka
           image: kafka:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "2"
+              memory: "8G"
+            limits:
+              cpu: "5"
+              memory: "15G"
           securityContext:
             runAsUser: 99
             readOnlyRootFilesystem: true
@@ -255,6 +276,13 @@ spec:
         - name: redis
           image: redis:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2G"
+            limits:
+              cpu: "3"
+              memory: "6G"
           securityContext:
             runAsUser: 99
             readOnlyRootFilesystem: true
@@ -320,6 +348,13 @@ spec:
         - name: om
           image: om:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4G"
+            limits:
+              cpu: "4"
+              memory: "8G"
           envFrom:
             - configMapRef:
                 name: inf-common-conf
@@ -409,6 +444,13 @@ spec:
                 fieldPath: metadata.name
           image: dmc_nginx:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "0.5"
+              memory: "0.5G"
+            limits:
+              cpu: "1"
+              memory: "1G"
           livenessProbe:
             tcpSocket:
               port: 18091
@@ -456,6 +498,13 @@ spec:
             value: d8
           image: dme_dmc:{{ .Values.global.version }}
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "0.5"
+              memory: "0.5G"
+            limits:
+              cpu: "1"
+              memory: "1G"
           livenessProbe:
             exec:
               command:

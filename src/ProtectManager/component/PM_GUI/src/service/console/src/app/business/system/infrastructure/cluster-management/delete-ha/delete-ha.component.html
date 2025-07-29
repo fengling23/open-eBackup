@@ -25,19 +25,19 @@
           <lv-form-label>
             {{ 'common_name_label' | i18n }}
           </lv-form-label>
-          <lv-form-control>{{ drawData.name }}</lv-form-control>
+          <lv-form-control>{{ drawData.name | nil }}</lv-form-control>
         </lv-form-item>
         <lv-form-item>
           <lv-form-label>{{
             'system_network_plane_ip1_label' | i18n
           }}</lv-form-label>
-          <lv-form-control>{{ drawData?.gaussIp }}</lv-form-control>
+          <lv-form-control>{{ drawData?.gaussIp | nil }}</lv-form-control>
         </lv-form-item>
         <lv-form-item>
           <lv-form-label>{{
             'system_network_plane_ip2_label' | i18n
           }}</lv-form-label>
-          <lv-form-control>{{ drawData?.infraIp }}</lv-form-control>
+          <lv-form-control>{{ drawData?.infraIp | nil }}</lv-form-control>
         </lv-form-item>
         <lv-form-item>
           <lv-form-label>{{ 'common_status_label' | i18n }}</lv-form-label>

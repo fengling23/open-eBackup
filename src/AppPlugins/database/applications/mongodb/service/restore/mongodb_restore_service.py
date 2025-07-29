@@ -76,8 +76,8 @@ class RestoreTask(MetaServiceWorker):
             target_shard_number = len(self.param.get_target_shard_role_info())
             local_shard_number = len(self.param.get_local_shard_role_info())
             if not target_shard_number or target_shard_number != local_shard_number:
-                msg = "Check shard number error, target cluster shard number is %s." % target_shard_number
-                LOGGER.error("Check shard number error, job id: %s.", self.job_id)
+                msg = f"Check shard number error, target cluster shard number is {target_shard_number}."
+                LOGGER.error(f"Check shard number error, job id: {self.job_id}.")
                 self.update_action_result(code=MongoDBCode.FAILED.value,
                                           body_err_code=ErrorCode.SHARD_NUMBER_NOT_MATCH.value, msg=msg,
                                           err_param=[local_shard_number])
@@ -91,7 +91,7 @@ class RestoreTask(MetaServiceWorker):
             for shard in self.param.get_target_shard_role_info():
                 if not shard and shard.get("host").split(",") < 2:
                     msg = "Check oplog error."
-                    LOGGER.error("Check oplog error, job id: %s.", self.job_id)
+                    LOGGER.error(f"Check oplog error, job id: {self.job_id}.")
                     self.update_action_result(code=MongoDBCode.FAILED.value,
                                               body_err_code=ErrorCode.NOT_SUPPORT_OPLOG.value, msg=msg)
 
@@ -100,10 +100,10 @@ class RestoreTask(MetaServiceWorker):
         功能描述： 检查当前节点的实例中是否存在mongorestore工具
         """
         body_err_code, body_err_param, msg = self.restore_obj.check_mongo_tool()
-        LOGGER.debug("Func check_mongo_tool finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func check_mongo_tool finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func check_mongo_tool error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func check_mongo_tool error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value,
                                       body_err_code=body_err_code, msg=msg, err_param=[body_err_param])
 
@@ -114,7 +114,7 @@ class RestoreTask(MetaServiceWorker):
         """
         sub_jobs = self.restore_obj.gen_sub_job()
         if len(sub_jobs) == 0:
-            msg = "Gen sub jobs failed, job id: %s.", self.job_id
+            msg = f"Gen sub jobs failed, job id: {self.job_id}."
             LOGGER.error(msg)
             return self.update_action_result(code=MongoDBCode.FAILED.value,
                                              body_err_code=ErrorCode.OPERATE_FAILED.value, msg=msg)
@@ -134,10 +134,9 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg, err_param = self.restore_obj.pre_restore()
-        LOGGER.debug("Func pre_restore finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func pre_restore finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func pre_restore error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func pre_restore error, body_err_code: {body_err_code}, msg: {msg}, job id: {self.job_id}.")
             log_detail = LogDetail(logInfo="plugin_restore_subjob_fail_label",
                                    logInfoParam=[self.sub_job_id], logDetail=body_err_code,
                                    logDetailParam=err_param, logDetailInfo=[msg], logLevel=DBLogLevel.ERROR.value)
@@ -149,10 +148,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_single_node()
-        LOGGER.debug("Func restore_single_node finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_single_node finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_single_node error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_single_node error, body_err_code: {body_err_code}, msg: {msg}, "
+                         f"job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_replset_node(self):
@@ -161,11 +160,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_replset_node()
-        LOGGER.debug("Func restore_replset_node finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_replset_node finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_replset_node error, body_err_code: %s, msg: %s, job id: %s.", body_err_code,
-                         msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_replset_node error, body_err_code: {body_err_code}, msg: {msg}, "
+                         f"job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_replset_init(self):
@@ -174,10 +172,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_replset_init()
-        LOGGER.debug("Func restore_replset_init finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_replset_init finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_replset_init error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_replset_init error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_config_node(self):
@@ -186,11 +184,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_config_node()
-        LOGGER.debug("Func restore_config_node finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_config_node finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_config_node error, body_err_code: %s, msg: %s, job id: %s.", body_err_code,
-                         msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_config_node error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_config_init(self):
@@ -199,10 +196,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_config_init()
-        LOGGER.debug("Func restore_config_init finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_config_init finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_config_init error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_config_init error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_cluster_node(self):
@@ -211,11 +208,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_cluster_node()
-        LOGGER.debug("Func restore_cluster_node finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_cluster_node finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_cluster_node error, body_err_code: %s, msg: %s, job id: %s.", body_err_code,
-                         msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_cluster_node error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_cluster_init(self):
@@ -224,10 +220,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_cluster_init()
-        LOGGER.debug("Func restore_cluster_init finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_cluster_init finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_cluster_init error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error("Func restore_cluster_init error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def execute_log_restore(self):
@@ -236,10 +232,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.execute_log_restore()
-        LOGGER.debug("Func execute_log_restore finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func execute_log_restore finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func execute_log_restore error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func execute_log_restore error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def restore_mongos_nodes(self):
@@ -248,10 +244,10 @@ class RestoreTask(MetaServiceWorker):
         :return:
         """
         body_err_code, msg = self.restore_obj.restore_mongos_nodes()
-        LOGGER.debug("Func restore_mongos_nodes finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func restore_mongos_nodes finished, job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func restore_mongos_nodes error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func restore_mongos_nodes error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)
 
     def handle_sub_job_not_exists(self):
@@ -259,7 +255,7 @@ class RestoreTask(MetaServiceWorker):
         功能描述： 执行子任务找不到的问题
         :return:
         """
-        LOGGER.error("Func handle_sub_job_not_exists error, job id: %s.", self.job_id)
+        LOGGER.error(f"Func handle_sub_job_not_exists error, job id: {self.job_id}.")
         self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=ErrorCode.OPERATE_FAILED.value)
 
     def post_restore(self):
@@ -267,8 +263,8 @@ class RestoreTask(MetaServiceWorker):
         功能描述： 后置任务
         """
         body_err_code, msg = self.restore_obj.post_restore()
-        LOGGER.debug("Func post_restore finished, job id: %s, pid: %s.", self.job_id, self.pid)
+        LOGGER.debug(f"Func post_restore finished,job id: {self.job_id}, pid: {self.pid}.")
         if body_err_code:
-            LOGGER.error("Func post_restore error, body_err_code: %s, msg: %s, job id: %s.", body_err_code, msg,
-                         self.job_id)
+            LOGGER.error(f"Func post_restore error, body_err_code: {body_err_code}, "
+                         f"msg: {msg}, job id: {self.job_id}.")
             self.update_action_result(code=MongoDBCode.FAILED.value, body_err_code=body_err_code, msg=msg)

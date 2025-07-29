@@ -283,6 +283,8 @@ public class GaussDBServiceImpl implements GaussDBService {
         ProtectedResource updateResource = new ProtectedResource();
         updateResource.setUuid(resourceId);
         updateResource.setExtendInfoByKey(DatabaseConstants.STATUS, status);
+        log.info("status : {}", status);
+        updateResource.setExtendInfoByKey(DatabaseConstants.INSTANCE_STATUS, status);
         resourceService.updateSourceDirectly(Collections.singletonList(updateResource));
     }
 

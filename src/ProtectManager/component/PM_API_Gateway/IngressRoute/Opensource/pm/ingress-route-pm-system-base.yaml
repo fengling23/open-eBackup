@@ -1,5 +1,5 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if eq $deploytype "d9"}}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
 apiVersion: traefik.containo.us/v1alpha1
 kind: IngressRoute
 metadata:
@@ -106,6 +106,16 @@ spec:
       middlewares:
         - name: middleware-pm-replace-path-regex
     - match: Method(`PUT`) && Path(`/v1/host-agent/action/update-backup-service-ip`)
+      kind: Rule
+      services:
+        - name: pm-nginx
+          port: 30093
+          scheme: https
+          serversTransport: serverstransport-traefik-backend
+      middlewares:
+        - name: middleware-pm-replace-path-regex
+        - name: middleware-pm-jwt-token-auth
+    - match: Method(`PUT`) && Path(`/v1/host-agent/action/check-host-modification`)
       kind: Rule
       services:
         - name: pm-nginx

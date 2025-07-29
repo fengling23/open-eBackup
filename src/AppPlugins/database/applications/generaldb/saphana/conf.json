@@ -1,0 +1,94 @@
+{
+  "databaseType": "SAP HANA",
+  "resource": {
+    "auth": {
+      "supportType": [2]
+    },
+    "supportInstance": false,
+    "customParamsTemplate": "systemId=?,systemDbPort=?",
+    "clusterCheckResultThreshold": 1
+  },
+  "backup": {
+    "speedStatistics": "1",
+    "multiPostJob": true,
+    "logBackupNeedDataRepository": false,
+    "support": [
+      {
+        "backupType": "full",
+        "minVersion": "1.0",
+        "maxVersion": "2.0"
+      },
+      {
+        "backupType": "cumulative_increment",
+        "minVersion": "2.0"
+      },
+      {
+        "backupType": "difference_increment",
+        "minVersion": "2.0"
+      },
+      {
+        "backupType": "log",
+        "minVersion": "2.0"
+      }
+    ]
+  },
+  "restore": {
+    "closeTargetObjectBeforeExecute": true,
+    "speedStatistics": "1",
+    "multiPostJob": true,
+    "support": [
+      {
+        "restoreType": "normalRestore",
+        "targetLocation": ["original"],
+        "includeBackupType": ["full", "log"],
+        "minVersion": "1.0",
+        "maxVersion": "2.0"
+      },
+      {
+        "restoreType": "pirt",
+        "targetLocation": ["original"],
+        "includeBackupType": ["log"],
+        "minVersion": "2.0"
+      }
+    ]
+  },
+  "copy": {
+    "format": 1,
+    "delete": [
+      {
+        "deleteWithAgent": false,
+        "backupType": [
+          "full"
+        ],
+        "associatedType": [
+          "cumulative_increment",
+          "difference_increment"
+        ]
+      },{
+        "deleteWithAgent": false,
+        "backupType": [
+          "cumulative_increment"
+        ],
+        "associatedType": [
+          "difference_increment"
+        ]
+      },{
+        "deleteWithAgent": false,
+        "backupType": [
+          "difference_increment"
+        ],
+        "associatedType": [
+          "difference_increment"
+        ]
+      },{
+        "deleteWithAgent": false,
+        "backupType": [
+          "log"
+        ],
+        "associatedType": [
+          "log"
+        ]
+      }
+    ]
+  }
+}

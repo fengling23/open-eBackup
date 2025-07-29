@@ -29,6 +29,7 @@ import openbackup.system.base.sdk.copy.model.CopyAntiRansomwareReq;
 import openbackup.system.base.sdk.copy.model.CopyAntiRansomwareRes;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.copy.model.CopyInfo;
+import openbackup.system.base.sdk.copy.model.CopyLiteBo;
 import openbackup.system.base.sdk.copy.model.CopyResourceSummary;
 import openbackup.system.base.sdk.copy.model.CopyRetentionPolicy;
 import openbackup.system.base.sdk.copy.model.CopyStatusUpdateByEsnParam;
@@ -41,6 +42,7 @@ import openbackup.system.base.sdk.copy.model.UpdateCopyIndexStatusRequest;
 import openbackup.system.base.sdk.copy.model.UpdateCopyPropertiesRequest;
 import openbackup.system.base.security.exterattack.ExterAttack;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -62,6 +64,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * JobCenter Client Service
@@ -77,6 +80,11 @@ public interface CopyRestApi {
      * 日志备份
      */
     Integer LOG_BACKUP = 4;
+
+    /**
+     * 副本分页查询页大小
+     */
+    Integer COPY_QUERY_PAGE_SIZE = 100;
 
     /**
      * query copy by id
@@ -129,15 +137,20 @@ public interface CopyRestApi {
         conditions.put("resource_id", resourceId);
         conditions.put("gn_range", Arrays.asList(gn, null));
         conditions.put("generated_by", generatedBy);
-        List<Copy> copyList = new ArrayList<>();
-        BasePage<Copy> basePage;
+        List<CopyLiteBo> copyList = new ArrayList<>();
+        BasePage<CopyLiteBo> basePage;
         int count = 0;
         do {
-            basePage = queryCopies(count, 100, conditions, Collections.singletonList("-display_timestamp"));
+            basePage = queryCopiesLite(count, COPY_QUERY_PAGE_SIZE, conditions,
+                    Collections.singletonList("-display_timestamp"));
             copyList.addAll(basePage.getItems());
             count++;
-        } while (basePage.getItems().size() == 100);
-        return copyList;
+        } while (basePage.getItems().size() == COPY_QUERY_PAGE_SIZE);
+        return copyList.parallelStream().map(copyLiteBo -> {
+            Copy copy = new Copy();
+            BeanUtils.copyProperties(copyLiteBo, copy);
+            return copy;
+        }).collect(Collectors.toCollection(ArrayList::new));
     }
 
     /**
@@ -313,6 +326,24 @@ public interface CopyRestApi {
             @RequestParam("orders") List<String> orders);
 
     /**
+     * query copies lite
+     *
+     * @param page page
+     * @param size size
+     * @param orders orders
+     * @param condition condition
+     * @return CopyLiteBos
+     */
+    @ExterAttack
+    @GetMapping("/internal/copies")
+    @ResponseBody
+    BasePage<CopyLiteBo> queryCopiesLite(
+            @RequestParam("page_no") int page,
+            @RequestParam("page_size") int size,
+            @RequestParam("conditions") String condition,
+            @RequestParam("orders") List<String> orders);
+
+    /**
      * query copies
      *
      * @param page page
@@ -325,6 +356,22 @@ public interface CopyRestApi {
         String json = JSONObject.fromObject(condition).toString();
         return queryCopies(page, size, json, orders);
     }
+
+    /**
+     * query copies lite
+     *
+     * @param page page
+     * @param size size
+     * @param orders orders
+     * @param condition condition
+     * @return CopyLiteBos
+     */
+    default BasePage<CopyLiteBo> queryCopiesLite(
+            int page, int size, Map<String, Object> condition, List<String> orders) {
+        String json = JSONObject.fromObject(condition).toString();
+        return queryCopiesLite(page, size, json, orders);
+    }
+
 
     /**
      * query copies
@@ -467,7 +514,7 @@ public interface CopyRestApi {
     void asyncDeleteCopy(@RequestParam("user_id") String userId,
         @RequestParam("is_forced") Boolean isForced, @RequestParam("is_associated") Boolean isAssociated,
         @RequestParam("job_type") String jobType,
-        @RequestParam("copy_list") List<String> copyList);
+        @RequestBody List<String> copyList);
 
     /**
      * only delete copy in databse

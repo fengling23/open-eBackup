@@ -172,15 +172,11 @@ class Resource:
             status = self.db.admin_command("getCmdLineOpts")
         except DBOperationError as e:
             return False, ErrorCode.INSTANCE_AUTH_ERROR.value, self.url_arbiter
-        auth_type_no_auto_matches = self.auth_type == str(AuthType.NO_AUTO.value)
-        parsed_status_exists = status.get("parsed")
-        security_disabled = not parsed_status_exists.get("security") or parsed_status_exists.get("security").get(
-            "authorization") == "disabled"
-        if auth_type_no_auto_matches and parsed_status_exists and security_disabled:
+        if self.auth_type == str(AuthType.NO_AUTO.value) and status.get("parsed") and not status.get("parsed").get(
+                "security"):
             return True, MongoDBCode.SUCCESS.value, ""
-        auth_type_password_matches = self.auth_type == str(AuthType.APP_PASSWORD.value)
-        security_enabled = status.get("parsed").get("security").get("authorization") == "enabled"
-        if auth_type_password_matches and parsed_status_exists and security_enabled:
+        if self.auth_type == str(AuthType.APP_PASSWORD.value) and status.get("parsed") and status.get("parsed").get(
+                "security"):
             return True, MongoDBCode.SUCCESS.value, ""
         return False, ErrorCode.INSTANCE_AUTH_ERROR.value, self.url_arbiter
 

@@ -20,6 +20,7 @@ backup_flag=/usr/local/gaussdb/backup_flag
 G_SUDO_SCRIPT_PATH=/opt/script
 
 function check_db_state() {
+  unset GAUSSLOG # 屏蔽gs_ctl日志，避免日志写不下去导致gaussdb健康检查探针失败
   local dbinfo=$(
     export LD_LIBRARY_PATH=/usr/local/gaussdb/app/lib
     /usr/local/gaussdb/app/bin/gs_ctl -D /usr/local/gaussdb/data query -U GaussDB

@@ -102,6 +102,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 
 protected:
     ScanConfig m_config;
@@ -129,6 +130,11 @@ SCANNER_STATUS Scanner_test::GetStatus() {
 ScanStatistics Scanner_test::GetStatistics() {
     ScanStatistics scanStatistics;
     return scanStatistics;
+}
+
+ErrRecorder Scanner_test::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
 }
 static unique_ptr<Scanner> CreateScanInst_Stub (void* obj, ScanConfig scanConfig) {
     ScanConfig xx;

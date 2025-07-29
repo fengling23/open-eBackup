@@ -32,6 +32,7 @@
 #include "taskmanager/externaljob/AppProtectJobHandler.h"
 #include "message/tcp/CSocket.h"
 #include "common/Utils.h"
+#include "host/ConnectivityManager.h"
 
 using namespace AppProtect;
 
@@ -149,8 +150,20 @@ void DmeRestClient::RefreshDmeAddrOrder(const std::vector<mp_string>& srcDmeIpLi
     dstDmeIpList.resize(srcDmeIpList.size());
     int start = 0;
     int end = dstDmeIpList.size();
+#ifdef LINUX
+    if (m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT_NO_BRAND ||
+        m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT_CYBER_ENGINE ||
+        m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT) {
+        dstDmeIpList = srcDmeIpList;
+        return;
+    }
+#endif
+    std::vector<mp_string> connectIP =
+            ConnectivityManager::GetInstance().GetConnectedIps(srcDmeIpList, m_dmePort);
+    
+    std::set<mp_string> connectIPSet(connectIP.begin(), connectIP.end());
     for (const auto& ip : srcDmeIpList) {
-        if (IsDmeIpValid(ip)) {
+        if (connectIPSet.count(ip) > 0) {
             dstDmeIpList[start] = ip;
             ++start;
         } else {
@@ -206,56 +219,6 @@ void DmeRestClient::AdjustMoreProperDmeIpByMainId(const mp_string &mainJobId, co
     ubcIps.insert(ubcIps.begin(), ip);
     m_mainJobDmeIpList[mainJobId] = std::move(ubcIps);
     INFOLOG("Ip %s is change to the first of ubc iplist.", ip.c_str());
-}
-
-mp_bool DmeRestClient::IsDmeIpValid(const mp_string& dmeIp)
-{
-    mp_string ip = dmeIp;
-#ifdef LINUX
-    if (m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT_NO_BRAND ||
-        m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT_CYBER_ENGINE ||
-        m_strDeployType == HOST_ENV_DEPLOYTYPE_HYPERDETECT) {
-        struct hostent *host_entry = nullptr;
-        host_entry = gethostbyname(m_domainName.c_str());
-        if (host_entry == nullptr) {
-            ERRLOG("Get domain:%s ip failed may be network have some problems", dmeIp.c_str());
-            return MP_FALSE;
-        }
-        ip = inet_ntoa(*((struct in_addr*)
-                        host_entry->h_addr_list[0]));
-        DBGLOG("Get domain: %s ip: %s.", m_domainName.c_str(), ip.c_str());
-    }
-#endif
-
-    std::vector<mp_string> useLocalIps;
-    if (StaticConfig::IsInnerAgentMainDeploy()) {
-        mp_string agentIp;
-        if (!StaticConfig::GetAgentIp(agentIp)) {
-            COMMLOG(OS_LOG_ERROR, "Get agent ip failed.");
-            return MP_FALSE;
-        }
-        useLocalIps.push_back(agentIp);
-    } else {
-        mp_bool isIpv4;
-        if (CIP::IsIPV4(ip)) {
-            isIpv4 = true;
-        } else if (CIP::IsIPv6(ip)) {
-            isIpv4 = false;
-        } else {
-            ERRLOG("ip address %s is invalid.", ip.c_str());
-            return MP_FALSE;
-        }
-        useLocalIps = isIpv4 ? m_localIpv4List : m_localIpv6List;
-    }
-
-    for (auto localIp : useLocalIps) {
-        if (CSocket::CheckHostLinkStatus(localIp, ip, m_dmePort) == MP_SUCCESS) {
-            INFOLOG("Local ip %s link dst ip %s success.", dmeIp.c_str(), ip.c_str());
-            return MP_TRUE;
-        }
-    }
-    WARNLOG("Can not link dst ip %s.", ip.c_str());
-    return MP_FALSE;
 }
 
 mp_void DmeRestClient::ChangeCertForInternalTask(const HttpReqParam &httpParam, HttpRequest &req)

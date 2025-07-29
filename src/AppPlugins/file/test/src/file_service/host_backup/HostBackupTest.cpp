@@ -16,6 +16,7 @@
 #include "gmock/gmock-actions.h"
 #include "HostBackup.h"
 #include "Backup.h"
+#include "ConcurrentTaskManager.h"
 #include "ScanMgr.h"
 #include "snapshot_provider/LvmSnapshotProvider.h"
 #include "snapshot_provider/LvmSnapshot.h"
@@ -103,6 +104,7 @@ public:
     SCANNER_STATUS EnqueueV2(const std::string& directory) override;
     SCANNER_STATUS GetStatus() override;
     ScanStatistics GetStatistics() override;
+    ErrRecorder QueryFailure() override;
 };
 
 ScanTest::ScanTest(const ScanConfig& scanConfig) : Scanner(scanConfig) {};
@@ -130,6 +132,11 @@ SCANNER_STATUS ScanTest::GetStatus() {
 ScanStatistics ScanTest::GetStatistics() {
     ScanStatistics scanStats {};
     return scanStats;
+}
+
+ErrRecorder ScanTest::QueryFailure() {
+    ErrRecorder errRecorder {};
+    return errRecorder;
 }
 static unique_ptr<Scanner> CreateScanInstStub_Succ(void* obj, const ScanConfig& scanConfig) {
     ScanConfig emptInfo;
@@ -435,6 +442,12 @@ static bool Stub_GetSubVolumes(void* obj,std::string path,
     return true;
 }
 
+static bool AccquireLock_Stub(const std::string& taskId)
+{
+    INFOLOG("AccquireLock stub function get called!");
+    return true;
+}
+
 void HostBackupTest::SetUp()
 {
     INFOLOG("Enter HostBackupTest::SetUp");
@@ -443,12 +456,17 @@ void HostBackupTest::SetUp()
     stub.set(ADDR(JobService, AddNewJob), Stub_AddNewJob_SUCCESS);
     stub.set(PluginUtils::CreateDirectory, StubFunction_TRUE);
     stub.set(ADDR(BasicJob, GetJobInfo), Stub_GetJobInfo_correct_value);
+    stub.set(ADDR(ConcurrentTaskManager,  AccquireLock), AccquireLock_Stub);
+    stub.set(ADDR(ConcurrentTaskManager,  ReleaseLock), AccquireLock_Stub);
     SetUpResourceManagerFunc();
     INFOLOG("Exist HostBackupTest::SetUp");
 }
 
 void HostBackupTest::TearDown()
-{}
+{
+    stub.reset(ADDR(ConcurrentTaskManager,  AccquireLock));
+    stub.reset(ADDR(ConcurrentTaskManager,  ReleaseLock));
+}
 
 void HostBackupTest::SetUpScanFunc()
 {
@@ -532,6 +550,8 @@ TEST_F(HostBackupTest, GetNativeCopyExtendInfo)
     bool result = m_hostBackupJobObj.GetAggCopyExtendInfo(extendInfo);
     EXPECT_EQ(result, true);
 }
+
+
 /*
  * 用例名称:检查分解任务流程
  * 前置条件：无
@@ -545,6 +565,7 @@ TEST_F(HostBackupTest, GenerateSubJob)
     stub.set(ADDR(ScanMgr, CreateScanInst), CreateScanInstStub_Succ);
     stub.set(ADDR(HostBackup, CheckFilePathAndGetSrcFileList), CheckFilePathAndGetSrcFileList_SUCCESS);
     stub.set(PluginUtils::CopyFile, StubFunction_TRUE);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     EXPECT_EQ(m_hostBackupJobObj.GenerateSubJob(), Module::SUCCESS);
     stub.set(ADDR(BasicJob, GetJobInfo), Stub_GetJobInfo_No_protectSubObject);
     EXPECT_EQ(m_hostBackupJobObj.GenerateSubJob(), Module::FAILED);  // 初始化失败
@@ -567,6 +588,7 @@ TEST_F(HostBackupTest, GenerateSubJob_SubVolume)
     stub.set(ADDR(HostBackup, CheckScanRedo), StubFunction_FALSE);
     stub.set(ADDR(HostBackup, WriteScannSuccess), StubFunction_TRUE);
     stub.set(PluginUtils::CopyFile, StubFunction_TRUE);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     m_hostBackupJobObj.m_subVolInfo = {{"1", 1}};
     EXPECT_EQ(m_hostBackupJobObj.GenerateSubJob(), Module::SUCCESS);
 
@@ -778,6 +800,7 @@ TEST_F(HostBackupTest, PostJob)
 TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_COPY_PHASE)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     m_hostBackupJobObj.SetSubJob(std::make_shared<SubJob>(subJob));
@@ -795,6 +818,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_COPY_PHASE)
 TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DELETE_PHASE)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     subJob.jobInfo = "{\"ControlFile\":\"/cache/backup-job/scan/ctrl\","
@@ -812,6 +836,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DELETE_PHASE)
 TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DELETE_PHASE_WITH_delete_)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     subJob.jobInfo = "{\"ControlFile\":\"/cache/backup-job/scan/delete_ctrl\","
@@ -829,6 +854,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DELETE_PHASE_WITH_delete_)
 TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_HARDLINK_PHASE)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     subJob.jobInfo = "{\"ControlFile\":\"/cache/backup-job/scan/ctrl\","
@@ -846,6 +872,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_HARDLINK_PHASE)
 TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DIRMTIME_PHASE)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     subJob.jobInfo = "{\"ControlFile\":\"/cache/backup-job/scan/ctrl\","
@@ -863,6 +890,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_DATACOPY_DIRMTIME_PHASE)
 TEST_F(HostBackupTest, ExecuteSubJob_TEARDOWN_PHASE)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     subJob.jobInfo = "{\"ControlFile\":\"/cache/backup-job/scan/ctrl\","
@@ -880,6 +908,7 @@ TEST_F(HostBackupTest, ExecuteSubJob_TEARDOWN_PHASE)
 TEST_F(HostBackupTest, ExecuteSubJob_TEARDOWN_PHASE_IsAggregate)
 {
     stub.set(ADDR(FS_Backup::BackupMgr, CreateBackupInst), CreateBackupInstStub_Succ);
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     AppProtect::SubJob subJob = GetSubJob();
     stub.set(JsonFileTool::WriteToFile<HostBackupCopy>, StubFunction_TRUE);
     stub.set(ADDR(BasicJob, GetJobInfo), Stub_GetJobInfo_IsAggregate_True);
@@ -1047,6 +1076,7 @@ TEST_F(HostBackupTest, CreateSnapshot)
 TEST_F(HostBackupTest, PrerequisiteJobInner)
 {
     m_hostBackupJobObj.GetBackupJobInfo();
+    stub.set(PluginUtils::IsDirExist, StubFunction_TRUE);
     stub.set(ADDR(HostBackup, SetupCacheFsForBackupJob), Function_True);
     stub.set(ADDR(HostBackup, InitJobInfo), Function_False);
     int ret = m_hostBackupJobObj.PrerequisiteJobInner();
@@ -1183,6 +1213,8 @@ TEST_F(HostBackupTest, FillMonitorScannerVarDetails)
     SCANNER_TASK_STATUS scanTaskStatus = SCANNER_TASK_STATUS::INPROGRESS;
     SubJobStatus::type jobStatus = SubJobStatus::RUNNING;
     string jobLogLabel = "";
+    ScanConfig emptInfo;
+    obj_backup->m_scanner = make_unique<ScanTest>(emptInfo);
     obj_backup->m_scanStatus = SCANNER_STATUS::FAILED;
     obj_backup->FillMonitorScannerVarDetails(scanTaskStatus, jobStatus, jobLogLabel);
     EXPECT_EQ(jobStatus, SubJobStatus::FAILED);
@@ -1254,7 +1286,7 @@ TEST_F(HostBackupTest, CheckCreateSnapshot)
     m_hostBackupJobObj.m_subVolSnapInfoFilePath = "111";
 
     typedef SnapshotResult (*fptr)(LvmSnapshotProvider*, const std::string&, bool);
-    fptr LvmSnapshotProvider_CreateSnapshot = (fptr)((SnapshotResult(LvmSnapshotProvider::*)(const std::string&, bool))&LvmSnapshotProvider::CreateSnapshot);
+    fptr LvmSnapshotProvider_CreateSnapshot = (fptr)((SnapshotResult(LvmSnapshotProvider::*)(const std::string&, bool, const std::string&))&LvmSnapshotProvider::CreateSnapshot);
 
     stub.set(ADDR(BasicJob, GetJobInfo), Stub_GetJobInfo_correct_value);
     m_hostBackupJobObj.GetBackupJobInfo();

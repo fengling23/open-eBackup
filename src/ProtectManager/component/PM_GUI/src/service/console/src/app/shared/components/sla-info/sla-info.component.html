@@ -828,6 +828,14 @@
                         item.qos_id})['name']: '--':'--'}}
                     </lv-form-control>
                 </lv-form-item>
+              <lv-form-item *ngIf="item.qos_id">
+                <lv-form-label>
+                  {{'common_bandwidth_type_label' | i18n}}
+                </lv-form-label>
+                <lv-form-control>
+                  {{item.bandwidthType | textMap:'bandwidthType'}}
+                </lv-form-control>
+              </lv-form-item>
             </ng-container>
             <lv-form-item *ngIf="item.local_storage_type !== 'BasicDisk'&&!isDistributed">
                 <lv-form-label>{{

@@ -1,7 +1,7 @@
 {{- if eq .Values.global.environment "Dorado" }}
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if or (eq $deploytype "d0") (eq $deploytype "d1") (eq $deploytype "d2") (eq $deploytype "d3") (eq $deploytype "d4") (eq $deploytype "d6") (eq $deploytype "d9") }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11")}}
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:

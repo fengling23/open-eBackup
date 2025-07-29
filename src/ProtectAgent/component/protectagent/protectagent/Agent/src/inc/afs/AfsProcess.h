@@ -132,6 +132,7 @@ public:
 
     // afs内部回调读取数据的函数
     static int64 ReadDeviceCallback(AFS_HANDLE handle, char *buf, int64 offset, int32 len);
+    std::string GetBitmapFile(const DiskHandleInfo &info, AfsBitmapType type);
 
 private:
     int32_t RemoveDiskBitMapFile();
@@ -150,7 +151,6 @@ private:
     std::string BuildDiskFreeBitmapFile(const DiskHandleInfo &info);
     std::string BuildDiskFilterBitmapFile(const DiskHandleInfo &info);
     std::string BuildDiskTmpBitmapFile(const DiskHandleInfo &info);
-    std::string GetBitmapFile(const DiskHandleInfo &info, AfsBitmapType type);
 
     int32_t SaveDirtyRangeToFile(char **ppBitmapBuf, int64_t *bufSize, AfsBitmapType type);
 

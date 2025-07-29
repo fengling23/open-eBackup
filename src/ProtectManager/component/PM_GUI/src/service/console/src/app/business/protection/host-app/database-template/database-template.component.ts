@@ -26,6 +26,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -140,6 +141,8 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
   tpopsVersionTpl: TemplateRef<any>;
   @ViewChild('specialVersionTpl', { static: true })
   specialVersionTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -447,6 +450,20 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       connectivityTest: {
         id: 'connectivityTest',
         divide: true,
@@ -628,6 +645,27 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
           type: 'search',
           filterMode: 'contains'
         }
+      },
+      {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label'),
+        filter: includes(
+          [
+            DataMap.Resource_Type.ActiveDirectory.value,
+            DataMap.Resource_Type.volume.value
+          ],
+          this.configParams.activeIndex
+        )
+          ? {
+              type: 'search',
+              filterMode: 'contains'
+            }
+          : null
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
       },
       {
         key: 'directory',
@@ -968,6 +1006,16 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
           config: this.dataMapService.toArray('copyDataSanclient')
         }
       },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        filter: {
+          type: 'search',
+          filterMode: 'contains'
+        }
+      },
       // 新增标签
       {
         key: 'labelList',
@@ -1012,6 +1060,7 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
               includes(this.configParams.tableOpts, opt.id) &&
               !includes(
                 [
+                  'modifyUser',
                   'modifyProtect',
                   'recovery',
                   'rescan',
@@ -1379,6 +1428,28 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };
 
+    if (
+      includes(
+        [
+          DataMap.Resource_Type.AntDB.value,
+          DataMap.Resource_Type.ActiveDirectory.value,
+          DataMap.Resource_Type.saponoracleDatabase.value,
+          DataMap.Resource_Type.Exchange.value,
+          DataMap.Resource_Type.tidbCluster.value,
+          DataMap.Resource_Type.OceanBaseCluster.value
+        ],
+        this.configParams.activeIndex
+      )
+    ) {
+      assign(params, {
+        queryDependency: true
+      });
+    } else {
+      assign(params, {
+        queryAgents: true
+      });
+    }
+
     const defaultConditions = this.getDefaultConditions();
 
     if (!isEmpty(filters.conditions_v2)) {
@@ -1403,8 +1474,18 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
       }
 
       // environment中的过滤条件需要单独处理
-      const { environmentName, environmentEndpoint, ...rest } = conditionsTemp;
+      const {
+        environmentName,
+        environmentEndpoint,
+        customAgentId,
+        ...rest
+      } = conditionsTemp;
       const environmentCondition = {};
+      if (customAgentId) {
+        assign(environmentCondition, {
+          uuid: customAgentId
+        });
+      }
       if (environmentName) {
         assign(environmentCondition, {
           name: environmentName
@@ -1444,6 +1525,7 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
             this.formatData(item);
             this.formatCustomData(item);
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })
@@ -1927,11 +2009,6 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
           linkStatus: item.extendInfo?.linkStatus
         });
         break;
-      case DataMap.Resource_Type.OceanBaseCluster.value:
-        assign(item, {
-          authorizedUser: item?.username
-        });
-        break;
       case DataMap.Resource_Type.informixService.value:
         assign(item, {
           logBackup: item.extendInfo?.logBackup
@@ -1959,11 +2036,6 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
           linkStatus: item.extendInfo?.linkStatus,
           parentName: item.environment?.name,
           version: item.extendInfo?.antdb_version
-        });
-        break;
-      case DataMap.Resource_Type.tidbCluster.value:
-        assign(item, {
-          authorizedUser: item.extendInfo?.owner
         });
         break;
       case DataMap.Resource_Type.tidbTable.value:

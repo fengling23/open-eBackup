@@ -23,12 +23,13 @@ public interface ICopyIndexService {
     /**
      * 创建索引任务
      *
-     * @param copyBo 副本对象
+     * @param copy 副本对象
      * @param requestId 请求id
      * @param indexedMode 建索引方式
+     * @param agents 客户端
      * @return 副本索引任务对象
      */
-    CopyIndexTask createIndexTask(CopyBo copyBo, String requestId, String indexedMode);
+    CopyIndexTask createIndexTask(CopyBo copy, String requestId, String indexedMode, String agents);
 
     /**
      * 删除资源索引任务

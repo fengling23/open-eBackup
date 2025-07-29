@@ -33,6 +33,8 @@ export class DatabaseComponent implements OnInit {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'sla_name',
         'sla_compliance',

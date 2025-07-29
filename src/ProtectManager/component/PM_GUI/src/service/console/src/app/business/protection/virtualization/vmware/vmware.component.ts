@@ -60,6 +60,7 @@ import { switchMap, takeUntil } from 'rxjs/operators';
 import { EnvironmentInfoComponent } from './environment-info/environment-info.component';
 import { RegisterVmComponent } from './register-vm/register-vm.component';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-vmware',
@@ -125,7 +126,8 @@ export class VmwareComponent implements OnInit, OnDestroy {
     private cookieService: CookieService,
     public globalService: GlobalService,
     private cdr: ChangeDetectorRef,
-    public virtualScroll: VirtualScrollService
+    public virtualScroll: VirtualScrollService,
+    private protectService: ProtectService
   ) {}
 
   ngOnDestroy() {
@@ -205,6 +207,18 @@ export class VmwareComponent implements OnInit, OnDestroy {
         permission: OperateItems.RescanVirtualizationPlatform,
         label: this.i18n.get('common_rescan_label'),
         onClick: () => this.rescanEnv()
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !this.treeSelection.length,
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(this.treeSelection[0])
+            .subscribe(() => this.getTreeData());
+        }
       },
       {
         id: 'modifyRegister',
@@ -506,7 +520,7 @@ export class VmwareComponent implements OnInit, OnDestroy {
   }
 
   getResourceIcon(node) {
-    const nodeResource = find(
+    const nodeResource: any = find(
       DataMap.Resource_Type,
       item => item.value === node.sub_type
     );
@@ -517,7 +531,7 @@ export class VmwareComponent implements OnInit, OnDestroy {
     ) {
       return 'aui-icon-vCenter-offine';
     }
-    return nodeResource['icon'] + '';
+    return `${nodeResource.icon}`;
   }
 
   nodeCheck(e) {

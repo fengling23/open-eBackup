@@ -21,10 +21,11 @@ from common.common import get_local_ips
 from common.const import RepositoryName, RepositoryDataTypeEnum
 from common.parse_parafile import ParamFileUtil
 from common.util.check_user_utils import check_os_user
+from common.util.cmd_utils import get_livemount_path
 from mongodb import LOGGER
 from mongodb.comm.const import ParamField, ROLE_MAP, MongoRolesStatus, LOG_DIRECTORY
 from mongodb.comm.mongo_executor import DB
-from mongodb.comm.utils import get_base_nodes_info
+from mongodb.comm.utils import get_base_nodes_info, parse_backup_path
 from mongodb.param import BaseParam
 
 
@@ -70,7 +71,7 @@ class RestoreParam(BaseParam):
         copy_list = self.get_all_copy()
         for copy in copy_list:
             copy_type = copy.get(ParamField.TYPE.value, "")
-            LOGGER.info("Func get copy id cop type: %s", copy_type)
+            LOGGER.info(F"Func get copy id cop type: {copy_type}.")
             if copy_type == ParamField.S3_ARCHIVE.value or copy_type == ParamField.TAPE_ARCHIVE.value:
                 extend_dict = copy.get("extendInfo", {})
                 copy_id = extend_dict.get("extendInfo", {}).get("copy_id")
@@ -93,10 +94,11 @@ class RestoreParam(BaseParam):
 
     def get_restore_repository_dict(self):
         copy = self.get_copy()
-        return ParamFileUtil.parse_backup_path(copy.get(ParamField.REPOSITORIES, []))
+        return parse_backup_path(copy.get(ParamField.REPOSITORIES, []))
 
     def get_data_path(self):
-        return self.repositories_map.get(RepositoryName.DATA_REPOSITORY)
+        data_repository = self.repositories_map.get(RepositoryName.DATA_REPOSITORY)
+        return get_livemount_path(self.job_id, data_repository[0])
 
     def get_data_repo(self):
         for repo in self.repositories:
@@ -108,10 +110,12 @@ class RestoreParam(BaseParam):
         return self.repositories_map.get(RepositoryName.CACHE_REPOSITORY)
 
     def get_log_path(self):
-        return self.repositories_map.get(RepositoryName.LOG_REPOSITORY)
+        log_repository = self.repositories_map.get(RepositoryName.LOG_REPOSITORY)
+        return get_livemount_path(self.job_id, log_repository[0])
 
     def get_meta_path(self):
-        return self.repositories_map.get(RepositoryName.META_REPOSITORY)
+        meta_repository = self.repositories_map.get(RepositoryName.META_REPOSITORY)
+        return get_livemount_path(self.job_id, meta_repository[0])
 
     def get_sub_job_name(self):
         return self.sub_job.get(ParamField.JOB_NAME, "")
@@ -366,7 +370,7 @@ class RestoreParam(BaseParam):
         try:
             yield mongo
         except Exception as ex:
-            LOGGER.error("Job id: %s, create db command failed, uri: %s.", self.job_id, host_url)
+            LOGGER.error(f"Job id: {self.job_id}, create db command failed, uri: {host_url}.")
             raise ex
         finally:
             mongo.close()
@@ -419,8 +423,7 @@ class RestoreParam(BaseParam):
                         {target.get("shardInstanceName"): target.get("shardInstanceName") + "/" + target.get(
                             "hostUrl")})
         if len(tmp_shard_info) != len(shard_info):
-            LOGGER.warn("Tmp shard info: %s ,shard info length: %s are different.", len(tmp_shard_info),
-                        len(shard_info))
+            LOGGER.warn(f"Tmp shard info: {len(tmp_shard_info)}, shard info length: {len(shard_info)} are different.")
             return {}
         return shard_info
 
@@ -452,10 +455,10 @@ class RestoreParam(BaseParam):
                 if repositorie.get(ParamField.REPOSITORY_TYPE) == RepositoryDataTypeEnum.LOG_REPOSITORY:
                     copie_dir = repositorie.get(ParamField.PATH)[0]
                     copy_id = copie_dir.split("/")[-1]
-                    LOGGER.info("Oplog copy dir is %s, copy_id: %s, job id: %s.", copie_dir, copy_id, self.job_id)
+                    LOGGER.info(f"Oplog copy dir is {copie_dir}, copy_id: {copy_id}, job id: {self.job_id}.")
                     copy_path = os.path.join(copie_dir, LOG_DIRECTORY, copy_id)
                     sorted_oplog_copie_dirs.append(copy_path)
-        LOGGER.info("Job: %s, Sorted oplog copy dirs: %s ", self.job_id, sorted_oplog_copie_dirs)
+        LOGGER.info(f"Job: {self.job_id}, Sorted oplog copy dirs: {sorted_oplog_copie_dirs}.")
         return sorted_oplog_copie_dirs
 
     def get_mongo_bin_path(self, bin_path_type, mongo_tool, node):
@@ -464,3 +467,13 @@ class RestoreParam(BaseParam):
             return mongo_bin_dir + ParamField.FORWARD_SLASH + mongo_tool
         else:
             return mongo_tool
+
+    def get_original_auth_type(self):
+        try:
+            extend_info = self.copies[0].get("protectEnv").get("nodes")[0].get("extendInfo")
+            first_node_info = json.loads(extend_info.get("clusterNodes"))[0]
+            parsed = json.loads(first_node_info.get("parsed"))
+            authorization = parsed.get("security").get("authorization")
+        except Exception:
+            return ""
+        return authorization

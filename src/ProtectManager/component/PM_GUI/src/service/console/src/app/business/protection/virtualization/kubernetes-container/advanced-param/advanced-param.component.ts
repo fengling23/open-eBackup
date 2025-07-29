@@ -15,15 +15,15 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { DataMap, I18NService, ProtectedResourceApiService } from 'app/shared';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
-  isArray,
-  isString,
   assign,
+  each,
   filter,
   includes,
-  reject,
+  isArray,
   isEmpty,
-  each,
-  map
+  isString,
+  map,
+  reject
 } from 'lodash';
 import { Subject } from 'rxjs';
 

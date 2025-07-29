@@ -1,34 +1,34 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonBackupJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonBackupJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonBackupService.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonBackupService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonCancelLivemountJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonCancelLivemountJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonDBJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonDBJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonDelCopyJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonDelCopyJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonLivemountJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonLivemountJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonRestoreJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonRestoreJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\ReportJobDetailHandler.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\ReportJobDetailHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonCheckCopyJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonCheckCopyJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\..\plugins\database\src\applications\general\CommonInstantRestoreJob.cpp">
+    <ClCompile Include="..\..\..\..\..\AppPlugins\database\src\applications\general\CommonInstantRestoreJob.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

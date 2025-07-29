@@ -89,4 +89,12 @@ public interface EnvironmentProvider extends DataProtectionProvider<String> {
      */
     default void remove(ProtectedEnvironment environment) {
     }
+
+    /**
+     * 扫描后置处理
+     *
+     * @param environment 环境
+     * @param resourceList 扫描的资源
+     */
+    default void scanPostHandle(ProtectedEnvironment environment, List<ProtectedResource> resourceList) {}
 }

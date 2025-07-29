@@ -13,7 +13,7 @@ Get running environment
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if eq $deploytype "d9" }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -774,10 +774,7 @@ spec:
                   apiVersion: v1
                   fieldPath: metadata.name
             - name: DEPLOY_TYPE
-              valueFrom:
-                configMapKeyRef:
-                  name: common-conf
-                  key: deploy_type
+              value: d2
             - name: ENVIRONMENT
               value: {{ $environment }}
             - name: PGSSLROOTCERT
@@ -994,10 +991,7 @@ spec:
             - name: COMPONENT_NAME
               value: protectengine-e
             - name: DEPLOY_TYPE
-              valueFrom:
-                configMapKeyRef:
-                  name: common-conf
-                  key: deploy_type
+              value: d2
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container

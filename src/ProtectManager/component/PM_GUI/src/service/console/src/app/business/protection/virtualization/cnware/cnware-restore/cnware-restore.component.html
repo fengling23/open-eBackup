@@ -115,7 +115,7 @@
                 <lv-form-label lvRequired>
                     {{'protection_target_storage_pool_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_target_pool_help_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -173,7 +173,7 @@
             <lv-form-label>
                 {{'protection_startup_network_adaptor_label' | i18n}}
                 <i lv-icon="aui-icon-help" [lv-tooltip]="networkHelpLabel" lvTooltipPosition="rightTop"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-switch formControlName="openInterface"></lv-switch>
@@ -230,7 +230,7 @@
                     <lv-form-label>{{'common_restore_before_copy_verify_label' | i18n}}
                         <i lv-icon="aui-icon-help"
                             lv-tooltip="{{'protect_hcs_restore_before_copy_verify_label' | i18n}}"
-                            lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                            lvTooltipPosition="rightTop"  class="configform-constraint"
                             lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
@@ -308,7 +308,7 @@
 
 <ng-template #targetIpHeaderTpl>
     <i style="margin-left:4px;margin-top:-2px;" lv-icon="aui-icon-help"
-        lv-tooltip="{{'protection_nutanix_target_ip_tip_label' | i18n}}" lvTooltipTheme="light" lvColorState='true'></i>
+        lv-tooltip="{{'protection_nutanix_target_ip_tip_label' | i18n}}"  lvColorState='true'></i>
 </ng-template>
 
 <ng-template #targetIpTpl let-item>
@@ -335,7 +335,7 @@
     <div class="custom-icon cnware-help">
         <i lv-icon="aui-icon-help"
             lv-tooltip="{{(isDiskRestore ? 'protection_cnware_new_disk_name_help_label' : 'protection_target_pool_help_label') | i18n}}"
-            lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+            lvTooltipPosition="rightTop"  lvColorState='true'></i>
     </div>
 </ng-template>
 

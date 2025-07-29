@@ -20,6 +20,7 @@ import openbackup.data.access.framework.servitization.entity.VpcInfoEntity;
 import openbackup.data.access.framework.servitization.service.IVpcService;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
+import openbackup.data.protection.access.provider.sdk.copy.DeleteCopyTask;
 import openbackup.data.protection.access.provider.sdk.livemount.LiveMountCancelTask;
 import openbackup.data.protection.access.provider.sdk.livemount.LiveMountCreateTask;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceConstants;
@@ -27,6 +28,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.resource.model.AgentTypeEnum;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.data.protection.access.provider.sdk.verify.CopyVerifyTask;
+import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
 import openbackup.system.base.util.OpServiceUtil;
 
@@ -70,14 +72,17 @@ public class OpServiceHelper {
         }
         if (OpServiceUtil.isHcsService() && CollectionUtils.isNotEmpty(agentEndpoints)) {
             return agentEndpoints.stream()
-                .map(Endpoint::getId)
-                .map(resUuid -> resourceService.getBasicResourceById(false, resUuid))
-                .filter(protectedResource -> ResourceTypeEnum.HOST.getType().equals(protectedResource.get().getType())
-                    && AgentTypeEnum.EXTERNAL_AGENT.getValue()
-                    .equals(protectedResource.get().getExtendInfoByKey(ResourceConstants.AGENT_TYPE_KEY)))
-                .map(protectedResource -> protectedResource.get().getExtendInfoByKey(ResourceConstants.VPC_ID))
-                .filter(vpcId -> StringUtils.isNotBlank(vpcId))
-                .collect(Collectors.toSet());
+                    .map(Endpoint::getId)
+                    .map(resUuid -> resourceService.getBasicResourceById(false, resUuid))
+                    .filter(protectedResource -> ResourceTypeEnum.HOST.getType()
+                            .equals(protectedResource.get().getType())
+                            && AgentTypeEnum.EXTERNAL_AGENT.getValue()
+                                    .equals(protectedResource.get()
+                                            .getExtendInfoByKey(ResourceConstants.AGENT_TYPE_KEY)))
+                    .map(protectedResource -> protectedResource.get()
+                            .getExtendInfoByKey(ResourceConstants.VPC_ID))
+                    .filter(vpcId -> StringUtils.isNotBlank(vpcId))
+                    .collect(Collectors.toSet());
         }
         return new HashSet<>();
     }
@@ -89,17 +94,11 @@ public class OpServiceHelper {
      */
     public void injectVpcInfo(BackupTask backupTask) {
         log.info("BackUp check is need vpcInfo:uuid={},subType={},jobId={}", backupTask.getProtectObject().getUuid(),
-            backupTask.getProtectObject().getSubType(), backupTask.getTaskId());
-        Set<String> vpcIds = getVpcInfo(backupTask.getAdvanceParams(), backupTask.getAgents());
-        if (CollectionUtils.isNotEmpty(vpcIds)) {
-            log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
-            // hcs场景，userId就是projectId
-            List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
-            Map<String, String> advanceParams = Optional.ofNullable(backupTask.getAdvanceParams())
-                .orElse(new HashMap<>());
-            advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
-            backupTask.setAdvanceParams(advanceParams);
-        }
+                backupTask.getProtectObject().getSubType(), backupTask.getTaskId());
+        Map<String, String> taskAdvanceParams = backupTask.getAdvanceParams();
+        List<Endpoint> agents = backupTask.getAgents();
+        Optional<Map<String, String>> mapOptional = getVpcParams(taskAdvanceParams, agents);
+        mapOptional.ifPresent(backupTask::setAdvanceParams);
     }
 
     /**
@@ -109,15 +108,36 @@ public class OpServiceHelper {
      */
     public void injectVpcInfoForRestore(RestoreTask restoreTask) {
         log.info("Restore check is need vpcInfo:jobId={}", restoreTask.getTaskId());
-        Set<String> vpcIds = getVpcInfo(restoreTask.getAdvanceParams(), restoreTask.getAgents());
-        if (CollectionUtils.isNotEmpty(vpcIds)) {
-            log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
-            List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
-            Map<String, String> advanceParams = Optional.ofNullable(restoreTask.getAdvanceParams())
-                .orElse(new HashMap<>());
-            advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
-            restoreTask.setAdvanceParams(advanceParams);
+        Map<String, String> taskAdvanceParams = restoreTask.getAdvanceParams();
+        List<Endpoint> agents = restoreTask.getAgents();
+        Optional<Map<String, String>> mapOptional = getVpcParams(taskAdvanceParams, agents);
+        mapOptional.ifPresent(restoreTask::setAdvanceParams);
+    }
+
+    /**
+     * injectVpcInfoForRestore
+     *
+     * @param deleteTask restoreTask
+     */
+    public void injectVpcInfoForDelete(DeleteCopyTask deleteTask) {
+        log.info("Delete check is need vpcInfo: jobId= {}", deleteTask.getTaskId());
+        Map<String, String> taskAdvanceParams = deleteTask.getAdvanceParams();
+        List<Endpoint> agents = deleteTask.getAgents();
+        Optional<Map<String, String>> mapOptional = getVpcParams(taskAdvanceParams, agents);
+        mapOptional.ifPresent(deleteTask::setAdvanceParams);
+    }
+
+    private Optional<Map<String, String>> getVpcParams(Map<String, String> taskAdvanceParams, List<Endpoint> agents) {
+        Set<String> vpcIds = getVpcInfo(taskAdvanceParams, agents);
+        if (VerifyUtil.isEmpty(vpcIds)) {
+            return Optional.empty();
         }
+        log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
+        List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
+        Map<String, String> advanceParams = Optional.ofNullable(taskAdvanceParams)
+                .orElse(new HashMap<>());
+        advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
+        return Optional.of(advanceParams);
     }
 
     /**
@@ -132,7 +152,7 @@ public class OpServiceHelper {
             log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
             List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
             Map<String, Object> advanceParams = Optional.ofNullable(liveMountCreateTask.getAdvanceParams())
-                .orElse(new HashMap<>());
+                    .orElse(new HashMap<>());
             advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
             liveMountCreateTask.setAdvanceParams(advanceParams);
         }
@@ -150,7 +170,7 @@ public class OpServiceHelper {
             log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
             List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
             Map<String, Object> advanceParams = Optional.ofNullable(liveMountCancelTask.getAdvanceParams())
-                .orElse(new HashMap<>());
+                    .orElse(new HashMap<>());
             advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
             liveMountCancelTask.setAdvanceParams(advanceParams);
         }
@@ -163,13 +183,9 @@ public class OpServiceHelper {
      */
     public void injectVpcInfoForCopyVerify(CopyVerifyTask task) {
         log.info("copyVerify check need vpcInfo:taskId={}", task.getTaskId());
-        Set<String> vpcIds = getVpcInfo(task.getAdvanceParams(), task.getAgents());
-        if (CollectionUtils.isNotEmpty(vpcIds)) {
-            log.info("vpcIds={}", StringUtils.join(vpcIds, ","));
-            List<VpcInfoEntity> vpcInfoEntities = vpcService.getVpcByVpcIds(vpcIds);
-            Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
-            advanceParams.put(VPC_INFO, JSON.toJSONString(vpcInfoEntities));
-            task.setAdvanceParams(advanceParams);
-        }
+        Map<String, String> taskAdvanceParams = task.getAdvanceParams();
+        List<Endpoint> agents = task.getAgents();
+        Optional<Map<String, String>> mapOptional = getVpcParams(taskAdvanceParams, agents);
+        mapOptional.ifPresent(task::setAdvanceParams);
     }
 }

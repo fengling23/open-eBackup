@@ -853,6 +853,7 @@
   "file_plugin_host_restore_data_start_label": "开始恢复文件集。",
   "file_plugin_host_restore_scan_data_completed_label": "文件集数据扫描完成。待恢复{0}个目录，{1}个文件，{2}数据。",
   "file_plugin_host_livemount_execute_script_failed": "执行即时挂载脚本失败。",
+  "file_plugin_host_restore_no_space_label": "恢复目标位置空间不足。",
   "file_plugin_report_failure_record_file_label": "失败文件列表存放于客户端目录：{0}",
   "file_plugin_host_livemount_cifs_mountinfo_label": "即时挂载共享信息。使用命令：net use {mount_driver} {0} 在Windows主机手动挂载。",
   "file_plugin_volume_backup_volume_not_mounted_warning_label": "卷{0}未被挂载，将无法执行即时挂载、索引及细粒度恢复操作。",
@@ -1505,11 +1506,17 @@
   "dee_restore_job_reach_limit_label": "当前文件级恢复任务并发数达到系统上限（{0}）。",
   "job_log_e6000_backup_failed_to_full_label": "由于上次备份任务失败，本次任务将执行全量备份。",
   "dme_enable_secondary_filesystem_protection_failed_label": "文件系统启用从资源保护失败，远程复制Pair ID：{0}。建议：请登录DeviceManager，选择“数据保护 > 保护对象 > 命名空间/Dtree”，在“远程复制Pair”页签对应资源所在行，单击“更多 > 启用从资源保护。",
-  "dee_restore_job_reach_limit_label": "当前文件级恢复任务并发数达到系统上限（{0}）。",
   "job_log_update_ntp_config_job_start_label": "开始更新NTP配置。",
   "job_log_update_ntp_config_job_success_label": "更新NTP配置成功。",
   "job_log_node_update_ntp_config_job_fail_label": "节点（{0}）更新NTP配置失败。",
   "job_log_update_ntp_config_job_fail_label": "更新NTP配置失败。",
   "job_log_rollback_update_ntp_config_job_success_label": "回退NTP配置成功。",
-  "job_log_rollback_update_ntp_config_job_fail_label": "回退NTP配置失败。"
+  "job_log_rollback_update_ntp_config_job_fail_label": "回退NTP配置失败。",
+  "k8s_pvc_pre_registered_image_name_illegal_label": "已注册的CSI集群的镜像名称{0}不合法，需要重新注册。",
+  "job_log_modify_ip_success_label": "对资源（{0}）执行保护成功。",
+  "job_log_modify_ip_fail_label": "对资源（{0}）执行保护失败。",
+  "job_log_agent_start_check_host_modification_label": "开始更新前检查。",
+  "job_log_agent_start_check_host_modification_not_modified_label": "检查通过。",
+  "job_log_agent_start_check_host_modification_modified_label": "检查到存在文件MD5值发生改变。",
+  "job_log_agent_failed_check_host_modification_modified_label": "执行检查任务失败。"
 }

@@ -49,6 +49,8 @@ export class SQLServerComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'nodeIpAddress',
         'version',
@@ -56,6 +58,7 @@ export class SQLServerComponent implements OnInit, OnDestroy {
         'sla_compliance',
         'sla_status',
         'protectionStatus',
+        'authorizedUser',
         'operation'
       ],
       tableOpts: [
@@ -73,6 +76,8 @@ export class SQLServerComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'sla_name',
         'sla_compliance',
@@ -94,6 +99,8 @@ export class SQLServerComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'clusterOrHostName',
         'ownedInstance',
         'sla_name',

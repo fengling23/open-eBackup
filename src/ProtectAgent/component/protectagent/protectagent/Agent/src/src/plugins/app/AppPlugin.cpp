@@ -192,6 +192,7 @@ Others       :------------------------------------------------------------- */
 mp_int32 AppPlugin::QueryFreezeState(CRequestMsg& req, CResponseMsg& rsp)
 {
     (mp_void)req;
+    COMMLOG(OS_LOG_INFO, "Begin to freeze state.");
     mp_int32 iRet;
     mp_int32 iFreezeState = DB_UNFREEZE;
     iRet = m_app.QueryFreezeState(iFreezeState);

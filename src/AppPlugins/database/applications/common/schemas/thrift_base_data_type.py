@@ -11,6 +11,10 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+"""
+定义Thrift文件ApplicationProtectBaseDataType.thrift中的数据结构
+"""
+
 from enum import Enum
 from typing import List
 

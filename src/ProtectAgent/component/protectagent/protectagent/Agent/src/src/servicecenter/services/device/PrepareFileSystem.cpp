@@ -18,6 +18,7 @@
 #include "message/tcp/CSocket.h"
 #include "securecom/RootCaller.h"
 #include "host/host.h"
+#include "host/ConnectivityManager.h"
 #include "common/Utils.h"
 #include "common/CSystemExec.h"
 #include "securecom/SecureUtils.h"
@@ -59,6 +60,7 @@ namespace {
     const mp_string MOUNT_PROTOCOL_CIFS = "cifs";
     const mp_string MOUNT_PROTOCOL_DATATURBO = "dataturbo";
     const mp_string MOUNT_PROTOCOL_FILECLIENT = "FileClient";
+    mp_string lastMountPublicPath = MOUNT_PUBLIC_PATH;
     static std::map<mp_string, mp_string> G_ProtocolTypePortMap = {
         {MOUNT_PROTOCOL_NFS, "111"},
         {MOUNT_PROTOCOL_CIFS, "445"},
@@ -68,39 +70,58 @@ namespace {
 
 mp_string PrepareFileSystem::GetMountPublicPath()
 {
-#ifdef WIN32
     mp_string mountPublicPath = "";
     if (CConfigXmlParser::GetInstance().GetValueString(CFG_MOUNT_SECTION,
-        CFG_WIN_MOUNT_PUBLIC_PATH, mountPublicPath) != MP_SUCCESS || mountPublicPath == "") {
-        WARNLOG("Failed to get CFG_WIN_MOUNT_PUBLIC_PATH.");
-        mountPublicPath = MOUNT_PUBLIC_PATH;
+        CFG_MOUNT_PUBLIC_PATH, mountPublicPath) != MP_SUCCESS) {
+        WARNLOG("Failed to get CFG_MOUNT_PUBLIC_PATH.");
+        return MOUNT_PUBLIC_PATH;
     }
-    if (!mountPublicPath.empty() && mountPublicPath.back() != '\\') {
-        mountPublicPath += "\\";
+
+    // mountPublicPath与上次或者与默认相同，则不进行校验，提高性能
+    if (mountPublicPath == MOUNT_PUBLIC_PATH || mountPublicPath == lastMountPublicPath) {
+        INFOLOG("Mount public path is same as the last time or the default, the path is %s.", mountPublicPath.c_str());
+        return mountPublicPath;
     }
+
+#ifdef WIN32
+    CheckSystemDiskForMountPath(mountPublicPath);
+#endif
+
+    INFOLOG("mountPublicPath is %s.", mountPublicPath.c_str());
+    // 更新lastMountPublicPath
+    lastMountPublicPath = mountPublicPath;
+    return mountPublicPath;
+}
+
+#ifdef WIN32
+// 针对PE系统的系统盘盘符为X的情况进行特殊处理
+mp_void PrepareFileSystem::CheckSystemDiskForMountPath(mp_string &mountPublicPath)
+{
     INFOLOG("mountPublicPath from cfg file: %s.", mountPublicPath.c_str());
     if (CMpFile::DirExist(mountPublicPath.c_str())) {
         // 路径存在则直接使用
-        return mountPublicPath;
+        INFOLOG("mountPublicPath is exist, no need to check.");
+        return;
     }
     // 路径不存在，检查对应盘符是否存在，否则转为系统盘符再使用
     mp_string targetDiskName = mountPublicPath.substr(0, 1);
     targetDiskName = targetDiskName + ":\\";
     if (CMpFile::DirExist(targetDiskName.c_str())) {
         // 盘符存在则直接使用
-        return mountPublicPath;
+        INFOLOG("mountPublicPath DISK %s is exist, no need to check.", targetDiskName.c_str());
+        return;
     }
     // 盘符不存在，先修改为C盘并改为系统盘符后使用
     mountPublicPath[0] = 'C';
     mountPublicPath = GetSystemDiskChangedPathInWin(mountPublicPath);
-    INFOLOG("mountPublicPath is: %s.", mountPublicPath.c_str());
-    return mountPublicPath;
-#else
-    return MOUNT_PUBLIC_PATH;
-#endif
+    mp_int32 iRet = CConfigXmlParser::GetInstance().SetValue(CFG_MOUNT_SECTION,
+        CFG_MOUNT_PUBLIC_PATH, mountPublicPath);
+    if (iRet != MP_SUCCESS) {
+        WARNLOG("Failed to set mountPublicPath to config file after change system disk.");
+    }
+    return;
 }
 
-#ifdef WIN32
 mp_int32 PrepareFileSystem::MountNasFileSystem(
     MountNasParam &mountNasParam, std::vector<mp_string> &successMountPath)
 {
@@ -309,6 +330,29 @@ EXTER_ATTACK mp_int32 PrepareFileSystem::MountFileClientSystem(
 }
 #endif
 
+std::mutex PrepareFileSystem::m_checkDataturboLinkMtx;
+std::condition_variable PrepareFileSystem::m_pnCond;
+std::atomic<bool> PrepareFileSystem::m_checkDataturboRunning(false);
+
+void PrepareFileSystem::CheckMountDataturboFsRunning()
+{
+    INFOLOG("Check if exists task check and create dataturbo link");
+    std::unique_lock<std::mutex> lck(m_checkDataturboLinkMtx);
+    while (m_checkDataturboRunning) {
+        m_pnCond.wait(lck);
+        INFOLOG("Wake up and check dataturbo again");
+    }
+    m_checkDataturboRunning = true;
+}
+
+void PrepareFileSystem::CheckMountDataturboFsRelease()
+{
+    std::unique_lock<std::mutex> lck(m_checkDataturboLinkMtx);
+    m_checkDataturboRunning = false;
+    INFOLOG("Notify check and create dataturbo link Release.");
+    m_pnCond.notify_one();
+}
+
 EXTER_ATTACK mp_int32 PrepareFileSystem::CheckAndCreateDataturboLink(const mp_string &storageName,
     const MountNasParam &mountNasParam)
 {
@@ -363,7 +407,37 @@ EXTER_ATTACK mp_int32 PrepareFileSystem::CheckAndCreateDataturboLink(const mp_st
     return MP_SUCCESS;
 }
 
-EXTER_ATTACK mp_int32 PrepareFileSystem::MountDataturboFileSystem(
+mp_string PrepareFileSystem::GeneMountPathForDataturbo(const MountNasParam &mountNasParam)
+{
+    mp_string mountPath = GetMountPublicPath() + mountNasParam.appType + PATH_SEPARATOR + mountNasParam.jobID +
+        PATH_SEPARATOR + mountNasParam.repositoryType + mountNasParam.storagePath;
+#ifdef WIN32
+    DBGLOG("Generate mount path for dataturbo: %s, repo type: %s",
+        mountPath.c_str(), mountNasParam.repositoryType.c_str());
+    // windows场景存在目录名长度限制 与cifs挂载目录名保持一致
+    mp_string linkPath = GetMountPublicPath() + mountNasParam.appType + PATH_SEPARATOR + mountNasParam.jobID +
+        PATH_SEPARATOR + mountNasParam.repositoryType + PATH_SEPARATOR + mountNasParam.storageName;
+    std::hash<std::string> strHash;
+    mp_string hashLinkPath = std::to_string(strHash(linkPath));
+    mountPath = GetMountPublicPath() + hashLinkPath;
+#endif
+    if (!mountNasParam.isFcOn) {
+        // 保证原有逻辑不变
+        mountPath += (PATH_SEPARATOR + "Dataturbo");
+    }
+    return mountPath;
+}
+
+mp_int32 PrepareFileSystem::TryMountDataturboFileSystem(
+    MountNasParam &mountNasParam, std::vector<mp_string> &successMountPath, std::vector<mp_string> &dtbMountPath)
+{
+    CheckMountDataturboFsRunning();
+    mp_int32 iRet = MountDataturboFileSystem(mountNasParam, successMountPath, dtbMountPath);
+    CheckMountDataturboFsRelease();
+    return iRet;
+}
+
+mp_int32 PrepareFileSystem::MountDataturboFileSystem(
     MountNasParam &mountNasParam, std::vector<mp_string> &successMountPath, std::vector<mp_string> &dtbMountPath)
 {
     LOGGUARD("");
@@ -387,38 +461,63 @@ EXTER_ATTACK mp_int32 PrepareFileSystem::MountDataturboFileSystem(
     for (auto &path : mountNasParam.permit.vecPath) {
         subPath = subPath + ":" + path;
     }
-    subPath = subPath.substr(subPath.find_first_of(":") + 1);
-
-    mp_string mountPath = GetMountPublicPath() + mountNasParam.appType + PATH_SEPARATOR + mountNasParam.jobID +
-                          PATH_SEPARATOR + mountNasParam.repositoryType + mountNasParam.storagePath;
-    if (!mountNasParam.isFcOn) {
-        // 保证原有逻辑不变
-        mountPath += (PATH_SEPARATOR + "Dataturbo");
-    }
+    mountNasParam.subPath = subPath.substr(subPath.find_first_of(":") + 1);
+    mp_string mountPath = GeneMountPathForDataturbo(mountNasParam);
     CHECK_FAIL_EX(CheckParamValid(mountPath));
-    ostringstream scriptParam;
-    scriptParam << "storageName=" << storageName << NODE_COLON << "nasFileSystemName=" << mountNasParam.storagePath
-                << NODE_COLON << "mountPath=" << mountPath << NODE_COLON
-                << "repositoryType=" << mountNasParam.repositoryType << NODE_COLON
-                << "runAccount=" << mountNasParam.runAccount << NODE_COLON << "subPath=" << subPath << NODE_COLON
-                << "uid=" << mountNasParam.permit.uid << NODE_COLON << "gid=" << mountNasParam.permit.gid << NODE_COLON
-                << "mode=" << mountNasParam.permit.mode;
-    mp_int32 ret = MP_FAILED;
+    mountNasParam.mountPath = mountPath;
+    mountNasParam.mountReportPath = mountPath;
+    mp_string mountParamStr = GetMountDataturboParama(mountNasParam, storageName);
 #ifndef WIN32
     CRootCaller rootCaller;
-    ret = rootCaller.Exec((mp_int32)ROOT_COMMAND_SCRIPT_MOUNT_DATATURBO_FILESYS, scriptParam.str(), NULL);
+    iRet = rootCaller.Exec((mp_int32)ROOT_COMMAND_SCRIPT_MOUNT_DATATURBO_FILESYS, mountParamStr, NULL);
 #else
-    mountPath = CMpString::StrReplace(mountPath, "/", "\\");
-    ret = SecureCom::SysExecScript(SCRIPT_DATATURBO_MOUNT, scriptParam.str(), NULL);
+    mountNasParam.mountPath = CMpString::StrReplace(mountNasParam.mountPath, "/", "\\");
+    mountNasParam.mountReportPath = CMpString::StrReplace(mountNasParam.mountReportPath, "/", "\\");
+    iRet = SecureCom::SysExecScript(SCRIPT_DATATURBO_MOUNT, mountParamStr, NULL);
 #endif
-    if (ret != MP_SUCCESS) {
+    if (iRet != MP_SUCCESS) {
         WARNLOG("Mount %s Dataturbo filesystem failed!", mountNasParam.storageName.c_str());
         return ERR_MOUNT_DATA_TURBO_FILE_SYSTEM;
     }
-    successMountPath.push_back(mountPath);
-    dtbMountPath.push_back(mountPath + "@" + mountNasParam.storagePath);
-
+    INFOLOG("Mount path is %s, report path is %s.",
+        mountNasParam.mountPath.c_str(), mountNasParam.mountReportPath.c_str());
+    successMountPath.push_back(mountNasParam.mountReportPath);
+    HandleAfterMountSuccess(mountNasParam);
+    dtbMountPath.push_back(mountNasParam.mountReportPath + "@" + mountNasParam.storagePath);
+    INFOLOG("The mountpath is %s, the storagePath is %s", mountPath.c_str(), mountNasParam.storagePath.c_str());
     return MP_SUCCESS;
+}
+
+mp_string PrepareFileSystem::GetMountDataturboParama(MountNasParam &mountNasParam,
+    const mp_string& storageName)
+{
+    mp_string storagePath = mountNasParam.storagePath;
+    INFOLOG("Enter mount dataturbo param, the copy format is %d", mountNasParam.nCopyFormat);
+    // 特殊适配目录格式备份
+    if ((mountNasParam.nCopyFormat != CopyFormatType::type::INNER_SNAPSHOT &&
+        (mountNasParam.repositoryType == "meta" || mountNasParam.repositoryType == "data")) || mountNasParam.repositoryType == "index") {
+        // copy using backup storage directory
+        std::vector<mp_string> vecTokens;
+        CMpString::StrSplitEx(vecTokens, mountNasParam.storagePath, "/");
+        if (vecTokens.empty()) {
+            WARNLOG("Invalid storagePath=%s.", mountNasParam.storagePath.c_str());
+            return "";
+        }
+        storagePath = "/" + vecTokens[0];
+        vecTokens[0] = mountNasParam.mountPath;
+        mountNasParam.mountReportPath = CMpString::StrJoin(vecTokens, PATH_SEPARATOR);
+        DBGLOG("Result Mount Path is %s, storage path is %s, change to %s.",
+            mountNasParam.mountReportPath.c_str(), mountNasParam.storagePath.c_str(), storagePath.c_str());
+    }
+    ostringstream scriptParam;
+    scriptParam << "storageName=" << storageName << NODE_COLON << "nasFileSystemName=" << storagePath
+        << NODE_COLON << "mountPath=" << mountNasParam.mountPath << NODE_COLON
+        << "repositoryType=" << mountNasParam.repositoryType << NODE_COLON
+        << "runAccount=" << mountNasParam.runAccount << NODE_COLON
+        << "subPath=" << mountNasParam.subPath << NODE_COLON
+        << "uid=" << mountNasParam.permit.uid << NODE_COLON << "gid=" << mountNasParam.permit.gid << NODE_COLON
+        << "mode=" << mountNasParam.permit.mode;
+    return scriptParam.str();
 }
 
 mp_string PrepareFileSystem::GetNasMountScriptParama(const MountNasParam &mountNasParam)
@@ -573,6 +672,9 @@ mp_int32 PrepareFileSystem::UmountNasFileSystem(
     }
     vector<mp_string> vecErrMountPath;
     for (mp_string strPath : setMountPath) {
+        if (mp_string::npos != strPath.find("/Dataturbo")) {
+            strPath = GetRealUmountPathFromChain(jobId, strPath);
+        }
         ostringstream scriptParam;
         scriptParam << "umountPath=" << strPath << NODE_COLON << "repositoryType=" << m_umountRepoType << NODE_COLON
         << "repositoryTempDir=" << m_repoTempDir << NODE_COLON << "jobid=" << jobId << NODE_COLON;
@@ -966,6 +1068,7 @@ mp_int32 PrepareFileSystem::WinUmountOperation(const vector<mp_string> &successM
     LOGGUARD("");
     std::map<mp_string, mp_string> mapMountPath;
     for (mp_string strPath : successMountPath) {
+        INFOLOG("The strPath is %s.", strPath.c_str());
         if (!strPath.empty()) {
             EraseMountInfoFromMap(strPath);
             SplitMountPath(strPath, mapMountPath);
@@ -980,10 +1083,13 @@ mp_int32 PrepareFileSystem::WinUmountOperation(const vector<mp_string> &successM
             continue;
         }
 
+        INFOLOG("The WinUmountOperation iter->first is %s, iter->second is %s", iter->first.c_str(),
+            iter->second.c_str());
         mp_string umountPath = iter->second;
         umountPath = CMpString::StrReplace(umountPath, "/", "\\");
         mp_int32 ret = MP_FAILED;
-        if ((mp_string::npos != umountPath.find("\\data\\")) || (mp_string::npos != umountPath.find("\\log\\"))) {
+        if (mp_string::npos != umountPath.find("\\Dataturbo")) {
+            umountPath = GetRealUmountPathFromChain(jobId, umountPath);
             scriptParam << "umountPath=" << umountPath << NODE_COLON;
             ret = SecureCom::SysExecScript(SCRIPT_DATATURBO_UMOUNT, scriptParam.str(), NULL);
         } else {
@@ -997,6 +1103,7 @@ mp_int32 PrepareFileSystem::WinUmountOperation(const vector<mp_string> &successM
             WARNLOG("Umount %s failed.", iter->first.c_str());
         } else {
             INFOLOG("Unmount %s success.", iter->first.c_str());
+            HandleAfterUMountSuccess(jobId, umountPath);
         }
     }
 
@@ -1084,20 +1191,26 @@ void PrepareFileSystem::HandleAfterMountFail(const MountNasParam &mountNasParam,
 
 void PrepareFileSystem::HandleAfterUMountSuccess(const mp_string& jobId, const mp_string& mountPath)
 {
-    JobReleaseMountChainInfo(jobId);
+    JobReleaseMountChainInfo(jobId, mountPath);
 }
 
 MountChainInfo::MountChainInfo(const MountNasParam& mountNasParam)
 {
     repositoryType = mountNasParam.repositoryType;
     protocolType = mountNasParam.protocolType;
-    storageIp = mountNasParam.ip;
     if (G_ProtocolTypePortMap.count(mountNasParam.protocolType) == 0) {
         ERRLOG("unknown mount protocol type %s.", mountNasParam.protocolType.c_str());
         return;
     }
+    if (mountNasParam.protocolType == MOUNT_PROTOCOL_DATATURBO) {
+        storageIps = mountNasParam.vecDataturboIP;
+    } else {
+        storageIps.push_back(mountNasParam.ip);
+    }
     protocolPort = G_ProtocolTypePortMap[mountNasParam.protocolType];
 
+    mountPath = mountNasParam.mountPath;
+    mountReportPath = mountNasParam.mountReportPath;
     sharePath = mountNasParam.storagePath;
 }
 
@@ -1107,8 +1220,9 @@ std::mutex PrepareFileSystem::m_mountChainMapMutex;
 
 void PrepareFileSystem::JobAddMountChainInfo(const mp_string& jobId, const MountChainInfo& mountChainInfo)
 {
-    DBGLOG("Job %s repo %s use ip %s mount.", jobId.c_str(),
-        mountChainInfo.repositoryType.c_str(), mountChainInfo.storageIp.c_str());
+    DBGLOG("Job %s repo %s mount, mountPath %s, reportPath %s.",
+        jobId.c_str(), mountChainInfo.repositoryType.c_str(),
+        mountChainInfo.mountPath.c_str(), mountChainInfo.mountReportPath.c_str());
 
     std::lock_guard<std::mutex> lock(m_mountChainMapMutex);
     if (m_mountChainInfoMap.count(jobId) == 0) {
@@ -1118,20 +1232,65 @@ void PrepareFileSystem::JobAddMountChainInfo(const mp_string& jobId, const Mount
     }
     std::vector<MountChainInfo>& chainSet = m_mountChainInfoMap[jobId];
     for (const MountChainInfo& chain : chainSet) {
-        if (chain.repositoryType == mountChainInfo.repositoryType) {
+        if (chain.repositoryType == mountChainInfo.repositoryType && mountChainInfo.mountPath == chain.mountPath) {
             return;
         }
     }
     chainSet.push_back(mountChainInfo);
 }
 
-void PrepareFileSystem::JobReleaseMountChainInfo(const mp_string& jobId)
+void PrepareFileSystem::JobReleaseMountChainInfo(const mp_string& jobId, const mp_string& mountPath)
 {
     std::lock_guard<std::mutex> lock(m_mountChainMapMutex);
-    if (m_mountChainInfoMap.count(jobId) != 0) {
-        m_mountChainInfoMap.erase(jobId);
+    if (m_mountChainInfoMap.count(jobId) == 0) {
+        DBGLOG("No Job %s exist.", jobId.c_str());
+        return;
     }
-    DBGLOG("Job %s release ip mount.", jobId.c_str());
+    if (mountPath == "") {
+        m_mountChainInfoMap.erase(jobId);
+        INFOLOG("Job %s release ip mount.", jobId.c_str());
+        return;
+    }
+    if (m_mountChainInfoMap[jobId].size() == 0) {
+        DBGLOG("Job %s release.", jobId.c_str());
+        return;
+    }
+    std::vector<MountChainInfo>& mountChains = m_mountChainInfoMap[jobId];
+    for (auto iter = mountChains.begin(); iter != mountChains.end();) {
+        if (iter->mountPath == mountPath) {
+            DBGLOG("Job %s release mountPath %s, report is %s.",
+                jobId.c_str(), mountPath.c_str(), iter->mountReportPath.c_str());
+            iter = mountChains.erase(iter);
+        } else {
+            iter++;
+        }
+    }
+    DBGLOG("Job %s release finish.", jobId.c_str());
+}
+
+mp_string PrepareFileSystem::GetRealUmountPathFromChain(const mp_string& jobId, const mp_string& inputPath)
+{
+    std::lock_guard<std::mutex> lock(m_mountChainMapMutex);
+    if (m_mountChainInfoMap.count(jobId) == 0) {
+        DBGLOG("No Job %s exist.", jobId.c_str());
+        return inputPath;
+    }
+    mp_string mountPath;
+    std::vector<MountChainInfo>& mountChains = m_mountChainInfoMap[jobId];
+    for (const MountChainInfo& chain : mountChains) {
+        DBGLOG("Check mountPath of input path(%s) report (%s) mount(%s) in job(%s).",
+            inputPath.c_str(), chain.mountReportPath.c_str(), chain.mountPath.c_str(), jobId.c_str());
+        if (chain.mountReportPath == inputPath) {
+            mountPath = chain.mountPath;
+            break;
+        }
+    }
+    if (!mountPath.empty()) {
+        DBGLOG("Find mountPath of input path(%s) is %s in job(%s).",
+            inputPath.c_str(), mountPath.c_str(), jobId.c_str());
+        return mountPath;
+    }
+    return inputPath;
 }
 
 bool PrepareFileSystem::IsMountChainGood(const mp_string& jobId)
@@ -1146,34 +1305,20 @@ bool PrepareFileSystem::IsMountChainGood(const mp_string& jobId)
         chainSet = m_mountChainInfoMap[jobId];
     }
 
-    std::shared_ptr<IHttpClient> httpClient = IHttpClient::CreateNewClient();
-    if (httpClient == nullptr) {
-        ERRLOG("Create new http client failed.");
-        return false;
-    }
-
     for (const auto& chainInfo : chainSet) {
-        const mp_string& ip = chainInfo.storageIp;
         const mp_string& port = chainInfo.protocolPort;
         const mp_string& repo = chainInfo.repositoryType;
-        bool good = false;
-        mp_int32 retryTimes = 0;
-        while (retryTimes < COMMON_MID_RETRY_TIMES) {
-            if (httpClient->TestConnectivity(ip, port)) {
-                INFOLOG("Can cennect ip(%s) port(%s).", ip.c_str(), port.c_str());
-                good = true;
-                break;
-            }
-            WARNLOG("Can not cennect ip(%s) port(%s).", ip.c_str(), port.c_str());
-            retryTimes++;
-            DoSleep(COMMON_LOW_RETRY_INTERVAL);
-        }
-
-        if (!good) {
-            ERRLOG("Mount chain ip(%s) port(%s) repo(%s) is not good.", ip.c_str(), port.c_str(), repo.c_str());
+        const auto& ips = chainInfo.storageIps;
+        std::vector<std::string> resultIps = ConnectivityManager::GetInstance().GetConnectedIps(
+            ips, CMpString::SafeStoi(port));
+        if (resultIps.size() > 0) {
+            INFOLOG("Mount chain port(%s) repo(%s) is good, chain ip count %d, connected ip count %d.",
+                port.c_str(), repo.c_str(), ips.size(), resultIps.size());
+        } else {
+            ERRLOG("Mount chain port(%s) repo(%s) is not good, chain ip count %d.",
+                port.c_str(), repo.c_str(), ips.size());
             return false;
         }
-        INFOLOG("Mount chain ip(%s) port(%s) repo(%s) is good.", ip.c_str(), port.c_str(), repo.c_str());
     }
 
     INFOLOG("All mount chain is good.");

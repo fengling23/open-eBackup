@@ -10,10 +10,33 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 
-set -ex
+set -x
 systemtype=$1
 systemtypeage=$2
 packagetype=$3
+
+SYS_NAME=`uname -s`
+SYS_ARCH=`uname -p`
+
+if [ "${SYS_ARCH}" = "x86_64" ]; then
+    cat /etc/*release | grep -i "CentOS release 6.10"
+    os0=$?
+    if [ ${os0} -ne 0 ]; then
+        echo "No support x86_64 os."
+        exit 0
+    fi
+elif [ "${SYS_ARCH}" = "aarch64" ]; then
+    cat /etc/*release | grep -i "CentOS Linux release 7.6"
+    os1=$?
+    cat /etc/*release | grep -i "openEuler release 20.03"
+    os2=$?
+    if [ ${os1} -ne 0 ] && [ ${os2} -ne 0 ]; then
+        echo "No support aarch64 os."
+        exit 0
+    fi
+else
+    echo "Unknown arch ${SYS_ARCH}."
+fi
 
 OUTPUT_CODE_DIR=${WORKSPACE}/output/code
 OUTPUT_DIR_ASAN=${WORKSPACE}/output/finalpkg_ASAN/
@@ -27,7 +50,12 @@ if [ ! -d ${OUTPUT_DIR} ];then
 fi
 
 CURRENT_DIR=$(cd "$(dirname $0)" && pwd)
-AGENT_HOME=$(readlink -f "${CURRENT_DIR}/../../../")
+if [ "${SYS_NAME}" = "Linux" ]; then
+    AGENT_HOME=$(readlink -f "${CURRENT_DIR}/../../../")
+else
+    AGENT_HOME=${CURRENT_DIR}/../../../
+fi
+
 echo AGENT_HOME=$AGENT_HOME
 
 
@@ -38,20 +66,36 @@ if [ ! -d ${AGENT_PKG} ];then
     mkdir -p ${AGENT_PKG}
 fi
 
+if [ "${SYS_NAME}" = "AIX" ]; then
+    echo "Aix build."
+    bash ${AGENT_HOME}/Agent/ci/script/build_aix.sh "${binary_path}"
+    exit $?
+fi
+
 #set bep
 if [ "${BEP}" == "YES" ]; then
 	echo "start set Bep_Time!"
 	source bep_env.sh -s ${AGENT_HOME}/Agent/ci/conf/bep_env.conf
 fi
 
+bash ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
+if [ $? != 0 ]; then
+    echo "Get open third party fail."
+    exit 1
+fi
+sh ${AGENT_HOME}/Agent/build/agent_prepare_platform.sh
+if [ $? -ne 0 ]; then
+    echo "prepare platform failed!"
+    exit 1
+fi
+sh ${AGENT_HOME}/Agent/build/agent_make_pre.sh
+if [ $? -ne 0 ]; then
+    echo "make pre failed!"
+    exit 1
+fi
+
 # build
 if [ "${systemtypeage}" != "ASAN" ];then
-    if [ "${packagetype}" != "no_opensrc" ];then
-        sh ${AGENT_HOME}/Agent/build/get_open_third_party.sh "${binary_path}/ThirdParty"
-        if [ $? != 0 ]; then
-            echo "Get open third party fail."
-        fi
-    fi
     cd ${AGENT_HOME}/
     source ${AGENT_HOME}/Agent/build/env.sh
     if [[ ${packagetype} == 'sdk' ]] ;then

@@ -1088,6 +1088,7 @@ int BackupJob::CreateSnapshot()
                         SubJobStatus::FAILED, 0, 0, atoi(errCode.c_str())};
         }
         ReportJobDetailsWithLabel(param, description);
+        m_protectEngine->DeleteSnapshot(m_snapshotInfo);
         return FAILED;
     }
     m_nextState = static_cast<int>(BackupJobSteps::STEP_PRE_ACTIVE_SNAPSHOT_CONSISTENCY);
@@ -1105,6 +1106,7 @@ int BackupJob::ActiveSnapShotConsistency()
                                        SubJobStatus::FAILED, 0, 0, erroCode};
         std::string description = "Virtual plugin active snapshot consistency failed.";
         ReportJobDetailsWithLabel(param, description);
+        m_protectEngine->DeleteSnapshot(m_snapshotInfo);
         return FAILED;
     }
     m_nextState = static_cast<int>(BackupJobSteps::STEP_PRE_GET_MACHINE_METADATA);
@@ -2148,6 +2150,15 @@ int BackupJob::FormatBackupCopy(Copy &copy)
     info.m_bootType = m_vmInfo.m_bootType;
     info.m_volList = m_vmInfo.m_volList;
     info.m_interfaceList = m_vmInfo.m_interfaceList;
+    if (!Module::JsonHelper::StructToJsonString(m_vmInfo, info.m_hostMetadata)) {
+        ERRLOG("Exit PostJob StructToJsonString Failed, %s", m_taskInfo.c_str());
+        return FAILED;
+    }
+    std::string snapshotInfoMetaFile = m_metaRepoPath + VIRT_PLUGIN_SNAPSHOT_INFO;
+    if (Utils::ReadFile(m_metaRepoHandler, snapshotInfoMetaFile, info.m_snapshotInfo) != SUCCESS) {
+        ERRLOG("Load snapshot info failed, %s", m_taskInfo.c_str());
+        return FAILED;
+    }
     if (!Module::JsonHelper::StructToJsonString(info, strInfo)) {
         ERRLOG("Exit PostJob StructToJsonString Failed, %s", m_taskInfo.c_str());
         return FAILED;

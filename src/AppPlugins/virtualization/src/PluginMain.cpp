@@ -199,6 +199,7 @@ void RegisterWhitelist()
     pathWhiteList.insert(virtPluginPath + "vbstool");
     pathWhiteList.insert(virtPluginPath + "bin");
     pathWhiteList.insert(virtPluginPath + "conf");
+    pathWhiteList.insert("/opt/network/network_config.ini");
     if (!Module::RegisterWhitelist(CMD_WHITE_LIST, pathWhiteList)) {
         ERRLOG("Register white list failed.");
     }
