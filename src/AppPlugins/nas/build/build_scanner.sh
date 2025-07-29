@@ -24,7 +24,7 @@ build_scanner()
 {
     arch_type=$(uname -m)
     if [ "${arch_type}" = "x86_64" ]; then
-        arch_type_dir="x86_64_centos6"
+        arch_type_dir="x86_64_centos7"
     elif [ "${arch_type}" = "aarch64" ]; then
         arch_type_dir="aarch64"
     else

@@ -64,7 +64,6 @@ main()
         log_echo "ERROR" "Building file lib failed"
         exit 1
     fi
-    exit 0
 
     # pack nas plugin
     echo "==========pack obs plugin=========="

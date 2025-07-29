@@ -236,7 +236,7 @@ download_python3_pluginFrame() {
     if [ "${SYS_NAME}" = "AIX" ]; then
         # CI下载python安装包，这里只负责拷贝
         python3_aix_file=python3.pluginFrame.AIX.tar.gz
-        cp ${PYTHON_PLG_PKG_PATH}/${python3_aix_file} ${OUTPUT_PKG_PATH}/install
+        cp ${OPEN_OBLIGATION_ROOT_PATH}/Plugins/python3_pluginFrame/${python3_aix_file} ${OUTPUT_PKG_PATH}/install
         if [ $? -ne 0 ]; then
             echo "Copy aix python package failed."
             exit 1
@@ -300,6 +300,7 @@ copy_backint()
 copy_pack_file() {
     # 1.copy so file
     if [ ! -f ${DATABASE_PATH}/lib/libdatabase* ]; then
+        echo ${DATABASE_PATH}/lib/
         echo "The generaldb plugin so file cannot be found."
         exit 1
     else
@@ -408,6 +409,22 @@ copy_pack_file() {
 }
 
 copy_file() {
+    if [ "${SYS_NAME}" == "AIX" ]; then
+        if [ ! -f ${DATABASE_PATH}/../../Module/lib/*.a ]; then
+            echo "The .a cannot be found."
+            exit 1
+        else
+            cp -rf ${DATABASE_PATH}/../../Module/lib/*.a ${OUTPUT_PKG_PATH}/lib/
+        fi
+
+        if [ ! -f ${DATABASE_PATH}/../../framework/lib/*.a ]; then
+            echo "The .a cannot be found."
+            exit 1
+        else
+            cp -rf ${DATABASE_PATH}/../../framework/lib/*.a ${OUTPUT_PKG_PATH}/lib/
+        fi
+    fi
+
     # 1、copy plugin_attribute_1.2.1.json
     if [ ! -f ${DATABASE_PATH}/conf/plugin_attribute_*.json ]; then
         echo "The plugin attribute file cannot be found."
@@ -469,6 +486,7 @@ function download_fscanner_pkg() {
     if [ "${SYS_NAME}" = "AIX" ]; then
         SYS_NAME_TMEP="AIX"
         opensrc_pkg_name="SCANNER_rel.tar.xz"
+        ARCH=""
     fi
     cp ${FS_SCANNER_PKG_PATH}/${SYS_NAME_TMEP}/${ARCH}/${opensrc_pkg_name} ${ext_pkg_path}
     if [ $? -ne 0 ]; then
@@ -723,7 +741,7 @@ main()
     # build Module
     sh ${MODULE_PATH}/build/build_module.sh "-type=${build_type}"
     if [ $? -ne 0 ]; then
-        log_echo "ERROR" "Building Module failed"
+        echo "Building Module failed"
         exit 1
     fi
 

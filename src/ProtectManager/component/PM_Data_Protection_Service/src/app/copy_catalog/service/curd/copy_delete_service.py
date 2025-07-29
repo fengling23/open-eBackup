@@ -156,6 +156,7 @@ def clean_archive_copy_map(copy, properties):
         for rep in repositories:
             if rep.get('protocol', 5) in {StorageProtocolEnum.S3.value, StorageProtocolEnum.TAPE.value}:
                 storage_id = rep.get('id', '')
+        storage_id = storage_id or properties.get('storage_id', '')
         param = CopyArchiveMapSchema(copy_id=copy.parent_copy_uuid, storage_id=storage_id,
                                      resource_id=copy.resource_id)
         log.info(f"Start to delete archive map info, parent copy:{copy.parent_copy_uuid}, storage_id:{storage_id},"
