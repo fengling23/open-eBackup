@@ -592,9 +592,7 @@ SetSNMPCfg()
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Backup archive_thread_timeout \"${ARCHIVE_THREAD_TIMEOUT}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess restart_wait_time \"${restart_wait_time}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess dp_recently_restat_time_limit \"${dp_recently_restat_time_limit}\""
-    if ! [[ "${ALL_DATATURNO_MOUNT_OPTION}" =~ "is not exist" ]]; then
-        SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount all_dataturbo_mount_option \"${ALL_DATATURNO_MOUNT_OPTION}\""
-    fi
+    SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount all_dataturbo_mount_option \"${ALL_DATATURNO_MOUNT_OPTION}\""
 }
 
 InstallUpgradeProxy()
