@@ -147,7 +147,7 @@ case $module in
     *)
         pack_file
         pack_nas
-        # pack_object
+        pack_object
         pack_database
         pack_virtualization
         pack_agent
