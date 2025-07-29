@@ -619,6 +619,8 @@ DeleteAutoStartConfig
 # 9.delete env variables
 if [ "$UPGRADE_FLAG_TEMPORARY" = "1" ]; then
     Log "The upgrade process does not require users and groups to be reset."
+elif [ "${SYS_NAME}" != "Linux" ]; then
+    DeleteENV
 elif [ -f "/etc/kylin-release" ]; then
     Log "Kylin system does not require users and groups to be reset."
 else
