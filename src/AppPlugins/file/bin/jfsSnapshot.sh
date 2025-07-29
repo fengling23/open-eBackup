@@ -95,10 +95,13 @@ createSnapshotByVolume() {
     local vgName=`lslv $lvName | grep "VOLUME GROUP" | awk -F ' ' '{print $6}'`
     # Get the free size of vg in megabytes
     local freeVgSize=`lsvg $vgName | grep -w "FREE PPs:" | awk -F '[()]' '{print $2}' | awk -F ' ' '{print $1}'`
-    # Get lv size
-    local lvSize=`df -m ${originDeviceMountPath} | grep ${originDeviceMountPath} | awk -F ' ' '{print $2}' | awk -F '.' '{print $1}'`
-    # calculate the size of snapshot volume. eg: Take 5% of lvsize as the snapshot size
-    local snapshotSize=$((${lvSize}*5/100))
+    # Get lv size (KB to avoid floating point)
+    local lvSize=`df -k ${originDeviceMountPath} | grep ${originDeviceMountPath} | awk -F ' ' '{print $2}' | awk -F '.' '{print $1}'`
+	# Get snapshot size percentage (%)
+	local percent=${2:-5}
+    # calculate the size of snapshot volume(Convert to MB, with a divisor 1024). 
+    # Take percent%(default 5%) of lvsize as the snapshot size(with a divisor of 100).
+    local snapshotSize=$((${lvSize}*${percent}/102400))
     if [ ${snapshotSize} -eq 0 ]; then
         snapshotSize=1
     fi
@@ -243,7 +246,7 @@ main()
     local L_OPERATION=$1
     case "${L_OPERATION}" in
 	-cv)
-        createSnapshotByVolume "$2"
+        createSnapshotByVolume "$2" "$3"
         return $?
         ;;
     -dv)
