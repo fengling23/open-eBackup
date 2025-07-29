@@ -230,6 +230,10 @@ VerifySpecialChar()
 
 IsKylinOS()
 {
+    if [ "${SYS_NAME}" != "SunOS" ]; then
+        return 1
+    fi
+
     if [ -f "/etc/kylin-release" ]; then
         Log "This is kylin system, kylin-release exist."
         return 0
