@@ -1,4 +1,19 @@
 import os
+import threading
+from time import sleep
+import time
+import json
+import os
+import uuid
+import datetime
+import hashlib
+from urllib.parse import urlparse
+from utils import Ec2Signer
+
+import requests
+from requests.packages import urllib3
+from requests import auth
+
 
 from common.exception.common_exception import ErrCodeException
 from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
@@ -25,21 +40,46 @@ class ResourceSCP:
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
             self._body_param = parse_param_with_jsonschema(self.pid)
-            self._backup_type = self._body_param.get("job", {}).get("jobParam", {}).get("backupType", BackupTypeEnum.FULL_BACKUP)
+            self._job_param = self._body_param.get("job", {}).get("jobParam", {})
+            if not self._body_param:
+                raise Exception(f"Failed to parse job param file is none")
+            self.cache_path = self.get_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
+            self.log_path = self.get_mount_path(RepositoryDataTypeEnum.LOG_REPOSITORY.value)
+            self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
+            self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
+            self._backup_type = None
+            self._sub_type = self._job_param.get("subType", HCISubType.SUBTYPE_CLUSTER)
             self._auth.id = pid
             self.get_auth_info()
         except ErrCodeException as e:
             self.clean_auth_info()
             raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
-        if not self._body_param:
-            raise Exception(f"Failed to parse job param file is none")
+
+    def get_mount_path(self, repo_type):
+        repositories_json = self._job_param.get("repositories", [])
+        for repository in repositories_json:
+            repository_type = repository.get("repositoryType", "")
+            if str(repository_type) == str(repo_type):
+                path = repository.get("path", [""])[0]
+                return path
+        return ""
 
     def check_backup_job_type(self):
         log.info(f'Start execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
+        self._backup_type = self._job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
         if self._backup_type and (self._backup_type == BackupTypeEnum.FULL_BACKUP or self._backup_type == BackupTypeEnum.INCRE_BACKUP):
             return True
         log.error(f"Get wrong backup type! Type:{self._backup_type}")
         return False
+
+    def get_vm_id(self):
+        return self._body_param.get("job", {}).get("jobParam", {}).get("backupObject", {}).get("vmIds", [])
+
+    def get_vm_checkpoint(self, vm_id):
+        return self._body_param.get("job", {}).get("jobParam", {}).get("backupObject", {}).get("vm_checkpoint", {}).get(vm_id, "")
+
+    def get_backup_type(self):
+        return self._body_param.get("job", {}).get("jobParam", {}).get("backupType", BackupTypeEnum.FULL_BACKUP)
 
     def get_auth_info(self):
         """
@@ -119,3 +159,50 @@ class ResourceSCP:
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))
+
+class BackupResourceContext(object):
+    """
+    backup Resource,
+    """
+
+    def __init__(self, client: SCPClient, server_id: str, resource_type: str = 'BACKUP') -> None:
+        self._client = client
+        self._server_id = server_id
+        self._resource_type = resource_type
+        self._backupresource_id = None
+        self._monitor = None
+        self._monitor_running = False
+        self._ca_cert = None
+
+    def create_monitor(self):
+        # create monitor thread to update backup resource
+        def update_backup_resource():
+            while self._monitor_running:
+                status, ca_cert, remain_time = self._client.query_backup_resource(self._backupresource_id)
+                if remain_time is None:
+                    raise ValueError("remain_time attribute does not exist.")
+                if remain_time < 60:
+                    self._client.update_backup_resource(self._backupresource_id)
+                sleep(10)
+        self._monitor_running = True
+        self._monitor = threading.Thread(target=update_backup_resource)
+        self._monitor.start()
+
+    def __enter__(self):
+        # create backup resource
+        log.info(f"Backup resource for VM {backup_resource['vm_id']}: {backup_resource}")
+        self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
+            self._server_id, self._resource_type)
+        self.create_monitor()
+        log.info(f"create backup resource {self._backupresource_id}")
+        return self._ca_cert
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        # delete backup resource
+        if self._monitor:
+            log.info("stop backup resource monitor when context exit")
+            self._monitor_running = False
+            self._monitor.join()
+        if self._backupresource_id:
+            self._client.delete_backup_resource(self._backupresource_id)
+            log.info(f"delete backup resource {self._backupresource_id}")
