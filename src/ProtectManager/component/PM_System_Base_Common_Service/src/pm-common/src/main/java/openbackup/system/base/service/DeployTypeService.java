@@ -80,6 +80,12 @@ public class DeployTypeService {
     public static final Set<DeployTypeEnum> EXCLUDE_INTERNAL_AGENT_DEPLOY_TYPE = ImmutableSet.of(
         DeployTypeEnum.E1000, DeployTypeEnum.E6000, DeployTypeEnum.OPEN_SERVER);
 
+    /**
+     * 开源的设备枚举值
+     */
+    public static final Set<DeployTypeEnum> OPEN_SERIES = ImmutableSet.of(
+        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6);
+
     private DeployTypeEnum deployType;
 
     private final ConfigMapService configMapService;
@@ -104,6 +110,18 @@ public class DeployTypeService {
         deployType = DeployTypeEnum.getByValue(productModel);
         log.info("The system deploy type is :{}", deployType);
         return deployType;
+    }
+
+    /**
+     * 判断是否为开源版本
+     *
+     * @return true-是，false-不是
+     */
+    public boolean isOpen() {
+        if (Objects.isNull(deployType)) {
+            getDeployType();
+        }
+        return OPEN_SERIES.contains(deployType);
     }
 
     /**

@@ -10,7 +10,7 @@ MODULE_LIB_DIR="${FILE_ROOT_DIR}/../../Module/lib"
 
 function main()
 {
-    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh NasPlugin
+    sh ${FRAMEWORK_DIR}/build/generate_full_pkg.sh ObsPlugin
 }
 
 main "$@"

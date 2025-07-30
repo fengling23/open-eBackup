@@ -13,6 +13,8 @@
 package openbackup.system.base.common.utils;
 
 import openbackup.system.base.common.model.Version;
+import openbackup.system.base.service.DeployTypeService;
+import openbackup.system.base.util.SpringBeanUtils;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -85,6 +87,11 @@ public class VersionRangeChecker {
      */
     public static boolean isFeatureSupportedCompareWithMinor(String featureName, String versionStr,
         boolean isCompareWithMinor) {
+        DeployTypeService deployTypeService = SpringBeanUtils.getBean(DeployTypeService.class);
+        // 开源不检查
+        if (deployTypeService.isOpen()) {
+            return true;
+        }
         if (!FEATURE_VERSION_RANGE.containsKey(featureName) || StringUtils.isBlank(versionStr)) {
             return true;
         }
