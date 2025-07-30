@@ -109,7 +109,7 @@ public class K8sConstant {
     /**
      * appLabel Type
      */
-    public static final String APP_LABEL_CSI = "\"appLabel\":\"KubernetesCommon\"";
+    public static final String APP_LABEL_CSI = "\"appLabel\":\"Kubernetes CSI\"";
 
     /**
      * 内置代理esn

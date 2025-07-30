@@ -16,35 +16,34 @@ import json
 import locale
 import os
 import pathlib
+import platform
+import random
 import re
 import shutil
 import signal
 import stat
-import platform
-import random
 import time
 
 import pexpect
 from bs4 import BeautifulSoup
 from pexpect import popen_spawn
 
-from common.schemas.thrift_framework import ResourceScope
-from common.security.anonym_utils.anonymity import Anonymity
-from common.util.exec_utils import ExecFuncParam, su_exec_cmd_list
-from oracle import logger
 from common.cleaner import clear
-from common.common import output_execution_result, retry_when_exception, execute_cmd_list, write_content_to_file, \
-    get_local_ips, invoke_rpc_tool_interface, is_aix, is_windows
 from common.common import check_command_injection, read_result_file, execute_cmd, get_host_sn
-from common.const import RepositoryDataTypeEnum, CMDResult, ParamConstant, BackupTypeEnum, ExecuteResultEnum
+from common.common import output_execution_result, retry_when_exception, execute_cmd_list, write_content_to_file, \
+    get_local_ips, is_windows
+from common.const import RepositoryDataTypeEnum, CMDResult, ParamConstant, BackupTypeEnum
 from common.err_code import CommErrCode
 from common.exception.common_exception import ErrCodeException
 from common.parse_parafile import get_env_variable
-
+from common.security.anonym_utils.anonymity import Anonymity
+from common.util.exec_utils import ExecFuncParam, su_exec_cmd_list
+from oracle import logger
 from oracle.common.constants import PexpectResult, ArchiveLogMode, InstanceStatus, PluginPathConstant, \
     exit_code_error_code_map, ErrorCode, DELETING_PATH_WHITE_LIST, DataBaseRole, ScriptExitCode, \
     OracleFilePathSql, Platform, TIME_FORMAT, CacheRepoFilename, TaskType, OracleResourceKeyName, ERROR_SQL_EXPECT
-from oracle.common.user_env_common import get_asm_user_env_by_linux, get_oracle_user_env_by_linux, get_user_shell_type
+from oracle.common.user_env_common import get_asm_user_env_by_linux, get_oracle_user_env_by_linux, \
+    build_user_env, get_user_shell_type
 from oracle.common.windows_common import execute_mount_bind_windows, execute_windows_cmd
 
 if platform.system().lower() != "windows":
@@ -326,7 +325,7 @@ def login_database(pid, db_instance_name, install_user_name, timeout):
         if not check_os_user(install_user_name):
             logger.error(f"Not exist {install_user_name} os username.")
             return False, child
-        oracle_user_env = get_oracle_user_env_by_linux(db_instance_name)
+        oracle_user_env = build_user_env(user_name=install_user_name, inst_name=db_instance_name)
         child = pexpect.spawn(
             f"su - {install_user_name} -c "
             f"'{oracle_user_env} sqlplus -M \"HTML ON\" /nolog'",
@@ -1172,7 +1171,7 @@ def change_mount_nas_file_owner(**mount_param):
 
     if log_repo_path:
         cmd_list.append(
-             f"find {log_repo_path}  -type d -name '.*' -o -name '.' -prune -o -exec "
+            f"find {log_repo_path}  -type d -name '.*' -o -name '.' -prune -o -exec "
             f"chown -h {oracle_user}:{oracle_group} {{}} +")
     for cmd in cmd_list:
         return_code, output, err_str = execute_cmd(cmd)

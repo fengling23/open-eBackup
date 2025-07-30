@@ -66,5 +66,10 @@ if [ $? -ne 0 ]; then
 fi
 echo "agent make src success."
 
+if [ ! -d ${binary_path}/dependency/common ]; then
+    mkdir -p ${binary_path}/dependency/common
+fi
+cp ${AGENT_HOME}/AGENT_PACK_TEMP/protectclient-AIX-ppc_64.tar.xz ${binary_path}/dependency/common/
+
 echo "build in aix success"
 exit 0
