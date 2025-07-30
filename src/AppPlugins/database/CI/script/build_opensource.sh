@@ -421,7 +421,7 @@ copy_file() {
             echo "The .a cannot be found."
             exit 1
         else
-            cp -rf ${DATABASE_PATH}/../../framework/lib/*.a ${OUTPUT_PKG_PATH}/lib/
+            cp -rf ${DATABASE_PATH}/../../framework/lib/* ${OUTPUT_PKG_PATH}/lib/
         fi
     fi
 
