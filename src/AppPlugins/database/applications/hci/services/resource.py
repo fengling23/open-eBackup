@@ -178,31 +178,45 @@ class BackupResourceContext(object):
         # create monitor thread to update backup resource
         def update_backup_resource():
             while self._monitor_running:
-                status, ca_cert, remain_time = self._client.query_backup_resource(self._backupresource_id)
-                if remain_time is None:
-                    raise ValueError("remain_time attribute does not exist.")
-                if remain_time < 60:
-                    self._client.update_backup_resource(self._backupresource_id)
+                try:
+                    status, ca_cert, remain_time = self._client.query_backup_resource(self._backupresource_id)
+                    if remain_time is None:
+                        log.error("remain_time attribute does not exist")
+                        continue  # 继续监控而不是崩溃
+                    if remain_time < 60:
+                        self._client.update_backup_resource(self._backupresource_id)
+                except Exception as e:
+                    log.error(f"query or update {self._backupresource_id} error in monitor thread: {e}")
                 sleep(10)
         self._monitor_running = True
         self._monitor = threading.Thread(target=update_backup_resource)
         self._monitor.start()
 
     def __enter__(self):
-        # create backup resource
-        log.info(f"Backup resource for VM {backup_resource['vm_id']}: {backup_resource}")
-        self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
-            self._server_id, self._resource_type)
-        self.create_monitor()
-        log.info(f"create backup resource {self._backupresource_id}")
-        return self._ca_cert
+        try:
+            self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
+                self._server_id, self._resource_type)
+            self.create_monitor()
+            log.info(f"Created backup resource {self._backupresource_id}")
+            return self._ca_cert
+        except Exception as e:
+            log.error(f"Failed to create backup resource: {e}")
+            # 发生异常时尝试清理
+            self.__exit__(type(e), e, None)
+            raise
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         # delete backup resource
         if self._monitor:
             log.info("stop backup resource monitor when context exit")
             self._monitor_running = False
-            self._monitor.join()
+            self._monitor.join(timeout=10.0)
+            if self._monitor.is_alive():
+                log.warning(f"{self._backupresource_id}-{self._server_id} Monitor thread did not terminate within timeout")
         if self._backupresource_id:
-            self._client.delete_backup_resource(self._backupresource_id)
-            log.info(f"delete backup resource {self._backupresource_id}")
+            try:
+                self._client.delete_backup_resource(self._backupresource_id)
+                log.info(f"delete backup resource {self._backupresource_id}")
+            except Exception as e:
+                log.error(f"Failed to delete backup resource: {e}")
+        return False  # Do not suppress exceptions    
