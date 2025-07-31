@@ -16,8 +16,10 @@ SCRIPT_NAME="${0##*/}"
 PLUGIN_NAME="FilePlugin"
 LOG_FILE=${DATA_BACKUP_AGENT_HOME}/DataBackup/ProtectClient/ProtectClient-E/slog/Plugins/${PLUGIN_NAME}/file_plugin.log
 
+umask 0027
+
 #定义一些变量
-readonly SNAP_SIZE_UNIT="k"
+readonly SNAP_SIZE_UNIT="b"
 readonly SNAP_MOUNT_PATH="/opt/lvm_snapshots"
 readonly SNAP_VOL_PREFIX="snap"
 readonly LOST_AND_FOUND_DIR="/lost+found"
@@ -105,15 +107,20 @@ function createSnapshot()
 	lvPath=$(lvdisplay "${fsName}" 2>/dev/null | grep "LV Path" | awk '{print $3}')
 	vol_group=$(echo $lvPath | awk -F '/' '{ print $3 }')
 	logical_vol=$(echo $lvPath | awk -F '/' '{ print $4 }')
-	LV_SIZE=$(lvs $lvPath --units "${SNAP_SIZE_UNIT}" 2>/dev/null | awk 'FNR==2 {print $4}' | cut -d. -f1 )
+	LV_SIZE=$(lvs $lvPath --units "${SNAP_SIZE_UNIT}" 2>/dev/null | awk 'FNR==2 {print $4}' | cut -dB -f1 )
+    if [ $? -ne 0 ]; then
+		LOG "ERROR" "Failed to get logical volume size."
+		return $?
+	fi
 	SNAP_SIZE=$((LV_SIZE*5/100))
 	currentTime=$(date "+%Y%m%d%H%M%S")
 	snap_vol_name="${SNAP_VOL_PREFIX}_${logical_vol}_${currentTime}"
 	created_snap_vol=${vol_group}/${snap_vol_name}
 	mount_path="${SNAP_MOUNT_PATH}/$(get_mount_path "${created_snap_vol}")"
+    SNAP_SIZE_KIB=$((SNAP_SIZE/1024))
 	if [[ ! -e "/dev/${created_snap_vol}" ]]; then
 		#判断快照是否存在,若存在直接返回组装后的
-	   lvcreate -s -n ${snap_vol_name} --addtag "plugin" -L ${SNAP_SIZE}${SNAP_SIZE_UNIT} ${vol_group}/${logical_vol} >> $LOG_FILE 2>&1
+	   lvcreate -s -n ${snap_vol_name} --addtag "plugin" -L ${SNAP_SIZE_KIB}k ${vol_group}/${logical_vol} >> $LOG_FILE 2>&1
 	   if [ $? -ne 0 ];then
 		   LOG "ERROR" "Failed to createSnapshot,$created_snap_vol"
 		   return $?
@@ -181,19 +188,24 @@ function createSnapshotByVolume() {
 		return 0
 	fi
 
-    LV_SIZE=$(lvs $logicalVolumeDevice --units "${SNAP_SIZE_UNIT}" 2>/dev/null | awk 'FNR==2 {print $4}' | cut -d. -f1 )
+    LV_SIZE=$(lvs $logicalVolumeDevice --units "${SNAP_SIZE_UNIT}" 2>/dev/null | awk 'FNR==2 {print $4}' | cut -dB -f1 )
+    if [ $? -ne 0 ]; then
+		LOG "ERROR" "Failed to get logical volume size."
+		return $?
+	fi
 	SNAP_SIZE=$((LV_SIZE*${percent}/100))
-	if [ $SNAP_SIZE -eq 0 ] ; then
+    SNAP_SIZE_KIB=$((SNAP_SIZE/1024))
+	if [ $SNAP_SIZE_KIB -eq 0 ] ; then
 	    LOG "ERROR" "Failed to createSnapshotByVolume:lv has no free space left."
 		return 3 # error - space not enough
 	fi
 	vg_free_size=$(vgs $vol_group --units "${SNAP_SIZE_UNIT}" 2>/dev/null | awk 'NR >1 {print int($7)}')
 	if [ $vg_free_size -lt $SNAP_SIZE ] ; then
-	    LOG "ERROR" "Failed to createSnapshotByVolume:vg has no free space left."
+	    LOG "ERROR" "Snapshot size percentage:${percent}. Failed to createSnapshotByVolume:vg has no free space left."
 		return 3 # error - space not enough
 	fi
 
-	lvcreate -s -n ${snap_vol_name} --addtag "${snapTag}" -L ${SNAP_SIZE}${SNAP_SIZE_UNIT} ${vol_group}/${logical_vol} >> $LOG_FILE 2>&1
+	lvcreate -s -n ${snap_vol_name} --addtag "${snapTag}" -L ${SNAP_SIZE_KIB}k ${vol_group}/${logical_vol} >> $LOG_FILE 2>&1
 	if [ $? -ne 0 ];then
 		LOG "ERROR" "Failed to createSnapshot,$created_snap_vol"
 		return 4 # error
@@ -348,7 +360,16 @@ function deleteSnapshot()
 			return 2 # error
 	    fi
 		## check if mount point directory actually has something mounted on
-		local mountPath=$(findmnt --noheadings --output=target "${snapshotVolumeDevice}" 2>>"${LOG_FILE}")
+		local mountPath=""
+		if command -v findmnt &> /dev/null; then
+		    mountPath=$(findmnt --noheadings --output=target "${snapshotVolumeDevice}" 2>>"${LOG_FILE}")
+		else
+		    lvName="$(echo "$(basename "$snapshotVolumeDevice")" | sed 's/-/--/g')"
+		    mapVolumeDevice="/dev/mapper/$(basename "$(dirname "$snapshotVolumeDevice")")-$lvName"
+			mountPath=$(mount | awk -v lv="$mapVolumeDevice" '$1 == lv {print $3}')
+			mountPath=$(echo "$mountPath" | head -n 1)
+		fi
+		LOG "INFO" "mapVolumeDevice:${mapVolumeDevice}"
         LOG "INFO" "mountPath:${mountPath}"
 		if [[ -n ${mountPath} ]]; then
 			LOG "INFO" "umount snapshotVolumeDevice: ${snapshotVolumeDevice}"
@@ -706,7 +727,7 @@ function getLvmPath() {
 
     local deviceVolumeName=${1}
 	if [[ -z "${deviceVolumeName}" ]]; then
-		LOG "ERROR" "Failed to createSnapshotByVolume: argument 1(deviceVolumeName) is empty."
+		LOG "ERROR" "Failed to getLvmPath: argument 1(deviceVolumeName) is empty."
 		return 2 # error
 	fi
 
