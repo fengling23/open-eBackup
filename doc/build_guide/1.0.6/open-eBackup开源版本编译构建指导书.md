@@ -39,9 +39,9 @@
 ### 2.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><b>系统类别</b></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%" ><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><b>系统资源要求</b></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
