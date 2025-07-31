@@ -39,9 +39,9 @@
 ### 2.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><b>系统类别</b></p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b17346192471218"><a name="b17346192471218"></a><a name="b17346192471218"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%" ><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><b>系统资源要求</b></p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b518783016127"><a name="b518783016127"></a><a name="b518783016127"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -61,11 +61,11 @@
 ### 2.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002398455325"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1388183917125"><a name="b1388183917125"></a><a name="b1388183917125"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="32.480000000000004%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="32.480000000000004%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b589113914127"><a name="b589113914127"></a><a name="b589113914127"></a>用途</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="35.6%"><p id="p457173114912"><a name="p457173114912"></a><a name="p457173114912"></a>说明</p>
+<td class="cellrowborder" valign="top" width="35.6%"><p id="p457173114912"><a name="p457173114912"></a><a name="p457173114912"></a><strong id="b14901539111212"><a name="b14901539111212"></a><a name="b14901539111212"></a>说明</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 openEuler 22.03-lts aarch64</p>
@@ -188,9 +188,9 @@
 #### 3.1.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404693"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b711874561211"><a name="b711874561211"></a><a name="b711874561211"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1611974510121"><a name="b1611974510121"></a><a name="b1611974510121"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>x86服务器或x86虚拟机</p>
@@ -206,9 +206,9 @@
 #### 3.1.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884754"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1482574781211"><a name="b1482574781211"></a><a name="b1482574781211"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b1182624791216"><a name="b1182624791216"></a><a name="b1182624791216"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 6.10 x86_64</p>
@@ -291,9 +291,9 @@
 #### 3.1.2.1. 硬件要求<a name="ZH-CN_TOPIC_0000002349636490"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b14822155516122"><a name="b14822155516122"></a><a name="b14822155516122"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b19822125519124"><a name="b19822125519124"></a><a name="b19822125519124"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>x86服务器或x86虚拟机</p>
@@ -309,9 +309,9 @@
 #### 3.1.2.2. 软件要求<a name="ZH-CN_TOPIC_0000002383316929"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b182421459101217"><a name="b182421459101217"></a><a name="b182421459101217"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b122431959131211"><a name="b122431959131211"></a><a name="b122431959131211"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 7.6 x86_64</p>
@@ -389,9 +389,9 @@
 #### 3.1.3.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404697"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b139451945134"><a name="b139451945134"></a><a name="b139451945134"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1395511471319"><a name="b1395511471319"></a><a name="b1395511471319"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -407,9 +407,9 @@
 #### 3.1.3.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884758"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b91299815135"><a name="b91299815135"></a><a name="b91299815135"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b1013012816134"><a name="b1013012816134"></a><a name="b1013012816134"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 6.10 ARM</p>
@@ -487,9 +487,9 @@
 #### 3.1.4.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361748784"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b15991101215133"><a name="b15991101215133"></a><a name="b15991101215133"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b80151351318"><a name="b80151351318"></a><a name="b80151351318"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -505,9 +505,9 @@
 #### 3.1.4.2. 软件要求<a name="ZH-CN_TOPIC_0000002395428625"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1547021611134"><a name="b1547021611134"></a><a name="b1547021611134"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b9471916181313"><a name="b9471916181313"></a><a name="b9471916181313"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 openEuler 20.03 LTS ARM</p>
@@ -745,9 +745,9 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 ### 4.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361920796"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b18693629141312"><a name="b18693629141312"></a><a name="b18693629141312"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1569332914135"><a name="b1569332914135"></a><a name="b1569332914135"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2377mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2381mcpsimp"><a name="p2381mcpsimp"></a><a name="p2381mcpsimp"></a>Windows server2012 x64</p>
@@ -834,9 +834,9 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
     ![](figures/zh-cn_image_0000002406926169.png)
 
-3.  安装JDK8，请从官网下载 jdk8-windows-x64安装包，解压后默认安装。
+3.  安装OpenJDK，请从官网下载 jdk-8-windows-x64安装包，解压后默认安装。
 
-    ![](./figures/jdk安装包.png)
+    ![](figures/zh-cn_image_0000002376263694.png)
 
 #### 4.1.3.3. 安装Python<a name="ZH-CN_TOPIC_0000002395498253"></a>
 
@@ -978,9 +978,9 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 ### 5.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002405224549"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b62892448135"><a name="b62892448135"></a><a name="b62892448135"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b2298124431314"><a name="b2298124431314"></a><a name="b2298124431314"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2377mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2381mcpsimp"><a name="p2381mcpsimp"></a><a name="p2381mcpsimp"></a>AIX 6.1或以上</p>
@@ -995,9 +995,9 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 ### 5.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002371824788"></a>
 
 <a name="table346712372011"></a>
-<table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="51.42%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a>软件名称</p>
+<table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="51.42%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a><strong id="b197820486136"><a name="b197820486136"></a><a name="b197820486136"></a>软件名称</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="48.58%"><p id="p199750474221"><a name="p199750474221"></a><a name="p199750474221"></a>说明</p>
+<td class="cellrowborder" valign="top" width="48.58%"><p id="p199750474221"><a name="p199750474221"></a><a name="p199750474221"></a><strong id="b12783124881314"><a name="b12783124881314"></a><a name="b12783124881314"></a>说明</strong></p>
 </td>
 </tr>
 <tr id="row1350083122017"><td class="cellrowborder" valign="top" width="51.42%"><p id="p7500438206"><a name="p7500438206"></a><a name="p7500438206"></a>GCC</p>
