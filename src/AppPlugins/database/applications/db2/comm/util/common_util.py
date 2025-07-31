@@ -124,54 +124,45 @@ class Db2CommonUtil:
         return out
 
     @staticmethod
-    def get_db_cfg_by_pattern(os_user, db_name, pattern):
+    def get_db_cfg_by_pattern(os_user, db_name, pattern: list):
         """查询数据库配置"""
+        if not pattern:
+            LOGGER.error(f"Pattern is empty.")
+            raise Exception("Pattern is empty")
         value = ""
         Db2CommonUtil.check_os_user_with_ex(os_user)
         Db2CommonUtil.check_injection(db_name)
-        get_db_cfg_cmd = [f"su - {os_user} -c 'db2 get db cfg for {db_name}'", f"grep '{pattern}'"]
-        return_code, out, err = common.execute_cmd_list(get_db_cfg_cmd)
-        if return_code != CMDResult.SUCCESS.value:
-            LOGGER.error(f"Database: {db_name} does not have a configuration that matches pattern: {pattern}, "
-                         f"os user: {os_user}.")
-            raise Exception("Database does not have a specified configuration")
-        for item in str(out).split("\n"):
-            if "=" in item:
-                value = str(item.split("=")[1]).strip()
-                break
-        LOGGER.info(f"Database: {db_name} has a configuration that matches pattern: {pattern}, value: {value}, "
-                    f"os user: {os_user}.")
-        return value
-
-    @staticmethod
-    def get_db_cfg_by_chinese_pattern(os_user, db_name, pattern, encoding):
-        """查询数据库中文配置"""
-        value = ""
-        Db2CommonUtil.check_os_user_with_ex(os_user)
-        Db2CommonUtil.check_injection(db_name)
+        encoding = Db2CommonUtil.get_lang_value(os_user)
         get_db_cfg_cmd = [f"su - {os_user} -c 'db2 get db cfg for {db_name}'"]
-        LOGGER.info(f"get_db_cfg_cmd:{get_db_cfg_cmd}")
         return_code, out, err = Db2CommonUtil.execute_cmd_list(get_db_cfg_cmd, encoding=encoding)
         config_list = out.split("\n")
-        LOGGER.info(f"config_list: {config_list}")
 
-        if return_code != CMDResult.SUCCESS.value:
-            LOGGER.error(f"Database: {db_name} does not have a configuration that matches pattern: {pattern}, "
-                         f"os user: {os_user}.")
+        if any([return_code != CMDResult.SUCCESS.value, not config_list, len(config_list) < 2]):
+            LOGGER.error(f"Database: {db_name} does not have a configuration that matches pattern: {pattern[0]}, "
+                         f"err info: {err}.")
             raise Exception("Database does not have a specified configuration")
-        for item in config_list:
-            LOGGER.info(f"item: {item}")
-            if pattern in item:
-                value = str(item.split("=")[1]).strip()
-                break
-        LOGGER.info(f"Database: {db_name} has a configuration that matches pattern: {pattern}, value: {value}, "
+        if "Database Configuration" in config_list[1] or len(pattern) == 1:
+            for item in config_list:
+                if pattern[0] in item:
+                    value = str(item.split("=")[1]).strip()
+                    break
+        elif "数据库配置" in config_list[1] and len(pattern) == 2:
+            for item in config_list:
+                if pattern[1] in item:
+                    value = str(item.split("=")[1]).strip()
+                    break
+        else:
+            LOGGER.error(f"Get database: {db_name} configuration pattern: {pattern[0]} failed, out info: {out}, "
+                         f"err info: {err}.")
+            raise Exception("Database does not have a specified configuration")
+        LOGGER.info(f"Database: {db_name} has a configuration that matches pattern: {pattern[0]}, value: {value}, "
                     f"os user: {os_user}.")
         return value
 
     @staticmethod
     def get_log_arch_meth_val_of_db(os_user, db_name):
         """查询数据库配置项LOGARCHMETH1的值"""
-        log_arch_meth_val = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "(LOGARCHMETH1)")
+        log_arch_meth_val = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["(LOGARCHMETH1)"])
         if ":" in log_arch_meth_val:
             return str(log_arch_meth_val.split(":")[1]).strip()
         return log_arch_meth_val
@@ -187,56 +178,40 @@ class Db2CommonUtil:
     @staticmethod
     def get_track_mod_val_of_db(os_user, db_name):
         """查询数据库配置项TRACKMOD的值"""
-        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "(TRACKMOD)")
+        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["(TRACKMOD)"])
 
     @staticmethod
     def get_rollforward_pending_val_of_db(os_user, db_name):
         """查询数据库配置项Rollforward pending的值"""
-        encoding = Db2CommonUtil.get_lang_value(os_user)
-        LOGGER.info(f"encoding:{encoding}")
-        if encoding.lower() == "gbk":
-            return Db2CommonUtil.get_db_cfg_by_chinese_pattern(os_user, db_name, "前滚暂挂", encoding)
-        else:
-            return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "Rollforward pending")
+        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["Rollforward pending", "前滚暂挂"])
 
     @staticmethod
     def get_restore_pending_val_of_db(os_user, db_name):
         """查询数据库配置项Restore pending的值"""
-        encoding = Db2CommonUtil.get_lang_value(os_user)
-        LOGGER.info(f"encoding:{encoding}")
-        if encoding.lower() == "gbk":
-            return Db2CommonUtil.get_db_cfg_by_chinese_pattern(os_user, db_name, "复原暂挂", encoding)
-        else:
-            return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "Restore pending")
+        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["Restore pending", "复原暂挂"])
 
     @staticmethod
     def get_log_path_val_of_db(os_user, db_name):
         """查询数据库配置项Path to log files的值"""
-        encoding = Db2CommonUtil.get_lang_value(os_user)
-        LOGGER.info(f"encoding:{encoding}")
-        if encoding.lower() == "gbk":
-            return Db2CommonUtil.get_db_cfg_by_chinese_pattern(os_user, db_name, "日志文件路径", encoding)
-        else:
-            return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "Path to log files")
+        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["Path to log files", "日志文件路径"])
 
     @staticmethod
     def get_first_active_log_file_of_db(os_user, db_name):
         """查询数据库配置项"First active log file"的值"""
-        encoding = Db2CommonUtil.get_lang_value(os_user)
-        LOGGER.info(f"encoding:{encoding}")
-        if encoding.lower() == "gbk":
-            return Db2CommonUtil.get_db_cfg_by_chinese_pattern(os_user, db_name, "首个活动日志文件", encoding)
-        else:
-            return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "First active log file")
+        return Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["First active log file", "首个活动日志文件"])
 
     @staticmethod
     @handle_ex_return_default_value(default_return_value=Db2Const.LOG_ARCHIVE_MIN_TIMEOUT)
     def get_archive_timeout_of_db(os_user, db_name):
         """查询归档日志超时时间"""
-        retry_num = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "(NUMARCHRETRY)")
-        delay = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, "(ARCHRETRYDELAY)")
+        retry_num = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["(NUMARCHRETRY)"])
+        delay = Db2CommonUtil.get_db_cfg_by_pattern(os_user, db_name, ["(ARCHRETRYDELAY)"])
         LOGGER.info(f"Number of log archive retries on error is: {retry_num}, log archive retry delay is: {delay}.")
-        return int(retry_num) * int(delay) + Db2Const.LOG_ARCHIVE_MIN_TIMEOUT
+        try:
+            return int(retry_num) * int(delay) + Db2Const.LOG_ARCHIVE_MIN_TIMEOUT
+        except ValueError:
+            LOGGER.error(f"Retry_num: {retry_num} or delay: {delay} is not number.")
+            raise Exception("Retry_num or delay is not number.")
 
     @staticmethod
     def parse_all_database_info_to_dict(list_ts_ret: str):
@@ -295,7 +270,6 @@ class Db2CommonUtil:
                 continue
             filtered_ts_dict[k] = tmp_ts_info
         return filtered_ts_dict
-
 
     @staticmethod
     def get_table_space_info_dict_of_db(os_user, db_name) -> dict:

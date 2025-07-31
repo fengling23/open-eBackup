@@ -113,10 +113,13 @@ function createSnapshotByVolume() {
         return ${SUCCESS};
     fi
 
-    #Check whether the zpool has 5% free capacity.
+    #Check whether the zpool has percent% free capacity.
+    local percent=${3:-5}
+    # Calculate the available space percentage
+    local availableSpace=$(( 100 - ${percent} ))
     local zpoolName=${srcVolumeName%%/*}        # srcVolumeName is zpool/prefs1/.../fs
     local zpoolCapacity=`zpool list -H -o capacity ${zpoolName} | sed 's/%//g'`
-	if [  ${zpoolCapacity} -ge 95 ]; then
+	if [  ${zpoolCapacity} -ge ${availableSpace} ]; then
         LOG "ERROR" "Failed to createSnapshotByVolume: zpool does not have nough space, ${zpoolName}:${zpoolCapacity}"
 		return ${ERR_NUM_SNAPSHOT_OUT_OF_SPACE}
 	fi
@@ -242,7 +245,7 @@ function main()
     local L_OPERATION=$1
     case "${L_OPERATION}" in
 	-cv)
-        createSnapshotByVolume "$2" "$3"
+        createSnapshotByVolume "$2" "$3" "$4"
         return $?
         ;;
     -dv)

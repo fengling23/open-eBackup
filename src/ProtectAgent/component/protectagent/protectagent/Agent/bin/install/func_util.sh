@@ -230,7 +230,7 @@ VerifySpecialChar()
 
 IsKylinOS()
 {
-    if [ "${SYS_NAME}" != "SunOS" ]; then
+    if [ "${SYS_NAME}" != "Linux" ]; then
         return 1
     fi
 
