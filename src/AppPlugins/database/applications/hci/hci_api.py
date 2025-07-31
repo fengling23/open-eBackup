@@ -35,6 +35,9 @@ fun = {
     'BackupPrerequisiteProgress': BackupApi.backup_prerequisite_progress,
     'BackupGenSubJob': BackupApi.backup_gen_sub_job,
     'Backup': BackupApi.backup,
+    "BackupPostJob": BackupApi.backup_post_job,
+    'BackupPostJobProgress': BackupApi.backup_post_job_progress,
+    "QueryBackupCopy": BackupApi.query_backup_copy,
 }
 
 # hci Plugin API 入口

@@ -39,6 +39,19 @@ def encrypt_with_modulus(content, modulus=None):
 def get_uuid_last_section(uid: UUID4):
     return str(uid).split('-')[-1]
 
+def read_param_file(file_path):
+        """
+        解析参数文件
+        :return:
+        """
+        if not os.path.isfile(file_path):
+            raise Exception(f"File:{file_path} not exist")
+        try:
+            with open(file_path, "r", encoding='UTF-8') as f:
+                json_dict = json.loads(f.read())
+        except Exception as e:
+            raise Exception("parse param file failed") from e
+        return json_dict
 
 def get_id_last_section(task_id: str):
     return task_id.split('-')[-1]

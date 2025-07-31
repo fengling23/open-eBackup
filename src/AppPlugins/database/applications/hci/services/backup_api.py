@@ -17,6 +17,7 @@ from hci.common.error_code import ErrorCode
 from hci.services.resource import ResourceSCP, BackupResourceContext
 from hci.logger import log
 from hci.services.resource_api import SCPResourceAPI
+from hci.common.utils import read_param_file
 
 class BackupApi:
     def __init__(self):
@@ -94,7 +95,7 @@ class BackupApi:
         finally:
             scp_info.clean_auth_info()
 
- @exter_attack
+    @exter_attack
     def backup(req_id, job_id, sub_job_id, std_in):
         scp_info = ResourceSCP(req_id, job_id, sub_id)
         scp_client = SCPAPIClient(req_id, scp_info)
@@ -103,9 +104,11 @@ class BackupApi:
         all_vm_result = True
         snap_vm_list = []
         try:
-            #open cbt func
+            
             for vm_id in vm_list:
                 vm_backup_resource = {}
+
+                #open cbt func
                 if scp_client.query_cbt_status(vm_id) is False:
                     if scp_client.open_cbt(vm_id) is False:
                         log.error(f"Failed to open CBT for VM {vm_id}.")
@@ -324,3 +327,30 @@ class BackupApi:
                     scp_client.delete_snapshot(vm_id, snap)
                     log.info(f"Snapshot {snap} for VM {vm_id} deleted after backup failure.")
             scp_info.clean_auth_info()
+
+    @exter_attack
+    def backup_post_job(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'Step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
+        try:
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
+            log.info(f"Step 7: execute backup_post_job interface success")
+            return ExecuteResultEnum.SUCCESS
+        finally:
+            scp_info.clean_auth_info()
+
+    @exter_attack
+    def backup_post_job_progress(req_id, job_id, sub_id, std_in):
+        progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=SubJobStatusEnum.COMPLETED.value,
+                                      logDetail=[], progress=Progress.PROGRESS_THIRTY,
+                                      dataSize=0, speed=0, extendInfo=None)
+        output_result_file(req_id, progress_info.dict(by_alias=True))
+        return ExecuteResultEnum.SUCCESS
+
+    @exter_attack
+    def query_backup_copy(req_id, job_id, sub_id, std_in):
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
+        copy_info_path = os.path.join(self.cache_path, f"copy_info_{self.job_id}")
+        copy_json = read_param_file(copy_info_path)
+        output_result_file(req_id, copy_json)

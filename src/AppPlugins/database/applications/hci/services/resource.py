@@ -40,7 +40,7 @@ class ResourceSCP:
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
             self._body_param = parse_param_with_jsonschema(self.pid)
-            self._job_param = self._body_param.get("job", {}).get("jobParam", {})
+            self.job_param = self._body_param.get("job", {}).get("jobParam", {})
             if not self._body_param:
                 raise Exception(f"Failed to parse job param file is none")
             self.cache_path = self.get_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
@@ -48,7 +48,7 @@ class ResourceSCP:
             self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
             self._backup_type = None
-            self._sub_type = self._job_param.get("subType", HCISubType.SUBTYPE_CLUSTER)
+            self._sub_type = self.job_param.get("subType", HCISubType.SUBTYPE_CLUSTER)
             self._auth.id = pid
             self.get_auth_info()
         except ErrCodeException as e:
@@ -56,7 +56,7 @@ class ResourceSCP:
             raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
 
     def get_mount_path(self, repo_type):
-        repositories_json = self._job_param.get("repositories", [])
+        repositories_json = self.job_param.get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
@@ -66,7 +66,7 @@ class ResourceSCP:
 
     def check_backup_job_type(self):
         log.info(f'Start execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
-        self._backup_type = self._job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
+        self._backup_type = self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
         if self._backup_type and (self._backup_type == BackupTypeEnum.FULL_BACKUP or self._backup_type == BackupTypeEnum.INCRE_BACKUP):
             return True
         log.error(f"Get wrong backup type! Type:{self._backup_type}")
