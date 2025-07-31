@@ -1,19 +1,19 @@
-# 简介<a name="ZH-CN_TOPIC_0000002349796242"></a>
+# 1. 简介<a name="ZH-CN_TOPIC_0000002349796242"></a>
 
 本文档主要介绍open-eBackup 1.0.6 版本产品大包编译方法，以及编译时所需服务器详细信息，按照该文档要求操作，可以顺利编译出项目所需的产品大包。
 
 
 
 
-## 目的<a name="ZH-CN_TOPIC_0000002349636486"></a>
+## 1.1. 目的<a name="ZH-CN_TOPIC_0000002349636486"></a>
 
 介绍open-eBackup版本构建，阐述了版本编译环境搭建及编译方式，指导读者完成版本构建。
 
-## 适用范围<a name="ZH-CN_TOPIC_0000002383316925"></a>
+## 1.2. 适用范围<a name="ZH-CN_TOPIC_0000002383316925"></a>
 
 本文用于指导open-eBackup版本出包，编译环境搭建和产品软件编译。
 
-## 概述<a name="ZH-CN_TOPIC_0000002383476637"></a>
+## 1.3. 概述<a name="ZH-CN_TOPIC_0000002383476637"></a>
 
 **图 1**  开源构建<a name="fig136211534111117"></a>  
 
@@ -27,21 +27,21 @@
 
 4. 在服务器端编译服务端软件代码，并将客户端与服务端软件包打成完整包。
 
-# 服务端环境准备<a name="ZH-CN_TOPIC_0000002400016949"></a>
+# 2. 服务端环境准备<a name="ZH-CN_TOPIC_0000002400016949"></a>
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002398335441"></a>
+## 2.1. 环境准备<a name="ZH-CN_TOPIC_0000002398335441"></a>
 
 
 
 
-### 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
+### 2.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b17346192471218"><a name="b17346192471218"></a><a name="b17346192471218"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b518783016127"><a name="b518783016127"></a><a name="b518783016127"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -58,17 +58,17 @@
 >![](public_sys-resources/icon-caution.gif) **注意：** 
 >ARM架构的主机编译后生成open-eBackup引擎ARM类型的软件包。暂不支持X86架构的主机编译。
 
-### 软件要求<a name="ZH-CN_TOPIC_0000002398455325"></a>
+### 2.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002398455325"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1388183917125"><a name="b1388183917125"></a><a name="b1388183917125"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="32.480000000000004%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="32.480000000000004%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b589113914127"><a name="b589113914127"></a><a name="b589113914127"></a>用途</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="35.6%"><p id="p457173114912"><a name="p457173114912"></a><a name="p457173114912"></a>说明</p>
+<td class="cellrowborder" valign="top" width="35.6%"><p id="p457173114912"><a name="p457173114912"></a><a name="p457173114912"></a><strong id="b14901539111212"><a name="b14901539111212"></a><a name="b14901539111212"></a>说明</strong></p>
 </td>
 </tr>
-<tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 openEuler 22.03-tls aarch64</p>
+<tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 openEuler 22.03-lts aarch64</p>
 </td>
 <td class="cellrowborder" valign="top" width="32.480000000000004%"><p id="p271582710505"><a name="p271582710505"></a><a name="p271582710505"></a>执行编译脚本及镜像</p>
 </td>
@@ -103,7 +103,7 @@
 </tbody>
 </table>
 
-### 软件安装<a name="ZH-CN_TOPIC_0000002399868593"></a>
+### 2.1.3. 软件安装<a name="ZH-CN_TOPIC_0000002399868593"></a>
 
 1.  使用root用户登录主机。
 2.  执行以下命令安装docker
@@ -128,7 +128,7 @@
     yum install -y git
     ```
 
-## 共享准备<a name="ZH-CN_TOPIC_0000002399857073"></a>
+## 2.2. 共享准备<a name="ZH-CN_TOPIC_0000002399857073"></a>
 
 1.  使用root用户登录主机。
 2.  创建并进入源码下载目录。
@@ -169,31 +169,31 @@
 
 6.  记录主机IP地址，用于编译构建时共享二进制包路径。
 
-# Linux环境编译<a name="ZH-CN_TOPIC_0000002393268581"></a>
+# 3. Linux环境编译<a name="ZH-CN_TOPIC_0000002393268581"></a>
 
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002395265241"></a>
+## 3.1. 环境准备<a name="ZH-CN_TOPIC_0000002395265241"></a>
 
 
 
 
 
-### CentOS 6.10 x86环境编译<a name="ZH-CN_TOPIC_0000002359553782"></a>
+### 3.1.1. CentOS 6.10 x86环境编译<a name="ZH-CN_TOPIC_0000002359553782"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002395404693"></a>
+#### 3.1.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404693"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b711874561211"><a name="b711874561211"></a><a name="b711874561211"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1611974510121"><a name="b1611974510121"></a><a name="b1611974510121"></a>系统资源要求</strong></p>
 </td>
 </tr>
-<tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
+<tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>x86服务器或x86虚拟机</p>
 </td>
 <td class="cellrowborder" valign="top" width="65.48%"><p id="p2365mcpsimp"><a name="p2365mcpsimp"></a><a name="p2365mcpsimp"></a>1.磁盘总容量大于200GB</p>
 <p id="p2366mcpsimp"><a name="p2366mcpsimp"></a><a name="p2366mcpsimp"></a>2.交换区内存不能为0</p>
@@ -203,12 +203,12 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002361884754"></a>
+#### 3.1.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884754"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1482574781211"><a name="b1482574781211"></a><a name="b1482574781211"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b1182624791216"><a name="b1182624791216"></a><a name="b1182624791216"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 6.10 x86_64</p>
@@ -231,7 +231,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724874"></a>
+#### 3.1.1.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724874"></a>
 
 1.  yum源安装docker
 
@@ -283,20 +283,20 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-6-x86
     ```
 
-### CentOS 7.6 x86环境编译<a name="ZH-CN_TOPIC_0000002393228701"></a>
+### 3.1.2. CentOS 7.6 x86环境编译<a name="ZH-CN_TOPIC_0000002393228701"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002349636490"></a>
+#### 3.1.2.1. 硬件要求<a name="ZH-CN_TOPIC_0000002349636490"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b14822155516122"><a name="b14822155516122"></a><a name="b14822155516122"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b19822125519124"><a name="b19822125519124"></a><a name="b19822125519124"></a>系统资源要求</strong></p>
 </td>
 </tr>
-<tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
+<tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>x86服务器或x86虚拟机</p>
 </td>
 <td class="cellrowborder" valign="top" width="65.48%"><p id="p2365mcpsimp"><a name="p2365mcpsimp"></a><a name="p2365mcpsimp"></a>1.磁盘总容量大于500GB</p>
 <p id="p2366mcpsimp"><a name="p2366mcpsimp"></a><a name="p2366mcpsimp"></a>2.交换区内存不能为0</p>
@@ -306,15 +306,15 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002383316929"></a>
+#### 3.1.2.2. 软件要求<a name="ZH-CN_TOPIC_0000002383316929"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b182421459101217"><a name="b182421459101217"></a><a name="b182421459101217"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b122431959131211"><a name="b122431959131211"></a><a name="b122431959131211"></a>用途</strong></p>
 </td>
 </tr>
-<tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 6.10 x86_64</p>
+<tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 7.6 x86_64</p>
 </td>
 <td class="cellrowborder" valign="top" width="65.48%"><p id="p2295mcpsimp"><a name="p2295mcpsimp"></a><a name="p2295mcpsimp"></a>1.编译公共组件 x86版本</p>
 <p id="p5977121184"><a name="p5977121184"></a><a name="p5977121184"></a>2.编译Agent x86版本</p>
@@ -329,7 +329,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395258957"></a>
+#### 3.1.2.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395258957"></a>
 
 1.  yum源安装docker
 
@@ -381,17 +381,17 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-7-x86
     ```
 
-### CentOS 7.6 arm环境编译<a name="ZH-CN_TOPIC_0000002359713670"></a>
+### 3.1.3. CentOS 7.6 arm环境编译<a name="ZH-CN_TOPIC_0000002359713670"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002395404697"></a>
+#### 3.1.3.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404697"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b139451945134"><a name="b139451945134"></a><a name="b139451945134"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1395511471319"><a name="b1395511471319"></a><a name="b1395511471319"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -404,12 +404,12 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002361884758"></a>
+#### 3.1.3.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884758"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b91299815135"><a name="b91299815135"></a><a name="b91299815135"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b1013012816134"><a name="b1013012816134"></a><a name="b1013012816134"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 CentOS 6.10 ARM</p>
@@ -427,7 +427,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724878"></a>
+#### 3.1.3.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724878"></a>
 
 1.  yum源安装docker
 
@@ -479,17 +479,17 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-7-arm
     ```
 
-### openEuler 20.03 arm环境编译<a name="ZH-CN_TOPIC_0000002393233785"></a>
+### 3.1.4. openEuler 20.03 arm环境编译<a name="ZH-CN_TOPIC_0000002393233785"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002361748784"></a>
+#### 3.1.4.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361748784"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b15991101215133"><a name="b15991101215133"></a><a name="b15991101215133"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b80151351318"><a name="b80151351318"></a><a name="b80151351318"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2359mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2363mcpsimp"><a name="p2363mcpsimp"></a><a name="p2363mcpsimp"></a>ARM服务器或ARM虚拟机</p>
@@ -502,12 +502,12 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002395428625"></a>
+#### 3.1.4.2. 软件要求<a name="ZH-CN_TOPIC_0000002395428625"></a>
 
 <a name="table2264mcpsimp"></a>
-<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a>软件</p>
+<table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1547021611134"><a name="b1547021611134"></a><a name="b1547021611134"></a>软件</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a>用途</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2276mcpsimp"><a name="p2276mcpsimp"></a><a name="p2276mcpsimp"></a><strong id="b9471916181313"><a name="b9471916181313"></a><a name="b9471916181313"></a>用途</strong></p>
 </td>
 </tr>
 <tr id="row2288mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p159592288711"><a name="p159592288711"></a><a name="p159592288711"></a>操作系统 openEuler 20.03 LTS ARM</p>
@@ -525,7 +525,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395268749"></a>
+#### 3.1.4.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395268749"></a>
 
 1.  yum源安装docker
 
@@ -572,25 +572,25 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:openeuler-20-arm
     ```
 
-## 编译流程介绍<a name="ZH-CN_TOPIC_0000002383316941"></a>
+## 3.2. 编译流程介绍<a name="ZH-CN_TOPIC_0000002383316941"></a>
 
 
-### 编译流程介绍<a name="ZH-CN_TOPIC_0000002383476653"></a>
+### 3.2.1. 编译流程介绍<a name="ZH-CN_TOPIC_0000002383476653"></a>
 
 -   总体编译：包括编译和打包两个步骤。适合用在整体出包场景。
 -   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块。
 
-## 编译构建<a name="ZH-CN_TOPIC_0000002349636506"></a>
+## 3.3. 编译构建<a name="ZH-CN_TOPIC_0000002349636506"></a>
 
 
 
-### 总体编译<a name="ZH-CN_TOPIC_0000002393378597"></a>
+### 3.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002393378597"></a>
 
 1.  在3.1.1\~3.1.4章节编译容器中分别执行以下编译命令
 
     ```
     mkdir -p /code/open-eBackup-bin
-    sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -i <share_path>
+    sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -i <share_path>
     ```
 
     >![](public_sys-resources/icon-note.gif) **说明：** 
@@ -603,7 +603,7 @@
     >sh /code/open-eBackup/build/build_open_source_agent.sh -i xx.xx.xx.xx:/code/open-eBackup-bin -p /code/open-eBackup-bin
     >```
 
-### 分步编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002359738504"></a>
+### 3.3.2. 分步编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002359738504"></a>
 
 
 
@@ -611,7 +611,7 @@
 
 
 
-#### Agent编译<a name="ZH-CN_TOPIC_0000002359578620"></a>
+#### 3.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002359578620"></a>
 
 执行如下命令编译
 
@@ -630,7 +630,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -m agen
 >sh /code/open-eBackup/build/build_open_source_agent.sh  -p /code/open-eBackup-bin -m agent -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 文件集编译<a name="ZH-CN_TOPIC_0000002393298473"></a>
+#### 3.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002393298473"></a>
 
 执行如下命令编译
 
@@ -649,7 +649,14 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m fil
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m file -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### NAS共享插件编译<a name="ZH-CN_TOPIC_0000002393378601"></a>
+#### 3.3.2.3. NAS共享插件编译<a name="ZH-CN_TOPIC_0000002393378601"></a>
+
+>![](public_sys-resources/icon-caution.gif) **注意：** 
+>由于NAS模块与其它模块在编译公共模块时的编译选项配置不同，公共模块的编译缓存可能会造成编译出的动态库在使用时存在链接错误的动态库等问题，在这种情况下需要清理公共模块的编译缓存后再进行编译。
+>删除编译缓存可以使用
+>```
+>sh /code/open-eBackup/build/build_open_source_agent.sh  -m remove
+>```
 
 执行如下命令编译
 
@@ -668,7 +675,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m nas
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m nas -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 对象存储插件编译<a name="ZH-CN_TOPIC_0000002359738508"></a>
+#### 3.3.2.4. 对象存储插件编译<a name="ZH-CN_TOPIC_0000002359738508"></a>
 
 执行如下命令编译
 
@@ -687,7 +694,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m objec
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m object -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 数据库插件编译<a name="ZH-CN_TOPIC_0000002359578624"></a>
+#### 3.3.2.5. 数据库插件编译<a name="ZH-CN_TOPIC_0000002359578624"></a>
 
 执行如下命令编译
 
@@ -706,7 +713,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m datab
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m database -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002393298477"></a>
+#### 3.3.2.6. 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002393298477"></a>
 
 执行如下命令编译
 
@@ -725,22 +732,22 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >sh /code/open-eBackup/build/build_open_source_agent.sh  -p /code/open-eBackup-bin -m virtualization -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-# Window环境编译（730正式发布时提供）<a name="ZH-CN_TOPIC_0000002393273645"></a>
+# 4. Window环境编译<a name="ZH-CN_TOPIC_0000002393273645"></a>
 
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002359783690"></a>
+## 4.1. 环境准备<a name="ZH-CN_TOPIC_0000002359783690"></a>
 
 
 
 
-### 硬件要求<a name="ZH-CN_TOPIC_0000002361920796"></a>
+### 4.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361920796"></a>
 
 <a name="table2346mcpsimp"></a>
-<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a>系统类别</p>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b18693629141312"><a name="b18693629141312"></a><a name="b18693629141312"></a>系统类别</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a>系统资源要求</p>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b1569332914135"><a name="b1569332914135"></a><a name="b1569332914135"></a>系统资源要求</strong></p>
 </td>
 </tr>
 <tr id="row2377mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2381mcpsimp"><a name="p2381mcpsimp"></a><a name="p2381mcpsimp"></a>Windows server2012 x64</p>
@@ -752,140 +759,420 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 </tbody>
 </table>
 
-### 软件要求<a name="ZH-CN_TOPIC_0000002395440701"></a>
+### 4.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002395440701"></a>
 
 <a name="table346712372011"></a>
-<table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a>软件名称</p>
+<table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="44.74%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a><strong id="b1490184915363"><a name="b1490184915363"></a><a name="b1490184915363"></a>软件名称</strong></p>
 </td>
-<td class="cellrowborder" valign="top" width="48.54%"><p id="p199750474221"><a name="p199750474221"></a><a name="p199750474221"></a>说明</p>
-</td>
-</tr>
-<tr id="row1350083122017"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p7500438206"><a name="p7500438206"></a><a name="p7500438206"></a>visual studio 2017_15.9</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
-</tr>
-<tr id="row45015315206"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p1050111310206"><a name="p1050111310206"></a><a name="p1050111310206"></a>7-Zip</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
-</tr>
-<tr id="row11501103112018"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p1750115318205"><a name="p1750115318205"></a><a name="p1750115318205"></a>CMake 3.24.0</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%"><p id="p20513202552017"><a name="p20513202552017"></a><a name="p20513202552017"></a>版本号是多少？</p>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p154811930193616"><a name="p154811930193616"></a><a name="p154811930193616"></a><strong id="b1250264943611"><a name="b1250264943611"></a><a name="b1250264943611"></a>版本号</strong></p>
 </td>
 </tr>
-<tr id="row55011438201"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p195015318207"><a name="p195015318207"></a><a name="p195015318207"></a>gawk</p>
+<tr id="row1350083122017"><td class="cellrowborder" valign="top" width="44.74%"><p id="p7500438206"><a name="p7500438206"></a><a name="p7500438206"></a>Visual Studio 2017 professional</p>
 </td>
-<td class="cellrowborder" valign="top" width="48.54%"><p id="p195131125192017"><a name="p195131125192017"></a><a name="p195131125192017"></a>版本号是多少？</p>
-</td>
-</tr>
-<tr id="row1501234204"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p1550117319203"><a name="p1550117319203"></a><a name="p1550117319203"></a>Git-2.28.0-64-bit</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
-</tr>
-<tr id="row1150119311201"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p95014382010"><a name="p95014382010"></a><a name="p95014382010"></a>jdk-8u272-windows-x64</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
-</tr>
-<tr id="row125017313202"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p55011342020"><a name="p55011342020"></a><a name="p55011342020"></a>Perl</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%"><p id="p451312511202"><a name="p451312511202"></a><a name="p451312511202"></a>版本号是多少？</p>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p248123053615"><a name="p248123053615"></a><a name="p248123053615"></a>15.9.24</p>
 </td>
 </tr>
-<tr id="row14501123162014"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p1450119315208"><a name="p1450119315208"></a><a name="p1450119315208"></a>python-3.9.11-amd64</p>
+<tr id="row45015315206"><td class="cellrowborder" valign="top" width="44.74%"><p id="p1050111310206"><a name="p1050111310206"></a><a name="p1050111310206"></a>7-Zip</p>
 </td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
-</tr>
-<tr id="row1450116372019"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p125018318203"><a name="p125018318203"></a><a name="p125018318203"></a>patch</p>
-</td>
-<td class="cellrowborder" valign="top" width="48.54%"><p id="p7513112513201"><a name="p7513112513201"></a><a name="p7513112513201"></a>版本号？</p>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p1048120302369"><a name="p1048120302369"></a><a name="p1048120302369"></a>19.00</p>
 </td>
 </tr>
-<tr id="row1450116317200"><td class="cellrowborder" valign="top" width="51.459999999999994%"><p id="p1850117312200"><a name="p1850117312200"></a><a name="p1850117312200"></a>python库和一键安装脚本 <span>requirements.txt   和envset.rar</span></p>
+<tr id="row11501103112018"><td class="cellrowborder" valign="top" width="44.74%"><p id="p1750115318205"><a name="p1750115318205"></a><a name="p1750115318205"></a>CMake</p>
 </td>
-<td class="cellrowborder" valign="top" width="48.54%">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p124811530173611"><a name="p124811530173611"></a><a name="p124811530173611"></a>3.24.0-rcl</p>
+</td>
+</tr>
+<tr id="row55011438201"><td class="cellrowborder" valign="top" width="44.74%"><p id="p195015318207"><a name="p195015318207"></a><a name="p195015318207"></a>gawk</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p34811830153619"><a name="p34811830153619"></a><a name="p34811830153619"></a>3.1.0</p>
+</td>
+</tr>
+<tr id="row1150119311201"><td class="cellrowborder" valign="top" width="44.74%"><p id="p95014382010"><a name="p95014382010"></a><a name="p95014382010"></a>JDK</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p8482330103617"><a name="p8482330103617"></a><a name="p8482330103617"></a>1.8（windows 64bit）</p>
+</td>
+</tr>
+<tr id="row125017313202"><td class="cellrowborder" valign="top" width="44.74%"><p id="p55011342020"><a name="p55011342020"></a><a name="p55011342020"></a>Perl</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p9482103013361"><a name="p9482103013361"></a><a name="p9482103013361"></a>5.16.3</p>
+</td>
+</tr>
+<tr id="row14501123162014"><td class="cellrowborder" valign="top" width="44.74%"><p id="p1450119315208"><a name="p1450119315208"></a><a name="p1450119315208"></a>python-3.9.11-amd64</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p184821630153617"><a name="p184821630153617"></a><a name="p184821630153617"></a>3.9.11</p>
+</td>
+</tr>
+<tr id="row1450116372019"><td class="cellrowborder" valign="top" width="44.74%"><p id="p125018318203"><a name="p125018318203"></a><a name="p125018318203"></a>patch</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p154821730123615"><a name="p154821730123615"></a><a name="p154821730123615"></a>2.5.9</p>
+</td>
+</tr>
+<tr id="row151511547404"><td class="cellrowborder" valign="top" width="44.74%"><p id="p3515115417405"><a name="p3515115417405"></a><a name="p3515115417405"></a>git</p>
+</td>
+<td class="cellrowborder" valign="top" width="55.26%"><p id="p859283019415"><a name="p859283019415"></a><a name="p859283019415"></a>2.28.0.windows.1</p>
+</td>
 </tr>
 </tbody>
 </table>
 
-### 安装编译工具<a name="ZH-CN_TOPIC_0000002395280837"></a>
+### 4.1.3. 安装编译工具<a name="ZH-CN_TOPIC_0000002395280837"></a>
 
 
 
 
-#### 安装Visual Studio<a name="ZH-CN_TOPIC_0000002395658133"></a>
 
-1.  解压visual studio 2017\_15.9
-2.  双击vs\_setup
+#### 4.1.3.1. 安装Visual Studio<a name="ZH-CN_TOPIC_0000002395658133"></a>
 
-    ![](figures/zh-cn_image_0000002395659105.png)
+1.  下载Visual Studio 2017 professional后解压，点击vs\_setup开始安装
+2.  选择“使用C++的桌面开发”，默认安装。![](figures/zh-cn_image_0000002372658790.png)
+3.  安装完成后重启主机。
 
-3.  配置
+#### 4.1.3.2. 下载依赖的编译工具<a name="ZH-CN_TOPIC_0000002361978224"></a>
 
-解压后双击vs\_setup
+1.  参考4.1.2 软件要求章节，下载7-Zip、CMake、gawk、Perl及patch依赖编译工具后，解压至C:\\buildtools（或其他指定目录）路径。
+2.  设置Path系统环境变量，设置的路径对应编译工具路径。
 
-选择c++桌面开发 即可，默认安装\(完成后重启，也可全部完成再重启）
+    ![](figures/zh-cn_image_0000002406926169.png)
 
-#### 安装Python<a name="ZH-CN_TOPIC_0000002361978224"></a>
+3.  安装OpenJDK，请从官网下载 jdk-8-windows-x64安装包，解压后默认安装。
 
-1.  安装时选择定制化安装
+    ![](figures/zh-cn_image_0000002376263694.png)
 
-    ![](figures/zh-cn_image_0000002361995904.png)
+#### 4.1.3.3. 安装Python<a name="ZH-CN_TOPIC_0000002395498253"></a>
 
-2.  
-3.  选择
-4.  
+1.  请从官网下载python-3.9.11-amd64.exe后按步骤安装。
+2.  安装时选择定制化安装。
 
-#### 安装其他工具<a name="ZH-CN_TOPIC_0000002395498253"></a>
+    ![](figures/zh-cn_image_0000002370552620.png)
 
-## 编译流程介绍<a name="ZH-CN_TOPIC_0000002359943594"></a>
+3.  ![](figures/zh-cn_image_0000002406491689.png)
+4.  选择添加环境变量
 
-## 编译构建<a name="ZH-CN_TOPIC_0000002393423689"></a>
+    ![](figures/zh-cn_image_0000002406492025.png)
 
-1.  挂载共享
+5.  点Install后出现successful
+
+    ![](figures/zh-cn_image_0000002370392736.png)
+
+6.  安装Python依赖。在Python安装完成后，请下载requirements.txt，在requirements.txt路径下执行以下命令下载依赖。
 
     ```
-    sh /code/open-eBackup/build/prepare_share_path.sh <share_ip_address> <target_drive>
+    pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
+    ```
+
+    注：如果有安装失败的包，请访问https://pypi.org搜索对应的名称和版本，下载后完成安装。
+
+#### 4.1.3.4. windows系统编码格式设置与日期格式设置<a name="ZH-CN_TOPIC_0000002404037837"></a>
+
+1.  编码格式：控制面板---更改日期时间或数字格式---管理---更改系统区域设置---使用Unicode UTF —8提供全球语言支持![](figures/zh-cn_image_0000002404038313.png)
+2.  时间格式：控制面板---更改日期时间或数字格式--短日期---yyyy/MM/dd![](figures/zh-cn_image_0000002404118521.png)
+3.  用cmd测试，命令：date /t 确保输出格式为 yyyy/mm/dd   否则时间戳获取有问题。
+
+    ![](figures/zh-cn_image_0000002406492885.png)
+
+## 4.2. 编译流程介绍<a name="ZH-CN_TOPIC_0000002359943594"></a>
+
+-   总体编译：包括编译和打包两个步骤，适合用在整体出包场景。
+-   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块。
+
+## 4.3. 编译构建<a name="ZH-CN_TOPIC_0000002393423689"></a>
+
+1.  下载代码
+
+    在代码目录下，打开git-bash，执行
+
+    ```
+    git clone https://gitcode.com/eBackup/open-eBackup.git
+    ```
+
+2.  进入cmd或powershell
+3.  挂载共享
+
+    ```
+    .\open-eBackup\build\prepare_share_path.bat <share_path>
+    ```
+
+    ![](figures/zh-cn_image_0000002408812325.png)
+
+    >![](public_sys-resources/icon-note.gif) **说明：** 
+    ><share\_path\>为共享路径，**xx.xx.xx.xx**请参考2.2章节步骤6记录的共享路径，如果使用本地二进制文件，则不需要设置本参数。
+    >执行脚本会将共享挂载到windows环境的Z卷（可以通过修改脚本中的"set drive=z:" 来更改挂载位置）
+    >例：
+    >```
+    >.\open-eBackup\build\prepare_share_path.bat \\xx.xx.xx.xx\open-eBackup
+    >```
+
+
+
+### 4.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002368113114"></a>
+
+在windows编译环境中执行以下编译命令
+
+```
+.\open-eBackup\build\package_open_source_agent.bat <binary_path>
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+><binary\_path\>：<binary\_path\>二进制所存放路径
+>package\_open\_source\_agent.bat 脚本会执行编译和打包的过程，如只需编译调试不需要打包可以执行build\_open\_source\_agent.bat脚本
+
+### 4.3.2. 分步编译<a name="ZH-CN_TOPIC_0000002368272986"></a>
+
+
+
+
+
+#### 4.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002371910108"></a>
+
+执行如下命令编译
+
+```
+.\open-eBackup\build\build_open_source_agent.bat <binary_path> agent
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+><binary\_path\>：二进制仓共享路径
+
+#### 4.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002405469857"></a>
+
+执行如下命令编译
+
+```
+.\open-eBackup\build\build_open_source_agent.bat <binary_path> file
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+><binary\_path\>：二进制仓共享路径
+
+#### 4.3.2.3. 数据库插件编译<a name="ZH-CN_TOPIC_0000002405589737"></a>
+
+执行如下命令编译
+
+```
+.\open-eBackup\build\build_open_source_agent.bat <binary_path> database
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+><binary\_path\>：二进制仓共享路径
+
+#### 4.3.2.4. 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002371750212"></a>
+
+执行如下命令编译
+
+```
+.\open-eBackup\build\build_open_source_agent.bat <binary_path> virtualization
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+><binary\_path\>：二进制仓共享路径
+
+# 5. AIX环境编译<a name="ZH-CN_TOPIC_0000002359553786"></a>
+
+
+
+
+## 5.1. 环境准备<a name="ZH-CN_TOPIC_0000002393343573"></a>
+
+
+
+### 5.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002405224549"></a>
+
+<a name="table2346mcpsimp"></a>
+<table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b62892448135"><a name="b62892448135"></a><a name="b62892448135"></a>系统类别</strong></p>
+</td>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2358mcpsimp"><a name="p2358mcpsimp"></a><a name="p2358mcpsimp"></a><strong id="b2298124431314"><a name="b2298124431314"></a><a name="b2298124431314"></a>系统资源要求</strong></p>
+</td>
+</tr>
+<tr id="row2377mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2381mcpsimp"><a name="p2381mcpsimp"></a><a name="p2381mcpsimp"></a>AIX 6.1或以上</p>
+</td>
+<td class="cellrowborder" valign="top" width="65.48%"><p id="p2383mcpsimp"><a name="p2383mcpsimp"></a><a name="p2383mcpsimp"></a>1. 磁盘总容量大于200G</p>
+<p id="p2384mcpsimp"><a name="p2384mcpsimp"></a><a name="p2384mcpsimp"></a>2. 内存推荐16G以上，CPU推荐使用8U</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+### 5.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002371824788"></a>
+
+<a name="table346712372011"></a>
+<table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="51.42%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a><strong id="b197820486136"><a name="b197820486136"></a><a name="b197820486136"></a>软件名称</strong></p>
+</td>
+<td class="cellrowborder" valign="top" width="48.58%"><p id="p199750474221"><a name="p199750474221"></a><a name="p199750474221"></a><strong id="b12783124881314"><a name="b12783124881314"></a><a name="b12783124881314"></a>说明</strong></p>
+</td>
+</tr>
+<tr id="row1350083122017"><td class="cellrowborder" valign="top" width="51.42%"><p id="p7500438206"><a name="p7500438206"></a><a name="p7500438206"></a>GCC</p>
+</td>
+<td class="cellrowborder" valign="top" width="48.58%"><p id="p1151312518209"><a name="p1151312518209"></a><a name="p1151312518209"></a>gcc 8.3.0</p>
+</td>
+</tr>
+<tr id="row45015315206"><td class="cellrowborder" valign="top" width="51.42%"><p id="p1050111310206"><a name="p1050111310206"></a><a name="p1050111310206"></a>CMake</p>
+</td>
+<td class="cellrowborder" valign="top" width="48.58%"><p id="p251352592019"><a name="p251352592019"></a><a name="p251352592019"></a>3.14</p>
+</td>
+</tr>
+<tr id="row11501103112018"><td class="cellrowborder" valign="top" width="51.42%"><p id="p1750115318205"><a name="p1750115318205"></a><a name="p1750115318205"></a>bash</p>
+</td>
+<td class="cellrowborder" valign="top" width="48.58%"><p id="p20513202552017"><a name="p20513202552017"></a><a name="p20513202552017"></a>3.2</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## 5.2. 安装编译工具<a name="ZH-CN_TOPIC_0000002374482048"></a>
+
+**GCC安装：<a name="section913022812221"></a>**
+
+1.  下载gcc-8.3.0 rpm包
+2.  安装gcc8-8.3.0-4.aix6.1.ppc.rpm
+
+    ```
+    rpm -ivh gcc8-8.3.0-4.aix6.1.ppc.rpm
+    ```
+
+**CMake安装：<a name="section94843578224"></a>**
+
+1.  下载CMake 3.14 rpm包
+2.  安装cmake-3.14.3-1.aix6.1.ppc.rpm
+
+    ```
+    rpm -ivh cmake-3.14.3-1.aix6.1.ppc.rpm 
+    ```
+
+**Bash安装：<a name="section1458310115234"></a>**
+
+1.  下载bash-3.2 rpm包
+2.  安装bash-3.2.aix6.1.ppc.rpm
+
+    ```
+    rpm -ivh bash-3.2.aix6.1.ppc.rpm 
+    ```
+
+>![](public_sys-resources/icon-caution.gif) **注意：** 
+>下载安装包时尽量选择低版本的，避免增加多余的依赖安装包。本文档只涉及必须的编译工具，相关的依赖需要自行下载。
+
+## 5.3. 编译构建<a name="ZH-CN_TOPIC_0000002359943598"></a>
+
+-   总体编译：包括编译和打包两个步骤。适合用在整体出包场景。
+-   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块
+
+
+
+### 5.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002371366788"></a>
+
+总体编译
+
+1.  在开始AIX编译之前，需要设置以下环境变量
+
+    ```
+    export CC=/user/bin/gcc (需要根据环境实际情况单独设置)
+    export CXX=/user/bin/g++ (需要根据环境实际情况单独设置)
+    export OBJECT_MODE=64
+    export CFLAGS="-maix64 -fPIC -pthread"
+    export CXXFLAGS="-maix64 -fPIC -pthread"
+    export LDFLAGS="-maix64"
     ```
 
     >![](public_sys-resources/icon-note.gif) **说明：** 
-    >share\_ip\_address: 共享IP地址，即3.2节点指定的共享IP地址
-    >target\_drive: 目标挂载盘符，如：z:
+    >export CC=/user/bin/gcc  设置C 编译器 \(CC\) 的路径。这样编译器将会使用 GCC 而不是系统默认的编译器。
+    >可以使用**which gcc**来查看实际路径，然后将查出的路径赋值给环境变量CC。
+    >export CXX=/user/bin/g++  设置 C++ 编译器 \(CXX\) 的路径，类似于 CC。
+    >可以使用**which g++**来查看实际路径，然后将查出的路径赋值给环境变量CXX.
 
-2.  下载代码
-3.  
+2.  在AIX编译机中执行以下编译命令
 
+    ```
+    mkdir -p /code/open-eBackup-bin
+    bash /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -i <share_path>
+    ```
 
+    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >-p <binary\_path\>：<binary\_path\>二进制所存放路径，默认为与代码路径并列，且目录名称为open-eBackup-bin
+    >-m 模块名称，默认为“all”，编译所有模块
+    >-i <share\_path\>：<share\_path\>为共享路径，**xx.xx.xx.xx**请参考2.2章节步骤6记录的共享路径，如果使用本地二进制文件，则不需要设置本参数。
+    >例：
+    >```
+    >bash /code/open-eBackup/build/build_open_source_agent.sh
+    >bash /code/open-eBackup/build/build_open_source_agent.sh -i xx.xx.xx.xx:/code/open-eBackup-bin -p /code/open-eBackup-bin
+    >```
 
-### 总体编译<a name="ZH-CN_TOPIC_0000002368113114"></a>
+    >![](public_sys-resources/icon-caution.gif) **注意：** 
+    >在AIX系统中，编译动态库时会先生成 .a 文件，并将 .so 文件归档到这个 .a 文件中。如果进行多次编译，每次新的 .so 文件都会被添加到同一个 .a 文件中，这样会导致动态库的体积不断增大。因此，建议在每次重新编译时，清除之前的编译残留文件（例如：清理每个模块下的build-cmake文件夹中的旧文件），以避免动态库文件体积膨胀，保持编译环境的整洁和高效。
 
-### Agent和插件单独编译<a name="ZH-CN_TOPIC_0000002368272986"></a>
+### 5.3.2. Agent和插件单独编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002404966453"></a>
 
-# AIX环境编译（730正式发布时提供）<a name="ZH-CN_TOPIC_0000002359553786"></a>
-
-
-
-
-## 环境准备<a name="ZH-CN_TOPIC_0000002393343573"></a>
-
-## 下载编译依赖<a name="ZH-CN_TOPIC_0000002359783694"></a>
-
-GCC
-
-CMake 3.14
-
-Python3.9.11
-
-tar
-
-## 编译构建<a name="ZH-CN_TOPIC_0000002359943598"></a>
-
-1.  
-
-# 软件大包构建<a name="ZH-CN_TOPIC_0000002366378540"></a>
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>单独编译AIX的某个模块同样需要设置环境变量，设置步骤请参考**5.3.1**中的**步骤一**
 
 
 
-## 编译大包<a name="ZH-CN_TOPIC_0000002399858457"></a>
+
+#### 5.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002371649210"></a>
+
+Agent编译
+
+执行如下命令编译
+
+```
+mkdir -p /code/open-eBackup-bin
+bash /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -m agent -i <share_path>
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>-p <binary\_path\>：<binary\_path\>二进制所存放路径，默认为与代码路径并列，且目录名称为open-eBackup-bin
+>-m 模块名称，单独编译agent
+>-i <share\_path\>：<share\_path\>为共享路径，**xx.xx.xx.xx**请参考2.2章节步骤6记录的共享路径。
+>例：
+>```
+>bash /code/open-eBackup/build/build_open_source_agent.sh -m agent
+>bash /code/open-eBackup/build/build_open_source_agent.sh  -p /code/open-eBackup-bin -m agent -i xx.xx.xx.xx:/code/open-eBackup-bin
+>```
+>AIX环境上单独编译agent模块后会生成一个agent小包，包的存放位置为share\_path/dependency/common/protectclient-AIX-ppc\_64.tar.xz
+
+#### 5.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002405328745"></a>
+
+执行如下命令编译
+
+```
+mkdir -p /code/open-eBackup-bin
+bash /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m file -i <share_path>
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>-p <binary\_path\>：<binary\_path\>二进制所存放路径，默认为与代码路径并列，且目录名称为open-eBackup-bin
+>-m 模块名称，单独编译文件集
+>-i <share\_path\>：<share\_path\>为共享路径，**xx.xx.xx.xx**请参考2.2章节步骤6记录的共享路径。
+>例：
+>```
+>bash /code/open-eBackup/build/build_open_source_agent.sh -m file
+>bash /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m file -i xx.xx.xx.xx:/code/open-eBackup-bin
+>```
+>AIX环境上单独编译文件集插件后会生成一个文件集插件AIX小包，包的存放位置为 share\_path/Plugins/AIX/FilePlugin\_ppc\_64.tar.xz
+
+#### 5.3.2.3. 数据库插件编译<a name="ZH-CN_TOPIC_0000002405208869"></a>
+
+执行如下命令编译
+
+```
+mkdir -p /code/open-eBackup-bin
+bash /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m database -i <share_path>
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>-p <binary\_path\>：<binary\_path\>二进制所存放路径，默认为与代码路径并列，且目录名称为open-eBackup-bin
+>-m 模块名称，单独编译数据库插件
+>-i <share\_path\>：<share\_path\>为共享路径，**xx.xx.xx.xx**请参考2.2章节步骤6记录的共享路径。
+>例：
+>```
+>bash /code/open-eBackup/build/build_open_source_agent.sh -m database
+>bash /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m database -i xx.xx.xx.xx:/code/open-eBackup-bin
+>```
+>AIX环境上单独编译数据库插件后会生成一个数据库插件AIX小包，包的存放位置为 share\_path/Plugins/AIX/GeneralDBPlugin\_ppc\_64.tar.xz
+
+# 6. 软件大包构建<a name="ZH-CN_TOPIC_0000002366378540"></a>
+
+
+
+## 6.1. 编译大包<a name="ZH-CN_TOPIC_0000002399858457"></a>
 
 **操作步骤<a name="section123040261592"></a>**
 
@@ -1023,7 +1310,7 @@ tar
 
     ```
     sh package_open_source_final.sh <workspace_dir> <code_path> <binary_path>
-    如：sh package_open_source_final.sh /code /code/open-eBackup /code/open-eBackup-bin /code/gui
+    如：sh package_open_source_final.sh /code /code/open-eBackup /code/open-eBackup-bin 
     ```
 
     >![](public_sys-resources/icon-note.gif) **说明：** 
@@ -1037,7 +1324,7 @@ tar
 
     编译完成后会在/code/open-eBackup/src/DPAProduct/package目录下生成open-ebackup-<version\>.zip文件。
 
-## 软件签名（一体机部署模式必选，通用服务器部署模式跳过）<a name="ZH-CN_TOPIC_0000002366218668"></a>
+## 6.2. 软件签名（一体机部署模式必选，通用服务器部署模式跳过）<a name="ZH-CN_TOPIC_0000002366218668"></a>
 
 执行如下命令签名软件包：
 
@@ -1051,5 +1338,5 @@ sh sign_open_source_package.sh <open-eBackup-package> <ROOT_KEY> <ROOT_CRT>
 >ROOT\_KEY：证书秘钥
 >ROOT\_CET：证书文件
 
-# FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
+# 7. FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
 
