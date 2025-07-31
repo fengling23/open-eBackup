@@ -9,11 +9,13 @@ open-eBackup 1.0.6 Release版本，支持open-eBackup一键式界面软件安装
 ### 新增特性
 
 * 支持open-eBackup一键式界面软件安装部署与升级功能（备份一体机部署模式）。
-* 备份存储容器开放支持开源备份软件部署。
-* 新增一键式软件编译构建（X86/ARM架构Linux操作系统、Windows、AIX）。
+* 备份存储容器开放，支持基于open-eBackup开发的软件一键式界面部署（需配套备份存储V200R001C10版本）。
+* 新增一键式软件编译构建脚本（支持X86/ARM架构Linux、Windows、AIX操作系统）。
 
 ### 开源代码
 
+* 新增开源Oracle、SQL Server、轻量化GaussDB、GaussDB（DWS）、GaussDB T、GBase、DB2、Exchange、AntDB、ClickHouse、Redis等多款数据库应用备份源码。
+* 新增开源NAS共享备份源码。
 * 对开源版本源代码进行整改与优化，提供稳定的开源软件版本。
 
 ### 编译构建指导
@@ -27,6 +29,7 @@ open-eBackup 1.0.6 Release版本，支持open-eBackup一键式界面软件安装
 
 * 发布备份一体机部署模式安装部署及升级指导文档。
 * 发布备份一体机部署模式安装部署及升级指导文档。
+* 发布数据库、虚拟化及文件集应用备份插件二次开发指导文档（8月15日提供）。
 
 ## 配套关系
 
