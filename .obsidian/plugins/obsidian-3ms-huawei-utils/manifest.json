@@ -1,0 +1,9 @@
+{
+	"id": "huawei-3mss-utils",
+	"name": "huawei-3ms-utils",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "This is a huawei 3ms plugin for Obsidian.",
+	"author": "y00483230(yin ya)",
+	"isDesktopOnly": true
+}

@@ -1,0 +1,10 @@
+{
+  "accentColor": "",
+  "theme": "moonstone",
+  "interfaceFontFamily": "",
+  "baseFontSize": 22,
+  "cssTheme": "Blue Topaz",
+  "enabledCssSnippets": [
+    "width"
+  ]
+}
