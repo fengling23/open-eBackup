@@ -29,6 +29,8 @@ from k8s.common.const import (PREFIX, SNAPSHOT_GROUP, HTTP_REQUEST_TIMEOUT, Cons
                               META_REPO, CACHE_REPO, JobInfo)
 from k8s.common.csi_manager import CSIManager
 from k8s.common.k8s_manager.pvc_manager import PvcManager
+from k8s.common.hostpath_pvc_manager import HostPathPvcManager
+from k8s.common.hostpath_storage_class_manager import HostPathStorageClassManager
 from k8s.common.kubernetes_client.k8s_api import InitKubernetesApiError
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_claim_api import \
     ResourcePersistentVolumeClaim
@@ -72,6 +74,18 @@ class BackupTask(BasicJob):
             CACHE_REPO: self.kubernetes_back_info.cache_repo
         }
         self.report_info = LogDetail()
+        
+        # 初始化 hostpath 管理器
+        self.hostpath_pvc_manager = HostPathPvcManager(
+            self.kubernetes_back_info.resource.cluster_authentication,
+            self.kubernetes_back_info.resource.namespace.name,
+            self.kubernetes_back_info.task_id
+        )
+        self.hostpath_storage_class_manager = HostPathStorageClassManager(
+            self.kubernetes_back_info.resource.cluster_authentication,
+            self.kubernetes_back_info.task_id
+        )
+        self.hostpath_mapping = {}  # {原始 PVC 名称: 临时 PVC 名称}
         return
 
     @staticmethod
@@ -288,11 +302,22 @@ class BackupTask(BasicJob):
             pvc_manager = PvcManager(cluster_authentication=resource.cluster_authentication,
                                      namespace=resource.namespace.name, labels=resource.dataset.labels,
                                      task_id=self.kubernetes_back_info.task_id)
-            self.pvc_list.update(
-                [
-                    pvc.get("metadata").get("name") for pvc in pvc_manager.get_dataset_by_label_and_group_by_type()
-                ]
-            )
+            pvc_list = [
+                pvc.get("metadata").get("name") for pvc in pvc_manager.get_dataset_by_label_and_group_by_type()
+            ]
+            
+            # 处理 hostpath PVC
+            hostpath_mapping = self.hostpath_pvc_manager.get_hostpath_pvcs(pvc_list)
+            self.hostpath_mapping = hostpath_mapping
+            
+            # 更新 PVC 列表，将 hostpath PVC 替换为临时 PVC
+            for original_pvc, temp_pvc in hostpath_mapping.items():
+                if original_pvc in pvc_list:
+                    pvc_list.remove(original_pvc)
+                    pvc_list.append(temp_pvc)
+            
+            self.pvc_list.update(pvc_list)
+            
         except Exception as err:
             log.exception(f"Get pvc failed, error is {err}")
             return False
@@ -309,16 +334,57 @@ class BackupTask(BasicJob):
         if not self.pvc_list:
             log.info('No pvcs need to create snapshot.')
             return True
-        try:
-            csi_manager = CSIManager(resource, self.kubernetes_back_info, self.pvc_list)
-        except InitKubernetesApiError:
-            log.error('Init K8S client failed.')
-            return False
-        ret, snapshot_infos = csi_manager.create_pvcs_snapshot()
-        if not ret:
-            log.error('Create pvc snapshot failed.')
-            return False
-        self.snapshot_infos = snapshot_infos
+        
+        # 分离 hostpath PVC 和 CSI PVC
+        hostpath_pvcs = []
+        csi_pvcs = []
+        
+        for pvc_name in self.pvc_list:
+            if pvc_name in self.hostpath_mapping.values():
+                # 这是 hostpath 的临时 PVC，不需要创建快照
+                hostpath_pvcs.append(pvc_name)
+            else:
+                # 这是 CSI PVC，需要创建快照
+                csi_pvcs.append(pvc_name)
+        
+        # 处理 CSI PVC 快照
+        if csi_pvcs:
+            try:
+                csi_manager = CSIManager(resource, self.kubernetes_back_info, csi_pvcs)
+                ret, snapshot_infos = csi_manager.create_pvcs_snapshot()
+                if not ret:
+                    log.error('Create pvc snapshot failed.')
+                    return False
+                self.snapshot_infos = snapshot_infos
+            except InitKubernetesApiError:
+                log.error('Init K8S client failed.')
+                return False
+        
+        # 处理 hostpath PVC（不需要快照，直接使用临时 PVC）
+        if hostpath_pvcs:
+            log.info(f"Hostpath PVCs (no snapshot needed): {hostpath_pvcs}")
+            # 为 hostpath PVC 创建快照信息（用于后续处理）
+            for temp_pvc_name in hostpath_pvcs:
+                # 找到对应的原始 PVC
+                original_pvc_name = None
+                for orig, temp in self.hostpath_mapping.items():
+                    if temp == temp_pvc_name:
+                        original_pvc_name = orig
+                        break
+                
+                if original_pvc_name:
+                    # 创建假的快照信息，用于统一处理
+                    from k8s.common.const import SnapShotInfo
+                    snapshot_info = SnapShotInfo(
+                        name=temp_pvc_name,  # 使用临时 PVC 名称作为快照名称
+                        size="1Gi",  # 默认大小
+                        storage_class_name="dpa-hostpath-temp",
+                        source_name=original_pvc_name,
+                        source_uid=temp_pvc_name,  # 使用临时 PVC 名称作为 UID
+                        access_mode="ReadOnlyMany"
+                    )
+                    self.snapshot_infos.append(snapshot_info)
+        
         return True
 
     def _create_pvc_for_snapshot(self, resource: Resource):
@@ -327,11 +393,29 @@ class BackupTask(BasicJob):
         if not self.snapshot_infos:
             log.warning('Create pvc for snapshot failed snapshot name is empty')
             return True, pvc_snapshot_list
+        
         for item in self.snapshot_infos:
             if not isinstance(item, SnapShotInfo):
                 log.error(f'Create pvc for snapshot failed {item} type is not SnapShotInfo')
                 continue
+            
             try:
+                # 检查是否为 hostpath PVC
+                is_hostpath = False
+                original_pvc_name = None
+                for orig, temp in self.hostpath_mapping.items():
+                    if temp == item.name:
+                        is_hostpath = True
+                        original_pvc_name = orig
+                        break
+                
+                if is_hostpath:
+                    # hostpath PVC 已经创建了临时 PVC，直接使用
+                    log.info(f"Using existing hostpath temp PVC: {item.name}")
+                    # 这里可以添加一些验证逻辑
+                    continue
+                
+                # 处理 CSI PVC
                 pvc_annotations = self._get_pvc_annotations(item.source_name)
                 pvc = SnapShotPVC(resource.cluster_authentication)
                 pvc.set_pvc_name(f'{PREFIX.SNAPSHOT_PVC_NAME_PREFIX}-{self.kubernetes_back_info.task_id[-5:]}-'
@@ -377,21 +461,15 @@ class BackupTask(BasicJob):
                 continue
             # 删除快照pvc
             try:
-                res = pvc_api.delete(pvc.metadata.name, self._job_info.resource.namespace.name)
-                log.info(f"Delete pvc：{pvc.metadata.name} succeed!")
+                pvc_api.delete(pvc.metadata.name, self.ns_name)
+                log.info(f'Delete pvc {pvc.metadata.name} success.')
             except Exception as e:
-                log.warning(f"Delete pvc：{pvc.metadata.name} failed! Error:{e}")
-            # 删除快照
-            try:
-                sp_name = pvc.spec.data_source.name
-                res = sp_api.delete_pvc_snapshot(sp_name)
-            except Exception as e:
-                log.warning(f"Delete sp：{pvc.metadata.name} failed! Error:{e}")
-                continue
-            if res:
-                log.info(f"Delete snapshot：{sp_name} succeed!")
-            else:
-                log.error(f"Delete snapshot：{sp_name} failed!")
+                log.exception(f'Delete pvc {pvc.metadata.name} failed:{e}.')
+        
+        # 清理 hostpath 临时 PVC
+        self.hostpath_pvc_manager.cleanup_temp_pvcs()
+        self.hostpath_storage_class_manager.cleanup_storage_classes()
+        
         return True
 
     def _execute_consistency_rule(self, consistency_rules: ConsistencyRulesWithAuthentication):

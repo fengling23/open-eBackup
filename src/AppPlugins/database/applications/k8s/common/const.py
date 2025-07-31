@@ -225,6 +225,8 @@ class PREFIX:
     SNAPSHOT_PVC_NAME_PREFIX = 'dpa-pvc-backup'
     BACKUP_POD_NAME_PREFIX = 'dpa-k8s'
     RESTORE_POD_PREFIX = 'dpa-restore-job'
+    # HostPath 临时 PVC 前缀
+    HOSTPATH_TEMP_PVC_PREFIX = 'dpa-hostpath-temp'
 
 
 class K8SProtectError(Exception):

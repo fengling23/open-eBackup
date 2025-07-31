@@ -77,7 +77,7 @@ def get_crd_def_resources(api_base_class, label_filter, k8s_client):
 
 def verify_resource_verbs_for_backup_and_restore(resource):
     if ("list" not in resource.verbs) or ("create" not in resource.verbs):
-        log.error(
+        log.warning(
             f"Resource verbs not correct: {resource.name} {resource.verbs}"
         )
         return False
