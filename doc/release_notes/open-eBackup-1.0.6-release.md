@@ -14,8 +14,6 @@ open-eBackup 1.0.6 Release版本，支持open-eBackup一键式界面软件安装
 
 ### 开源代码
 
-* 新增开源Oracle、SQL Server、轻量化GaussDB、GaussDB（DWS）、GaussDB T、GBase、DB2、Exchange、AntDB、ClickHouse、Redis等多款数据库应用备份源码。
-* 新增开源NAS共享备份源码。
 * 对开源版本源代码进行整改与优化，提供稳定的开源软件版本。
 
 ### 编译构建指导
