@@ -538,7 +538,7 @@
     下载地址：https://repo.openeuler.org/openEuler-20.03-LTS/docker\_img/aarch64/openEuler-docker.aarch64.tar.xz
 
     ```
-    docker load openEuler-docker.aarch64.tar.xz
+    docker load -i openEuler-docker.aarch64.tar.xz
     ```
 
 3.  创建二进制路径
