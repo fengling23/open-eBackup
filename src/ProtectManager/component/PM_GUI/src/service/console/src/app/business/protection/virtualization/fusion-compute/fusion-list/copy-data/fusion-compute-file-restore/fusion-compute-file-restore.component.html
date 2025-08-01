@@ -79,7 +79,7 @@
             <lv-form-label lvRequired>
                 {{ 'common_target_compute_position_label' | i18n }}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_computer_location_help_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
@@ -101,7 +101,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>{{'protection_storage_location_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_tagert_database_help_label' | i18n}}"
-                    lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                    lvTooltipPosition="rightTop"  class="configform-constraint"
                     lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
@@ -146,7 +146,7 @@
                                                 <div lvCustom class="resource-sla-help">
                                                     <i lv-icon="aui-icon-help"
                                                         lv-tooltip="{{'protection_tagert_database_type_help_label' | i18n}}"
-                                                        lvTooltipTheme="light" class="configform-constraint"
+                                                         class="configform-constraint"
                                                         lvColorState='true'></i>
                                                 </div>
                                             </th>
@@ -307,7 +307,7 @@
                         {{'protection_auto_power_on_label' | i18n}}
                     </span>
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_fc_vm_restore_power_on_tips_label' | i18n}}"
-                        lvTooltipTheme="light" class="configform-constraint" lvColorState='true'>
+                         class="configform-constraint" lvColorState='true'>
                     </i>
                 </lv-form-label>
                 <lv-form-control>
@@ -317,7 +317,7 @@
             <lv-form-item>
                 <lv-form-label>{{'common_restore_before_copy_verify_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protect_hcs_restore_before_copy_verify_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                        lvTooltipPosition="rightTop"  class="configform-constraint"
                         lvColorState='true'></i>
                 </lv-form-label>
                 <lv-form-control>
@@ -338,7 +338,7 @@
 <ng-template #headerTpl>
     <div class="lv-modal-title">
         {{'common_restore_label' | i18n}}
-        <i lv-icon="aui-icon-help" [lv-tooltip]="recoveryTipTpl" lvTooltipPosition="rightTop" lvTooltipTheme="light"
+        <i lv-icon="aui-icon-help" [lv-tooltip]="recoveryTipTpl" lvTooltipPosition="rightTop"
             lvTooltipClassName="sql-server-name-tooltip" class="configform-constraint" lvColorState='true'></i>
     </div>
 </ng-template>

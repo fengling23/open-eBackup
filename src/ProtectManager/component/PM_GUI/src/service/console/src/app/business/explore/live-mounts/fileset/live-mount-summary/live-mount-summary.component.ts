@@ -96,31 +96,17 @@ export class LiveMountSummaryComponent implements OnInit {
         'driveInfo'
       );
     }
-    this.getPort();
     this.getSummaryData();
   }
 
-  getShareIP() {
+  getShareIP(esn?) {
     this.LocalStorageApiService.getLogicPortUsingGET({
       akDoException: false,
-      protocol: '2,3'
+      protocol: '2,3',
+      memberEsn: esn || this.componentData?.selectionCopy?.device_esn
     }).subscribe(
       res => {
         this.getComponentData(res.logicPortList);
-        this.logicPortList = res.logicPortList;
-      },
-      () => {
-        this.getComponentData();
-      }
-    );
-  }
-
-  getPort() {
-    this.LocalStorageApiService.getLogicPortUsingGET({
-      akDoException: false,
-      protocol: '2,3'
-    }).subscribe(
-      res => {
         this.logicPortList = res.logicPortList;
       },
       () => {
@@ -141,7 +127,7 @@ export class LiveMountSummaryComponent implements OnInit {
         this.getTaskLiveMountData();
       }
     } else {
-      this.getComponentData();
+      this.getShareIP();
     }
   }
 
@@ -179,7 +165,7 @@ export class LiveMountSummaryComponent implements OnInit {
           parameters.performance
         )
       });
-      this.getShareIP();
+      this.getShareIP(get(res[1], 'device_esn', ''));
     });
   }
 
@@ -237,11 +223,6 @@ export class LiveMountSummaryComponent implements OnInit {
   }
 
   getComponentData(logicPortList?) {
-    let port = this.logicPortList;
-    if (isUndefined(port)) {
-      port = logicPortList;
-    }
-
     let windowsPath = '';
     if (
       this.componentData.action === LiveMountAction.View &&
@@ -400,7 +381,7 @@ export class LiveMountSummaryComponent implements OnInit {
 
   getSelectionMountData(logicPortList?) {
     let port = this.logicPortList;
-    if (isUndefined(port)) {
+    if (isEmpty(port)) {
       port = logicPortList;
     }
     let mountInfo = {

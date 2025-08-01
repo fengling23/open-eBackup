@@ -333,7 +333,12 @@ export class TableRestoreComponent implements OnInit {
   }
 
   getTargetParams() {
-    if (isEmpty(this.clusterOptions) || isEmpty(this.databaseOptions)) {
+    // schema的细粒度恢复要有所有值再能获取，不然接口获取会有问题
+    if (
+      this.formGroup.get('restoreTo').value !== RestoreV2LocationType.ORIGIN &&
+      (isEmpty(this.clusterOptions) || isEmpty(this.databaseOptions)) &&
+      this.rowCopy.resource_sub_type === DataMap.Resource_Type.DWS_Schema.value
+    ) {
       return;
     }
     return {

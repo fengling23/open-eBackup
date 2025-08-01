@@ -13,13 +13,21 @@
 #
 # build plugin framework
 FILE_ROOT_DIR=$(cd $(dirname $0)/..; pwd)
-BACKUP_DIR=$(cd "${FILE_ROOT_DIR}/../common/FS_Backup"; pwd)
-MODULE_DIR=$(cd "${FILE_ROOT_DIR}/../common/Module"; pwd)
+BACKUP_DIR=$(cd "${FILE_ROOT_DIR}/../../FS_Backup"; pwd)
+MODULE_DIR=$(cd "${FILE_ROOT_DIR}/../../Module"; pwd)
 build_type=$1
 build_backup()
 {
     export MODULE_ROOT_PATH=${MODULE_DIR}
-    sh ${BACKUP_DIR}/build/src/make_backup.sh --path=${MODULE_DIR} --mode=VOLUME
+    # 获取系统类型（如：Linux、AIX、Darwin）
+    OS_TYPE=$(uname)
+
+    # 判断是否是 AIX
+    if [ "$OS_TYPE" = "AIX" ]; then
+        bash "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}"
+    else
+        sh "${BACKUP_DIR}/build/src/make_backup.sh" --path="${MODULE_DIR}" --mode=VOLUME
+    fi
     exit $?
 }
 

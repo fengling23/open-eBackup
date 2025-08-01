@@ -54,7 +54,7 @@
                             </div>
                             <div lvCustom *ngIf="col.key === 'resourceGroupName'" class="resource-sla-help">
                                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_vm_group_tip_label' | i18n}}"
-                                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                                     class="configform-constraint" lvColorState='true'></i>
                             </div>
                         </div>
                         <div lvCustom *ngIf="col.key === 'uuid'">
@@ -84,7 +84,7 @@
                 </th>
                 <th width='16px' style="padding: 0;" lvResizable="false" [lvRight]="tdAlign">
                     <i lv-icon='lv-icon-col-setting' #colPopover='lvPopover' lv-popover lvPopoverPosition='bottomRight'
-                        [lvPopoverContent]='colSelectTp' lvPopoverTheme='light' lvPopoverTrigger='click'
+                        [lvPopoverContent]='colSelectTp'  lvPopoverTrigger='click'
                         style="cursor: pointer;">
                     </i>
                 </th>

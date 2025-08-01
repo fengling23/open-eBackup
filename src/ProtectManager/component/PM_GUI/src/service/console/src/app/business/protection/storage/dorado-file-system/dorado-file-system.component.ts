@@ -124,6 +124,8 @@ export class DoradoFileSystemComponent implements OnInit, AfterViewInit {
   storageDeviceTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -333,6 +335,26 @@ export class DoradoFileSystemComponent implements OnInit, AfterViewInit {
             });
         }
       },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        displayCheck: ([data]) => {
+          return (
+            !this.cookieService.isCloudBackup &&
+            data.subType === DataMap.Resource_Type.NASFileSystem.value
+          );
+        },
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
+      },
       recovery: {
         id: 'recovery',
         disableCheck: data => {
@@ -516,6 +538,12 @@ export class DoradoFileSystemComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true
+      },
+      {
         key: 'labelList',
         name: this.i18n.get('common_tag_label'),
         filter: {
@@ -546,7 +574,10 @@ export class DoradoFileSystemComponent implements OnInit, AfterViewInit {
       this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
     ) {
       cols = reject(cols, v => {
-        return includes(['parentName', 'labelList', 'protocol'], v.key);
+        return includes(
+          ['parentName', 'labelList', 'protocol', 'authorizedUser'],
+          v.key
+        );
       });
     }
 
@@ -560,7 +591,9 @@ export class DoradoFileSystemComponent implements OnInit, AfterViewInit {
         columns:
           this.cookieService.isCloudBackup ||
           this.subType === DataMap.Resource_Type.ndmp.value
-            ? reject(cols, item => item.key === 'protocol')
+            ? reject(cols, item =>
+                includes(['protocol', 'authorizedUser'], item.key)
+              )
             : cols,
         rows: {
           selectionMode: 'multiple',

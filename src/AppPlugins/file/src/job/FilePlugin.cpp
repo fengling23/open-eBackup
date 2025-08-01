@@ -47,6 +47,7 @@ const std::string DEFAULT_GENERAL_LOG_PATH = R"(\DataBackup\ProtectClient\Protec
 const string MODULE = "commonJobFactory";
 const std::string FILE_PLUGIN_CONFIG_KEY = "FilePluginConfig";
 constexpr uint64_t BACKUP_INC_TO_FULL = 1577209901;
+constexpr uint32_t NUMBER2 = 2;
 const int MIN_CTRLFILE_SIZE = 1024 * 1024;
 const int MAX_CTRLFILE_SIZE = 100 * 1024 * 1024;
 const int DEFAULT_CTRLFILE_SIZE = 4 * 1024 * 1024;
@@ -160,6 +161,7 @@ void InitConfigInfoForFilePlugin2()
     ConfigReader::setIntConfigInfo(FILE_PLUGIN_CONFIG_KEY, "SCAN_CONCURRENT_COUNT",
         SCAN_CONCURRENT_COUNT_MIN, SCAN_CONCURRENT_COUNT_MAX, SCAN_CONCURRENT_COUNT_DEFAULT);
     ConfigReader::setIntConfigInfo(FILE_PLUGIN_CONFIG_KEY, "FORCE_DISABLE_ACL", 0, 1, 0);
+    ConfigReader::setIntConfigInfo(FILE_PLUGIN_CONFIG_KEY, "ADS_PROCESS_TYPE", 0, NUMBER2, 1);
     umask(0);
 }
 }
@@ -294,8 +296,8 @@ FILEPLUGIN_API void AllowBackupSubJobInLocalNode(
 {
     HCP_Log(INFO, MODULE) << "Enter file plugin AllowBackupSubJobInLocalNode." << HCPENDLOG;
     string numOfChannels = GetBackupChannelNum(job);
-    if (ChannelManager::getInstance().addSubJob(job.jobId, subJob.subJobId, numOfChannels)) {
-        int numInMap = ChannelManager::getInstance().getSubJobCount(job.jobId);
+    if (ChannelManager::GetInstance().AcceptSubJob(job.jobId, subJob.subJobId, numOfChannels)) {
+        int numInMap = ChannelManager::GetInstance().GetSubJobCount(job.jobId);
         INFOLOG("Channel limit num: %s,current size: %d,jobId: %s,subJobId: %s",
                 numOfChannels.c_str(),
                 numInMap,
@@ -304,7 +306,7 @@ FILEPLUGIN_API void AllowBackupSubJobInLocalNode(
         returnValue.__set_code(0);
         return;
     } else {
-        int numInMap = ChannelManager::getInstance().getSubJobCount(job.jobId);
+        int numInMap = ChannelManager::GetInstance().GetSubJobCount(job.jobId);
         WARNLOG("channel num is reached max number: %s,current size: %d,jobId: %s,subJobId: %s",
                 numOfChannels.c_str(),
                 numInMap,
@@ -343,8 +345,8 @@ FILEPLUGIN_API void AllowRestoreSubJobInLocalNode(
 {
     HCP_Log(INFO, MODULE) << "Enter file plugin AllowRestoreSubJobInLocalNode." << HCPENDLOG;
     string numOfChannels = GetRestoreChannelNum(job);
-    if (ChannelManager::getInstance().addSubJob(job.jobId, subJob.subJobId, numOfChannels)) {
-        int numInMap = ChannelManager::getInstance().getSubJobCount(job.jobId);
+    if (ChannelManager::GetInstance().AcceptSubJob(job.jobId, subJob.subJobId, numOfChannels)) {
+        int numInMap = ChannelManager::GetInstance().GetSubJobCount(job.jobId);
         INFOLOG("Channel limit num: %s,current size: %d,jobId: %s,subJobId: %s",
                 numOfChannels.c_str(),
                 numInMap,
@@ -353,13 +355,13 @@ FILEPLUGIN_API void AllowRestoreSubJobInLocalNode(
         returnValue.__set_code(0);
         return;
     } else {
-        int numInMap = ChannelManager::getInstance().getSubJobCount(job.jobId);
+        int numInMap = ChannelManager::GetInstance().GetSubJobCount(job.jobId);
         WARNLOG("channel num is reached max number: %s,current size: %d,jobId: %s,subJobId: %s",
                 numOfChannels.c_str(),
                 numInMap,
                 job.jobId.c_str(),
                 subJob.subJobId.c_str());
-        ChannelManager::getInstance().printSubJobs(job.jobId);
+        ChannelManager::GetInstance().PrintSubJobs(job.jobId);
         returnValue.__set_bodyErr(TASK_FAILED_NO_REPORT);// set body err to let agent not to report auth failed.
         returnValue.__set_code(RET_BUSY);
     }

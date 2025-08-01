@@ -59,6 +59,8 @@ public:
     }
 
     int32_t QueryStoragePoolUsedRate(double &usedCapacityRate) override;
+
+    std::shared_ptr<ApiOperator> m_spApiOperator = nullptr;
 private:
     int32_t GetStorageInfo(int32_t &erro);
     int32_t SetChangeInfo(const VolSnapInfo &preVolSnapshot, const VolSnapInfo &curVolSnapshot);
@@ -90,7 +92,6 @@ private:
     uint64_t m_chunkSize = 0;
     uint64_t m_diskCapacityInBytes = 0;
     std::shared_ptr<DiskDeviceFile> m_spDeviceFile = nullptr;
-    std::shared_ptr<ApiOperator> m_spApiOperator = nullptr;
     VolumeDSExtendInfo m_dsExtend;
     AppProtect::BackupJobType m_backupType;
     bool m_isOpService {false};

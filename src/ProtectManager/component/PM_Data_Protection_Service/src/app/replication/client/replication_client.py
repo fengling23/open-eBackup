@@ -95,8 +95,7 @@ class ReplicationClient(object):
         LOGGER.info(f"[REPLICATION_TASK] query {len(copies)} copies by resource_id({resource_id})")
         copy_id_esn_map = defaultdict(list)
         copy_format_map = defaultdict(list)
-        device_esn = set()
-        unit_id = set()
+        device_esn_unit_id_map = defaultdict(set)
         if ReplicationTypeEnum.SPECIFIED_COPY == replication_target_type:
             LOGGER.debug(f"[REPLICATION_TASK]Copy specified time copy")
             specified_scope = ext_parameters.get("specified_scope", [])
@@ -110,20 +109,16 @@ class ReplicationClient(object):
         if filter_copies:
             for copy in filter_copies:
                 # 获取当前副本的设备 esn 和存储 unit_id
-                device_esn.add(copy["device_esn"])
-                unit_id.add(copy["storage_unit_id"])
-
+                device_esn_unit_id_map[copy["device_esn"]].add(copy["storage_unit_id"])
                 # 处理 copy_id_esn_map 映射
                 copy_id_esn_map[copy["device_esn"]].append(copy["uuid"])
-
                 # 提取并处理 copy_format_map 映射
                 copy_format = json.loads(copy["properties"]).get("format", "0")
                 copy_format_map[copy_format].append(copy["uuid"])
             return {
                 'copy_format_map': dict(copy_format_map),
-                'device_esn': list(device_esn),
-                'unit_id': list(unit_id),
-                'copy_id_esn_map': dict(copy_id_esn_map)
+                'copy_id_esn_map': dict(copy_id_esn_map),
+                'device_esn_unit_id_map': dict(device_esn_unit_id_map)
             }
         else:
             return {}

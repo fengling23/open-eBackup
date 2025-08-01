@@ -55,11 +55,14 @@ import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
 import openbackup.system.base.util.BeanTools;
+import openbackup.tpops.protection.access.constant.TpopsGaussDBConstant;
 import openbackup.tpops.protection.access.service.TpopsGaussDBService;
 import openbackup.tpops.protection.access.util.TpopsGaussDBValidator;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.util.IPAddress;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -129,6 +132,15 @@ public class TpopsGaussDBClusterEnvironmentProvider extends DatabaseEnvironmentP
 
         // 检查连通性
         ProtectedResource protectedResource = getProtectedResource(environment);
+
+        // 检查IP是否正确
+        String gaussdbAddress = protectedResource.getExtendInfo()
+            .get(TpopsGaussDBConstant.EXTEND_INFO_KEY_PROJECT_ADDRESS);
+        log.info("Get gaussdb address {}", gaussdbAddress);
+
+        // 检查IP是否正确
+        checkAddress(gaussdbAddress);
+
         try {
             tpopsGaussDbService.checkConnention(protectedResource);
         } catch (LegoCheckedException exception) {
@@ -178,6 +190,35 @@ public class TpopsGaussDBClusterEnvironmentProvider extends DatabaseEnvironmentP
         // 检查通过后，添加数据到environment中，由框架负责持久化
         environment.setLinkStatus(LinkStatusEnum.ONLINE.getStatus().toString());
         log.info("finish the check");
+    }
+
+    private void checkAddress(String gaussdbAddress) {
+        // 检查输入不能为空
+        if (StringUtils.isBlank(gaussdbAddress)) {
+            log.error("GaussDB address cannot be empty");
+            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "GaussDB address cannot be empty");
+        }
+
+        // 检查输入中不能包含空格
+        if (gaussdbAddress.contains(" ")) {
+            log.error("GaussDB address must not contain any whitespace characters");
+            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR,
+                "GaussDB address must not contain any whitespace characters");
+        }
+
+        String[] addresses = gaussdbAddress.split(",");
+        if (addresses.length == 0) {
+            log.error("Invalid GaussDB address format");
+            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid GaussDB address format");
+        }
+
+        // 检查IP符合IPV4校验规则
+        for (String address : addresses) {
+            if (StringUtils.isBlank(address.trim()) || !IPAddress.isValidIPv4(address.trim())) {
+                log.error("Invalid GaussDB address: {}", address);
+                throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid GaussDB address: " + address);
+            }
+        }
     }
 
     private ProtectedResource getProtectedResource(ProtectedEnvironment environment) {
@@ -280,9 +321,11 @@ public class TpopsGaussDBClusterEnvironmentProvider extends DatabaseEnvironmentP
             instance.setSourceType(ResourceConstants.SOURCE_TYPE_REGISTER);
             ProtectedResource queryRes = queryResMap.get(instance.getUuid());
             instance.setPath(queryRes.getPath());
-            instance.setAuth(queryRes.getAuth());
             instance.setVersion(queryRes.getVersion());
             instance.setExtendInfo(queryRes.getExtendInfo());
+            if (StringUtils.isNotBlank(queryRes.getName())) {
+                instance.setName(queryRes.getName());
+            }
         });
         // 如果存在于PM，但不在当前查询结果中，处理为不可用
         returnList.stream().filter(instance -> !onProtectIds.contains(instance.getUuid())).forEach(instance -> {
@@ -373,8 +416,6 @@ public class TpopsGaussDBClusterEnvironmentProvider extends DatabaseEnvironmentP
         log.info("set gaussDb getEndpoint: {}, path: {}", environment.getEndpoint(), environment.getPath());
         resource.setPath(environment.getEndpoint());
         log.info("set gaussDb path: {}", resource.getPath());
-
-        resource.setAuth(environment.getAuth());
         resource.setVersion(protectedResource.getExtendInfo().get(VERSION));
 
         String extendStatus = LinkStatusEnum.ABNORMAL.getStatus().toString();

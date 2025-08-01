@@ -52,7 +52,7 @@
             <lv-tab [lvTitle]="selectTitleTpl" [lvId]="'selecting'">
               <lv-group lvGutter="8px" class="mgb-8">
                 <button lv-button [disabled]="!tableDataArr[i].selectedLength" lv-popover
-                        [lvPopoverContent]="batchRestoreLocationTpl" lvPopoverTrigger="click" lvPopoverTheme="light"
+                        [lvPopoverContent]="batchRestoreLocationTpl" lvPopoverTrigger="click"
                         lvPopoverPosition="bottom" #batchRestoreLocationPopover="lvPopover" (click)="openPopover(i)">
                   {{'protection_batch_set_restore_location_label' | i18n}}
                 </button>
@@ -94,7 +94,7 @@
 
 <ng-template #restoreLocationTHExtraTpl>
   <i lv-icon="aui-icon-help"
-     [lv-tooltip]="restorePathToolTips" lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+     [lv-tooltip]="restorePathToolTips" lvTooltipPosition="rightTop"  class="configform-constraint"
      lvColorState='true'></i>
 </ng-template>
 

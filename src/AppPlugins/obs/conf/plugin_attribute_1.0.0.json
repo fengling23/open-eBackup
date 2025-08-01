@@ -1,0 +1,36 @@
+{
+    "application": "ObjectStorage,ObjectSet",
+    "name": "ObsPlugin",
+    "application_version": [{
+            "application": "ObjectStorage",
+            "min_version": "",
+            "max_version": ""
+        },
+        {
+            "application": "ObjectSet",
+            "min_version": "",
+            "max_version": ""
+        }
+    ],
+    "mount": {
+        "ObjectSet_meta": "vers=4.1,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,lock,sync",
+        "ObjectSet_data": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectSet_cache": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectSet_log": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectSet_index": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectStorage_meta": "vers=4.1,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,lock,sync",
+        "ObjectStorage_data": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectStorage_cache": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectStorage_log": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync",
+        "ObjectStorage_index": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,nolock,sync"
+    },
+    "run_account": "root",
+    "feature": [
+        "backup",
+        "restore"
+    ],
+    "application_sub_job_cnt_max": {
+        "ObjectStorage": 20,
+        "ObjectSet": 20
+    }
+}

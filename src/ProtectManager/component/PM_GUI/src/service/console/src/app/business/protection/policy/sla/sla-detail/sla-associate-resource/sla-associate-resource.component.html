@@ -24,12 +24,12 @@
                         <div lvCustom *ngIf="col.key === 'name'">
                             <i #namePopover="lvPopover" lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!name }" lv-popover [lvPopoverContent]="nameFilterTpl"
-                                lvPopoverTheme="light" lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
+                                 lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
                         </div>
                         <div lvCustom *ngIf="col.key === 'path'">
                             <i #pathPopover="lvPopover" lv-icon="lv-icon-search" [lvColorState]="true"
                                 [ngClass]="{ active: !!path }" lv-popover [lvPopoverContent]="pathFilterTpl"
-                                lvPopoverTheme="light" lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
+                                 lvPopoverPosition="bottom" lvPopoverTrigger="click"></i>
                         </div>
                     </th>
                 </ng-container>
@@ -85,13 +85,13 @@
                                 {{col.label}}
                                 <div lvCustom *ngIf="col.key === 'resource_name'">
                                     <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!name }"
-                                        lv-popover [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light"
+                                        lv-popover [lvPopoverContent]="nameFilterTpl"
                                         lvPopoverPosition="bottom" lvPopoverTrigger="click"
                                         #namePopover="lvPopover"></i>
                                 </div>
                                 <div lvCustom *ngIf="col.key === 'resource_location'">
                                     <i lv-icon="lv-icon-search" [ngClass]="{ active: !!path }" lv-popover
-                                        [lvPopoverContent]="pathFilterTpl" lvPopoverTheme="light"
+                                        [lvPopoverContent]="pathFilterTpl"
                                         lvPopoverPosition="bottom" lvPopoverTrigger="click"
                                         #pathPopover="lvPopover"></i>
                                 </div>

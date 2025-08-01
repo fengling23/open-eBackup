@@ -12,7 +12,7 @@
   -->
 
 <i lvColorState lv-icon="lv-icon-filter" [ngClass]="{ active: !!nameFilterValue.length || nameFilterPanelVisible }"
-   #nameFilter="lvPopover" lv-popover [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light"
+   #nameFilter="lvPopover" lv-popover [lvPopoverContent]="nameFilterTpl"
    lvPopoverPosition="bottomRight" lvPopoverShowArrow="false" lvPopoverTrigger="customize"
    [(lvPopoverVisible)]="nameFilterPanelVisible"
    (click)="openNameFilterPanel()"></i>

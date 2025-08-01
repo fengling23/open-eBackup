@@ -36,12 +36,12 @@ public:
     }
     ~PmRestClient() {};
 
-    mp_int32 SendRequest(HttpReqCommonParam& httpParam, HttpResponse& httpResponse);
+    mp_int32 SendRequest(HttpReqCommonParam& httpParam, HttpResponse& httpResponse, const mp_string ipLists = "");
     void SetTimeOut(int timeout);
     
 private:
     PmRestClient() {};
-    mp_int32 GetPMIPandPort(std::vector<std::string>& pmIps, std::string& pmPort);
+    mp_int32 GetPMIPandPort(std::vector<mp_string>& pmIps, mp_string& pmPort, const mp_string ipLists = "");
     std::vector<std::string> GetConnectIps(const std::vector<std::string>& ips, const std::string& port);
 
 private:

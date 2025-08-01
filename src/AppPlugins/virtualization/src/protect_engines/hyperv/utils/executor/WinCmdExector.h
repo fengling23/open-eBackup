@@ -43,14 +43,11 @@ enum class CMD_RUNNING_TARGET {
 
 class WinCmdExector {
 public:
+    WinCmdExector() {};
+
     ~WinCmdExector()
     {
         CleanMemorySenInfo(m_param.password);
-    }
-    static WinCmdExector &GetInstance()
-    {
-        static WinCmdExector execaller;
-        return execaller;
     }
 
 public:
@@ -80,7 +77,6 @@ public:
     }
 
 private:
-    WinCmdExector() {}
     int ExecuteCmd(const std::vector<std::string> &cmdParams);
     int ExecuteCmdInner(const std::string &combinStr, DWORD timeOut = INFINITE);
     std::string GenerateCmdStr(const std::vector<std::string> &cmdParams);

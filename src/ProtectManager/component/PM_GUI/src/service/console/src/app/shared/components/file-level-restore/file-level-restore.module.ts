@@ -18,6 +18,7 @@ import { BaseModule } from 'app/shared/base.module';
 import { ProTableModule } from '../pro-table';
 import { FileLevelRestoreComponent } from './file-level-restore.component';
 import { ManualInputPathModule } from '../manual-input-path/manual-input-path.module';
+import { FileLevelWindowModule } from '../file-level-window/file-level-window.module';
 
 @NgModule({
   declarations: [FileLevelRestoreComponent],
@@ -27,7 +28,8 @@ import { ManualInputPathModule } from '../manual-input-path/manual-input-path.mo
     LocalFileSystemRestoreModule,
     BackupSetRestoreModule,
     ProTableModule,
-    ManualInputPathModule
+    ManualInputPathModule,
+    FileLevelWindowModule
   ],
   exports: [FileLevelRestoreComponent]
 })

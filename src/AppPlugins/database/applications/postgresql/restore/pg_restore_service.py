@@ -17,6 +17,7 @@ import os
 import shutil
 import time
 import uuid
+import pwd
 
 import pexpect
 
@@ -565,7 +566,12 @@ class PostgreRestoreService:
     @staticmethod
     def pre_check_target_data_path_is_rw(pid, param_dict, cache_path, is_cluster=False):
         progress_dict = PRE_PROGRESS_MAP.get("five", {}).get(str(is_cluster), {})
-        tgt_os_user = PostgreRestoreService.parse_os_user(param_dict)
+        try:
+            tgt_os_user = pwd.getpwuid(os.getuid()).pw_name
+            LOGGER.info(f"Success to obtain the os user of the current session: {tgt_os_user}")
+        except Exception as ex:
+            LOGGER.error(f"Unable to obtain the os user of the current session by os.getlogin(), exception is {ex}.")
+            tgt_os_user = PostgreRestoreService.parse_os_user(param_dict)
         _, db_data_path, _ = PostgreRestoreService.get_db_install_and_data_path(param_dict)
         db_data_upper_path = os.path.realpath(os.path.join(db_data_path, ".."))
         is_dir_w_and_r = PostgreCommonUtils.is_dir_readable_and_writable_for_input_user(
@@ -702,24 +708,22 @@ class PostgreRestoreService:
         return param_dict.get("job", {}).get("targetObject", {}).get("extendInfo", {}).get("osUsername", "")
 
     @staticmethod
-    def backup_conf_file(data_path, job_id):
-        data_upper_path = os.path.realpath(os.path.join(data_path, ".."))
+    def backup_conf_file(data_path, cache_path, job_id):
         for f_name in PgConst.NEED_BAK_CFG_FILES:
             tmp_src_file = os.path.realpath(os.path.join(data_path, f_name))
             if os.path.isfile(tmp_src_file):
                 # 将配置文件备份到数据目录的上级目录
-                PostgreCommonUtils.preserve_copy_file(tmp_src_file, data_upper_path,
+                PostgreCommonUtils.preserve_copy_file(tmp_src_file, cache_path,
                                                       tgt_file_name=f"{f_name}_{job_id}.bak")
                 LOGGER.info(f"Backup config file: {f_name} successfully before restore.")
             else:
                 LOGGER.warning(f"Backup config file: {f_name} on restore but doesn't exist.")
 
     @staticmethod
-    def restore_conf_file(data_path, job_id, param_dict=None):
-        data_upper_path = os.path.realpath(os.path.join(data_path, ".."))
+    def restore_conf_file(data_path, cache_path, job_id, param_dict=None):
         for f_name in PgConst.NEED_BAK_CFG_FILES:
             bak_f_name = f"{f_name}_{job_id}.bak"
-            tmp_src_file = os.path.realpath(os.path.join(data_upper_path, bak_f_name))
+            tmp_src_file = os.path.realpath(os.path.join(cache_path, bak_f_name))
             if os.path.isfile(tmp_src_file):
                 # 将备份在数据目录上级目录的配置文件恢复到数据目录
                 PostgreCommonUtils.preserve_copy_file(tmp_src_file, data_path, tgt_file_name=f_name)

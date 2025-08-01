@@ -12,6 +12,7 @@
 */
 package openbackup.tpops.protection.access.provider;
 
+import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.access.framework.resource.service.provider.UnifiedResourceConnectionChecker;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AgentBaseDto;
@@ -29,11 +30,10 @@ import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.tpops.protection.access.constant.TpopsGaussDBConstant;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.HashMap;
 import java.util.List;
@@ -85,11 +85,15 @@ public class TpopsGaussDBConnectionChecker extends UnifiedResourceConnectionChec
     @Override
     public CheckResult<Object> generateCheckResult(ProtectedResource protectedResource) {
         log.info("start to generate checked result");
-        CheckResult<Object> checkResult = new CheckResult<>();
         ProtectedEnvironment environment = protectedResource.getEnvironment();
+        CheckResult<Object> checkResult = new CheckResult<>();
         checkResult.setEnvironment(environment);
-        addAgentIp(protectedResource);
-        return super.generateCheckResult(protectedResource);
+        ActionResult actionResult = new ActionResult();
+        actionResult.setCode(SUCCESS_CODE);
+        actionResult.setBodyErr(String.valueOf(SUCCESS_CODE));
+        actionResult.setMessage("");
+        checkResult.setResults(actionResult);
+        return checkResult;
     }
 
     @Override
@@ -105,8 +109,14 @@ public class TpopsGaussDBConnectionChecker extends UnifiedResourceConnectionChec
             try {
                 AgentBaseDto agentBaseDto = agentUnifiedService.checkApplicationNoRetry(checkingResource, environment);
                 String message = JSONObject.fromObject(agentBaseDto.getErrorMessage()).getString("message");
-                if (message.equals(TpopsGaussDBConstant.TPOPS_PASSWORD_ERROR)) {
+                log.info("Get check application result message: {}, code: {}", message, agentBaseDto.getErrorCode());
+                if (StringUtils.equals(message, TpopsGaussDBConstant.TPOPS_PASSWORD_ERROR)) {
+                    log.info("Get check application result is password wrong");
                     shouldBreak.set(true);
+                }
+                if (!agentBaseDto.isAgentBaseDtoReturnSuccess()) {
+                    log.info("Get check application result fail, error message: {}", message);
+                    return true;
                 }
                 return false;
             } catch (Exception e) {
@@ -114,6 +124,11 @@ public class TpopsGaussDBConnectionChecker extends UnifiedResourceConnectionChec
                 return true;
             }
         }));
+        protectedResourceListMap.forEach((checkingResource, value) -> {
+            if (CollectionUtils.isEmpty(value)) {
+                throw new LegoCheckedException("No agent is can use");
+            }
+        });
         if (shouldBreak.get()) {
             throw new LegoCheckedException("Scan tpops resource failed " +
                     "because of wrong tpops password");

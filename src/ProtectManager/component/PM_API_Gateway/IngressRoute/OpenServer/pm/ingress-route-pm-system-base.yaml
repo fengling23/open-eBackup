@@ -131,6 +131,16 @@ spec:
       middlewares:
         - name: middleware-pm-replace-path-regex
         - name: middleware-pm-jwt-token-auth
+    - match: Method(`PUT`) && Path(`/v1/host-agent/action/check-host-modification`)
+      kind: Rule
+      services:
+        - name: pm-nginx
+          port: 30093
+          scheme: https
+          serversTransport: serverstransport-traefik-backend
+      middlewares:
+        - name: middleware-pm-replace-path-regex
+        - name: middleware-pm-jwt-token-auth
     - match: Method(`POST`) && Path(`/v1/users/saml`)
       kind: Rule
       services:

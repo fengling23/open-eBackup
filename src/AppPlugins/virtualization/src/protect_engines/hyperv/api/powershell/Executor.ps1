@@ -121,7 +121,7 @@ function main() {
     }
 
     $ParamJson = read_parm_file $UniqId
-    DBGLOG("Read param file: $ParamJson")
+    INFOLOG("Read param file: $ParamJson")
     [string]$global:TargetHost = $ParamJson.TargetHost
     if ([String]::IsNullOrEmpty($TargetHost)) {
         $TargetHost = 'localhost'

@@ -10,9 +10,6 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
-#!/usr/bin/env python
-# _*_ coding:utf-8 _*_
-
 import sys
 import json
 

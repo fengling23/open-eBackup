@@ -8,6 +8,7 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+import time
 from threading import Thread
 from typing import List, Optional
 
@@ -470,7 +471,7 @@ def internal_delete_copy(
 @exter_attack
 @copy_api.delete("/internal/async/copies", status_code=200, tags=[COPY_TAG])
 def async_delete_copes(
-        copy_list: list = Query(None, description="副本列表"),
+        copy_list: list = Body(None, description="副本列表"),
         user_id: str = Query(None, description="用户ID"),
         is_forced: bool = Query(False, description="是否强制删除"),
         is_associated: bool = Query(False, description="是否删除关联的"),
@@ -483,7 +484,8 @@ def async_delete_copes(
         'copy_list': copy_list,
         'copy_delete_param': copy_delete_param
     }
-    rp_thread = Thread(target=copy_delete_workflow.batch_delete_copy, kwargs=args, name='batch_delete_copy')
+    rp_thread = Thread(target=copy_delete_workflow.batch_delete_copy, kwargs=args,
+                       name=f"batch_delete_copy_{int(time.time())}")
     rp_thread.start()
 
 
@@ -546,11 +548,11 @@ def internal_verify_copy_ownership(user_id: str = Query(..., description="用户
 def get_copy_extended_parameter(
         copy_id: str = Query(None, min_length=1, max_length=64, description="副本id"),
         system_change_number: str = Query(None, max_length=15, description="Oracle scn"),
-        time: str = Query(None, description="Oracle 时间点"),
+        _time: str = Query(None, description="Oracle 时间点"),
         resource_id: str = Query(None, min_length=1, max_length=128, description="资源id")):
     log.debug(f'get /copies/extended_parameters')
 
-    return ResourceClient.query_database_target_host(query_copy_backup_id(copy_id), system_change_number, time,
+    return ResourceClient.query_database_target_host(query_copy_backup_id(copy_id), system_change_number, _time,
                                                      resource_id)
 
 
@@ -572,9 +574,11 @@ def get_copy_extended_parameter(
     detail=('copy_id!copy.resource_name', 'copy_id!copy.display_timestamp!timestamp')
 )
 def create_copy_index(
-        copy_id: str = Path(..., description="副本id", min_length=1, max_length=64)
+        copy_id: str = Path(..., description="副本id", min_length=1, max_length=64),
+        agents: str = Query(None, description="客户端", max_length=256)
 ):
-    copy_create_service.send_copy_save_event_if_need_forward(copy_id=copy_id, gen_index=GenIndexType.MANUAL)
+    copy_create_service.send_copy_save_event_if_need_forward(copy_id=copy_id, gen_index=GenIndexType.MANUAL,
+                                                             agents=agents)
 
 
 @exter_attack

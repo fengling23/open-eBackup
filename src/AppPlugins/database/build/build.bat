@@ -123,7 +123,7 @@ goto :eof
     )
 
     cd /d "%DB_SRC_PATH%"
-    git-bash.exe -c "find -name *.cpp | xargs unix2dos;find -name *.h | xargs unix2dos;"
+    bash.exe -c "find -name *.cpp | xargs unix2dos;find -name *.h | xargs unix2dos;"
     if %errorlevel% NEQ 0 (
         echo Trans LF to CRLF error! >> %BUILD_LOG%
         type %BUILD_LOG%
@@ -142,7 +142,7 @@ goto :eof
     echo #######################################################################################################
     
     cd /d "%DB_SRC_PATH%"
-    git-bash.exe -c "find -name *.cpp | xargs dos2unix;find -name *.h | xargs dos2unix;"
+    bash.exe -c "find -name *.cpp | xargs dos2unix;find -name *.h | xargs dos2unix;"
     if %errorlevel% NEQ 0 (
         echo Trans CRLF to LF error! >> %BUILD_LOG%
         type %BUILD_LOG%

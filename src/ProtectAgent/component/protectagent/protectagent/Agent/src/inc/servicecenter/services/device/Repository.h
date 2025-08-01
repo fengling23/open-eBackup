@@ -76,6 +76,7 @@ private:
     mp_int32 RecordSanclientMounted(PluginJobData &data, const mp_string &repositoryType, mp_string &isMountedFile);
     mp_void ClearPwd(MountNasParam &param);
     mp_void ModifyParam(MountNasParam &param);
+    bool IsRepositoryNeedDataturboMount(const MountNasParam &param);
 };
 }
 #endif

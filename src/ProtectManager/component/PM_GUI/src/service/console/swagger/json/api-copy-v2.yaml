@@ -304,6 +304,16 @@ paths:
           type: array
           items:
             type: string
+        - name: orders
+          in: query
+          required: false
+          type: array
+          items:
+            type: string
+        - name: searchType
+          in: query
+          required: false
+          type: string
       responses:
         '200':
           description: 文件系统响应体
@@ -394,6 +404,16 @@ paths:
           required: false
           description: 页数
           type: integer
+        - name: orders
+          in: query
+          required: false
+          type: array
+          items:
+            type: string
+        - name: searchType
+          in: query
+          required: false
+          type: string
       responses:
         '200':
           description: 文件系统响应体

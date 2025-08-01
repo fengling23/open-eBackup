@@ -91,7 +91,6 @@ class BackupLog:
             ret, last_backup_time = self.get_copy_info_last_backup_time()
             json_extend_info = self.get_log_backup_extend_info(last_backup_time, end_timestamp)
             self.write_copy_info_log_backup(end_timestamp, json_extend_info)
-            self.write_log_flag_file()
         except Exception as error:
             log.exception(error)
             log.error(f"exec_backup_log error:{error}")
@@ -120,7 +119,7 @@ class BackupLog:
         filter_binlog_names = self.filter_backup_binlog_names(binlog_dir, binlog_filenames)
         backup_files = [os.path.join(binlog_dir, file) for file in filter_binlog_names]
         log.info(f"all file array size: {len(backup_files)}")
-        log.info(f"target_path:{copy_path}")
+        log.info(f"target_path: {copy_path}")
         # 备份工具限制为1000 插件可以指定更大的数字 覆盖掉1000 避免在binlog日志文件数量大于1000时备份失败
         ret = mysql_backup_files(self.job_id, backup_files, copy_path, len(backup_files))
         if not ret:
@@ -136,41 +135,33 @@ class BackupLog:
         self.start_binlog_time = str(start_binlog_time)
         return start_timestamp, end_timestamp
 
-    def get_meta_host_sn_file_path(self):
-        host_sn = get_host_sn()
-        path = os.path.join(self.param.meta_path, host_sn)
-        return True, path
-
-    def write_log_flag_file(self):
-        ret, sn_file_path = self.get_meta_host_sn_file_path()
-        json_str = {
-            MySQLJsonConstant.LOG_FLAG: self.last_backup_binlog,
-            MySQLJsonConstant.LOG_FLAG_START_TIME: self.start_binlog_time
-        }
-        ret = exec_overwrite_file(sn_file_path, json_str)
-        if not ret:
-            raise ErrCodeException(MySQLErrorCode.SYSTEM_ERROR, message="write log flag failed!")
-        log.info(f"write log flag success. file:{self.last_backup_binlog},{self.get_log_comm()}")
-
     def filter_backup_binlog_names(self, binlog_dir, binlog_filenames):
-        ret, sn_file_path = self.get_meta_host_sn_file_path()
-        try:
-            read_json = ReadFile.read_param_file(sn_file_path)
-        except Exception as err_exception:
-            log.error(f"err_exception:{err_exception}")
-            return binlog_filenames
-        last_start_time = read_json.get(MySQLJsonConstant.LOG_FLAG_START_TIME, "")
-        last_binlog_name = read_json.get(MySQLJsonConstant.LOG_FLAG, "")
-        if not last_start_time or not last_binlog_name:
+        last_binlog_name = self.get_last_backup_log(binlog_filenames)
+        if not last_binlog_name:
             log.info(f"last_start_time or last_binlog_name is empty:{self.get_log_comm()}")
             return binlog_filenames
-        log.info(f"last_start_time:{last_start_time},last_binlog_name:{last_binlog_name}")
+        log.info(f"last_binlog_name:{last_binlog_name}")
         ret, current_start_timestamp, _ = get_bin_log_sql_time(os.path.join(binlog_dir, binlog_filenames[0]))
-        log.info(f"ret:{ret}, current_start_timestamp:{current_start_timestamp}")
-        if str(last_start_time) != str(current_start_timestamp):
-            return binlog_filenames
         if last_binlog_name not in binlog_filenames:
             return binlog_filenames
         index = binlog_filenames.index(last_binlog_name)
-        filter_binlog_names = binlog_filenames[index + 1:]
+        filter_binlog_names = binlog_filenames[index:]
         return filter_binlog_names
+
+    def get_last_backup_log(self, binlog_filenames):
+        log.info(f"binlog_filenames:{binlog_filenames}")
+        last_log_copy_info = get_last_copy_info(self.param, self.job_id, [RpcParamKey.LOG_COPY])
+        last_full_copy_info = get_last_copy_info(self.param, self.job_id,
+                                                 [RpcParamKey.FULL_COPY, RpcParamKey.INCREMENT_COPY,
+                                                  RpcParamKey.DIFF_COPY])
+        log.info(f"last_full_copy_info:{last_full_copy_info}")
+        if not last_full_copy_info:
+            log.info(f"last full copy is empty:{self.get_log_comm()}")
+            return ""
+        log.info(f"last_log_copy_info:{last_log_copy_info}")
+        if last_log_copy_info:
+            last_binlog_name = last_log_copy_info.get("extendInfo", {}).get("backupBinlog")
+            return last_binlog_name
+        backup_filename = last_full_copy_info.get("extendInfo", {}).get("backupBinlog")
+        log.info(f"backup_filename:{backup_filename},binlog_filenames:{binlog_filenames}")
+        return backup_filename

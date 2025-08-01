@@ -118,7 +118,7 @@
                       [lvColorState]="true"
                       lv-popover
                       [lvPopoverContent]="nameTpl"
-                      lvPopoverTheme="light"
+
                       lvPopoverPosition="bottom"
                       lvPopoverTrigger="click"
                       #namePopover="lvPopover"
@@ -149,7 +149,7 @@
                       [lvColorState]="true"
                       lv-popover
                       [lvPopoverContent]="mountTpl"
-                      lvPopoverTheme="light"
+
                       lvPopoverPosition="bottom"
                       lvPopoverTrigger="click"
                       #mountPopover="lvPopover"
@@ -269,7 +269,7 @@
                       <i
                         lv-icon="lv-icon-close"
                         lv-tooltip="{{ 'common_remove_label' | i18n }}"
-                        lvTooltipTheme="light"
+
                         lvColorState="true"
                         (click)="remove(item)"
                         *ngIf="!item.disabled"

@@ -13,9 +13,10 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { BaseModule } from 'app/shared';
+import { ControlFileComponent } from 'app/shared/components/control-file/control-file.component';
 import { CopyLimitAdvancedParameterModule } from 'app/shared/components/copy-limit-advanced-parameter/copy-limit-advanced-parameter.module';
-import { AdvancedParameterComponent } from './advanced-parameter.component';
 import { UpdateIndexModule } from 'app/shared/components/update-index/update-index.module';
+import { AdvancedParameterComponent } from './advanced-parameter.component';
 
 @NgModule({
   declarations: [AdvancedParameterComponent],
@@ -23,7 +24,8 @@ import { UpdateIndexModule } from 'app/shared/components/update-index/update-ind
     CommonModule,
     BaseModule,
     CopyLimitAdvancedParameterModule,
-    UpdateIndexModule
+    UpdateIndexModule,
+    ControlFileComponent
   ],
   exports: [AdvancedParameterComponent]
 })

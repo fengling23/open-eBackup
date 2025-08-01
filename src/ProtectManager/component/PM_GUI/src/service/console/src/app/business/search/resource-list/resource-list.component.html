@@ -21,7 +21,7 @@
                         {{ col.label}}
                         <div lvCustom *ngIf="col.key === 'sla_name'">
                             <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!slaName }"
-                                lv-popover [lvPopoverContent]="slaNameTpl" lvPopoverTheme="light"
+                                lv-popover [lvPopoverContent]="slaNameTpl"
                                 lvPopoverPosition="bottom" lvPopoverTrigger="click" #slaNamePopover="lvPopover"></i>
                         </div>
                     </th>

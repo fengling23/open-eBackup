@@ -13,6 +13,7 @@
 package openbackup.data.protection.access.provider.sdk.index.v2;
 
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
+import openbackup.data.protection.access.provider.sdk.base.v2.BaseDataLayout;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -41,6 +42,8 @@ public class CopyIndexTask {
     private TaskResource protectObject;
 
     private StorageRepository storageRepository;
+
+    private BaseDataLayout dataLayout;
 
     public void setStorageRepository(StorageRepository storageRepository) {
         this.storageRepository = storageRepository;
@@ -96,5 +99,15 @@ public class CopyIndexTask {
 
     public void setProtectObject(TaskResource protectObject) {
         this.protectObject = protectObject;
+    }
+
+    public BaseDataLayout getDataLayout() {
+        if (this.dataLayout == null) {
+            this.dataLayout = new BaseDataLayout();
+        }
+        return this.dataLayout;
+    }
+    public void setDataLayout(BaseDataLayout dataLayout) {
+        this.dataLayout = dataLayout;
     }
 }

@@ -78,6 +78,7 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::OpenDisk(const std::string &path, const std:
 
     m_diskCapacity = diskInfo->capacity;
     m_diskSize = diskInfo->capacity * SECTOR_SIZE;
+    m_lunDiskSize = m_diskSize;
     m_vddkOperations.vixDiskLibFreeInfo(diskInfo);
     diskInfo = NULL;
 
@@ -100,12 +101,14 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::OpenDisk(const std::string &path, const std:
 }
 
 VMWARE_DISK_RET_CODE VMwareDiskApi::OpenDiskByLocalDevice(const std::string &path, const mp_uint32 &openMode,
-    const std::string &diskType, const mp_uint64 &diskSize)
+    const std::string &diskType, const mp_uint64 lunDiskSize, const mp_uint64 diskSize)
 {
     m_path = path;
     m_diskOpenMode = openMode;
     m_devFileHandle = open(path.c_str(), openMode);
-    m_diskType = diskType;
+    m_diskType =
+        diskType == VMWAREDEF::VMWARE_RDM_DISK ? VMWAREDEF::VMWARE_RDM_DISK : VMWAREDEF::VMWARE_STORAGE_LUN_DISK;
+    m_lunDiskSize = lunDiskSize;
     m_diskSize = diskSize;
     if (m_devFileHandle == -1) {
         COMMLOG(OS_LOG_ERROR, "Open Disk '%s' failed: '%s'.", path.c_str(), GetErrString(errno).c_str());
@@ -274,6 +277,7 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::Close(std::promise<VMWARE_DISK_RET_CODE> &pr
     VixError vixError = m_vddkOperations.vixDiskLibClose(m_diskHandle);
     m_diskHandle = NULL;
     m_diskSize = 0;
+    m_lunDiskSize = 0;
     promise.set_value(vixError);
     return ret;
 }
@@ -291,8 +295,8 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::RetryOp(std::function<VMWARE_DISK_RET_CODE()
 
     while (retryTimes-- >= 0) {
         if (m_diskHandle == NULL && m_devFileHandle == -1) {
-            if (m_diskType == "rdm") {
-                vixError = OpenDiskByLocalDevice(m_path, m_diskOpenMode, m_diskType, m_diskSize);
+            if (m_diskType == VMWAREDEF::VMWARE_RDM_DISK || m_diskType == VMWAREDEF::VMWARE_STORAGE_LUN_DISK) {
+                vixError = OpenDiskByLocalDevice(m_path, m_diskOpenMode, m_diskType, m_lunDiskSize, m_diskSize);
             } else {
                 vixError = OpenDisk(m_path, m_snapshotRef, m_diskOpenMode,
                     m_chunkSize, m_transportModes, selectedtransportMode, errDesc);
@@ -334,7 +338,7 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::DoRead(const uint64_t &offsetInBytes, const 
         if ((m_chunkSize != 0) && (bytesToRead >= m_chunkSize)) {
             bytesToRead = m_chunkSize;
         }
-        if (m_diskType == "rdm") {
+        if (m_diskType == VMWAREDEF::VMWARE_RDM_DISK || m_diskType == VMWAREDEF::VMWARE_STORAGE_LUN_DISK) {
             if (m_devFileHandle == -1) {
                 COMMLOG(OS_LOG_ERROR, "The disk file handler is NULL");
                 return VIX_E_FAIL;
@@ -354,10 +358,9 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::DoRead(const uint64_t &offsetInBytes, const 
             vixError = VIX_OK;
             break;
         }
-        vixError = m_vddkOperations.vixDiskLibRead(m_diskHandle,
-            (offsetInBytes + bufferSizeInBytes) / SECTOR_SIZE,
-            bytesToRead / SECTOR_SIZE,
-            (uint8 *)buffer + bufferSizeInBytes);
+        uint64_t readSec = bytesToRead % SECTOR_SIZE > 0 ? bytesToRead / SECTOR_SIZE + 1 : bytesToRead / SECTOR_SIZE;
+        vixError = m_vddkOperations.vixDiskLibRead(m_diskHandle, (offsetInBytes + bufferSizeInBytes) / SECTOR_SIZE,
+            readSec, (uint8*)buffer + bufferSizeInBytes);
         if (vixError != VIX_OK) {
             errDesc = GetErrString(vixError);
             COMMLOG(OS_LOG_ERROR,
@@ -391,8 +394,8 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::Read(
     }
 
     // ensure offset value is less than disk size
-    if (offsetInBytes >= m_diskSize) {
-        COMMLOG(OS_LOG_ERROR, "The offset value '%llu' is not less than disk size '%llu'.", offsetInBytes, m_diskSize);
+    if (offsetInBytes >= m_lunDiskSize) {
+        COMMLOG(OS_LOG_ERROR, "The offset value '%llu' is not less than disk size '%llu'.", offsetInBytes, m_lunDiskSize);
         return VIX_E_FAIL;
     }
 
@@ -408,8 +411,8 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::Read(
         parameterBytes = ULONG_MAX - offsetInBytes;
     }
 
-    if (offsetInBytes + parameterBytes > m_diskSize) {
-        parameterBytes = m_diskSize - offsetInBytes;
+    if (offsetInBytes + parameterBytes > m_lunDiskSize) {
+        parameterBytes = m_lunDiskSize - offsetInBytes;
     }
 
     VixError vixError = RetryOp(std::bind(&VMwareDiskApi::DoRead,
@@ -446,7 +449,7 @@ VMWARE_DISK_RET_CODE VMwareDiskApi::DoWrite(const uint64_t &offsetInBytes, const
                 offsetInBytes + bufferSizeInBytes, bytesToWrite, m_chunkSize);
             return VIX_E_FAIL;
         }
-        if (m_diskType == "rdm") {
+        if (m_diskType == VMWAREDEF::VMWARE_RDM_DISK || m_diskType == VMWAREDEF::VMWARE_STORAGE_LUN_DISK) {
             if (m_devFileHandle == -1) {
                 COMMLOG(OS_LOG_ERROR, "The disk file handler is NULL");
                 return VIX_E_FAIL;

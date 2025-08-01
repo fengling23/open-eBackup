@@ -207,6 +207,11 @@ public enum JobTypeEnum {
     PROTECT_AGENT_UPDATE_CONTAINER_IP("protect_agent_update_backup_service_ip"),
 
     /**
+     * agent检查是否存在文件被人为修改
+     */
+    AGENT_CHECK_MODIFICATION("agent_check_modification"),
+
+    /**
      * 保存ntp服务器地址的任务的type
      */
     UPDATE_NTP_CONFIG("UpdateNTPConfig");

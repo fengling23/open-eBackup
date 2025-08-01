@@ -56,10 +56,10 @@ function package_final() {
     sudo chmod 777 ${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_VERSION}_${PKG_NAME}/
 
     mkdir -p "${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_NAME}_chart"
-    sed -i "s/^Version:.*/Version:  ${PKG_VERSION}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest.yml
-    sed -i "s/^ReleaseTime:.*/ReleaseTime:  ${cur_time}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest.yml
-    sed -i "s/^DigitalVersion:.*/DigitalVersion:  ${digitalVersion}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest.yml
-    cp -f $G_CURRENT_PATH/../CI/conf/chart_manifest.yml "${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_NAME}_chart/manifest.yml"
+    sed -i "s/^Version:.*/Version:  ${PKG_VERSION}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest_${PKG_NAME}.yml
+    sed -i "s/^ReleaseTime:.*/ReleaseTime:  ${cur_time}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest_${PKG_NAME}.yml
+    sed -i "s/^DigitalVersion:.*/DigitalVersion:  ${digitalVersion}/g" $G_CURRENT_PATH/../CI/conf/chart_manifest_${PKG_NAME}.yml
+    cp -f $G_CURRENT_PATH/../CI/conf/chart_manifest_${PKG_NAME}.yml "${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_NAME}_chart/manifest.yml"
     #替换app_upg.yml版本号和镜像tag号
     mkdir -p "${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_NAME}_chart/swm_script"
     mkdir -p "${G_BASE_DIR}/pkg/final/${PRODUCT}_${PKG_NAME}_chart/databackup_script"
@@ -114,7 +114,7 @@ function package_final() {
     fi
     echo "Package final pkg finish"
     cd ${G_BASE_DIR}/package
-    zip -r open-ebackup-1.0.zip  ./*.tgz
+    zip -r open-ebackup-${G_VERSION}.zip  ./*.tgz
     echo "The address where the package exists is：${G_BASE_DIR}/package/ "
     return 0
 }

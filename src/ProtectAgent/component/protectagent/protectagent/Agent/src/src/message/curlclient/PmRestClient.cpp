@@ -119,12 +119,12 @@ mp_int32 BaseRestClient::UpdateUrlIp(HttpRequest& req, const mp_string& ip, cons
     req.url.append(":").append(std::to_string(port)).append(httpParam.url);
 }
 
-mp_int32 PmRestClient::SendRequest(HttpReqCommonParam& httpParam, HttpResponse& httpResponse)
+mp_int32 PmRestClient::SendRequest(HttpReqCommonParam& httpParam, HttpResponse& httpResponse, const mp_string ipLists)
 {
-    std::vector<std::string> pmIps;
-    std::string pmPort;
+    std::vector<mp_string> pmIps;
+    mp_string pmPort;
 
-    if (GetPMIPandPort(pmIps, pmPort) != MP_SUCCESS) {
+    if (GetPMIPandPort(pmIps, pmPort, ipLists) != MP_SUCCESS) {
         ERRLOG("GetPMIPandPort failed.");
         return MP_FAILED;
     }
@@ -144,17 +144,23 @@ void PmRestClient::SetTimeOut(int timeout)
     m_timeout = timeout;
 }
 
-mp_int32 PmRestClient::GetPMIPandPort(std::vector<std::string>& pmIps, std::string& pmPort)
+mp_int32 PmRestClient::GetPMIPandPort(std::vector<mp_string>& pmIps, mp_string& pmPort, const mp_string ipLists)
 {
     mp_string ipstr;
-    mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueString(CFG_BACKUP_SECTION, CFG_ADMINNODE_IP, ipstr);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_ERROR, "Get PM ip list address failed.");
-        return iRet;
+    mp_int32 iRet;
+    if (!ipLists.empty()) {
+        COMMLOG(OS_LOG_INFO, "Get PM ip by ipLists : %s.", ipLists.c_str());
+        ipstr = ipLists;
+    } else {
+        iRet = CConfigXmlParser::GetInstance().GetValueString(CFG_BACKUP_SECTION, CFG_ADMINNODE_IP, ipstr);
+        if (iRet != MP_SUCCESS) {
+            COMMLOG(OS_LOG_ERROR, "Get PM ip list address failed.");
+            return iRet;
+        }
     }
 
     // 按“，”分割Ip,ip之间注意不要有空格
-    std::vector<std::string> ips;
+    std::vector<mp_string> ips;
     CMpString::StrSplit(ips, ipstr, ',');
     if (!ips.empty() && ips.back().empty()) {
         COMMLOG(OS_LOG_ERROR, "Split PM ip failed, PM ip list is empty(%s).", ipstr.c_str());

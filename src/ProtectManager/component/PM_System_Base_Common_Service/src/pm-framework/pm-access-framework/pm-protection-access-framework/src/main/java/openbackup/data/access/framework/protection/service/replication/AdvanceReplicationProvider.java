@@ -64,6 +64,7 @@ import openbackup.data.access.client.sdk.api.framework.dme.replicate.DmeReplicat
 import openbackup.data.access.client.sdk.api.framework.dme.replicate.model.DmeReplicateRequest;
 import openbackup.data.access.framework.backup.constant.BackupConstant;
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
+import openbackup.data.access.framework.copy.mng.enums.BandwidthTypeEnum;
 import openbackup.data.access.framework.core.common.constants.CopyConstants;
 import openbackup.data.access.framework.core.common.util.CopyInfoBuilder;
 import openbackup.data.access.framework.protection.common.constants.ReplicationJobLabelConstant;
@@ -289,13 +290,7 @@ public class AdvanceReplicationProvider implements ReplicationProvider {
             initRepType(policy, request);
             String jobId = context.getContext().get("job_id");
             updateJob(jobId);
-            request.setEnableCompress(
-                policy.getBooleanFormExtParameters(ReplicationPolicyKeyConstant.LINK_COMPRESSION).orElse(false));
-            request.setEnableDeduplication(
-                policy.getBooleanFormExtParameters(ReplicationPolicyKeyConstant.LINK_DEDUPLICATION).orElse(false));
-            // 设置复制链路加密开关
-            request.setEnableEncryption(getSwitchByName(SwitchNameEnum.REPLICATION_LINK_ENCRYPTION));
-            request.setSameChainCopies(context.getSameChainCopies());
+            injectRequestParams(context, request, policy);
             initCopyFormat(request, context);
             UpdateJobRequest deliverReq = JobUpdateUtil.getDeliverReq();
             // 在extendStr中加入复制目标位置
@@ -316,6 +311,19 @@ public class AdvanceReplicationProvider implements ReplicationProvider {
                 });
             }
         }
+    }
+
+    private void injectRequestParams(ReplicateContext context, DmeReplicateRequest request, PolicyBo policy) {
+        request.setBandwidthType(
+            policy.getIntegerFormExtParameters(ReplicationPolicyKeyConstant.BANDWIDTH_TYPE,
+                BandwidthTypeEnum.BANDWIDTH_LOGIC.getValue()));
+        request.setEnableCompress(
+            policy.getBooleanFormExtParameters(ReplicationPolicyKeyConstant.LINK_COMPRESSION).orElse(false));
+        request.setEnableDeduplication(
+            policy.getBooleanFormExtParameters(ReplicationPolicyKeyConstant.LINK_DEDUPLICATION).orElse(false));
+        // 设置复制链路加密开关
+        request.setEnableEncryption(getSwitchByName(SwitchNameEnum.REPLICATION_LINK_ENCRYPTION));
+        request.setSameChainCopies(context.getSameChainCopies());
     }
 
     private void initRepType(PolicyBo policy, DmeReplicateRequest request) {
@@ -1082,6 +1090,8 @@ public class AdvanceReplicationProvider implements ReplicationProvider {
         copyProperties.put(CopyConstants.BACKUP_ID, backupId);
         copyProperties.put(CopyPropertiesKeyConstant.KEY_REPLICATE_COUNT,
             properties.getInt(CopyPropertiesKeyConstant.KEY_REPLICATE_COUNT, 1));
+        copyProperties.put(CopyPropertiesKeyConstant.KEY_DATA_TURBO_ON,
+                properties.getBoolean(CopyPropertiesKeyConstant.KEY_DATA_TURBO_ON, false));
         copy.setProperties(copyProperties.toString());
         int features = CopyFeatureEnum.setAndGetFeatures(
             Arrays.asList(CopyFeatureEnum.RESTORE, CopyFeatureEnum.INSTANT_RESTORE, CopyFeatureEnum.MOUNT));

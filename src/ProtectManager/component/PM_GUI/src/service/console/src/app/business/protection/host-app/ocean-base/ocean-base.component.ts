@@ -46,6 +46,8 @@ export class OceanBaseComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'version',
         'sla_name',
         'sla_compliance',
@@ -55,6 +57,7 @@ export class OceanBaseComponent implements OnInit, OnDestroy {
       ],
       tableOpts: [
         'register',
+        'modifyUser',
         'protect',
         'modifyProtect',
         'removeProtection',
@@ -74,10 +77,13 @@ export class OceanBaseComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'sla_name',
         'sla_compliance',
         'protectionStatus',
+        'authorizedUser',
         'operation'
       ],
       tableOpts: [
@@ -90,6 +96,7 @@ export class OceanBaseComponent implements OnInit, OnDestroy {
         'recovery',
         'manualBackup',
         'modify',
+        'modifyUser',
         'deleteResource'
       ],
       registerComponent: RegisterTenantComponent

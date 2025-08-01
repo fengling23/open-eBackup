@@ -97,6 +97,9 @@ static const mp_string CFG_IS_ENABLE_SSL = "isEnableSSL";
 static const mp_string CFG_IS_ENABLE_ADVANCED = "isEnableAdvanced";
 static const mp_string CFG_BACKUP_SEGMENT_SIZE = "backup_segment_block_size";
 static const mp_string CFG_RESTORE_SEGMENT_SIZE = "restore_segment_block_size";
+static const mp_string CFG_AGENT_MOREF = "agent_moref";
+static const mp_string CFG_DP_RECENTLY_RESTART_TIME_LIMIT = "dp_recently_restat_time_limit";
+static const mp_string CFG_DP_RESTART_WAIT_TIME = "restart_wait_time";
 static const mp_string CFG_TASKPOOL_WORKER_COUNT = "taskpoll_worker_count";
 static const mp_string CFG_DEE_GID = "dee_gid";
 static const mp_string CFG_THREAD_TIMEOUT = "thread_timeout";
@@ -147,12 +150,17 @@ static const mp_string CFG_MOUNT_SECTION = "Mount";
 static const mp_string CFG_LINK_HOST_PORT = "link_host_port";
 static const mp_string CFG_CHECK_LINK_STATUS_TIMEOUT = "check_link_status_timeout";
 static const mp_string CFG_EIP = "eip";
-static const mp_string CFG_WIN_MOUNT_PUBLIC_PATH = "win_mount_public_path";
+#ifdef WIN32
+static const mp_string CFG_MOUNT_PUBLIC_PATH = "win_mount_public_path";
+#else
+static const mp_string CFG_MOUNT_PUBLIC_PATH = "linux_mount_public_path";
+#endif
 static const mp_string CFG_GENERAL_MOUNT_OPTION = "general_mount_option";
 static const mp_string CFG_LINKENCRY_MOUNT_OPTION = "linkencyption_mount_option";
 static const mp_string CFG_GENERAL_MOUNT_PROTOCOL = "general_mount_protocol";
 static const mp_string CFG_AIX_GENERAL_MOUNT_OPTION = "aix_general_mount_option";
 static const mp_string CFG_HOST_STORAGE_MAP = "agent_storage_relation";
+static const mp_string CFG_MOUNT_ALL_DATATURBO_ENABLE_OPTION = "all_dataturbo_mount_option";
 static const mp_string CFG_CLEAR_MOUNT_POINTS_SECTION = "ClearMountPoints";
 static const mp_string CFG_CLEAR_LOOP_INTERVAL = "job_execute_interval";
 static const mp_string CFG_MOUNT_POINT_CHANGE_TIMEOUT = "mount_point_change_timeout";
@@ -173,6 +181,7 @@ static const mp_string CFG_JOB_FRAM_SECTION = "JobFrame";
 static const mp_string CFG_GET_JOB_BASE_INTERVAL = "get_job_base_interval";
 static const mp_string CFG_GET_JOB_INC_INTERVAL = "get_job_inc_interval";
 static const mp_string CFG_GET_JOB_INTERVAL_MAX_ADJUST_TIMES = "get_job_interval_max_adjust_times";
+static const mp_string CFG_GET_JOB_HEARTBEAT_INTERVAL = "get_job_heartbeat_interval";
 
 static const mp_string XBSACFG_APP_TYPE_SECTION = "Apptype";
 static const mp_string XBSACFG_APP_TYPE = "app_type";

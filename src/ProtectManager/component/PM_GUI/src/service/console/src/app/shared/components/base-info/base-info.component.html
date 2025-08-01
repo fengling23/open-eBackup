@@ -202,7 +202,7 @@
             <span lv-overflow class="name-overflow">{{item.label}}</span>
           </lv-form-label>
           <lv-form-control>
-            <span lv-overflow lvTooltipTheme="light" class="name-overflow" *ngIf="
+            <span lv-overflow  class="name-overflow" *ngIf="
                 'link_status' !== item.key &&
                 'sla_policy' !== item.key &&
                 'sla_compliance' !== item.key &&
@@ -214,14 +214,14 @@
               ">
               {{ item.content | nil }}
             </span>
-            <span lv-overflow lvTooltipTheme="light" class="time-overflow" *ngIf="
+            <span lv-overflow  class="time-overflow" *ngIf="
                 'last_time' === item.key ||
                 'earliest_time' === item.key ||
                 'next_time' === item.key
               ">
               {{ item.content | nil }}
             </span>
-            <span lv-overflow lvTooltipTheme="light" class="name-overflow" *ngIf="
+            <span lv-overflow  class="name-overflow" *ngIf="
               item.key === 'type' &&
               ![
               resourceType.lightCloudGaussdbInstance.value,
@@ -418,7 +418,7 @@
             </span>
             <span *ngIf="'sla_policy' === item.key" lv-overflow class="name-overflow">
               <ng-container *ngIf="item.content; else slaTemplate">
-                <span lv-overflow lvTooltipTheme="light" class="sla-overflow">
+                <span lv-overflow  class="sla-overflow">
                   <sla-type [name]="item.content"></sla-type>
                 </span>
               </ng-container>

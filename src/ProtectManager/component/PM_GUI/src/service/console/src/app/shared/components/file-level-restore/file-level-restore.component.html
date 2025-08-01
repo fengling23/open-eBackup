@@ -61,8 +61,15 @@
         </lv-form-item>
       </lv-form>
       <!-- 恢复对象表格 -->
-      <div class="source-table file-level-restore-tree" *ngIf="pathMode === modeMap.fromTree">
-        <ng-container *ngTemplateOutlet="allFileTreeData"> </ng-container>
+      <div class="source-table" *ngIf="pathMode === modeMap.fromTree"
+        [ngClass]="{'file-level-restore-tree': !isFileLevelWindow}">
+        <ng-container *ngIf="isFileLevelWindow; else elseFileLevelTemplate">
+          <aui-file-level-window [copy]="rowCopy"
+            (tableSelectionChange)="tableSelectionChange($event)"></aui-file-level-window>
+        </ng-container>
+        <ng-template #elseFileLevelTemplate>
+          <ng-container *ngTemplateOutlet="allFileTreeData"> </ng-container>
+        </ng-template>
         <lv-group lvGutter="8px" class="select-count" *ngIf="selectedLength > 0 ">
           <span class="aui-text-label">{{
             'common_selected_label' | i18n: []:true
@@ -104,7 +111,7 @@
           {{'explore_fileset_keep_original_path_label' | i18n}}
         </lv-checkbox>
         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_fileset_file_level_restore_trim_tip_label' | i18n}}"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+           class="configform-constraint" lvColorState='true'></i>
       </lv-group>
       <!-- 恢复目标表格 -->
       <div class="target-table file-level-restore-tree">
@@ -295,7 +302,7 @@
             ].includes(childResType)" lvCellKey="name">
           {{ 'common_name_label' | i18n }}
           <i lv-icon="lv-icon-search" [lvColorState]="true" lv-popover [lvPopoverContent]="searchTpl"
-            lvPopoverTheme="light" lvPopoverPosition="bottom" lvPopoverTrigger="click" #searchPopover="lvPopover"
+             lvPopoverPosition="bottom" lvPopoverTrigger="click" #searchPopover="lvPopover"
             [ngClass]="{active: !!name?.length}" *ngIf="[
                       dataMap.Resource_Type.DWS_Cluster.value,
                       dataMap.Resource_Type.DWS_Database.value,
@@ -448,14 +455,14 @@
                   targetParams?.restoreLocation ||
                   restoreLocationType.NEW === targetParams?.restore_location)
               " lv-icon="aui-icon-add-file" lv-tooltip="{{ 'protection_add_file_folder_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint" lvColorState="true" (click)="createFolder()"></i>
+               class="configform-constraint" lvColorState="true" (click)="createFolder()"></i>
             <i *ngIf="
                 mountedSelection &&
                 mountedSelection.path !== '/' &&
                 (restoreV2LocationType.NATIVE ===
                   targetParams?.restoreLocation ||
                   restoreLocationType.NEW === targetParams?.restore_location)
-              " lv-icon="aui-icon-remove-file" lv-tooltip="{{ 'common_delete_label' | i18n }}" lvTooltipTheme="light"
+              " lv-icon="aui-icon-remove-file" lv-tooltip="{{ 'common_delete_label' | i18n }}"
               class="configform-constraint" lvColorState="true" (click)="deleteFolder()"></i>
             <i *ngIf="
                 !mountedSelection ||
@@ -463,7 +470,7 @@
                   targetParams?.restoreLocation &&
                   restoreLocationType.NEW !== targetParams?.restore_location)
               " lv-icon="aui-icon-add-file-disable" lv-tooltip="{{ 'protection_add_file_folder_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint"></i>
+               class="configform-constraint"></i>
             <i *ngIf="
                 !mountedSelection ||
                 (mountedSelection && mountedSelection.path === '/') ||
@@ -471,7 +478,7 @@
                   targetParams?.restoreLocation &&
                   restoreLocationType.NEW !== targetParams?.restore_location)
               " lv-icon="aui-icon-remove-file-disable" lv-tooltip="{{ 'common_delete_label' | i18n }}"
-              lvTooltipTheme="light" class="configform-constraint"></i>
+               class="configform-constraint"></i>
           </span>
         </th>
         <ng-container *ngIf="
@@ -512,9 +519,9 @@
               <lv-group lvGutter="8px">
                 <input [(ngModel)]="item.inputName" lv-input />
                 <div class="opt-btn">
-                  <i lv-icon="aui-icon-ok-enable" lvTooltipTheme="light" lvColorState="true"
+                  <i lv-icon="aui-icon-ok-enable"  lvColorState="true"
                     (click)="saveCreateFolder(item)"></i>
-                  <i lv-icon="aui-icon-delete-enable" lvTooltipTheme="light" class="cancle-icon" lvColorState="true"
+                  <i lv-icon="aui-icon-delete-enable"  class="cancle-icon" lvColorState="true"
                     (click)="cancleCreateFolder(item)"></i>
                 </div>
               </lv-group>
@@ -596,7 +603,7 @@
         <th>
           {{ 'protection_new_tenant_label' | i18n }}
           <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_oceanbase_restore_tenant_tips_label' | i18n}}"
-            lvTooltipTheme="light" lvColorState="true"></i>
+             lvColorState="true"></i>
         </th>
         <th>
           {{ 'protection_vm_resource_pool_label' | i18n}}

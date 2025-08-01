@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   Component,
@@ -167,15 +167,7 @@ export class CopyDataDetailComponent implements OnInit, OnDestroy {
     this.exportFilesService
   );
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isOceanProtect = this.appUtilsService.isOceanProtect;
 
   timeSub$: Subscription;
   destroy$ = new Subject();
@@ -683,10 +675,7 @@ export class CopyDataDetailComponent implements OnInit, OnDestroy {
           key: 'uuid',
           label: this.i18n.get('protection_id_label'),
           value: this.data.uuid,
-          hidden: !includes(
-            [DataMap.Deploy_Type.hyperdetect.value],
-            this.i18n.get('deploy_type')
-          )
+          hidden: !this.appUtilsService.isHyperDetect
         },
         {
           key: 'isBackupAcl',

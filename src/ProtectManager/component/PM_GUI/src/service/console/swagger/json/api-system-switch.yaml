@@ -118,6 +118,7 @@ definitions:
           BACKUP_LINK_ENCRYPTION -- 备份链路加密开关
           REPLICATION_LINK_ENCRYPTION -- 复制链路加密开关
           HOST_TRUST -- 全局主机受信开关
+          NAS_SHARE_AUTO_PROTECT -- 设备保护开关
         type: string
         minLength: 8
         maxLength: 36
@@ -125,6 +126,7 @@ definitions:
           - BACKUP_LINK_ENCRYPTION
           - REPLICATION_LINK_ENCRYPTION
           - HOST_TRUST
+          - NAS_SHARE_AUTO_PROTECT
       status:
         description: 0-关闭  1 开启
         type: integer

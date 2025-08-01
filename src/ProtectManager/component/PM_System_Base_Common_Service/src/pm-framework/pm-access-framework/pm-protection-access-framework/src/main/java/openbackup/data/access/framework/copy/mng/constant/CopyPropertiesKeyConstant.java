@@ -96,6 +96,11 @@ public abstract class CopyPropertiesKeyConstant {
     public static final String KEY_PROTECT_SUB_OBJECT = "sub_object";
 
     /**
+     * 源端重删是否开启
+     */
+    public static final String KEY_DATA_TURBO_ON = "data_turbo_on";
+
+    /**
      * 目标集群备份存储库id
      */
     public static final String KEY_REPLICATE_EXTERNAL_REPOSITORY_ID = "external_storage_id";

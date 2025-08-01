@@ -91,6 +91,7 @@ private:
 struct IpCheckRequest {
     IpCheckPair ipPair;
     std::shared_ptr<IpConnectChecker> checker { nullptr };
+    uint32_t timeout {0};
 };
 
 class ConnectivityManager {
@@ -99,7 +100,7 @@ public:
 
     ~ConnectivityManager();
     std::vector<std::string> GetConnectedIps(const std::vector<std::string>& dstIps, uint32_t port);
-
+    std::vector<IpCheckPair> GetConnectedIpPairs(const std::vector<IpCheckPair>& ipPairs, uint32_t timeout = 0);
 private:
     ConnectivityManager() {};
     bool IfDuplicatedCheckingIsRunning(std::vector<std::string>& runningIps, uint32_t port);

@@ -182,7 +182,7 @@
             <lv-form-label>
                 {{'protection_snapshot_size_percent_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_snapshot_size_percent_tips_label' | i18n }}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]='percentErrorTip'>
                 {{data?.snapshot_size_percent || 5}}%
@@ -217,7 +217,7 @@
             <lv-form-label>
                 {{'protection_snapshot_size_percent_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_snapshot_size_percent_tips_label' | i18n }}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]='percentErrorTip'>
                 {{data?.snapshot_size_percent || 5}}%
@@ -266,6 +266,8 @@
     </ng-container>
     <!-- Nasshare -->
     <ng-container *ngIf="application === applicationType.NASShare">
+        <ng-container *ngTemplateOutlet="controlFileTpl">
+        </ng-container>
         <lv-form-item *ngIf="shareMode === dataMap.Shared_Mode.cifs.value">
             <lv-form-label>
                 {{ 'protection_smb_hardlink_protection_label' | i18n }}
@@ -394,3 +396,8 @@
         <aui-update-index [isDetail]="isDetail" [protectData]="data"></aui-update-index>
     </ng-container>
 </lv-form>
+
+<ng-template #controlFileTpl>
+    <aui-control-file [formGroup]="formGroup" [resourceData]="resourceData" [isDetail]="true"
+        [protectData]="data"></aui-control-file>
+</ng-template>

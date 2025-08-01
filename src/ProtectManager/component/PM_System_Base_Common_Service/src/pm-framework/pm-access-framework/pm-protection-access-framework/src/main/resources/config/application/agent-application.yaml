@@ -105,9 +105,9 @@ agent-application:
         - appLabel: Kubernetes FlexVolume
           appValue: Kubernetes,KubernetesNamespace,KubernetesStatefulSet,KubernetesPVC
           pluginName: VirtualizationPlugin
-        - appLabel: KubernetesCommon
+        - appLabel: Kubernetes CSI
           appValue: KubernetesCommon,KubernetesClusterCommon,KubernetesNamespaceCommon,KubernetesDatasetCommon
-          pluginName: VirtualizationPlugin
+          pluginName: GeneralDBPlugin
     - menuLabel: agent.application.menu.cloudplatform
       menuValue: Cloud Platform
       applications:

@@ -51,6 +51,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
@@ -93,7 +94,9 @@ public class ObjectStorageProvider implements EnvironmentProvider {
      */
     @Override
     public void register(ProtectedEnvironment environment) {
-        log.info("ObjectStorage check.");
+        log.info("ObjectStorage check.type is {}, endpoint is {}",
+            environment.getExtendInfo().get(EnvironmentConstant.KEY_STORAGE_TYPE), environment.getEndpoint());
+
         // 名称不能为空，名称只能输入字母，数字和下划线，长度不能超过32
         checkName(environment);
         if (environment.getAuth() == null || environment.getAuth().getExtendInfo() == null) {
@@ -129,10 +132,12 @@ public class ObjectStorageProvider implements EnvironmentProvider {
             // 拼接uuid
             String uuid = environment.getExtendInfo().get(EnvironmentConstant.KEY_STORAGE_TYPE)
                 + SymbolConstant.UNDERLINE + tenantId + SymbolConstant.UNDERLINE + environment.getEndpoint();
+
             // 设置uuid
-            environment.setUuid(uuid);
+            environment.setUuid(UUID.nameUUIDFromBytes(uuid.getBytes(StandardCharsets.UTF_8)).toString());
+
             // 校验uuid是否重复，避免重复注册
-            checkEnvExist(environment);
+            checkEnvExist(environment, uuid);
         } else {
             Optional<ProtectedResource> equipment = resourceService.getResourceById(environment.getUuid());
             // 数据库中是否存在相同设备
@@ -168,8 +173,12 @@ public class ObjectStorageProvider implements EnvironmentProvider {
                 environment.getAuth().getExtendInfo().get(EnvironmentConstant.KEY_PROXY_USER_NAME));
     }
 
-    private void checkEnvExist(ProtectedEnvironment environment) {
+    private void checkEnvExist(ProtectedEnvironment environment, String oldUuid) {
         Optional<ProtectedResource> equipment = resourceService.getResourceById(environment.getUuid());
+        if (equipment.isPresent()) {
+            throw new LegoCheckedException(CommonErrorCode.PROTECTED_ENV_REPEATED, "env is exist.");
+        }
+        equipment = resourceService.getResourceById(oldUuid);
         if (equipment.isPresent()) {
             throw new LegoCheckedException(CommonErrorCode.PROTECTED_ENV_REPEATED, "env is exist.");
         }

@@ -73,7 +73,7 @@
       <lv-form-label lvRequired>
         {{'common_shared_file_system_time_label' | i18n}}
         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_share_path_restoration_label' | i18n}}"
-          lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+          lvTooltipPosition="rightTop"  class="configform-constraint" lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="integerErrorTip">
         <lv-group lvGutter="8px" [lvColumns]='["auto", "50px"]' lvRowGutter="10px">
@@ -116,7 +116,7 @@
             <lv-form-label lvRequired>
               <span>{{ 'protection_client_label' | i18n }}</span>
               <i lv-icon="aui-icon-help" [lv-tooltip]="clientHostTipTpl" lvTooltipPosition="rightTop"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="clientErrorTip">
               <input lv-input type="text" formControlName="client" />

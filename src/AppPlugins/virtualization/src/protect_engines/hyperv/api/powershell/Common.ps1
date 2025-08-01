@@ -13,11 +13,11 @@
 
 
 $ENABLE_LOG = $True
-$LOGLEVEL = $LOGLEVEL_ERROR
-$LOGLEVEL_DEBUG = 'DEBUG'
-$LOGLEVEL_INFO = 'INFO'
-$LOGLEVEL_WARN = 'WARN'
-$LOGLEVEL_ERROR = 'ERROR'
+$LOGLEVEL = $LOGLEVEL_INFO
+$LOGLEVEL_DEBUG = 0
+$LOGLEVEL_INFO = 1
+$LOGLEVEL_WARN = 2
+$LOGLEVEL_ERROR = 3
 
 $SUCCESS = 0
 $FAILED = -1
@@ -142,7 +142,7 @@ function test_credentials {
 function NeedSession() {
     param ([string]$TargetHost, [string]$TargetType)
     # otherwise, if it's local command, no need to create session.
-    if (($TargetHost -eq "localhost" -or $TargetHost -eq "127.0.0.1" -or $TargetHost -eq "::1" -or $TargetHost -eq '') -and ($TargetType -eq $TYPE_HOST)) {
+    if ($TargetHost -eq "localhost" -or $TargetHost -eq "127.0.0.1" -or $TargetHost -eq "::1" -or $TargetHost -eq '') {
         return $False
     }
     return $True
@@ -155,12 +155,6 @@ function new_pssession {
         [string]$TargetType = $TYPE_UNKNOWN
     )
 
-    $needSession = NeedSession $TargetHost $TargetType
-    if (!$needSession) {
-        DBGLOG("No need to create session.")
-        return $SUCCESS
-    }
-
     if (($TargetType -eq $TYPE_SCVMM) -or ($TargetType -eq $TYPE_FO_CLUSTER)) {
         $TargetHost = "localhost"
     }
@@ -168,17 +162,20 @@ function new_pssession {
     $SenJson = $SenInfo | ConvertFrom-Json
     $UserName = $SenJson.UserName
     $UserPwd = $SenJson.Password
+    $CurrentHostName = hostname
 
-    if ($TargetHost -eq 'localhost' -or $TargetHost -eq '') {
-        $CurrentHostName = hostname
-    } else {
-        $CurrentHostName = $targetHost
+    INFOLOG("TargetHost: $TargetHost, CurrentHostName: $CurrentHostName, TargetType: $TargetType")
+
+    $needSession = NeedSession $TargetHost $TargetType
+    if (!$needSession) {
+        DBGLOG("No need to create session.")
+        return $SUCCESS
     }
-    INFOLOG("TargetHost: $TargetHost, CurrentHostName: $CurrentHostName")
+
     try {
         $Password = ConvertTo-SecureString -String $UserPwd -AsPlainText -Force
         $Credentials = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $UserName, $Password
-        $Session = New-PSSession -Name $PSSessionName -ComputerName $CurrentHostName -Credential $Credentials
+        $Session = New-PSSession -Name $PSSessionName -ComputerName $TargetHost -Credential $Credentials
         if ($TargetType -eq $TYPE_HOST) {
             Import-Module -Name Hyper-V -PSSession $Session
         }

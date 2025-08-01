@@ -40,6 +40,9 @@ public:
     std::shared_ptr<OpenStackPlugin::DeleteSnapshotResponse> DeleteSnapshot(
         OpenStackPlugin::DeleteSnapshotRequest &request);
 
+protected:
+    bool UpdateToken(ModelBase &request, std::string &tokenStr) override;
+
 private:
     bool GetServerDetailsCheckParams(ModelBase &model);
 };

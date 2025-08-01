@@ -44,7 +44,7 @@ def report_job_details(job_id: str, sub_job_details: dict):
         return False
     ret_code = result_info.get("code", -1)
     if ret_code != 0:
-        LOGGER.error("Invoke rpc_tool interface failed, result code: %s.", ret_code)
+        LOGGER.error(f"Invoke rpc_tool interface failed, result code: {ret_code}.")
         return False
     return True
 
@@ -107,7 +107,7 @@ def record_result(ignore_normal_record=False, ignore_exception_record=False):
             try:
                 output_result_file(pid, output)
             except Exception as not_named_e:
-                LOGGER.error("Write output file failed with err:%s", str(not_named_e))
+                LOGGER.error(f"Write output file failed with err: {str(not_named_e)}.")
                 raise not_named_e
             return output
 
@@ -218,7 +218,7 @@ class JobManager:
             if not ret:
                 LOGGER.error("Failed report this time, check the report tools")
             time.sleep(interval_sec)
-        LOGGER.debug("Finish report sub job detail, detail: %s", self.report_detail.dict(by_alias=True))
+        LOGGER.debug(f"Finish report sub job detail, detail: {self.report_detail.dict(by_alias=True)}.")
 
     def report_exception(self, err: ErrCodeException):
         if not self._report:
@@ -258,7 +258,7 @@ class JobManager:
 
     @record_result()
     def run(self, interface_func):
-        LOGGER.info("Begin to execute interface job: %s, job id: %s.", interface_func, self.job_id)
+        LOGGER.info(f"Begin to execute interface job: {interface_func}, job id: {self.job_id}.")
         param_dict = self._parse_params()
         service_cls = JobManager.get_interface_service(interface_func)
         service = service_cls(self, param_dict)
@@ -266,7 +266,7 @@ class JobManager:
         report = service.need_report
         self.log_map.update(service.log_detail)
         self.execute_steps(steps, report=report)
-        LOGGER.info("Execute interface job: %s completed. job id: %s.", interface_func, self.job_id)
+        LOGGER.info(f"Execute interface job: {interface_func} completed. job id: {self.job_id}.")
 
     def _is_running(self):
         if self.status != SubJobStatusEnum.RUNNING:
@@ -279,7 +279,7 @@ class JobManager:
 
     def _update_progress(self):
         status, progress, data_size = query_progress(self.job_id)
-        LOGGER.debug("Update_progress status:%s, progress:%s, data_size:%s", status, progress, data_size)
+        LOGGER.debug(f"Update_progress status: {status}, progress: {progress}, data_size: {data_size}.")
         if status != BackupStatus.BACKUP_FAILED.value:
             self.progress = self.per_progress * progress // 100
         else:
@@ -336,7 +336,7 @@ class JobManager:
             LOGGER.info("Param is valid!")
 
         except Exception as inner_err:
-            msg = "Parse param file failed as %s." % inner_err
+            msg = f"Parse param file failed as {inner_err}."
             LOGGER.error(msg)
             raise ErrCodeException(
                 err_code=ErrorCode.ERROR_PARAM,
