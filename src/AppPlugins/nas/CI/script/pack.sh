@@ -41,10 +41,10 @@ function copy_file()
     # Copy Backup library
     # BACKUP_DIR=$(cd "${APPPLUGINS_ROOT_PATH}/../FS_Backup"; pwd)
     BACKUP_LIB_PATH=${FS_BACKUP_DIR}/build-cmake
-    find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${FRAMEWORK_OUTPUT}/lib/service
+    find ${BACKUP_LIB_PATH} -name "*.so" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/service
 
     # Copy opensource
-    OPENSRC_LIST="lnfs lsmb2 jsoncpp openssl libiconv libssh2 esdk 7z icu"
+    OPENSRC_LIST="lnfs lsmb2 jsoncpp openssl libiconv libssh2 esdk 7z icu curl c-ares"
     mkdir -p ${PLUGIN_PACKAGE_PATH}/lib/3rd
     for opensrc in ${OPENSRC_LIST}; do
         find ${MODULE_THIRD_DIR}/${opensrc}_rel -name "*.so*" | xargs -I{} cp -f {} ${PLUGIN_PACKAGE_PATH}/lib/3rd

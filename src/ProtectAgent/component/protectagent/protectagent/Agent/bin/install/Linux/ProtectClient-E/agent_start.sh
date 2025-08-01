@@ -277,6 +277,9 @@ KillSonPids()
 
 JudgeRandomNumType()
 {
+    if [ "${SYS_NAME}" != "Linux" ]; then
+        return 0
+    fi
     DISABLE_TRUE_RANDOM_NUM=1
     ENABLE_TRUE_RANDOM_NUM=0
 

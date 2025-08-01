@@ -58,7 +58,6 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 echo "agent make pre success."
-read m
 
 bash ${AGENT_HOME}/Agent/build/agent_pack_backup.sh no_opensrc
 if [ $? -ne 0 ]; then
@@ -66,6 +65,11 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 echo "agent make src success."
+
+if [ ! -d ${binary_path}/dependency/common ]; then
+    mkdir -p ${binary_path}/dependency/common
+fi
+cp ${AGENT_HOME}/AGENT_PACK_TEMP/protectclient-AIX-ppc_64.tar.xz ${binary_path}/dependency/common/
 
 echo "build in aix success"
 exit 0

@@ -21,6 +21,8 @@ share_path=""
 
 module="all"
 
+sys_name=`uname -s`
+
 # Get parameters
 while getopts "p:m:i:" opt
 do
@@ -43,6 +45,9 @@ do
 done
 
 export "binary_path=$(cd $binary_path;pwd)"
+echo "module=$module"
+echo "share_path=$share_path"
+echo "binary_path=$binary_path"
 
 if [ "$share_path" != "" ]; then
     if [ "$(mount | grep $share_path | grep $binary_path)" == "" ]; then
@@ -63,19 +68,28 @@ if [ ! -z "$(uname -a|grep aarch64)" ];then
 fi
 
 os_type=""
-os_info=$(cat /etc/system-release)
+# AIX 没有提供/etc/system-release
+if [ -z uname -a | grep AIX ];then
+    os_info=$(cat /etc/system-release)
+fi
+
 if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
     os_type="CentOS-6"
 elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
     os_type="CentOS-7"
 elif [ ! -z "$(echo $os_info | grep 'openEuler.* release 20')" ];then
     os_type="openEuler-20"
+elif [ ! -z "$(uname -a | grep AIX)" ];then
+    os_type="AIX"
+else
+    os_type="Undefined"
 fi
 
 # build agent
-function build_agent() {
+build_agent()
+{
     echo "Start to build Agent..."
-    if [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
+    if [ "$sys_name" = "Linux" ] && [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ]; then
         echo "Ignore the os:$os_type - $arch"
         return
     fi
@@ -84,12 +98,15 @@ function build_agent() {
 }
 
 # build file
-function build_file() {
+build_file()
+{
     echo "Start to build FilePlugin..."
     if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
+    elif [ "$os_type" == "AIX" ];then
+        bash ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
         return
@@ -98,8 +115,14 @@ function build_file() {
 }
 
 # build nas
-function build_nas() {
+build_nas()
+{
     echo "Start to build nasPlugin..."
+    if [ "$sys_name" != "Linux" ]; then
+        echo "Ignore the os: $sys_name"
+        return
+    fi
+
     if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/nas/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
@@ -112,8 +135,14 @@ function build_nas() {
 }
 
 # build object
-function build_object() {
+build_object() 
+{
     echo "Start to build FilePlugin..."
+    if [ "$sys_name" != "Linux" ]; then
+        echo "Ignore the os: $sys_name"
+        return
+    fi
+
     if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/obs/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
@@ -126,12 +155,15 @@ function build_object() {
 }
 
 # build genaradb
-function build_database() {
+build_database()
+{
     echo "Start to build GeneralDBPlugin..."
-    if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
+    if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-6" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
+    elif [ "$os_type" == "AIX" ];then
+        bash ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
     else
         echo "Ignore the os:$os_type - $arch"
         return
@@ -140,8 +172,15 @@ function build_database() {
 }
 
 # build virtulization
-function build_virtualization() {
+build_virtualization()
+{
     echo "Start to build VirtualizationPlugin..."
+
+    if [ "$sys_name" != "Linux" ]; then
+        echo "Ignore the os: $sys_name"
+        return
+    fi
+
     if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/virtualization/CI/script/build_opensource.sh || exit 1
     elif [ "$arch" == "x86" -a "$os_type" == "CentOS-7" ];then
@@ -153,8 +192,56 @@ function build_virtualization() {
     echo "Build VirtualizationPlugin success."
 }
 
+# remove repeat build-cmake
+function remove_repeat_dir() {
+    local BUILD_DIR="build-cmake"
+    local src_path="${code_path}/src"
+    local code_paths=(
+        "${src_path}/framework"
+        "${src_path}/Module"
+        "${src_path}/FS_Backup"
+    )
+
+    echo "Start to delete build-cmake"
+
+    for path in "${code_paths[@]}"; do
+        local dir_to_delete="$path/$BUILD_DIR"
+        
+        if [ -d "$dir_to_delete" ]; then
+            echo "$dir_to_delete exists"
+            prompt_delete "$dir_to_delete"
+        else
+            echo "$dir_to_delete doesn't exist, skip"
+        fi
+    done
+}
+
+# let user decide to delet build-cmake or not
+function prompt_delete() {
+    local dir_to_delete=$1
+    while true; do
+        read -p "Delete $dir_to_delete or not? (y/n): " choice
+        case "$choice" in
+            y|Y)
+                echo "Deleting $dir_to_delete..."
+                rm -rf "$dir_to_delete"
+                echo "$dir_to_delete has been deleted."
+                break
+                ;;
+            n|N)
+                echo "Cancel operation, skip delete."
+                break
+                ;;
+            *)
+                echo "Unrecognized input, enter y or n please."
+                ;;
+        esac
+    done
+}
+
 # Help
-function help() {
+help()
+{
     echo "sh build_open_source_agent.sh  -m <module> -p <binary path>"
     echo "  -m: The module will be compiled."
     echo "  -p: The binary package path of open-eBackup."
@@ -179,6 +266,9 @@ case $module in
         ;;
     "virtualization")
         build_virtualization
+        ;;
+    "remove")
+        remove_repeat_dir
         ;;
     *)
         build_agent
