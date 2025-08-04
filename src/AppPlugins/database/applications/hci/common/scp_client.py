@@ -178,7 +178,7 @@ class SCPAPIClient:
             log.error(f"create snapshot for vm API request failed: {e}")
             return None
 
-    def open_cbt(self, vm_id):
+    def update_cbt(self, vm_id, cbt_status):
         """
         Opens CBT for the specified VM.
         """
@@ -189,7 +189,7 @@ class SCPAPIClient:
                 log.error("Failed to retrieve authentication token.")
                 return False
             headers = {"Authorization": f"Token {token}"}
-            payload = {"action": "enable"}
+            payload = {"action": cbt_status}
             response = requests.put(url, json=payload, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
@@ -482,6 +482,17 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}: {e}")
             return None
+
+    def get_snapshot_vmconf(self, vm_id, snap):
+        snap_info = self.get_snapshot_info(vm_id, snap)
+        if snap_info is None:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        vm_conf = snap_info.get("vmconf",{})
+        if vm_conf is None:
+            log.error(f"No boot disk found in VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        return vm_conf
 
     def get_snapshot_bootdisk(self, vm_id, snap):
         """

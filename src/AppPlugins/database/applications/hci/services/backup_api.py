@@ -104,13 +104,12 @@ class BackupApi:
         all_vm_result = True
         snap_vm_list = []
         try:
-            
             for vm_id in vm_list:
                 vm_backup_resource = {}
 
                 #open cbt func
                 if scp_client.query_cbt_status(vm_id) is False:
-                    if scp_client.open_cbt(vm_id) is False:
+                    if scp_client.update_cbt(vm_id, "enable") is False:
                         log.error(f"Failed to open CBT for VM {vm_id}.")
                         continue
                 log.info(f"CBT opened successfully for VM {vm_id}.")
@@ -140,6 +139,7 @@ class BackupApi:
                 vm_backup_resource["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
                 vm_backup_resource["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
                 vm_backup_resource["request_id"] = req_id
+                vm_backup_resource["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
 
                 # according to backup resource，generate cbt csv & raw disk copy path
                 for disk_id, vm_changed_areas in vm_backup_resource['changed_areas'].items():
@@ -179,9 +179,10 @@ class BackupApi:
                         log.info(f"Backup completed for VM {vm_backup_resource['vm_id']}.")
                         success_backup_resources_list.append(vm_backup_resource)
 
-                # delete snapshot after backup 
+                # delete snapshot after backup
                 scp_client.delete_snapshot(vm_id, snap_id)
                 snap_vm_list.remove((vm_id, snap_id))
+                #scp_client.update_cbt(vm_id, "disable")
 
             # generate copy info file
             if success_backup_resources_list is not None:
@@ -220,7 +221,7 @@ class BackupApi:
                     log.info(f"CBT is already opened for VM {vm_id}.")
                     continue
 
-                if scp_client.open_cbt(vm_id) is False:
+                if scp_client.update_cbt(vm_id, "enable") is False:
                     log.error(f"Failed to open CBT for VM {vm_id}.")
                     output_result_file(req_id, ActionResult(code=ExecuteResultEnum.ERROR,
                                                             message=f"Failed to open CBT for VM {vm_id}.").dict(by_alias=True))
@@ -256,6 +257,7 @@ class BackupApi:
                 vm_backup_resource["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap)
                 vm_backup_resource["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap)
                 vm_backup_resource["request_id"] = req_id
+                vm_backup_resource["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
                 log.info(f"Changed areas for VM {vm_id} with snapshot {snap}: {vm_backup_resource}")
                 backup_resources_list.append(vm_backup_resource)
 
