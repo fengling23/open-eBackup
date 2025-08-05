@@ -425,7 +425,7 @@ spec:
             - mountPath: /opt/network-conf
               name: network-conf
         - name: dee-global-search
-          image: dee_global_search:{{ .Values.global.version }}
+          image: dee_global_search:1.0.6.025
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_NAME
@@ -487,7 +487,7 @@ spec:
             readOnlyRootFilesystem: true
             {{- end }}
         - name: dee-db-anonymization
-          image: dee_db_anonymization:{{ .Values.global.version }}
+          image: dee_db_anonymization:1.0.6.025
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.db_anonymization_port}}
@@ -554,7 +554,7 @@ spec:
             - name: DEPLOY_TYPE
               value: {{ $deploytype }}
         - name: dee-indexer
-          image: dee_indexer:{{ .Values.global.version }}
+          image: dee_indexer:1.0.6.025
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.indexer_port }}
@@ -645,7 +645,7 @@ spec:
             - name: DEPLOY_TYPE
               value: {{ $deploytype }}
         - name: dee-base-parser
-          image: dee_base_parser:{{ .Values.global.version }}
+          image: dee_base_parser:1.0.6.025
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 0
@@ -728,7 +728,7 @@ spec:
             - name: FILECLIENT_LOG_PATH
               value: /opt/OceanProtect/logs/$(NODE_NAME)/dataenableengine/dee_base_parser
         - name: dee-anti-ransomware
-          image: dee_anti_ransomware:{{ .Values.global.version }}
+          image: dee_anti_ransomware:1.0.6.025
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 15033
@@ -1052,7 +1052,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container
-          image: dee_initcontainer:{{ .Values.global.version }}
+          image: dee_initcontainer:1.0.6.025
           command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
           imagePullPolicy: IfNotPresent
           volumeMounts:
