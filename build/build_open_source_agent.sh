@@ -67,12 +67,13 @@ if [ ! -z "$(uname -a|grep aarch64)" ];then
     arch="arm"
 fi
 
-os_type=""
+os_info=""
 # AIX 没有提供/etc/system-release
-if [ -z uname -a | grep AIX ];then
+if [ -z "$(uname -a|grep AIX)" ];then
     os_info=$(cat /etc/system-release)
 fi
 
+os_type=""
 if [ ! -z "$(echo $os_info | grep 'CentOS release 6')" ];then
     os_type="CentOS-6"
 elif [ ! -z "$(echo $os_info | grep 'CentOS.* release 7')" ];then
