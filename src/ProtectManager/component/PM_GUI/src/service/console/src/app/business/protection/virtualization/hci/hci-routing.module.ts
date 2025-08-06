@@ -11,6 +11,7 @@
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
 import { NgModule } from '@angular/core';
+<<<<<<<< HEAD:src/ProtectManager/component/PM_GUI/src/service/console/src/app/business/protection/virtualization/hci/hci-routing.module.ts
 import { Routes, RouterModule } from '@angular/router';
 import { HCIComponent } from './hci.component';
 
@@ -21,3 +22,14 @@ const routes: Routes = [{ path: '', component: HCIComponent }];
   exports: [RouterModule]
 })
 export class HCIRoutingModule {}
+========
+import { CommonModule } from '@angular/common';
+import { CheckUpdateAgentComponent } from './check-update-agent.component';
+import { BaseModule } from 'app/shared';
+
+@NgModule({
+  declarations: [CheckUpdateAgentComponent],
+  imports: [CommonModule, BaseModule]
+})
+export class CheckUpdateAgentModule {}
+>>>>>>>> b3a063fea3b23565dbf0c3746b6856322d3c05fb:src/ProtectManager/component/PM_GUI/src/service/console/src/app/business/protection/host-app/host/check-update-agent/check-update-agent.module.ts
