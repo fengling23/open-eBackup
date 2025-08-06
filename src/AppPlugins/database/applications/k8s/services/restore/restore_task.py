@@ -29,7 +29,7 @@ from k8s.common.label_const import LabelConst
 from k8s.common.utils import read_file_in_dir
 from k8s.common.kubernetes_client.k8s_api_class_custom_objects import ResourceCustomObjects
 from k8s.common.kubernetes_client.k8s_core_api.resource_core_api import ResourceCoreApi
-from k8s.common.hostpath_storage_class_manager import HostPathStorageClassManager
+from k8s.common.hostpath_static_pv_manager import HostPathStaticPVManager
 from k8s.services.basic_job import BasicJob
 from k8s.services.k8s_dispatcher import K8sDispatcher
 from k8s.services.restore.restore_para_mgr import RestoreParamMgr
@@ -58,8 +58,12 @@ class RestoreTask(BasicJob):
         self._origin_name_space = None
         copy_namespace_dir = self._get_copy_namespace_dir()
         self._fill_origin_namespace(copy_namespace_dir)
-        # 添加PV缓存和hostpath管理器
+        # 添加PV缓存和HostPath静态PV管理器
         self._pv_cache = {}  # 缓存PV的body，key为PV名称
+        self._hostpath_manager = HostPathStaticPVManager(
+            self.restore_param.job_info.resource.cluster_authentication,
+            self.task_id
+        )
         log.info(f"Namespace is {self._origin_name_space}")
         return
 
@@ -384,18 +388,20 @@ class RestoreTask(BasicJob):
             log.info(f"PVC {pvc_name} references cached PV {volume_name}, creating hostpath PV")
 
             # 检查原始PV是否为hostpath类型
-            if self._is_hostpath_pv(pv_body):
+            if self._hostpath_manager.is_hostpath_pv(pv_body):
                 # 生成新的 PV 名称
                 original_pv_name = pv_body.get('metadata', {}).get('name')
-                new_pv_name = f"dpa-hostpath-pv-{self.task_id[-8:]}-{original_pv_name}"
-                pv_body['metadata']['name'] = new_pv_name
-                # 清除PV的claimRef，解除与原PVC的绑定关系
-                if 'spec' in pv_body:
-                    pv_body['spec'].pop('claimRef', None)
-                pv_api = ResourcePersistentVolume(self.restore_param.job_info.resource.cluster_authentication)
-                pv_api.create(pv_body)
-                log.info(f'Create cluster persistentvolumes success: {original_pv_name} new pv {new_pv_name}')
-                body["spec"]["volumeName"] = new_pv_name
+                new_pv_name = f"dpa-hostpath-restore-{self.task_id[-8:]}-{original_pv_name}"
+                
+                # 使用优化的静态 PV 管理器创建 HostPath PV
+                success = self._hostpath_manager.create_hostpath_pv_from_template(pv_body, new_pv_name)
+                
+                if success:
+                    log.info(f'[RestoreTask] Create hostpath PV success: {original_pv_name} -> {new_pv_name}')
+                    body["spec"]["volumeName"] = new_pv_name
+                else:
+                    log.error(f'[RestoreTask] Failed to create hostpath PV: {new_pv_name}')
+                    return False
         return True
 
     def _is_hostpath_pv(self, pv_body):

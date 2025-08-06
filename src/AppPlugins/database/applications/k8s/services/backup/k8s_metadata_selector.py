@@ -77,7 +77,7 @@ def get_crd_def_resources(api_base_class, label_filter, k8s_client):
 
 def verify_resource_verbs_for_backup_and_restore(resource):
     if ("list" not in resource.verbs) or ("create" not in resource.verbs):
-        log.warning(
+        log.debug(
             f"Resource verbs not correct: {resource.name} {resource.verbs}"
         )
         return False
@@ -143,7 +143,7 @@ def get_custom_object(api_instance, api_ver_list, resource: dict, label_filter, 
             single_results = ResourceInfo(namespace='', groups=api, version=ver, plural=plural,
                                           kind=kind, items=list_obj["items"])
         if not list_obj["items"]:
-            log.warning(f'Found nothing with {api}, {ver}, {ns_to_backup}, {plural}, {label_filter}')
+            log.debug(f'Found nothing with {api}, {ver}, {ns_to_backup}, {plural}, {label_filter}')
         single_results.items = remove_controlled_items(single_results.items)
         single_results.items = remove_satus_of_resource(single_results.items)
         return single_results
@@ -182,7 +182,7 @@ def get_non_crd_objects(resource, resource_api, backuped_namespace, label_select
             single_results = ResourceInfo(namespace='', groups=api, version=ver, plural=plural,
                                           kind=resource.kind, items=list_obj["items"])
         if not list_obj["items"]:
-            log.warning(f'Found nothing with {api}, {ver}, {backuped_namespace}, {plural}, {label_selector}')
+            log.debug(f'Found nothing with {api}, {ver}, {backuped_namespace}, {plural}, {label_selector}')
         single_results.items = remove_controlled_items(single_results.items)
         single_results.items = remove_satus_of_resource(single_results.items)
         return single_results
