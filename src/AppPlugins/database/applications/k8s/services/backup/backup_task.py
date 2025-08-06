@@ -30,7 +30,7 @@ from k8s.common.const import (PREFIX, SNAPSHOT_GROUP, HTTP_REQUEST_TIMEOUT, Cons
 from k8s.common.csi_manager import CSIManager
 from k8s.common.k8s_manager.pvc_manager import PvcManager
 from k8s.common.hostpath_pvc_manager import HostPathPvcManager
-from k8s.common.hostpath_storage_class_manager import HostPathStorageClassManager
+
 from k8s.common.kubernetes_client.k8s_api import InitKubernetesApiError
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_claim_api import \
     ResourcePersistentVolumeClaim
@@ -75,14 +75,10 @@ class BackupTask(BasicJob):
         }
         self.report_info = LogDetail()
         
-        # 初始化 hostpath 管理器
+        # 初始化 hostpath 管理器（优化版：使用静态 PV 配置，无需 StorageClass）
         self.hostpath_pvc_manager = HostPathPvcManager(
             self.kubernetes_back_info.resource.cluster_authentication,
             self.kubernetes_back_info.resource.namespace.name,
-            self.kubernetes_back_info.task_id
-        )
-        self.hostpath_storage_class_manager = HostPathStorageClassManager(
-            self.kubernetes_back_info.resource.cluster_authentication,
             self.kubernetes_back_info.task_id
         )
         self.hostpath_mapping = {}  # {原始 PVC 名称: 临时 PVC 名称}
@@ -455,20 +451,30 @@ class BackupTask(BasicJob):
         pvc_list = pvc_api.list(
             self.ns_name, label_selector=f'{LabelConst.DPA_BACKUP_POD_TASK_KEY}={self.task_id}'
         ).items
-        for pvc in pvc_list:
-            if PREFIX.SNAPSHOT_PVC_NAME_PREFIX not in pvc.metadata.name:
-                log.warning(f'PVC {pvc.metadata.name} has danger label! Delete the task id label!')
-                continue
-            # 删除快照pvc
-            try:
-                pvc_api.delete(pvc.metadata.name, self.ns_name)
-                log.info(f'Delete pvc {pvc.metadata.name} success.')
-            except Exception as e:
-                log.exception(f'Delete pvc {pvc.metadata.name} failed:{e}.')
         
-        # 清理 hostpath 临时 PVC
+        for pvc in pvc_list:
+            pvc_name = pvc.metadata.name
+            
+            # 检查是否为合法的备份相关 PVC
+            is_snapshot_pvc = PREFIX.SNAPSHOT_PVC_NAME_PREFIX in pvc_name
+            is_hostpath_pvc = PREFIX.HOSTPATH_TEMP_PVC_PREFIX in pvc_name
+            
+            if not (is_snapshot_pvc or is_hostpath_pvc):
+                log.warning(f'PVC {pvc_name} has danger label! Delete the task id label!')
+                continue
+            
+            # 删除备份相关的 PVC
+            try:
+                pvc_api.delete(pvc_name, self.ns_name)
+                if is_snapshot_pvc:
+                    log.info(f'Delete snapshot PVC {pvc_name} success.')
+                elif is_hostpath_pvc:
+                    log.info(f'Delete hostpath temp PVC {pvc_name} success.')
+            except Exception as e:
+                log.exception(f'Delete PVC {pvc_name} failed:{e}.')
+        
+        # 清理 hostpath 临时 PVC 和静态 PV（额外清理确保完整性）
         self.hostpath_pvc_manager.cleanup_temp_pvcs()
-        self.hostpath_storage_class_manager.cleanup_storage_classes()
         
         return True
 
