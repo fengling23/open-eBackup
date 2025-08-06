@@ -337,6 +337,14 @@ class HostPathPvcManager:
         # 清理临时 PVC
         for temp_pvc_name in self.temp_pvc_list:
             try:
+                # 检查 PVC 是否还存在，避免重复删除
+                try:
+                    self.pvc_api.read(temp_pvc_name, self.namespace)
+                except Exception:
+                    # PVC 不存在，跳过删除
+                    log.debug(f"[HostPathPVC] PVC {temp_pvc_name} already deleted, skipping")
+                    continue
+                
                 self.pvc_api.delete(temp_pvc_name, self.namespace)
                 log.info(f"[HostPathPVC] Cleaned up temp PVC: {temp_pvc_name}")
             except Exception as e:
@@ -345,6 +353,14 @@ class HostPathPvcManager:
         # 清理创建的静态 PV
         for pv_name in self.created_pvs:
             try:
+                # 检查 PV 是否还存在，避免重复删除
+                try:
+                    self.pv_api.read(pv_name)
+                except Exception:
+                    # PV 不存在，跳过删除
+                    log.debug(f"[HostPathPVC] PV {pv_name} already deleted, skipping")
+                    continue
+                
                 self.pv_api.delete(pv_name)
                 log.info(f"[HostPathPVC] Cleaned up static PV: {pv_name}")
             except Exception as e:
@@ -367,6 +383,14 @@ class HostPathPvcManager:
                 pvc_name = pvc.metadata.name
                 if PREFIX.HOSTPATH_TEMP_PVC_PREFIX in pvc_name and pvc_name not in self.temp_pvc_list:
                     try:
+                        # 检查 PVC 是否还存在，避免重复删除
+                        try:
+                            self.pvc_api.read(pvc_name, self.namespace)
+                        except Exception:
+                            # PVC 不存在，跳过删除
+                            log.debug(f"[HostPathPVC] Fallback PVC {pvc_name} already deleted, skipping")
+                            continue
+                        
                         self.pvc_api.delete(pvc_name, self.namespace)
                         log.info(f"[HostPathPVC] Fallback cleanup temp PVC: {pvc_name}")
                     except Exception as e:
@@ -380,6 +404,14 @@ class HostPathPvcManager:
                 pv_name = pv.metadata.name
                 if pv_name not in self.created_pvs:
                     try:
+                        # 检查 PV 是否还存在，避免重复删除
+                        try:
+                            self.pv_api.read(pv_name)
+                        except Exception:
+                            # PV 不存在，跳过删除
+                            log.debug(f"[HostPathPVC] Fallback PV {pv_name} already deleted, skipping")
+                            continue
+                        
                         self.pv_api.delete(pv_name)
                         log.info(f"[HostPathPVC] Fallback cleanup static PV: {pv_name}")
                     except Exception as e:

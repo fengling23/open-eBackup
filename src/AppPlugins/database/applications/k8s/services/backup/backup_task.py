@@ -463,17 +463,17 @@ class BackupTask(BasicJob):
                 log.warning(f'PVC {pvc_name} has danger label! Delete the task id label!')
                 continue
             
-            # 删除备份相关的 PVC
-            try:
-                pvc_api.delete(pvc_name, self.ns_name)
-                if is_snapshot_pvc:
+            # 只删除 CSI 快照 PVC，HostPath PVC 由 hostpath_pvc_manager 负责
+            if is_snapshot_pvc:
+                try:
+                    pvc_api.delete(pvc_name, self.ns_name)
                     log.info(f'Delete snapshot PVC {pvc_name} success.')
-                elif is_hostpath_pvc:
-                    log.info(f'Delete hostpath temp PVC {pvc_name} success.')
-            except Exception as e:
-                log.exception(f'Delete PVC {pvc_name} failed:{e}.')
+                except Exception as e:
+                    log.exception(f'Delete PVC {pvc_name} failed:{e}.')
+            elif is_hostpath_pvc:
+                log.debug(f'Skipping HostPath PVC {pvc_name} - will be cleaned by hostpath_pvc_manager')
         
-        # 清理 hostpath 临时 PVC 和静态 PV（额外清理确保完整性）
+        # 清理 hostpath 临时 PVC 和静态 PV（由 hostpath_pvc_manager 统一处理）
         self.hostpath_pvc_manager.cleanup_temp_pvcs()
         
         return True
