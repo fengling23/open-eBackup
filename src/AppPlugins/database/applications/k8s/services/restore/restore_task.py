@@ -61,7 +61,7 @@ class RestoreTask(BasicJob):
         # 添加PV缓存和hostpath管理器
         self._pv_cache = {}  # 缓存PV的body，key为PV名称
         self._hostpath_manager = HostPathStorageClassManager(
-            self.restore_param.job_info.resource.cluster_authentication, 
+            self.restore_param.job_info.resource.cluster_authentication,
             self.task_id
         )
         log.info(f"Namespace is {self._origin_name_space}")
@@ -129,20 +129,8 @@ class RestoreTask(BasicJob):
         if not self._move_and_clean_cache(self.restore_param.job_info.cache_repo.local_path):
             log.error(f"Move_and_clean_cache failed! Task id:{self.task_id}")
             return False
-        # 清理创建的hostpath资源
-        self._cleanup_hostpath_resources()
         log.info(f'Action post succeed! Task id:{self.task_id}')
         return True
-
-    def _cleanup_hostpath_resources(self):
-        """
-        清理创建的hostpath资源
-        """
-        try:
-            self._hostpath_manager.cleanup_storage_classes()
-            log.info("Cleaned up hostpath resources")
-        except Exception as e:
-            log.warning(f"Failed to cleanup hostpath resources: {e}")
 
     def restore_namespace_res(self, group, version, plural, body):
         res_name = body.get("metadata", {}).get("name")
@@ -398,7 +386,7 @@ class RestoreTask(BasicJob):
         if volume_name and volume_name in self._pv_cache:
             pv_body = self._pv_cache[volume_name]
             log.info(f"PVC {pvc_name} references cached PV {volume_name}, creating hostpath PV")
-            
+
             # 检查原始PV是否为hostpath类型
             if self._is_hostpath_pv(pv_body):
                 # 生成新的 PV 名称
