@@ -74,6 +74,10 @@ class HostPathStaticPVManager:
                 pv_body_copy['spec'].pop('claimRef', None)
                 # 确保回收策略为 Delete
                 pv_body_copy['spec']['persistentVolumeReclaimPolicy'] = 'Delete'
+
+                # 当storageClassName存在时将其置为空，兼容手动创建pv有classname的情况
+                if 'storageClassName' in pv_body_copy['spec']:
+                    pv_body_copy['spec']['storageClassName'] = ''
             
             # 创建 PV
             self.pv_api.create(pv_body_copy)
