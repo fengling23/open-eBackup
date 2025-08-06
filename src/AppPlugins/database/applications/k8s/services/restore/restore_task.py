@@ -60,10 +60,6 @@ class RestoreTask(BasicJob):
         self._fill_origin_namespace(copy_namespace_dir)
         # 添加PV缓存和hostpath管理器
         self._pv_cache = {}  # 缓存PV的body，key为PV名称
-        self._hostpath_manager = HostPathStorageClassManager(
-            self.restore_param.job_info.resource.cluster_authentication,
-            self.task_id
-        )
         log.info(f"Namespace is {self._origin_name_space}")
         return
 
