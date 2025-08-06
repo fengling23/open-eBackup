@@ -337,8 +337,6 @@ class RestoreTask(BasicJob):
                 body['metadata']['annotations'].pop('pv.kubernetes.io/bind-completed', None)
                 body['metadata']['annotations'].pop('pv.kubernetes.io/bound-by-controller', None)
             # 处理PVC，检查是否需要创建hostpath PV
-            if body['spec'].get('storageClassName'):
-                body['spec'].pop('volumeName', None)
             is_need_process_post = self._process_pvc_with_hostpath(body)
         elif plural in ['pods', 'jobs', 'replicasets']:
             is_need_process_post = self._process_resource_pods(body)
@@ -389,6 +387,12 @@ class RestoreTask(BasicJob):
 
             # 检查原始PV是否为hostpath类型
             if self._hostpath_manager.is_hostpath_pv(pv_body):
+                # 如果PVC的spec中存在storageClassName且有值，则置为空，兼容hostpath下pvc创建规范， 也设置了storageClassName的情况
+                pvc_spec = body.get("spec", {})
+                if "storageClassName" in pvc_spec and pvc_spec["storageClassName"]:
+                    log.info(f"hostpath PVC {pvc_name} has storageClassName, clearing it")
+                    pvc_spec["storageClassName"] = ''
+
                 # 生成新的 PV 名称
                 original_pv_name = pv_body.get('metadata', {}).get('name')
                 new_pv_name = f"dpa-hostpath-restore-{self.task_id[-8:]}-{original_pv_name}"
@@ -402,6 +406,9 @@ class RestoreTask(BasicJob):
                 else:
                     log.error(f'[RestoreTask] Failed to create hostpath PV: {new_pv_name}')
                     return False
+            else: # 若不是hostpath，则是csi，需要把volumename置为这人，会根据sc自动分配pv
+                if body['spec'].get('storageClassName'):
+                    body['spec'].pop('volumeName', None)
         return True
 
     def _is_hostpath_pv(self, pv_body):
