@@ -1,5 +1,5 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if or (eq $deploytype "d9") }}
+{{- if eq $deploytype "d9"}}
 apiVersion: traefik.containo.us/v1alpha1
 kind: IngressRoute
 metadata:
@@ -23,5 +23,5 @@ spec:
         - name: middleware-pm-replace-path-regex
         - name: middleware-pm-jwt-token-auth
   tls:
-    secretName: secret-pm-tls
-  {{- end }}
+     secretName: secret-pm-tls
+{{- end }}
