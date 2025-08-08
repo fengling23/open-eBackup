@@ -44,6 +44,12 @@ LibsmbCopyReader::LibsmbCopyReader(const ReaderParams &copyReaderParams,
     m_partialReadQueue = make_shared<BackupQueue<FileHandle>>(config);
     m_pktStats = make_shared<PacketStats>();
 
+    m_params.backupAds = m_srcAdvParams->backupAds;
+    if (m_params.backupAds) {
+        INFOLOG("Enable backup cifs ads");
+    } else {
+        INFOLOG("cifs ads is disable");
+    }
     m_params.backupDataFormat = m_backupParams.commonParams.backupDataFormat;
     m_params.restoreReplacePolicy = m_backupParams.commonParams.restoreReplacePolicy;
     m_params.backupType = m_backupParams.backupType;

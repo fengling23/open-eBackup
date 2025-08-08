@@ -1307,9 +1307,12 @@ void HostBackup::FillBackupConfigWin32(BackupParams &backupParams, BackupSubJob 
     string srcRootPath = backupSubJob.prefix.empty() ? HOST_BACKUP_SRC_ROOT_PATH : backupSubJob.prefix;
     DBGLOG("srcRootPath:%s", srcRootPath.c_str());
     backupParams.srcAdvParams = make_shared<HostBackupAdvanceParams>();
-    backupParams.dstAdvParams = make_shared<HostBackupAdvanceParams>();
+    Win32BackupAdvanceParams win32BackupAdvanceParams;
+    win32BackupAdvanceParams.excludeMeta =
+        Module::ConfigReader::getString("FilePluginConfig", "WIN_BACKUP_EXCLUSE_META_ERROR");
+    backupParams.dstAdvParams = make_shared<Win32BackupAdvanceParams>(win32BackupAdvanceParams);
     dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.srcAdvParams)->dataPath = srcRootPath;
-    dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = m_dataFsPath;
+    dynamic_pointer_cast<Win32BackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = m_dataFsPath;
 }
 #else
 void HostBackup::FillBackupConfigPosix(BackupParams &backupParams, BackupSubJob &backupSubJob)

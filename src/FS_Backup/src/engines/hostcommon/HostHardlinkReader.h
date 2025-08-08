@@ -44,6 +44,7 @@ protected:
  
     int64_t ProcessTimers();
     virtual void ProcessReadEntries(FileHandle& fileHandle) = 0; /* state to event */
+    bool GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay);
  
     bool IsAbort() const;
     bool IsComplete();
