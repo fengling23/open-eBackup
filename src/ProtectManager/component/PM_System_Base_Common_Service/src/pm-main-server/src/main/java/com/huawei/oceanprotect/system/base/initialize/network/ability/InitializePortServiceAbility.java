@@ -21,6 +21,7 @@ import static com.huawei.oceanprotect.system.base.constant.InitNetworkConfigCons
 import static openbackup.system.base.common.constants.CommonErrorCode.IP_NETWORK_SEGMENT_LIMIT;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterBasicService;
+import com.huawei.oceanprotect.repository.service.LocalStorageService;
 import com.huawei.oceanprotect.system.base.constant.InitConfigErrorCode;
 import com.huawei.oceanprotect.system.base.constant.InitNetworkConfigConstants;
 import com.huawei.oceanprotect.system.base.dto.dorado.AllPortListResponseDto;
@@ -47,6 +48,7 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.failove
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicport.LogicPortAddRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.vlan.ModifyVlanInfo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.vlan.VlanInfo;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.dorado.DoradoBasicInfo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.FailovergroupMemberType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.LogicType;
@@ -55,7 +57,9 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteTy
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RunningStatus;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.BondPortServiceApi;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.SystemApi;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.OpenStorageService;
 import com.huawei.oceanprotect.system.base.service.SystemService;
 
 import com.google.common.collect.ImmutableList;
@@ -72,6 +76,7 @@ import openbackup.system.base.bean.NetWorkRouteInfo;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.InitConstants;
+import openbackup.system.base.common.constants.LocalStorageInfoRes;
 import openbackup.system.base.common.constants.StorageCommonErrorCode;
 import openbackup.system.base.common.enums.AddressFamily;
 import openbackup.system.base.common.enums.DeployTypeEnum;
@@ -161,6 +166,16 @@ public class InitializePortServiceAbility implements InitializePortService, Port
 
     @Autowired
     private ClusterBasicService clusterBasicService;
+
+    @Autowired
+    private SystemApi systemApi;
+
+    @Autowired
+    private LocalStorageService localStorageService;
+
+    @Autowired
+    private OpenStorageService openStorageService;
+
 
     /**
      * 能够修改逻辑端口控制器的部署类型
@@ -1352,7 +1367,24 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         allPortListResponseDto.setReuseLogicPortNameList(JSONArray.fromObject(initConfigInfo.getInitValue())
                 .toBean(String.class));
         allPortListResponseDto.setAllLogicPortsValid(isAllLogicPortSaved);
+
+        // 增加版本信息
+        setProductVersion(allPortListResponseDto);
         return allPortListResponseDto;
+    }
+
+    private void setProductVersion(AllPortListResponseDto allPortListResponseDto) {
+        log.info("Obtain dorado basic info when get port.");
+        LocalStorageInfoRes localStorageInfoRes = localStorageService.getStorageInfo();
+        if (VerifyUtil.isEmpty(localStorageInfoRes) || VerifyUtil.isEmpty(localStorageInfoRes.getEsn())) {
+            return;
+        }
+        String esn = localStorageInfoRes.getEsn();
+        DoradoBasicInfo doradoBasicInfo = systemApi.queryBasicSystemInformation(esn,
+                openStorageService.getServiceUsername())
+            .getData();
+        allPortListResponseDto.setProductVersion(VerifyUtil.isEmpty(doradoBasicInfo.getPointRelease()) ?
+            localStorageInfoRes.getVersion() : doradoBasicInfo.getPointRelease());
     }
 
     private boolean isAllLogicPortSaved(List<LogicPortDto> logicPortList) {
