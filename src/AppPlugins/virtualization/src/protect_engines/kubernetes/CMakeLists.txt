@@ -5,8 +5,8 @@ add_library(kubernetes_engine
 
 target_compile_features(kubernetes_engine PRIVATE cxx_std_17)
 
-set(YAML_LIB_DIR ${PROJECT_SOURCE_DIR}/../../deps/local/lib64)
-set(YAML_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/../../deps/local/include)
+set(YAML_LIB_DIR ${PROJECT_SOURCE_DIR}/deps/local/lib64)
+set(YAML_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/deps/local/include)
 
 target_include_directories(kubernetes_engine PRIVATE ${YAML_INCLUDE_DIR})
 target_link_libraries(kubernetes_engine PRIVATE ${YAML_LIB_DIR}/libyaml-cpp.a vir_safe_cmplib)
