@@ -480,28 +480,32 @@ void SmbAdsCb(struct smb2_context *smb2, int status, void *data, SmbReaderCommon
     }
 
     auto adsInfo = static_cast<struct smb2_filestream_info *>(data);
-    struct smb2_filestream_node *iter = adsInfo->fss;
     uint32_t adsFileCount = 0;
-    while (iter != nullptr) {
-        FileHandle fileHandle;
-        fileHandle.m_file = make_shared<FileDesc>(BackupIOEngine::LIBSMB, BackupIOEngine::LIBSMB);
-        DBGLOG("AdsCb file: %s has a adsfile: %s, size: %d", cbData->fileHandle.m_file->m_fileName.c_str(),
-            (const char *)iter->stream_name, iter->stream_size);
-        int streamNameLength = strlen((const char*)iter->stream_name);
-        if (streamNameLength <= ADS_FILE_SUFFIX_LENGTH) {
+    if (cbData->params.backupAds) {
+        struct smb2_filestream_node *iter = adsInfo->fss;
+        while (iter != nullptr) {
+            FileHandle fileHandle;
+            fileHandle.m_file = make_shared<FileDesc>(BackupIOEngine::LIBSMB, BackupIOEngine::LIBSMB);
+            DBGLOG("AdsCb file: %s has a adsfile: %s, size: %d",
+                cbData->fileHandle.m_file->m_fileName.c_str(),
+                (const char *)iter->stream_name,
+                iter->stream_size);
+            int streamNameLength = strlen((const char *)iter->stream_name);
+            if (streamNameLength <= ADS_FILE_SUFFIX_LENGTH) {
+                iter = iter->next;
+                continue;
+            }
+            std::string streamName((const char *)iter->stream_name, streamNameLength - ADS_FILE_SUFFIX_LENGTH);
+            fileHandle.m_file->m_fileName = cbData->fileHandle.m_file->m_fileName + streamName;
+            fileHandle.m_file->m_dirName = cbData->fileHandle.m_file->m_dirName;
+            fileHandle.m_file->m_size = iter->stream_size;
+            fileHandle.m_file->ClearFlag(IS_DIR);
+            fileHandle.m_file->m_mode = FILE_IS_ADS_FILE;
+            fileHandle.m_file->SetSrcState(FileDescState::META_READED);
+            cbData->readQueue->Push(fileHandle);
             iter = iter->next;
-            continue;
+            ++adsFileCount;
         }
-        std::string streamName((const char*)iter->stream_name, streamNameLength - ADS_FILE_SUFFIX_LENGTH);
-        fileHandle.m_file->m_fileName = cbData->fileHandle.m_file->m_fileName + streamName;
-        fileHandle.m_file->m_dirName = cbData->fileHandle.m_file->m_dirName;
-        fileHandle.m_file->m_size = iter->stream_size;
-        fileHandle.m_file->ClearFlag(IS_DIR);
-        fileHandle.m_file->m_mode = FILE_IS_ADS_FILE; // 表示这个文件是ADS文件
-        fileHandle.m_file->SetSrcState(FileDescState::META_READED);
-        cbData->readQueue->Push(fileHandle);
-        iter = iter->next;
-        ++adsFileCount;
     }
     DBGLOG("AdsCb: %s, count: %d, state: %d", cbData->fileHandle.m_file->m_fileName.c_str(), adsFileCount,
         cbData->fileHandle.m_file->GetSrcState());

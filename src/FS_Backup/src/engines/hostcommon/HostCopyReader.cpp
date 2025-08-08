@@ -24,6 +24,7 @@ namespace {
     const int OOM_SLEEP_SECOND = 1;
     const uint32_t INVALID_MEMORY = static_cast<uint32_t>(-1);
     const int RETRY_TIME_MILLISENCOND = 1000;
+    constexpr uint64_t MAX_BACKUP_QUEUE_SIZE = 10000;
 }
 
 HostCopyReader::HostCopyReader(
@@ -32,6 +33,11 @@ HostCopyReader::HostCopyReader(
     : ReaderBase(copyReaderParams)
 {
     INFOLOG("Construct HostCopyReader!");
+    BackupQueueConfig config {};
+    config.maxSize = MAX_BACKUP_QUEUE_SIZE;
+    config.maxMemorySize = DEFAULT_BACKUP_QUEUE_MEMORY_SIZE;
+    m_partialReadQueue = make_shared<BackupQueue<FileHandle>>(config);
+    
     m_srcAdvParams = dynamic_pointer_cast<HostBackupAdvanceParams>(m_backupParams.srcAdvParams);
     m_params.srcRootPath = m_srcAdvParams->dataPath;
     m_params.srcTrimPrefix = m_backupParams.commonParams.trimReaderPrefix;
@@ -119,12 +125,13 @@ bool HostCopyReader::IsComplete()
 {
     if ((FSBackupUtils::GetCurrentTime() - m_isCompleteTimer) > COMPLETION_CHECK_INTERVAL) {
         m_isCompleteTimer = FSBackupUtils::GetCurrentTime();
-        INFOLOG("CopyReader check is complete: controlReaderComplete %d readQueueSize %llu timerSize %llu "
+        INFOLOG("CopyReader check is complete: controlReaderComplete %d "
+            "(readQueueSize %llu partialReadQueue size: %llu timerSize %llu) "
             "(readTaskproduce %llu consume %llu) (noOfFilesRead %llu noOfDirRead %llu noOfFilesReadFailed %llu "
             "skipFileCnt %llu skipDirCnt %llu unaggregatedFiles %llu emptyFiles %llu m_unaggregatedFaildFiles %llu) "
             "(totalFiles %llu totalDir %llu unarchiveFiles %llu)",
             m_controlInfo->m_controlReaderPhaseComplete.load(),
-            m_readQueue->GetSize(), m_timer.GetCount(),
+            m_readQueue->GetSize(), m_partialReadQueue->GetSize(), m_timer.GetCount(),
             m_controlInfo->m_readTaskProduce.load(), m_controlInfo->m_readTaskConsume.load(),
             m_controlInfo->m_noOfFilesRead.load(), m_controlInfo->m_noOfDirRead.load(),
             m_controlInfo->m_noOfFilesReadFailed.load(),
@@ -135,7 +142,7 @@ bool HostCopyReader::IsComplete()
             m_controlInfo->m_unarchiveFiles.load());
     }
     if (m_controlInfo->m_controlReaderPhaseComplete &&
-        m_readQueue->Empty() &&
+        m_readQueue->Empty() && m_partialReadQueue->Empty() &&
         (m_timer.GetCount() == 0) &&
         (m_controlInfo->m_readTaskProduce == m_controlInfo->m_readTaskConsume) &&
         ((m_controlInfo->m_noOfFilesRead + m_controlInfo->m_noOfDirRead + m_controlInfo->m_noOfFilesReadFailed +
@@ -331,15 +338,24 @@ void HostCopyReader::ThreadFunc()
         BlockReadQueuePop();
         int64_t delay = ProcessTimers();
         FileHandle fileHandle;
-        bool ret = m_readQueue->WaitAndPop(
-            fileHandle, delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND);
-        if (ret) {
+        if (GetFileHandleFromQueue(fileHandle, delay)) {
             ProcessReadEntries(fileHandle);
         }
     }
     INFOLOG("Finish HostCopyReader ThreadFunc thread");
     m_threadDone = true;
     return;
+}
+
+bool HostCopyReader::GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay)
+{
+    // 优先处理m_partialReadQueue中已经open了待读数据的fileHandle
+    if (!m_partialReadQueue->Empty()) {
+        return m_partialReadQueue->WaitAndPop(
+            fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
+    }
+    return m_readQueue->WaitAndPop(
+        fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
 }
 
 void HostCopyReader::PollReadTask()
@@ -395,9 +411,11 @@ void HostCopyReader::BlockReadQueuePop() const
     uint64_t totalBufferSize = m_blockBufferMap->GetTotalBufferSize();
     if ((m_srcAdvParams->maxMemory != INVALID_MEMORY) && (totalBufferSize > m_srcAdvParams->maxMemory)) {
         m_readQueue->BlockPop();
+        m_partialReadQueue->BlockPop();
         m_blockBufferMap->Print();
     } else {
         m_readQueue->CancelBlockPop();
+        m_partialReadQueue->CancelBlockPop();
     }
 }
 
@@ -424,7 +442,7 @@ void HostCopyReader::DecomposeAndPush(
     if (m_backupParams.commonParams.writeSparseFile && fileHandle.m_file->m_blockStats.m_totalCnt == 0) {
         DBGLOG("push pure sparse file to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_readQueue->Push(fileHandle);
+        m_partialReadQueue->Push(fileHandle);
     }
 
     for (uint64_t i = 0; i < fullBlockNum; i++) {
@@ -433,7 +451,7 @@ void HostCopyReader::DecomposeAndPush(
         fileHandle.m_block.m_seq = startSeqCnt + i + 1;
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_readQueue->Push(fileHandle);
+        m_partialReadQueue->Push(fileHandle);
     }
 
     if (remainSize != 0) {
@@ -442,7 +460,7 @@ void HostCopyReader::DecomposeAndPush(
         fileHandle.m_block.m_seq = startSeqCnt + fullBlockNum + 1;
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_readQueue->Push(fileHandle);
+        m_partialReadQueue->Push(fileHandle);
     }
 
     startSeqCnt = fileHandle.m_block.m_seq;
@@ -475,20 +493,20 @@ void HostCopyReader::PushToReader(FileHandle& fileHandle)
     if (state == FileDescState::READED) {
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_readQueue->Push(fileHandle);
+        m_partialReadQueue->Push(fileHandle);
         return;
     }
     if (state == FileDescState::SRC_OPENED) {
         if (fileHandle.m_file->m_size == 0) {
             DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
                 fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-            m_readQueue->Push(fileHandle);
+            m_partialReadQueue->Push(fileHandle);
             return;
         }
         if (FSBackupUtils::IsSymLinkFile(fileHandle)) {
             DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
                 fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-            m_readQueue->Push(fileHandle);
+            m_partialReadQueue->Push(fileHandle);
             return;
         }
         DecomposeAndPush(fileHandle);

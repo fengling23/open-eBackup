@@ -112,7 +112,7 @@ CTRL_FILE_RETCODE AdsParser::WriteHeader()
     uint32_t headerLine = 0;
     stringstream headerBuffer {};
 
-    while (headerLine < CTRL_FILE_NUMBER_TEN) {
+    while (headerLine < CTRL_FILE_NUMBER_EIGHT) {
         std::string ctlHeaderLine = GetFileHeaderLine(headerLine);
         headerLine++;
         headerBuffer << ctlHeaderLine;
@@ -197,7 +197,7 @@ CTRL_FILE_RETCODE AdsParser::ReadMetaFileHeader()
         return CTRL_FILE_RETCODE::FAILED;
     }
 
-    while (headerLine < CTRL_FILE_NUMBER_TEN) {
+    while (headerLine < CTRL_FILE_NUMBER_EIGHT) {
         std::string cltHeaderLine {};
         cltHeaderLineSplit.clear();
         if (!getline(m_readFd, cltHeaderLine)) {
