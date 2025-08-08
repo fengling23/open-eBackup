@@ -296,6 +296,7 @@ void ObjectServiceTask::HandleReadData()
 
     OBSResult ret = m_obsCtx->GetObject(req, resp);
     if (!ret.IsSucc()) {
+        ret.storageType = m_params.authArgs.storageType;
         int64_t errorCode = ret.GetLinuxErrorCode();
         m_errDetails = {m_fileHandle.m_file->m_obsKey, errorCode};
         SetCriticalErrorInfo(errorCode);
