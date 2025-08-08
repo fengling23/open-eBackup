@@ -90,6 +90,7 @@ class HostCreate(BaseModel):
 class HostCreateInfo(HostCreate):
     agent_version: str = Field(None, description="agent 版本号")
     agent_timestamp: str = Field(None, description="agent包的时间戳")
+    mac_address: str = Field(None, description="mac地址")
     src_deduption: bool = Field(False, description="agent是否支持源端重删")
     install_path: str = Field(None, description="agent安装目录")
     is_auto_synchronize_host_name: bool = Field(False, description="是否同步agent主机名称")

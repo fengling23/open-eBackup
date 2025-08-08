@@ -44,4 +44,10 @@ public class HcsToken {
     private List<Role> roles;
 
     private Project project;
+
+    /**
+     * 代维用户关联的用户信息
+     */
+    @JsonProperty("assumed_by")
+    private Assumed assumedBy;
 }

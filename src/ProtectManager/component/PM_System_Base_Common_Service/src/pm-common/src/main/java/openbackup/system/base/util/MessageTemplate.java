@@ -78,7 +78,6 @@ public class MessageTemplate<K> {
         JSONObject json = JSONObject.fromObject(data);
         String requestId = json.getString(REQUEST_ID);
         String caller = ExceptionUtil.getCaller(stack + IsmNumberConstant.TWO);
-        log.info("Start send message. topic: {}, requestId: {}, caller: {}", topic, requestId, caller);
         kafkaTemplate.setProducerListener(callback);
         int count = 1;
         while (true) {

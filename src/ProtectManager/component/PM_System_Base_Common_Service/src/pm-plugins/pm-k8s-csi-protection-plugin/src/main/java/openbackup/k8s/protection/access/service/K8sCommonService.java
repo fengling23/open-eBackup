@@ -302,9 +302,7 @@ public class K8sCommonService {
             for (ProtectedResource agent : agents) {
                 try {
                     ProtectedEnvironment agentEnv = environmentService.getEnvironmentById(agent.getUuid());
-                    if (VerifyUtil.isEmpty(agentEnv)) {
-                        throw new LegoCheckedException(CommonErrorCode.AGENT_NOT_EXIST, "Get agent environment failed");
-                    }
+                    throwException(agentEnv);
                     agentsEnvList.add(agentEnv);
                 } catch (LegoCheckedException e) {
                     log.error("Query k8s csi agent environment error, agentId:{}.", agent.getUuid(), e);
@@ -321,6 +319,12 @@ public class K8sCommonService {
                 AgentTypeEnum.INTERNAL_AGENT.getValue(), agent.getExtendInfo().get(K8sConstant.INTERNAL_AGENT_KEY)))
             .collect(Collectors.toList());
         return agentsEnvFiltered;
+    }
+
+    private void throwException(ProtectedEnvironment agentEnv) {
+        if (VerifyUtil.isEmpty(agentEnv)) {
+            throw new LegoCheckedException(CommonErrorCode.AGENT_NOT_EXIST, "Get agent environment failed");
+        }
     }
 
     /**

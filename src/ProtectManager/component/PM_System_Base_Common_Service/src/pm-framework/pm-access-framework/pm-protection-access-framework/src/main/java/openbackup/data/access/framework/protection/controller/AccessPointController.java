@@ -604,7 +604,7 @@ public class AccessPointController {
         JsonNode timeZoneInfo = policy.getExtParameters().get(TIME_ZONE);
         TimeZone timeZone = TimeZone.getDefault();
         if (timeZoneInfo != null) {
-            timeZone = TimeZone.getTimeZone(String.valueOf(timeZoneInfo));
+            timeZone = TimeZone.getTimeZone(timeZoneInfo.asText());
         }
         Calendar generateDate = Calendar.getInstance();
         generateDate.setTimeZone(timeZone);

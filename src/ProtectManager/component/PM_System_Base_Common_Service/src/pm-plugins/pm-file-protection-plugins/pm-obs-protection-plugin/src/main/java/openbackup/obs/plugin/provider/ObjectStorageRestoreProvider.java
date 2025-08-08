@@ -47,10 +47,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * 对象备份恢复任务拦截器
@@ -230,8 +232,10 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
         }
         List<LockResourceBo> lockList = new ArrayList<>();
         for (String buckId : buckListArray) {
-            lockList.add(new LockResourceBo(buckId, LockType.WRITE));
-            log.info("add write lock to bucket[{}] in restore, task id = {}", buckId, task.getTaskId());
+            String lockId = UUID.nameUUIDFromBytes(buckId.getBytes(StandardCharsets.UTF_8)).toString();
+            lockList.add(new LockResourceBo(lockId, LockType.WRITE));
+            log.info("add write lock to bucket[{}] in restore, task id = {}, lockId[{}]", buckId, task.getTaskId(),
+                lockId);
         }
         return lockList;
     }

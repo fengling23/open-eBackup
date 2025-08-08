@@ -30,7 +30,7 @@ public final class PoolingHttpClientConstant {
     /**
      * 连接存活时间
      */
-    public static final int TIME_TO_LIVE = 10 * 60 * 1000;
+    public static final int TIME_TO_LIVE = 30 * 1000;
 
     /**
      * 失活检测时间（失活后多久检查连接是否有效）

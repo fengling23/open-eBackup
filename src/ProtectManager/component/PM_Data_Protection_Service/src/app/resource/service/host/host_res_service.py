@@ -335,6 +335,7 @@ def host_to_env_param(host: HostCreateInfo):
             'host': env,
             'extend_info': {
                 'src_deduption': host.src_deduption,
+                'mac_address': host.mac_address,
                 'install_path': host.install_path,
                 'is_auto_synchronize_host_name': host.is_auto_synchronize_host_name
             }

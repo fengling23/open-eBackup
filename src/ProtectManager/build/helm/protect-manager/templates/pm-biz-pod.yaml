@@ -199,6 +199,9 @@ spec:
             - mountPath: /kmc_conf
               name: kmc-conf
               readOnly: true
+          envFrom:
+            - configMapRef:
+                name: protect-manager-conf
           {{- if eq $environment "Dorado" }}
           resources:
             requests:

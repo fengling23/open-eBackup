@@ -178,7 +178,7 @@
             AND r.name like #{name}
         </if>
         <if test="endpoint != null and endpoint != ''">
-            AND e.endpoint like #{endpoint}
+            AND (e.endpoint like #{endpoint} or r.uuid in (select resource_id from res_extend_info as ex where key='subNetFixedIp' and ex.value like #{endpoint}))
         </if>
         <if test="linkStatus != null and linkStatus.size() > 0">
             AND link_status in

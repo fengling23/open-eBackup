@@ -70,7 +70,7 @@ def get_src_logical_ip(destination_ip, port):
     request = RequestUtils(req)
     status_code, rsp = request.send_request()
     if status_code == status.HTTP_200_OK and rsp.get("error", {}).get('code', 1) == 0:
-        logger.info(f'Get src logical ip success, destination ip: {destination_ip}, src ip: {rsp.get("logical_ip")}')
+        logger.debug(f'Get src logical ip success, destination ip: {destination_ip}, src ip: {rsp.get("logical_ip")}')
         return rsp.get("logical_ip")
     else:
         return ""
@@ -216,7 +216,7 @@ class RequestUtils(object):
 
         if self.req.cookie:
             self.req.headers['Cookie'] = self.req.cookie
-        logger.info(f'Method: {self.req.method} Url: {self._get_url_from_http_req(self.req)}')
+        logger.debug(f'Method: {self.req.method} Url: {self._get_url_from_http_req(self.req)}')
         try:
             self.rsp = http.request(self.req.method, self.req.suffix, headers=self.req.headers, body=self.req.body)
         except HTTPError as ex:

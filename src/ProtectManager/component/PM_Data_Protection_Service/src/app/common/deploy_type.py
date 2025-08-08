@@ -50,7 +50,7 @@ class DeployType(object):
             self.get_deploy_type()
         return self._deploy_type in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value, DeployTypeEnum.A8000.value,
                                      DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
-                                     DeployTypeEnum.OPENSOURCE.value]
+                                     DeployTypeEnum.OPENSOURCE.value, DeployTypeEnum.OPENSOURCE_K6.value]
 
     def is_cloud_backup_type(self):
         if self._deploy_type == "":
@@ -85,7 +85,7 @@ class DeployType(object):
         if self._deploy_type == "":
             self.get_deploy_type()
         return self._deploy_type in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value,
-                                     DeployTypeEnum.A8000.value,
+                                     DeployTypeEnum.A8000.value, DeployTypeEnum.OPENSOURCE_K6,
                                      DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
                                      DeployTypeEnum.PACIFIC.value, DeployTypeEnum.DEPENDENT.value,
                                      DeployTypeEnum.OPENSOURCE, DeployTypeEnum.OPENSERVER]

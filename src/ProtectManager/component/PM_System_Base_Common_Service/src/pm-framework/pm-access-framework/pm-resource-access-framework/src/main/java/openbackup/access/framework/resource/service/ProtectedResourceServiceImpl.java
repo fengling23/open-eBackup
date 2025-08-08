@@ -2340,6 +2340,19 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         return isTrusted;
     }
 
+    @Override
+    public String queryAgentExtendInfo(String endpoint, String key) {
+        if (VerifyUtil.isEmpty(endpoint) || VerifyUtil.isEmpty(key)) {
+            return StringUtils.EMPTY;
+        }
+        ProtectedEnvironment resource = doQueryHostByEndpoint(endpoint);
+        Map<String, String> extendInfo = resource.getExtendInfo();
+        if (VerifyUtil.isEmpty(extendInfo)) {
+            return StringUtils.EMPTY;
+        }
+        return extendInfo.get(key);
+    }
+
     private boolean isHyperDetect() {
         return deployTypeService.isHyperDetectDeployType();
     }
