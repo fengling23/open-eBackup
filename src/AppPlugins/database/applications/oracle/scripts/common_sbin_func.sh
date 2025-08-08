@@ -1,18 +1,6 @@
 #!/bin/sh
 # Copyright (c) Huawei Technologies Co., Ltd. 2012-2023. All rights reserved.
 # Description: it's a description sample.
-#
-# This file is a part of the open-eBackup project.
-# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-# If a copy of the MPL was not distributed with this file, You can obtain one at
-# http://mozilla.org/MPL/2.0/.
-#
-# Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-#
-# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-#
 
 SYS_NAME=`uname -s`
 if [ "${SYS_NAME}" = "SunOS" ]; then
@@ -243,7 +231,7 @@ generate_export_oracle_env()
         if [ -n "${ORACLE_HOME}" ]; then
             export_oracle_env="${export_oracle_env} export ORACLE_HOME=${ORACLE_HOME};export PATH=${ORACLE_HOME}/bin:$PATH;"
         fi
-        export_oracle_env="${export_oracle_env} export NLS_LANG=American_America.US7ASCII;"
+        export_oracle_env="${export_oracle_env} export NLS_LANG=American_America.US7ASCII;unset ORACLE_PDB_SID;"
     else
         if [ -n "${ORACLE_BASE}" ]; then
             export_oracle_env="${export_oracle_env} setenv ORACLE_BASE ${ORACLE_BASE};"
@@ -251,7 +239,7 @@ generate_export_oracle_env()
         if [ -n "${ORACLE_HOME}" ]; then
             export_oracle_env="${export_oracle_env} setenv ORACLE_HOME ${ORACLE_HOME};setenv PATH ${ORACLE_HOME}/bin:$PATH;"
         fi
-        export_oracle_env="${export_oracle_env} setenv NLS_LANG American_America.US7ASCII;"
+        export_oracle_env="${export_oracle_env} setenv NLS_LANG American_America.US7ASCII;unsetenv ORACLE_PDB_SID;"
     fi
     echo "${export_oracle_env}"
 }
@@ -281,9 +269,9 @@ generate_export_oracle_sid()
 {
     instance_name_sid=$1
     if [ "${ORACLE_SHELLTYPE}" = "csh" ]; then
-        set_env_cmd="setenv ORACLE_SID ${instance_name_sid};"
+        set_env_cmd="setenv ORACLE_SID ${instance_name_sid};unsetenv ORACLE_PDB_SID;"
     else
-        set_env_cmd="ORACLE_SID=${instance_name_sid}; export ORACLE_SID;"
+        set_env_cmd="ORACLE_SID=${instance_name_sid}; export ORACLE_SID;unset ORACLE_PDB_SID;"
     fi
     echo "${set_env_cmd}"
 }

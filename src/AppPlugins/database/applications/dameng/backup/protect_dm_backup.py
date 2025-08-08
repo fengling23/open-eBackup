@@ -1,4 +1,3 @@
-# coding=utf-8
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +11,7 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+# coding=utf-8
 import json
 import os
 import re
@@ -530,42 +530,54 @@ class BackUp:
         """
         log.info('Start exec post task.')
         job_name = "backup_post"
-        if not self.set_area_info():
-            progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.FAILED.value, progress=Progress.END)
+        try:
+            if not self.set_area_info():
+                log.error(f"Set area information failed.")
+                progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.FAILED.value, progress=Progress.END)
+                save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
+                return
+            progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.RUNNING, progress=Progress.RUNNING)
             save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
-            return
-        progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.RUNNING, progress=Progress.RUNNING)
-        save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
-        json_path = os.path.join(self._cache_area, f"backup_prerequisite{self._job_id}.json")
-        backup_job_result = self._json_param.get("backupJobResult", BackupJobResult.FAIL)
-        mount_path = f"{BACKUP_MOUNT_PATH}/{self._job_id}"
-        new_path = os.path.join(BACKUP_MOUNT_PATH, f"{self._job_id}_bind")
-        ret, _ = self.check_exec_node()
-        if ret:
-            # 如果备份任务失败，清理备份集
-            if backup_job_result != BackupJobResult.SUCCESS:
-                if not self.clear_backupset(json_path):
-                    log.info(f"Failed to delete the backup set.{self.get_log_common()}.")
-                    progress_status.task_status = SubJobStatusEnum.FAILED.value
+            json_path = os.path.join(self._cache_area, f"backup_prerequisite{self._job_id}.json")
+            backup_job_result = self._json_param.get("backupJobResult", BackupJobResult.FAIL)
+            mount_path = f"{BACKUP_MOUNT_PATH}/{self._job_id}"
+            new_path = os.path.join(BACKUP_MOUNT_PATH, f"{self._job_id}_bind")
+            log.info(f"mount_path:{mount_path}, new_path:{new_path}")
+            ret, _ = self.check_exec_node()
+
+            if ret:
+                # 如果备份任务失败，清理备份集
+                self.clean_backup_set(backup_job_result, json_path, progress_status)
+                # 不管清理备份集是否成功，都要做临时文件删除
+                remove_status = self.backup_post_remove_path()
+                if not remove_status:
+                    progress_status.task_status = SubJobStatusEnum.COMPLETED.value
                     progress_status.progress = Progress.END
-            else:
-                self.save_db_magic()
-            # 不管清理备份集是否成功，都要做临时文件删除
-            remove_status = self.backup_post_remove_path()
-            if not remove_status:
-                progress_status.task_status = SubJobStatusEnum.FAILED.value
+                save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
+            if not umount(mount_path) or not umount(new_path):
+                log.error(f"Umount backup mount path failed: {mount_path}, {new_path}, {self.get_log_common()}.")
+                progress_status.task_status = SubJobStatusEnum.COMPLETED.value
                 progress_status.progress = Progress.END
+            if not self.remove_file_dir(mount_path) or not self.remove_file_dir(new_path):
+                log.error(f"Remove backup file dir failed: {mount_path}, {new_path}, {self.get_log_common()}.")
+                progress_status.task_status = SubJobStatusEnum.COMPLETED.value
+                progress_status.progress = Progress.END
+            progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.COMPLETED.value, progress=Progress.END)
             save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
-        if not umount(mount_path) or not umount(new_path):
-            log.error(f"Umount backup mount path fail.{self.get_log_common()}.")
-            progress_status.task_status = SubJobStatusEnum.FAILED.value
-            progress_status.progress = Progress.END
-        if not self.remove_file_dir(mount_path) or not self.remove_file_dir(new_path):
-            progress_status.task_status = SubJobStatusEnum.FAILED.value
-            progress_status.progress = Progress.END
-        progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.COMPLETED.value, progress=Progress.END)
-        save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
+        except Exception as ex:
+            log.error(f"Execute backup post job failed, err info: {ex}")
+            progress_status = ProgressStatus(taskStatus=SubJobStatusEnum.COMPLETED.value, progress=Progress.END)
+            save_progress_file(self._job_id, job_name, self._cache_area, progress_status)
         return
+
+    def clean_backup_set(self, backup_job_result, json_path, progress_status):
+        if backup_job_result != BackupJobResult.SUCCESS:
+            if not self.clear_backupset(json_path):
+                log.error(f"Failed to delete the backup set.{self.get_log_common()}.")
+                progress_status.task_status = SubJobStatusEnum.COMPLETED.value
+                progress_status.progress = Progress.END
+        else:
+            self.save_db_magic()
 
     @exter_attack
     def post_progress(self):
@@ -577,7 +589,7 @@ class BackUp:
         self._cache_area = self.get_area_info("cache_repository")
         job_name = "backup_post"
         sub_job_details = get_subjob_via_progress_file(self._job_id, self._sub_job_id, job_name, self._cache_area)
-        report_job_details(self._pid, sub_job_details)
+        return sub_job_details.dict(by_alias=True)
 
     def query_scan_repositories(self):
         log.info(f"Exec query_scan_repositories, job_id: {self._job_id}.")

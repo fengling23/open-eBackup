@@ -1,4 +1,3 @@
-# coding=utf-8
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +11,7 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+# coding=utf-8
 import json
 import os
 import signal
@@ -31,17 +31,16 @@ from mysql import log
 from mysql.src.common.constant import MySQLProgressFileType, MySQLType, ExecCmdResult, RestorePath, RestoreType, \
     MySQLStrConstant, MySQLJsonConstant, MySQLParamType, MySQLClusterType, MysqlBackupToolName, MysqlParentPath, \
     RoleType, MySQLCmdStr, MySQLRestoreStep, MysqlLabel, IPConstant, \
-    XtrbackupErrStr, SystemServiceType, SystemConstant
+    SystemServiceType, SystemConstant
 from mysql.src.common.error_code import BodyErr, MySQLCode, MySQLErrorCode
 from mysql.src.common.execute_cmd import get_config_value_from_job_param, \
     is_port_in_use
-from mysql.src.common.execute_cmd import mysql_get_status_output, safe_get_environ
+from mysql.src.common.execute_cmd import safe_get_environ
 from mysql.src.common.parse_parafile import ReadFile, RestoreParseParam, ExecSQLParseParam
 from mysql.src.protect_mysql_base_utils import MysqlBaseUtils, check_tool_exist
 from mysql.src.protect_mysql_restore_common import MysqlRestoreCommon
-from mysql.src.utils.common_func import SQLParam, exec_cmd_spawn, get_backup_tool_name
+from mysql.src.utils.common_func import SQLParam, get_backup_tool_name
 from mysql.src.utils.mysql_utils import MysqlUtils
-from mysql.src.utils.tool_utils import is_use_xtrabackup, is_use_password_tool
 
 
 def check_copy_complete(path):
@@ -100,46 +99,6 @@ class MysqlBase(MysqlBaseUtils):
 
     def get_log_comm(self):
         return f"pid:{self._p_id} jobId:{self._job_id} sub_job_id:{self._sub_job_id}"
-
-    def exec_xtrabackup_cmd(self, cmd_param_str, tool_name=MysqlBackupToolName.XTRBACKUP2, passwd=""):
-        """
-        执行备份工具命令
-        会优先去环境变量中执行，找不到再搜索可执行文件的位置,返回能成功运行命令的第一个
-        :return: 
-        """
-        if passwd and is_use_password_tool(tool_name):
-            passwd = safe_get_environ(passwd)
-            # 需要输密码的命令
-            exec_fun = exec_cmd_spawn
-        else:
-            exec_fun = mysql_get_status_output
-        env_cmd_str = f"{tool_name} {cmd_param_str}"
-        log.info(f"env_cmd_str:{env_cmd_str}")
-        ret, output = exec_fun(env_cmd_str, passwd, self.library_path)
-        if ret == int(ExecCmdResult.SUCCESS):
-            # 成功不再打印输出
-            return True, output
-        log.error(f"output: {output}")
-        # 兼容1.2 1.2是在备份完成后prepare的， 重复prepare会报错，但是可以忽略，不影响恢复
-        if XtrbackupErrStr.DATABASE_COPY_IS_PREPARED in output:
-            return True, output
-        self.convert_xtrbackup_error(output, tool_name)
-        self._restore_comm.deal_xtrabackup_error(output, tool_name)
-        if ret != int(ExecCmdResult.UNKNOWN_CMD):
-            return False, f"Exec {tool_name} failed"
-        # 表示没找到,去搜索如果找到多个 默认使用成功的第一个
-        find_cmd_str = f"find / -type f -name {tool_name}"
-        ret, output_find, _ = execute_cmd(find_cmd_str)
-        if ret == ExecCmdResult.SUCCESS:
-            for line in output_find.split("\n"):
-                if not line:
-                    continue
-                exec_cmd_str = f"{line} {cmd_param_str}"
-                ret, output = exec_fun(exec_cmd_str, passwd)
-                if ret == int(ExecCmdResult.SUCCESS):
-                    return True, output
-            return False, "err found"
-        return False, ""
 
     def query_backup_process_alive_log(self):
         cmd_str = ["ps -ef", f"grep '{self._job_id}'", "grep python3 ", f"grep -v '{self._p_id}'"]
@@ -1134,12 +1093,3 @@ class MysqlBase(MysqlBaseUtils):
             get(MySQLJsonConstant.VERSION, "")
         log.info(f"Get version({version}) success. pid:{self._p_id} jobId:{self._job_id}")
         return get_backup_tool_name(version, self.tool_path, self.library_path)
-
-    def convert_xtrbackup_error(self, output, tool_name):
-        if XtrbackupErrStr.CORRUPT_DATABASE_PAGE in output and \
-                is_use_xtrabackup(tool_name):
-            self._error_code = MySQLErrorCode.EXEC_BACKUP_RECOVER_LIVEMOUNT_CMD_FAIL
-            self._log_detail_params = ["xtrbackup", XtrbackupErrStr.CORRUPT_DATABASE_PAGE]
-        # 记录mariadb 可能出现的已准备报错
-        if XtrbackupErrStr.DATABASE_COPY_IS_PREPARED in output:
-            self._internal_error = XtrbackupErrStr.DATABASE_COPY_IS_PREPARED

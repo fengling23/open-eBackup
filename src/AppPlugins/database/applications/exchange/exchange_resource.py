@@ -19,14 +19,13 @@ from common.common import execute_cmd, exter_attack, check_command_injection
 from common.const import SysData
 from common.cleaner import clear
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.commons.command import Commands
 from exchange.commons.common import output_tmp_info, check_del_dir_or_file, output_action_result
 from exchange.commons.const import ParamConstant, JobData, BodyErr, ExchangeCode, SYSTEM_MAILBOX_LIST
 from exchange.commons.common_models import ListAppV2Response
-from exchange.commons.logger_wins import Logger
 from exchange.commons.powershell import execute_with_utf8
 
-LOGGER = Logger().get_logger()
 
 
 class ExchangeResourceCommon:
@@ -51,13 +50,13 @@ class ExchangeResourceCommon:
         if os.path.exists(ParamConstant.RESULT_PATH):
             return True
         else:
-            LOGGER.error("The result file path does not exist!")
+            log.error("The result file path does not exist!")
             return False
 
     # 将结果写入stmp文件
     @staticmethod
     def write_result_to_file(in_str):
-        LOGGER.info("Enter write_result_to_file")
+        log.info("Enter write_result_to_file")
         file_name = "{}{}".format("result", JobData.PID)
         file_path = os.path.join(ParamConstant.RESULT_PATH, file_name)
         output_tmp_info(file_path, in_str)
@@ -79,16 +78,16 @@ class ExchangeResourceCommon:
         self.m_password = stdin_dict[f"appEnv_auth_authPwd_{JobData.PID}"]
         self.param = ParamFileUtil.parse_param_file(JobData.PID)
         if not self.m_username or not self.m_password:
-            LOGGER.error("get user info failed")
+            log.error("get user info failed")
         if check_command_injection(self.m_username):
-            LOGGER.error(f"The param: %s has special characters.", self.m_username)
+            log.error(f"The param: %s has special characters.", self.m_username)
             return False
         return True
 
     # 资源扫描
     @exter_attack
     def list_application_resource(self):
-        LOGGER.info("Enter list_application_resource")
+        log.info("Enter list_application_resource")
         condition = self.param.get("condition")
         response = ListAppV2Response()
         if condition and condition.get("conditions"):
@@ -97,7 +96,7 @@ class ExchangeResourceCommon:
             # 扫描出错直接返回
             if not query_finished:
                 return False
-            LOGGER.info(f"mailbox resource scan, size: {response.total}")
+            log.info(f"mailbox resource scan, size: {response.total}")
         else:
             # 数据库资源扫描
             # "\" 转为 "\\"
@@ -111,7 +110,7 @@ class ExchangeResourceCommon:
             result = json.loads(result)
             return_code = result.get("ReturnCode", "")
             if return_code != "0":
-                LOGGER.error("ReturnCode: %s, ErrorMessage: %s", return_code, result.get("Output", ""))
+                log.error("ReturnCode: %s, ErrorMessage: %s", return_code, result.get("Output", ""))
                 return False
             response.total = 100
             resource_list = []
@@ -125,7 +124,7 @@ class ExchangeResourceCommon:
                     resource["extendInfo"] = temp
                     resource_list.append(resource)
             response.resource_list = resource_list
-            LOGGER.info("List over This is response.dict: %s", json.dumps(response.dict(by_alias=True)))
+            log.info("List over This is response.dict: %s", json.dumps(response.dict(by_alias=True)))
         # ensure_ascii设置为False，兼容其他语言字符
         self.write_result_to_file(json.dumps(response.dict(by_alias=True), ensure_ascii=False))
         return True
@@ -133,7 +132,7 @@ class ExchangeResourceCommon:
     def list_mailboxes_by_database(self, condition, response):
         mailbox_list = []
         database = condition["conditions"]["database"]
-        LOGGER.info(f"Enter list_mailboxes_by_database from database: {database}")
+        log.info(f"Enter list_mailboxes_by_database from database: {database}")
         page_size = int(condition.get("pageSize", 0))
         need_skip_num = page_size * int(condition.get("pageNo", 0))
         script = Commands.GET_MAILBOX_LIST_BY_DATABASE.format(database_name=database, first=page_size,
@@ -141,7 +140,7 @@ class ExchangeResourceCommon:
         result = execute_with_utf8(self.m_username, self.m_password, script)
         return_code = result.get("ReturnCode", "")
         if return_code != "0":
-            LOGGER.error("Get Mailbox ReturnCode: %s, ErrorMessage: %s", return_code, result.get("Output", ""))
+            log.error("Get Mailbox ReturnCode: %s, ErrorMessage: %s", return_code, result.get("Output", ""))
             return False
         if result.get("Output", []):
             result_obj = json.loads(result.get("Output"))
@@ -157,7 +156,7 @@ class ExchangeResourceCommon:
                 mailbox_name = mailbox["Name"]
                 # 过滤掉系统内置邮箱
                 if any([mailbox_name.startswith(mail) for mail in SYSTEM_MAILBOX_LIST]):
-                    LOGGER.info(f"{mailbox_name} is system mailbox, skip!")
+                    log.info(f"{mailbox_name} is system mailbox, skip!")
                     continue
                 resource["name"] = mailbox["DisplayName"]
                 mailbox["PrimarySmtpAddress"] = mailbox["PrimarySmtpAddress"]["Local"] + "@" \
@@ -167,13 +166,13 @@ class ExchangeResourceCommon:
                 resource["extendInfo"] = mailbox
                 mailbox_list.append(resource)
         response.resource_list = mailbox_list
-        LOGGER.info(f"Get mailbox size: {len(mailbox_list)}, skip: {need_skip_num}")
+        log.info(f"Get mailbox size: {len(mailbox_list)}, skip: {need_skip_num}")
         return True
 
     # 测试连通性
     @exter_attack
     def check_exchange_connection(self):
-        LOGGER.info("Enter check_exchange_connection")
+        log.info("Enter check_exchange_connection")
         username = self.m_username.replace("\\", "\\\\")
         password = self.m_password.replace("$", "`$")
         ps1_path = ParamConstant.PS1_SCRIPTS_PATH + "CheckAppConnection.ps1"
@@ -191,17 +190,17 @@ class ExchangeResourceCommon:
             body_err_params = [result["Output"]]
             output_action_result(JobData.PID, ExchangeCode.FAILED.value, BodyErr.ERR_DB_SERVICES.value,
                                 f"Service is failed", body_err_params)
-            LOGGER.error("err: %s", std_err)
+            log.error("err: %s", std_err)
             return False
         output_action_result(JobData.PID, ExchangeCode.FAILED.value, int(result["ReturnCode"], base=16),
                             result["Output"])
-        LOGGER.error("err: %s", std_err)
+        log.error("err: %s", std_err)
         return False
 
     # 查询主机所在dag组
     @exter_attack
     def get_dag_group_servers(self):
-        LOGGER.info("Enter get_dag_group_servers")
+        log.info("Enter get_dag_group_servers")
         # "\" 转为 "\\"
         username = self.m_username.replace("\\", "\\\\")
         password = self.m_password.replace("$", "`$")
@@ -210,9 +209,9 @@ class ExchangeResourceCommon:
         cmds = f"{ParamConstant.PS_LOC} {ps1_path} \"{username}\" \"{password}\""
         ret, std_out, std_err = execute_cmd(cmds)
         result = '\n'.join(std_out.splitlines()[-1:])
-        LOGGER.info("Write the result into file: %s", result)
+        log.info("Write the result into file: %s", result)
         self.write_result_to_file(result)
-        LOGGER.info("Leave get_dag_group_servers")
+        log.info("Leave get_dag_group_servers")
         return True
 
     def clear_pwd(self):
@@ -233,7 +232,7 @@ def convert_whitespace(string: str) -> str:
 def resource_main(args_list):
     resource_common_instance = ExchangeResourceCommon()
     if not resource_common_instance.init_path_params(args_list):
-        LOGGER.error("Contains invalid characters while registering. Please check.")
+        log.error("Contains invalid characters while registering. Please check.")
         output_action_result(JobData.PID, ExchangeCode.FAILED.value, BodyErr.LOGIN_FAILED.value,
                             f"Invalid characters")
         return False
@@ -251,7 +250,7 @@ def resource_main(args_list):
     try:
         ret = func_array[0]()
     except Exception as e:
-        LOGGER.error("Exception: %s.", str(e))
+        log.error("Exception: %s.", str(e))
         output_action_result(JobData.PID, ExchangeCode.FAILED.value, BodyErr.ERROR_INTERNAL.value,
                             f"Execute job failed.")
         return False
@@ -268,14 +267,14 @@ if __name__ == '__main__':
     @pid：argv[2] 请求ID
     例：python3 exchange_resource.py fun_type pid
     """
-    LOGGER.info("Enter Exchange Resource")
+    log.info("Enter Exchange Resource")
     # 接收由框架写入到stdin中的敏感信息
     for line in sys.stdin:
         SysData.SYS_STDIN = line
         break
     args = sys.argv[1:]
     if len(args) < 2:
-        LOGGER.error("No enough parameters, param cnt: %s.", len(args))
+        log.error("No enough parameters, param cnt: %s.", len(args))
         sys.exit(1)
     resource_main(args)
     sys.exit(0)

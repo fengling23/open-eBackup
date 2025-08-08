@@ -1,15 +1,4 @@
 #!/bin/sh
-#
-# This file is a part of the open-eBackup project.
-# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-# If a copy of the MPL was not distributed with this file, You can obtain one at
-# http://mozilla.org/MPL/2.0/.
-#
-# Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-#
-# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 set +x
 #@function: backup oracle db and log
 
@@ -309,7 +298,15 @@ if [ "${database_role}" = "PRIMARY" ]; then
 else
   node_list=`get_database_node_list_standby "${instance_name}" "${db_user}" "${db_password}"`
 fi
+
+check_backup_archive_log_lost "${DBINSTANCE}" "${DBUSER}" "${DBUSERPWD}" "${datafile_min_scn}" "${backup_end_scn}" "${resetlogs_id}" "${node_list}"
+ret_code=$?
 check_archive_log_lost='false'
+if [ $ret_code -ne 0 ]; then
+    log_error "check_full_backup_archive_log_lost failed"
+    check_archive_log_lost='true'
+fi
+
 last_log_scn_info=`get_min_of_last_log_scn_by_thread "${DBINSTANCE}" "${DBUSER}" "${DBUSERPWD}"`
 last_log_scn=`echo "${last_log_scn_info}" | ${MYAWK} '{print $1}'`
 last_log_time=`echo "${last_log_scn_info}" | ${MYAWK} '{print $2}'`

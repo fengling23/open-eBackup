@@ -37,9 +37,10 @@ def cheak_backupset_info(backupset_path, file_name_id):
     """
     # 下发检查备份集命令
     dmrman_cmd = f"CHECK BACKUPSET \'{backupset_path}\'"
+    LOGGER.info(f"Start to execute dmrman command: {dmrman_cmd}.")
     rman_ret = DmRmanTool().run_rman_tool((dmrman_cmd,), DM_FILE_PATH, redirect_output=True, file_name_id=file_name_id)
     if not rman_ret.get("result"):
-        LOGGER.error(f"Check backupset path fail rman_ret:{rman_ret}.")
+        LOGGER.error(f"Check backupset path fail rman_ret: {rman_ret}.")
         return False, rman_ret.get("out_info")
     return True, ''
 

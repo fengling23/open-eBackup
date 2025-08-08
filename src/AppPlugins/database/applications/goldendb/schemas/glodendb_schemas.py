@@ -11,6 +11,8 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+# coding: UTF-8
+
 from common.const import SubJobStatusEnum
 from pydantic import BaseModel, Field
 

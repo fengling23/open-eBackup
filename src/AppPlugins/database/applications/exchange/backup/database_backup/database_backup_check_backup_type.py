@@ -15,11 +15,9 @@ import sys
 
 from common.common import exter_attack
 from common.const import SysData
+from exchange import log
 from exchange.backup.backup_base.base_exchange_backup_check_backup_type import ExchangeBackupCheckBackupType
 from exchange.commons.exchange_exception import ExchangeErrCodeException
-from exchange.commons.logger_wins import Logger
-
-log = Logger().get_logger()
 
 
 class DatabaseBackupCheckBackupType(ExchangeBackupCheckBackupType):
