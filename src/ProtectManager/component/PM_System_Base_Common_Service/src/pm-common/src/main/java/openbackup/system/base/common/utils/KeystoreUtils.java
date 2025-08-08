@@ -101,7 +101,6 @@ public class KeystoreUtils {
      * @return 私钥
      */
     public PrivateKey getPrivateKey() {
-        LOGGER.info("Start get ks file.");
         KeyStore keyStore;
         try {
             keyStore = loader.getKeyStore();
@@ -109,9 +108,7 @@ public class KeystoreUtils {
             LOGGER.error("Get ks file error.", ExceptionUtil.getErrorMessage(ex));
             throw ex;
         }
-        LOGGER.info("Get ks file success.");
         try {
-            LOGGER.info("Get server ky");
             Key key = keyStore.getKey(alias, privateKeyPassword.toCharArray());
             if (key instanceof PrivateKey) {
                 return (PrivateKey) key;
