@@ -23,4 +23,5 @@ import lombok.Setter;
 @Setter
 public class HostTrustVo {
     private Boolean isTrusted;
+    private String vmMoref;
 }

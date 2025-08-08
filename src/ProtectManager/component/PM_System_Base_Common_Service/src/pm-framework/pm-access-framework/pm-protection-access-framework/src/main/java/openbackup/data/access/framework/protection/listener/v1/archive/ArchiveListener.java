@@ -13,12 +13,14 @@
 package openbackup.data.access.framework.protection.listener.v1.archive;
 
 import com.huawei.oceanprotect.functionswitch.template.service.FunctionSwitchService;
+import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.user.service.UserInternalService;
 
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
+import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.common.constants.TopicConstants;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.access.framework.protection.service.archive.ArchiveTaskManager;
@@ -28,10 +30,12 @@ import openbackup.data.protection.access.provider.sdk.archive.ArchiveProvider;
 import openbackup.data.protection.access.provider.sdk.sla.Policy;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.kafka.annotations.MessageListener;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
+import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
 import openbackup.system.base.security.exterattack.ExterAttack;
 
 import org.apache.commons.lang3.StringUtils;
@@ -74,6 +78,9 @@ public class ArchiveListener {
     @Value("${supported.resources.archive}")
     private List<String> supportedResources;
 
+    @Autowired
+    private JobService jobService;
+
     public ArchiveListener(ProviderManager providerManager, RedissonClient redissonClient,
         ArchiveTaskManager archiveTaskManager, FunctionSwitchService functionSwitchService,
         UserQuotaManager userQuotaManager) {
@@ -113,12 +120,12 @@ public class ArchiveListener {
         String requireId = String.valueOf(map.get("request_id"));
         RMap<String, String> rMap = redissonClient.getMap(requireId, StringCodec.INSTANCE);
         ArchiveObject archiveObject = convertToArchiveObject(rMap);
-
         // 新老应用下发归档任务前校验是否能够备份及额度
         cloudArchivePreCheck(rMap, archiveObject.getCopyId());
         if (StringUtils.isBlank(archiveObject.getRequestId())) {
             return;
         }
+        updateJobExtendInfo(archiveObject);
         if (supportedResources.contains(archiveObject.getObjectType())) {
             ArchiveProvider provider = providerManager.findProvider(ArchiveProvider.class,
                     archiveObject.getObjectType());
@@ -126,6 +133,16 @@ public class ArchiveListener {
         } else {
             archiveTaskManager.start(archiveObject);
         }
+    }
+
+    private void updateJobExtendInfo(ArchiveObject archiveObject) {
+        JobBo jobBo = jobService.queryJob(archiveObject.getJobId());
+        openbackup.system.base.common.utils.JSONObject extendJson = openbackup.system.base.common.utils.JSONObject.
+                fromObject(jobBo.getExtendStr());
+        extendJson.put(ContextConstants.REQUEST_ID, archiveObject.getRequestId());
+        UpdateJobRequest jobRequest = new UpdateJobRequest();
+        jobRequest.setExtendStr(extendJson.toString());
+        jobService.updateJob(jobBo.getJobId(), jobRequest);
     }
 
     private void cloudArchivePreCheck(RMap<String, String> rMap, String copyId) {

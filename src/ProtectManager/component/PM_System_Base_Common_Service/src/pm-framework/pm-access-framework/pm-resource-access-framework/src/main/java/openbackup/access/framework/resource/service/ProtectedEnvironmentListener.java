@@ -505,7 +505,6 @@ public class ProtectedEnvironmentListener implements InitializingBean {
     @MessageListener(topics = ENVIRONMENT_HEALTH_CHECK, groupId = MessageDrivenSchedule.MESSAGE_DRIVEN_SCHEDULE_GROUP)
     public void handleEnvironmentHealthCheck(String message, Acknowledgment acknowledgment) {
         String envId = JSONObject.fromObject(message).getString(ENV_ID);
-        log.info("kafka consumer environment health check, envId:{}", envId);
         ResourceThreadPoolTool.getPool().execute(() -> doEnvironmentHealthCheck(envId));
     }
 

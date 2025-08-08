@@ -26,6 +26,7 @@ import openbackup.system.base.common.model.livemount.LiveMountEntity;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.common.utils.security.EncryptorUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -205,6 +206,12 @@ public abstract class AbstractFlowListener {
      */
     @Autowired
     protected LiveMountService liveMountService;
+
+    /**
+     * encryptorUtil
+     */
+    @Autowired
+    protected EncryptorUtil encryptorUtil;
 
     /**
      * messageTemplate
