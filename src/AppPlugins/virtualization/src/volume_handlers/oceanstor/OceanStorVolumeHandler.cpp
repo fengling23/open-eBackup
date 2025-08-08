@@ -39,7 +39,6 @@ OceanStorVolumeHandler::OceanStorVolumeHandler(std::shared_ptr<JobHandle> jobHan
     std::string jobId, std::string subJobId)
     : VolumeHandler(jobHandle, volInfo, jobId, subJobId)
 {
-    ifmarkBlockValidData = false;
     if (m_jobHandle != nullptr) {
         m_backupType = m_jobHandle->GetBackupType();
     }
@@ -62,6 +61,7 @@ int32_t OceanStorVolumeHandler::InitializeVolumeInfo()
         ERRLOG("Get storage info failed, %d.", erro);
         return Module::FAILED;
     }
+    m_spApiOperator->InitHttpConfig();
     if (!Module::JsonHelper::JsonStringToStruct(m_volInfo.m_datastore.m_extendInfo, m_dsExtend)) {
         ERRLOG("Trans datastore extend to struct failed. Extend: %s",
             WIPE_SENSITIVE(m_volInfo.m_datastore.m_extendInfo).c_str());
@@ -819,7 +819,6 @@ bool OceanStorVolumeHandler::ParseBitMapByByte(const unsigned char &ch, const ui
             return true;
         }
         if ((ch & (1 << bitindex)) == 0) {
-            ifmarkBlockValidData = true; // 有比特位图为0表明需要记录有效位图
             continue;
         }
         bool retVal = false ;

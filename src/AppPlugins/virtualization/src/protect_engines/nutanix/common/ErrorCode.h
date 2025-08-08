@@ -41,6 +41,7 @@ const std::string NUTANIX_VM_ABNORMAL_LABEL = "virtual_plugin_cnware_vm_abnormal
 const std::string CNWARE_BACKUP_CHECK_LABEL = "virtual_plugin_cnware_backup_check_label";
 const std::string NUTANIX_HOST_CHECK_FAILED_LABEL = "virtual_plugin_cnware_host_check_failed_label";
 const std::string NUTANIX_REPORT_LABEL_START_BACKUP =  "fc_plugin_backup_execute_label";
+const std::string NUTANIX_REPORT_LABEL_START_RESTORE = "fc_plugin_restore_execute_label";
 const std::string NUTANIX_DELETE_VM_FAILED_LABEL = "fc_plugin_delete_vm_failed_label";
 
 /* nutanix error code */

@@ -46,7 +46,7 @@ public:
     int32_t CreateBitmapVolume(const std::shared_ptr<RepositoryHandler> cacheRepoHandler,
         const std::string &filePath, BitmapVolumeInfo &info, std::string &errDes);
 
-    int32_t DeleteBitmapVolume(const std::string &volumeName, std::string &errDes);
+    int32_t DeleteBitmapVolume(const std::string &bitmapVolumeName, std::string &errDes);
 
     int32_t AttachVolume(const std::string &volumeName, std::string &diskDevicePath, std::string &errorDes);
 

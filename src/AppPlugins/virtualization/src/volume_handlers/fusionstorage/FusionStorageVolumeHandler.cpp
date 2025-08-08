@@ -571,6 +571,7 @@ int32_t FusionStorageVolumeHandler::DeleteBitmapVolume()
         ERRLOG("Delete and detach bitmap %s failed.", bitmapVolumeInfo.volName.c_str());
         return FAILED;
     }
+    m_cacheRepoHandler->Remove(bitmapFile);
     return SUCCESS;
 }
 

@@ -129,7 +129,7 @@ bool OpenStackTokenMgr::ReacquireToken(ModelBase &model, std::string &tokenValue
  * @return true
  * @return false
  */
-bool OpenStackTokenMgr::ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, std::string &endPoint)
+bool OpenStackTokenMgr::ParseEndpoint(ModelBase &model, TokenInfo &tokenInfo, std::string &endPoint)
 {
     std::vector<std::string> novaApiNames = {"nova"};
     std::vector<std::string> cinderApiNames = {"cinderv3", "cinderv2"};
