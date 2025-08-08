@@ -1,3 +1,5 @@
+# coding: utf-8
+
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,7 +13,6 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-# coding: utf-8
 from sqlalchemy import String, Column, BigInteger, Text, text
 from sqlalchemy.ext.declarative import declarative_base
 
