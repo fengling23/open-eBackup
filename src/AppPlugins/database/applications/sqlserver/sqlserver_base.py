@@ -1,4 +1,3 @@
-# coding=utf-8
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -10,8 +9,9 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+#
 
-
+# coding=utf-8
 import json
 import os
 import re
@@ -25,10 +25,11 @@ from common.const import SubJobStatusEnum, RepositoryDataTypeEnum, AuthType, Bac
     CopyDataTypeEnum, DBLogLevel
 from common.parse_parafile import ParamFileUtil
 from common.util.scanner_utils import scan_dir_size
+from sqlserver import log
 from sqlserver.commons.common import get_env_variable, output_execution_result_ex, output_tmp_info, \
     check_clean_dir, check_del_dir_or_file
 from sqlserver.commons.const import ExecCmdResult, SQLServerJsonConstant, ParamConstant, SQLTmpFileName
-from sqlserver.commons.const import SQLServerProgressFileType, SQLServerStrConstant, log, \
+from sqlserver.commons.const import SQLServerProgressFileType, SQLServerStrConstant, \
     VDIActionType, SqlServerReportLabel, BodyErr
 from sqlserver.commons.sqlserver_db_model import SqlServerIndex
 from sqlserver.commons.sqlserver_db_sqlite import SqlServerIndexFile

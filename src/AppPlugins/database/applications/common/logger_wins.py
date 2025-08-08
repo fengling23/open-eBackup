@@ -11,65 +11,19 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-import gzip
 import logging
 import os
-import threading
-import time
 import re
-from logging.handlers import RotatingFileHandler
+import threading
+
+from concurrent_log_handler import ConcurrentRotatingFileHandler
+
 from common.security.anonym_utils.anonymity import Anonymity
 
 LOG_HOME = os.getenv("DATA_BACKUP_AGENT_HOME", "").replace("\\", "/")
 PATH = f"{LOG_HOME}/DataBackup/ProtectClient/ProtectClient-E/log/Plugins/GeneralDBPlugin/"
-MAX_LOG_FILE_NUM = 20
+MAX_LOG_FILE_NUM = 30
 os.umask(0o027)
-
-
-def get_all_path(dir_path):
-    """
-    获取指定目录及其子目录下所有文件名列表
-    :param dir_path:目录名
-    :return: file_list 绝对路径的文件名列表
-    """
-    file_list = []
-    for main_dir, file_name_list in os.walk(dir_path):
-        for filename in file_name_list:
-            if filename.startswith('.'):
-                continue
-            file_path = os.path.join(main_dir, filename)
-            file_list.append(file_path)
-    return file_list
-
-
-def namer(name):
-    return name + '-' + time.strftime("%Y%m%d.%H%M%S", time.localtime(time.time())) + ".gz"
-
-
-def rotator(source, dest):
-    with open(source, "rb") as sf:
-        with gzip.open(dest, "wb") as df:
-            df.writelines(sf)
-    os.remove(source)
-    # 转储文件只保留20份，超过的按时间顺序删除
-    file_dir = os.path.split(PATH)[0]
-    file_list = get_all_path(file_dir)
-    if len(file_list) > MAX_LOG_FILE_NUM:
-        files = sorted(file_list, key=lambda x: os.path.getmtime(x))
-        os.remove(files[0])
-    return dest
-
-
-class ChangeOwnerRotatingFileHandler(RotatingFileHandler):
-    def doRollover(self):
-        """
-        Override base class method to chown the new log file.
-        """
-        # Rotate the file first.
-        logging.handlers.RotatingFileHandler.doRollover(self)
-
-        # Change the owner of the current file.
-        os.lchown(self.baseFilename, 99, 99)
 
 
 class SingletonType(type):
@@ -102,11 +56,9 @@ class Logger(metaclass=SingletonType):
             os.makedirs(PATH)
         filename = os.path.join(PATH, application)
         self.filename = os.path.realpath(filename)
-        self.file_handler = ChangeOwnerRotatingFileHandler(filename=self.filename, maxBytes=100 * 1024 * 1024,
-                                                           backupCount=100)
+        self.file_handler = ConcurrentRotatingFileHandler(filename=self.filename, maxBytes=50 * 1024 * 1024,
+                                                          backupCount=100, use_gzip=True)
         self.stream_handler = logging.StreamHandler()
-        self.file_handler.rotate = rotator
-        self.file_handler.namer = namer
         _formatter = CrlfFormatter(self.formatter_str)
         self.stream_handler.setFormatter(_formatter)
         self.file_handler.setFormatter(_formatter)

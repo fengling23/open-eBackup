@@ -22,7 +22,7 @@ from exchange.commons.common import report_job_details_by_rpc, traverse_folder
 from exchange.commons.const import SubJobStatusEnum, ParamConstant, ExchangeServiceStatus, ExchangeDatabaseCopyStatus, \
     ProgressConst, RepositoryDataTypeEnum
 from exchange.commons.exchange_exception import ExchangeInternalException
-from exchange.commons.logger_wins import Logger
+from exchange import log
 from exchange.restore.exchange_server_api.exchange_cmd_client import ExchangeCmdClient
 
 # powershell路径
@@ -31,7 +31,6 @@ from exchange.restore.restore_param_parser import RestoreParamParser
 PS_LOC = f"{get_win_dir()}/system32/WindowsPowerShell/v1.0/powershell.exe"
 # 执行命令超时时间，30s
 TIMEOUT = 30
-LOGGER = Logger().get_logger()
 
 
 class ExchangeRestoreBase:
@@ -73,7 +72,7 @@ class ExchangeRestoreBase:
     def report_progress_comm(self, file_name: str = None):
         self.get_cache_path()
         if not self.cache_path:
-            LOGGER.error("Get_cache_path_filed.")
+            log.error("Get_cache_path_filed.")
             return False
         # 默认查询common进度文件
         if not file_name:
@@ -94,12 +93,12 @@ class ExchangeRestoreBase:
         检查exchange server运行状态
         :return: true,false
         """
-        LOGGER.info('Start check exchange online status')
+        log.info('Start check exchange online status')
         # 校验exchange server在线状态结果
         if ExchangeServiceStatus.RUNNING == self._exchange_cmd_client.get_exchange_online_status():
-            LOGGER.info('Exchange is online.')
+            log.info('Exchange is online.')
             return True
-        LOGGER.error('Exchange is offline.')
+        log.error('Exchange is offline.')
         return False
 
     def _check_exchange_version_consistency(self, expect_version: str):
@@ -108,14 +107,14 @@ class ExchangeRestoreBase:
         :param expect_version: 期望版本
         :return: true,false
         """
-        LOGGER.info('Start check exchange version consistency')
+        log.info('Start check exchange version consistency')
         # 校验exchange server版本(比较大版本例如15.1)
         copy_version = self._exchange_cmd_client.get_exchange_version()[0:4]
-        LOGGER.info(f"exception version:{expect_version}, copy version:{copy_version}")
+        log.info(f"exception version:{expect_version}, copy version:{copy_version}")
         if expect_version[0:4] == copy_version[0:4]:
-            LOGGER.info('Exchange version is consistent.')
+            log.info('Exchange version is consistent.')
             return True, copy_version
-        LOGGER.error('Exchange version not consistent.')
+        log.error('Exchange version not consistent.')
         return False, copy_version
 
     def _check_exchange_database_exist(self, database_name: str):
@@ -124,16 +123,16 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return: true,false
         """
-        LOGGER.info(f'Start check exchange database:{database_name} exist')
+        log.info(f'Start check exchange database:{database_name} exist')
         # 校验exchange guid
         try:
             if self._exchange_cmd_client.get_exchange_database_guid(database_name) is not None:
-                LOGGER.info(f'Exchange database:{database_name} is exist.')
+                log.info(f'Exchange database:{database_name} is exist.')
                 return True
-            LOGGER.error(f'Exchange database:{database_name} is not exist.')
+            log.error(f'Exchange database:{database_name} is not exist.')
             return False
         except ExchangeInternalException:
-            LOGGER.error(f'Exchange database:{database_name} is not exist.')
+            log.error(f'Exchange database:{database_name} is not exist.')
             return False
 
     def _set_exchange_database_allow_restore(self, database_name: str):
@@ -142,7 +141,7 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return:
         """
-        LOGGER.info(f'Set exchange database:{database_name} allow restore')
+        log.info(f'Set exchange database:{database_name} allow restore')
         self._exchange_cmd_client.set_exchange_database_allow_file_restore(database_name)
 
     def _check_exchange_database_server_name(self, database_name: str):
@@ -151,16 +150,16 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return: server_name,None
         """
-        LOGGER.info(f'Start check exchange database :{database_name}  server exist')
+        log.info(f'Start check exchange database :{database_name}  server exist')
         try:
             server_name = self._exchange_cmd_client.get_exchange_database_server_name(database_name)
             if server_name is not None:
-                LOGGER.info(f'Exchange database :{database_name} server is exist.')
+                log.info(f'Exchange database :{database_name} server is exist.')
                 return server_name
-            LOGGER.error(f'Exchange database :{database_name} server is not exist.')
+            log.error(f'Exchange database :{database_name} server is not exist.')
             return None
         except ExchangeInternalException:
-            LOGGER.error(f'Exchange database :{database_name} server is not exist.')
+            log.error(f'Exchange database :{database_name} server is not exist.')
             return None
 
     def _get_exchange_database_server_name(self, database_name: str):
@@ -170,7 +169,7 @@ class ExchangeRestoreBase:
         :return: 服务名
         """
         server_name = self._exchange_cmd_client.get_exchange_database_server_name(database_name)
-        LOGGER.info(f'Get exchange database:{database_name} server:{server_name}')
+        log.info(f'Get exchange database:{database_name} server:{server_name}')
         return server_name
 
     def _get_exchange_database_copies(self, copy_name: str):
@@ -179,7 +178,7 @@ class ExchangeRestoreBase:
         :param copy_name: 数据库名称
         :return:
         """
-        LOGGER.info(f'Get exchange database copies')
+        log.info(f'Get exchange database copies')
         copies = self._exchange_cmd_client.get_exchange_database_copies(copy_name)
         return copies
 
@@ -189,7 +188,7 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return:
         """
-        LOGGER.info(f'Suspend exchange passive copy database:{database_name}')
+        log.info(f'Suspend exchange passive copy database:{database_name}')
         # 查询所有复制副本
         copies = self._get_exchange_database_copies(database_name)
         suspend_copy_list = []
@@ -216,11 +215,11 @@ class ExchangeRestoreBase:
         :param wait_time_out: 等待超时时间s
         :return: 是否更新成功
         """
-        LOGGER.info(f"Wait update copies:{update_copies} status")
+        log.info(f"Wait update copies:{update_copies} status")
         is_update_success = False
         start_time = time.time()
         while not is_update_success and time.time() - start_time < wait_time_out:
-            LOGGER.debug(
+            log.debug(
                 f"Passive copies except status:{expect_status} wait: {time.time() - start_time}s!")
             copies = self._get_exchange_database_copies(database_name)
             updated_copies = [copy for copy in copies if copy.get("Name") in update_copies]
@@ -240,7 +239,7 @@ class ExchangeRestoreBase:
         for copy in copies:
             # 恢复Suspended为暂停的副本, healthy状态副本的复制和激活, mounted为活动副本.
             if ExchangeDatabaseCopyStatus.Suspended == copy.get("Status").get("value"):
-                LOGGER.info(f'update exchange passive copy database seed:{copy.get("Name")}')
+                log.info(f'update exchange passive copy database seed:{copy.get("Name")}')
                 self._exchange_cmd_client.update_passive_copy_seed(copy.get("Name"))
                 resume_copy_list.append(copy.get("Name"))
         self._wait_update_passive_copy_finish(database_name, resume_copy_list,
@@ -252,7 +251,7 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return:
         """
-        LOGGER.info(f'Mount exchange database:{database_name}')
+        log.info(f'Mount exchange database:{database_name}')
         self._exchange_cmd_client.mount_exchange_database(database_name)
 
     def _dismount_exchange_database(self, database_name: str):
@@ -261,7 +260,7 @@ class ExchangeRestoreBase:
         :param database_name: 数据库名称
         :return:
         """
-        LOGGER.info(f'Dismount exchange database:{database_name}')
+        log.info(f'Dismount exchange database:{database_name}')
         self._exchange_cmd_client.dismount_exchange_database(database_name)
 
     def _check_exchange_database_dismounted_status(self, database_name: str):
@@ -270,22 +269,22 @@ class ExchangeRestoreBase:
         :param database_name:
         :return:
         """
-        LOGGER.info(f'check exchange database :{database_name} dismount status')
+        log.info(f'check exchange database :{database_name} dismount status')
         # 生成指定副本名称（database_name\server_name）
         code, hostname, err = execute_cmd([PS_LOC, "hostname"], timeout=TIMEOUT, cmd_array_flag=True)
         hostname = hostname.strip()
         copy_name = database_name + '\\' + hostname
-        LOGGER.info(f'check exchange database copy:{copy_name} dismount status')
+        log.info(f'check exchange database copy:{copy_name} dismount status')
         # 查询数据库对应副本
         copies = self._get_exchange_database_copies(copy_name)
         if copies.__len__() != 1:
-            LOGGER.error(f"can not find or multi copy:{copy_name}")
+            log.error(f"can not find or multi copy:{copy_name}")
             return False
         # 判断活动副本状态是否为Dismounted
         if ExchangeDatabaseCopyStatus.DISMOUNTED != copies[0].get("Status").get("value"):
-            LOGGER.error("exchange database still mounted")
+            log.error("exchange database still mounted")
             return False
-        LOGGER.info(f'exchange database :{database_name} is dismounted')
+        log.info(f'exchange database :{database_name} is dismounted')
         return True
 
     def _check_exchange_database_mounted_status(self, database_name: str):
@@ -294,22 +293,22 @@ class ExchangeRestoreBase:
         :param database_name:
         :return:
         """
-        LOGGER.info(f'check exchange database :{database_name} dismount status')
+        log.info(f'check exchange database :{database_name} dismount status')
         # 生成指定副本名称（database_name\server_name）
         code, hostname, err = execute_cmd([PS_LOC, "hostname"], timeout=TIMEOUT, cmd_array_flag=True)
         hostname = hostname.strip()
         copy_name = database_name + '\\' + hostname
-        LOGGER.info(f'check exchange database copy:{copy_name} dismount status')
+        log.info(f'check exchange database copy:{copy_name} dismount status')
         # 查询数据库对应副本
         copies = self._get_exchange_database_copies(copy_name)
         if copies.__len__() != 1:
-            LOGGER.error(f"can not find or multi copy:{copy_name}")
+            log.error(f"can not find or multi copy:{copy_name}")
             return False
         # 判断活动副本状态是否为Mounted
         if ExchangeDatabaseCopyStatus.MOUNTED != copies[0].get("Status").get("value"):
-            LOGGER.error("exchange database still dismounted")
+            log.error("exchange database still dismounted")
             return False
-        LOGGER.info(f'exchange database :{database_name} is mounted')
+        log.info(f'exchange database :{database_name} is mounted')
         return True
 
     def _get_edb_and_log_path(self, database_name: str):
@@ -319,7 +318,7 @@ class ExchangeRestoreBase:
         :return:
         """
         edb_path, log_path = self._exchange_cmd_client.get_exchange_database_edb_and_log_path(database_name)
-        LOGGER.info(f'Get exchange edb path:{edb_path} and log path:{log_path}')
+        log.info(f'Get exchange edb path:{edb_path} and log path:{log_path}')
         return edb_path, log_path
 
     def _get_exchange_database_guid(self, database_name: str):
@@ -329,7 +328,7 @@ class ExchangeRestoreBase:
         :return:
         """
         guid = self._exchange_cmd_client.get_exchange_database_guid(database_name)
-        LOGGER.info(f'Get exchange guid :{guid}')
+        log.info(f'Get exchange guid :{guid}')
         return guid
 
     def _get_exchange_database_log_file_prefix(self, database_name: str):
@@ -339,7 +338,7 @@ class ExchangeRestoreBase:
         :return:
         """
         log_file_prefix = self._exchange_cmd_client.get_exchange_database_log_prefix(database_name)
-        LOGGER.info(f'Get exchange log file prefix :{log_file_prefix}')
+        log.info(f'Get exchange log file prefix :{log_file_prefix}')
         return log_file_prefix
 
     def _create_rdb_database(self, database_name, edb_file_path, log_folder_path):
@@ -359,7 +358,7 @@ class ExchangeRestoreBase:
         :param log_path: log文件夹路径
         """
         try:
-            LOGGER.info(f"start create exchange database, database_name:{database_name}.")
+            log.info(f"start create exchange database, database_name:{database_name}.")
             self._exchange_cmd_client.create_exchange_database(database_name, server_name, edb_path, log_path)
             return True
         except ExchangeInternalException:
@@ -427,7 +426,7 @@ class ExchangeRestoreBase:
         # 筛选在nodes中的副本
         nodes_list = RestoreParamParser.get_restore_nodes_list(self._json_param)
         server_list = [node["name"].upper() for node in nodes_list]
-        LOGGER.info(f"server list:{server_list}")
+        log.info(f"server list:{server_list}")
         copies = []
         if all_database_copies is None:
             return server_list
@@ -450,7 +449,7 @@ class ExchangeRestoreBase:
             else:
                 count_dict[server_name] = 1
         idle_node_server = sorted(count_dict)[-1]
-        LOGGER.info(f"current idle node server name:{idle_node_server}, count_dict:{count_dict}")
+        log.info(f"current idle node server name:{idle_node_server}, count_dict:{count_dict}")
         return idle_node_server
 
     def _report_failed_progress(self, label: str, params: list, progress: int):
@@ -475,7 +474,7 @@ class ExchangeRestoreBase:
         self._report_progress(SubJobStatusEnum.COMPLETED.value, progress, [log_detail])
 
     def _report_progress(self, status: int, progress: int, log_details: list):
-        LOGGER.info("Start report to pm")
+        log.info("Start report to pm")
         repositories = RestoreParamParser.get_exchange_database_copy_repo(self._json_param)
         data_path = ""
         for repository in repositories:
@@ -488,4 +487,4 @@ class ExchangeRestoreBase:
                                logDetail=log_details, taskStatus=status, dataSize=int(data_total_size / 1024)).dict(
             by_alias=True)
         report_job_details_by_rpc(self._job_id, self._p_id, self._sub_job_id, output)
-        LOGGER.info("Start report to pm end")
+        log.info("Start report to pm end")

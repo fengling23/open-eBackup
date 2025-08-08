@@ -19,15 +19,13 @@ import sys
 from common.cleaner import clear
 from common.common import execute_cmd
 from common.const import SysData
+from sqlserver import log
 from sqlserver.commons.common import check_del_dir_or_file, output_tmp_info
 from sqlserver.commons.const import ParamConstant, JobData
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_parse_param import VDIAPINAME
 from sqlserver.commons.sqlserver_utils import SqlServerUtils
 from sqlserver.sqlserver_base import SQLServerBase
 from sqlserver.sqlserver_cluster_instance_resource import SqlServerClusterInstanceResource
-
-LOGGER = Logger().get_logger()
 
 
 class SqlServerClusterResource:
@@ -66,21 +64,21 @@ class SqlServerClusterResource:
         """
         check result path exit or not
         """
-        LOGGER.info("check result path exit or not")
+        log.info("check result path exit or not")
         if os.path.exists(ParamConstant.RESULT_PATH):
             return True
         else:
-            LOGGER.error("The result file path does not exist!")
+            log.error("The result file path does not exist!")
             return False
 
     @staticmethod
     def write_result_to_file(in_str):
-        LOGGER.info("Enter write_result_to_file")
+        log.info("Enter write_result_to_file")
         str_str = json.dumps(in_str)
         file_name = "{}{}".format("result", JobData.PID)
         file_path = os.path.join(ParamConstant.RESULT_PATH, file_name)
         output_tmp_info(file_path, str_str)
-        LOGGER.info("Leave write_result_to_file")
+        log.info("Leave write_result_to_file")
 
     @staticmethod
     def write_to_ps_script(cmd):
@@ -97,7 +95,7 @@ class SqlServerClusterResource:
         try:
             self.write_to_ps_script(shell_cmd)
         except Exception as e:
-            LOGGER.error(f'{str(e)}')
+            log.error(f'{str(e)}')
             return False, ''
         tmp_script = os.path.join(ParamConstant.PARAM_FILE_PATH, "temp1.ps1")
         cmds = f'{VDIAPINAME.ps_loc} {tmp_script}'
@@ -107,20 +105,20 @@ class SqlServerClusterResource:
         try:
             os.remove(tmp_script)
         except Exception as err:
-            LOGGER.error(f"Delete file temp1.ps1 failed: {err}!")
+            log.error(f"Delete file temp1.ps1 failed: {err}!")
         return True, std_out.split('\n')
 
     def get_cluster_name(self):
-        LOGGER.info("Enter get_cluster_name....")
+        log.info("Enter get_cluster_name....")
         flags, std_out = self.exec_pw_shell("Get-Cluster")
         if not flags:
             return False
         self.m_resource_output['name'] = std_out[3]
-        LOGGER.info("Leave get_cluster_name....")
+        log.info("Leave get_cluster_name....")
         return True
 
     def get_cluster_member(self):
-        LOGGER.info("Enter get_cluster_member....")
+        log.info("Enter get_cluster_member....")
         flags, std_out = self.exec_pw_shell("Get-ClusterNode")
         if not flags:
             return False
@@ -162,18 +160,18 @@ class SqlServerClusterResource:
                 tmp_nodes['endpoint'] = self.m_hostname
             nds = self.m_resource_output.get('nodes', {})
             nds.append(tmp_nodes)
-        LOGGER.info("Leave get_cluster_member....")
+        log.info("Leave get_cluster_member....")
         return True
 
     def get_windows_input(self, in_str):
         """
         get input from system command line
         """
-        LOGGER.info("Get input from system command line")
+        log.info("Get input from system command line")
         self.m_func_type = in_str
 
     def list_cluster_resource(self):
-        LOGGER.info("Enter list_cluster_resource......")
+        log.info("Enter list_cluster_resource......")
         ret = self.get_cluster_name()
         if not ret:
             SqlServerClusterResource.write_result_to_file(self.m_check_output)
@@ -183,12 +181,12 @@ class SqlServerClusterResource:
             SqlServerClusterResource.write_result_to_file(self.m_check_output)
             return False
         SqlServerClusterResource.write_result_to_file(self.m_resource_output)
-        LOGGER.info("Leave list_cluster_resource......")
+        log.info("Leave list_cluster_resource......")
         return True
 
 
 if __name__ == '__main__':
-    LOGGER.info("Running main....")
+    log.info("Running main....")
     args = sys.argv[1:]
     JobData.PID = sys.argv[2]
     for line in sys.stdin:
@@ -216,4 +214,4 @@ if __name__ == '__main__':
         newInstance.clear_pwd()
         clear(SysData.SYS_STDIN)
     else:
-        LOGGER.error("Wrong input from command line!")
+        log.error("Wrong input from command line!")

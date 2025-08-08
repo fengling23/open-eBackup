@@ -19,6 +19,7 @@ import psutil
 
 
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.backup.exchange_backup import get_command_result
 from exchange.commons.common import init_hub_path
 from exchange.commons.const import ExchangeJobInfo, ExchangeWindowsPath, ParamConstant, VSSToolOperation, \
@@ -27,9 +28,6 @@ from exchange.commons.exchange_function_tool import log_start_end, out_result_wi
     progress_notify_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
 from common.common import get_host_sn
-from exchange.commons.logger_wins import Logger
-
-log = Logger().get_logger()
 
 
 # Exchange备份后置任务基类

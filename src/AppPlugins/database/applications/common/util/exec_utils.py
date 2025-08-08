@@ -11,7 +11,6 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-
 __all__ = (
     "check_path_valid", "exec_append_file", "exec_append_newline_file", "exec_cat_cmd", "exec_cp_cmd",
     "exec_cp_cmd_no_user", "exec_ln_cmd", "exec_mkdir_cmd", "exec_mount_cmd", "exec_mv_cmd", "exec_overwrite_file",
@@ -33,7 +32,7 @@ import uuid
 
 import pexpect
 
-from common.common import execute_cmd, check_size
+from common.common import execute_cmd, check_size, retry_when_exception
 from common.const import EnumPathType, CMDResult, FilePath
 from common.env_common import get_install_head_path
 from common.err_code import CommErrCode
@@ -1047,6 +1046,7 @@ def exec_write_file(file_path, data, json_flag=True):
                                          write_mode="w"))
 
 
+@retry_when_exception(retry_times=5, delay=15)
 def exec_overwrite_file(file_path, data, user_name=None, json_flag=True):
     """
     向目标文件覆盖写入数据
