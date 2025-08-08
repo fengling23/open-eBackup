@@ -276,8 +276,8 @@ class CopyDeleteWorkFlow(unittest.TestCase):
         self.assertEqual(None, result)
 
 
-    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.query_is_job_present",
-                Mock(return_value=False))
+    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.is_job_finish",
+                Mock(return_value=True))
     def test_process_copy_delete_context_init_1(self):
         """
         测试删除初始化上下文
@@ -287,8 +287,8 @@ class CopyDeleteWorkFlow(unittest.TestCase):
         result = process_copy_delete_context_init("111","222",mock.Mock(),mock.Mock(),mock.Mock())
         self.assertEqual(None, result)
 
-    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.query_is_job_present",
-                Mock(return_value=True))
+    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.is_job_finish",
+                Mock(return_value=False))
     @mock.patch("app.copy_catalog.service.copy_delete_workflow.check_should_be_stop_by_job_status",
                 Mock(return_value=True))
     def test_process_copy_delete_context_init_2(self):
@@ -428,7 +428,7 @@ class CopyDeleteWorkFlow(unittest.TestCase):
     @mock.patch("app.common.redis.redis_lock.setnx", Mock(return_value=True))
     @mock.patch("app.common.redis.redis_lock.release", Mock(return_value=True))
     @mock.patch("app.common.redis_session.redis_session.hset", Mock(return_value=True))
-    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.query_is_job_present", MagicMock(return_value=True))
+    @mock.patch("app.copy_catalog.service.copy_delete_workflow.job_center_client.is_job_finish", MagicMock(return_value=False))
     @mock.patch("app.copy_catalog.service.copy_delete_workflow.check_should_be_stop_by_job_status", MagicMock(return_value=False))
     @mock.patch("app.copy_catalog.service.copy_delete_workflow.update_copy_status", MagicMock(return_value=True))
     @mock.patch("app.copy_catalog.service.copy_delete_workflow.LockService.copy_delete_lock_resources", MagicMock(return_value=True))

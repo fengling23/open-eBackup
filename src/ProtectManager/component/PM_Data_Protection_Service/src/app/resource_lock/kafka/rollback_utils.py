@@ -79,7 +79,7 @@ def deduplication(api: str):
             # CloudBack
             locked_flag = f"{api}_{request_id}"
             if DeployType().get_deploy_type() in [DeployTypeEnum.X9000.value, DeployTypeEnum.X8000.value,
-                                                  DeployTypeEnum.A8000.value,
+                                                  DeployTypeEnum.A8000.value, DeployTypeEnum.OPENSOURCE_K6,
                                                   DeployTypeEnum.X6000.value, DeployTypeEnum.X3000.value,
                                                   DeployTypeEnum.PACIFIC, DeployTypeEnum.DEPENDENT,
                                                   DeployTypeEnum.OPENSOURCE, DeployTypeEnum.OPENSERVER]:
