@@ -547,7 +547,9 @@ AgentPack()
         rm -f "${BIN_NAME_BASE}.tar" "${BIN_NAME_BASE}.tar.xz"
     fi
     cd ${AGENT_ROOT}
-    mv ${AGENT_ROOT}/bin/nginx ${AGENT_ROOT}
+    if [ -d ${AGENT_ROOT}/bin/nginx ]; then
+        cp -rf ${AGENT_ROOT}/bin/nginx ${AGENT_ROOT}
+    fi
     if [ ${sys} = "AIX" ]; then
         tar cvf ${AGENT_PACK}/${BIN_NAME_BASE}.tar ${pack_files_bin} ${pack_files_sbin}
         xz -ve ${AGENT_PACK}/${BIN_NAME_BASE}.tar
