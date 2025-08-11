@@ -103,3 +103,10 @@ class DeployType(object):
             self.get_deploy_type()
         return self._deploy_type in [DeployTypeEnum.CloudBackup.value, DeployTypeEnum.CloudBackupOld.value,
                                      DeployTypeEnum.HyperDetect.value, DeployTypeEnum.CYBER_ENGINE.value]
+
+    def is_open_series(self):
+        # 开源形态
+        if self.get_deploy_type() == "":
+            self.get_deploy_type()
+        return self._deploy_type in [DeployTypeEnum.OPENSOURCE.value, DeployTypeEnum.OPENSOURCE_K6.value,
+                                     DeployTypeEnum.OPENSERVER.value]
