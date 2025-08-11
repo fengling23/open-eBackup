@@ -307,7 +307,7 @@ class BackupApi:
                         log.info(f"Backup completed for VM {backup_resource['vm_id']}.")
                         success_backup_resources_list.append(backup_resource)
             # 输出备份结果
-            if not success_backup_resources_list:
+            if success_backup_resources_list is not None:
                 copy_info_path = os.path.join(scp_info.cache_path, f"copy_info_{job_id}")
                 output_execution_result(copy_info_path, json.dumps(success_backup_resources_list))
 
