@@ -40,8 +40,10 @@
 #ifdef WIN32
 #include "tools/agentcli/WinMountCifs.h"
 #include <windows.h>
+#include <sddl.h>
 #include <lm.h>
 #pragma comment(lib, "netapi32.lib")
+#pragma comment(lib, "Advapi32.lib")
 #else
 #include <pwd.h>
 #include "array/array.h"
@@ -88,6 +90,7 @@ const mp_string UNIXTIMESTAMP = "UnixTimestamp";
 const mp_string GET_FILE_FROM_ARCHIVE = "GetFileFromArchive";
 const mp_string READ_PIPE = "ReadPipe";
 const mp_string MOUNT_CIFS = "MountCifs";
+const mp_string GET_GROUP_NAME = "GetGroupName";
 const mp_string GET_HOSTNAME = "gethostname";
 const mp_string MERGE_CONF_FILE = "mergefile";
 const mp_string UPGRADE_JSON_FILE = "upgradeJsonConf";
@@ -152,6 +155,7 @@ void PrintHelp()
     printf("[path]agentcli %s <PipeFileName> <timeout>\n", READ_PIPE.c_str());
 #ifdef WIN32
     printf("[path]agentcli %s <CMD>\n", MOUNT_CIFS.c_str());
+        printf("[path]agentcli %s <SID>\n", GET_GROUP_NAME.c_str());
     printf("[path]agentcli %s\n", SET_USER.c_str());
 #else
     printf("[path]agentcli %s <backup_id> <archive_ip:archive_port> <local_path> <remote_path>\n",
@@ -461,6 +465,39 @@ mp_int32 SetUserWin(const mp_string& userName, const mp_string& obtions = "", co
 
     return MP_SUCCESS;
 }
+
+mp_int32 GetGroupNameWin(const mp_string& sidString)
+{
+    INFOLOG("Handle GetGroupName, the sid is: {%s}", sidString.c_str());
+    mp_int32 iRet = MP_FAILED;
+    PSID pSid = nullptr;
+    if (!::ConvertStringSidToSid(sidString.c_str(), &pSid)) {
+        DWORD dwError = ::GetLastError();
+        ERRLOG("ConvertStringSidToSid failed: {%d}", dwError);
+        return iRet;
+    }
+ 
+    // 用于存储用户和域名（组名）
+    char name[256];
+    char domain[256];
+    DWORD nameSize = sizeof(name) / sizeof(name[0]);
+    DWORD domainSize = sizeof(domain) / sizeof(domain[0]);
+    SID_NAME_USE use;
+ 
+    // 查找 SID 对应的本地化名称
+    if (!::LookupAccountSid(nullptr, pSid, name, &nameSize, domain, &domainSize, &use)) {
+        DWORD dwError = ::GetLastError();
+        ERRLOG("LookupAccountSid failed: {}", dwError);
+    } else {
+        INFOLOG("LookupAccountSid success: name: {%s}, domain: {%s}", name, domain);
+        mp_string nameStr{name};  // 转换为 mp_string 类型
+        iRet = CConfigXmlParser::GetInstance().SetValue(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, nameStr);
+    }
+ 
+    ::LocalFree(pSid);  // 释放 SID
+    INFOLOG("Handle GetGroupName end, iRet: {%d}", iRet);
+    return iRet;
+}
 #endif
 
 mp_void GetThriftHostName()
@@ -506,6 +543,8 @@ mp_int32 HandleCommand(const mp_string& strCmd,
         return handler.Handle(strParam);
     } else if (strcmp(strCmd.c_str(), SET_USER.c_str()) == 0) {
         return SetUserWin(strParam, strParam2, strParam3);
+    } else if (strcmp(strCmd.c_str(), GET_GROUP_NAME.c_str()) == 0) {
+        return GetGroupNameWin(strParam);
     }
 #endif
 
@@ -627,6 +666,7 @@ mp_bool CheckParam(mp_int32 argc, mp_char** argv)
     bCheck = bCheck || ((AGENTCLI_NUM::AGENTCLI_NUM_3 == argc) && (strcmp(argv[1], MOUNT_CIFS.c_str()) == 0));
     bCheck = bCheck || ((AGENTCLI_NUM::AGENTCLI_NUM_4 == argc) && (strcmp(argv[1], SET_USER.c_str()) == 0));
     bCheck = bCheck || ((AGENTCLI_NUM::AGENTCLI_NUM_5 == argc) && (strcmp(argv[1], SET_USER.c_str()) == 0));
+    bCheck = bCheck || ((AGENTCLI_NUM::AGENTCLI_NUM_3 == argc) && (strcmp(argv[1], GET_GROUP_NAME.c_str()) == 0));
 #else
     bCheck = bCheck || ((argc == CMD_PARAM::CMD_PARAM_NUM_DEVICE) &&
         (0 == strcmp(argv[1], REPORT_LUN.c_str()) || 0 == strcmp(argv[1], GETWWN.c_str())));

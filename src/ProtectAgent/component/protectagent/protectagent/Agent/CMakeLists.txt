@@ -31,7 +31,7 @@ include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/cac)
 include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/kmc)
 include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/sdp)
 include_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/mip)
-include_directories(${CMAKE_SOURCE_DIR}/platform/SecureCLib_rel/include)
+include_directories(${CMAKE_SOURCE_DIR}/platform/securec/include)
 
 # agent source headers
 include_directories(${CMAKE_SOURCE_DIR}/src/inc)
@@ -57,7 +57,6 @@ link_directories(${CMAKE_SOURCE_DIR}/open_src/curl/lib/.libs/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/fcgi/libfcgi/.libs/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/openssl/.openssl/lib/)
 link_directories(${CMAKE_SOURCE_DIR}/platform/KMCV3_rel/lib/)
-link_directories(${CMAKE_SOURCE_DIR}/platform/SecureCLib_rel/lib/)
 link_directories(${CMAKE_SOURCE_DIR}/open_src/snmp++/src/.libs)
 
 add_subdirectory(src)

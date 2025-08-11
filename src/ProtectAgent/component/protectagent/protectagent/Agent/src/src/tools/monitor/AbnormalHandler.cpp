@@ -948,13 +948,7 @@ mp_int32 AbnormalHandler::StartAgent()
         COMMLOG(OS_LOG_ERROR, "Init crypt failed, ret = %d.", iRet);
         return iRet;
     }
-    // 程序即将退出，此处不判断返回值
-    (mp_void) FinalizeCrypt();
-
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_INFO, "Script sign check failed, script name is \"%s\", iRet = %d.", START_SCRIPT, iRet);
-        return iRet;
-    }
+    
     strCmd = CMpString::BlankComma(strCmd);
     strCmd = strCmd + " " + AGENT_EXEC_NAME;
     CHECK_FAIL_EX(CSystemExec::ExecSystemWithoutEcho(strCmd));
@@ -1039,13 +1033,7 @@ mp_int32 AbnormalHandler::RestartNginx()
         COMMLOG(OS_LOG_ERROR, "Init crypt failed, ret = %d.", iRet);
         return iRet;
     }
-    // 程序即将退出，此处不判断返回值
-    (mp_void) FinalizeCrypt();
 
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_INFO, "Script sign check failed, script name is \"%s\", iRet = %d.", PROCESS_STOP_SCRIPT, iRet);
-        return iRet;
-    }
     strCmd = CMpString::BlankComma(strCmd);
     strCmd = strCmd + " " + NGINX_AS_PARAM_NAME;
     CHECK_FAIL_EX(CSystemExec::ExecSystemWithoutEcho(strCmd));

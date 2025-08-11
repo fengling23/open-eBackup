@@ -414,6 +414,7 @@ mp_int32 Repository::GetMountNasParam(MountNasParam& param, const PluginJobData 
         ERRLOG("Get Mount nas file system ip failed");
         return MP_FAILED;
     }
+    GetParamFromRepoExtenInfo(param, stRep);
 
     param.authKey = stRep.auth.authkey;
     param.authPwd = stRep.auth.authPwd;

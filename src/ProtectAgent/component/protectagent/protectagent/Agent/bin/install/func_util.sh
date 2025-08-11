@@ -230,10 +230,6 @@ VerifySpecialChar()
 
 IsKylinOS()
 {
-    if [ "${SYS_NAME}" != "Linux" ]; then
-        return 1
-    fi
-
     if [ -f "/etc/kylin-release" ]; then
         Log "This is kylin system, kylin-release exist."
         return 0
@@ -430,7 +426,6 @@ AddSpecifyIdUserAndGroup()
 # root exec
 AddUserAndGroup()
 {
-    export LD_LIBRARY_PATH=${AGENT_ROOT_PATH}/bin
     BACKUP_ROLE=$1
     BACKUP_SCENE=$2
     #check Agent group
@@ -681,7 +676,7 @@ SUExecCmdWithOutput()
 {
     cmd=$1
     if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
-        output=`su - ${AGENT_USER} -c "${EXPORT_ENV}${cmd}"` 
+        output=`su - ${AGENT_USER} -c "${EXPORT_ENV}${cmd}"`
         ret=$?
     else
         output=`su -m ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}${cmd}"`
@@ -884,28 +879,30 @@ SetPathEnv()
     fi
 }
 
-CheckRdadminUserEnv()
+SetRdadminUserEnv()
 {
     CheckEnvConfig
     if [ "${SYS_NAME}" = "SunOS" ]; then
-        SUExecCmd "touch .hushlogin"
+        touch .hushlogin
     fi
 
     RDADMIN_ENV_FILE="${DEFAULT_HOME_DIR}/${ENV_FILE}"
+    VerifySpecialChar ${RDADMIN_ENV_FILE}
+    VerifySpecialChar ${ENV_EFFECT}
     if [ ! -f "$RDADMIN_ENV_FILE" ]; then
-        SUExecCmd "touch $RDADMIN_ENV_FILE"
-        SUExecCmd "chown -h ${AGENT_USER}:${AGENT_GROUP} ${RDADMIN_ENV_FILE}"
-        SUExecCmd "chmod 700 ${RDADMIN_ENV_FILE}"
+        touch $RDADMIN_ENV_FILE
+        chown -h ${AGENT_USER}:${AGENT_GROUP} ${RDADMIN_ENV_FILE}
+        chmod 700 ${RDADMIN_ENV_FILE}
         Log "User env file is not exist, touch ${RDADMIN_ENV_FILE}."
     fi
 
-    AGENT_ROOT_OLD=`SUExecCmdWithOutput "cat ${RDADMIN_ENV_FILE} | grep \"${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}\""`
-    AGENT_ROOT_OLD_LINENO=`SUExecCmdWithOutput "cat ${RDADMIN_ENV_FILE} | grep -n \"${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}\" | $AWK -F ':' '{print \\$1}'"`
+    AGENT_ROOT_OLD=`cat ${RDADMIN_ENV_FILE} | grep "${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}"`
+    AGENT_ROOT_OLD_LINENO=`cat ${RDADMIN_ENV_FILE} | grep -n "${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}" | $AWK -F ':' '{print \$1}'`
     
     if [ "" != "$AGENT_ROOT_OLD" ]; then
         Log "Environment variable AGENT_ROOT ${AGENT_ROOT_OLD} is exist, then covery it with ${AGENT_ROOT_PATH}."
-        SUExecCmd "sed '${AGENT_ROOT_OLD_LINENO}d' ${RDADMIN_ENV_FILE} > ${RDADMIN_ENV_FILE}.bak"
-        if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+        sed "${AGENT_ROOT_OLD_LINENO}d" ${RDADMIN_ENV_FILE} > ${RDADMIN_ENV_FILE}.bak
+        if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ] || [ "${SYS_NAME}" = "HP-UX" ]; then
             su - ${AGENT_USER} -c "mv -f ${RDADMIN_ENV_FILE}.bak ${RDADMIN_ENV_FILE}" >/dev/null
         else
             su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "mv -f \"${RDADMIN_ENV_FILE}\".bak \"${RDADMIN_ENV_FILE}\""
@@ -919,8 +916,8 @@ CheckRdadminUserEnv()
         SUExecCmd "echo DATA_BACKUP_AGENT_HOME=$DATA_BACKUP_AGENT_HOME >> ${RDADMIN_ENV_FILE}"
         SUExecCmd "echo ${ENV_EFFECT} DATA_BACKUP_AGENT_HOME >> ${RDADMIN_ENV_FILE}"
     else
-        SUExecCmd "echo ${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}${AGENT_ROOT_PATH} >> ${RDADMIN_ENV_FILE}"
-        SUExecCmd "echo ${ENV_EFFECT} DATA_BACKUP_AGENT_HOME=$DATA_BACKUP_AGENT_HOME >> ${RDADMIN_ENV_FILE}"
+        echo ${ENV_EFFECT} AGENT_ROOT${ENV_FLAG}${AGENT_ROOT_PATH} >> ${RDADMIN_ENV_FILE}
+        echo ${ENV_EFFECT} DATA_BACKUP_AGENT_HOME=$DATA_BACKUP_AGENT_HOME >> ${RDADMIN_ENV_FILE}
     fi
     if [ "AIX" = "${SYS_NAME}" ]; then
         LIBPATH_OLD=`SUExecCmdWithOutput "cat ${RDADMIN_ENV_FILE} | grep \"${ENV_EFFECT} LIBPATH${ENV_FLAG}\""`
@@ -935,13 +932,13 @@ CheckRdadminUserEnv()
         fi
         SUExecCmd "echo ${ENV_EFFECT} LIBPATH${ENV_FLAG}${LIBPATH} >> ${RDADMIN_ENV_FILE}"
     else
-        LD_LIBRARY_PATH_OLD=`SUExecCmdWithOutput "cat ${RDADMIN_ENV_FILE} | grep \"${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}\""`
-        LD_LIBRARY_PATH_OLD_LINENO=`SUExecCmdWithOutput "cat ${RDADMIN_ENV_FILE} | grep -n \"${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}\" | $AWK -F ':' '{print \\$1}'"`
+        LD_LIBRARY_PATH_OLD=`cat ${RDADMIN_ENV_FILE} | grep "${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}"`
+        LD_LIBRARY_PATH_OLD_LINENO=`cat ${RDADMIN_ENV_FILE} | grep -n "${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}" | $AWK -F ':' '{print \$1}'`
     
         if [ "" != "$LD_LIBRARY_PATH_OLD" ]; then
             Log "Environment variable LD_LIBRARY_PATH ${LD_LIBRARY_PATH_OLD} is exist, then covery it with ${LD_LIBRARY_PATH}."
-            SUExecCmd "sed  '${LD_LIBRARY_PATH_OLD_LINENO}d' ${RDADMIN_ENV_FILE} > ${RDADMIN_ENV_FILE}.bak"
-            if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+            sed  "${LD_LIBRARY_PATH_OLD_LINENO}d" ${RDADMIN_ENV_FILE} > ${RDADMIN_ENV_FILE}.bak
+            if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ] || [ "${SYS_NAME}" = "HP-UX" ]; then
                 su - ${AGENT_USER} -c "mv -f ${RDADMIN_ENV_FILE}.bak ${RDADMIN_ENV_FILE}" >/dev/null
             else
                 su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "mv -f \"${RDADMIN_ENV_FILE}\".bak \"${RDADMIN_ENV_FILE}\"" 
@@ -953,20 +950,26 @@ CheckRdadminUserEnv()
             SUExecCmd "echo LD_LIBRARY_PATH${ENV_FLAG}${AGENT_USER_LD_LIBRARY_PATH} >> ${RDADMIN_ENV_FILE}"
             SUExecCmd "echo ${ENV_EFFECT} LD_LIBRARY_PATH >> ${RDADMIN_ENV_FILE}"
         else
-            SUExecCmd "echo ${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}${AGENT_USER_LD_LIBRARY_PATH} >> ${RDADMIN_ENV_FILE}"
+            echo ${ENV_EFFECT} LD_LIBRARY_PATH${ENV_FLAG}${AGENT_USER_LD_LIBRARY_PATH} >> ${RDADMIN_ENV_FILE}
         fi
     fi
 
     # export SAN_OPTIONS
     if [ ${SYS_NAME} = "Linux" ]; then
-        SUExecCmd "echo ${ENV_EFFECT} ASAN_OPTIONS=${ASAN_OPTIONS} >> ${RDADMIN_ENV_FILE}"
-        SUExecCmd "echo ${ENV_EFFECT} UBSAN_OPTIONS=${UBSAN_OPTIONS} >> ${RDADMIN_ENV_FILE}"
-        SUExecCmd "echo ${ENV_EFFECT} TSAN_OPTIONS=${TSAN_OPTIONS} >> ${RDADMIN_ENV_FILE}"
+        echo ${ENV_EFFECT} ASAN_OPTIONS=${ASAN_OPTIONS} >> ${RDADMIN_ENV_FILE}
+        echo ${ENV_EFFECT} UBSAN_OPTIONS=${UBSAN_OPTIONS} >> ${RDADMIN_ENV_FILE}
+        echo ${ENV_EFFECT} TSAN_OPTIONS=${TSAN_OPTIONS} >> ${RDADMIN_ENV_FILE}
     fi
 
-    SUExecCmd "mkdir -p /home/rdadmin/logs"
-    SUExecCmd "chown ${AGENT_USER}:${AGENT_USER} /home/rdadmin/logs"
-    SUExecCmd "chmod 700 /home/rdadmin/logs"
+    chown -h ${AGENT_USER}:${AGENT_GROUP} ${RDADMIN_ENV_FILE}
+    chmod 700 ${RDADMIN_ENV_FILE}
+}
+
+SetRdadminUserEnv2()
+{
+    mkdir -p /home/rdadmin/logs
+    chown -h ${AGENT_USER}:${AGENT_USER} /home/rdadmin/logs
+    chmod 700 /home/rdadmin/logs
     
     # set PATH: /bin:/sbin:/usr/sbin:/opt/VRTS/bin:/opt/VRTSvcs/bin
     ENV_PATH='.:${PATH}'
