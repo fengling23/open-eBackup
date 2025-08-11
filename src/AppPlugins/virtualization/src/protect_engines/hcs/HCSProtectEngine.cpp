@@ -884,6 +884,9 @@ int32_t HCSProtectEngine::CheckDistributeVersion(std::vector<StorageInfo> &stora
         }
         storageCheckMap[storageIp] = 1;
         for (const StorageInfo &item : storageVector) {
+            if (item.m_ip != storageIp && item.m_ipList.find(storageIp) == std::string::npos) {
+                continue;
+            }
             VolInfo vol;
             vol.m_datastore.m_ip = storageIp;
             int32_t version;

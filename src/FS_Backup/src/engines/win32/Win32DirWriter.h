@@ -30,6 +30,7 @@ public:
     
 private:
     void HandleFailedEvent(std::shared_ptr<OsPlatformServiceTask> taskPtr) override;
+    std::shared_ptr<Win32BackupAdvanceParams>    m_winDstAdvParams;
 };
 
 #endif  // WIN32_DIR_WRITER_H
