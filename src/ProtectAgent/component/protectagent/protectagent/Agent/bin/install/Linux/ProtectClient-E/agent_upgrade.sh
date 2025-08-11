@@ -543,6 +543,7 @@ GetSNMPCfg()
     archive_threshold=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Backup \"archive_threshold\""`
     archive_thread_timeout=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Backup \"archive_thread_timeout\""`
     all_dataturbo_mount_option=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Mount \"all_dataturbo_mount_option\""`
+    specify_logic_ip=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Mount \"specify_logic_ip\""`
 
     restart_wait_time=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read DataProcess \"restart_wait_time\""`
     dp_recently_restat_time_limit=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read DataProcess \"dp_recently_restat_time_limit\""`
@@ -565,6 +566,7 @@ GetSNMPCfg()
     ARCHIVE_THRESHOLD=${archive_threshold}
     ARCHIVE_THREAD_TIMEOUT=${archive_thread_timeout}
     ALL_DATATURNO_MOUNT_OPTION=${all_dataturbo_mount_option}
+    SPECIFY_LOGIC_IP=${specify_logic_ip}
     RESTART_WAIT_TIME=${restart_wait_time}
     DP_RECENTLY_RESTAT_TIME_LIMIT=${dp_recently_restat_time_limit}
     UPGRADE_BEFORE_LOGLEVEL=${LOG_LEVEL}
@@ -592,7 +594,13 @@ SetSNMPCfg()
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Backup archive_thread_timeout \"${ARCHIVE_THREAD_TIMEOUT}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess restart_wait_time \"${restart_wait_time}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess dp_recently_restat_time_limit \"${dp_recently_restat_time_limit}\""
-    SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount all_dataturbo_mount_option \"${ALL_DATATURNO_MOUNT_OPTION}\""
+    if ! [[ "${ALL_DATATURNO_MOUNT_OPTION}" =~ "is not exist" ]]; then
+        SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount all_dataturbo_mount_option \"${ALL_DATATURNO_MOUNT_OPTION}\""
+    fi
+    Log "the SPECIFY_LOGIC_IP is ${SPECIFY_LOGIC_IP}"
+    if [ "${SPECIFY_LOGIC_IP}" != "Section Name \"Mount\" Key \"specify_logic_ip\" is not exist." ]; then
+        SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount specify_logic_ip \"${SPECIFY_LOGIC_IP}\""
+    fi
 }
 
 InstallUpgradeProxy()

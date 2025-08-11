@@ -48,7 +48,7 @@ if [ "${serviceType}" = "vmware_fc" ]; then
     Log "PID=${PID};nasFileSystemName=${nasFileSystemName};ParentTaskID=${ParentTaskID};BackupID=${BackupID}."
     test -z "$BackupID"        && ExitWithError "BackupID"
     MountPointPrefix="/opt/advbackup/vmware/data"
-    MountPointUmounted="${MountPointPrefix}/${BackupID}"
+    MountPointUmounted=$(printf "%s\n" "${MountPointPrefix}/${BackupID}" | sed 's_//\+_/_g')
     if [ ! -z "${nasFileSystemName}" ]; then
         NasFileSystemUmounted="/${nasFileSystemName}"
         Log "Task[${ParentTaskID}:${BackupID}], target nas filesystem: ${NasFileSystemUmounted}"
@@ -95,7 +95,7 @@ if [ "${serviceType}" = "vmware" ]; then
     test -z "$BackupID"        && ExitWithError "BackupID"
 
     MountPointPrefix="/opt/advbackup/vmware/data"
-    MountPointUmounted="${MountPointPrefix}/${BackupID}"
+    MountPointUmounted=$(printf "%s\n" "${MountPointPrefix}/${BackupID}" | sed 's_//\+_/_g')
     if [ ! -z "${nasFileSystemName}" ]; then
         for ip in ${storIPs}; do
             NasFileSystemUmounted="${ip}:/${nasFileSystemName}"

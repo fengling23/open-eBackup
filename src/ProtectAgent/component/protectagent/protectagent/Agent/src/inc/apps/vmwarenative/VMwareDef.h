@@ -52,6 +52,7 @@ const mp_string KEY_BACKUP_ID = "backupID";
 const mp_string KEY_STORAGE_IP = "storageIp";
 const mp_string KEY_BACKUP_STORAGE_IP = "backupStorageIp";
 const mp_string KEY_NAS_FILESYSTEM_NAME = "nasFileSystemName";
+const mp_string KEY_REMOTE_PATH = "remotePath";
 const mp_string STR_VIXDISKLIB_PATH = "vmware-vix-disklib-distrib";
 const mp_string KEY_DATATURBOSTORAGENAME = "storageName";
 const mp_string KEY_LINKENCRYPTION = "linkEncryption";

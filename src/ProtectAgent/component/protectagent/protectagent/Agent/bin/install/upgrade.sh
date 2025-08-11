@@ -470,7 +470,7 @@ CompareUpdateVersion()
 
     cd $CURRENT_PATH
     # compare the version
-    if [ $NEW_UPDATE_VERSION -ge $OLD_UPDATE_VERSION ]; then
+    if [ $NEW_UPDATE_VERSION -gt $OLD_UPDATE_VERSION ]; then
         Log "Old version[$OLD_UPDATE_VERSION] < new version[$NEW_UPDATE_VERSION], continue to upgrade."
         return 0
     else
