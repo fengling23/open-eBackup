@@ -2,13 +2,14 @@ import csv
 import subprocess
 import re
 import os
+import json
 
 from common.exception.common_exception import ErrCodeException
-from common.const import ParamConstant
-from common.const import ExecuteResultEnum
+from common.const import ParamConstant, DBLogLevel, ActionResponse
+from common.const import ExecuteResultEnum, SubJobStatusEnum, SubJobPriorityEnum, RepositoryDataTypeEnum
 from common.util.exec_utils import exec_overwrite_file
 from common.common import check_path_legal, check_command_injection, exter_attack
-from common.common import output_result_file, output_execution_result_ex, report_job_details
+from common.common import output_result_file, output_execution_result_ex, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
 from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
@@ -58,7 +59,7 @@ class BackupApi:
         output_result_file(req_id, response.dict(by_alias=True))
         log_detail = LogDetail(logInfo="plugin_execute_prerequisit_task_success_label",
                                 logLevel=DBLogLevel.INFO.value)
-        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100, logDetail=[log_detail],
+        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, progress=100, logDetail=[log_detail],
                                  taskStatus=SubJobStatusEnum.COMPLETED.value)
         report_job_details(req_id, sub_dict)
         log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
@@ -97,7 +98,7 @@ class BackupApi:
 
     @exter_attack
     def backup(req_id, job_id, sub_job_id, std_in):
-        scp_info = ResourceSCP(req_id, job_id, sub_id)
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
         scp_client = SCPAPIClient(req_id, scp_info)
         vm_list = scp_info.get_vm_id()
         success_backup_resources_list = []
@@ -125,7 +126,7 @@ class BackupApi:
                 # get changed areas for vm
                 cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, None, last_checkpoint_id=scp_info.get_vm_checkpoint(vm_id))
                 if cbt_dict is None:
-                    log.error(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap}.")
+                    log.error(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}.")
                     scp_client.delete_snapshot(vm_id, snap_id)
                     snap_vm_list.remove((vm_id, snap_id))
                     continue
@@ -210,7 +211,7 @@ class BackupApi:
 
     @exter_attack
     def backup_vms_sametime(req_id, job_id, sub_job_id, std_in):
-        scp_info = ResourceSCP(req_id, job_id, sub_id)
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
         scp_client = SCPAPIClient(req_id, scp_info)
         vm_list = scp_info.get_vm_id()
 
@@ -345,14 +346,14 @@ class BackupApi:
     @exter_attack
     def backup_post_job_progress(req_id, job_id, sub_id, std_in):
         progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=SubJobStatusEnum.COMPLETED.value,
-                                      logDetail=[], progress=Progress.PROGRESS_THIRTY,
+                                      logDetail=[], progress=100,
                                       dataSize=0, speed=0, extendInfo=None)
         output_result_file(req_id, progress_info.dict(by_alias=True))
         return ExecuteResultEnum.SUCCESS
 
     @exter_attack
     def query_backup_copy(req_id, job_id, sub_id, std_in):
-        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
-        copy_info_path = os.path.join(self.cache_path, f"copy_info_{self.job_id}")
+        scp_info = ResourceSCP(req_id, job_id, sub_id)
+        copy_info_path = os.path.join(scp_info.cache_path, f"copy_info_{scp_info.job_id}")
         copy_json = read_param_file(copy_info_path)
         output_result_file(req_id, copy_json)
