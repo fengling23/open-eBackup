@@ -55,9 +55,11 @@ import {
   now,
   reject,
   some,
-  uniq
+  uniq,
+  map,
+  filter
 } from 'lodash';
-import { Observable, Observer } from 'rxjs';
+import { combineLatest, Observable, Observer } from 'rxjs';
 
 @Component({
   selector: 'aui-take-manual-backup',

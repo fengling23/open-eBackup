@@ -97,6 +97,7 @@ export class CreateReportComponent implements OnInit, AfterViewInit {
   hideDataSource = false; // 资源使用报表不需要数据源
   isDecoupleAndOpenDecouple = this.appUtilsService.isDecouple; // e1000和开源e1000;
   isRequired = true;
+  _includes = includes;
 
   nameErrorTip = {
     ...this.baseUtilService.nameErrorTip,

@@ -34,9 +34,13 @@ export class LearningConfigComponent implements OnInit {
 
   valid$ = new Subject<boolean>();
 
-  timesErrorTip = {
+  daysErrorTip = {
     ...this.baseUtilService.rangeErrorTip,
     invalidRang: this.i18n.get('common_valid_rang_label', [15, 60])
+  };
+  timesErrorTip = {
+    ...this.baseUtilService.rangeErrorTip,
+    invalidRang: this.i18n.get('common_valid_rang_label', [15, 30])
   };
 
   constructor(
@@ -56,7 +60,7 @@ export class LearningConfigComponent implements OnInit {
       .setValidators([
         this.baseUtilService.VALID.required(),
         this.baseUtilService.VALID.integer(),
-        this.baseUtilService.VALID.rangeValue(15, 60)
+        this.baseUtilService.VALID.rangeValue(15, key === 'times' ? 30 : 60)
       ]);
   }
 

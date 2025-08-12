@@ -21,6 +21,7 @@ import {
   get,
   includes,
   intersection,
+  isArray,
   isEmpty,
   isFunction,
   isNil,
@@ -28,15 +29,13 @@ import {
   isString,
   isUndefined,
   keys as _keys,
+  map,
+  set,
   size,
   some,
   split,
   startsWith,
   trim,
-  reject,
-  set,
-  map,
-  isArray,
   uniqBy
 } from 'lodash';
 import {

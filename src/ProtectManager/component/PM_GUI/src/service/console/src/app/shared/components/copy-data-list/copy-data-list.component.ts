@@ -965,8 +965,16 @@ export class CopyDataListComponent
           [DataMap.Resource_Type.ObjectSet.value],
           this.resType
         ),
-        isShow: true,
-        isLeaf: true
+        isShow: true
+      },
+      {
+        key: 'physical_fine_grained',
+        label: this.i18n.get('protection_dws_fine_grained_backup_label'),
+        hidden: !includes(
+          [DataMap.Resource_Type.DWS_Cluster.value],
+          this.resType
+        ),
+        isShow: true
       },
       {
         key: 'physical_fine_grained',

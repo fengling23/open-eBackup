@@ -36,6 +36,7 @@ import {
   EXPORT_LOG_MAXMUM,
   extendSlaInfo,
   getLabelList,
+  getLinkStatus,
   getPermissionMenuItem,
   GlobalService,
   GROUP_COMMON,
@@ -137,6 +138,7 @@ import { CheckUpdateAgentComponent } from './check-update-agent/check-update-age
 export class HostComponent implements OnInit, OnDestroy {
   NumberToFixed = NumberToFixed;
   formGroup: FormGroup;
+  getLinkStatus = getLinkStatus;
   queryVersion;
   queryUuid;
   queryName;
@@ -177,6 +179,11 @@ export class HostComponent implements OnInit, OnDestroy {
       key: 'endpoint',
       isShow: true,
       width: '200px'
+    },
+    {
+      label: this.i18n.get('common_internal_ip_address_label'),
+      key: 'internal_endpoint',
+      isShow: false
     },
     {
       label: this.i18n.get('common_status_label'),
@@ -388,6 +395,7 @@ export class HostComponent implements OnInit, OnDestroy {
     if (this.appUtilsService.isX3000 || this.appUtilsService.isX6000) {
       this.VERSION_VERIFY = EXPORT_LOG_MAXMUM.x6000Num;
     }
+    this.removeInternalIp();
     this.removeLanFree();
     this.removeSrcDeduption();
     this.getColumnStatus();
@@ -447,6 +455,15 @@ export class HostComponent implements OnInit, OnDestroy {
       this.columns = reject(
         this.columns,
         item => item.key === 'availableZoneName'
+      );
+    }
+  }
+
+  removeInternalIp() {
+    if (!this.isHcsEnvir && !this.isHcsUser) {
+      this.columns = reject(
+        this.columns,
+        item => item.key === 'internal_endpoint'
       );
     }
   }
@@ -653,6 +670,18 @@ export class HostComponent implements OnInit, OnDestroy {
     this.getHosts();
   }
 
+  addInternalEndpoint(item) {
+    if (this.isHcsEnvir || this.isHcsUser) {
+      assign(item, {
+        internal_endpoint:
+          !isEmpty(item.extendInfo?.subNetFixedIp) &&
+          item.extendInfo?.subNetFixedIp !== item.endpoint
+            ? item.endpoint
+            : ''
+      });
+    }
+  }
+
   updateSelection(response) {
     each(this.selection, item => {
       const newItem = find(response, v => v.uuid === item.uuid);
@@ -756,6 +785,7 @@ export class HostComponent implements OnInit, OnDestroy {
             hoverLabelList: hoverList
           });
           extendSlaInfo(item);
+          this.addInternalEndpoint(item);
         });
         this.total = res.totalCount;
         this.tableData = res.records;
@@ -817,36 +847,6 @@ export class HostComponent implements OnInit, OnDestroy {
 
         this.cdr.detectChanges();
       });
-  }
-
-  getLinkStatus(item) {
-    // 临时赋值一个减少长度
-    const statusMap = DataMap.resource_LinkStatus_Special;
-    if (
-      !this.isMulti ||
-      ![
-        Number(statusMap.normal.value),
-        Number(statusMap.offline.value)
-      ].includes(item.link_status)
-    ) {
-      return item.link_status;
-    }
-
-    if (this.isMulti) {
-      const connection = item?.extendInfo?.connection_result;
-      const target = JSON.parse(connection || '{}');
-      if (isEmpty(target)) {
-        return item.link_status;
-      }
-
-      const isOnline = !!some(
-        target,
-        item => item.link_status === Number(statusMap.normal.value)
-      );
-      return isOnline
-        ? Number(statusMap.normal.value)
-        : Number(statusMap.offline.value);
-    }
   }
 
   // 刷新资源详情

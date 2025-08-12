@@ -29,6 +29,7 @@ import {
   DataMap,
   DataMapService,
   I18NService,
+  isVersionLessThan1_7_0,
   LogManagerApiService,
   MODAL_COMMON,
   SystemApiService,
@@ -71,6 +72,7 @@ export class ManualConfigPortComponent implements OnInit {
   controllers = [];
   isCloudBackup = this.appUtilsService.isCloudBackup;
   isWorked = true;
+  isDmLowerVersion = false;
 
   @ViewChild('operationTpl', { static: true }) operationTpl: TemplateRef<any>;
   @ViewChild('titleTpl', { static: true }) titleTpl: TemplateRef<any>;
@@ -203,6 +205,7 @@ export class ManualConfigPortComponent implements OnInit {
         memberEsn: this.memberEsn || ''
       })
       .subscribe((res: any) => {
+        this.isDmLowerVersion = isVersionLessThan1_7_0(res?.productVersion);
         this.clearControl();
         this.isWorked = res.allLogicPortsValid;
         if (!!res?.ethPortDtoList?.length) {
@@ -306,7 +309,8 @@ export class ManualConfigPortComponent implements OnInit {
           portData: this.tableData,
           modifyData: false,
           componentData: this.componentData,
-          memberEsn: this.memberEsn
+          memberEsn: this.memberEsn,
+          isDmLowerVersion: this.isDmLowerVersion
         },
         lvAfterOpen: modal => {
           const content = modal.getContentComponent() as CreatLogicPortComponent;
@@ -352,7 +356,8 @@ export class ManualConfigPortComponent implements OnInit {
           portData: this.tableData,
           modifyData: data?.ip ? data : false,
           componentData: this.componentData,
-          memberEsn: this.memberEsn
+          memberEsn: this.memberEsn,
+          isDmLowerVersion: this.isDmLowerVersion
         },
         lvAfterOpen: modal => {
           const content = modal.getContentComponent() as CreatLogicPortComponent;
@@ -364,6 +369,8 @@ export class ManualConfigPortComponent implements OnInit {
             modal.getInstance().lvOkDisabled =
               formVaild !== 'VALID' || !validTable;
           });
+          // 修改时，由于table回填，默认触发valid
+          content.validTable.next(true);
         },
         lvOk: modal => {
           return new Promise(resolve => {
