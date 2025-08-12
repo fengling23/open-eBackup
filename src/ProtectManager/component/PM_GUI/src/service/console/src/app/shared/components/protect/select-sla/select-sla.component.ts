@@ -1886,8 +1886,7 @@ export class SelectSlaComponent implements OnInit {
         DataMap.mongoDBSingleInstanceType.copySet.value
       ) {
         // 只有单节点副本集的单实例才支持日志备份SLA
-        this.valid$.next(true);
-        return;
+        return true;
       }
       let result = true;
       if (this.selectedSlaView) {
