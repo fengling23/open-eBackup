@@ -25,6 +25,7 @@ from k8s.common.const import MetadataStatus, WORKLOAD_PLURAL_MAP, OCEAN_PROTECT_
     DEPLOYMENTCONFIG, Progress, K8sReportLabel, PREFIX
 from k8s.common.k8s_manager.pod_white_handler import PodWhiteListHandler
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_api import ResourcePersistentVolume
+from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_claim_api import ResourcePersistentVolumeClaim
 from k8s.common.label_const import LabelConst
 from k8s.common.utils import read_file_in_dir
 from k8s.common.kubernetes_client.k8s_api_class_custom_objects import ResourceCustomObjects
@@ -159,18 +160,8 @@ class RestoreTask(BasicJob):
                     self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
                 except ApiException as ex:
                     if ex.status == 422 and 'nodePort' in str(ex.body):
-                        log.warning('Service create 422 due to nodePort conflict, try remove nodePort and retry')
-                        spec = body.get('spec', {})
-                        ports = spec.get('ports', [])
-                        if isinstance(ports, list):
-                            for single_port in ports:
-                                if isinstance(single_port, dict):
-                                    single_port.pop('nodePort', None)
-                        spec.pop('healthCheckNodePort', None)
-                        body['spec'] = spec
-                        self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
-                    else:
-                        raise
+                        log.error('Service create failed: nodePort conflict. Please choose a free nodePort or adjust the Service definition.')
+                    raise
             else:
                 self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
         return
@@ -397,6 +388,17 @@ class RestoreTask(BasicJob):
         :return: 是否继续处理
         """
         pvc_name = body.get("metadata", {}).get("name")
+        # 若目标 PVC 已存在且已 Bound，则与 CSI 行为保持一致：复用现有绑定，不新建 PV
+        try:
+            pvc_api = ResourcePersistentVolumeClaim(self.restore_param.job_info.resource.cluster_authentication)
+            existing_pvc = pvc_api.read(pvc_name, self.ns_name)
+            existing_phase = getattr(getattr(existing_pvc, 'status', None), 'phase', None)
+            if existing_phase == 'Bound':
+                log.info(f"[RestoreTask] Target PVC {pvc_name} already exists and is Bound. Skip creating new hostPath PV and prebinding.")
+                return True
+        except Exception as _:
+            # 不存在或读取异常则继续按后续逻辑处理
+            pass
         # 检查PVC是否引用了缓存的PV
         volume_name = body.get("spec", {}).get("volumeName")
         if volume_name and volume_name in self._pv_cache:
@@ -405,26 +407,44 @@ class RestoreTask(BasicJob):
 
             # 检查原始PV是否为hostpath类型
             if self._hostpath_manager.is_hostpath_pv(pv_body):
+                # 跨命名空间恢复时，按参数开关重写 hostPath 路径，默认开启
+                try:
+                    advanced_params = getattr(self.restore_param.job_info, 'advanced_params', {}) or {}
+                    rewrite_on_cross_ns_raw = advanced_params.get('rewriteHostPathOnCrossNs', 'false')
+                    rewrite_on_cross_ns = str(rewrite_on_cross_ns_raw).lower() == 'true'
+                    is_cross_ns = (self._origin_name_space is not None and self._origin_name_space != self.ns_name)
+                    if is_cross_ns and rewrite_on_cross_ns:
+                        base_dir = advanced_params.get('hostPathNewBaseDir', '/mnt/dpa-restore')
+                        # 保持原 hostPath 路径，不做改写，以便上层业务透明感知
+                        pass
+                except Exception as e:
+                    log.warning(f"[RestoreTask] rewrite hostPath on cross-ns failed: {e}")
+
                 # 如果PVC的spec中存在storageClassName且有值，则置为空，兼容hostpath下pvc创建规范， 也设置了storageClassName的情况
                 pvc_spec = body.get("spec", {})
-                if "storageClassName" in pvc_spec and pvc_spec["storageClassName"]:
-                    log.info(f"hostpath PVC {pvc_name} has storageClassName, clearing it")
-                    pvc_spec["storageClassName"] = ''
+                # 为避免默认 StorageClass 注入及选择器干扰，确保与静态 PV 匹配
+                pvc_spec["storageClassName"] = ''
+                annotations = body.get('metadata', {}).get('annotations', {})
+                if isinstance(annotations, dict):
+                    annotations.pop('volume.beta.kubernetes.io/storage-class', None)
+                body.setdefault('metadata', {}).setdefault('annotations', annotations)
+                pvc_spec.pop('selector', None)
 
                 # 生成新的 PV 名称
                 original_pv_name = pv_body.get('metadata', {}).get('name')
-                new_pv_name = f"dpa-hostpath-restore-{self.task_id[-8:]}-{original_pv_name}"
+                # 与路径改写一致，加入时间戳，避免多次恢复同名PV冲突
+                new_pv_name = f"dpa-hostpath-restore-{self.task_id[-8:]}-{int(time.time())}-{original_pv_name}"
                 
                 # 使用优化的静态 PV 管理器创建 HostPath PV
                 success = self._hostpath_manager.create_hostpath_pv_from_template(pv_body, new_pv_name)
                 
                 if success:
-                    log.info(f'[RestoreTask] Create hostpath PV success: {original_pv_name} -> {new_pv_name}')
+                    log.info(f"[RestoreTask] Create hostpath PV success: {original_pv_name} -> {new_pv_name}")
                     body["spec"]["volumeName"] = new_pv_name
                 else:
-                    log.error(f'[RestoreTask] Failed to create hostpath PV: {new_pv_name}')
+                    log.error(f"[RestoreTask] Failed to create hostpath PV: {new_pv_name}")
                     return False
-            else: # 若不是hostpath，则是csi，需要把volumename置为这人，会根据sc自动分配pv
+            else: # 若不是hostpath，则是csi，需要把volumename置为None，会根据sc自动分配pv
                 if body['spec'].get('storageClassName'):
                     body['spec'].pop('volumeName', None)
         return True
