@@ -83,13 +83,17 @@ export class CreateWhiteListComponent implements OnInit {
             this.baseUtilService.VALID.required(),
             this.validPath()
           ]);
-      } else {
+      } else if (res === DataMap.dataBackupWhitelistType.file.value) {
         this.formGroup
           .get('name')
           .setValidators([
             this.baseUtilService.VALID.required(),
             this.validExtension()
           ]);
+      } else {
+        this.formGroup
+          .get('name')
+          .setValidators([this.baseUtilService.VALID.required()]);
       }
       this.formGroup.get('name').updateValueAndValidity();
     });

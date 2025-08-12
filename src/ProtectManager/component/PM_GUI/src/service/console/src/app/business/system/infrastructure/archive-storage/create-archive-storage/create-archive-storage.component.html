@@ -86,6 +86,18 @@
         </lv-form-item>
     </ng-container>
     <ng-template #elseTemplate>
+      <lv-form-item>
+        <lv-form-label lvRequired="true">{{protocolLabel}}</lv-form-label>
+        <lv-form-control [lvErrorTip]='baseUtilService.requiredErrorTip'>
+          <lv-select formControlName="useHttps" [lvOptions]='protocolItems' lvValueKey='value' [lvDisabled]='data'
+                     #protocolSelect>
+          </lv-select>
+          <div *ngIf="formGroup.get('useHttps').value === '0'">
+            <i lv-icon="lv-icon-status-warning-info" lvColorState='true'></i>
+            <span>{{'system_use_http_warn_label' | i18n}}</span>
+          </div>
+        </lv-form-control>
+      </lv-form-item>
         <lv-form-item>
             <lv-form-label lvRequired="true">{{endpointLabel}}</lv-form-label>
             <lv-form-control [lvErrorTip]='maxLengthErrorTip'>
@@ -93,21 +105,12 @@
                     placeholder="{{'common_endpoint_placeholder_label' | i18n}}" />
             </lv-form-control>
         </lv-form-item>
-        <lv-alert lvType="info" lvClosable="false" *ngIf="formGroup.value.cloudType !== dataMap.Storage_Cloud_Platform.azure.value">{{'system_archive_storage_endpoint_tip_label' | i18n}}</lv-alert>
-        <lv-form-item>
-            <lv-form-label lvRequired="true">{{protocolLabel}}</lv-form-label>
-            <lv-form-control [lvErrorTip]='baseUtilService.requiredErrorTip'>
-                <lv-select formControlName="useHttps" [lvOptions]='protocolItems' lvValueKey='value' [lvDisabled]='data'
-                    #protocolSelect>
-                </lv-select>
-                <div *ngIf="formGroup.get('useHttps').value === '0'">
-                    <i lv-icon="lv-icon-status-warning-info" lvColorState='true'></i>
-                    <span>
-                        {{'system_use_http_warn_label' | i18n}}
-                    </span>
-                </div>
-            </lv-form-control>
-        </lv-form-item>
+      <lv-form-item *ngIf="formGroup.get('cloudType').value!==dataMap.Storage_Cloud_Platform.azure.value">
+        <lv-form-label lvRequired="true">{{'common_port_label'|i18n}}</lv-form-label>
+        <lv-form-control [lvErrorTip]='portErrorTip'>
+          <input formControlName="ipPort" lv-input />
+        </lv-form-control>
+      </lv-form-item>
         <ng-container *ngIf="formGroup.get('useHttps').value === '1'">
             <lv-form-item>
                 <lv-form-label lvRequired="true">{{ 'system_certificate_label' | i18n }}</lv-form-label>

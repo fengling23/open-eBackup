@@ -12,7 +12,7 @@
 */
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { MessageService, ModalRef, UploadFile } from '@iux/live';
+import { MessageService, ModalRef, OptionItem, UploadFile } from '@iux/live';
 import { KerberosComponent } from 'app/business/system/security/kerberos/kerberos.component';
 import {
   BaseUtilService,
@@ -59,6 +59,9 @@ export class RegisterClusterComponent implements OnInit {
   tableData = [];
   kerberosOptions = [];
   proxyHostOptions = [];
+  snapshotBackupCreateModeOptions: OptionItem[] = this.dataMapService.toArray(
+    'SnapshotBackupCreateMode'
+  );
   formGroup: FormGroup;
   kerberosTips = '';
   uploadPlaceholder = '';
@@ -417,12 +420,18 @@ export class RegisterClusterComponent implements OnInit {
     }
 
     if (this.data?.isHbase) {
-      const { isBackupDivisionTable } = this.data.extendInfo;
+      const {
+        isBackupDivisionTable,
+        snapshotBackupCreateMode
+      } = this.data.extendInfo;
       assign(this.data.extendInfo, {
         // 升级上来没有这个字段，则默认为开启
         isBackupDivisionTable: isUndefined(isBackupDivisionTable)
           ? true
-          : isBackupDivisionTable === 'true'
+          : isBackupDivisionTable === 'true',
+        snapshotBackupCreateMode:
+          snapshotBackupCreateMode ??
+          DataMap.SnapshotBackupCreateMode.skip_flush.value
       });
     }
 
@@ -467,6 +476,12 @@ export class RegisterClusterComponent implements OnInit {
     if (this.data?.isHbase) {
       // 是否备份分裂表--HBase
       this.formGroup.addControl('isBackupDivisionTable', new FormControl(true));
+
+      // 快照备份创建快照模式
+      this.formGroup.addControl(
+        'snapshotBackupCreateMode',
+        new FormControl(DataMap.SnapshotBackupCreateMode.skip_flush.value)
+      );
     }
     this.listenFormGroup();
   }
@@ -670,7 +685,8 @@ export class RegisterClusterComponent implements OnInit {
       assign(body.extendInfo, {
         isBackupDivisionTable: this.isSupport
           ? String(this.formGroup.value.isBackupDivisionTable)
-          : 'false'
+          : 'false',
+        snapshotBackupCreateMode: this.formGroup.value.snapshotBackupCreateMode
       });
     }
     // 只有HDFS修改场景才特殊提示

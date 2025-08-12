@@ -311,7 +311,8 @@
                 </lv-form-control>
             </lv-form-item>
             <!-- 源端重删 -->
-            <lv-form-item *ngIf="!appUtilsService.isDistributed && isSourceDeduplication && !isHcsUser">
+            <lv-form-item
+                *ngIf="!appUtilsService.isDistributed && isSourceDeduplication && (!isHcsUser || (isHcsUser && appType === applicationType.HCSCloudHost))">
                 <lv-form-label>
                     {{'protection_sla_source_deduplication_label' | i18n}}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'protect_sla_source_deduplication_help_label' | i18n}}"

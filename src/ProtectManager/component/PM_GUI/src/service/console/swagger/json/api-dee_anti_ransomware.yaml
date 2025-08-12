@@ -18,6 +18,7 @@ tags:
   - name: NAS_Abnormal_Files
   - name: San Config Management
   - name: BackupCopyWhitelist Management
+  - name: EntropyDetectSelfLearningData
 paths:
   /v1/anti/ransomware/config:
     get:
@@ -1418,6 +1419,42 @@ paths:
           description: ''
           schema:
             $ref: '#/definitions/NasInfectedFilesResponse'
+  /v1/anti/ransomware/detect/copy/self-learning:
+    get:
+      x-dr-role: 'N'
+      x-product: OceanCyber
+      x-dm-role: 'N'
+      x-impact-subsystem: 不影响
+      x-access-port: 25081
+      x-auth-required: 'Y'
+      x-rd-admin-role: 'N'
+      x-auditor-role: 'Y'
+      x-dp-admin-role: 'Y'
+      x-public-api: 'Y'
+      x-sysadmin-role: 'Y'
+      tags:
+        - EntropyDetectSelfLearningData
+      summary: 熵值侦测自学习学习数据查询
+      description: SelfLearning
+      operationId: querySelfLearningData
+      parameters:
+        - name: protectedObjName
+          in: query
+          required: true
+          description: 保护对象名称
+          type: string
+          maxLength: 1024
+        - name: fileSystemId
+          in: query
+          required: true
+          description: 文件系统ID
+          type: string
+          maxLength: 1024
+      responses:
+        '200':
+          description: ''
+          schema:
+            $ref: '#/definitions/SelfLearningDataResponse'
   /v1/anti/ransomware/fs-file-extension-filter-rules/filesystems:
     get:
       x-dr-role: 'N'
@@ -2974,3 +3011,13 @@ definitions:
       errorMessage:
         type: string
         example: OK
+  SelfLearningDataResponse:
+    type: object
+    description: 自学习数据查询返回体
+    properties:
+      incBackupCount:
+        type: integer
+        format: int64
+      fullBackupCount:
+        type: integer
+        format: int64
