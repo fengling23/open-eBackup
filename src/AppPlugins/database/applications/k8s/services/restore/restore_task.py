@@ -154,7 +154,25 @@ class RestoreTask(BasicJob):
             self.custom_res_client.create_with_namespace(group, version, self.ns_name, plural, body)
         else:
             log.info(f'Create namespace res: {version} {self.ns_name} {plural}')
-            self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
+            if plural == 'services':
+                try:
+                    self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
+                except ApiException as ex:
+                    if ex.status == 422 and 'nodePort' in str(ex.body):
+                        log.warning('Service create 422 due to nodePort conflict, try remove nodePort and retry')
+                        spec = body.get('spec', {})
+                        ports = spec.get('ports', [])
+                        if isinstance(ports, list):
+                            for single_port in ports:
+                                if isinstance(single_port, dict):
+                                    single_port.pop('nodePort', None)
+                        spec.pop('healthCheckNodePort', None)
+                        body['spec'] = spec
+                        self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
+                    else:
+                        raise
+            else:
+                self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
         return
 
     def restore_cluster_res(self, group, version, plural, body):
