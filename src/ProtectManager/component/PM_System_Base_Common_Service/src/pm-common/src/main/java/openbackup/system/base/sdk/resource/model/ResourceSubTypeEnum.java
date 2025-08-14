@@ -447,6 +447,11 @@ public enum ResourceSubTypeEnum {
      */
     EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange")
 
+    /**
+     * Demo subType (来源于python)
+     */
+    DEMO(211, "Demodb", "Demo")
+
     ;
 
     private static final List<String> COMMON_AGENT_LIST = Collections.unmodifiableList(

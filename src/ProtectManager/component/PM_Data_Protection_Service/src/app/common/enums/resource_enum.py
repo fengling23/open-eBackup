@@ -484,6 +484,7 @@ class ResourceSubTypeWithOrderEnum(Enum):
     NUTANIX_DISK = ("NutanixDisk", 206)
     EXCHANGE_ONLINE = ("ExchangeOnline", 209)
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
+    DEMO = ("Demodb", 211)
 
     def __init__(self, resource_sub_type: str, order: int):
         self.resource_sub_type = resource_sub_type

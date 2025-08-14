@@ -1,0 +1,13 @@
+{
+  "type": "Database",
+  "subType": "DemoDB",
+  "functions": {
+    "connection": {
+      "dependency": [
+        {
+          "environment": "agents"
+        }
+      ]
+    }
+  }
+}
