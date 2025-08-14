@@ -46,6 +46,8 @@
     <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\BCD.cpp" />
     <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\Registry.cpp" />
     <ClCompile Include="..\..\..\AppPlugins\file\src\utils\win32\WMI.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\common\demo\DemoCommonService.cpp" />
+    <ClCompile Include="..\..\..\AppPlugins\file\src\file_service\demo_backup\DemoBackup.cpp" />
     </ItemGroup>
       <ItemGroup>
       <ProjectReference Include="..\FS_Backup\FS_Backup.vcxproj">
@@ -133,6 +135,7 @@
                                     ..\..\..\AppPlugins\file\src\common\application;
                                     ..\..\..\AppPlugins\file\src\common\host;
                                     ..\..\..\AppPlugins\file\src\common\volume;
+                                    ..\..\..\AppPlugins\file\src\common\demo;
                                     ..\..\..\AppPlugins\file\src\component\statistics;
                                     ..\..\..\AppPlugins\file\src\file_service\host_backup;
                                     ..\..\..\AppPlugins\file\src\file_service\host_archive;
@@ -144,6 +147,7 @@
                                     ..\..\..\AppPlugins\file\src\file_service\volume_backup;
                                     ..\..\..\AppPlugins\file\src\file_service\volume_restore;
                                     ..\..\..\AppPlugins\file\src\file_service\volume_livemount;
+                                    ..\..\..\AppPlugins\file\src\file_service\demo_backup;
       </AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4716;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <BufferSecurityCheck>true</BufferSecurityCheck>

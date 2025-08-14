@@ -18,6 +18,7 @@
 #include "HostCancelLivemount.h"
 #include "HostArchiveRestore.h"
 #include "HostIndex.h"
+#include "DemoBackup.h"
 #ifdef __linux__
 #include "VolumeCommonService.h"
 #include "VolumeBackup.h"
@@ -53,11 +54,13 @@ enum class AppType {
     APPTYPE_FILESET,
     APPTYPE_ARCHIVE_RESTORE,
     APPTYPE_VOLUME,
-    APPTYPE_VOLUME_GRANULAR_RESTORE
+    APPTYPE_VOLUME_GRANULAR_RESTORE,
+    APPTYPE_FILESET_DEMO
 };
 
 const std::string FILESET_STR = "Fileset";
 const std::string VOLUME_STR = "Volume";
+const std::string FILESET_DEMO_STR = "Fileset_DEMO";
 }  // namespace
 
 CommonJobFactory::CommonJobFactory()
@@ -74,6 +77,8 @@ CommonJobFactory::CommonJobFactory()
         JobFunc(std::bind(&CommonJobFactory::CreateFactoryJob<HostIndex>, this, std::placeholders::_1));
     m_commonJobMap[GetJobType(static_cast<int>(AppType::APPTYPE_ARCHIVE_RESTORE), JobType::RESTORE)] =
         JobFunc(std::bind(&CommonJobFactory::CreateFactoryJob<HostArchiveRestore>, this, std::placeholders::_1));
+    m_commonJobMap[GetJobType(static_cast<int>(AppType::APPTYPE_FILESET_DEMO), JobType::BACKUP)] =
+        JobFunc(std::bind(&CommonJobFactory::CreateFactoryJob<DemoBackup>, this, std::placeholders::_1));
 #ifdef __linux__
     m_commonJobMap[GetJobType(static_cast<int>(AppType::APPTYPE_VOLUME), JobType::BACKUP)] =
         JobFunc(std::bind(&CommonJobFactory::CreateFactoryJob<LinuxVolumeBackup>, this, std::placeholders::_1));
@@ -154,6 +159,8 @@ uint64_t CommonJobFactory::GetBackupAppType(const std::shared_ptr<JobCommonInfo>
         return static_cast<uint64_t>(AppType::APPTYPE_FILESET);
     } else if (appTypeString == VOLUME_STR) {
         return static_cast<uint64_t>(AppType::APPTYPE_VOLUME);
+    } else if (appTypeString == FILESET_DEMO_STR) {
+        return static_cast<uint64_t>(AppType::APPTYPE_FILESET_DEMO);
     }
     HCP_Log(ERR, MODULE) << "subJobType is wrong ,the appTypeString is: " << appTypeString << HCPENDLOG;
     return static_cast<uint64_t>(AppType::APPTYPE_NONE);
