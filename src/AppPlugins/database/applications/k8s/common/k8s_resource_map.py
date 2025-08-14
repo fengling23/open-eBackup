@@ -11,11 +11,11 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-from k8s.common.kubernetes_client.k8s_api_class_apps import ResourceStatefulSet
-from k8s.common.kubernetes_client.k8s_api_class_apps.k8s_daemon_set_api import \
-    ResourceDaemonSet
-from k8s.common.kubernetes_client.k8s_api_class_apps.k8s_deployment_api import \
+from k8s.common.kubernetes_client.k8s_api_class_apps import (
+    ResourceStatefulSet,
+    ResourceDaemonSet, 
     ResourceDeployment
+)
 
 from k8s.common.kubernetes_client.struct import WorkLoadType
 
