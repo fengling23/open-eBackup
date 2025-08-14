@@ -30,26 +30,26 @@ import {
   I18NService,
   PortPermisson,
   ProtectedEnvironmentApiService,
-  ProtectedResourceApiService,
   QosService,
   RootPermisson,
   RouterUrl,
   StorageUnitService
 } from 'app/shared';
 import { cacheGuideResource } from 'app/shared/consts/guide-config';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
   assign,
   cloneDeep,
   defer,
   each,
+  find,
   get,
   includes,
   isEmpty,
+  iteratee,
   map,
   reject,
-  size,
-  trim,
-  uniq
+  trim
 } from 'lodash';
 import { Observable, Observer } from 'rxjs';
 
@@ -148,6 +148,8 @@ export class CreateCommonShareComponent implements OnInit {
   backupStorageUnitOps = [];
 
   ratePolicyRouterUrl = RouterUrl.ProtectionLimitRatePolicy;
+  checkEsn =
+    this.appUtilsService.isDataBackup || this.appUtilsService.isDecouple;
 
   constructor(
     private fb: FormBuilder,
@@ -159,7 +161,8 @@ export class CreateCommonShareComponent implements OnInit {
     private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private qosServiceApi: QosService,
     private cookieService: CookieService,
-    private storageUnitService: StorageUnitService
+    private storageUnitService: StorageUnitService,
+    private appUtilsService: AppUtilsService
   ) {}
 
   ngOnInit() {
@@ -396,8 +399,14 @@ export class CreateCommonShareComponent implements OnInit {
     });
   }
   getUsers() {
+    const storageEsn = find(
+      this.backupStorageUnitOps,
+      item => item.value === this.formGroup.get('esn')?.value
+    );
     this.apiStorageBackupPluginService
-      .ListNasUsersInfo({ esn: '0' })
+      .ListNasUsersInfo({
+        esn: this.checkEsn ? storageEsn?.deviceId || '0' : '0'
+      })
       .subscribe(res => {
         this.userOptions = reject(
           map(res.records, item => {
@@ -415,9 +424,13 @@ export class CreateCommonShareComponent implements OnInit {
       });
   }
   getUserGroups() {
+    const storageEsn = find(
+      this.backupStorageUnitOps,
+      item => item.value === this.formGroup.get('esn')?.value
+    );
     this.apiStorageBackupPluginService
       .ListNasUserGroupsInfo({
-        esn: '0'
+        esn: this.checkEsn ? storageEsn?.deviceId || '0' : '0'
       })
       .subscribe(res => {
         this.userOptions = map(res['records'], item => {

@@ -188,6 +188,10 @@ class TDSQLReportLabel:
     TDSQL_GROUP_COLDBACKUP_NODE_NOT_EXIST_LABEL = "job_tdsql_group_coldbackup_node_not_exist_label"
     # 子任务（{0}）失败，可能原因：备份副本中TDSQL配套的数据库版本与即时挂载的目标主机配套的数据库版本不一致。
     TDSQL_LIVE_MOUNT_MYSQL_VERSION_NOT_MATCH_LABEL = "job_live_mount_mysql_version_not_match_label"
+    # 恢复失败，原因：启动 mysql 服务失败，请确保 mysql 服务状态正常后重试。
+    TDSQL_START_MYSQL_SERVICE_FAIL_LABEL = "job_start_mysql_service_fail_label"
+    # 恢复用户失败，请手动到赤兔管理台添加新用户。
+    TDSQL_RESTORE_USER_FAIL_LABEL = "job_tdsql_restore_user_fail_label"
 
 
 class TDSQLQueryType:

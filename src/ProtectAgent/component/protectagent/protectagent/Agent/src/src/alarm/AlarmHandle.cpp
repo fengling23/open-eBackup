@@ -176,6 +176,7 @@ EXTER_ATTACK mp_int32 AlarmHandle::SendAlarm_Http(const alarm_Info_t& alarmInfo)
 
 mp_int32 AlarmHandle::BuildHttpRequest(HttpRequest& req, const mp_string& ip, const mp_string& port)
 {
+    COMMLOG(OS_LOG_INFO, "Begin to build http request.");
     mp_int32 secure_channel;
     mp_int32 iRet = CConfigXmlParser::GetInstance().GetValueInt32(
         CFG_SYSTEM_SECTION, CFG_SECURE_CHANNEL, secure_channel);
@@ -220,7 +221,7 @@ mp_int32 AlarmHandle::BuildHttpRequest(HttpRequest& req, const mp_string& ip, co
         COMMLOG(OS_LOG_ERROR, "Failed to get cert value");
         return iRet;
     }
-
+    COMMLOG(OS_LOG_INFO, "Build http request success.");
     return iRet;
 }
 

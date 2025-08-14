@@ -17,7 +17,7 @@ import os
 from common.cleaner import clear
 from common.common import get_host_sn
 from common.const import RepositoryDataTypeEnum
-from common.parse_parafile import get_env_variable
+from common.parse_parafile import get_env_variable, ParamFileUtil
 from common.util.cmd_utils import get_livemount_path
 from common.util.kmc_utils import Kmc
 from mysql import log
@@ -37,7 +37,7 @@ class RestoreParam:
                 self.old_param = True
             else:
                 self.old_param = False
-                json_param = ParseParaFile.parse_para_file(self.pid)
+                json_param = ParamFileUtil.parse_param_file(self.pid)
             self.json_param = json_param.get("job", {})
             self.sub_job = json_param.get("subJob", {})
             job_extend = self.json_param.get("extendInfo", {})

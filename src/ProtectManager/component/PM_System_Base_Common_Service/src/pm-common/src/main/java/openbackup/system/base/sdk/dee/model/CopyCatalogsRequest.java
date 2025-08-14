@@ -35,5 +35,9 @@ public class CopyCatalogsRequest {
     private String conditions;
 
     private List<Object> searchAfter;
+
+    private String[] orders;
+
+    private String searchType;
 }
 

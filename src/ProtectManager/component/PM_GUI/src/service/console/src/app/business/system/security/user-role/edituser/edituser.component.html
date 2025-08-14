@@ -29,7 +29,7 @@
       <lv-form-item>
         <lv-form-label>
           {{'common_login_method_label' | i18n}}
-          <i lv-icon="aui-icon-help" lv-tooltip="{{'system_login_method_help_label' | i18n}}" lvTooltipTheme="light"
+          <i lv-icon="aui-icon-help" lv-tooltip="{{'system_login_method_help_label' | i18n}}"
             class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
@@ -42,7 +42,7 @@
         <lv-form-item>
           <lv-form-label lvRequired>{{ 'system_recipient_email_address_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'system_email_address_placeholder_label' | i18n}}"
-              lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+               class="configform-constraint" lvColorState="true"></i>
           </lv-form-label>
           <lv-form-control [lvErrorTip]="emailErrorTip">
             <input lv-input formControlName="dynamicCodeEmail" />
@@ -68,7 +68,7 @@
       <lv-group>
         <lv-form-control>
           <lv-switch formControlName="sessionControl" (ngModelChange)="sessionControlChange($event)"></lv-switch>
-          <i lv-icon="aui-icon-help" lvTooltipTheme="light" lvTooltipPosition="rightBottom"
+          <i lv-icon="aui-icon-help"  lvTooltipPosition="rightBottom"
             lv-tooltip="{{ 'system_maxconnection_tip_label' | i18n }}" class="configform-constraint"
             lvColorState='true'></i>
         </lv-form-control>

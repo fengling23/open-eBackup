@@ -68,31 +68,67 @@ export class AppUtilsService {
   cacheObject: { [key: string]: any } = {};
   isDmeUser = this.cookieService.get('userType') === CommonConsts.DME_USER_TYPE;
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
+  // 分布式E6000
   isDistributed =
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.e6000.value;
-  isDecouple = includes(
-    [DataMap.Deploy_Type.decouple.value, DataMap.Deploy_Type.openServer.value],
+  // 安全一体机
+  isCyberEngine =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  // 主存防勒索
+  isHyperDetect =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
+  // 云备份
+  isCloudBackup = includes(
+    [
+      DataMap.Deploy_Type.cloudbackup.value,
+      DataMap.Deploy_Type.cloudbackup2.value
+    ],
     this.i18n.get('deploy_type')
   );
-  isOpenOem =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openOem.value;
-  isOpenServer =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openServer.value;
-  isOpenVersion = this.isOpenOem || this.isOpenServer;
+  // 软硬解耦 E1000和开源E1000
+  isDecouple = includes(
+    [
+      DataMap.Deploy_Type.decouple.value,
+      DataMap.Deploy_Type.openDecouple.value
+    ],
+    this.i18n.get('deploy_type')
+  );
+  // x3000和开源x3000
+  isX3000 = includes(
+    [DataMap.Deploy_Type.x3000.value, DataMap.Deploy_Type.openX3000.value],
+    this.i18n.get('deploy_type')
+  );
+  // x6000和开源x3000
+  isX6000 = includes(
+    [DataMap.Deploy_Type.x6000.value, DataMap.Deploy_Type.openX6000.value],
+    this.i18n.get('deploy_type')
+  );
+  // 开源x3000
+  isOpenX3000 =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openX3000.value;
+  // 开源x6000
+  isOpenX6000 =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openX6000.value;
+  // 开源e1000
+  isOpenDecouple =
+    this.i18n.get('deploy_type') === DataMap.Deploy_Type.openDecouple.value;
+  isOpenVersion = this.isOpenX3000 || this.isOpenDecouple || this.isOpenX6000;
   isJumpToStorageUnits = false;
   isWhitebox = this.whitebox.isWhitebox;
 
   // 联机帮助包路径
   helpPkg = this.isWhitebox || this.isOpenVersion ? 'oem' : 'a8000';
 
-  // 备份一体机
+  // 备份一体机 = a系列 x系列 开源x系列
   isDataBackup = includes(
     [
       DataMap.Deploy_Type.a8000.value,
       DataMap.Deploy_Type.x3000.value,
       DataMap.Deploy_Type.x6000.value,
       DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
+      DataMap.Deploy_Type.x9000.value,
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value
     ],
     this.i18n.get('deploy_type')
   );
@@ -101,6 +137,32 @@ export class AppUtilsService {
   isModifyVersion =
     this.isDataBackup ||
     this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
+
+  // OceanProtect = a系列 x系列 e系列 开源x系列 开源e系列
+  isOceanProtect = !includes(
+    [
+      DataMap.Deploy_Type.hyperdetect.value,
+      DataMap.Deploy_Type.cloudbackup.value,
+      DataMap.Deploy_Type.cloudbackup2.value,
+      DataMap.Deploy_Type.cyberengine.value
+    ],
+    this.i18n.get('deploy_type')
+  );
+
+  exterAgent = includes(
+    [
+      DataMap.Deploy_Type.x3000.value,
+      DataMap.Deploy_Type.x8000.value,
+      DataMap.Deploy_Type.x6000.value,
+      DataMap.Deploy_Type.x9000.value,
+      DataMap.Deploy_Type.e6000.value,
+      DataMap.Deploy_Type.decouple.value,
+      DataMap.Deploy_Type.openX3000.value,
+      DataMap.Deploy_Type.openX6000.value,
+      DataMap.Deploy_Type.openDecouple.value
+    ],
+    this.i18n.get('deploy_type')
+  );
 
   constructor(
     private router: Router,

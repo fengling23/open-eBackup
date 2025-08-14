@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -ex
 
 if [ $# -ne 3 ]; then
     echo "Usage: "
@@ -68,6 +68,8 @@ permission_item
 
 find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
+chown root:root sha256sum_sync sha256sum_sync.cms
+chmod 644 sha256sum_sync sha256sum_sync.cms
 tar zcvf ../$MASTER_SERVER_PACKAGE *
 
 cd ../chart
@@ -76,6 +78,8 @@ permission_item
 
 find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
+chown root:root sha256sum_sync sha256sum_sync.cms
+chmod 644 sha256sum_sync sha256sum_sync.cms
 tar zcvf ../$MASTER_SERVER_CHART *
 
 cd ..
@@ -92,6 +96,8 @@ permission_item
 
 find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
+chown root:root sha256sum_sync sha256sum_sync.cms
+chmod 644 sha256sum_sync sha256sum_sync.cms
 tar zcvf ../$MEDIA_SERVER_PACKAGE *
 
 cd ../chart
@@ -100,6 +106,8 @@ permission_item
 
 find . -type f ! -name 'sha256sum_sync' -exec sha256sum {} + > sha256sum_sync
 openssl cms -sign -in sha256sum_sync -out sha256sum_sync.cms -inkey $ROOT_KEY -signer $ROOT_CRT -outform PEM
+chown root:root sha256sum_sync sha256sum_sync.cms
+chmod 644 sha256sum_sync sha256sum_sync.cms
 tar zcvf ../$MEDIA_SERVER_CHART *
 
 cd ..

@@ -138,7 +138,7 @@ bool OsRestore::DiskMapping()
 
 bool OsRestore::DiskMappingBySize(std::unordered_map<DiskInfo, DiskInfo, DiskInfoHash> &diskMapping)
 {
-    INFOLOG("DiskMappingByName failed, start DiskMappingBySize");
+    DBGLOG("DiskMappingByName failed, start DiskMappingBySize");
     // get source and target info and classify
     if (!ClassifyDisk(m_sourceDiskInfoSet, m_sourceDiskClassifyMap)) {
         ERRLOG("ClassifySourceDisk failed");
@@ -303,7 +303,7 @@ bool OsRestore::GetSourceDiskInfo()
     }
     for (auto& disk : output) {
         vector<string> diskAndSize;
-        INFOLOG("volumeInfo information:%s", disk.c_str());
+        DBGLOG("volumeInfo information:%s", disk.c_str());
         boost::split(diskAndSize, disk, boost::is_any_of(" "), boost::token_compress_on);
         if (diskAndSize.size() != NUMBER2) {
             ERRLOG("GetVolumeInfoFromFile failed! this line of mount don't have enough information");

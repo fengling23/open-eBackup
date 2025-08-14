@@ -118,7 +118,7 @@ def prepare_kubernetes_meta_data_store_path(meta_data_dir):
 
 def write_json_content_into_file(data, file_path):
     exec_write_file_without_x_permission(file_path, data, json_flag=False)
-    log.warning(f'Backup metadata:{file_path.split("/")[-1]}')
+    log.debug(f'Backup metadata:{file_path.split("/")[-1]}')
     return True
 
 

@@ -516,6 +516,8 @@ class MysqlConfigFileKey:
     RELAY_LOG_ARR = ["relay-log", "relay_log"]
     RELAY_LOG_DIRECTORY = ["relay_log_recovery"]
     EXTRA_CONFIG = ["lower_case_table_names"]
+    OLD_DATA_CONF = ["innodb_data_home_dir", "innodb_log_group_home_dir", "innodb_undo_directory",
+                     "innodb_doublewrite_dir", "innodb_temp_tablespaces_dir", "tmpdir"]
 
 
 class SQLCMD:

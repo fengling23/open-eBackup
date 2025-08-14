@@ -12,6 +12,9 @@
 */
 package openbackup.cnware.protection.access.constant;
 
+import openbackup.system.base.common.enums.PMModuleEnum;
+import openbackup.system.base.util.VariableParameterUtil;
+
 import java.util.regex.Pattern;
 
 /**
@@ -32,12 +35,12 @@ public class CnwareConstant {
     /**
      * 证书最大1MB
      */
-    public static final int CERT_MAX_BYTE_SIZE = 1024 * 1024;
+    public static final int CERT_MAX_BYTE_SIZE;
 
     /**
      * 吊销列表最大5KB
      */
-    public static final int CRL_MAX_BYTE_SIZE = 5 * 1024;
+    public static final int CRL_MAX_BYTE_SIZE;
 
     /**
      * 查询资源分页大小
@@ -62,12 +65,12 @@ public class CnwareConstant {
     /**
      * CNware域名最大长度
      */
-    public static final int CNWARE_DOMAINNAME_MAX_LENGTH = 128;
+    public static final int CNWARE_DOMAINNAME_MAX_LENGTH;
 
     /**
      * 环境中CNware注册最大数量上限
      */
-    public static final int CNWARE_MAX_COUNT = 8;
+    public static final int CNWARE_MAX_COUNT;
 
     /**
      * 资源扫描频率 默认1小时
@@ -328,4 +331,15 @@ public class CnwareConstant {
      * 生产存储剩余容量阈值
      */
     public static final String AVAILABLE_CAPACITY_THRESHOLD = "available_capacity_threshold";
+
+    static {
+        CNWARE_DOMAINNAME_MAX_LENGTH = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN,
+            "CNWARE_DOMAINNAME_MAX_LENGTH", 128);
+        CERT_MAX_BYTE_SIZE = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN,
+            "CERT_MAX_BYTE_SIZE", 1024 * 1024);
+        CRL_MAX_BYTE_SIZE = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN,
+            "CRL_MAX_BYTE_SIZE", 5 * 1024);
+        CNWARE_MAX_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN, "CNWARE_MAX_COUNT",
+            8);
+    }
 }

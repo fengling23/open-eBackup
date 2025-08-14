@@ -79,7 +79,7 @@
                         </aui-status>
                         <ng-container
                           *ngIf="[dataMap.Export_Query_Status.fail.value].includes(item.status) && item.errorCode">
-                          <i lv-icon="aui-icon-reasons" [lvColorState]="true" lvTooltipTheme="light"
+                          <i lv-icon="aui-icon-reasons" [lvColorState]="true"
                             lvTooltipPosition="right" [lv-tooltip]="errorCodeTpl"></i>
                           <ng-template #errorCodeTpl>
                             <span [innerHTML]="item.errorCode | i18n:item.errorParams"></span>
@@ -149,7 +149,7 @@
     <ng-container *ngIf="
   [exportQueryStatus.fail.value].includes(item.status)
   ">
-      <i lv-icon="aui-icon-help" [lvColorState]="true" lvTooltipTheme="light" lvTooltipPosition="right"
+      <i lv-icon="aui-icon-help" [lvColorState]="true"  lvTooltipPosition="right"
         [lv-tooltip]="errorCodeTpl"></i>
       <ng-template #errorCodeTpl>
         <span [innerHTML]="

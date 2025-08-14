@@ -21,6 +21,7 @@
 #include "thrift_interface/ApplicationProtectBaseDataType_types.h"
 #include "thrift_interface/ApplicationProtectPlugin_types.h"
 #include "thrift_interface/ApplicationProtectFramework_types.h"
+#include "protect_engines/hyperv/utils/executor/WinCmdExector.h"
 
 using namespace AppProtect;
 
@@ -198,6 +199,7 @@ struct HyperVVMExtendInfo {
     std::string m_configurationLocation;
     std::string m_checkpointFileLocation;
     std::string m_ipList;
+    std::string m_osType;
     BEGIN_SERIAL_MEMEBER
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_state, State)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_status, status)
@@ -206,6 +208,7 @@ struct HyperVVMExtendInfo {
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_configurationLocation, ConfigurationLocation)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_checkpointFileLocation, CheckpointFileLocation)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_ipList, ipList)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_osType, os_type)
     END_SERIAL_MEMEBER
 };
 
@@ -324,6 +327,7 @@ private:
     bool m_isParentInfoExist = false;
     std::string m_parentId;
     std::string m_parentName;
+    Utils::WinCmdExector m_execaller;
 };
 }
 #endif // __HYPERV_RESOURCE_ACCESS_H__

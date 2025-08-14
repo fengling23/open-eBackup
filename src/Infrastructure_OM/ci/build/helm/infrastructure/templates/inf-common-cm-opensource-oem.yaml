@@ -1,13 +1,15 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if eq $deploytype "d9" }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: inf-common-conf
   namespace: dpa
 data:
-  GAUSSDB_LOG_QUERY: "off"
+  GAUSSDB_LOG_QUERY: "on"
+  STATEMENT_TIMEOUT: "1800000"
+  LOG_MIN_DURATION_STATEMENT: "1000"
   GAUSSDB_MAX_CONNECTIONS: "1500"
   GAUSSDB_SHARED_BUFFERS: "512MB"
   GAUSSDB_WORK_MEM: "32MB"

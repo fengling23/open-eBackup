@@ -74,12 +74,7 @@ class PostgresRestoreBase(metaclass=ABCMeta):
                 self.pid, self.param_dict, cache_path):
             return
 
-        # 5.检查副本数据所属的系统用户是否可读写目标实例数据目录的父目录
-        if not PostgreRestoreService.pre_check_target_data_path_is_rw(
-                self.pid, self.param_dict, cache_path):
-            return
-
-        # 6.检查表空间的目录是否存在，存在则检查表空间所属用户是否与data目录一致
+        # 5.检查表空间的目录是否存在，存在则检查表空间所属用户是否与data目录一致
         if not PostgreRestoreService.pre_check_table_space_path(self.pid, self.job_id, copy_mount_path):
             return
 

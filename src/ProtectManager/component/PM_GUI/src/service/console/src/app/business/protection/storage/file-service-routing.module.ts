@@ -10,10 +10,11 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-import { NgModule } from '@angular/core';
+import { inject, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from 'app/shared/guards/redirect.guard';
 import { FileServiceComponent } from './file-service.component';
+import { CheckDeviceProtectService } from './storage-device-info/check-device-protect.service';
 
 const routes: Routes = [
   {
@@ -27,6 +28,10 @@ const routes: Routes = [
           import('./storage-device-info/storage-device-info.module').then(
             mod => mod.StorageDeviceInfoModule
           ),
+        resolve: {
+          deviceProtect: () =>
+            inject(CheckDeviceProtectService).getSupportProtectStatus()
+        },
         canActivateChild: [RedirectGuard]
       },
       {

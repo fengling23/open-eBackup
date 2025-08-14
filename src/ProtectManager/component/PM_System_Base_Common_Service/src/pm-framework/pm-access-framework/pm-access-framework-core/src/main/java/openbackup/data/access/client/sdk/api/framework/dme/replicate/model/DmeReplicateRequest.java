@@ -57,6 +57,12 @@ public class DmeReplicateRequest {
     private boolean isEnableCompress;
 
     /**
+     * 1：物理带宽 2：逻辑带宽（默认）
+     */
+    @JsonProperty("bandwidthType")
+    private int bandwidthType;
+
+    /**
      * 是否开启重删
      */
     @JsonProperty("enableDedupe")

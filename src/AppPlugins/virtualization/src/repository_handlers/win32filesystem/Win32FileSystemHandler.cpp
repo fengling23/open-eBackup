@@ -56,7 +56,7 @@ int32_t Win32FileSystemHandler::Open(const std::string &fileName, const std::str
         FILE_ATTRIBUTE_NORMAL,
         NULL);
     if (m_fileHandle == INVALID_HANDLE_VALUE) {
-        ERRLOG("CreateFile normal(%s) failed, %d", longPath.c_str(), GetLastError());
+        WARNLOG("CreateFile normal(%s) failed, %d", longPath.c_str(), GetLastError());
         m_fileHandle = CreateFile(
             (LPCTSTR)String2WstringByUtf8(longPath).c_str(), accessMode,
             FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -146,6 +146,7 @@ int64_t Win32FileSystemHandler::Tell()
     LARGE_INTEGER lpNewFilePointer;
     liDistanceToMove.QuadPart = 0;
     if (!SetFilePointerEx(m_fileHandle, liDistanceToMove, &lpNewFilePointer, FILE_CURRENT)) {
+        ERRLOG("Set FilePointer failed, %d", GetLastError());
         return FAILED;
     }
     return lpNewFilePointer.QuadPart;
@@ -222,12 +223,12 @@ bool Win32FileSystemHandler::Rename(const std::string &oldName, const std::strin
 bool Win32FileSystemHandler::CopyFile(const std::string &srcName, const std::string &destName)
 {
     if (srcName.empty() || destName.empty()) {
-        printf("param invalid");
+        ERRLOG("param invalid");
         return false;
     }
 
     if (!std::filesystem::exists(std::filesystem::u8path(srcName))) {
-        printf("The old file or path: %s not exists.", srcName.c_str());
+        ERRLOG("The old file or path: %s not exists.", srcName.c_str());
         return false;
     }
 
@@ -258,7 +259,7 @@ bool Win32FileSystemHandler::IsRegularFile(const std::string &fileName)
 bool Win32FileSystemHandler::Remove(const std::string &fileName)
 {
     if (!Exists(fileName)) {
-        INFOLOG("removing file, but not exists. filename=[%s]", fileName.c_str());
+        WARNLOG("removing file, but not exists. filename=[%s]", fileName.c_str());
         return true;
     }
 

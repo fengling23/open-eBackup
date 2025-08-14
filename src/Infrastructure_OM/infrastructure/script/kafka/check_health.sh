@@ -63,7 +63,7 @@ function check_kafka_service() {
 }
 
 function check_kafka_cluster() {
-  # broker�Ƿ�ע�ᵽzk
+  # broker是否注册到zk
   broker_list=$(/usr/local/kafka/kafka-*/bin/zookeeper-shell.sh ${POD_IP}:2181 ls /brokers/ids | awk 'END {print}')
   broker_list_cleaned=$(echo $broker_list | tr -d '[]')
   if ! echo "$broker_list_cleaned" | grep -q "\b$NODE_NUMBER\b"; then
@@ -72,7 +72,7 @@ function check_kafka_cluster() {
     return 1
   fi
 
-  # broker�Ƿ���������
+  # broker是否正常运行
   /usr/local/kafka/kafka-*/bin/kafka-broker-api-versions.sh --bootstrap-server ${POD_IP}:9092 --command-config /opt/third_data/kafka/client.properties
   if [ $? -ne 0 ]; then
     echo "Kafka broker error."

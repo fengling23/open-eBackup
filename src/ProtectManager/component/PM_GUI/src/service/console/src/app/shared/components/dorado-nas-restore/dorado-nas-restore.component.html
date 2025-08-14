@@ -14,13 +14,13 @@
 <lv-form [formGroup]="formGroup" [lvLabelColon]="false" class="formGroup" lvKeepRequiredWidth>
     <ng-container *ngIf="!isNdmp && isOceanProtect && tapeCopy && restoreType !== restoreTypeEnum.FileRestore">
         <lv-form-item>
-        <lv-form-label>{{'protection_tape_all_restore_label' | i18n}}</lv-form-label>
-        <lv-form-control>
-            <lv-switch formControlName="isDirectRecovery"></lv-switch>
-        </lv-form-control>
+            <lv-form-label>{{'protection_tape_all_restore_label' | i18n}}</lv-form-label>
+            <lv-form-control>
+                <lv-switch formControlName="isDirectRecovery"></lv-switch>
+            </lv-form-control>
         </lv-form-item>
     </ng-container>
-    
+
     <lv-form-item>
         <lv-form-label>{{'protection_restore_to_label' | i18n}}</lv-form-label>
         <lv-form-control>
@@ -244,7 +244,7 @@
         <ng-container *ngIf="rowCopy.resource_sub_type === dataMap.Resource_Type.NASShare.value || isShowChannels">
             <lv-form-item>
                 <lv-form-label>{{ 'protection_channel_number_label' | i18n }}
-                    <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel" lvTooltipTheme="light"
+                    <i lv-icon="aui-icon-help" [lv-tooltip]="tipsLabel"
                         class="configform-constraint" lvColorState="true"></i>
                 </lv-form-label>
                 <lv-form-control [lvErrorTip]="channelsErrorTip">
@@ -319,27 +319,31 @@
             </lv-form-control>
         </lv-form-item>
     </ng-container>
-    <ng-container *ngIf="rowCopy.resource_sub_type === dataMap.Resource_Type.NASShare.value && restoreType === restoreTypeEnum.CommonRestore">
+    <ng-container
+        *ngIf="rowCopy.resource_sub_type === dataMap.Resource_Type.NASShare.value && restoreType === restoreTypeEnum.CommonRestore">
         <lv-form-item>
             <lv-form-label>
                 {{'protection_nas_file_restore_order_label' | i18n}}
-                <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_nas_file_restore_order_tip_label' | i18n}}" lvTooltipTheme="light"
-                        class="configform-constraint" lvColorState="true"></i>
+                <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_nas_file_restore_order_tip_label' | i18n}}"
+                     class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-switch formControlName="restoreOrder"></lv-switch>
             </lv-form-control>
         </lv-form-item>
-       <lv-form-item *ngIf="formGroup.value.restoreOrder">
-        <lv-form-label></lv-form-label>
-        <lv-form-control>
-            <lv-radio-group formControlName="orderBy">
-                <lv-group [lvGutter]="'20px'" lvDirection='vertical' class="mgt-8">
-                    <lv-radio [lvValue]="1">{{'protection_lexicographical_order_label' | i18n}}</lv-radio>
-                    <lv-radio [lvValue]="2">{{'protection_reverse_lexicographical_order_label' | i18n}}</lv-radio>
-                </lv-group>
+        <lv-form-item *ngIf="formGroup.value.restoreOrder">
+            <lv-form-label></lv-form-label>
+            <lv-form-control>
+                <lv-radio-group formControlName="orderBy">
+                    <lv-group [lvGutter]="'20px'" lvDirection='vertical' class="mgt-8">
+                        <lv-radio [lvValue]="1">{{'protection_lexicographical_order_label' | i18n}}</lv-radio>
+                        <lv-radio [lvValue]="2">{{'protection_reverse_lexicographical_order_label' | i18n}}</lv-radio>
+                    </lv-group>
                 </lv-radio-group>
-        </lv-form-control>
-       </lv-form-item>
+            </lv-form-control>
+        </lv-form-item>
+    </ng-container>
+    <ng-container *ngIf="rowCopy.resource_sub_type === dataMap.Resource_Type.NASShare.value">
+        <aui-control-file [formGroup]="formGroup" [resourceData]="rowCopy"></aui-control-file>
     </ng-container>
 </lv-form>

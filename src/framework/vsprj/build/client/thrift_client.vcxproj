@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7B89D814-8855-3891-A9A9-57989FD49A50}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.17763.0</WindowsTargetPlatformVersion>
+    <Keyword>Win32Proj</Keyword>
+    <Platform>x64</Platform>
+    <ProjectName>thrift_client</ProjectName>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\..\bin\bin\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">thrift_client.dir\Release\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">thrift_client</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\framework\inc\client;..\..\..\framework\inc\rpc;..\..\..\framework\inc\rpc;..\..\..\framework\inc\common;..\..\..\framework\inc\rpc\thriftservice;..\..\..\framework\inc\utils;..\..\..\framework\inc\rpc\certificateservice;..\..\..\framework\third_open_src\libevent_rel\include;..\..\..\framework\third_open_src\thrift_rel\include;..\..\..\framework\third_open_src\boost_rel\include;..\..\..\framework\inc\thrift_interface;..\..\..\framework\dep\agent_sdk\include;..\..\..\Module\src;..\..\..\Module\platform\kmc\include;..\..\..\Module\platform\securec\include;..\..\..\Module\open_src\jsoncpp\include;..\..\..\Module\open_src\thrift\.libs\include;..\..\..\Module\open_src\openssl\include;..\..\..\Module\open_src\thrift\lib\cpp\src;..\..\..\Module\open_src\boost\.libs\include;..\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <ExceptionHandling>
+      </ExceptionHandling>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>Disabled</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>NDEBUG;CMAKE_INTDIR="Release";thrift_client_EXPORTS;WIN32;__WINDOWS__;AGENT_DLL_EXPORTS;thrift_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <BrowseInformation>true</BrowseInformation>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>WIN32;NDEBUG;CMAKE_INTDIR=\"Release\";thrift_client_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\client;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc\thriftservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc\certificateservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\client;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\common;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc\thriftservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\client\..\..\inc\rpc\certificateservice;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\log\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\json\..\..\open_src\jsoncpp\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\config_reader\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\Module\src\common\..\..\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\libevent_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\thrift_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\third_open_src\boost_rel\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\thrift_interface\..\..\inc\thrift_interface;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\dep\agent_sdk\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\kmc\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\platform\securec\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\thrift\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\boost\.libs\include;D:\code\AppPlugin_NAS\1\AppPlugins_NAS\framework\src\..\..\Module\open_src\libevent\.libs\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Link>
+      <AdditionalDependencies>libthrift.lib;libthriftnb.lib;thrift_interface.lib;utils.lib;agentsdk.lib;config_reader_util.lib;common_util.lib;log_util.lib;securec.lib;servicefactory_obj.lib;rpc.lib;libssl.lib;libcrypto.lib;libevent.lib;libevent_core.lib;libevent_extras.lib;Iphlpapi.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\..\Module\open_src\all_libs;..\..\bin\bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImportLibrary>..\..\bin\bin\thrift_client.lib</ImportLibrary>
+      <ProgramDataBaseFile>$(OutDir)$(TargetName).pdb</ProgramDataBaseFile>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\utils\utils.vcxproj">
+      <Project>{2937d1f5-ef36-3751-9270-006a07fa1f83}</Project>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\ZERO_CHECK.vcxproj">
+      <Project>{C54C84AC-7C50-3B61-B5FA-2B40308D8D96}</Project>
+      <Name>ZERO_CHECK</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </ProjectReference>
+    <ProjectReference Include="D:\code\AppPlugin_NAS\winNAS_Plugins\build\thrift_interface\thrift_interface.vcxproj">
+      <Project>{C1273D6C-5CA7-3C9E-9E8E-D6E5518B64A7}</Project>
+      <Name>thrift_interface</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\rpc\rpc.vcxproj">
+      <Project>{A49AF9A7-CBF4-43D7-A994-38EC56152DC5}</Project>
+      <Name>rpc</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\framework\src\client\ClientInvoke.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

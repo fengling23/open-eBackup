@@ -167,14 +167,6 @@ mp_int32 ChgHostSN::ChownHostSn(mp_string& strInput)
 
     return MP_SUCCESS;
 #else
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strInput + "\" /E /R Users > c:\\nul";
-
-    mp_int32 iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_ERROR, "cacls hostsn file failed %d.", iRet);
-        CMpFile::DelFile(strInput);
-        return iRet;
-    }
 
     return MP_SUCCESS;
 #endif

@@ -42,7 +42,7 @@
         {{ (formGroup.get('deviceType').value === dataMap.poolStorageDeviceType.Server.value?'common_disk_label'
         :'common_storage_pool_label' )| i18n }}
         <i lv-icon="aui-icon-help" lv-tooltip="{{'system_backup_storage_unit_server_disk_tip_label' | i18n}}"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState='true'
+           class="configform-constraint" lvColorState='true'
           *ngIf="formGroup.get('deviceType').value === dataMap.poolStorageDeviceType.Server.value"></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="portErrorTip">
@@ -62,7 +62,7 @@
     <lv-form-item>
       <lv-form-label lvRequired>
         {{ 'common_alarm_threshold_label' | i18n }}
-        <i lv-icon="aui-icon-help" lv-tooltip="{{thresholdTipLabel}}" lvTooltipTheme="light" class="operation-help-icon" lvColorState='true'></i>
+        <i lv-icon="aui-icon-help" lv-tooltip="{{thresholdTipLabel}}"  class="operation-help-icon" lvColorState='true'></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="thresholdErrorTip">
         <input lv-input type="text" formControlName="threshold" />

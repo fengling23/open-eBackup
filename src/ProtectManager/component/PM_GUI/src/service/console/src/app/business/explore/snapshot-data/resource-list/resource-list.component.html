@@ -41,11 +41,11 @@
                 <th rowspan="2" width="144px" lvShowCustom>
                     {{ 'common_operation_label' | i18n }}
                     <i lv-icon="aui-icon-help" lv-tooltip="{{'common_cyberengine_worm_disrestore_label' | i18n}}"
-                        lvTooltipPosition="rightTop" lvTooltipTheme="light"
+                        lvTooltipPosition="rightTop"
                         class="operation-help-icon" lvColorState='true'></i>
                     <div lvCustom>
                         <i lv-icon="lv-icon-col-setting" #colPopover="lvPopover" lv-popover
-                            lvPopoverPosition="bottomRight" [lvPopoverContent]="colHideTpl" lvPopoverTheme="light"
+                            lvPopoverPosition="bottomRight" [lvPopoverContent]="colHideTpl"
                             lvPopoverTrigger="click" style="cursor: pointer;">
                         </i>
                     </div>
@@ -63,23 +63,23 @@
                                     {{col.label}}
                                     <div lvCustom *ngIf="col.key === 'added_file_count'" class="resource-sla-help">
                                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_add_file_label' | i18n}}"
-                                            lvTooltipTheme="light" class="configform-constraint"
+                                             class="configform-constraint"
                                             lvColorState='true'></i>
                                     </div>
                                     <div lvCustom *ngIf="col.key === 'changed_file_count'" class="resource-sla-help">
                                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_modify_file_label' | i18n}}"
-                                            lvTooltipTheme="light" class="configform-constraint"
+                                             class="configform-constraint"
                                             lvColorState='true'></i>
                                     </div>
                                     <div lvCustom *ngIf="col.key === 'deleted_file_count'" class="resource-sla-help">
                                         <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_delete_file_label' | i18n}}"
-                                            lvTooltipTheme="light" class="configform-constraint"
+                                             class="configform-constraint"
                                             lvColorState='true'></i>
                                     </div>
                                     <div lvCustom *ngIf="col.key === 'infected_file_count'" class="resource-sla-help">
                                         <i lv-icon="aui-icon-help"
                                             lv-tooltip="{{'explore_infected_file_help_label' | i18n}}"
-                                            lvTooltipTheme="light" class="configform-constraint"
+                                             class="configform-constraint"
                                             lvColorState='true'></i>
                                     </div>
                                 </span>

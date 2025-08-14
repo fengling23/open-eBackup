@@ -461,4 +461,14 @@ public interface ProtectedResourceMapper extends BaseMapper<ProtectedResourcePo>
      */
     @Select(RESOURCE_BY_UUIDS_SQL)
     List<ProtectedResourcePo> listResourceByUuid(@Param("ids") List<String> uuids);
+
+    /**
+     * 更新资源列表的用户id
+     *
+     * @param userId 用户id
+     * @param userName 用户名称
+     * @param resourceIdList 资源id列表
+     */
+    void updateResourceUserId(@Param("userId") String userId, @Param("userName") String userName,
+        @Param("resourceIdList") List<String> resourceIdList);
 }

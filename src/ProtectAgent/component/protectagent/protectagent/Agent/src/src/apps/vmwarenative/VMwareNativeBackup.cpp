@@ -34,7 +34,6 @@
 #include "apps/vmwarenative/VMwareNativeBackupOpenDiskTask.h"
 #include "apps/vmwarenative/VMwareNativeBackupCloseDiskTask.h"
 #include "apps/vmwarenative/VMwareNativePrepareAfsBitmapTask.h"
-#include "apps/vmwarenative/VmfsHandler.h"
 #include "apps/vmwarenative/StorageLayerNas.h"
 #include "common/Path.h"
 #include "common/File.h"
@@ -454,6 +453,7 @@ mp_int32 VMwareNativeBackup::BackupDataBlocks(
     // find task in taskmanager
     Task *pTask = NULL;
     TaskManager::GetInstance()->FindTask(taskId, pTask);
+    // 首次启动备份任务，异步拉起任务执行线程，该dpp命令不向DME返回执行错误码，通过下一条查询命令检查检查结果
     if (pTask == NULL) {
         ERRLOG("Backup task[%s] does not exist, will start it.", taskId.c_str());
         if (MP_SUCCESS != CreateTask<VMwareNativeVmBackupTask>(msgBody, connIp, connPort, taskId)) {
@@ -480,6 +480,13 @@ mp_int32 VMwareNativeBackup::BackupDataBlocks(
     }
     INFOLOG("Exit BackupDataBlocks...");
     return MP_SUCCESS;
+}
+
+mp_bool VMwareNativeBackup::DPRestartRecently()
+{
+    // 内存无记录场景检查所有版本dp进程
+    mp_string CurrentVddkVersion = "";
+    return DPRestartCheck(CurrentVddkVersion);
 }
 
 mp_bool VMwareNativeBackup::AgentRestartRecently()
@@ -587,7 +594,7 @@ mp_int32 VMwareNativeBackup::QueryDataBlockBackupProgress(
     Task *pTask = NULL;
     TaskManager::GetInstance()->FindTask(taskId, pTask);
     if (pTask == NULL) {
-        if (AgentRestartRecently()) {
+        if (AgentRestartRecently() || DPRestartRecently()) {
             WARNLOG("Backup task[%s] will retry.", taskId.c_str());
             return ERROR_VM_PROCESS_RESTART_NEED_RETRY;
         }
@@ -998,87 +1005,6 @@ mp_int32 VMwareNativeBackup::CleanupResources(
     INFOLOG("Start vmware native cleanup task[%s].", taskId.c_str());
     Json::Value respMsg;
     return RunSyncTask<VMwareNativeBackupCleanupTask>(msgBody, taskId, respMsg);
-}
-
-mp_int32 VMwareNativeBackup::VmfsCheckTool(const mp_string &msgBody, mp_string &taskId)
-{
-    INFOLOG("Enter VmfsCheckTool...");
-    Json::Value jsonMsgBody;
-    mp_int32 iRet = GetTaskId(msgBody, jsonMsgBody, taskId);
-    if (iRet != MP_SUCCESS) {
-        ERRLOG("Unabel to get VmfsCheckTool task id '%s' from request message body, iRet=%d.", taskId.c_str(), iRet);
-        return iRet;
-    }
-    VmfsHandler vhObj;
-    return vhObj.CheckTool();
-}
-
-mp_int32 VMwareNativeBackup::VmfsMount(const mp_string &msgBody, mp_string &taskId, Json::Value &respBody)
-{
-    INFOLOG("Enter VmfsMount...");
-    Json::Value jsonMsgBody;
-    mp_int32 iRet = GetTaskId(msgBody, jsonMsgBody, taskId);
-    if (iRet != MP_SUCCESS) {
-        ERRLOG("Unabel to get VmfsMount task id '%s' from request message body, iRet=%d.", taskId.c_str(), iRet);
-        return iRet;
-    }
-    if (!jsonMsgBody.isObject() || !jsonMsgBody.isMember(PARAM_KEY_VOLUME_WWN)) {
-        ERRLOG("The request message has no key: '%s', task id '%s'.", PARAM_KEY_VOLUME_WWN.c_str(), taskId.c_str());
-        return MP_FAILED;
-    }
-    std::vector<mp_string> inputWwnVec;
-    CJsonUtils::GetJsonArrayString(jsonMsgBody, PARAM_KEY_VOLUME_WWN, inputWwnVec);
-    std::set<mp_string> inputWwnSet(inputWwnVec.begin(), inputWwnVec.end()); // 去重
-    std::vector<mp_string> inputWwn(inputWwnSet.begin(), inputWwnSet.end());
-    if (inputWwn.size() > MAX_VMFS_MOUNT_NUM) {
-        ERRLOG("VmfsMount task[%s] too many to mount. max num is %d, current num is %d!",
-            taskId.c_str(), MAX_VMFS_MOUNT_NUM, inputWwn.size());
-        return MP_FAILED;
-    }
-    mp_string mntPth = "";
-    VmfsHandler vhObj;
-    iRet = vhObj.Mount(inputWwn, mntPth);
-    if (iRet != MP_SUCCESS) {
-        ERRLOG("VmfsMount task[%s] failed. ", taskId.c_str());
-        return MP_FAILED;
-    }
-    respBody[PARAM_KEY_VMFS_MOUNT_POINT] = mntPth;
-    return MP_SUCCESS;
-}
-
-mp_int32 VMwareNativeBackup::VmfsUmount(const mp_string &msgBody, mp_string &taskId)
-{
-    INFOLOG("Enter VmfsUmount...");
-    Json::Value jsonMsgBody;
-    mp_int32 iRet = GetTaskId(msgBody, jsonMsgBody, taskId);
-    if (iRet != MP_SUCCESS) {
-        ERRLOG("Unabel to get VmfsUmount task id '%s' from request message body, iRet=%d.", taskId.c_str(), iRet);
-        return iRet;
-    }
-    if (!jsonMsgBody.isObject() || !jsonMsgBody.isMember(PARAM_KEY_VMFS_MOUNT_PATH)) {
-        ERRLOG("The request message has no key: '%s', task id '%s'.",
-            PARAM_KEY_VMFS_MOUNT_PATH.c_str(), taskId.c_str());
-        return MP_FAILED;
-    }
-    std::vector<mp_string> inputMntPath;
-    CJsonUtils::GetJsonArrayString(jsonMsgBody, PARAM_KEY_VMFS_MOUNT_PATH, inputMntPath);
-    std::set<mp_string> inputPathSet(inputMntPath.begin(), inputMntPath.end());
-    std::vector<mp_string> inputPathVec(inputPathSet.begin(), inputPathSet.end());
-    if (inputPathVec.size() > MAX_VMFS_MOUNT_NUM) {
-        ERRLOG("VmfsUmount task[%s] too many to umount. max num is %d, current num is %d!",
-            taskId.c_str(), MAX_VMFS_MOUNT_NUM, inputPathVec.size());
-        return MP_FAILED;
-    }
-    mp_int32 retValue = MP_SUCCESS;
-    VmfsHandler vhObj;
-    for (const auto &iter : inputPathVec) {
-        iRet = vhObj.Umount(iter);
-        if (iRet != MP_SUCCESS) {
-            ERRLOG("VmfsUmount task[%s] failed. umount path is %s ", taskId.c_str(), iter);
-            retValue = MP_FAILED;
-        }
-    }
-    return retValue;
 }
 
 mp_int32 VMwareNativeBackup::GetStorageLayerNasMountParams(const Json::Value &jsonMsgBody,

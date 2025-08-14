@@ -27,6 +27,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -118,6 +119,8 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
   storageDeviceTpl: TemplateRef<any>;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -320,6 +323,23 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
               this.selectionData = [];
               this.dataTable.setSelections([]);
             });
+        }
+      },
+      modifyUser: {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        displayCheck: ([data]) => {
+          return data.subType === DataMap.Resource_Type.NASShare.value;
+        },
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
         }
       },
       recovery: {
@@ -609,6 +629,17 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
         extendParameter: [DataMap.Resource_Type.GaussDB_T.value]
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label'),
+        extendParameter: [DataMap.Resource_Type.GaussDB_T.value]
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label'),
+        extendParameter: [DataMap.Resource_Type.GaussDB_T.value]
+      },
+      {
         key: 'version',
         name: this.i18n.get('common_version_label'),
         filter: {
@@ -709,6 +740,13 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
           DataMap.Resource_Type.NASShare.value,
           DataMap.Resource_Type.GaussDB_T.value
         ]
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
+        extendParameter: [DataMap.Resource_Type.NASShare.value]
       },
       {
         key: 'labelList',
@@ -1010,6 +1048,12 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };
 
+    if (includes([DataMap.Resource_Type.GaussDB_T.value], this.subType)) {
+      assign(params, {
+        queryDependency: true
+      });
+    }
+
     const defaultConditions = {
       subType:
         this.subType === DataMap.Resource_Type.GaussDB_T.value
@@ -1089,6 +1133,11 @@ export class NasSharedComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            if (
+              includes([DataMap.Resource_Type.GaussDB_T.value], this.subType)
+            ) {
+              extendCustomAgent(item);
+            }
           });
           return res;
         })

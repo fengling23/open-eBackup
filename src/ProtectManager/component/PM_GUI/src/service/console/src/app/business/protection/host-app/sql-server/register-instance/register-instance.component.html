@@ -33,7 +33,7 @@
     <lv-form-label lvRequired>
       {{ 'protection_sql_server_service_name_label' | i18n }}
       <i lv-icon="aui-icon-help" [lv-tooltip]="nameTooltipTpl" lvTooltipClassName="sql-server-name-tooltip"
-        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+         class="configform-constraint" lvColorState="true"></i>
       <ng-template #nameTooltipTpl>
         <div innerHTML="{{'protection_sqlserver_service_name_tips_label'|i18n}}" class="name-tooltip"></div>
       </ng-template>
@@ -46,7 +46,7 @@
     <lv-form-label lvRequired>
       {{ 'protection_sql_server_instance_name_label' | i18n }}
       <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sqlserver_instance_name_tips_label' | i18n }}"
-        lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+         class="configform-constraint" lvColorState="true"></i>
     </lv-form-label>
     <lv-form-control [lvErrorTip]="nameErrorTip">
       <input lv-input type="text" formControlName="name" />
@@ -98,7 +98,7 @@
       <lv-form-label lvRequired>
         {{ 'system_servers_label' | i18n }}
         <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_sqlserver_cluster_instance_limit_label' | i18n }}"
-          lvTooltipTheme="light" class="configform-constraint" lvColorState="true"></i>
+           class="configform-constraint" lvColorState="true"></i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
         <lv-select [lvOptions]="nodeOptions" formControlName="node" lvValueKey="value" lvMode="multiple" lvShowFilter

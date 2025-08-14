@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, Input, OnInit } from '@angular/core';
 import {
   allAppType,
@@ -70,10 +70,9 @@ export class ResourceSetDetailComponent implements OnInit {
     SLA: 'SLA',
     QOS: this.i18n.get('common_limit_rate_policy_label'),
     AIR_GAP: 'Air Gap',
-    PREVENT_EXTORTION_AND_WORM:
-      this.i18n.get('deploy_type') === DataMap.Deploy_Type.x3000.value
-        ? this.i18n.get('common_worm_policy_label')
-        : this.i18n.get('common_anti_policy_label'),
+    PREVENT_EXTORTION_AND_WORM: this.appUtilsService.isX3000
+      ? this.i18n.get('common_worm_policy_label')
+      : this.i18n.get('common_anti_policy_label'),
     REPORT: this.i18n.get('common_report_label'),
     LIVE_MOUNT_POLICY: this.i18n.get('common_mount_update_policy_label')
   };

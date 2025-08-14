@@ -77,14 +77,15 @@ version_dict = {
               "1.6.RC2.SPC"],
     "1.3.0.SPC": ["1.5.0", "1.5.RC1", "1.5.0.SPC", "1.6.0", "1.6.RC1", "1.6.0.SPC", "1.6.RC2", "1.6.RC1.SPC",
                   "1.6.RC2.SPC"],
-    "1.5.RC1": ["1.5.0", "1.6.RC2.SPC"],
+    "1.5.RC1": ["1.5.0", "1.6.RC2.SPC", "1.6.0.SPC"],
     "1.5.0": ["1.5.0.SPC", "1.6.0", "1.6.RC1", "1.6.0.SPC", "1.6.RC2", "1.6.RC1.SPC", "1.6.RC2.SPC"],
     "1.5.0.SPC": ["1.6.0", "1.6.RC1", "1.6.0.SPC", "1.6.RC2", "1.6.RC1.SPC", "1.6.RC2.SPC"],
-    "1.6.RC1": ["1.6.RC2", "1.6.0", "1.6.RC1.SPC", "1.6.RC2.SPC"],
-    "1.6.RC1.SPC": ["1.6.RC2", "1.6.0", "1.6.RC2.SPC"],
-    "1.6.RC2": ["1.6.0", "1.6.RC2.SPC", "1.6.RC1.SPC"],
-    "1.6.RC2.SPC": ["1.6.0"],
+    "1.6.RC1": ["1.6.RC2", "1.6.0", "1.6.RC1.SPC", "1.6.RC2.SPC", "1.6.0.SPC"],
+    "1.6.RC1.SPC": ["1.6.RC2", "1.6.0", "1.6.RC2.SPC", "1.6.0.SPC"],
+    "1.6.RC2": ["1.6.0", "1.6.RC2.SPC", "1.6.RC1.SPC", "1.6.0.SPC", "1.0.6"],
+    "1.6.RC2.SPC": ["1.6.0", "1.6.0.SPC"],
     "1.6.0": ["1.6.0.SPC"],
+    "1.0": ["1.0.6"],
 }
 
 
@@ -357,11 +358,34 @@ def compare_regexps(rex, compare_str) -> bool:
         return False
 
 
+def get_all_agent_uuids_from_db(session: Session):
+    """
+    从数据库中获取所有agent的UUID列表
+    :param session: 数据库session
+    :return: agent的UUID列表
+    """
+    agent_sub_type_list = [ResourceSubTypeEnum.DBBackupAgent.value, ResourceSubTypeEnum.VMBackupAgent.value,
+                          ResourceSubTypeEnum.ABBackupClient.value, ResourceSubTypeEnum.DWSBackupAgent.value,
+                          ResourceSubTypeEnum.UBackupAgent.value, ResourceSubTypeEnum.PROTECT_AGENT.value,
+                          ResourceSubTypeEnum.S_BACKUP_AGENT.value]
+    try:
+        uuids = session.query(ResourceTable.uuid).filter(EnvironmentTable.sub_type.in_(agent_sub_type_list)).filter(
+            EnvironmentTable.type == ResourceTypeEnum.Host.value).all()
+        return [uuid[0] for uuid in uuids]
+    except Exception as e:
+        log.debug(f"Error while querying agent UUIDs: {e}")
+        return []
+
+
 def get_can_update_agent_host(session: Session, uuids):
     """
     :param session: 数据库session
     :return:
     """
+    # 如果传入的uuids为None，则从数据库中查出所有uuid
+    if "-1" in uuids:
+        log.debug(f"Check whether all agents can be updated")
+        uuids = get_all_agent_uuids_from_db(session)
     # 查接口获取最新的版本号,只有一个dict元素
     agents = query_can_update_agent_versions()  # list(dict)
     agent_version = agents[CommonConstants.NEW_AGENT_PACKAGE_INFO_LENTH]  # dict

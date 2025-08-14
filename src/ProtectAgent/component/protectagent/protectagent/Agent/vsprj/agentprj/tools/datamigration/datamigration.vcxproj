@@ -189,7 +189,7 @@
       <OptimizeReferences>
       </OptimizeReferences>
       <AdditionalLibraryDirectories>..\..\..\..\bin\;..\..\..\..\open_src\openssl\out32</AdditionalLibraryDirectories>
-      <AdditionalDependencies>alarm.lib;libcommon.lib;libsecurecom.lib;libsdp.lib;tinyxml.lib;securec.lib;snmp.lib;sqlite.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>alarm.lib;libcommon.lib;libsecurecom.lib;libsdp.lib;tinyxml.lib;snmp.lib;sqlite.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

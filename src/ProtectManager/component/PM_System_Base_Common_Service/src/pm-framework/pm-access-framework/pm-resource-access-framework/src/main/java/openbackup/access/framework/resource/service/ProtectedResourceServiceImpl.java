@@ -41,6 +41,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.google.common.collect.ImmutableList;
 
+import io.jsonwebtoken.lang.Strings;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.client.AntiRansomwareDeviceApi;
@@ -59,6 +60,7 @@ import openbackup.access.framework.resource.persistence.model.ProtectedResourceP
 import openbackup.access.framework.resource.persistence.model.ResourceGroupMemberPo;
 import openbackup.access.framework.resource.persistence.model.ResourceGroupPo;
 import openbackup.access.framework.resource.persistence.model.ResourceRepositoryQueryParams;
+import openbackup.access.framework.resource.service.lock.ResourceDistributedLockService;
 import openbackup.access.framework.resource.service.proxy.ProxyFactory;
 import openbackup.access.framework.resource.util.ResourceConstant;
 import openbackup.access.framework.resource.util.ResourceFilterUtil;
@@ -103,6 +105,7 @@ import openbackup.data.protection.access.provider.sdk.resourcegroup.dto.Resource
 import openbackup.system.base.common.aspect.OperationLogService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.CommonOperationCode;
+import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.ErrorCodeConstant;
 import openbackup.system.base.common.constants.FaultEnum;
 import openbackup.system.base.common.constants.LegoInternalEvent;
@@ -125,6 +128,7 @@ import openbackup.system.base.pack.lock.Lock;
 import openbackup.system.base.pack.lock.LockService;
 import openbackup.system.base.query.SessionService;
 import openbackup.system.base.sdk.auth.UserInnerResponse;
+import openbackup.system.base.sdk.common.model.UuidObject;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -144,6 +148,7 @@ import openbackup.system.base.sdk.resource.model.ProtectionResourceDto;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
 import openbackup.system.base.sdk.resource.model.UpdateCopyUserObjectReq;
+import openbackup.system.base.sdk.resource.model.ResourceUserObjectReq;
 import openbackup.system.base.sdk.user.enums.ResourceSetTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.hostagent.AgentQueryService;
@@ -237,6 +242,8 @@ public class ProtectedResourceServiceImpl implements ResourceService {
 
     private static final String AGENTS = "agents";
 
+    private static final String CHILDREN = "children";
+
     private static final String SNAP_DELETE_SPEED = "snap_delete_speed";
 
     private static final String IS_CONSISTENT = "is_consistent";
@@ -296,6 +303,31 @@ public class ProtectedResourceServiceImpl implements ResourceService {
     private static final String REDUCE = "reduce";
 
     private static final String DATA_SIZE_DEFAULT_VALUE = "0";
+
+    /**
+     * 资源扩展字段中用于前端展示资源关联的agent
+     */
+    private static final String RES_AGENTS = "resAgents";
+
+    /**
+     * 资源扩展字段中用于前端展示资源关联的children
+     */
+    private static final String RES_CHILDREN = "resChildren";
+
+    /**
+     * 资源扩展字段中用于前端展示资源关联的clusterAgent
+     */
+    private static final String CLUSTER_AGENT = "clusterAgent";
+
+    /**
+     * 资源扩展字段中用于前端展示资源关联的clusterAgent
+     */
+    private static final String CLIENT_AGENTS = "clientAgents";
+
+    /**
+     * 资源扩展字段中用于前端展示资源关联的clusterAgent
+     */
+    private static final String SERVER_AGENTS = "serverAgents";
 
     @Value("${MAX_RESOURCE_NUM:20000}")
     private int maxResourceNum;
@@ -366,6 +398,10 @@ public class ProtectedResourceServiceImpl implements ResourceService {
 
     @Autowired
     private OperationLogService operationLogService;
+
+    @Autowired
+    private ResourceDistributedLockService distributedLockService;
+
 
     @Autowired
     public void setJobScheduleService(JobScheduleService jobScheduleService) {
@@ -1464,7 +1500,25 @@ public class ProtectedResourceServiceImpl implements ResourceService {
             sendResourceInfosToDee(protectedResourceList, resourceId);
         }
         // 批量新增
-        return upsertResources(protectedResourceList, resource, timer);
+        List<String> result = upsertResources(protectedResourceList, resource, timer);
+        scanPostHandle(resource, protectedResourceList, resourceId);
+        return result;
+    }
+
+    private void scanPostHandle(ProtectedResource resource, List<ProtectedResource> protectedResourceList,
+                                String resourceId) {
+        try {
+            if (resource instanceof ProtectedEnvironment) {
+                EnvironmentProvider provider = providerManager.findProvider(EnvironmentProvider.class,
+                        resource.getSubType());
+                provider.scanPostHandle((ProtectedEnvironment) resource, protectedResourceList);
+            } else {
+                log.info("Scan post handle failed, resourceId: {}, reason: resource is not environment type",
+                        resourceId);
+            }
+        } catch (Exception e) {
+            log.error("Scan post handle failed, resourceId: {}", resourceId, ExceptionUtil.getErrorMessage(e));
+        }
     }
 
     private Timer setTimer(String resourceId) {
@@ -2139,7 +2193,39 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         if (context.isShouldQueryDependency()) {
             resources.forEach(this::supplyDependency);
         }
+        if (context.isShouldQueryAgents()) {
+            resources.forEach(this::supplyAgents);
+        }
         return new PageListResponse<>((int) data.getTotal(), data.getItems());
+    }
+
+    private void supplyAgents(ProtectedResource protectedResource) {
+        String rootUuid = protectedResource.getRootUuid();
+        String uuid = protectedResource.getUuid();
+        if (StringUtils.equals(rootUuid, uuid)) {
+            // 集群资源，跳过处理
+            return;
+        }
+        getBasicResourceById(false, false, rootUuid).ifPresent(res -> {
+            supplyDependency(res);
+            List<ProtectedResource> objects = new ArrayList<>();
+            List<ProtectedResource> childrens = new ArrayList<>();
+            List<ProtectedResource> clusterAgents = new ArrayList<>();
+            List<ProtectedResource> clientAgents = new ArrayList<>();
+            List<ProtectedResource> serverAgents = new ArrayList<>();
+            if (!VerifyUtil.isEmpty(res.getDependencies())) {
+                objects = res.getDependencies().getOrDefault(AGENTS, objects);
+                childrens = res.getDependencies().getOrDefault(CHILDREN, childrens);
+                clusterAgents = res.getDependencies().getOrDefault(CLUSTER_AGENT, clusterAgents);
+                clientAgents = res.getDependencies().getOrDefault(CLIENT_AGENTS, clientAgents);
+                serverAgents = res.getDependencies().getOrDefault(SERVER_AGENTS, serverAgents);
+            }
+            protectedResource.setExtendInfoByKey(RES_AGENTS, JSONObject.writeValueAsString(objects));
+            protectedResource.setExtendInfoByKey(RES_CHILDREN, JSONObject.writeValueAsString(childrens));
+            protectedResource.setExtendInfoByKey(CLUSTER_AGENT, JSONObject.writeValueAsString(clusterAgents));
+            protectedResource.setExtendInfoByKey(CLIENT_AGENTS, JSONObject.writeValueAsString(clientAgents));
+            protectedResource.setExtendInfoByKey(SERVER_AGENTS, JSONObject.writeValueAsString(serverAgents));
+        });
     }
 
     /**
@@ -2674,6 +2760,11 @@ public class ProtectedResourceServiceImpl implements ResourceService {
 
     @Override
     public boolean checkEnvScanTaskIsRunning(String resId) {
+        return queryRunningScanTask(resId).isPresent();
+    }
+
+    @Override
+    public Optional<JobBo> queryRunningScanTask(String resId) {
         QueryJobRequest request = new QueryJobRequest();
         request.setSourceId(resId);
         request.setTypes(
@@ -2682,8 +2773,8 @@ public class ProtectedResourceServiceImpl implements ResourceService {
                 .collect(Collectors.toList()));
         PagingParamRequest pagingParamRequest = new PagingParamRequest();
         SortingParamRequest sortingParamRequest = new SortingParamRequest();
-        int size = jobService.queryJobs(request, pagingParamRequest, sortingParamRequest).getRecords().size();
-        return size > 0;
+        List<JobBo> records = jobService.queryJobs(request, pagingParamRequest, sortingParamRequest).getRecords();
+        return records.isEmpty() ? Optional.empty() : Optional.of(records.get(0));
     }
 
     @AllArgsConstructor
@@ -3195,6 +3286,39 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         updateCopyUserExceptHcs(userInfo, copyListParams);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateResourceUser(ResourceUserObjectReq resourceUserObjectReq) {
+        if (!VerifyUtil.isEmpty(resourceUserObjectReq.getUserId()) && !userService.isDPAdminAndCustomizedUser(
+            resourceUserObjectReq.getUserId())) {
+            log.error("Only the data protection administrator can update the user to which the resource belongs.");
+            throw new LegoCheckedException(CommonErrorCode.USER_NOT_DP_ADMIN,
+                "The user not data protection administrator");
+        }
+        UserInnerResponse userInfo = null;
+        if (!VerifyUtil.isEmpty(resourceUserObjectReq.getUserId())) {
+            userInfo = userService.getUserInfoByUserId(resourceUserObjectReq.getUserId());
+            if (VerifyUtil.isEmpty(userInfo)) {
+                log.error("User info not OBJ_NOT_EXIST. userId: {}", resourceUserObjectReq.getUserId());
+                throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "User not exist");
+            }
+        }
+        Set<String> relatedIdSet = queryRelatedResourceUuids(resourceUserObjectReq.getResourceId(), new String[]{});
+        List<String> relatedIdList = new ArrayList<>(relatedIdSet);
+        if (VerifyUtil.isEmpty(relatedIdList)) {
+            log.info("RelatedIdList is empty, not allow update userId");
+            return;
+        }
+        // 更新资源集和域信息
+        resourceSetApi.updateResourceDomainRelations(resourceUserObjectReq.getResourceId(), relatedIdList,
+            resourceUserObjectReq);
+
+        //  更新资源的用户id
+        protectedResourceMapper.updateResourceUserId(resourceUserObjectReq.getUserId(),
+            VerifyUtil.isEmpty(userInfo) ? Strings.EMPTY : userInfo.getUserName(), relatedIdList);
+    }
+
+
     private CopyListParams buildCopyListParams(UpdateCopyUserObjectReq updateCopyUserObjectReq) {
         CopyListParams copyListParams = new CopyListParams();
         copyListParams.setArchiveCopies(
@@ -3366,5 +3490,64 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         domainResourceObjectEntity.setType(type);
         domainResourceObjectEntity.setScopeModule(scopeModule);
         return domainResourceObjectEntity;
+    }
+
+    @Override
+    public void updateRes(String resourceId, ProtectedResource resource) {
+        if (resource == null) {
+            return;
+        }
+        ProtectedResource content = new ProtectedResource();
+        content.setUuid(resourceId);
+        content.setName(resource.getName());
+        content.setAuth(resource.getAuth());
+        content.setExtendInfo(resource.getExtendInfo());
+        List<ProtectedResource> oldResources = resourceService.query(0, 1, Collections.singletonMap("uuid", resourceId))
+                .getRecords();
+        if (oldResources.isEmpty()) {
+            throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST);
+        }
+        if (oldResources.size() > 1) {
+            throw new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR);
+        }
+        ProtectedResource oldResource = oldResources.get(0);
+        content.setSubType(oldResource.getSubType());
+
+        if (content.getName() != null && !Objects.equals(oldResource.getName(), content.getName())) {
+            checkDuplicatedName(content,
+                    Collections.singletonMap("uuid", Arrays.asList(Collections.singletonList("!="), resourceId)));
+        }
+        content.setDependencies(resource.getDependencies());
+        ResourceUtil.supplySourceTypeWhenUuidNull(content, ResourceConstants.SOURCE_TYPE_REGISTER);
+        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_RESOURCE_LOCK,
+                oldResource.getUuid());
+        distributedLockService.tryLockAndRun(lockKey, content, (res) ->
+                resourceService.update(new ProtectedResource[]{res}));
+    }
+
+    @Override
+    public UuidObject createRes(ProtectedResource resource) {
+        checkDuplicatedName(resource, Collections.emptyMap());
+        ResourceUtil.supplySourceTypeWhenUuidNull(resource, ResourceConstants.SOURCE_TYPE_REGISTER);
+        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_RESOURCE_LOCK, resource);
+        String[] uuids = (String[]) distributedLockService.tryLockAndGet(lockKey, resource, (res) ->
+                resourceService.create(new ProtectedResource[]{res}, true));
+        return new UuidObject(uuids[0]);
+    }
+
+    private void checkDuplicatedName(ProtectedResource resource, Map<String, Object> filter) {
+        ResourceProvider resourceProvider = providerManager.findProvider(ResourceProvider.class, resource, null);
+        if (resourceProvider != null && !resourceProvider.getResourceFeature().isShouldCheckResourceNameDuplicate()) {
+            return;
+        }
+        JSONObject json = new JSONObject().set("name", resource.getName()).set("subType", resource.getSubType());
+        Map<String, Object> condition = json.toMap(Object.class);
+        condition.putAll(filter);
+        PageListResponse<ProtectedResource> response = sessionService.call(() -> resourceService.query(0, 1, condition),
+                Constants.Builtin.ROLE_SYS_ADMIN);
+        long count = response.getRecords().size();
+        if (count > 0) {
+            throw new LegoCheckedException(CommonErrorCode.DUPLICATE_NAME, "Duplicate resource name exists");
+        }
     }
 }

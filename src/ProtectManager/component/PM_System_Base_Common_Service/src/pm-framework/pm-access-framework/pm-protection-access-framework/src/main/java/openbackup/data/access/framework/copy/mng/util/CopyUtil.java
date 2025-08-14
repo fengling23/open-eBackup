@@ -12,9 +12,15 @@
 */
 package openbackup.data.access.framework.copy.mng.util;
 
+import com.huawei.oceanprotect.sla.sdk.dto.PolicyDto;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
+import openbackup.data.protection.access.provider.sdk.backup.PredefineBackupParameters;
 import openbackup.data.protection.access.provider.sdk.copy.CopyInfoBo;
+import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
@@ -265,5 +271,32 @@ public class CopyUtil {
             return Boolean.TRUE;
         }
         return Boolean.FALSE;
+    }
+
+    /**
+     * 判断副本是否预期开启源端重删
+     *
+     * @param copy 副本
+     * @return 是否要开启源端重删
+     */
+    public static boolean checkCopyDataTurboOn(Copy copy) {
+        JSONObject propertiesObj = JSONObject.fromObject(copy.getProperties());
+        if (propertiesObj.containsKey(CopyPropertiesKeyConstant.KEY_DATA_TURBO_ON)) {
+            return propertiesObj.getBoolean(CopyPropertiesKeyConstant.KEY_DATA_TURBO_ON, false);
+        }
+        JSONObject slaObj = JSONObject.fromObject(copy.getSlaProperties());
+        JSONArray policyList = slaObj.getJSONArray("policy_list");
+
+        if (policyList == null) {
+            return false;
+        }
+
+        List<PolicyDto> policyBos = JSONArray.toCollection(policyList, PolicyDto.class);
+
+        return policyBos.stream()
+            .anyMatch(policyDto -> Optional.ofNullable(policyDto.getExtParameters())
+                .map(param -> param.get(PredefineBackupParameters.SOURCE_DEDUPLICATION.getKey()))
+                .map(JsonNode::asBoolean)
+                .orElse(false));
     }
 }

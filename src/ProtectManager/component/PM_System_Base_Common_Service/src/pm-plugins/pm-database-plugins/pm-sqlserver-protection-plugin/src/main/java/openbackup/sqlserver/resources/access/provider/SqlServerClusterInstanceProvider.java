@@ -284,6 +284,23 @@ public class SqlServerClusterInstanceProvider implements ResourceProvider {
             throw new LegoCheckedException(SqlServerErrorCode.CHECK_CLUSTER_NUM_FAILED, "cluster nodes check error");
         }
         addMasterNodeForClusterNode(clusterInstance, checkResultList, hosts);
+
+        setVersion(clusterInstance, checkResultList);
+    }
+
+    private void setVersion(ProtectedResource clusterInstance, List<AgentBaseDto> checkResultList) {
+        Optional<AgentBaseDto> checkResult = checkResultList.stream()
+            .filter(e -> String.valueOf(SqlServerErrorCode.AGENT_RETURN_CODE_SUCCESS).equals(e.getErrorCode()))
+            .findFirst();
+        if (!checkResult.isPresent()) {
+            return;
+        }
+        AgentBaseDto agentBaseDto = checkResult.get();
+        JSONObject jsonObject = JSONObject.fromObject(agentBaseDto.getErrorMessage());
+        String version = jsonObject.getString(DatabaseConstants.VERSION);
+        if (StringUtils.isNotEmpty(version)) {
+            clusterInstance.setVersion(version);
+        }
     }
 
     private void addMasterNodeForClusterNode(ProtectedResource resource, List<AgentBaseDto> checkResultList,

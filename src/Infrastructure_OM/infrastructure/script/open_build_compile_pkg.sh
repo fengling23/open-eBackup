@@ -61,7 +61,6 @@ function down_package_from_cmc()
 
 function compile_kafka_package()
 {
-    msg_queue_version="${MS_IMAGE_TAG}"
     # kafka
     cd ${PACKAGE_PATH}
 
@@ -315,7 +314,6 @@ function compile_redis_package()
 
 function compile_sftp_package()
 {
-    sftp_version="${MS_IMAGE_TAG}"
     cd "${PACKAGE_PATH}"
     if [ -d "${SFTP_PATH}" ];then
         rm -rf "${SFTP_PATH}"
@@ -345,8 +343,8 @@ function compile_sftp_package()
     find "${SFTP_PATH}/package/src" -type d | xargs chmod 750
     find "${SFTP_PATH}/package/src" -type f | xargs chmod 640
     find "${SFTP_PATH}/package/src" -type f -name "*.py" | xargs chmod 550
-    tar -zcvf ${COMPILE_PATH}/sftp-${sftp_version}.tar.gz sftp/
-    cp -rf ${COMPILE_PATH}/sftp-${sftp_version}.tar.gz ${BIN_PATH}
+    tar -zcvf ${COMPILE_PATH}/sftp.tar.gz sftp/
+    cp -rf ${COMPILE_PATH}/sftp.tar.gz ${BIN_PATH}
 }
 
 function compile_package()

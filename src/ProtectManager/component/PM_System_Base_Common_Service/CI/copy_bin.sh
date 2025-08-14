@@ -20,6 +20,26 @@ function copy_bin(){
     echo "=========== Start copy bin ==========="
     # 拷贝文件
     cp -rf ${PM_MS_DIR}/pkg/PM_System_Base_Service.tar.gz ${BIN_PATH}/
+    cd ${PM_MS_DIR}
+    cp -rf src test
+    cd test
+    find ./ -type f -name "*.java" -delete
+    rm -rf ${PM_MS_DIR}/test/pm-common
+    rm -rf ${PM_MS_DIR}/test/pm-framework/pm-access-framework
+    rm -rf ${PM_MS_DIR}/test/pm-framework/pm-access-provider-sdk
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pm-cnware-protection-plugin
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pm-database-plugins
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pm-file-protection-plugins
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pm-openstack-plugins
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pm-k8s-csi-protection-plugin
+    rm -rf ${PM_MS_DIR}/test/pm-plugins/pom.xml
+    rm -rf ${PM_MS_DIR}/test/pom.xml
+    rm -rf ${PM_MS_DIR}/test/pm-framework/pom.xml
+    rm -rf ${PM_MS_DIR}/test/pm-main-server/pom.xml
+    rm -rf ${PM_MS_DIR}/test/pm-main-server/src/main/resources
+    rm -rf ${PM_MS_DIR}/test/pm-main-server
+    tar -zcvf pm-system-base-jar.tar.gz *
+    cp -rf ${PM_MS_DIR}/test//pm-system-base-jar.tar.gz ${BIN_PATH}/
     echo "=========== End copy bin ==========="
 }
 
