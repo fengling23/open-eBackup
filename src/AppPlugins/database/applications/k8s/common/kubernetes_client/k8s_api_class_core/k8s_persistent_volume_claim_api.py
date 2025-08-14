@@ -12,6 +12,8 @@
 #
 
 from k8s.common.kubernetes_client.k8s_api import ApiBase, api_exception_handler
+from kubernetes.client.exceptions import ApiException
+from k8s.logger import log
 
 
 class ResourcePersistentVolumeClaim(ApiBase):
@@ -41,7 +43,13 @@ class ResourcePersistentVolumeClaim(ApiBase):
     @api_exception_handler
     def read(self, name, namespace, **kwargs):
         api_method = self.get_api_attr('read_namespaced_persistent_volume_claim')
-        return api_method(name, namespace, **kwargs)
+        try:
+            return api_method(name, namespace, **kwargs)
+        except ApiException as ex:
+            if getattr(ex, 'status', None) == 404:
+                log.warning(f"PVC not found when reading: name={name}, ns={namespace}. Will continue to create it during restore.")
+                return None
+            raise
 
     @api_exception_handler
     def create(self, namespace, body, **kwargs):
