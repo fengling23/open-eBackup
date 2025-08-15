@@ -854,6 +854,7 @@ export class ProtectService {
       case DataMap.Resource_Type.LocalLun.value:
       case ProtectResourceCategory.HBase:
       case DataMap.Device_Storage_Type.OceanStorPacific.value:
+      case DataMap.Resource_Type.FilesetDemo.value:
         return this.protectFilesets(params, option);
       case ProtectResourceCategory.GaussDBDWS:
       case ProtectResourceCategory.oracle:
@@ -960,6 +961,7 @@ export class ProtectService {
       case DataMap.Resource_Type.LocalFileSystem.value:
       case DataMap.Resource_Type.LocalLun.value:
       case DataMap.Device_Storage_Type.OceanStorPacific.value:
+      case DataMap.Resource_Type.FilesetDemo.value:
         return this.modifyFilesetProtect(params, option);
       case ProtectResourceCategory.host:
         return this.modifyHostProtect(params, option);

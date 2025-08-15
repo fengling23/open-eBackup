@@ -47,6 +47,8 @@ import { DamengRestoreComponent } from 'app/business/protection/host-app/dameng/
 import { DamengRestoreModule } from 'app/business/protection/host-app/dameng/copy-data/dameng-restore/dameng-restore.module';
 import { DbTwoRestoreComponent } from 'app/business/protection/host-app/db-two/db-two-restore/db-two-restore.component';
 import { DbTwoRestoreModule } from 'app/business/protection/host-app/db-two/db-two-restore/db-two-restore.module';
+import { DemoFilesetRestoreComponent } from 'app/business/protection/host-app/demo-fileset/demo-fileset-restore/demo-fileset-restore.component';
+import { DemoFilesetRestoreModule } from 'app/business/protection/host-app/demo-fileset/demo-fileset-restore/demo-fileset-restore.module';
 import { RestoreComponent as ExchangeDatabaseGroupRestoreComponent } from 'app/business/protection/host-app/exchange/database-group-restore/restore.component';
 import { RestoreModule as ExchangeDatabaseGroupRestoreModule } from 'app/business/protection/host-app/exchange/database-group-restore/restore.module';
 import { ExchangeCopyDataModule } from 'app/business/protection/host-app/exchange/database/exchange-copy-data/exchange-copy-data.module';
@@ -593,6 +595,12 @@ export class RestoreService {
       case DataMap.Resource_Type.fileset.value:
         assign(modalExtParams, {
           lvContent: FilesetRestoreComponent,
+          lvWidth: MODAL_COMMON.normalWidth + 100
+        });
+        break;
+      case DataMap.Resource_Type.FilesetDemo.value:
+        assign(modalExtParams, {
+          lvContent: DemoFilesetRestoreComponent,
           lvWidth: MODAL_COMMON.normalWidth + 100
         });
         break;
@@ -1909,6 +1917,7 @@ export class RestoreService {
     HdfsFilesetRestoreModule,
     BackupSetRestoreModule,
     LocalFileSystemRestoreModule,
+    DemoFilesetRestoreModule,
     MysqlRestoreModule,
     RedisRestoreModule,
     HiveBackupsetRestoreModule,

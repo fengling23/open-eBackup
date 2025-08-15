@@ -767,6 +767,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     RouterUrl.ProtectionStorageDeviceInfo,
                     RouterUrl.ProtectionDoradoFileSystem,
                     RouterUrl.ProtectionNasShared,
+                    RouterUrl.ProtectionHostAppDemoFileset,
                     RouterUrl.ProtectionNdmp,
                     RouterUrl.ProtectionCommonShare,
                     RouterUrl.ProtectionObject,
@@ -954,6 +955,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     RouterUrl.ExploreCopyDataCommonShare,
                     RouterUrl.ExploreCopyDataObject,
                     RouterUrl.ExploreCopyDataFileset,
+                    RouterUrl.ExploreCopyDataDemoFileset,
                     RouterUrl.ExploreCopyDataVolume
                   ]
                 }

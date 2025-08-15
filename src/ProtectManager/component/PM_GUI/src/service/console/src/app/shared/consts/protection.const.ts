@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 // 虚拟化资源详情展示的类型
 export enum VM_COPY_TYPE {
   DISKS = 1, // 磁盘
@@ -130,6 +130,8 @@ export enum ResourceType {
   DATABASE = 'Database',
   HOST = 'Host',
   FILESET = 'Fileset',
+  FILESET_DEMO = 'FilesetDemo',
+  DEMO_DB = 'DBDemo',
   BIG_DATA = 'BigData',
   PLATFORM = 'Platform',
   CLOUD_PLATFORM = 'CloudPlatform',
@@ -279,6 +281,7 @@ export enum ResourceSetType {
 export enum ApplicationType {
   Common = 'Common',
   AntDB = 'AntDB',
+  DemoDB = 'DemoDB',
   Oracle = 'Oracle',
   Vmware = 'vim.VirtualMachine',
   CNware = 'CNwareVm',
@@ -286,6 +289,7 @@ export enum ApplicationType {
   FusionCompute = 'FusionCompute',
   FusionOne = 'FusionOneCompute',
   Fileset = 'Fileset',
+  FilesetDemo = 'FilesetDemo',
   HDFS = 'HDFSFileset',
   HBase = 'HBaseBackupSet',
   Hive = 'HiveBackupSet',

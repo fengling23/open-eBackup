@@ -997,9 +997,16 @@ export class SelectSlaComponent implements OnInit {
         DataMap.Resource_Type.ElasticsearchBackupSet.value
       ];
     } else if (
+      includes([DataMap.Resource_Type.FilesetDemo.value], this.subResourceType)
+    ) {
+      this.applications = [ApplicationType.Common, ApplicationType.FilesetDemo];
+    } else if (
       includes([DataMap.Resource_Type.fileset.value], this.subResourceType)
     ) {
-      this.applications = [DataMap.Resource_Type.fileset.value];
+      this.applications = [
+        DataMap.Resource_Type.fileset.value,
+        ApplicationType.Common
+      ];
     } else if (
       includes([DataMap.Resource_Type.volume.value], this.subResourceType)
     ) {

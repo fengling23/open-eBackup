@@ -3791,6 +3791,14 @@ export const DataMap = {
       value: 'GoldenDB-clusterInstance',
       label: 'protection_goldendb_label'
     },
+    DemoDB: {
+      value: 'DemoDB',
+      label: '文件集Demo'
+    },
+    FilesetDemo: {
+      value: 'FilesetDemo',
+      label: '文件集Demo'
+    },
     fileset: {
       value: 'Fileset',
       label: 'common_fileset_label'
@@ -4548,6 +4556,10 @@ export const DataMap = {
     General: {
       value: ApplicationType.Common,
       label: 'common_general_label'
+    },
+    FilesetDemo: {
+      value: ApplicationType.FilesetDemo,
+      label: '文件集Demo'
     },
     Fileset: {
       value: ApplicationType.Fileset,
