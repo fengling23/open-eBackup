@@ -48,7 +48,7 @@
         <module>pm-saphana-protection-plugin</module>
         <module>pm-eccoracle-protection-plugin</module>
         <module>pm-antdb-protection-plugin</module>
-        ## TODO:
+        <module>pm-demo-protection-plugin</module>
     </modules>
 
     <artifactId>pm-database-plugins</artifactId>

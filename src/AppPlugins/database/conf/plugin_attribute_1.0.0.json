@@ -21,7 +21,7 @@
     "SAPHANA-database": "nfsvers=3,rw,bg,soft,nointr,rsize=1048576,wsize=1048576,tcp,timeo=600,retrans=3,nolock",
     "OceanBase-cluster": "nfsvers=4.1,rw,sync,lookupcache=positive,hard,timeo=600,wsize=1048576,rsize=1048576,namlen=255",
     "OceanBase-tenant": "nfsvers=4.1,rw,sync,lookupcache=positive,hard,timeo=600,wsize=1048576,rsize=1048576,namlen=255"
-  },
+},
   "mount_restore": {
     "Oracle_aix": "vers=3,rw,bg,hard,nointr,noac,rsize=262144,wsize=262144,timeo=600,cio",
     "Oracle-cluster_aix": "vers=3,rw,bg,hard,nointr,noac,rsize=262144,wsize=262144,timeo=600,cio",

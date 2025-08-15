@@ -25,4 +25,4 @@ class DemoProtectionExtParam(BaseExtParam):
 
     @staticmethod
     def support_values() -> List[object]:
-        return [ResourceSubTypeEnum.DEMO]
+        return [ResourceSubTypeEnum.DEMODB]
