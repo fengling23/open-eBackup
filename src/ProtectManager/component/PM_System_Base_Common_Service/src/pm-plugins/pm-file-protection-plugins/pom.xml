@@ -28,6 +28,7 @@
     <description>${project.artifactId}-${project.version}.${project.packaging}</description>
     <modules>
         <module>pm-obs-protection-plugin</module>
+        <module>pm-demo-protection-plugin</module>
     </modules>
 
     <properties>

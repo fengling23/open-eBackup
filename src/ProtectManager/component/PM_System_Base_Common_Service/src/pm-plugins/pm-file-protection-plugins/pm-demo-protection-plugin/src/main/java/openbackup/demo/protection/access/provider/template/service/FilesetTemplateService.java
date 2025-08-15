@@ -2,9 +2,9 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.service;
+package openbackup.demo.protection.access.provider.template.service;
 
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplate;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplate;
 
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.system.base.common.constants.TokenBo;

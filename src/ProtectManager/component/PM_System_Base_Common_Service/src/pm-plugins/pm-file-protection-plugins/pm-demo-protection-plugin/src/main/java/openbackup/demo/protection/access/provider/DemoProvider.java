@@ -2,21 +2,21 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider;
+package openbackup.demo.protection.access.provider;
 
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_FILTERS;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_PATHS;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_ID;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_NAME;
-import static com.huawei.oceanprotect.host.protection.access.provider.enums.HostErrorCode.FILESET_WHIT_THE_SAME_HOST_AND_TEMPLATE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_FILTERS;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_PATHS;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_ID;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_NAME;
+import static openbackup.demo.protection.access.provider.enums.HostErrorCode.FILESET_WHIT_THE_SAME_HOST_AND_TEMPLATE;
 import static openbackup.system.base.common.constants.CommonErrorCode.RESOURCE_IS_NOT_EXIST;
 import static openbackup.system.base.common.constants.CommonErrorCode.RESOURCE_LINK_STATUS_OFFLINE;
 
-import com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplate;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.Filter;
-import com.huawei.oceanprotect.host.protection.access.provider.template.service.FilesetTemplateService;
-import com.huawei.oceanprotect.host.protection.access.provider.template.service.ParamValidator;
+import openbackup.demo.protection.access.provider.constant.HostConstant;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplate;
+import openbackup.demo.protection.access.provider.template.dto.Filter;
+import openbackup.demo.protection.access.provider.template.service.FilesetTemplateService;
+import openbackup.demo.protection.access.provider.template.service.ParamValidator;
 
 import com.alibaba.fastjson.JSON;
 

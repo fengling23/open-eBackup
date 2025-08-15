@@ -4,12 +4,12 @@
 
 package openbackup.demo.protection.access.provider;
 
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.DISK;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_DIRECTORY;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_FILETYPE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_PROTOCOL;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.NATIVE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.VOLUME;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.DISK;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_DIRECTORY;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_FILETYPE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_PLUGIN_EXT_PROTOCOL;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.NATIVE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.VOLUME;
 import static openbackup.system.base.common.constants.CommonErrorCode.AGENT_NETWORK_ERROR;
 import static openbackup.system.base.common.constants.ResExtendConstant.INTERNAL_AGENT_ESN;
 
@@ -17,7 +17,7 @@ import com.huawei.oceanprotect.base.cluster.sdk.dto.MemberClusterBo;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.client.resource.manager.constant.CrmConstant;
 import com.huawei.oceanprotect.client.resource.manager.model.AgentApplicationInfo;
-import com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant;
+import openbackup.demo.protection.access.provider.constant.HostConstant;
 import com.huawei.oceanprotect.system.base.schedule.common.enums.ScheduleType;
 import com.huawei.oceanprotect.system.base.schedule.service.SchedulerService;
 

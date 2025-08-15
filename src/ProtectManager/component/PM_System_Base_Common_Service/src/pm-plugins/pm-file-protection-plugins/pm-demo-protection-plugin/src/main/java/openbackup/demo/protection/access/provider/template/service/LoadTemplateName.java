@@ -2,10 +2,10 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.service;
+package openbackup.demo.protection.access.provider.template.service;
 
-import com.huawei.oceanprotect.host.protection.access.provider.template.dao.FilesetTemplateDao;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplatePo;
+import openbackup.demo.protection.access.provider.template.dao.FilesetTemplateDao;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplatePo;
 import openbackup.system.base.common.log.OperationContextConfig;
 import openbackup.system.base.common.log.OperationContextLoader;
 import openbackup.system.base.security.callee.CalleeMethod;

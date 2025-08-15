@@ -2,30 +2,30 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.service.impl;
+package openbackup.demo.protection.access.provider.template.service.impl;
 
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILEPATH_MAX_LENGTH;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_FILTERS;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_PATHS;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_ID;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_NAME;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.PAGE_SIZE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.SINGLE_USER_TEMPLATE_MAX_SIZE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_NAME;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_OS_TYPE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_NAME;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_OS_TYPE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_TEMPLATE_ID;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_USER_ID;
-import static com.huawei.oceanprotect.host.protection.access.provider.enums.HostErrorCode.TEMPLATE_BEING_USED;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILEPATH_MAX_LENGTH;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_FILTERS;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_PATHS;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_ID;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILESET_EXT_TEMPLATE_NAME;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.PAGE_SIZE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.SINGLE_USER_TEMPLATE_MAX_SIZE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_NAME;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_OS_TYPE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_NAME;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_OS_TYPE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_TEMPLATE_ID;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_SQL_KEY_USER_ID;
+import static openbackup.demo.protection.access.provider.enums.HostErrorCode.TEMPLATE_BEING_USED;
 
 import com.huawei.oceanprotect.client.resource.manager.constant.CrmConstant;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dao.FilesetTemplateDao;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplate;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplatePo;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.Filter;
-import com.huawei.oceanprotect.host.protection.access.provider.template.service.FilesetTemplateService;
-import com.huawei.oceanprotect.host.protection.access.provider.template.service.ParamValidator;
+import openbackup.demo.protection.access.provider.template.dao.FilesetTemplateDao;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplate;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplatePo;
+import openbackup.demo.protection.access.provider.template.dto.Filter;
+import openbackup.demo.protection.access.provider.template.service.FilesetTemplateService;
+import openbackup.demo.protection.access.provider.template.service.ParamValidator;
 import com.huawei.oceanprotect.system.base.user.common.enums.ResourceSetScopeModuleEnum;
 import com.huawei.oceanprotect.system.base.user.entity.ResourceSetResourceBo;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;

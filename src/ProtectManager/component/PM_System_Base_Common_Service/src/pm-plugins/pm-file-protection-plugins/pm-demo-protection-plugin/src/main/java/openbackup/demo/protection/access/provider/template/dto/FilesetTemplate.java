@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.dto;
+package openbackup.demo.protection.access.provider.template.dto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 

@@ -2,7 +2,7 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.enums;
+package openbackup.demo.protection.access.provider.enums;
 
 /**
  * 主机相关错误码枚举类

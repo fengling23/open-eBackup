@@ -2,19 +2,19 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.service;
+package openbackup.demo.protection.access.provider.template.service;
 
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILEPATH_MAX_LENGTH;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILES_MAX_SIZE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.FILTER_VALUES_MAX_SIZE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_NAME;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_OS_TYPE;
-import static com.huawei.oceanprotect.host.protection.access.provider.constant.HostConstant.TEMPLATE_RESOURCE_SET_ID;
-import static com.huawei.oceanprotect.host.protection.access.provider.enums.HostErrorCode.OS_TYPE_MISMATCH;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILEPATH_MAX_LENGTH;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILES_MAX_SIZE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.FILTER_VALUES_MAX_SIZE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_NAME;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_QUERY_KEY_OS_TYPE;
+import static openbackup.demo.protection.access.provider.constant.HostConstant.TEMPLATE_RESOURCE_SET_ID;
+import static openbackup.demo.protection.access.provider.enums.HostErrorCode.OS_TYPE_MISMATCH;
 
-import com.huawei.oceanprotect.host.protection.access.provider.enums.HostErrorCode;
-import com.huawei.oceanprotect.host.protection.access.provider.enums.TemplateOsType;
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.Filter;
+import openbackup.demo.protection.access.provider.enums.HostErrorCode;
+import openbackup.demo.protection.access.provider.enums.TemplateOsType;
+import openbackup.demo.protection.access.provider.template.dto.Filter;
 
 import com.google.common.collect.Sets;
 

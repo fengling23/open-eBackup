@@ -2,9 +2,9 @@
  * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
  */
 
-package com.huawei.oceanprotect.host.protection.access.provider.template.dao;
+package openbackup.demo.protection.access.provider.template.dao;
 
-import com.huawei.oceanprotect.host.protection.access.provider.template.dto.FilesetTemplatePo;
+import openbackup.demo.protection.access.provider.template.dto.FilesetTemplatePo;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 

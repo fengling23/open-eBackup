@@ -45,7 +45,7 @@ import java.util.Optional;
  */
 @Slf4j
 @Component
-public class DemoBackupInterceptorProvider implements DemoBackupInterceptorProvider {
+public class DemoBackupInterceptorProvider implements BackupInterceptorProvider {
     private static final String KEY_DEDUPTION = "deduption";
 
     private static final String KEY_SMALL_FILE_AGGREGATION = "small_file_aggregation";

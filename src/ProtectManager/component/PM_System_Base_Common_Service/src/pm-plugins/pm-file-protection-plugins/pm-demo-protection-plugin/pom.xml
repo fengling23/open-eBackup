@@ -8,7 +8,7 @@
 
     <parent>
         <groupId>com.huawei.oceanprotect</groupId>
-        <artifactId>pm-plugins</artifactId>
+        <artifactId>pm-file-protection-plugins</artifactId>
         <version>0.0.1</version>
     </parent>
 
