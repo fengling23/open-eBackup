@@ -46,7 +46,7 @@ public class DemoCommonJobProvider implements JobCommonProvider {
 
     @Override
     public boolean applicable(String subtype) {
-        return ResourceSubTypeEnum.FILESET.equalsSubType(subtype);
+        return ResourceSubTypeEnum.FILESET_DEMO.equalsSubType(subtype);
     }
 
     @Override

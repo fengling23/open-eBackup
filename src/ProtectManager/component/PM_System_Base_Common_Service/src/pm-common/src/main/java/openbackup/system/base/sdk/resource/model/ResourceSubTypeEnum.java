@@ -445,8 +445,12 @@ public enum ResourceSubTypeEnum {
     /**
      * Exchange Online subType (来源于python)
      */
-    EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange")
+    EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange"),
 
+    /**
+     * 文件集插件demo
+     */
+    FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
     ;
 
     private static final List<String> COMMON_AGENT_LIST = Collections.unmodifiableList(

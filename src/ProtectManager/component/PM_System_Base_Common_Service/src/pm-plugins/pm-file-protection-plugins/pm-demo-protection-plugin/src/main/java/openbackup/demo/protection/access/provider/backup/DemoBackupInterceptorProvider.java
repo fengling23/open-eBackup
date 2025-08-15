@@ -46,13 +46,6 @@ import java.util.Optional;
 @Slf4j
 @Component
 public class DemoBackupInterceptorProvider implements BackupInterceptorProvider {
-    private static final String KEY_DEDUPTION = "deduption";
-
-    private static final String KEY_SMALL_FILE_AGGREGATION = "small_file_aggregation";
-
-    private static final String PERMANENT_INCREMENT = "foreverIncrementBackup";
-
-    private final ResourceService resourceService;
 
     /**
      * 构造方法
@@ -104,27 +97,8 @@ public class DemoBackupInterceptorProvider implements BackupInterceptorProvider 
     }
 
 
-    /**
-     * 从扩展字段中获取任务信息
-     *
-     * @param extendInfo extendInfo
-     * @param advanceParamKey advanceParamKey
-     * @param beanClass beanClass
-     * @param <T> T
-     * @return 任务信息
-     */
-    protected <T> List<T> getListFromBackupTask(Map<String, String> extendInfo, String advanceParamKey,
-        Class<T> beanClass) {
-        if (extendInfo == null || !extendInfo.containsKey(advanceParamKey)) {
-            log.error("Filesets ExtendInfo is null or there is no {}", advanceParamKey);
-            throw new LegoCheckedException(CommonErrorCode.ILLEGAL_PARAM,
-                "Filesets ExtendInfo is null or there is no " + advanceParamKey);
-        }
-        return JSONArray.toCollection(JSONArray.fromObject(extendInfo.get(advanceParamKey)), beanClass);
-    }
-
     @Override
     public boolean applicable(String subType) {
-        return Objects.nonNull(subType) && Objects.equals(subType, ResourceSubTypeEnum.FILESET.getType());
+        return Objects.nonNull(subType) && Objects.equals(subType, ResourceSubTypeEnum.FILESET_DEMO.getType());
     }
 }

@@ -75,7 +75,7 @@ public class DemoProvider implements ResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
-        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.FILESET.getType());
+        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.FILESET_DEMO.getType());
     }
 
     @Override
@@ -86,15 +86,8 @@ public class DemoProvider implements ResourceProvider {
 
     @Override
     public void beforeCreate(ProtectedResource resource) {
-        ProtectedEnvironment environment = resource.getEnvironment();
 
-        // 1.联通性检查
-        checkConnect(environment);
 
-        // 2. 创建文件集资源 （单独的文件集资源无上限）
-        Map<String, String> extendInfo = resource.getExtendInfo();
-        String templateId = extendInfo.get(FILESET_EXT_TEMPLATE_ID);
-        beforeCreateFileSet(resource, templateId);
     }
 
     @Override
@@ -108,110 +101,6 @@ public class DemoProvider implements ResourceProvider {
         beforeCreate(resource);
     }
 
-    private void beforeCreateFileSet(ProtectedResource resource, String templateId) {
-        resource.setPath(resource.getEnvironment().getEndpoint());
-        if (StringUtils.isBlank(templateId)) {
-            // 1. 不使用模板创建
-            createWithOutTemplate(resource);
-        } else {
-            // 2. 使用文件集模板创建
-            createWithTemplate(resource, templateId);
-        }
-    }
-
-    private void createWithOutTemplate(ProtectedResource resource) {
-        // 1. 路径校验
-        Map<String, String> extendInfo = resource.getExtendInfo();
-        // 未开启操作系统备份，目录必选，需要检查路径
-        // 开启操作系统备份，目录可选，目录不为空时检查路径
-        boolean isOsBackup = Boolean.parseBoolean(
-            extendInfo.getOrDefault(HostConstant.OS_BACKUP_SWITCH, String.valueOf(false)));
-        String pathsStr = extendInfo.get(FILESET_EXT_PATHS);
-        if (!isOsBackup || (StringUtils.isNotEmpty(pathsStr) && !StringUtils.equals(EMPTY_LIST_JSON, pathsStr))) {
-            List<TaskResource> pathList = JSONArray.fromObject(pathsStr).toBean(TaskResource.class);
-            List<String> paths = pathList.stream().map(TaskResource::getName).collect(Collectors.toList());
-            ParamValidator.validateFileSetPaths(paths, resource.getEnvironment().getOsType());
-        }
-
-        // 2. 过滤规则校验
-        String filtersStr = extendInfo.get(FILESET_EXT_FILTERS);
-        List<TaskResourceFilter> filterList = JSON.parseArray(filtersStr, TaskResourceFilter.class);
-        List<Filter> filters = filterList.stream()
-            .map(Filter::convertFromTaskResourceFilter)
-            .collect(Collectors.toList());
-        ParamValidator.validateFileSetFilters(filters, resource.getEnvironment().getOsType());
-
-        // 3. 更新templateId、templateName（场景: 模板创建 =》无模板）
-        extendInfo.put(FILESET_EXT_TEMPLATE_ID, "");
-        extendInfo.put(FILESET_EXT_TEMPLATE_NAME, "");
-        resource.setExtendInfo(extendInfo);
-    }
-
-    private void createWithTemplate(ProtectedResource resource, String templateId) {
-        // 1. 文件集模板查询
-        FilesetTemplate filesetTemplate = filesetTemplateService.queryFilesetTemplateById(templateId, null);
-        if (filesetTemplate == null) {
-            throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "template not exist.");
-        }
-
-        // 2. 同一主机不能使用同一模板多次创建
-        checkRepeatedWhitSameTemplate(resource, templateId, filesetTemplate.getName());
-
-        // 3. 校验文件集模板osType与主机一致
-        ParamValidator.checkOsTypeConform(filesetTemplate.getName(), filesetTemplate.getOsType(),
-            resource.getEnvironment().getName(), resource.getEnvironment().getOsType());
-
-        // 4. 使用模板设置文件集资源属性
-        setResourceWithTemplate(resource, filesetTemplate);
-    }
-
-    private void checkRepeatedWhitSameTemplate(ProtectedResource resource, String templateId, String templateName) {
-        Map<String, Object> conditions = new HashMap<>();
-        conditions.put("rootUuid", resource.getRootUuid());
-        conditions.put(FILESET_EXT_TEMPLATE_ID, templateId);
-        List<ProtectedResource> resources = resourceService.query(0, 1, conditions).getRecords();
-        // 此主机有相同templateId的资源，且不是自身，则抛错
-        if (!CollectionUtils.isEmpty(resources)) {
-            boolean isRepeated = resources.size() > 1 || (resources.size() == 1 && !resources.get(0)
-                .getUuid()
-                .equals(resource.getUuid()));
-            if (isRepeated) {
-                throw new LegoCheckedException(FILESET_WHIT_THE_SAME_HOST_AND_TEMPLATE.getCode(),
-                    new String[] {templateName, resource.getEnvironment().getName()}, "resource repeated");
-            }
-        }
-    }
-
-    private void setResourceWithTemplate(ProtectedResource resource, FilesetTemplate filesetTemplate) {
-        // 根据模板信息设置扩展属性
-        resource.setExtendInfo(updateResourceExtWithTemplate(resource, filesetTemplate));
-    }
-
-    private Map<String, String> updateResourceExtWithTemplate(ProtectedResource resource,
-        FilesetTemplate filesetTemplate) {
-        Map<String, String> extendInfo = resource.getExtendInfo();
-        // 1. 设置模板名称
-        extendInfo.put(FILESET_EXT_TEMPLATE_NAME, filesetTemplate.getName());
-
-        // 2. 设置路径
-        List<TaskResource> taskResources = FilesetTemplate.convertToTaskResources(filesetTemplate.getFiles());
-        extendInfo.put(FILESET_EXT_PATHS, JSON.toJSONString(taskResources));
-
-        // 3. 设置过滤规则
-        List<TaskResourceFilter> taskResourceFilters = Filter.convertToTaskResourceFilters(
-            filesetTemplate.getFilters());
-        extendInfo.put(FILESET_EXT_FILTERS, JSON.toJSONString(taskResourceFilters));
-        return extendInfo;
-    }
-
-    private void checkConnect(ProtectedEnvironment environment) {
-        if (!LinkStatusEnum.ONLINE.getStatus().toString()
-                .equals(EnvironmentLinkStatusHelper.getLinkStatusAdaptMultiCluster(environment))) {
-            log.error("The environment is offline or no agents with the Env.");
-            throw new LegoCheckedException(RESOURCE_LINK_STATUS_OFFLINE,
-                "The environment is offline or no agents with the Env.");
-        }
-    }
 
     @Override
     public boolean supplyDependency(ProtectedResource resource) {

@@ -278,6 +278,8 @@ class ResourceSubTypeEnum(str, Enum):
     EXCHANGE_ONLINE = "ExchangeOnline"
     EXCHANGE_ONLINE_BACKUP_SET = "ExchangeOnlineBackupSet"
 
+    FILESET_DEMO = "FilesetDemo"
+
 
 class ResourceSubTypeWithOrderEnum(Enum):
     DBBACKUP_AGENT = ("DBBackupAgent", 1)
@@ -484,6 +486,8 @@ class ResourceSubTypeWithOrderEnum(Enum):
     NUTANIX_DISK = ("NutanixDisk", 206)
     EXCHANGE_ONLINE = ("ExchangeOnline", 209)
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
+
+    FILESET_DEMO = ("FilesetDemo", 999)
 
     def __init__(self, resource_sub_type: str, order: int):
         self.resource_sub_type = resource_sub_type
