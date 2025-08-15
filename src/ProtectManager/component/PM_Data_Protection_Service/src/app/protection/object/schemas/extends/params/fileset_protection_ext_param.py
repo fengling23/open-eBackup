@@ -44,7 +44,7 @@ class FilesetProtectionExtParam(BaseExtParam):
 
     @staticmethod
     def support_values() -> List[object]:
-        return [ResourceSubTypeEnum.Fileset, ResourceSubTypeEnum.Fileset_DEMO]
+        return [ResourceSubTypeEnum.Fileset, ResourceSubTypeEnum.FILESET_DEMO]
 
     @root_validator
     def check_ext_params(cls, values):

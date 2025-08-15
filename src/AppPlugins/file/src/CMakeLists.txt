@@ -86,6 +86,8 @@ target_link_libraries(file_plugin
     utility_obj
     application_obj
     safe_cmplib
+    demo_obj
+    demo_backup_obj
     host_obj
     host_backup_obj
     host_restore_obj

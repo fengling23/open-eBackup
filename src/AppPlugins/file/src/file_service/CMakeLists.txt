@@ -6,6 +6,7 @@ add_subdirectory(host_livemount)
 add_subdirectory(snapshot_provider)
 add_subdirectory(host_archive)
 add_subdirectory(host_index)
+add_subdirectory(demo_backup)
 # Add volume backup subsubdirectory
 if("${CMAKE_HOST_SYSTEM_NAME}" STREQUAL "Linux")
     add_subdirectory(volume_backup)
