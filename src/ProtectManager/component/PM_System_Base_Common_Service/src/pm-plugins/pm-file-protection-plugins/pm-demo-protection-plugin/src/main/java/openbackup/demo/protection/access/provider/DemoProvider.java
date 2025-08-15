@@ -13,10 +13,6 @@ import static openbackup.system.base.common.constants.CommonErrorCode.RESOURCE_I
 import static openbackup.system.base.common.constants.CommonErrorCode.RESOURCE_LINK_STATUS_OFFLINE;
 
 import openbackup.demo.protection.access.provider.constant.HostConstant;
-import openbackup.demo.protection.access.provider.template.dto.FilesetTemplate;
-import openbackup.demo.protection.access.provider.template.dto.Filter;
-import openbackup.demo.protection.access.provider.template.service.FilesetTemplateService;
-import openbackup.demo.protection.access.provider.template.service.ParamValidator;
 
 import com.alibaba.fastjson.JSON;
 
@@ -60,17 +56,14 @@ public class DemoProvider implements ResourceProvider {
 
     private final ResourceService resourceService;
 
-    private final FilesetTemplateService filesetTemplateService;
-
     /**
      * 构造器注入
      *
      * @param resourceService resource数据库
      * @param filesetTemplateService filesetTemplateService
      */
-    public DemoProvider(ResourceService resourceService, FilesetTemplateService filesetTemplateService) {
+    public DemoProvider(ResourceService resourceService) {
         this.resourceService = resourceService;
-        this.filesetTemplateService = filesetTemplateService;
     }
 
     @Override

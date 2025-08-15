@@ -47,15 +47,6 @@ import java.util.Optional;
 @Component
 public class DemoBackupInterceptorProvider implements BackupInterceptorProvider {
 
-    /**
-     * 构造方法
-     *
-     * @param resourceService 资源服务
-     */
-    public DemoBackupInterceptorProvider(ResourceService resourceService) {
-        this.resourceService = resourceService;
-    }
-
     @Override
     public BackupTask initialize(BackupTask backupTask) {
         log.info("BackupTask start,backupTask jobId is {}", backupTask.getTaskId());
