@@ -1,10 +1,11 @@
 {
   "type": "Database",
-  "subType": "DemoDB",
+  "subType": "DEMO",
   "functions": {
     "connection": {
       "dependency": [
         {
+          "resource": "",
           "environment": "agents"
         }
       ]

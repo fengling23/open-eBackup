@@ -57,6 +57,9 @@ agent-application:
         - appLabel: agent.application.general
           appValue: GeneralDb,SAPHANA-instance,SAPHANA-database
           pluginName: GeneralDBPlugin
+        - appLabel: DEMODB
+          appValue: DEMODB
+          pluginName: GeneralDBPlugin
     - menuLabel: agent.application.menu.bigdata
       menuValue: Big Data
       applications:

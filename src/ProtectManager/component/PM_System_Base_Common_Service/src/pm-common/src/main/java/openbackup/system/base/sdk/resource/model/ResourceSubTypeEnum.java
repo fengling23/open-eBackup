@@ -445,12 +445,12 @@ public enum ResourceSubTypeEnum {
     /**
      * Exchange Online subType (来源于python)
      */
-    EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange")
+    EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange"),
 
     /**
      * Demo subType (来源于python)
      */
-    DEMO(211, "Demodb", "Demo")
+    DEMO(211, "DEMO", "DEMO")
 
     ;
 
