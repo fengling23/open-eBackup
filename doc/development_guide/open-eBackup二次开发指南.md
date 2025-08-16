@@ -1543,11 +1543,11 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 |服务|定义文件|调用者|执行者|说明|
 |--|--|--|--|--|
 |RegisterPluginService|ApplicationProtectFramework.thrift|插件|Agent|注册插件：插件启动时，上报自己的进程和监听端口信息给Agent，Agent将对插件插件进行管控|
-|ShareResource|插件|Agent|共享资源管理：支持插件在服务端创建一个共享资源以及加锁访问，不同客户端间协调控制|
-|JobService|插件|Agent|任务服务：提供添加任务，上报任务详情，上报副本，查询副本等相关接口|
+|ShareResource|ApplicationProtectFramework.thrift|插件|Agent|共享资源管理：支持插件在服务端创建一个共享资源以及加锁访问，不同客户端间协调控制|
+|JobService|ApplicationProtectFramework.thrift|插件|Agent|任务服务：提供添加任务，上报任务详情，上报副本，查询副本等相关接口|
 |PluginService|ApplicationProtectPlugin.thrift|Agent|插件|插件管理：查询插件，判断插件是否正常服务|
-|ApplicationService|Agent|插件|资源注册：发现资源，连接资源，查询资源详情等接口|
-|ProtectService|Agent|插件|任务服务|
+|ApplicationService|ApplicationProtectPlugin.thrift|Agent|插件|资源注册：发现资源，连接资源，查询资源详情等接口|
+|ProtectService|ApplicationProtectPlugin.thrift|Agent|插件|任务服务|
 
 
 从上面的表格中可以看出来，插件需要实现PluginService，ApplicationService，ProtectService的功能；Agent会调用这些接口来下发注册、备份任务等。
