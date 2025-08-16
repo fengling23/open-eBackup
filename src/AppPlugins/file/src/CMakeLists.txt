@@ -9,6 +9,7 @@ include(${PLUGIN_FRAMEWORK_PATH}/build/cmake/global.cmake)
  
 SET(PLUGIN_SCANNER_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../FS_Scanner)
 SET(PLUGIN_BACKUP_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../FS_Backup)
+message(STATUS "PLUGIN_BACKUP_PATH = ${PLUGIN_BACKUP_PATH}")
 SET(PLUGIN_COMMON_PATH ${CMAKE_CURRENT_SOURCE_DIR}/common)
 SET(PLUGIN_SRC_PATH ${CMAKE_CURRENT_SOURCE_DIR})
 SET(PLUGIN_FRAMEWORK_LIB_PATH ${PLUGIN_FRAMEWORK_PATH}/lib)
@@ -86,8 +87,6 @@ target_link_libraries(file_plugin
     utility_obj
     application_obj
     safe_cmplib
-    demo_obj
-    demo_backup_obj
     host_obj
     host_backup_obj
     host_restore_obj
@@ -96,6 +95,8 @@ target_link_libraries(file_plugin
     host_archive_restore_obj
     snapshot_provider_obj
     component_obj
+    demo_obj
+    demo_backup_obj
     Scanner
     Backup
     pluginsdk
@@ -118,6 +119,12 @@ add_library(common_dep
     IMPORTED
     GLOBAL
 )
+
+target_include_directories(common_dep
+    INTERFACE
+    ${MODULE_PLATFORM_PATH}/SecureCLib_rel/include
+)
+
  
 target_link_directories(common_dep
     INTERFACE
