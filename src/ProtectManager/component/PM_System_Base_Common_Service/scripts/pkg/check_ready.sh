@@ -27,7 +27,7 @@ function check_application()
       fi
   fi
   isHas=`ifconfig cbri1601 2>/dev/null`
-  if [ "${DEPLOY_TYPE}" = "d5" ] || [ "${DEPLOY_TYPE}" = "d7" ] || [ "${DEPLOY_TYPE}" = "d8" ]; then
+  if [ "${DEPLOY_TYPE}" = "d5" ] || [ "${DEPLOY_TYPE}" = "d7" ] || [ "${DEPLOY_TYPE}" = "d8" ] || [ "${DEPLOY_TYPE}" = "d10" ]; then
     # 安全一体机d5场景使用eth1网桥
     local IPA=${POD_IP}
     status_code=$("timeout" 30 "/usr/bin/restclient" "/opt/OceanProtect/protectmanager/kmc/master.ks" "/kmc_conf/..data/backup.ks" "/opt/OceanProtect/infrastructure/cert/internal/internal_cert" -u "https://${IPA}:30081/v1/internal/health" "")
