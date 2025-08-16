@@ -816,6 +816,14 @@ export const PROTECTION_CONFIG: any = {
       }
     ]
   },
+  [DataMap.Resource_Type.DBDemo.value]: {
+    steps: [
+      {
+        component: SelectInstanceDatabaseComponent
+      },
+      ...BASIC_CONFIG
+    ]
+  },
   [DataMap.Resource_Type.tdsqlDistributedInstance.value]: {
     steps: [
       {

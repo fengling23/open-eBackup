@@ -1068,6 +1068,10 @@ export class SelectSlaComponent implements OnInit {
     ) {
       this.applications = [ApplicationType.ObjectStorage];
     } else if (
+      includes([DataMap.Resource_Type.DBDemo.value], this.subResourceType)
+    ) {
+      this.applications = [ApplicationType.DBDemo, ApplicationType.Common];
+    } else if (
       includes(
         [
           DataMap.Resource_Type.ExchangeDataBase.value,

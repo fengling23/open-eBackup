@@ -3791,9 +3791,9 @@ export const DataMap = {
       value: 'GoldenDB-clusterInstance',
       label: 'protection_goldendb_label'
     },
-    DemoDB: {
-      value: 'DemoDB',
-      label: '文件集Demo'
+    DBDemo: {
+      value: 'DBDemo',
+      label: '数据库Demo'
     },
     FilesetDemo: {
       value: 'FilesetDemo',
@@ -4552,6 +4552,10 @@ export const DataMap = {
     AntDB: {
       value: ApplicationType.AntDB,
       label: 'AntDB'
+    },
+    DBDemo: {
+      value: ApplicationType.DBDemo,
+      label: '数据库Demo'
     },
     General: {
       value: ApplicationType.Common,

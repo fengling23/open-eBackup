@@ -679,6 +679,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ProtectionDatabase,
                   childrenLink: [
                     RouterUrl.ProtectionDatabaseAntDB,
+                    RouterUrl.ProtectionDatabaseDemoDB,
                     RouterUrl.ProtectionHostAppOracle,
                     RouterUrl.ProtectionHostAppMySQL,
                     RouterUrl.ProtectionHostAppSQLServer,
@@ -863,6 +864,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get('common_database_label'),
                   routerLink: '/explore/copy-data/database',
                   childrenLink: [
+                    RouterUrl.ExploreCopyDataDemoDB,
                     RouterUrl.ExploreCopyDataAntDB,
                     RouterUrl.ExploreCopyDataOracle,
                     RouterUrl.ExploreCopyDataMySQL,

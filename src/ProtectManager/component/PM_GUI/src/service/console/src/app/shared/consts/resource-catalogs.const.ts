@@ -27,6 +27,10 @@ export const RESOURCE_CATALOGS = [
         show: true
       },
       {
+        catalog_name: DataMap.Resource_Type.DBDemo.value,
+        show: true
+      },
+      {
         catalog_name: DataMap.Resource_Type.fileset.value,
         show: true
       },

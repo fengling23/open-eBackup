@@ -219,6 +219,19 @@ export class AppUtilsService {
           ]
         },
         {
+          id: 'demo-db',
+          slaId: ApplicationType.DBDemo,
+          key: DataMap.Resource_Type.DBDemo.value,
+          hide: !includes(items, ApplicationType.DBDemo),
+          label: this.i18n.get('数据库Demo'),
+          prefix: 'D',
+          color: '#01618B',
+          protected_count: 0,
+          count: 0,
+          protectionUrl: RouterUrl.ProtectionDatabaseDemoDB,
+          copyUrl: RouterUrl.ExploreCopyDataDemoDB
+        },
+        {
           id: 'oralce',
           slaId: ApplicationType.Oracle,
           key: [

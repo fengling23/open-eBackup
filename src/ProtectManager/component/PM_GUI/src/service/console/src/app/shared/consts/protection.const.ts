@@ -118,6 +118,7 @@ export enum RetentionType {
 // 资源大类
 export enum ResourceType {
   VM = 'VM',
+  DB_DEMO = 'DBDemo',
   FUSION_COMPUTE = 'FusionCompute',
   FUSION_ONE = 'FusionOneCompute',
   VSPHERE = 'vSphere',
@@ -131,7 +132,6 @@ export enum ResourceType {
   HOST = 'Host',
   FILESET = 'Fileset',
   FILESET_DEMO = 'FilesetDemo',
-  DEMO_DB = 'DBDemo',
   BIG_DATA = 'BigData',
   PLATFORM = 'Platform',
   CLOUD_PLATFORM = 'CloudPlatform',
@@ -281,7 +281,7 @@ export enum ResourceSetType {
 export enum ApplicationType {
   Common = 'Common',
   AntDB = 'AntDB',
-  DemoDB = 'DemoDB',
+  DBDemo = 'DBDemo',
   Oracle = 'Oracle',
   Vmware = 'vim.VirtualMachine',
   CNware = 'CNwareVm',
@@ -382,6 +382,10 @@ export const APP_HOST_ICONS = [
   {
     id: ApplicationType.AntDB,
     label: 'AntDB'
+  },
+  {
+    id: ApplicationType.DBDemo,
+    label: '数据库Demo'
   },
   {
     id: ApplicationType.ActiveDirectory,

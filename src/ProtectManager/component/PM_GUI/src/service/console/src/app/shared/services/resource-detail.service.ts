@@ -1317,6 +1317,22 @@ const DETAIL_CONFIG = {
       }
     ]
   },
+  [DataMap.Resource_Type.DBDemo.value]: {
+    lvWidth: MODAL_COMMON.xLargeWidth,
+    tabs: [
+      {
+        title: 'common_summary_label',
+        activeId: 'summary',
+        component: PostgreSummaryComponent
+      },
+      {
+        title: 'common_copy_data_label',
+        activeId: 'copydata',
+        component: PostgreCopyDataComponent
+      },
+      ...JOBS_CONFIG
+    ]
+  },
   [DataMap.Resource_Type.FilesetDemo.value]: {
     lvWidth: MODAL_COMMON.xLargeModal,
     tabs: [

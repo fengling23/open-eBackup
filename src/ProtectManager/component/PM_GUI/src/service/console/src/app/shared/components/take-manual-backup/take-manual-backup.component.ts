@@ -178,6 +178,16 @@ export class TakeManualBackupComponent implements OnInit {
         label: this.i18n.get('common_permanent_backup_label')
       }
     ],
+    [DataMap.Resource_Type.DBDemo.value]: [
+      {
+        id: PolicyAction.FULL,
+        label: this.i18n.get('common_full_backup_label')
+      },
+      {
+        id: PolicyAction.LOG,
+        label: this.i18n.get('common_log_backup_label')
+      }
+    ],
     [DataMap.Resource_Type.FilesetDemo.value]: [
       {
         id: PolicyAction.FULL,
