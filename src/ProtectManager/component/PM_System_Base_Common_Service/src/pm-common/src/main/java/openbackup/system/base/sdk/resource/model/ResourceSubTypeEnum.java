@@ -450,7 +450,7 @@ public enum ResourceSubTypeEnum {
     /**
      * Demo subType (来源于python)
      */
-    DEMODB(211, "DEMODB", "DEMODB")
+    DEMODB(211, " DBDemo", " DBDemo")
 
     ;
 
