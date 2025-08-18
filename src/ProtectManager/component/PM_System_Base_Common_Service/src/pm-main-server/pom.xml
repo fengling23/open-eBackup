@@ -194,6 +194,7 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-demodb-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
