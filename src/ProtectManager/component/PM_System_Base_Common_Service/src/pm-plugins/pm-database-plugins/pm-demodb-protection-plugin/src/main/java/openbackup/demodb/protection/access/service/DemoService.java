@@ -136,5 +136,5 @@ public interface DemoService {
      *
      * @param task 恢复任务
      */
-    void setRestoreAdvanceParams(RestoreTask task);
+//    void setRestoreAdvanceParams(RestoreTask task);
 }
