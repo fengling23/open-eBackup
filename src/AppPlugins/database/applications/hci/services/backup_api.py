@@ -3,6 +3,8 @@ import subprocess
 import re
 import os
 import json
+import pathlib
+import psutil
 
 from common.exception.common_exception import ErrCodeException
 from common.const import ParamConstant, DBLogLevel, ActionResponse
@@ -357,3 +359,57 @@ class BackupApi:
         copy_info_path = os.path.join(scp_info.cache_path, f"copy_info_{scp_info.job_id}")
         copy_json = read_param_file(copy_info_path)
         output_result_file(req_id, copy_json)
+
+    @exter_attack
+    def abort_job(req_id, job_id, sub_job_id, std_in):
+        """
+        终止备份任务
+        :return: boolean，True代表终止成功，False代表终止失败
+        """
+        scp_info = ResourceSCP(req_id, job_id, sub_job_id)
+        scp_info.clean_auth_info()
+        aborting_file = os.path.join(scp_info.cache_path, "abort.ing")
+        try:
+            pathlib.Path(aborting_file).touch()
+        except Exception as ex:
+            log.error(f"Failed to create aborting file, job id: {job_id}. "
+                      f"Exception info: {ex}.")
+            report_job_details(req_id,
+                               SubJobDetails(taskId=job_id,
+                                             subTaskId=sub_job_id,
+                                             progress=0,
+                                             logDetail=[],
+                                             taskStatus=SubJobStatusEnum.ABORTED_FAILED.value))
+            return False
+        pid_list = psutil.pids()
+        for pid in pid_list:
+            try:
+                process = psutil.Process(pid)
+            except Exception as err:
+                log.error(f"Get process err: {err}.")
+                continue
+            cmd = process.cmdline()
+            if 'python3' in cmd and (job_id in cmd and
+                                     req_id not in cmd):
+                process.terminate()
+                log.info(f"The backup task has been terminated, job id: {job_id}.")
+                break
+        aborted_file = os.path.join(scp_info.cache_path, "abort.done")
+        try:
+            os.rename(aborting_file, aborted_file)
+        except Exception as ex:
+            log.error(f"Failed to create aborted file, job id: {job_id}. "
+                      f"Exception info: {ex}.")
+            report_job_details(req_id, SubJobDetails(taskId=job_id,
+                                                     subTaskId=sub_job_id,
+                                                     progress=0,
+                                                     logDetail=[],
+                                                     taskStatus=SubJobStatusEnum.ABORTED_FAILED.value))
+            return False
+        report_job_details(req_id, SubJobDetails(taskId=job_id,
+                                                 subTaskId=sub_job_id,
+                                                 progress=0,
+                                                 logDetail=[],
+                                                 taskStatus=SubJobStatusEnum.ABORTED.value))
+        log.info(f"Succeed to abort backup job, job id: {job_id}.")
+        return True
