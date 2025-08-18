@@ -59,7 +59,7 @@ public class DemoDBBackupInterceptor extends AbstractDbBackupInterceptor {
  
     @Override
     public boolean applicable(String object) {
-        return ResourceSubTypeEnum.DEMO.getType().equals(object);
+        return ResourceSubTypeEnum.DEMODB.getType().equals(object);
     }
  
     @Override

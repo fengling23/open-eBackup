@@ -6,6 +6,7 @@ import openbackup.data.protection.access.provider.sdk.plugin.PluginConfigManager
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.database.base.plugin.provider.DatabaseEnvironmentProvider;
  
 import org.springframework.stereotype.Component;
  
@@ -27,7 +28,7 @@ public class DemoProvider extends DatabaseEnvironmentProvider {
  
     @Override
     public boolean applicable(String resourceSubType) {
-        return ResourceSubTypeEnum.DEMO.getType().equals(resourceSubType);
+        return ResourceSubTypeEnum.DEMODB.getType().equals(resourceSubType);
     }
  
     @Override
