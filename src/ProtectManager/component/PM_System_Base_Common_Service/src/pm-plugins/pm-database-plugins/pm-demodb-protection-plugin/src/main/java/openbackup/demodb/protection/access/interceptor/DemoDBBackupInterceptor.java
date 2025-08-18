@@ -21,6 +21,7 @@ import openbackup.demodb.protection.access.provider.DemoDBAgentProvider;
 import openbackup.demodb.protection.access.service.DemoDBService;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
+import openbackup.database.base.plugin.interceptor.AbstractDbBackupInterceptor;
  
 import org.springframework.stereotype.Component;
  
