@@ -17,12 +17,9 @@ import com.huawei.oceanprotect.repository.service.LocalStorageService;
  
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
-import openbackup.demodb.protection.access.provider.DemoDBAgentProvider;
-import openbackup.demodb.protection.access.service.DemoDBService;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.database.base.plugin.interceptor.AbstractDbBackupInterceptor;
- 
 import org.springframework.stereotype.Component;
  
 /**
@@ -35,10 +32,6 @@ import org.springframework.stereotype.Component;
 public class DemoDBBackupInterceptor extends AbstractDbBackupInterceptor {
     private final LocalStorageService localStorageService;
  
-    private final DemoDBService demoDbService;
- 
-    private final DemoDBAgentProvider demoDBAgentProvider;
- 
     private final ClusterBasicService clusterBasicService;
  
     private final DeployTypeService deployTypeService;
@@ -47,13 +40,10 @@ public class DemoDBBackupInterceptor extends AbstractDbBackupInterceptor {
      * 构造器
      *
      * @param localStorageService localStorageService
-     * @param demoDbService demoDBService
-     * @param demoDBAgentProvider demoDBAgentProvider
      * @param clusterBasicService clusterBasicService
      * @param deployTypeService deployTypeService
      */
-    public DemoDBBackupInterceptor(LocalStorageService localStorageService, DemoDBService demoDbService,
-        DemoDBAgentProvider demoDBAgentProvider, ClusterBasicService clusterBasicService,
+    public DemoDBBackupInterceptor(LocalStorageService localStorageService, ClusterBasicService clusterBasicService,
         DeployTypeService deployTypeService) {
         log.info("start to demo backup.");
     }
