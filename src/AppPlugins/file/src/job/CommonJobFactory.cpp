@@ -60,7 +60,7 @@ enum class AppType {
 
 const std::string FILESET_STR = "Fileset";
 const std::string VOLUME_STR = "Volume";
-const std::string FILESET_DEMO_STR = "Fileset_DEMO";
+const std::string FILESET_DEMO_STR = "FilesetDemo";
 }  // namespace
 
 CommonJobFactory::CommonJobFactory()

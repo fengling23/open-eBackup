@@ -11,7 +11,6 @@
 #include "DemoCommonService.h"
 #include "DemoCommonStruct.h"
 #include "constant/Defines.h"
-#include "VolumeProtector.h"
 namespace FilePlugin {
 
 class DemoBackup : public DemoCommonService {

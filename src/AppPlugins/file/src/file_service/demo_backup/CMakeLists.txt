@@ -2,7 +2,7 @@
 
 add_library(demo_backup_obj
     OBJECT
-    ${CMAKE_CURRENT_SOURCE_DIR}/demoBackup.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/DemoBackup.cpp
 )
 include_directories(
 )
@@ -22,6 +22,7 @@ target_include_directories(demo_backup_obj
     ${PLUGIN_SRC_PATH}/file_service/
     ${PLUGIN_SRC_PATH}/utils
     ${PLUGIN_SRC_PATH}/common/constant
+    ${PLUGIN_SRC_PATH}/common/demo
 )
 
 target_link_libraries(demo_backup_obj
