@@ -1,0 +1,14 @@
+{
+  "type": "Database",
+  "subType": "DEMODB",
+  "functions": {
+    "connection": {
+      "dependency": [
+        {
+          "resource": "",
+          "environment": "agents"
+        }
+      ]
+    }
+  }
+}
