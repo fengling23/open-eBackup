@@ -133,33 +133,6 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
 
     @Override
     public List<ProtectedResource> scan(ProtectedEnvironment environment) {
-        // 查询当前状态是否是
-        if (VerifyUtil.isEmpty(environment)) {
-            throw new LegoCheckedException(CommonErrorCode.ERR_PARAM, "environment can not be null.");
-        }
-        log.info("Host environment scan, environment uuid: {}", environment.getUuid());
-        boolean isReadyInit;
-        if (deployTypeService.isCyberEngine()) {
-            log.info("Host environment scan, skip init result query in cyber engine deploy type");
-            isReadyInit = true;
-        } else {
-            isReadyInit = queryIsReadyInit();
-        }
-        if (!isReadyInit) {
-            int queryCount = IsmNumberConstant.ONE;
-            while (queryCount <= IsmNumberConstant.TEN) {
-                CommonUtil.sleep(IsmNumberConstant.ONE, TimeUnit.MINUTES);
-                isReadyInit = queryIsReadyInit();
-                log.info("query is ready init result: {}", isReadyInit);
-                if (isReadyInit) {
-                    break;
-                }
-                queryCount++;
-            }
-        }
-        if (!isReadyInit) {
-            log.info("system does not initialize,environment:{}", environment);
-        }
         return doScan(environment);
     }
 
@@ -230,26 +203,6 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
             .flatMap(Arrays::stream)
             .collect(Collectors.toSet());
         log.info("Host: {} has {} plugins", environment.getEndpoint(), applicationPlugins.size());
-        boolean isReadyInit = isAgentPluginInit(applicationPlugins, resources);
-        log.info("agent plugin is initialized: {}, endPoint is {}", isReadyInit, environment.getEndpoint());
-        if (!isReadyInit) {
-            int queryCount = IsmNumberConstant.ONE;
-            while (queryCount < IsmNumberConstant.TWENTY) {
-                CommonUtil.sleep(IsmNumberConstant.THIRTY, TimeUnit.SECONDS);
-                resources = agentService.getPlugins(environment.getEndpoint(), environment.getPort());
-                isReadyInit = isAgentPluginInit(applicationPlugins, resources);
-                log.info("agent plugin is initialized: {}, endPoint is {}, queryCount is {}", isReadyInit,
-                    environment.getEndpoint(), queryCount);
-                if (isReadyInit) {
-                    break;
-                }
-                queryCount++;
-            }
-        }
-        if (!isReadyInit) {
-            // 如果一直不一致，则取最后一次查询结果
-            log.info("Agent plugin is not initialized, host is {}", environment.getEndpoint());
-        }
         return resources;
     }
 
@@ -288,22 +241,6 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
         alarm.setAlarmId(AGENT_HOST_PORT_UNREACHABLE_ALARM_ID);
         alarm.setAlarmParam(params);
         return alarm;
-    }
-
-    private boolean isAgentPluginInit(Set<String> applicationPlugins, List<ProtectedResource> resources) {
-        Set<String> pluginTypes = resources.stream()
-            .map(e -> StringUtils.removeEnd(e.getSubType(), "Plugin"))
-            .collect(Collectors.toSet());
-        log.info("Query agent get {} plugins", pluginTypes.size());
-        if (applicationPlugins.size() != pluginTypes.size()) {
-            return false;
-        }
-        for (String applicationPlugin : applicationPlugins) {
-            if (!pluginTypes.contains(applicationPlugin)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     @Override
@@ -380,13 +317,6 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
         // 内置代理不进行健康检查
         Map<String, String> extendInfo = environment.getExtendInfo();
         String scenario = extendInfo.get(ResourceExtendInfoKeyConstants.EXT_INFO_SCENARIO);
-        if (scenario != null && scenario.equals(AgentTypeEnum.INTERNAL_AGENT.getValue())) {
-            updateInternalAgentStatus(extendInfo.get(ResExtendConstant.INTERNAL_AGENT_ESN),
-                environment.getLinkStatus(), environment.getUuid());
-            log.debug("internal agent: {} no need to check health.", environment.getUuid());
-            return;
-        }
-        checkResourceOfEnvironment(environment);
         try {
             // 查看附属信息
             Map<String, String> info = environment.getExtendInfo();
@@ -404,154 +334,11 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
                     log.error("agent heart beat last update time:{}", lastUpdateDate);
                     throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT, "heart beat timeout");
                 }
-            } else {
-                oldVersionAgentHealthCheck(environment);
             }
-            environmentScanHandle(environment);
         } catch (NumberFormatException e) {
             throw new DataProtectionAccessException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
                 new String[] {e.getMessage()});
         }
-    }
-
-    /**
-     * 根据成员节点状态更新内置代理状态，通过抛出异常来设置内置代理状态为离线
-     *
-     * @param esn esn
-     * @param linkStatus linkStatus
-     * @param agentId agentID
-     */
-    private void updateInternalAgentStatus(String esn, String linkStatus, String agentId) {
-        log.info("updateInternalAgent original linkStatus:{}, internal agent esn:{}", linkStatus, esn);
-        if (VerifyUtil.isEmpty(esn)) {
-            log.warn("updateInternalAgentStatus esn is empty");
-            return;
-        }
-        MemberClusterBo memberClusterBo = memberClusterService.getMemberClusterByEsn(esn);
-        if (!memberClusterBo.getStatus().equals(ClusterEnum.StatusEnum.ONLINE.getStatus())
-            && LinkStatusEnum.ONLINE.getStatus().toString().equals(linkStatus)) {
-            log.warn("updateInternalAgent memberCluster status:{}", memberClusterBo.getStatus());
-            throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-                "memberCluster status is offline");
-        }
-        if (LinkStatusEnum.OFFLINE.getStatus().toString().equals(linkStatus)) {
-            triggerScan(agentId);
-        }
-    }
-
-    private void triggerScan(String agentId) {
-        log.info("Start Scan agent: {}", agentId);
-        Schedule scheduleBean = new Schedule();
-        scheduleBean.setScheduleType(ScheduleType.IMMEDIATE.getType());
-        scheduleBean.setAction(ProtectedEnvironmentListener.SCANNING_ENVIRONMENT_V2);
-        scheduleBean.setParams(new JSONObject().set("uuid", agentId).toString());
-        try {
-            scheduleService.startScheduler(scheduleBean);
-        } catch (SchedulerException e) {
-            // 资源扫描失败不影响正常的健康检查逻辑
-            log.warn("Submit scan job failed when healthCheck for agentId: {}", agentId,
-                ExceptionUtil.getErrorMessage(e));
-        }
-    }
-
-    /**
-     * 老版本的健康检查
-     *
-     * @param environment 环境信息
-     */
-    private void oldVersionAgentHealthCheck(ProtectedEnvironment environment) {
-        HostDto host;
-        try {
-            host = agentService.getHost(environment.getEndpoint(), environment.getPort());
-        } catch (FeignException e) {
-            log.info("get host error,", ExceptionUtil.getErrorMessage(e));
-            throw new DataProtectionAccessException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-                new String[] {e.getMessage()});
-        }
-        if (VerifyUtil.isEmpty(host.getExtendInfo())) {
-            return;
-        }
-        JSONObject jsonObject = JSONObject.fromObject(host.getExtendInfo());
-        Object agentIpList = jsonObject.get(ResourceConstants.AGENT_IP_LIST);
-        if (Objects.isNull(agentIpList)) {
-            return;
-        }
-        ProtectedResource updateResource = new ProtectedResource();
-        updateResource.setUuid(environment.getUuid());
-        updateResource.setExtendInfo(Collections.singletonMap(ResourceConstants.AGENT_IP_LIST, agentIpList.toString()));
-        resourceService.updateSourceDirectly(Collections.singletonList(updateResource));
-    }
-
-    /**
-     * agent是否1.3.0.036之后版本
-     *
-     * @param version aegnt版本
-     * @return 是否满足
-     */
-    public boolean checkIsNewVersion(String version) {
-        return version != null && !version.startsWith("1.2.") && !version.startsWith("1.3.RC1") && !checkBVersion(
-            version);
-    }
-
-    /**
-     * 校验B版本是否满足新的验活
-     *
-     * @param version agent版本
-     * @return 是否满足
-     */
-    public boolean checkBVersion(String version) {
-        if (version.startsWith("1.3.0.")) {
-            String bVersion = StringUtils.substringAfterLast(version, "1.3.0.");
-            if (StringUtils.isNumeric(bVersion)) {
-                return Integer.parseInt(bVersion) < Constants.SPLIT_VERSION;
-            }
-        }
-        return false;
-    }
-
-    private void environmentScanHandle(ProtectedEnvironment environment) {
-        // 该方法只在 主机由离线转为在线 且该主机没有任何插件信息时触发
-        if (!LinkStatusEnum.OFFLINE.getStatus()
-            .toString()
-            .equals(EnvironmentLinkStatusHelper.getLinkStatusAdaptMultiCluster(environment))) {
-            return;
-        }
-        Map<String, Object> filter = new HashMap<>();
-        filter.put("rootUuid", environment.getUuid());
-        filter.put("type", "Plugin");
-        PageListResponse<ProtectedResource> responses = resourceService.query(0, 1, filter);
-        if (responses.getTotalCount() > 0) {
-            return;
-        }
-        log.info(
-            "Host environment health check start to environmentScanHandle.Last LinkStatus:{}.Plugins count:{}.UUID:{}",
-            EnvironmentLinkStatusHelper.getLinkStatusAdaptMultiCluster(environment), responses.getTotalCount(),
-            environment.getUuid());
-        JSONObject messageData = new JSONObject();
-        messageData.set("uuid", environment.getUuid());
-        messageTemplate.send(ProtectedEnvironmentListener.SCANNING_ENVIRONMENT_V2, messageData);
-    }
-
-    private void checkResourceOfEnvironment(ProtectedEnvironment environment) {
-        ThreadPoolTool.getPool().execute(() -> {
-            Map<String, Object> filter = new HashMap<>();
-            filter.put(HostConstant.PARENT_UUID, environment.getUuid());
-            PageListResponse<ProtectedResource> data;
-            List<ProtectedResource> resources = new ArrayList<>();
-            int pageNo = 0;
-            do {
-                data = resourceService.query(pageNo, IsmNumberConstant.HUNDRED, filter);
-                data.getRecords().forEach(item -> item.setEnvironment(environment));
-                resources.addAll(data.getRecords());
-                pageNo++;
-            } while (data.getRecords().size() >= IsmNumberConstant.HUNDRED);
-            resources.forEach(item -> {
-                ResourceProvider provider = providerManager.findProvider(ResourceProvider.class, item, null);
-                if (provider != null) {
-                    provider.healthCheck(item);
-                }
-            });
-        });
     }
 
     @Override
