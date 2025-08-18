@@ -263,6 +263,7 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-virtualdemo-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>

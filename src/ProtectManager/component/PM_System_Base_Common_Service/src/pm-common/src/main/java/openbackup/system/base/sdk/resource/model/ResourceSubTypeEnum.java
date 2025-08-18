@@ -455,7 +455,7 @@ public enum ResourceSubTypeEnum {
     /**
      * 虚拟化插件demo
      */
-    VIRTUAL_DEMO(999,"VirtualDemo","VirtualDemo")
+    VIRTUAL_DEMO(999,"VirtualDemo","VirtualDemo"),
 
     /**
      * 文件集插件demo
