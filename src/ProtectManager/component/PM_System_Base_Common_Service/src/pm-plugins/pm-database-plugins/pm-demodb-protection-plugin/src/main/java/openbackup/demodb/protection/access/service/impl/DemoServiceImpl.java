@@ -362,12 +362,12 @@ public class DemoServiceImpl implements DemoService {
                 .collect(Collectors.toList());
     }
 
-    private List<NodeInfo> getNodeInfoList(ProtectedResource subInstance, String agentUuid) {
-        List<NodeInfo> nodeInfoList = getNodeInfoFromNodes(subInstance.getEnvironment());
-        return nodeInfoList.stream()
-                .filter(node -> Objects.equals(node.getUuid(), agentUuid))
-                .collect(Collectors.toList());
-    }
+//    private List<NodeInfo> getNodeInfoList(ProtectedResource subInstance, String agentUuid) {
+//        List<NodeInfo> nodeInfoList = getNodeInfoFromNodes(subInstance.getEnvironment());
+//        return nodeInfoList.stream()
+//                .filter(node -> Objects.equals(node.getUuid(), agentUuid))
+//                .collect(Collectors.toList());
+//    }
 
     /**
      * 从集群实例中获取子实例
@@ -428,11 +428,11 @@ public class DemoServiceImpl implements DemoService {
      *
      * @param task 恢复任务
      */
-    @Override
-    public void setRestoreAdvanceParams(RestoreTask task) {
-        Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
-        // 框架不会带targetLocation参数到dme,回填targetLocation高级参数中下发到插件
-        advanceParams.put(DemoConstant.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
-        task.setAdvanceParams(advanceParams);
-    }
-}
+//    @Override
+//    public void setRestoreAdvanceParams(RestoreTask task) {
+//        Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
+//        // 框架不会带targetLocation参数到dme,回填targetLocation高级参数中下发到插件
+//        advanceParams.put(DemoConstant.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
+//        task.setAdvanceParams(advanceParams);
+//    }
+//}
