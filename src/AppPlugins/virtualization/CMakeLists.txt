@@ -93,6 +93,7 @@ target_link_libraries(virtualization_plugin
     cloud_volume_obj
     volume_fusionstorage_obj
     aio_datamoverobj
+    demo_volume_obj
     thrift_client
     thrift_interface
     utils
@@ -104,6 +105,7 @@ target_link_libraries(virtualization_plugin
     cnware_engine
     apsara_stack_engine
     nutanix_engine
+    demo_engine
 
     PUBLIC
     pluginsdk
@@ -137,6 +139,7 @@ target_link_libraries(virtualization_plugin
     cloud_volume_obj
     volume_fusionstorage_obj
     aio_datamoverobj
+    demo_volume_obj
     thrift_client
     thrift_interface
     utils
@@ -148,6 +151,7 @@ target_link_libraries(virtualization_plugin
     cnware_engine
     apsara_stack_engine
     nutanix_engine
+    demo_engine
 
     PUBLIC
     pluginsdk

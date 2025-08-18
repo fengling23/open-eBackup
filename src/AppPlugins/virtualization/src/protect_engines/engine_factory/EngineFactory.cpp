@@ -19,6 +19,7 @@
 #include "protect_engines/cnware/CNwareProtectEngine.h"
 #include "protect_engines/apsara_stack/ApsaraStackProtectEngine.h"
 #include "protect_engines/nutanix/NutanixProtectEngine.h"
+#include "protect_engines/demo_engine/demo_engine.h"
 #else
 #include "protect_engines/hyperv/HyperVProtectEngine.h"
 #endif
@@ -36,6 +37,7 @@ const std::string ENV_APPTYPE_HYPERV_CLUSTER = "HyperV.Cluster";
 const std::string ENV_APPTYPE_HYPERV_HOST = "HyperV.Host";
 const std::string ENV_APPTYPE_HYPERV_VM = "HyperV.VM";
 const std::string ENV_APPTYPE_NUTANIX = "Nutanix";
+const std::string ENV_APPTYPE_DEMO = "demo_virtual";
 }
 
 namespace VirtPlugin {
@@ -47,7 +49,8 @@ EngineFactoryPipeline EngineFactory::m_enginePipeline = {
     {ENV_APPTYPE_OPENSTACK, CreateOpenStackEngine},
     {ENV_APPTYPE_APSARASTACK, CreateApsaraStackEngine},
     {ENV_APPTYPE_CNWARE, CreateCNwareEngine},
-    {ENV_APPTYPE_NUTANIX, CreateNutanixEngine}
+    {ENV_APPTYPE_NUTANIX, CreateNutanixEngine},
+    {ENV_APPTYPE_DEMO, CreateDemoEngine}
 #else
     {ENV_APPTYPE_HYPERV_SCVMM, CreateHyperVEngine},
     {ENV_APPTYPE_HYPERV_CLUSTER, CreateHyperVEngine},
@@ -106,7 +109,7 @@ std::shared_ptr<ProtectEngine> EngineFactory::CreateCNwareEngine(std::shared_ptr
     std::string jobId, std::string subJobId)
 {
     INFOLOG("Creating CNware ProtectEngine");
-    return std::make_shared<CNwarePlugin::CNwareProtectEngine>(jobHandle, jobId, subJobId);
+    return std::make_shared<DemoPlugin::DemoEngine>(jobHandle, jobId, subJobId);
 }
 
 std::shared_ptr<ProtectEngine> EngineFactory::CreateNutanixEngine(std::shared_ptr<JobHandle> jobHandle,
@@ -116,6 +119,12 @@ std::shared_ptr<ProtectEngine> EngineFactory::CreateNutanixEngine(std::shared_pt
     return std::make_shared<NutanixPlugin::NutanixProtectEngine>(jobHandle, jobId, subJobId);
 }
 
+std::shared_ptr<ProtectEngine> EngineFactory::CreateDemoEngine(std::shared_ptr<JobHandle> jobHandle,
+    std::string jobId, std::string subJobId)
+{
+    INFOLOG("Creating Demo ProtectEngine");
+    return std::make_shared<DemoPlugin::DemoEngine>(jobHandle, jobId, subJobId);
+}
 #else
 
 std::shared_ptr<ProtectEngine> EngineFactory::CreateHyperVEngine(std::shared_ptr<JobHandle> jobHandle,
@@ -138,11 +147,13 @@ std::shared_ptr<ProtectEngine> EngineFactory::CreateProtectEngineWithoutTask(con
     } else if (appType == ENV_APPTYPE_OPENSTACK) {
         retValuePtr = std::make_shared<OpenStackPlugin::OpenStackProtectEngine>();
     } else if (appType == ENV_APPTYPE_CNWARE) {
-        retValuePtr = std::make_shared<CNwarePlugin::CNwareProtectEngine>();
+        retValuePtr = std::make_shared<DemoPlugin::DemoEngine>();
     } else if (appType == ENV_APPTYPE_APSARASTACK) {
         retValuePtr = std::make_shared<ApsaraStackPlugin::ApsaraStackProtectEngine>();
     } else if (appType == ENV_APPTYPE_NUTANIX) {
         retValuePtr = std::make_shared<NutanixPlugin::NutanixProtectEngine>();
+    } else if (appType == ENV_APPTYPE_DEMO) {
+        retValuePtr = std::make_shared<DemoPlugin::DemoEngine>();
     } else {
         WARNLOG("Can't create projectEngine object. appType: %s", appType.c_str());
         retValuePtr = nullptr;
