@@ -114,14 +114,14 @@ public interface DemoService {
      *
      * @param task 恢复任务
      */
-    void checkDbVersion(RestoreTask task);
+//    void checkDbVersion(RestoreTask task);
 
     /**
      * 设置恢复模式
      *
      * @param task 恢复任务
      */
-    void setRestoreMode(RestoreTask task);
+//    void setRestoreMode(RestoreTask task);
 
     /**
      * 获取agent列表
