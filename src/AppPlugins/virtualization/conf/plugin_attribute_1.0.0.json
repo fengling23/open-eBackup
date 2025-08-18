@@ -1,5 +1,5 @@
 {
-    "application": "Kubernetes,KubernetesNamespace,KubernetesStatefulSet,KubernetesPVC,HCScontainer,HCSCloudHost,HCSProject,HCSTenant,OpenStackContainer,OpenStackProject,OpenStackCloudServer,CNware,CNwareHostPool,CNwareCluster,CNwareHost,CNwareVm,CNwareDisk,ApsaraStack,APS-organization,APS-region,APS-zone,APS-resourceSet,APS-instance,APS-disk,HyperV,Hyper-V,HyperV.SCVMM,HyperV.Cluster,HyperV.Host,HyperV.VM,HyperV.Disk",
+    "application": "VirtualDemo,Kubernetes,KubernetesNamespace,KubernetesStatefulSet,KubernetesPVC,HCScontainer,HCSCloudHost,HCSProject,HCSTenant,OpenStackContainer,OpenStackProject,OpenStackCloudServer,CNware,CNwareHostPool,CNwareCluster,CNwareHost,CNwareVm,CNwareDisk,ApsaraStack,APS-organization,APS-region,APS-zone,APS-resourceSet,APS-instance,APS-disk,HyperV,Hyper-V,HyperV.SCVMM,HyperV.Cluster,HyperV.Host,HyperV.VM,HyperV.Disk",
     "name": "VirtualizationPlugin",
     "application_version": [{
         "application": "Virtualization",
