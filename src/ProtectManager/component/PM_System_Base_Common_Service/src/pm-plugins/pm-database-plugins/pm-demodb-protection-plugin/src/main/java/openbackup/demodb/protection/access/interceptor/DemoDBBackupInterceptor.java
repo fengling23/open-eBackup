@@ -45,6 +45,9 @@ public class DemoDBBackupInterceptor extends AbstractDbBackupInterceptor {
      */
     public DemoDBBackupInterceptor(LocalStorageService localStorageService, ClusterBasicService clusterBasicService,
         DeployTypeService deployTypeService) {
+        this.localStorageService = localStorageService;
+        this.clusterBasicService = clusterBasicService;
+        this.deployTypeService = deployTypeService;
         log.info("start to demo backup.");
     }
  
