@@ -453,6 +453,11 @@ public enum ResourceSubTypeEnum {
     DEMODB(211, " DBDemo", " DBDemo"),
 
     /**
+     * 虚拟化插件demo
+     */
+    VIRTUAL_DEMO(999,"VirtualDemo","VirtualDemo")
+
+    /**
      * 文件集插件demo
      */
     FILESET_DEMO(999,"FilesetDemo","FilesetDemo")

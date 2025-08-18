@@ -280,6 +280,7 @@ class ResourceSubTypeEnum(str, Enum):
 
     DEMODB = "DBDemo"
     FILESET_DEMO = "FilesetDemo"
+    VIRTUAL_DEMO = "VirtualDemo"
 
 
 
@@ -489,7 +490,7 @@ class ResourceSubTypeWithOrderEnum(Enum):
     EXCHANGE_ONLINE = ("ExchangeOnline", 209)
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
     DEMODB = (" DBDemo", 211)
-
+    VIRTUAL_DEMO = ("VirtualDemo", 985)
     FILESET_DEMO = ("FilesetDemo", 999)
 
     def __init__(self, resource_sub_type: str, order: int):

@@ -102,6 +102,9 @@ agent-application:
         - appLabel: Nutanix
           appValue: Nutanix,NutanixCluster,NutanixHost,NutanixVm,NutanixDisk
           pluginName: VirtualizationPlugin
+        - appLabel: Virtual_Demo
+          appValue: Virtual_Demo
+          pluginName: VirtualizationPlugin
     - menuLabel: agent.application.menu.containers
       menuValue: Containers
       applications:
