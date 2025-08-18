@@ -192,6 +192,9 @@ agent-application:
         - appLabel: agent.application.volume
           appValue: Volume
           pluginName: FilePlugin
+        - appLabel: agent.application.fileset
+          appValue: Fileset
+          pluginName: FilePlugin
     - menuLabel: agent.application.applications
       menuValue: Applications
       applications:

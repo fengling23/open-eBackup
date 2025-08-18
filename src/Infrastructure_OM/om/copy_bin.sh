@@ -77,8 +77,6 @@ function compile_pkg()
     rm -rf ${PM_MS_DIR}/package/3rd/postgresql-${postgresql_version}*
     # 修改psycopg2权限
     cd ${PM_MS_DIR}/package/3rd
-    #chmod -R 755 psycopg2
-    #tar -zcf psycopg2.tar.gz psycopg2
     # 修改SQLAlchemy权限
     tar xzf SQLAlchemy-${SQLALCHEMY_VERSION}.tar.gz
     sed -i 's/v,/"PostgreSQL 9.2.1",/'  SQLAlchemy-${SQLALCHEMY_VERSION}/lib/sqlalchemy/dialects/postgresql/base.py

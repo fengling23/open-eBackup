@@ -355,6 +355,11 @@
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-demo-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-ora-vm-protection-plugin</artifactId>
         </dependency>
         <dependency>

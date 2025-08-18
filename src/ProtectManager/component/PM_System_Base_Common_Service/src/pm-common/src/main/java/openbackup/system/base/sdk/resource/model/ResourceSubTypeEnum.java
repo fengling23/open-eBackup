@@ -452,6 +452,10 @@ public enum ResourceSubTypeEnum {
      */
     DEMODB(211, " DBDemo", " DBDemo")
 
+    /**
+     * 文件集插件demo
+     */
+    FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
     ;
 
     private static final List<String> COMMON_AGENT_LIST = Collections.unmodifiableList(
