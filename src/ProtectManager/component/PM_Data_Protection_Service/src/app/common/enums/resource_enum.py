@@ -278,7 +278,7 @@ class ResourceSubTypeEnum(str, Enum):
     EXCHANGE_ONLINE = "ExchangeOnline"
     EXCHANGE_ONLINE_BACKUP_SET = "ExchangeOnlineBackupSet"
 
-    DEMODB = " DBDemo"
+    DEMODB = "DBDemo"
     FILESET_DEMO = "FilesetDemo"
 
 
