@@ -448,6 +448,11 @@ public enum ResourceSubTypeEnum {
     EXCHANGE_ONLINE_BACKUP_SET(210, "ExchangeOnlineBackupSet", "Exchange"),
 
     /**
+     * Demo subType (来源于python)
+     */
+    DEMODB(211, " DBDemo", " DBDemo")
+
+    /**
      * 文件集插件demo
      */
     FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
