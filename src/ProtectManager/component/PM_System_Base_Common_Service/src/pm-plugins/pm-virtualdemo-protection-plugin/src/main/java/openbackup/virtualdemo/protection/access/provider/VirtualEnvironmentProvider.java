@@ -66,6 +66,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -102,5 +103,14 @@ public class VirtualEnvironmentProvider implements EnvironmentProvider {
      */
     @Override
     public void register(ProtectedEnvironment environment) {
+    }
+
+    @Override
+    public void validate(ProtectedEnvironment environment) {
+    }
+
+    @Override
+    public List<ProtectedResource> scan(ProtectedEnvironment environment) {
+        return Collections.emptyList();
     }
 }

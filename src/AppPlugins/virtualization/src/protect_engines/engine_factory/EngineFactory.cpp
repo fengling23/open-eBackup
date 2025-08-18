@@ -109,7 +109,7 @@ std::shared_ptr<ProtectEngine> EngineFactory::CreateCNwareEngine(std::shared_ptr
     std::string jobId, std::string subJobId)
 {
     INFOLOG("Creating CNware ProtectEngine");
-    return std::make_shared<DemoPlugin::DemoEngine>(jobHandle, jobId, subJobId);
+    return std::make_shared<CNwarePlugin::CNwareProtectEngine>(jobHandle, jobId, subJobId);
 }
 
 std::shared_ptr<ProtectEngine> EngineFactory::CreateNutanixEngine(std::shared_ptr<JobHandle> jobHandle,
@@ -147,7 +147,7 @@ std::shared_ptr<ProtectEngine> EngineFactory::CreateProtectEngineWithoutTask(con
     } else if (appType == ENV_APPTYPE_OPENSTACK) {
         retValuePtr = std::make_shared<OpenStackPlugin::OpenStackProtectEngine>();
     } else if (appType == ENV_APPTYPE_CNWARE) {
-        retValuePtr = std::make_shared<DemoPlugin::DemoEngine>();
+        retValuePtr = std::make_shared<CNwarePlugin::CNwareProtectEngine>();
     } else if (appType == ENV_APPTYPE_APSARASTACK) {
         retValuePtr = std::make_shared<ApsaraStackPlugin::ApsaraStackProtectEngine>();
     } else if (appType == ENV_APPTYPE_NUTANIX) {
