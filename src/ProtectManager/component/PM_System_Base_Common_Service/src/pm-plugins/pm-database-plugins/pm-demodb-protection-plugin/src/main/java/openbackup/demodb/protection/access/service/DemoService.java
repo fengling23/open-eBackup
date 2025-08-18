@@ -50,7 +50,7 @@ public interface DemoService {
      * @param environment 注册的单机或集群环境
      * @return 主机uuid和实例端口集合
      */
-    Set<String> getExistingUuidAndPort(ProtectedEnvironment environment);
+//    Set<String> getExistingUuidAndPort(ProtectedEnvironment environment);
 
     /**
      * 拼接主机uuid和实例端口
@@ -59,7 +59,7 @@ public interface DemoService {
      * @param port 实例端口
      * @return 拼接后的uuid和实例端口
      */
-    String connectUuidAndPort(String uuid, String port);
+//    String connectUuidAndPort(String uuid, String port);
 
     /**
      * 将nodes转换为NodeInfo
@@ -67,7 +67,7 @@ public interface DemoService {
      * @param environment 环境信息
      * @return 节点信息列表
      */
-    List<NodeInfo> getNodeInfoFromNodes(ProtectedEnvironment environment);
+//    List<NodeInfo> getNodeInfoFromNodes(ProtectedEnvironment environment);
 
     /**
      * 针对集群实例，将子实例信息中的auth,实例端口和主备信息设置到nodes中
@@ -75,7 +75,7 @@ public interface DemoService {
      * @param uuid 资源uuid
      * @return nodes列表
      */
-    List<TaskEnvironment> buildTaskNodes(String uuid);
+//    List<TaskEnvironment> buildTaskNodes(String uuid);
 
     /**
      * 针对单机，添加nodes
