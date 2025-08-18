@@ -278,7 +278,9 @@ class ResourceSubTypeEnum(str, Enum):
     EXCHANGE_ONLINE = "ExchangeOnline"
     EXCHANGE_ONLINE_BACKUP_SET = "ExchangeOnlineBackupSet"
 
+    DEMODB = " DBDemo"
     FILESET_DEMO = "FilesetDemo"
+
 
 
 class ResourceSubTypeWithOrderEnum(Enum):
@@ -486,6 +488,7 @@ class ResourceSubTypeWithOrderEnum(Enum):
     NUTANIX_DISK = ("NutanixDisk", 206)
     EXCHANGE_ONLINE = ("ExchangeOnline", 209)
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
+    DEMODB = (" DBDemo", 211)
 
     FILESET_DEMO = ("FilesetDemo", 999)
 
