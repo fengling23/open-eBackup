@@ -13,7 +13,6 @@
 package openbackup.virtualdemo.protection.access.provider;
 
 import lombok.extern.slf4j.Slf4j;
-import openbackup.cnware.protection.access.service.CnwareCommonService;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
@@ -41,16 +40,7 @@ import java.util.Map;
 @Component
 @Slf4j
 public class VirtualdemoBackupProvider implements BackupInterceptorProvider {
-    /**
-     * 构造器注入
-     *
-     * @param resourceService resourceService
-     * @param cnwareCommonService cnwareCommonService
-     */
-    public VirtualdemoBackupProvider(ResourceService resourceService, CnwareCommonService cnwareCommonService) {
-    }
-
-    /**
+   /**
      * 应用备份拦截器，对备份请求进行拦截，对备份参数信息修改或扩展
      *
      * @param backupTask 备份任务参数对象{@link BackupTask}

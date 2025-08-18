@@ -21,7 +21,6 @@ import com.google.common.collect.Lists;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
-import openbackup.cnware.protection.access.service.CnwareCommonService;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnv;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.Application;
@@ -83,20 +82,6 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class VirtualEnvironmentProvider implements EnvironmentProvider {
-    /**
-     * 构造器注入
-     *
-     * @param cnwareCommonService cnwareCommonService
-     * @param resourceService resourceService
-     * @param agentUnifiedService agentUnifiedService
-     * @param envRetrievalsService envRetrievalsService
-     * @param agentService agentService
-     */
-    public VirtualEnvironmentProvider(CnwareCommonService cnwareCommonService, ResourceService resourceService,
-                                      AgentUnifiedService agentUnifiedService, ProtectedEnvironmentRetrievalsService envRetrievalsService,
-                                      AgentUnifiedService agentService) {
-    }
-
     /**
      * detect object applicable
      *
