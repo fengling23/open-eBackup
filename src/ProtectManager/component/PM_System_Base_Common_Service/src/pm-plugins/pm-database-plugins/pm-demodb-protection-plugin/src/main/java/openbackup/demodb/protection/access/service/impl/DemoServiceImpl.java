@@ -10,7 +10,7 @@
  * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
-package openbackup.dameng.protection.access.service.impl;
+package openbackup.Demo.protection.access.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.demo.protection.access.service.DemoService;
@@ -57,7 +57,7 @@ import java.util.concurrent.RecursiveTask;
 import java.util.stream.Collectors;
 
 /**
- * dameng集群查询、校验的类
+ * Demo集群查询、校验的类
  *
  */
 @Slf4j
@@ -78,7 +78,7 @@ public class DemoServiceImpl implements DemoService {
      * @param agentUnifiedService agent接口实现
      * @param copyRestApi 副本查询接口
      */
-    public DamengServiceImpl(ResourceService resourceService, AgentUnifiedService agentUnifiedService,
+    public DemoServiceImpl(ResourceService resourceService, AgentUnifiedService agentUnifiedService,
                              CopyRestApi copyRestApi) {
         this.resourceService = resourceService;
         this.agentUnifiedService = agentUnifiedService;
@@ -190,7 +190,7 @@ public class DemoServiceImpl implements DemoService {
         if (isEmptyNodes) {
             log.error("The Demo cluster query nodes is empty.");
             throw new LegoCheckedException(CommonErrorCode.CLUSTER_NODES_QUERY_FAILED,
-                    "The Damengemo cluster query nodes is empty.");
+                    "The Demoemo cluster query nodes is empty.");
         }
     }
 
@@ -253,7 +253,7 @@ public class DemoServiceImpl implements DemoService {
      */
 //    @Override
 //    public Set<String> getExistingUuidAndPort(ProtectedEnvironment environment) {
-//        // 获取已经存在的dameng环境信息
+//        // 获取已经存在的Demo环境信息
 //        List<ProtectedEnvironment> existingEnv = new ArrayList<>();
 //        existingEnv.addAll(getExistingEnvironments(ResourceSubTypeEnum.DEMODB.getType()));
 //        existingEnv.addAll(getExistingEnvironments(ResourceSubTypeEnum.DEMODB.getType()));
@@ -278,7 +278,7 @@ public class DemoServiceImpl implements DemoService {
      */
 //    @Override
 //    public List<NodeInfo> getNodeInfoFromNodes(ProtectedEnvironment environment) {
-//        JSONArray jsonArray = JSONArray.fromObject(environment.getExtendInfo().get(DamengConstant.NODES));
+//        JSONArray jsonArray = JSONArray.fromObject(environment.getExtendInfo().get(DemoConstant.NODES));
 //        return JSONArray.toCollection(jsonArray, NodeInfo.class);
 //    }
 
@@ -291,14 +291,14 @@ public class DemoServiceImpl implements DemoService {
      */
 //    @Override
 //    public String connectUuidAndPort(String uuid, String port) {
-//        return uuid + DamengConstant.UUID_INSTANCE_PORT_SPLIT_CHAR + port;
+//        return uuid + DemoConstant.UUID_INSTANCE_PORT_SPLIT_CHAR + port;
 //    }
 
 //    private List<ProtectedEnvironment> getExistingEnvironments(String subType) {
 //        Map<String, Object> conditions = new HashMap<>();
 //        conditions.put("type", ResourceTypeEnum.DATABASE.getType());
 //        conditions.put("subType", subType);
-////        List<ProtectedResource> existingResources = resourceService.query(0, DamengConstant.DAMENG_CLUSTER_MAX_COUNT,
+////        List<ProtectedResource> existingResources = resourceService.query(0, DemoConstant.Demo_CLUSTER_MAX_COUNT,
 ////                conditions).getRecords();
 //
 //        // 转成ProtectedEnvironment环境对象
@@ -329,13 +329,13 @@ public class DemoServiceImpl implements DemoService {
 //                // Authentication需要深拷贝，防止多节点场景重复加密
 //                nodeEnv.setAuth(JSONObject.fromObject(subInstance.getAuth()).toBean(Authentication.class));
 //                Map<String, String> extendInfo = new HashMap<>();
-//                extendInfo.put(DamengConstant.ROLE, nodeInfo.getExtendInfo().get(DamengConstant.ROLE));
+//                extendInfo.put(DemoConstant.ROLE, nodeInfo.getExtendInfo().get(DemoConstant.ROLE));
 //                extendInfo.put(DatabaseConstants.PORT, instancePort);
-//                extendInfo.put(DamengConstant.DB_PATH, nodeInfo.getExtendInfo().get(DamengConstant.DB_PATH));
-//                extendInfo.put(DamengConstant.DB_NAME, nodeInfo.getExtendInfo().get(DamengConstant.DB_NAME));
-//                extendInfo.put(DamengConstant.GROUP_ID, nodeInfo.getExtendInfo().get(DamengConstant.GROUP_ID));
+//                extendInfo.put(DemoConstant.DB_PATH, nodeInfo.getExtendInfo().get(DemoConstant.DB_PATH));
+//                extendInfo.put(DemoConstant.DB_NAME, nodeInfo.getExtendInfo().get(DemoConstant.DB_NAME));
+//                extendInfo.put(DemoConstant.GROUP_ID, nodeInfo.getExtendInfo().get(DemoConstant.GROUP_ID));
 //                extendInfo.put(DatabaseConstants.END_POINT, nodeInfo.getExtendInfo().get(DatabaseConstants.END_POINT));
-//                extendInfo.put(DamengConstant.DM_INI_PATH, nodeInfo.getExtendInfo().get(DamengConstant.DM_INI_PATH));
+//                extendInfo.put(DemoConstant.DM_INI_PATH, nodeInfo.getExtendInfo().get(DemoConstant.DM_INI_PATH));
 //                nodeEnv.setExtendInfo(extendInfo);
 //
 //                String uuidAndInstancePort = connectUuidAndPort(agentEnv.getUuid(), instancePort);
@@ -432,7 +432,7 @@ public class DemoServiceImpl implements DemoService {
     public void setRestoreAdvanceParams(RestoreTask task) {
         Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
         // 框架不会带targetLocation参数到dme,回填targetLocation高级参数中下发到插件
-        advanceParams.put(DamengConstant.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
+        advanceParams.put(DemoConstant.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
         task.setAdvanceParams(advanceParams);
     }
 }
