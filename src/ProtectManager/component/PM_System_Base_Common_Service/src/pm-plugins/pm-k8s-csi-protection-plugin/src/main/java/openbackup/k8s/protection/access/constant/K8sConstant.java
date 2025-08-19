@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.constant;
+package openbackup.k8s.protection.access.constant;
 
 import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.util.VariableParameterUtil;
@@ -100,6 +100,26 @@ public class K8sConstant {
      * 环境变量最大长度
      */
     public static final int ADVANCED_CONFIG_PARAM_MAX_SIZE;
+
+    /**
+     * 框架 environment 中 dependencies 的 agent 名称
+     */
+    public static final String AGENTS = "agents";
+
+    /**
+     * appLabel Type
+     */
+    public static final String APP_LABEL_CSI = "\"appLabel\":\"Kubernetes CSI\"";
+
+    /**
+     * 内置代理esn
+     */
+    public static final String INTERNAL_AGENT_ESN = "internal_agent_esn";
+
+    /**
+     * 内置agent的key
+     */
+    public static final String INTERNAL_AGENT_KEY = "scenario";
 
     static {
         DATASET_MAX_COUNT_IN_NAMESPACE = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.K8S_CSI_PLUGIN,

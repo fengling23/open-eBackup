@@ -39,13 +39,13 @@ public class DeployTypeService {
     public static final ImmutableList<String> WHITE_BOX_DEPLOY_TYPES = ImmutableList.of(DeployTypeEnum.X9000.getValue(),
         DeployTypeEnum.A8000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.X6000.getValue(),
         DeployTypeEnum.X3000.getValue(), DeployTypeEnum.HYPER_DETECT.getValue(),
-        DeployTypeEnum.OPEN_SOURCE.getValue());
+        DeployTypeEnum.OPEN_SOURCE.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue());
 
     /**
      * x系列存储的设备枚举值
      */
     public static final List<DeployTypeEnum> X_SERIES = Arrays.asList(DeployTypeEnum.X3000, DeployTypeEnum.X6000,
-            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE);
+            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K6);
 
     /**
      * E系列存储的设备枚举值
@@ -72,13 +72,19 @@ public class DeployTypeService {
     public static final ImmutableList<DeployTypeEnum> SUPPORT_INIT_BY_LLD = ImmutableList.of(
         DeployTypeEnum.X9000, DeployTypeEnum.X8000, DeployTypeEnum.X6000,
         DeployTypeEnum.X3000, DeployTypeEnum.E6000, DeployTypeEnum.E1000,
-        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER);
+        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6);
 
     /**
      * 任务使用代理需要排除内部代理的设备类型
      */
     public static final Set<DeployTypeEnum> EXCLUDE_INTERNAL_AGENT_DEPLOY_TYPE = ImmutableSet.of(
         DeployTypeEnum.E1000, DeployTypeEnum.E6000, DeployTypeEnum.OPEN_SERVER);
+
+    /**
+     * 开源的设备枚举值
+     */
+    public static final Set<DeployTypeEnum> OPEN_SERIES = ImmutableSet.of(
+        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6);
 
     private DeployTypeEnum deployType;
 
@@ -104,6 +110,18 @@ public class DeployTypeService {
         deployType = DeployTypeEnum.getByValue(productModel);
         log.info("The system deploy type is :{}", deployType);
         return deployType;
+    }
+
+    /**
+     * 判断是否为开源版本
+     *
+     * @return true-是，false-不是
+     */
+    public boolean isOpen() {
+        if (Objects.isNull(deployType)) {
+            getDeployType();
+        }
+        return OPEN_SERIES.contains(deployType);
     }
 
     /**

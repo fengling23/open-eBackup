@@ -34,12 +34,12 @@
       <tr>
         <td>{{ item.severityLabel }}</td>
         <td>
-          <span lv-overflow lvTooltipTheme="light">{{
+          <span lv-overflow >{{
             (isAlarm ? item.name : item.alarmName) | i18n
           }}</span>
         </td>
         <td>
-          <span lv-overflow lvTooltipTheme="light">{{
+          <span lv-overflow >{{
             (isAlarm ? item.objctType : item.sourceType) | i18n
           }}</span>
         </td>

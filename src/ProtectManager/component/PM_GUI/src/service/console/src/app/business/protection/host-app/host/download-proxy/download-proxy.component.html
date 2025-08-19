@@ -63,7 +63,7 @@
     *ngIf="!isHcsUser && (formGroup.value.proxyType === dataMap.softwarePackageType.remoteAgent.value) && formGroup.value.osType === dataMap.OS_Type.Linux.value">
         <lv-form-item>
             <lv-form-label>{{'protection_multi-tenant_sharing_label' | i18n}}
-                <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_multi-tenant_sharing_tips_label' | i18n}}" lvTooltipTheme="light"
+                <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_multi-tenant_sharing_tips_label' | i18n}}"
                     lvTooltipPosition="right" class="configform-constraint" lvColorState="true"></i>
             </lv-form-label>
             <lv-form-control>
@@ -79,13 +79,13 @@
     <lv-form-item>
       <lv-form-label lvRequired>
         {{'protection_private_key_password_label' | i18n}}
-        <i lv-icon="aui-icon-help" [lv-tooltip]="pwdDescTpl" lvTooltipPosition="top" lvTooltipTheme="light"
+        <i lv-icon="aui-icon-help" [lv-tooltip]="pwdDescTpl" lvTooltipPosition="top"
           class="configform-constraint" lvColorState='true'>
         </i>
       </lv-form-label>
       <lv-form-control [lvErrorTip]="baseUtilService.pwdErrorTip">
         <aui-inupt-with-eye formControlName="privateKeyPwd" [lvPasteAllowed]="false" [lv-tooltip]="pwdComplexTipTpl"
-          lvTooltipTrigger="focus" lvTooltipPosition="topLeft" lvTooltipTheme="light"></aui-inupt-with-eye>
+          lvTooltipTrigger="focus" lvTooltipPosition="topLeft" ></aui-inupt-with-eye>
       </lv-form-control>
     </lv-form-item>
     <lv-form-item>
@@ -94,7 +94,7 @@
       </lv-form-label>
       <lv-form-control [lvErrorTip]="baseUtilService.pwdErrorTip">
         <aui-inupt-with-eye formControlName="privateKeyPwdConfirm" [lvPasteAllowed]="false"
-          [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft" lvTooltipTheme="light">
+          [lv-tooltip]="pwdComplexTipTpl" lvTooltipTrigger="focus" lvTooltipPosition="topLeft" >
         </aui-inupt-with-eye>
       </lv-form-control>
     </lv-form-item>

@@ -131,7 +131,7 @@
       <ng-container *ngFor="let item of column">
         <lv-form-item *ngIf="!item.hidden">
           <lv-form-label>{{ item.label }}
-            <i lv-icon="aui-icon-help" *ngIf="getWormTipsLabel(item.key)" lv-tooltip="{{getWormTipsLabel(item.key)}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" *ngIf="getWormTipsLabel(item.key)" lv-tooltip="{{getWormTipsLabel(item.key)}}"
                class="configform-constraint" lvColorState='true'></i>
           </lv-form-label>
           <ng-container [ngSwitch]="item.key">

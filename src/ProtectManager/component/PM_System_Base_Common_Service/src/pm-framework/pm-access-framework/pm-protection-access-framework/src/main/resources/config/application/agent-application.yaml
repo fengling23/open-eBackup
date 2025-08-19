@@ -1,0 +1,219 @@
+agent-application:
+  menusLinux:
+    - menuLabel: VMware
+      menuValue: VMware
+      applications:
+        - appLabel: VMware
+          appValue: VMware
+          pluginName: VMware
+    - menuLabel: agent.application.menu.databases
+      menuValue: Databases
+      applications:
+        - appLabel: Oracle
+          appValue: Oracle,Oracle-cluster,Oracle-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: Mysql/MariaDB/Greatsql
+          appValue: MySQL-instance,MySQL-cluster,MySQL-database,MySQL-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: PostgreSQL
+          appValue: PostgreInstance,PostgreClusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: AntDB
+          appValue: AntDBInstance,AntDBClusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: DB2
+          appValue: DB2,DB2-database,DB2-tablespace,DB2-instance,DB2-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: Informix/Gbase 8s
+          appValue: Informix-service,Informix-singleInstance,Informix-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: CMDB/openGauss
+          appValue: OpenGauss,OpenGauss-instance,OpenGauss-database
+          pluginName: GeneralDBPlugin
+        - appLabel: GaussDB T
+          appValue: GaussDBT,GaussDBT-single
+          pluginName: GeneralDBPlugin
+        - appLabel: agent.application.tpopsgaussdb
+          appValue: TPOPSGaussDBProject,TPOPSGaussDBInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: TiDB
+          appValue: TiDB-cluster,TiDB-database,TiDB-table
+          pluginName: GeneralDBPlugin
+        - appLabel: OceanBase
+          appValue: OceanBase-cluster,OceanBase-tenant
+          pluginName: GeneralDBPlugin
+        - appLabel: TDSQL
+          appValue: TDSQL-clusterInstance,TDSQL-cluster
+          pluginName: GeneralDBPlugin
+        - appLabel: KingBase
+          appValue: KingBaseInstance,KingBaseClusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: Dameng
+          appValue: Dameng-singleNode,Dameng-cluster
+          pluginName: GeneralDBPlugin
+        - appLabel: GoldenDB
+          appValue: GoldenDB-cluster,GoldenDB-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: agent.application.general
+          appValue: GeneralDb,SAPHANA-instance,SAPHANA-database
+          pluginName: GeneralDBPlugin
+    - menuLabel: agent.application.menu.bigdata
+      menuValue: Big Data
+      applications:
+        - appLabel: MongoDB
+          appValue: MongoDB-single,MongoDB-cluster
+          pluginName: GeneralDBPlugin
+        - appLabel: Redis
+          appValue: Redis
+          pluginName: GeneralDBPlugin
+        - appLabel: GaussDB(DWS)
+          appValue: DWS-cluster,DWS-database,DWS-schema,DWS-table
+          pluginName: GeneralDBPlugin
+        - appLabel: ClickHouse
+          appValue: ClickHouse
+          pluginName: GeneralDBPlugin
+        - appLabel: HDFS
+          appValue: HDFSFileset
+          pluginName: HadoopPlugin
+        - appLabel: HBase
+          appValue: HBaseBackupSet
+          pluginName: HadoopPlugin
+        - appLabel: Hive
+          appValue: HiveBackupSet
+          pluginName: HadoopPlugin
+        - appLabel: Elasticsearch
+          appValue: ElasticSearchBackupSet
+          pluginName: ElasticSearchPlugin
+    - menuLabel: agent.application.menu.virtualization
+      menuValue: Virtualization
+      applications:
+        - appLabel: FusionCompute
+          appValue: FusionCompute
+          pluginName: FusionComputePlugin,VirtualizationPlugin
+        - appLabel: FusionOneCompute
+          appValue: FusionOneCompute
+          pluginName: FusionComputePlugin,VirtualizationPlugin
+        - appLabel: CNware
+          appValue: CNware,CNwareHostPool,CNwareCluster,CNwareHost,CNwareVm,CNwareDisk
+          pluginName: VirtualizationPlugin
+        - appLabel: Nutanix
+          appValue: Nutanix,NutanixCluster,NutanixHost,NutanixVm,NutanixDisk
+          pluginName: VirtualizationPlugin
+    - menuLabel: agent.application.menu.containers
+      menuValue: Containers
+      applications:
+        - appLabel: Kubernetes FlexVolume
+          appValue: Kubernetes,KubernetesNamespace,KubernetesStatefulSet,KubernetesPVC
+          pluginName: VirtualizationPlugin
+        - appLabel: Kubernetes CSI
+          appValue: KubernetesCommon,KubernetesClusterCommon,KubernetesNamespaceCommon,KubernetesDatasetCommon
+          pluginName: GeneralDBPlugin
+    - menuLabel: agent.application.menu.cloudplatform
+      menuValue: Cloud Platform
+      applications:
+        - appLabel: agent.application.huaweicloudstack
+          appValue: HCScontainer,HCSCloudHost,HCSProject,HCSTenant
+          pluginName: VirtualizationPlugin
+        - appLabel: OpenStack
+          appValue: OpenStackContainer,OpenStackProject,OpenStackCloudServer
+          pluginName: VirtualizationPlugin
+        - appLabel: agent.application.huaweicloudstackgaussdb
+          appValue: HCSGaussDBProject,HCSGaussDBInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: ApsaraStack
+          appValue: ApsaraStack,APS-organization,APS-region,APS-zone,APS-resourceSet,APS-instance,APS-disk
+          pluginName: VirtualizationPlugin
+    - menuLabel: agent.application.menu.filesystem
+      menuValue: File System
+      applications:
+        - appLabel: agent.application.nasfilesystem
+          appValue: NasFileSystem
+          pluginName: NasPlugin
+        - appLabel: agent.application.nasshared
+          appValue: NasShare
+          pluginName: NasPlugin
+        - appLabel: NDMP
+          appValue: NDMP,NDMP-server,NDMP-BackupSet
+          pluginName: GeneralDBPlugin
+        - appLabel: agent.application.objectstorage
+          appValue: ObjectStorage
+          pluginName: ObsPlugin
+        - appLabel: agent.application.fileset
+          appValue: Fileset
+          pluginName: FilePlugin
+        - appLabel: agent.application.volume
+          appValue: Volume
+          pluginName: FilePlugin
+    - menuLabel: agent.application.applications
+      menuValue: Applications
+      applications:
+        - appLabel: SAP HANA
+          appValue: SAPHANA-instance,SAPHANA-database
+          pluginName: GeneralDBPlugin
+  menusAix:
+    - menuLabel: agent.application.menu.databases
+      menuValue: Databases
+      applications:
+        - appLabel: Oracle
+          appValue: Oracle,Oracle-cluster,Oracle-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: DB2
+          appValue: DB2,DB2-database,DB2-tablespace,DB2-instance,DB2-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: Informix
+          appValue: Informix-service,Informix-singleInstance,Informix-clusterInstance
+          pluginName: GeneralDBPlugin
+    - menuLabel: agent.application.menu.filesystem
+      menuValue: File System
+      applications:
+        - appLabel: agent.application.fileset
+          appValue: Fileset
+          pluginName: FilePlugin
+
+  menusWindows:
+    - menuLabel: agent.application.menu.databases
+      menuValue: Databases
+      applications:
+        - appLabel: Oracle
+          appValue: Oracle,Oracle-cluster,Oracle-clusterInstance
+          pluginName: GeneralDBPlugin
+        - appLabel: SQL Server
+          appValue: SQLServer-database,SQLServer-instance,SQLServer-alwaysOn,SQLServer-clusterInstance,SQLServer-cluster
+          pluginName: GeneralDBPlugin
+    - menuLabel: agent.application.menu.filesystem
+      menuValue: File System
+      applications:
+        - appLabel: agent.application.fileset
+          appValue: Fileset
+          pluginName: FilePlugin
+        - appLabel: agent.application.volume
+          appValue: Volume
+          pluginName: FilePlugin
+    - menuLabel: agent.application.applications
+      menuValue: Applications
+      applications:
+        - appLabel: agent.application.activedirectory
+          appValue: ADDS
+          pluginName: GeneralDBPlugin
+        - appLabel: Exchange
+          appValue: Exchange-database,Exchange-group,Exchange-mailbox,Exchange-single-node
+          pluginName: GeneralDBPlugin
+        - appLabel: SAP ON ORACLE
+          appValue: SAP_ON_ORACLE_SINGLE
+          pluginName: GeneralDBPlugin
+    - menuLabel: agent.application.menu.virtualization
+      menuValue: Virtualization
+      applications:
+        - appLabel: Hyper-V
+          appValue: Hyper-V,HyperV.VM,HyperV.Cluster,HyperV.Host,HyperV.SCVMM,HyperV
+          pluginName: VirtualizationPlugin
+  menusSolaris:
+    - menuLabel: agent.application.menu.filesystem
+      menuValue: File System
+      applications:
+        - appLabel: agent.application.fileset
+          appValue: Fileset
+          pluginName: FilePlugin
+pm-system-base-jar:
+  tar:
+    gz:

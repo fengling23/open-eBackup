@@ -10,12 +10,13 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
+package openbackup.k8s.protection.access.provider;
 
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
-import com.huawei.oceanprotect.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.provider.K8sDatasetResourceProvider;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;

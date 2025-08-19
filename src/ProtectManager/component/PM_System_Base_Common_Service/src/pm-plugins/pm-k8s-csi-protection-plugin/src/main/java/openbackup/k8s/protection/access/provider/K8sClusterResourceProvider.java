@@ -10,16 +10,17 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package com.huawei.oceanprotect.k8s.protection.access.provider;
-
-import com.huawei.oceanprotect.k8s.protection.access.service.K8sCommonService;
+package openbackup.k8s.protection.access.provider;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceDeleteContext;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceProvider;
+import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.util.BeanTools;
 
 import org.springframework.stereotype.Component;
 
@@ -50,7 +51,8 @@ public class K8sClusterResourceProvider implements ResourceProvider {
 
     @Override
     public ResourceDeleteContext preHandleDelete(ProtectedResource resource) {
-        commonService.deleteIpRule(resource.getEndpoint(), resource.getPort());
+        ProtectedEnvironment environment = BeanTools.copy(resource, ProtectedEnvironment::new);
+        commonService.deleteIpRule(environment);
         return ResourceDeleteContext.defaultValue();
     }
 

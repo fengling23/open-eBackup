@@ -12,8 +12,8 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 FILE_ROOT_DIR=$(cd $(dirname $0)/../..; pwd)
-FRAMEWORK_DIR=$(cd "${FILE_ROOT_DIR}/../common/framework"; pwd)
-MODULE_PATH=$(cd "${FILE_ROOT_DIR}/../common/Module"; pwd)
+FRAMEWORK_DIR=$(cd "${FILE_ROOT_DIR}/../../framework"; pwd)
+MODULE_PATH=$(cd "${FILE_ROOT_DIR}/../../Module"; pwd)
 COMMON_PATH=${FRAMEWORK_DIR}/build/common
 . ${COMMON_PATH}/common.sh
 SCRIPT_NAME=$(basename $0)
@@ -63,6 +63,10 @@ main()
         log_echo "ERROR" "Building file lib failed"
         exit 1
     fi
+    echo "==========pack file plugin=========="
+    # pack file plugin
+    sh ${FILE_ROOT_DIR}/CI/script/pack.sh "${build_type}"
+
     exit 0
 }
 

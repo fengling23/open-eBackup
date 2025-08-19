@@ -78,7 +78,7 @@
         <h3>
             {{'explore_suspicious_file_list_label' | i18n}}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_infected_file_label' | i18n:[10000]}}"
-                lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                lvTooltipPosition="rightTop"  lvColorState='true'></i>
         </h3>
         <ng-container *ngIf="!!tableData?.total">
             <i lv-icon="lv-icon-download" [lvColorState]="true" (click)="exportResult()"

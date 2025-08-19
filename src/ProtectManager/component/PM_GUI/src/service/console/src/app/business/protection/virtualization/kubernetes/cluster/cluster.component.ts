@@ -410,6 +410,7 @@ export class ClusterComponent implements OnInit, AfterViewInit {
     const params = {
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
+      queryDependency: true,
       akLoading:
         !isUndefined(args) && args.isAutoPolling ? !args.isAutoPolling : true
     };

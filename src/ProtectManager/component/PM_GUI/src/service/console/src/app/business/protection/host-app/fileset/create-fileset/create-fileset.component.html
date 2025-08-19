@@ -44,7 +44,7 @@
             <lv-form-label>
                 {{'protection_volume_advanced_backup_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_fileset_os_backup_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control>
                 <lv-switch formControlName="is_OS_backup"></lv-switch>
@@ -122,7 +122,7 @@
                                         <lv-group class="select-path-group">
                                             <span lv-overflow class="path-overflow">{{item.path}}</span>
                                             <i lv-icon="lv-icon-close" lv-tooltip="{{'common_remove_label' | i18n}}"
-                                                lvTooltipTheme="light" lvColorState='true'
+                                                 lvColorState='true'
                                                 (click)="removePathFormTable(item)" *ngIf="!item.disabled"></i>
                                         </lv-group>
                                     </td>

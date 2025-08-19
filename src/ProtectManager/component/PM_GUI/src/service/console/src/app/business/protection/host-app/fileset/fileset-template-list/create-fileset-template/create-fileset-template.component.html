@@ -137,7 +137,7 @@
                 <th lvCellKey="name" lvShowCustom>
                     {{ 'common_name_label' | i18n }}
                     <i lv-icon="lv-icon-search" [lvColorState]="true" [ngClass]="{ active: !!queryName }" lv-popover
-                        [lvPopoverContent]="nameFilterTpl" lvPopoverTheme="light" lvPopoverPosition="bottom"
+                        [lvPopoverContent]="nameFilterTpl"  lvPopoverPosition="bottom"
                         lvPopoverTrigger="click" #namePopover="lvPopover"></i>
                 </th>
             </tr>
@@ -189,7 +189,7 @@
                                 {{ item.environment?.name }}
                             </span>
                             <i lv-icon="lv-icon-close" lv-tooltip="{{'common_remove_label' | i18n}}"
-                                lvTooltipTheme="light" lvColorState='true' (click)="removeSelection(item)"></i>
+                                 lvColorState='true' (click)="removeSelection(item)"></i>
                         </lv-group>
                     </td>
                 </tr>

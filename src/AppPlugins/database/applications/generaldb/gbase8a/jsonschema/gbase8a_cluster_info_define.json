@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "vc_type": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_0-9-.]{0,255}$"
+    },
+    "vc_names": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "该参数目前应用为空，使用黑名单校验",
+        "pattern": "^[^|;&$><`'!+\\n]*$"
+      }
+    },
+    "cluster_status": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+    },
+    "vc_mode": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ip_address": {
+            "type": "string",
+            "anyOf": [
+              {
+                "format": "ipv4"
+              },
+              {
+                "format": "ipv6"
+              },
+              {
+                "pattern": "^$"
+              }
+            ]
+          },
+          "gcware_status": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+          },
+          "coordinator_name": {
+            "type": "string",
+            "pattern": "^[\\u4e00-\\u9fa5a-zA-Z_0-9-]{0,256}$",
+            "description": "名称， 包括中文、英文、数字、下划线，短横，建议使用的名称正则"
+          },
+          "distribution_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "该参数目前应用为空，使用黑名单校验",
+            "pattern": "^[^|;&$><`'!+\\n]*$"
+          },
+          "gcluster_status": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_0-9-.,/]{0,254}$"
+          },
+          "data_node_name": {
+            "type": "string",
+            "description": "该参数目前应用为空，使用黑名单校验",
+            "pattern": "^[^|;&$><`'!+\\n]*$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

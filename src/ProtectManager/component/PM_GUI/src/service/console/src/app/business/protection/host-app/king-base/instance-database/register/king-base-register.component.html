@@ -62,7 +62,7 @@
             <lv-form-label lvRequired>
                 {{'common_username_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'common_input_operate_database_username_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="usernameErrorTip">
                 <input lv-input type="text" formControlName="userName" autocomplete="new-password" />
@@ -71,7 +71,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>
                 {{'common_database_client_path_label' | i18n}}
-              <i lv-icon="aui-icon-help" [lv-tooltip]="pathHelpTpl" lvTooltipTheme="light" class="configform-constraint"
+              <i lv-icon="aui-icon-help" [lv-tooltip]="pathHelpTpl"  class="configform-constraint"
                  lvColorState='true' (mouseenter)="pathHelpHover()"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]='pathErrorTip'>
@@ -81,7 +81,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>
                 {{'common_dataplane_ip_label' | i18n}}
-              <i lv-icon="aui-icon-help" [lv-tooltip]="ipAddressHelpTpl" lvTooltipTheme="light" class="configform-constraint"
+              <i lv-icon="aui-icon-help" [lv-tooltip]="ipAddressHelpTpl"  class="configform-constraint"
                  lvColorState='true' (mouseenter)="ipAddressHelpHover()"></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="baseUtilService.ipErrorTip">

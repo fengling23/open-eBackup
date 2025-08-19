@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   AfterViewInit,
@@ -142,17 +142,8 @@ export class CopyDataListComponent
   _parse = JSON.parse;
   _get = get;
   tableColumnKey = 'copy_data_list_table';
-  isHyperdetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isHyperdetect = this.appUtilsService.isHyperDetect;
+  isOceanProtect = this.appUtilsService.isOceanProtect;
   isHcsUser = this.appUtilsService.isHcsUser;
   storageUnitOptions = [];
   isExpirationTips = !includes(
@@ -771,8 +762,7 @@ export class CopyDataListComponent
         key: 'location',
         label: this.i18n.get('common_location_label'),
         isShow: true,
-        hidden:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
+        hidden: this.appUtilsService.isHyperDetect
       },
       {
         key: 'storage_unit_status',
@@ -802,8 +792,7 @@ export class CopyDataListComponent
         filters: getBackupTypeOpts(),
         hidden:
           [this.resourceType.ImportCopy.value].includes(this.resType) ||
-          this.i18n.get('deploy_type') ===
-            DataMap.Deploy_Type.hyperdetect.value,
+          this.appUtilsService.isHyperDetect,
         isShow: true
       },
       {
@@ -1048,6 +1037,16 @@ export class CopyDataListComponent
         )
       );
     }
+
+    if (this.appUtilsService.isDecouple) {
+      opts = reject(opts, item =>
+        includes(
+          [DataMap.CopyData_generatedType.tapeArchival.value],
+          item.value
+        )
+      );
+    }
+
     return opts;
   }
 

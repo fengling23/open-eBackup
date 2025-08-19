@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   AfterViewInit,
@@ -106,17 +106,8 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
   copyListComponent: CopyListComponent;
   valid$ = new Subject<boolean>();
   deleteBtnDisable = true;
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.a8000.value,
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
-
+  isDataBackup = this.appUtilsService.isDataBackup;
+  isHyperDetect = this.appUtilsService.isHyperDetect;
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
 
   constructor(
@@ -634,15 +625,13 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
           type: 'search',
           filterMode: 'contains'
         },
-        hidden:
-          this.i18n.get('deploy_type') !== DataMap.Deploy_Type.hyperdetect.value
+        hidden: !this.isHyperDetect
       },
       {
         key: 'display_timestamp',
-        name:
-          this.i18n.get('deploy_type') !== DataMap.Deploy_Type.hyperdetect.value
-            ? this.i18n.get('common_time_stamp_label')
-            : this.i18n.get('common_hyperdetect_time_stamp_label'),
+        name: !this.isHyperDetect
+          ? this.i18n.get('common_time_stamp_label')
+          : this.i18n.get('common_hyperdetect_time_stamp_label'),
         sort: true,
         cellRender: {
           type: 'text',
@@ -658,8 +647,7 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
         key: 'location',
         name: this.i18n.get('common_location_label'),
         width: 96,
-        hidden:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
+        hidden: this.isHyperDetect
       },
       {
         key: 'model',
@@ -976,9 +964,7 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
 
   batchFeedback(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
-      if (
-        this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
-      ) {
+      if (this.appUtilsService.isHyperDetect) {
         this.antiBatchFeedback(observer);
       } else {
         this.normalBatchFeedback(observer);
@@ -1090,9 +1076,7 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
   }
 
   feedback(data) {
-    if (
-      this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value
-    ) {
+    if (this.appUtilsService.isHyperDetect) {
       this.antiFeedback(data);
     } else {
       this.normalFeedBack(data);
