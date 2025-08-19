@@ -30,15 +30,6 @@ public interface VirtualdemoCommonService {
     void checkEnvName(String name);
 
     /**
-     * 查询集群信息
-     *
-     * @param environment environment
-     * @param agent agent
-     * @return AppEnvResponse
-     */
-    AppEnvResponse queryClusterInfo(ProtectedEnvironment environment, ProtectedEnvironment agent);
-
-    /**
      * 获取Agent环境信息
      *
      * @param envId 环境uuid
