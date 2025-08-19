@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
- */
 
 package openbackup.demo.protection.access.provider;
 
@@ -23,12 +20,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class DemoAgentProvider extends DefaultResourceProvider {
-    private static final ImmutableList<String> AGENT_LIST = ImmutableList.of(
-            ResourceSubTypeEnum.DB_BACKUP_AGENT.getType(),
-            ResourceSubTypeEnum.VM_BACKUP_AGENT.getType(),
-            ResourceSubTypeEnum.U_BACKUP_AGENT.getType()
-            );
-
     @Override
     public boolean applicable(ProtectedResource resource) {
         return resource != null && AGENT_LIST.contains(resource.getSubType());
@@ -41,7 +32,7 @@ public class DemoAgentProvider extends DefaultResourceProvider {
 
     @Override
     public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) {
-        log.info("host agent clean unmodifiable fields. resource id:{}", resource.getUuid());
+        log.info("filedemo agent clean unmodifiable fields. resource id:{}", resource.getUuid());
         resource.setRootUuid(null);
         resource.setUserId(null);
         resource.setAuthorizedUser(null);
