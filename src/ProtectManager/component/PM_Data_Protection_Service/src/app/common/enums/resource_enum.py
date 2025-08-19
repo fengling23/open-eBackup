@@ -56,7 +56,7 @@ class ResourceTypeEnum(str, Enum):
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
     StorageEquipment = "StorageEquipment"
-    VIRTUALDEMO = "VirtualDemo"
+    VIRTUAL_DEMO = "VirtualDemo"
 
 
 class AuthType(str, Enum):
