@@ -227,11 +227,11 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
                     return;
                 }
             } catch (LegoCheckedException e) {
-                log.error("Query CNware resource error, envid:{}.", environment.getUuid(), e);
+                log.error("Query resource error, envid:{}.", environment.getUuid(), e);
             }
         }
         throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-            "CNware connection check failed.");
+            "connection check failed.");
     }
 
     private void checkEnvironmentRepeat(ProtectedEnvironment env) {
