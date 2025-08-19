@@ -10,11 +10,11 @@
  * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
-package openbackup.demo.protection.access.provider;
+package openbackup.demodb.protection.access.provider;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import openbackup.demo.protection.access.service.DemoService;
+import openbackup.demodb.protection.access.service.DemoService;
 import openbackup.data.access.framework.agent.DataBaseAgentSelector;
 import openbackup.data.protection.access.provider.sdk.agent.AgentSelectParam;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -45,7 +45,7 @@ public class DemoAgentProvider extends DataBaseAgentSelector {
     @Override
     public boolean applicable(AgentSelectParam agentSelectParam) {
         String subType = agentSelectParam.getResource().getSubType();
-        return ResourceSubTypeEnum.DAMENG_SINGLE_NODE.getType().equals(subType)
-                || ResourceSubTypeEnum.DAMENG_CLUSTER.getType().equals(subType);
+        return ResourceSubTypeEnum.DEMODB.getType().equals(subType)
+                || ResourceSubTypeEnum.DEMODB.getType().equals(subType);
     }
 }

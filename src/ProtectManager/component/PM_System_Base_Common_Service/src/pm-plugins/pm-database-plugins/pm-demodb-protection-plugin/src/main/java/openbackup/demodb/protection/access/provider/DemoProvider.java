@@ -1,4 +1,4 @@
-package openbackup.demo.protection.access.provider;
+package openbackup.demodb.protection.access.provider;
  
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.manager.ProviderManager;

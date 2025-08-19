@@ -10,10 +10,10 @@
  * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
-package openbackup.Demo.protection.access.service.impl;
+package openbackup.demodb.protection.access.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import openbackup.demo.protection.access.service.DemoService;
+import openbackup.demodb.protection.access.service.DemoService;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.NodeInfo;
