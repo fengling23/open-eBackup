@@ -37,7 +37,7 @@ const std::string ENV_APPTYPE_HYPERV_CLUSTER = "HyperV.Cluster";
 const std::string ENV_APPTYPE_HYPERV_HOST = "HyperV.Host";
 const std::string ENV_APPTYPE_HYPERV_VM = "HyperV.VM";
 const std::string ENV_APPTYPE_NUTANIX = "Nutanix";
-const std::string ENV_APPTYPE_DEMO = "demo_virtual";
+const std::string ENV_APPTYPE_DEMO = "VirtualDemo";
 }
 
 namespace VirtPlugin {

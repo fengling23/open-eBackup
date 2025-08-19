@@ -30,8 +30,15 @@ namespace DemoPlugin {
 void DemoEngine::ListApplicationResourceV2(ResourceResultByPage& page, const ListResourceRequest& request)
 {
     INFOLOG("Enter ListApplicationResourceV2");
-    std::shared_ptr<ProtectEngine> retValuePtr = std::make_shared<CNwarePlugin::CNwareProtectEngine>();
-    retValuePtr->ListApplicationResourceV2(page, request);
+    std::vector<ApplicationResource> resourceResults;
+    ApplicationResource result;
+    result.__set_type("VirtualDemo");
+    result.__set_subType("VirtualDemoVm");
+    result.__set_name("demo");
+    result.__set_id(Uuid::GenerateUuid());
+    result.__set_parentId(request.appEnv.id);
+    resourceResults.emplace_back(result);
+    page.__set_items(resourceResults);
     return;
 }
 
