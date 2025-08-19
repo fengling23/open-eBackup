@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  
 @Slf4j
 @Component
-public class DemoProvider extends DatabaseEnvironmentProvider {
+public class DemoDBProvider extends DatabaseEnvironmentProvider {
  
     /**
      * 构造方法
@@ -21,7 +21,7 @@ public class DemoProvider extends DatabaseEnvironmentProvider {
      * @param pluginConfigManager 插件配置管理器
      * @param resourceService 资源服务
      */
-    public DemoProvider(ProviderManager providerManager, PluginConfigManager pluginConfigManager,
+    public DemoDBProvider(ProviderManager providerManager, PluginConfigManager pluginConfigManager,
         ResourceService resourceService) {
         super(providerManager, pluginConfigManager);
     }
