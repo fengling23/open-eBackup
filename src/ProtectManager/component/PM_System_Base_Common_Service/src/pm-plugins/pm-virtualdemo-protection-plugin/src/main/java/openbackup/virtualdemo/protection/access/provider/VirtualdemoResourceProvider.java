@@ -52,6 +52,6 @@ public class VirtualdemoResourceProvider extends DefaultResourceProvider {
      */
     @Override
     public boolean applicable(ProtectedResource object) {
-        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.VirtualDemoVm.getType());
+        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.VIRTUAL_DEMO_VM.getType());
     }
 }

@@ -282,6 +282,7 @@ class ResourceSubTypeEnum(str, Enum):
     DEMODB = "DBDemo"
     FILESET_DEMO = "FilesetDemo"
     VIRTUAL_DEMO = "VirtualDemo"
+    VIRTUAL_DEMO_VM = "VirtualDemoVm"
 
 
 
