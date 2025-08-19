@@ -108,6 +108,8 @@ public enum ResourceTypeEnum {
     CONTAINER("Container"),
     // Nutanix
     NUTANIX("Nutanix"),
+    // virtualdemo
+    VIRTUALDEMO("VirtualDemo"),
     ;
 
     /**

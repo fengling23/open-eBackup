@@ -195,5 +195,7 @@ class PermanentBackupConstants:
                                         ResourceSubTypeEnum.HYPER_V_VM.value,
                                         ResourceSubTypeEnum.Oracle.value,
                                         ResourceSubTypeEnum.CNWARE_VM.value,
-                                        ResourceSubTypeEnum.NUTANIX_VM.value]
+                                        ResourceSubTypeEnum.VIRTUAL_DEMO_VM.value,
+                                        ResourceSubTypeEnum.NUTANIX_VM.value,
+                                        ResourceSetTypeEnum.VIRTUAL_DEMO_VM.value]
 
