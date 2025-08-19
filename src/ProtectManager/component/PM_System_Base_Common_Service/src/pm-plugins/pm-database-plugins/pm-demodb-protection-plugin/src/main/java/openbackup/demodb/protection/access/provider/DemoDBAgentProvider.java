@@ -41,9 +41,11 @@ public class DemoDBAgentProvider extends DataBaseAgentSelector {
         if (ResourceSubTypeEnum.DEMODB.getType().equals(agentSelectParam.getResource().getSubType())) {
             List<Endpoint> ret = super.getSelectedAgents(agentSelectParam);
             log.info("================== GOT HERE END======================{}=", JsonUtil.json(ret));
+            return ret;
         }
         List<Endpoint> ret = demoService.getEndpointList(agentSelectParam.getResource().getUuid());
         log.info("================== GOT HERE END2======================{}=", JsonUtil.json(ret));
+        return ret;
     }
 
     @Override
