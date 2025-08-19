@@ -19,6 +19,7 @@ import openbackup.data.access.framework.agent.DataBaseAgentSelector;
 import openbackup.data.protection.access.provider.sdk.agent.AgentSelectParam;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.common.utils.json.JsonUtil;
 
 import org.springframework.stereotype.Component;
 
@@ -36,14 +37,18 @@ public class DemoDBAgentProvider extends DataBaseAgentSelector {
 
     @Override
     public List<Endpoint> getSelectedAgents(AgentSelectParam agentSelectParam) {
+        log.info("================== GOT HERE======================{}=", JsonUtil.json(agentSelectParam));
         if (ResourceSubTypeEnum.DEMODB.getType().equals(agentSelectParam.getResource().getSubType())) {
-            return super.getSelectedAgents(agentSelectParam);
+            List<Endpoint> ret = super.getSelectedAgents(agentSelectParam);
+            log.info("================== GOT HERE END======================{}=", JsonUtil.json(ret));
         }
-        return demoService.getEndpointList(agentSelectParam.getResource().getUuid());
+        List<Endpoint> ret = demoService.getEndpointList(agentSelectParam.getResource().getUuid());
+        log.info("================== GOT HERE END2======================{}=", JsonUtil.json(ret));
     }
 
     @Override
     public boolean applicable(AgentSelectParam agentSelectParam) {
+        log.info("================== GOT HERE======================{}=", JsonUtil.json(agentSelectParam));
         String subType = agentSelectParam.getResource().getSubType();
         return ResourceSubTypeEnum.DEMODB.getType().equals(subType)
                 || ResourceSubTypeEnum.DEMODB.getType().equals(subType);
