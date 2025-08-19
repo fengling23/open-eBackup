@@ -309,7 +309,7 @@ public class VirtualdemoConstant {
             "CERT_MAX_BYTE_SIZE", 1024 * 1024);
         CRL_MAX_BYTE_SIZE = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN,
             "CRL_MAX_BYTE_SIZE", 5 * 1024);
-        CNWARE_MAX_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN, "CNWARE_MAX_COUNT",
+        VIRTUAL_DEMO_MAX_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.CNWARE_PLUGIN, "CNWARE_MAX_COUNT",
             8);
     }
 }

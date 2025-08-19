@@ -43,7 +43,7 @@ public class VirtualdemoUtil {
             // 如果不是ip，校验是否为合法domain
             Pattern pattern = Pattern.compile(VirtualdemoConstant.DOMAIN_REGEX);
             Matcher matcher = pattern.matcher(endpoint);
-            if (!matcher.matches() || endpoint.length() > VirtualdemoConstant.CNWARE_DOMAINNAME_MAX_LENGTH) {
+            if (!matcher.matches() || endpoint.length() > VirtualdemoConstant.VIRTUAL_DEMO_DOMAINNAME_MAX_LENGTH) {
                 log.error("check endpoint({}), param is invalid!", endpoint);
                 throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid param endpoint.");
             }
