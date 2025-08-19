@@ -31,7 +31,7 @@ import java.util.List;
 @Slf4j
 @Component
 @AllArgsConstructor
-public class DemoAgentProvider extends DataBaseAgentSelector {
+public class DemoDBAgentProvider extends DataBaseAgentSelector {
     private final DemoService demoService;
 
     @Override
