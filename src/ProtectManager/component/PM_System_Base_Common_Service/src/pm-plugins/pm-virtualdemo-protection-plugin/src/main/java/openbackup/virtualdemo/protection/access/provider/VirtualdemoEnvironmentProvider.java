@@ -22,6 +22,7 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.dto.ResourceScanParam;
 import openbackup.virtualdemo.protection.access.service.VirtualdemoCommonService;
 import openbackup.virtualdemo.protection.access.util.VirtualdemoUtil;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnv;
