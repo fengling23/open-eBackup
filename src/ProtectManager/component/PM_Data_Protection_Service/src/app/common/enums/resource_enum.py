@@ -489,7 +489,7 @@ class ResourceSubTypeWithOrderEnum(Enum):
     NUTANIX_DISK = ("NutanixDisk", 206)
     EXCHANGE_ONLINE = ("ExchangeOnline", 209)
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
-    DEMODB = (" DBDemo", 211)
+    DEMODB = ("DBDemo", 211)
     VIRTUAL_DEMO = ("VirtualDemo", 985)
     FILESET_DEMO = ("FilesetDemo", 999)
 
