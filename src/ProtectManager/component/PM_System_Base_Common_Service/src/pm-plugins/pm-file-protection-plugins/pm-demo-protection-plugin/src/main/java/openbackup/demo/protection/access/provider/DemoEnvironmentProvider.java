@@ -1,7 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2019-2020. All rights reserved.
- */
-
 package openbackup.demo.protection.access.provider;
 
 import static openbackup.demo.protection.access.provider.constant.HostConstant.DISK;
@@ -311,34 +307,7 @@ public class DemoEnvironmentProvider implements EnvironmentProvider {
 
     @Override
     public void validate(ProtectedEnvironment environment) {
-        if (VerifyUtil.isEmpty(environment)) {
-            throw new LegoCheckedException(CommonErrorCode.ERR_PARAM, "environment can not be null.");
-        }
-        // 内置代理不进行健康检查
-        Map<String, String> extendInfo = environment.getExtendInfo();
-        String scenario = extendInfo.get(ResourceExtendInfoKeyConstants.EXT_INFO_SCENARIO);
-        try {
-            // 查看附属信息
-            Map<String, String> info = environment.getExtendInfo();
-            String esn = memberClusterService.getCurrentClusterEsn();
-            String key = ResExtendConstant.AGENT_LAST_UPDATE_TIME + "_" + esn;
-            String lastUpdateTime = info.get(key);
-            // 上报心跳的逻辑
-            if (StringUtils.isNotBlank(lastUpdateTime)) {
-                if (info.containsKey(Constants.MANUAL_UNINSTALLATION)) {
-                    log.error("Agent already uninstalled, environment uuid: {}", environment.getUuid());
-                    throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT, "agent uninstalled!");
-                }
-                Date lastUpdateDate = new Date(Long.parseLong(lastUpdateTime));
-                if (DateUtils.addMinutes(new Date(), LAST_HEART_BEAT).compareTo(lastUpdateDate) > 0) {
-                    log.error("agent heart beat last update time:{}", lastUpdateDate);
-                    throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT, "heart beat timeout");
-                }
-            }
-        } catch (NumberFormatException e) {
-            throw new DataProtectionAccessException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-                new String[] {e.getMessage()});
-        }
+
     }
 
     @Override

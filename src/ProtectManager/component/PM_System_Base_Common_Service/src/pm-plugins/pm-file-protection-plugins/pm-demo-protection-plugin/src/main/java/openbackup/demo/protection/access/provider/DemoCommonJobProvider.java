@@ -1,7 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
-
 package openbackup.demo.protection.access.provider;
 
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
