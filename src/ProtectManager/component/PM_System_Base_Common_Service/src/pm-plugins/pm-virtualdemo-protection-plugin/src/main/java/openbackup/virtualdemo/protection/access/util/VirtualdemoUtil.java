@@ -38,16 +38,6 @@ public class VirtualdemoUtil {
      * @param endpoint endpoint
      */
     public static void checkEndpoint(String endpoint) {
-        // 校验是否是ip，并校验是否通过ipv6和ipv4的正则校验
-        if (StringUtils.isBlank(endpoint) || !Pattern.matches(RegexpConstants.IP_V4V6_ADDRESS, endpoint)) {
-            // 如果不是ip，校验是否为合法domain
-            Pattern pattern = Pattern.compile(VirtualdemoConstant.DOMAIN_REGEX);
-            Matcher matcher = pattern.matcher(endpoint);
-            if (!matcher.matches() || endpoint.length() > VirtualdemoConstant.CNWARE_DOMAINNAME_MAX_LENGTH) {
-                log.error("check endpoint({}), param is invalid!", endpoint);
-                throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid param endpoint.");
-            }
-        }
     }
 
     /**
@@ -56,11 +46,6 @@ public class VirtualdemoUtil {
      * @param port 端口
      */
     public static void checkPort(int port) {
-        int minPort = LegoNumberConstant.ZERO;
-        if (port < minPort || port > VirtualdemoConstant.MAX_PORT) {
-            log.error("CNware check port({}), param is invalid!", port);
-            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid CNware param port.");
-        }
     }
 
     /**

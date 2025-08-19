@@ -22,6 +22,7 @@ import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.dto.ResourceScanParam;
 import openbackup.virtualdemo.protection.access.service.VirtualdemoCommonService;
 import openbackup.virtualdemo.protection.access.util.VirtualdemoUtil;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnv;
@@ -142,9 +143,6 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
         // 检查连通性
         checkConnectivity(environment, agentEnvList);
 
-        // 特性需要从agent中查询版本信息并回填到environment中
-        updateEnvironment(environment, agentEnvList);
-
         // 更新环境状态
         updateStatus(environment);
     }
@@ -173,15 +171,8 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
     }
 
     private void fillScanInterval(ProtectedEnvironment environment) {
-        Map<String, String> extendInfo = environment.getExtendInfo();
-        int interval = Integer.parseInt(extendInfo.get(VirtualdemoConstant.RESCAN_INTERVAL_IN_SEC));
-        if (interval < VirtualdemoConstant.SCAN_INTERVAL_MIN || interval > VirtualdemoConstant.SCAN_INTERVAL_MAX) {
-            log.info("Resource scan interval is out of range, set to the default value 1 hour. env name:{}, uuid:{}",
-                environment.getName(), environment.getUuid());
-            environment.setScanInterval(VirtualdemoConstant.SCAN_INTERVAL_DEFAULT);
-            return;
-        }
-        environment.setScanInterval(interval);
+        log.info("set scan interval: {}", VirtualdemoConstant.SCAN_INTERVAL_DEFAULT);
+        environment.setScanInterval(VirtualdemoConstant.SCAN_INTERVAL_DEFAULT);
     }
 
     private List<ProtectedEnvironment> getAgentEnvironment(ProtectedEnvironment environment) {
@@ -207,30 +198,6 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
 
     private void checkConnectivity(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList) {
         virtualdemoCommonService.checkConnectivity(environment, agentEnvList);
-    }
-
-    private void updateEnvironment(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList) {
-        // 设置版本号
-        setVersion(environment, agentEnvList);
-    }
-
-    private void setVersion(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList) {
-        for (ProtectedEnvironment agentEnv : agentEnvList) {
-            try {
-                AppEnvResponse appEnvResponse = virtualdemoCommonService.queryClusterInfo(environment, agentEnv);
-                if (Objects.isNull(appEnvResponse) || MapUtils.isEmpty(appEnvResponse.getExtendInfo())) {
-                    throw new LegoCheckedException(CommonErrorCode.VERSION_ERROR, "get cluster version failed.");
-                }
-                if (!appEnvResponse.getExtendInfo().get(VirtualdemoConstant.PRODUCT_VERSION).isEmpty()) {
-                    environment.setVersion(appEnvResponse.getExtendInfo().get(VirtualdemoConstant.PRODUCT_VERSION));
-                    return;
-                }
-            } catch (LegoCheckedException e) {
-                log.error("Query CNware resource error, envid:{}.", environment.getUuid(), e);
-            }
-        }
-        throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-            "CNware connection check failed.");
     }
 
     private void checkEnvironmentRepeat(ProtectedEnvironment env) {

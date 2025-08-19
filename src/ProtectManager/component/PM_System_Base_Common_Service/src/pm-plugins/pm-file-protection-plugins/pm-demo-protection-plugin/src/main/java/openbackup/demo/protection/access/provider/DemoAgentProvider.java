@@ -20,6 +20,11 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class DemoAgentProvider extends DefaultResourceProvider {
+    private static final ImmutableList<String> AGENT_LIST = ImmutableList.of(
+        ResourceSubTypeEnum.DB_BACKUP_AGENT.getType(),
+        ResourceSubTypeEnum.VM_BACKUP_AGENT.getType(),
+        ResourceSubTypeEnum.U_BACKUP_AGENT.getType()
+        );
     @Override
     public boolean applicable(ProtectedResource resource) {
         return resource != null && AGENT_LIST.contains(resource.getSubType());

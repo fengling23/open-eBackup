@@ -58,11 +58,6 @@ public class VirtualdemoCommonServiceImpl implements VirtualdemoCommonService {
         VirtualdemoUtil.verifyEnvName(name);
     }
 
-    @Override
-    public AppEnvResponse queryClusterInfo(ProtectedEnvironment environment, ProtectedEnvironment agentEnv) {
-        return agentUnifiedService.getClusterInfo(environment, agentEnv);
-    }
-
     /**
      * 获取Agent环境信息
      *
