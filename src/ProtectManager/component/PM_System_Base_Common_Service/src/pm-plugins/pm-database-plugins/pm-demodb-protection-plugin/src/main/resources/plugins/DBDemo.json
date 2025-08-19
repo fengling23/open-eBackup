@@ -1,6 +1,6 @@
 {
   "type": "Database",
-  "subType": "DEMODB",
+  "subType": "DBDemo",
   "functions": {
     "connection": {
       "dependency": [
