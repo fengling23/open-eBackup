@@ -10,11 +10,11 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package openbackup.cnware.protection.access.provider;
+package openbackup.virtualdemo.protection.access.provider;
 
 import lombok.extern.slf4j.Slf4j;
-import openbackup.cnware.protection.access.constant.VirtualdemoConstant;
-import openbackup.cnware.protection.access.service.VirtualdemoCommonService;
+import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.service.VirtualdemoCommonService;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CNware 备份Provider
+ * 备份Provider
  *
  */
 @Component

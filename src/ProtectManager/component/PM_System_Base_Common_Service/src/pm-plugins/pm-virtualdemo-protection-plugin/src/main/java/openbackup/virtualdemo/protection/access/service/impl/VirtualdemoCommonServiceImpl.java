@@ -10,11 +10,11 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package openbackup.cnware.protection.access.service.impl;
+package openbackup.virtualdemo.protection.access.service.impl;
 
-import openbackup.cnware.protection.access.constant.VirtualdemoConstant;
-import openbackup.cnware.protection.access.service.VirtualdemoCommonService;
-import openbackup.cnware.protection.access.util.VirtualdemoUtil;
+import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.service.VirtualdemoCommonService;
+import openbackup.virtualdemo.protection.access.util.VirtualdemoUtil;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AgentBaseDto;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;

@@ -10,10 +10,10 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package openbackup.cnware.protection.access.util;
+package openbackup.virtualdemo.protection.access.util;
 
 import openbackup.access.framework.resource.util.EnvironmentParamCheckUtil;
-import openbackup.cnware.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.LegoNumberConstant;
 import openbackup.system.base.common.exception.LegoCheckedException;

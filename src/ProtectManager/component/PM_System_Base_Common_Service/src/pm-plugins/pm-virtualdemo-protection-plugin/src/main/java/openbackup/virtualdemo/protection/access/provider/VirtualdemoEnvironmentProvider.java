@@ -10,7 +10,7 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package openbackup.cnware.protection.access.provider;
+package openbackup.virtualdemo.protection.access.provider;
 
 import com.huawei.oceanprotect.system.base.cert.common.constants.CertErrorCode;
 import com.huawei.oceanprotect.system.base.cert.util.CertFileUtil;
@@ -21,10 +21,9 @@ import com.google.common.collect.Lists;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
-import openbackup.cnware.protection.access.constant.VirtualdemoConstant;
-import openbackup.cnware.protection.access.dto.ResourceScanParam;
-import openbackup.cnware.protection.access.service.VirtualdemoCommonService;
-import openbackup.cnware.protection.access.util.VirtualdemoUtil;
+import openbackup.virtualdemo.protection.access.constant.VirtualdemoConstant;
+import openbackup.virtualdemo.protection.access.service.VirtualdemoCommonService;
+import openbackup.virtualdemo.protection.access.util.VirtualdemoUtil;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnv;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.Application;
