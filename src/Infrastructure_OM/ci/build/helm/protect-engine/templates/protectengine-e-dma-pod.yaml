@@ -10,10 +10,9 @@ Get running environment
 {{- $environment = .Values.local.environment }}
 {{- $realreplicas = .Values.local.replicas }}
 {{- end }}
-
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
+{{- if eq $deploytype "d9" }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
