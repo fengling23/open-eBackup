@@ -56,6 +56,7 @@ class ResourceTypeEnum(str, Enum):
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
     StorageEquipment = "StorageEquipment"
+    VIRTUALDEMO = "VirtualDemo"
 
 
 class AuthType(str, Enum):
@@ -491,6 +492,7 @@ class ResourceSubTypeWithOrderEnum(Enum):
     EXCHANGE_ONLINE_BACKUP_SET = ("ExchangeOnlineBackupSet", 210)
     DEMODB = ("DBDemo", 211)
     VIRTUAL_DEMO = ("VirtualDemo", 985)
+    VIRTUAL_DEMO_VM = ("VirtualDemoVm", 986)
     FILESET_DEMO = ("FilesetDemo", 999)
 
     def __init__(self, resource_sub_type: str, order: int):

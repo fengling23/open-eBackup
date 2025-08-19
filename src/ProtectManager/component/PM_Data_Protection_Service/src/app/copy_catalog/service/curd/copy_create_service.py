@@ -312,6 +312,7 @@ def is_support_index(resource_sub_type):
                                  ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER, ResourceSubTypeEnum.APSARA_STACK_INSTANCE,
                                  ResourceSubTypeEnum.CNWARE_VM, ResourceSubTypeEnum.NUTANIX_VM,
                                  ResourceSubTypeEnum.HYPER_V_VM,
+                                 ResourceSubTypeEnum.VIRTUAL_DEMO_VM,
                                  ResourceSubTypeEnum.NdmpBackupSet, ResourceSubTypeEnum.FUSION_ONE_COMPUTE,
                                  ResourceSubTypeEnum.TDSQL_CLUSTER_INSTANCE, ResourceSubTypeEnum.TDSQL_CLUSTER_GROUP,
                                  ResourceSubTypeEnum.MONGODB_SINGLE, ResourceSubTypeEnum.MONGODB_CLUSTER,

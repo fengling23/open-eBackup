@@ -61,6 +61,7 @@ class OwnershipDispatcher(object):
     @query_subset_id_list.register(
         ResourceSubTypeEnum.NUTANIX.value,
         ResourceSubTypeEnum.CNWARE.value,
+        ResourceSubTypeEnum.VIRTUAL_DEMO.value,
         ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.ABBackupClient.value,
         ResourceSubTypeEnum.DBBackupAgent.value,
@@ -114,6 +115,7 @@ class OwnershipDispatcher(object):
     @query_subset_id_list.register(ResourceSubTypeEnum.Kubernetes.value,
                                    ResourceSubTypeEnum.NUTANIX.value,
                                    ResourceSubTypeEnum.CNWARE.value,
+                                   ResourceSubTypeEnum.VIRTUAL_DEMO.value,
                                    ResourceSubTypeEnum.APSARA_STACK,
                                    ResourceSubTypeEnum.APSARA_STACK.value,
                                    ResourceSubTypeEnum.KUBERNETES_CLUSTER_COMMON.value,
