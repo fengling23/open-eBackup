@@ -1458,6 +1458,7 @@ mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std:
             ReportCheckFailed(job->GetData(), iRet);
             return MP_FAILED;
         }
+        job->AddDoradoIpToExtendInfo(doradoIp);
         job->FilerUnvalidDoradoIps(validDoradoIps);
     }
     return MP_SUCCESS;
