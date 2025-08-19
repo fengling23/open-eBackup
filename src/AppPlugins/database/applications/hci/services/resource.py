@@ -18,6 +18,7 @@ from requests import auth
 from common.exception.common_exception import ErrCodeException
 from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
 
+from hci.common.scp_client import SCPAPIClient
 from hci.common.error_code import ErrorCode
 from hci.common.struct import SCP_AuthType, ScpAuthentication
 from hci.logger import log
@@ -165,7 +166,7 @@ class BackupResourceContext(object):
     backup Resource,
     """
 
-    def __init__(self, client: SCPClient, server_id: str, resource_type: str = 'BACKUP') -> None:
+    def __init__(self, client: SCPAPIClient, server_id: str, resource_type: str = 'BACKUP') -> None:
         self._client = client
         self._server_id = server_id
         self._resource_type = resource_type
@@ -220,3 +221,28 @@ class BackupResourceContext(object):
             except Exception as e:
                 log.error(f"Failed to delete backup resource: {e}")
         return False  # Do not suppress exceptions    
+
+class SnapshotContext(object):
+    """
+    snapshot resource context
+    """
+
+    def __init__(self, client: SCPAPIClient, server_id: str) -> None:
+        self._client = client
+        self._server_id = server_id
+        self._snap_id = None
+
+    def __enter__(self):
+        snap_name = time.strftime("%Y-%m-%d %H-%M-%S", time.localtime())
+        self._snap_id = self._client.create_snapshot_for_vm(
+            self._server_id,
+            f"Revault-backup-{snap_name}",
+            f"Revault-backup")
+        log.info(f"create snapshot {self._snap_id}")
+        return self._snap_id
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self._snap_id:
+            self._client.delete_snapshot(self._server_id, self._snap_id)
+            log.info(f"delete snapshot {self._snap_id}")
+

@@ -146,7 +146,7 @@ class SCPAPIClient:
             log.error(f"create snapshot for vm API request failed: {e}")
             return "failure", 0
 
-    def create_snapshot_for_vm(self, vm_id):
+    def create_snapshot_for_vm(self, vm_id, name, description):
         """
         Creates a snapshot for the specified VM.
         """
@@ -157,7 +157,10 @@ class SCPAPIClient:
                 log.error("Failed to retrieve authentication token.")
                 return None
             headers = {"Authorization": f"Token {token}"}
-            payload = {"name": "backup snapshot", "description": "backup snapshot created by open-eBackup"}
+            payload = {
+                "name": name, 
+                "description": description
+            }
             response = requests.post(url, json=payload, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})

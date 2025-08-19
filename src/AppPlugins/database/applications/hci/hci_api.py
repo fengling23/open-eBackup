@@ -13,7 +13,7 @@
 
 import sys
 import os
-import requests
+import signal
 
 from common.process_handle import process_handle
 from hci.logger import log
@@ -56,5 +56,7 @@ if __name__ == '__main__':
     """
     # 打印日志
     log.info('Enter hci Plugin process')
+    signal.signal(signal.SIGINT, BackupApi.handle_signal)
+    signal.signal(signal.SIGTERM, BackupApi.handle_signal)
     process_handle(log, sys.argv, sys.stdin, fun)
     log.info('Exit  hci Plugin process')
