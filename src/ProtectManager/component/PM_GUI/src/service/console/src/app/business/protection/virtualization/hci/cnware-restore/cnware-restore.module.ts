@@ -12,7 +12,6 @@
 */
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-<<<<<<<< HEAD:src/ProtectManager/component/PM_GUI/src/service/console/src/app/business/protection/virtualization/hci/cnware-restore/cnware-restore.module.ts
 import { CnwareRestoreComponent } from './cnware-restore.component';
 import { BaseModule } from 'app/shared';
 import { ProTableModule } from 'app/shared/components/pro-table';
@@ -23,14 +22,3 @@ import { AlertModule } from '@iux/live';
   imports: [CommonModule, BaseModule, ProTableModule, AlertModule]
 })
 export class CnwareRestoreModule {}
-========
-import { StorageAdvancedComponent } from './storage-advanced.component';
-import { BaseModule } from 'app/shared';
-import { AdvancedParameterModule } from '../../nas-shared/advanced-parameter/advanced-parameter.module';
-
-@NgModule({
-  declarations: [StorageAdvancedComponent],
-  imports: [CommonModule, BaseModule, AdvancedParameterModule]
-})
-export class StorageAdvancedModule {}
->>>>>>>> b3a063fea3b23565dbf0c3746b6856322d3c05fb:src/ProtectManager/component/PM_GUI/src/service/console/src/app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.module.ts
