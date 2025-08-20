@@ -11,10 +11,18 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+import pathlib
+import subprocess
+import os
+from common.common import exter_attack, output_result_file
+from common.common_models import SubJobModel
+from common.const import SubJobPolicyEnum
+from dws.commons.const import SubJobType
 from common.common import output_result_file
 from common.common_models import ActionResult, SubJobDetails
 from common.const import ExecuteResultEnum, CMDResult, SubJobStatusEnum
 from common.common_models import SubJobDetails, LogDetail
+from common.util.exec_utils import exec_overwrite_file
 from demo.demodb.common.const import ActionResponse
 from demo.demodb.common.log import log
 
@@ -85,7 +93,7 @@ class DemoDBBackupService(object):
         #                                         taskStatus=SubJobStatusEnum.COMPLETED.value).dict(by_alias=True))
         log.info(f'end to query_backup_copy')
         return True
-
+    
     @staticmethod
     def backup_pre_job(req_id, job_id, sub_id, json_param):
         """
@@ -96,9 +104,34 @@ class DemoDBBackupService(object):
         返回值：
         """
         log.info(f'step 2-2: execute backup_pre_job,req_id:{req_id} job_id:{job_id}, json_param:{json_param}')
-        response = ActionResponse()
-        output_result_file(req_id, response.dict(by_alias=True))
-        log.info(f'step 2-2: finish to execute backup_pre_job,req_id:{req_id} job_id:{job_id}')
+        def get_install_head_path():
+            """ 
+            功能描述: 通过环境变量获取agent安装目录
+            参数：无
+            linux路径: /opt/DataBackup/ProtectClient/ProtectClient-E/log/Plugins/GeneralDBPlugin  
+            windows路径:C:\DataBackup\ProtectClient\ProtectClient-E\log\Plugins\GeneralDBPlugin
+            默认返回值: 1.Linux:/opt  2.Windows: C:
+            """
+            return os.getenv("DATA_BACKUP_AGENT_HOME")
+ 
+        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100, taskStatus=SubJobStatusEnum.COMPLETED.value)
+        env_path = get_install_head_path()
+        interface_name = "ReportJobDetails"
+        PARAM_FILE_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/tmp"
+        RESULT_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/stmp"
+        INPUT_FILE_PREFFIX = "rpcInput"
+        OUTPUT_FILE_PREFFIX = "rpcOutput"
+        input_file_path = os.path.join(PARAM_FILE_PATH, INPUT_FILE_PREFFIX + str(req_id))
+        output_file_path = os.path.join(RESULT_PATH, OUTPUT_FILE_PREFFIX + str(req_id))
+        RPC_TOOL = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/bin/rpctool.sh"
+        exec_overwrite_file(input_file_path, sub_dict.dict(by_alias=True))
+        cmd = f"sh {RPC_TOOL} {interface_name} {input_file_path} {output_file_path}"
+        result = subprocess.run(
+            cmd,
+            shell=True,         
+            capture_output=True, 
+            text=True          
+        )
         return True
 
 
@@ -121,6 +154,9 @@ class DemoDBBackupService(object):
         output = SubJobDetails(taskId=job_id, subTaskId=sub_id,
                                taskStatus=job_status, progress=progress)
         output_result_file(req_id, output.dict(by_alias=True))
+        log.info(
+            f'step 2-2 finish execute backup_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+
         return True
 
     @staticmethod
@@ -138,7 +174,13 @@ class DemoDBBackupService(object):
             f'start execute backup_gen_sub_job, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}, '
             f'json_param: {json_param}')
         log.info("step2-4 start to gen_sub_job")
-        print(f"Gen sub job")
+        sub_job_list = [
+            SubJobModel(
+                jobId=job_id, jobType=SubJobType.BUSINESS_SUB_JOB.value, jobName="backup", jobPriority=1,
+                policy=SubJobPolicyEnum.EVERY_NODE_ONE_TIME_SKIP_OFFLINE.value, ignoreFailed=True
+            ).dict(by_alias=True)
+        ]
+        output_result_file(req_id, sub_job_list)
         log.info("step2-4 end to gen_sub_job")
         return True
 

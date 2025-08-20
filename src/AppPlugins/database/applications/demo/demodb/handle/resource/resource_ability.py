@@ -45,10 +45,10 @@ class ResourceAbility:
         通用接口: 检查项目连通性
         """
         log.info(f"step 1-1: Start to check application.")
-        print(f"step 1-1: Start to check application.")
         ## 构建返回文件，demo默认返回操作成功
         check_output = ActionResult(code=ExecuteResultEnum.SUCCESS)
-        print(f"step 1-1: end to check application.")
+        log.info(f"req id is {req_id} job_id is {job_id}")
+        output_result_file(req_id, check_output.dict(by_alias=True))
         log.info(f"step 1-1: end to check application.")
         return True
 

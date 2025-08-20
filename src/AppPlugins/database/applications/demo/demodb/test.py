@@ -18,7 +18,7 @@ from demo.demodb.common.log import log
 from demo.demodb.handle.resource.resource_ability import ResourceAbility
 from demo.demodb.handle.backup.backup_ability import BackupAbility
 from demo.demodb.handle.job.job_ability import JobAbility
-from process_handle import process_handle_demo
+#from common.process_handle import process_handle_demo
 
 fun = {
     ## 资源接入    
@@ -44,5 +44,6 @@ if __name__ == '__main__':
     log.info("Enter DEMO Plugin process")
     print("Start DEMO Plugin")
     print(f'sys.argv is {sys.argv}, sys.stdin is {sys.stdin}, fun is {fun}')
-    process_handle_demo(log, sys.argv, sys.stdin, fun)
+    #process_handle_demo(log, sys.argv, sys.stdin, fun)
+    process_handle(log, sys.argv, sys.stdin, fun)
     log.info("TEST DEMO process finished")
