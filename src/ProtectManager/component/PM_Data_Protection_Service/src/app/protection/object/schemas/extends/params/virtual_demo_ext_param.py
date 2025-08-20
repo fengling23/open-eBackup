@@ -17,7 +17,8 @@ from app.protection.object.common.protection_enums import ResourceFilter, SlaApp
 from app.protection.object.schemas.extends.base_ext_param import BaseExtParam
 
 class VirtualDemoVmExtParam(BaseExtParam):
+    agents: Optional[str] = Field(None, description="代理主机id")
 
     @staticmethod
     def support_values() -> List[object]:
-        return [ResourceSubTypeEnum.VIRTUAL_DEMO]
+        return [ResourceSubTypeEnum.VIRTUAL_DEMO, ResourceSubTypeEnum.VIRTUAL_DEMO_VM]
