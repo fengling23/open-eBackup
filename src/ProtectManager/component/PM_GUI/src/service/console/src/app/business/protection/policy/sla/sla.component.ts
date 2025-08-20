@@ -173,6 +173,7 @@ export class SlaComponent implements OnInit, OnDestroy {
     .filter(item => {
       return includes(
         [
+          // ApplicationType.VirtualDemo,
           ApplicationType.DBDemo,
           ApplicationType.FilesetDemo,
           ApplicationType.Common,
