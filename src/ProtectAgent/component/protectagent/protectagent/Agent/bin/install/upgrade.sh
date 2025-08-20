@@ -406,75 +406,21 @@ ModifyServiceFile()
 
 CompareUpdateVersion()
 {
-    # obtain old version of agent
-    OLD_UPDATE_VERSION=`cd "${OLD_INSTALL_PATH}/ProtectClient-E/conf"; find ./ -name version|xargs sed -n "3,3p"`
-    if [ -d "${CURRENT_PATH}/ProtectClient-e" ]; then
-        cd "${CURRENT_PATH}/ProtectClient-e"
+    NEW_PKG_JSON=${CURRENT_PATH}/conf/package.json
+    OLD_PKG_JSON=${OLD_INSTALL_PATH}/ProtectClient-E/conf/package.json
+    NEW_UPDATE_VERSION=`cat ${NEW_PKG_JSON} | grep "versionTimeStamp" | ${MYAWK} '{print $2}' | ${MYAWK} -F "," '{print $1}' | ${MYAWK} -F "\"" '{print $2}'`
+    OLD_UPDATE_VERSION=0
+    if [ -f "${OLD_PKG_JSON}" ]; then
+        OLD_UPDATE_VERSION=`cat ${OLD_PKG_JSON} | grep "versionTimeStamp" | ${MYAWK} '{print $2}' | ${MYAWK} -F "," '{print $1}' | ${MYAWK} -F "\"" '{print $2}'`
     else
-        echo "Not found ProtectClient-e directory."
-        return 1
+        OLD_UPDATE_VERSION=`SUExecCmdWithOutput "${AGENT_ROOT_PATH}/ProtectClient-E/bin/xmlcfg read System version_time_stamp"`
     fi
 
-    # obtain new version of agent
-    mkdir -p ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-    CHMOD 750 ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-
-    if [ "${SYS_NAME}" = "Linux" ]; then
-        SYS_ARCH=`arch`
-    else
-        SYS_ARCH=""
-    fi
-    system_name=""
-    if [ $SYS_NAME = "Linux" ]; then
-        cat /etc/system-release 2>/dev/null | grep CentOS >>/dev/null 2>&1
-        if [ $? -eq 0 ]; then
-            system_name="Centos"
-        fi
-    fi
-    if [ "${SYS_ARCH}" = "aarch32" ] || [ "${SYS_ARCH}" = "aarch64" ] || [ "${SYS_ARCH}" = "x86_64" ] || [ "${SYS_ARCH}" = "x86" ]; then
-        if [ "$system_name" = "Centos" ] && [ "${SYS_ARCH}" = "aarch64" ]; then
-            PAC_NAME_TMP=`ls $pwd | grep "tar.xz" | grep "$SYS_NAME" | grep "${SYS_ARCH}" | grep Centos`
-        else
-            PAC_NAME_TMP=`ls $pwd | grep "tar.xz" | grep "$SYS_NAME" | grep "${SYS_ARCH}" | grep -v Centos`
-        fi
-    else
-        PAC_NAME_TMP=`ls $pwd | grep "tar.xz" | grep "$SYS_NAME"`
-    fi
-
-    if [ "$SYS_NAME" = "Linux" ]; then
-        tar -xf $PAC_NAME_TMP -C ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-    elif [ "$SYS_NAME" = "SunOS" ]; then
-        Temporary_Path=`pwd`
-        PAC_NAME_TMP=`ls $pwd | grep "tar.gz" | grep "$SYS_NAME"`
-        cp $PAC_NAME_TMP ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-        cd ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-        gzip -d ${PAC_NAME_TMP}
-        packName=`ls | grep protect*.tar`
-        tar -xf ${packName}
-        cd ${Temporary_Path}
-    else
-        Temporary_Path=`pwd`
-        cp $PAC_NAME_TMP ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-        cd ${CURRENT_PATH}/ProtectClient-e/DIR_TMP
-        chmod 550 ${INSTALL_PACKAGE_PATH}/third_party_software/XZ/xz
-        ${INSTALL_PACKAGE_PATH}/third_party_software/XZ/xz -d ${PAC_NAME_TMP}
-        packName=${PAC_NAME_TMP%%.xz}
-        tar -xf ${packName}
-        cd $Temporary_Path
-    fi
-
-    NEW_UPDATE_VERSION=`find ${CURRENT_PATH}/ProtectClient-e/DIR_TMP -name version |xargs sed -n "3,3p"`
-    if [ -d "${CURRENT_PATH}/ProtectClient-e/DIR_TMP" ]; then
-        rm -rf "${CURRENT_PATH}/ProtectClient-e/DIR_TMP"
-    fi
-
-    cd $CURRENT_PATH
-    # compare the version
     if [ $NEW_UPDATE_VERSION -gt $OLD_UPDATE_VERSION ]; then
         Log "Old version[$OLD_UPDATE_VERSION] < new version[$NEW_UPDATE_VERSION], continue to upgrade."
         return 0
     else
-        Log "Old version is higher than the new version, failed to upgrade."
+        Log "Old version[$OLD_UPDATE_VERSION] is higher or than the new version[$NEW_UPDATE_VERSION], failed to upgrade."
         return 1
     fi
 }
