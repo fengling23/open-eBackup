@@ -80,7 +80,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * CNware资源注册扫描
+ * virtualdemo资源注册扫描
  *
  */
 @Component
@@ -95,7 +95,7 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
     /**
      * 构造器注入
      *
-     * @param virtualdemoCommonService cnwareCommonService
+     * @param virtualdemoCommonService virtualdemoCommonService
      * @param resourceService resourceService
      * @param agentUnifiedService agentUnifiedService
      * @param envRetrievalsService envRetrievalsService
