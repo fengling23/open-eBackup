@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 /**
- * CNware AlwaysOnProvider
+ * AlwaysOnProvider
  *
  */
 @Component
@@ -52,6 +52,6 @@ public class VirtualdemoResourceProvider extends DefaultResourceProvider {
      */
     @Override
     public boolean applicable(ProtectedResource object) {
-        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.CNWARE_VM.getType());
+        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.VIRTUAL_DEMO_VM.getType());
     }
 }

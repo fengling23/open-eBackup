@@ -1686,6 +1686,7 @@ def get_misc_mapping():
         ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value: [ResourceSubTypeEnum.OPENSTACK_PROJECT.value],
         ResourceSubTypeEnum.CNWARE_VM.value: [ResourceSubTypeEnum.CNWARE.value, ResourceSubTypeEnum.CNWARE_HOST.value,
                                               ResourceSubTypeEnum.CNWARE_CLUSTER.value],
+        ResourceSubTypeEnum.VIRTUAL_DEMO_VM.value: [ResourceSubTypeEnum.VIRTUAL_DEMO.value],
         ResourceSubTypeEnum.NUTANIX_VM.value: [ResourceSubTypeEnum.NUTANIX.value,
                                                ResourceSubTypeEnum.NUTANIX_HOST.value,
                                                ResourceSubTypeEnum.NUTANIX_CLUSTER.value],

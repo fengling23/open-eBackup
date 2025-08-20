@@ -56,7 +56,7 @@ class ResourceTypeEnum(str, Enum):
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
     StorageEquipment = "StorageEquipment"
-    VIRTUALDEMO = "VirtualDemo"
+    VIRTUAL_DEMO = "VirtualDemo"
 
 
 class AuthType(str, Enum):
@@ -282,6 +282,7 @@ class ResourceSubTypeEnum(str, Enum):
     DEMODB = "DBDemo"
     FILESET_DEMO = "FilesetDemo"
     VIRTUAL_DEMO = "VirtualDemo"
+    VIRTUAL_DEMO_VM = "VirtualDemoVm"
 
 
 

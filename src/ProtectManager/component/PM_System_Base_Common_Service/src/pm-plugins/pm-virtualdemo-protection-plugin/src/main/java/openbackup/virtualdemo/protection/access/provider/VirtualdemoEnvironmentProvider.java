@@ -237,7 +237,7 @@ public class VirtualdemoEnvironmentProvider implements EnvironmentProvider {
     // 填充Resource的path
     private List<ProtectedResource> fillResourcePath(
         List<ProtectedResource> resourceList, ProtectedEnvironment environment) {
-        log.info("CNware resource fillResourcePath start, environment id: {}", environment.getUuid());
+        log.info("resource fillResourcePath start, environment id: {}", environment.getUuid());
         Map<String, ProtectedResource> resourceMap = new HashMap<>(resourceList.size() + VirtualdemoConstant.ONE);
         resourceMap.put(environment.getUuid(), environment);
         for (ProtectedResource resource : resourceList) {
