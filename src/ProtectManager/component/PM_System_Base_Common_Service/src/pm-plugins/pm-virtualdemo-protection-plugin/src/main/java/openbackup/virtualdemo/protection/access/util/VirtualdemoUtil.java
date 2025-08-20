@@ -27,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * CNware工具类
+ * virtualdemo工具类
  *
  */
 @Slf4j

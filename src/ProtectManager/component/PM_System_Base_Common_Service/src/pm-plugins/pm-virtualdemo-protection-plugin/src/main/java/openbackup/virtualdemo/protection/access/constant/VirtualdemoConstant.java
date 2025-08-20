@@ -18,16 +18,6 @@ package openbackup.virtualdemo.protection.access.constant;
  */
 public class VirtualdemoConstant {
     /**
-     * 单机
-     */
-    public static final String SINGLE = "1";
-
-    /**
-     * 端口号最大值
-     */
-    public static final int MAX_PORT = 65535;
-
-    /**
      * 证书最大1MB
      */
     public static final int CERT_MAX_BYTE_SIZE;
@@ -41,11 +31,6 @@ public class VirtualdemoConstant {
      * 查询资源分页大小
      */
     public static final int PAGE_SIZE = 200;
-
-    /**
-     * -1
-     */
-    public static final int NEGATIVE_ONE = -1;
 
     /**
      * 1

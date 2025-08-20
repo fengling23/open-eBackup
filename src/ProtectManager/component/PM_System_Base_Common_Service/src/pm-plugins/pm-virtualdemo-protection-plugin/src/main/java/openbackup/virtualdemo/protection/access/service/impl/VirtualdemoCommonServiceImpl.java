@@ -33,7 +33,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * CNware类型服务
+ * virtualdemo类型服务
  *
  */
 @Service
@@ -43,7 +43,7 @@ public class VirtualdemoCommonServiceImpl implements VirtualdemoCommonService {
     private final ResourceService resourceService;
 
     /**
-     * CnwareCommonServiceImpl
+     * virtualdemoCommonServiceImpl
      *
      * @param agentUnifiedService agentUnifiedService
      * @param resourceService resourceService

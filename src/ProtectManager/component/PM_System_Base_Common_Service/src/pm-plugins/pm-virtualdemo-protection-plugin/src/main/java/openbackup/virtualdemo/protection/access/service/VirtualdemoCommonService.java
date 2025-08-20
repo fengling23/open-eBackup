@@ -18,7 +18,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import java.util.List;
 
 /**
- * CNware类型服务
+ * virtualdemo类型服务
  *
  */
 public interface VirtualdemoCommonService {

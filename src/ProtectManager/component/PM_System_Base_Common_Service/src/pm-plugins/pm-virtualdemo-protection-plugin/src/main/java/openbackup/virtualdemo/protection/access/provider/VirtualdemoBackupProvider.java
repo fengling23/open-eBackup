@@ -50,7 +50,7 @@ public class VirtualdemoBackupProvider implements BackupInterceptorProvider {
      * 构造器注入
      *
      * @param resourceService resourceService
-     * @param virtualdemoCommonService cnwareCommonService
+     * @param virtualdemoCommonService virtualdemoCommonService
      */
     public VirtualdemoBackupProvider(ResourceService resourceService, VirtualdemoCommonService virtualdemoCommonService) {
         this.resourceService = resourceService;
