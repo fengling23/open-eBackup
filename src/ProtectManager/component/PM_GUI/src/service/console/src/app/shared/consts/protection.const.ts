@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 // 虚拟化资源详情展示的类型
 export enum VM_COPY_TYPE {
   DISKS = 1, // 磁盘
@@ -118,6 +118,7 @@ export enum RetentionType {
 // 资源大类
 export enum ResourceType {
   VM = 'VM',
+  DB_DEMO = 'DBDemo',
   FUSION_COMPUTE = 'FusionCompute',
   FUSION_ONE = 'FusionOneCompute',
   VSPHERE = 'vSphere',
@@ -130,6 +131,7 @@ export enum ResourceType {
   DATABASE = 'Database',
   HOST = 'Host',
   FILESET = 'Fileset',
+  FILESET_DEMO = 'FilesetDemo',
   BIG_DATA = 'BigData',
   PLATFORM = 'Platform',
   CLOUD_PLATFORM = 'CloudPlatform',
@@ -159,6 +161,7 @@ export enum ResourceType {
   VM_GROUP = 'vmGroup',
   CLOUD_GROUP = 'CloudGroup',
   HCSProject = 'HCSProject',
+  VirtualDemo = 'VirtualDemo',
   Virtualization = 'Virtualization',
   VirtualPlatform = 'VirtualPlatform'
 }
@@ -279,13 +282,16 @@ export enum ResourceSetType {
 export enum ApplicationType {
   Common = 'Common',
   AntDB = 'AntDB',
+  DBDemo = 'DBDemo',
   Oracle = 'Oracle',
   Vmware = 'vim.VirtualMachine',
   CNware = 'CNwareVm',
+  VirtualDemo = 'VirtualDemo',
   Nutanix = 'NutanixVm',
   FusionCompute = 'FusionCompute',
   FusionOne = 'FusionOneCompute',
   Fileset = 'Fileset',
+  FilesetDemo = 'FilesetDemo',
   HDFS = 'HDFSFileset',
   HBase = 'HBaseBackupSet',
   Hive = 'HiveBackupSet',
@@ -378,6 +384,10 @@ export const APP_HOST_ICONS = [
   {
     id: ApplicationType.AntDB,
     label: 'AntDB'
+  },
+  {
+    id: ApplicationType.DBDemo,
+    label: '数据库Demo'
   },
   {
     id: ApplicationType.ActiveDirectory,
@@ -478,6 +488,10 @@ export const APP_HOST_ICONS = [
 ];
 
 export const VM_ICONS = [
+  {
+    id: ApplicationType.VirtualDemo,
+    label: '虚拟化Demo'
+  },
   {
     id: ApplicationType.Vmware,
     label: 'VMware'

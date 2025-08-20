@@ -997,9 +997,16 @@ export class SelectSlaComponent implements OnInit {
         DataMap.Resource_Type.ElasticsearchBackupSet.value
       ];
     } else if (
+      includes([DataMap.Resource_Type.FilesetDemo.value], this.subResourceType)
+    ) {
+      this.applications = [ApplicationType.Common, ApplicationType.FilesetDemo];
+    } else if (
       includes([DataMap.Resource_Type.fileset.value], this.subResourceType)
     ) {
-      this.applications = [DataMap.Resource_Type.fileset.value];
+      this.applications = [
+        DataMap.Resource_Type.fileset.value,
+        ApplicationType.Common
+      ];
     } else if (
       includes([DataMap.Resource_Type.volume.value], this.subResourceType)
     ) {
@@ -1061,6 +1068,10 @@ export class SelectSlaComponent implements OnInit {
     ) {
       this.applications = [ApplicationType.ObjectStorage];
     } else if (
+      includes([DataMap.Resource_Type.DBDemo.value], this.subResourceType)
+    ) {
+      this.applications = [ApplicationType.DBDemo, ApplicationType.Common];
+    } else if (
       includes(
         [
           DataMap.Resource_Type.ExchangeDataBase.value,
@@ -1104,6 +1115,16 @@ export class SelectSlaComponent implements OnInit {
       )
     ) {
       this.applications = [DataMap.Resource_Type.saphanaDatabase.value];
+    } else if (
+      includes(
+        [DataMap.Resource_Type.VirtualDemoVm.value],
+        this.subResourceType
+      )
+    ) {
+      this.applications = [
+        DataMap.Resource_Type.VirtualDemo.value,
+        ApplicationType.Common
+      ];
     } else if (
       includes(
         [DataMap.Resource_Type.saponoracleDatabase.value],

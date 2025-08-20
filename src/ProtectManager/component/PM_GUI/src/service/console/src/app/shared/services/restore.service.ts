@@ -40,6 +40,7 @@ import { RestoreComponent } from 'app/business/protection/cloud/openstack/restor
 import { RestoreModule as OpenStackRestoreModule } from 'app/business/protection/cloud/openstack/restore/restore.module';
 import { RestoreComponent as AntDBRestoreComponent } from 'app/business/protection/database/ant-db/restore/restore.component';
 import { RestoreModule as AntDBRestoreModule } from 'app/business/protection/database/ant-db/restore/restore.module';
+import { DemoDbRestoreComponent } from 'app/business/protection/database/demo-db/demo-db-restore/demo-db-restore.component';
 import { ClickHouseRestoreComponent } from 'app/business/protection/host-app/click-house/copy-data/click-house-restore/click-house-restore.component';
 import { ClickHouseRestoreModule } from 'app/business/protection/host-app/click-house/copy-data/click-house-restore/click-house-restore.module';
 import { DamengClusterRestoreComponent } from 'app/business/protection/host-app/dameng/copy-data/dameng-cluster-restore/dameng-cluster-restore.component';
@@ -47,6 +48,8 @@ import { DamengRestoreComponent } from 'app/business/protection/host-app/dameng/
 import { DamengRestoreModule } from 'app/business/protection/host-app/dameng/copy-data/dameng-restore/dameng-restore.module';
 import { DbTwoRestoreComponent } from 'app/business/protection/host-app/db-two/db-two-restore/db-two-restore.component';
 import { DbTwoRestoreModule } from 'app/business/protection/host-app/db-two/db-two-restore/db-two-restore.module';
+import { DemoFilesetRestoreComponent } from 'app/business/protection/host-app/demo-fileset/demo-fileset-restore/demo-fileset-restore.component';
+import { DemoFilesetRestoreModule } from 'app/business/protection/host-app/demo-fileset/demo-fileset-restore/demo-fileset-restore.module';
 import { RestoreComponent as ExchangeDatabaseGroupRestoreComponent } from 'app/business/protection/host-app/exchange/database-group-restore/restore.component';
 import { RestoreModule as ExchangeDatabaseGroupRestoreModule } from 'app/business/protection/host-app/exchange/database-group-restore/restore.module';
 import { ExchangeCopyDataModule } from 'app/business/protection/host-app/exchange/database/exchange-copy-data/exchange-copy-data.module';
@@ -596,6 +599,12 @@ export class RestoreService {
           lvWidth: MODAL_COMMON.normalWidth + 100
         });
         break;
+      case DataMap.Resource_Type.FilesetDemo.value:
+        assign(modalExtParams, {
+          lvContent: DemoFilesetRestoreComponent,
+          lvWidth: MODAL_COMMON.normalWidth + 100
+        });
+        break;
       case DataMap.Resource_Type.volume.value:
         assign(modalExtParams, {
           lvContent: VolumeRestoreComponent,
@@ -674,6 +683,11 @@ export class RestoreService {
         });
         assign(option, {
           restoreType: RestoreV2Type.CommonRestore
+        });
+        break;
+      case DataMap.Resource_Type.DBDemo.value:
+        assign(modalExtParams, {
+          lvContent: DemoDbRestoreComponent
         });
         break;
       case DataMap.Resource_Type.AntDBInstance.value:
@@ -1909,6 +1923,7 @@ export class RestoreService {
     HdfsFilesetRestoreModule,
     BackupSetRestoreModule,
     LocalFileSystemRestoreModule,
+    DemoFilesetRestoreModule,
     MysqlRestoreModule,
     RedisRestoreModule,
     HiveBackupsetRestoreModule,

@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -2097,6 +2097,9 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
           version: item.version
         });
         break;
+      case DataMap.Resource_Type.fileset.value:
+        item.linkStatus = item.environment.linkStatus;
+        break;
       default:
         break;
     }
@@ -2104,6 +2107,8 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
 
   getProtectType() {
     switch (this.configParams.activeIndex) {
+      case DataMap.Resource_Type.FilesetDemo.value:
+        return DataMap.Resource_Type.FilesetDemo.value;
       case DataMap.Resource_Type.DWS_Cluster.value:
       case DataMap.Resource_Type.DWS_Database.value:
       case DataMap.Resource_Type.DWS_Schema.value:
@@ -2127,6 +2132,8 @@ export class DatabaseTemplateComponent implements OnInit, AfterViewInit {
       case DataMap.Resource_Type.ndmp.value:
       case DataMap.Resource_Type.lightCloudGaussdbInstance.value:
         return this.configParams.activeIndex;
+      case DataMap.Resource_Type.fileset.value:
+        return ProtectResourceCategory.fileset;
       default:
         return ProtectResourceCategory.GeneralDB;
     }

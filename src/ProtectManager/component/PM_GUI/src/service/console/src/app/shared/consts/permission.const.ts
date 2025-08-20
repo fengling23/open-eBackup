@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { find, includes, isEmpty, isUndefined, map } from 'lodash';
 
 // 用户角色
@@ -351,8 +351,10 @@ export enum RouterUrl {
   ProtectionHostAppHost = '/protection/host',
   ProtectionHostAppHostRegister = '/protection/register-host',
   ProtectionHostAppFilesetTemplate = '/protection/file-service/fileset-template',
+  ProtectionHostAppDemoFileset = '/protection/file-service/fileset-demo',
   ProtectionHostAppVolume = '/protection/file-service/volume',
   ProtectionDatabaseAntDB = '/protection/database/ant-db',
+  ProtectionDatabaseDemoDB = '/protection/database/demo-db',
   ProtectionHostAppOracle = '/protection/database/oracle',
   ProtectionHostAppGaussDBT = '/protection/database/gaussdb-t',
   ProtectionHostAppGaussDBDWS = '/protection/big-data/gaussdb-dws',
@@ -381,6 +383,7 @@ export enum RouterUrl {
   ProtectionHostAppTidb = '/protection/database/tidb',
   ProtectionVirtualizationVmware = '/protection/virtualization/vmware',
   ProtectionVirtualizationCnware = '/protection/virtualization/cnware',
+  ProtectionVirtualizationDemo = '/protection/virtualization/virtualization-demo',
   ProtectionVirtualizationNutanix = '/protection/virtualization/nutanix',
   ProtectionVirtualizationFusionCompute = '/protection/virtualization/fusion-compute',
   ProtectionVirtualizationFusionOne = '/protection/virtualization/fusion-one',
@@ -434,8 +437,10 @@ export enum RouterUrl {
   ExploreCopyDataBareMetalFileset = '/explore/copy-data/bare-metal/fileset',
   ExploreCopyDataHost = '/explore/copy-data/host',
   ExploreCopyDataFileset = '/explore/copy-data/file-service/fileset',
+  ExploreCopyDataDemoFileset = '/explore/copy-data/file-service/fileset-demo',
   ExploreCopyDataVolume = '/explore/copy-data/file-service/volume',
   ExploreCopyDataAntDB = '/explore/copy-data/database/ant-db',
+  ExploreCopyDataDemoDB = '/explore/copy-data/database/demo-db',
   ExploreCopyDataOracle = '/explore/copy-data/database/oracle',
   ExploreCopyDataGaussDBT = '/explore/copy-data/database/gaussdb-t',
   ExploreCopyDataGaussDBDWS = '/explore/copy-data/big-data/gaussdb-dws',
@@ -454,6 +459,7 @@ export enum RouterUrl {
   ExploreCopyDataDatabaseExchange = '/explore/copy-data/application/exchange',
   ExploreCopyDataVMware = '/explore/copy-data/virtualization/vmware',
   ExploreCopyDataCNware = '/explore/copy-data/virtualization/cnware',
+  ExploreCopyDataVirtualizationDemo = '/explore/copy-data/virtualization/virtualization-demo',
   ExploreCopyDataNutanix = '/explore/copy-data/virtualization/nutanix',
   ExploreCopyDataOceanBase = '/explore/copy-data/database/ocean-base',
   ExploreCopyDataTDSQL = '/explore/copy-data/database/tdsql',
@@ -897,8 +903,12 @@ export const URL_PERMISSION = {
     RouterUrl.ProtectionHostAppHost,
     RouterUrl.ProtectionHostAppHostRegister,
     RouterUrl.ProtectionHostAppFilesetTemplate,
+    RouterUrl.ProtectionHostAppDemoFileset,
+    RouterUrl.ExploreCopyDataDemoFileset,
+    RouterUrl.ExploreCopyDataFileset,
     RouterUrl.ProtectionHostAppVolume,
     RouterUrl.ProtectionDatabaseAntDB,
+    RouterUrl.ProtectionDatabaseDemoDB,
     RouterUrl.ProtectionHostAppOracle,
     RouterUrl.ProtectionHostAppGaussDBT,
     RouterUrl.ProtectionHostAppGaussDBDWS,
@@ -920,6 +930,7 @@ export const URL_PERMISSION = {
     RouterUrl.ProtectionGbase,
     RouterUrl.ProtectionVirtualizationVmware,
     RouterUrl.ProtectionVirtualizationCnware,
+    RouterUrl.ProtectionVirtualizationDemo,
     RouterUrl.ProtectionVirtualizationNutanix,
     RouterUrl.ProtectionVirtualizationFusionCompute,
     RouterUrl.ProtectionVirtualizationFusionOne,
@@ -970,6 +981,7 @@ export const URL_PERMISSION = {
     RouterUrl.ExploreCopyDataFileset,
     RouterUrl.ExploreCopyDataVolume,
     RouterUrl.ExploreCopyDataAntDB,
+    RouterUrl.ExploreCopyDataDemoDB,
     RouterUrl.ExploreCopyDataOracle,
     RouterUrl.ExploreCopyDataGaussDBT,
     RouterUrl.ExploreCopyDataGaussDBDWS,
@@ -990,6 +1002,7 @@ export const URL_PERMISSION = {
     RouterUrl.ExploreCopyDataDatabaseExchange,
     RouterUrl.ExploreCopyDataVMware,
     RouterUrl.ExploreCopyDataCNware,
+    RouterUrl.ExploreCopyDataVirtualizationDemo,
     RouterUrl.ExploreCopyDataNutanix,
     RouterUrl.ExploreCopyDataKubernetes,
     RouterUrl.ExploreCopyDataKubernetesContainer,

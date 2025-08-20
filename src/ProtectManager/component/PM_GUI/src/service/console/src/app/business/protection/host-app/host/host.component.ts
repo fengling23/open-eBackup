@@ -373,7 +373,7 @@ export class HostComponent implements OnInit, OnDestroy {
     private hcsResourceService: HcsResourceServiceService,
     private opHcsServiceApiService: OpHcsServiceApiService,
     private setResourceTagService: SetResourceTagService,
-    public appUtilsService?: AppUtilsService
+    public appUtilsService: AppUtilsService
   ) {}
   ngOnDestroy() {
     this.destroy$.next(true);

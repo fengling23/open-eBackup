@@ -679,6 +679,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ProtectionDatabase,
                   childrenLink: [
                     RouterUrl.ProtectionDatabaseAntDB,
+                    RouterUrl.ProtectionDatabaseDemoDB,
                     RouterUrl.ProtectionHostAppOracle,
                     RouterUrl.ProtectionHostAppMySQL,
                     RouterUrl.ProtectionHostAppSQLServer,
@@ -720,6 +721,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   childrenLink: [
                     RouterUrl.ProtectionVirtualizationVmware,
                     RouterUrl.ProtectionVirtualizationCnware,
+                    RouterUrl.ProtectionVirtualizationDemo,
                     RouterUrl.ProtectionVirtualizationFusionCompute,
                     RouterUrl.ProtectionVirtualizationHyperV,
                     RouterUrl.ProtectionVirtualizationFusionOne,
@@ -767,6 +769,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     RouterUrl.ProtectionStorageDeviceInfo,
                     RouterUrl.ProtectionDoradoFileSystem,
                     RouterUrl.ProtectionNasShared,
+                    RouterUrl.ProtectionHostAppDemoFileset,
                     RouterUrl.ProtectionNdmp,
                     RouterUrl.ProtectionCommonShare,
                     RouterUrl.ProtectionObject,
@@ -862,6 +865,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get('common_database_label'),
                   routerLink: '/explore/copy-data/database',
                   childrenLink: [
+                    RouterUrl.ExploreCopyDataDemoDB,
                     RouterUrl.ExploreCopyDataAntDB,
                     RouterUrl.ExploreCopyDataOracle,
                     RouterUrl.ExploreCopyDataMySQL,
@@ -904,6 +908,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   childrenLink: [
                     RouterUrl.ExploreCopyDataVMware,
                     RouterUrl.ExploreCopyDataCNware,
+                    RouterUrl.ExploreCopyDataVirtualizationDemo,
                     RouterUrl.ExploreCopyDataHyperv,
                     RouterUrl.ExploreCopyDataFusionCompute,
                     RouterUrl.ExploreCopyDataFusionOne,
@@ -954,6 +959,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     RouterUrl.ExploreCopyDataCommonShare,
                     RouterUrl.ExploreCopyDataObject,
                     RouterUrl.ExploreCopyDataFileset,
+                    RouterUrl.ExploreCopyDataDemoFileset,
                     RouterUrl.ExploreCopyDataVolume
                   ]
                 }

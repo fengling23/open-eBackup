@@ -2354,6 +2354,22 @@ export const DataMap = {
       value: 'SAML',
       label: 'system_saml_service_user_label'
     },
+    DBDemo: {
+      value: 'DBDemo',
+      label: '数据库Demo'
+    },
+    FilesetDemo: {
+      value: 'FilesetDemo',
+      label: '文件集Demo'
+    },
+    VirtualDemo: {
+      value: 'VirtualDemo',
+      label: '虚拟化Demo'
+    },
+    VirtualDemoVm: {
+      value: 'VirtualDemoVm',
+      label: '虚拟化Demo虚拟机'
+    },
     ProtectAgent: {
       value: 'ProtectAgent',
       label: 'protection_client_label'
@@ -3791,6 +3807,14 @@ export const DataMap = {
       value: 'GoldenDB-clusterInstance',
       label: 'protection_goldendb_label'
     },
+    DBDemo: {
+      value: 'DBDemo',
+      label: '数据库Demo'
+    },
+    FilesetDemo: {
+      value: 'FilesetDemo',
+      label: '文件集Demo'
+    },
     fileset: {
       value: 'Fileset',
       label: 'common_fileset_label'
@@ -4358,6 +4382,14 @@ export const DataMap = {
       value: 'OceanBase-tenant',
       label: 'protection_oceanbase_tenant_label'
     },
+    VirtualDemo: {
+      value: 'VirtualDemo',
+      label: '虚拟化Demo'
+    },
+    VirtualDemoVm: {
+      value: 'VirtualDemoVm',
+      label: '虚拟化Demo虚拟机'
+    },
     cNware: {
       value: 'CNware',
       label: 'common_cnware_env_label'
@@ -4545,9 +4577,17 @@ export const DataMap = {
       value: ApplicationType.AntDB,
       label: 'AntDB'
     },
+    DBDemo: {
+      value: ApplicationType.DBDemo,
+      label: '数据库Demo'
+    },
     General: {
       value: ApplicationType.Common,
       label: 'common_general_label'
+    },
+    FilesetDemo: {
+      value: ApplicationType.FilesetDemo,
+      label: '文件集Demo'
     },
     Fileset: {
       value: ApplicationType.Fileset,
@@ -4568,6 +4608,10 @@ export const DataMap = {
     [ApplicationType.Vmware]: {
       value: ApplicationType.Vmware,
       label: 'VMware'
+    },
+    VirtualDemo: {
+      value: ApplicationType.VirtualDemo,
+      label: '虚拟化Demo'
     },
     cnware: {
       value: ApplicationType.CNware,

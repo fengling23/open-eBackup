@@ -1,0 +1,25 @@
+<lv-form [formGroup]="formGroup" class="formGroup">
+  <lv-form-item>
+    <lv-form-label>
+      {{ 'common_name_label' | i18n }}
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.nameErrorTip">
+      <input lv-input type="text" formControlName="name"/>
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>
+      {{'protection_client_label' | i18n}}
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+      <aui-agent-select
+        [lvOptions]="hostOptions"
+        formControlName="client"
+        lvValueKey="value"
+        [isSimple]="true"
+        lvShowClear
+      ></aui-agent-select>
+    </lv-form-control>
+  </lv-form-item>
+</lv-form>

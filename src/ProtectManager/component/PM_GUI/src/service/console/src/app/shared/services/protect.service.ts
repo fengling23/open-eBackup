@@ -854,6 +854,7 @@ export class ProtectService {
       case DataMap.Resource_Type.LocalLun.value:
       case ProtectResourceCategory.HBase:
       case DataMap.Device_Storage_Type.OceanStorPacific.value:
+      case DataMap.Resource_Type.FilesetDemo.value:
         return this.protectFilesets(params, option);
       case ProtectResourceCategory.GaussDBDWS:
       case ProtectResourceCategory.oracle:
@@ -924,6 +925,7 @@ export class ProtectService {
       case DataMap.Resource_Type.nutanixVm.value:
       case DataMap.Resource_Type.nutanixHost.value:
       case DataMap.Resource_Type.nutanixCluster.value:
+      case DataMap.Resource_Type.VirtualDemoVm.value:
         return this.protectVirtual(params, option);
       case ProtectResourceCategory.host:
       case ProtectResourceCategory.hosts:
@@ -960,6 +962,7 @@ export class ProtectService {
       case DataMap.Resource_Type.LocalFileSystem.value:
       case DataMap.Resource_Type.LocalLun.value:
       case DataMap.Device_Storage_Type.OceanStorPacific.value:
+      case DataMap.Resource_Type.FilesetDemo.value:
         return this.modifyFilesetProtect(params, option);
       case ProtectResourceCategory.host:
         return this.modifyHostProtect(params, option);
@@ -1028,6 +1031,7 @@ export class ProtectService {
       case DataMap.Resource_Type.nutanixVm.value:
       case DataMap.Resource_Type.nutanixHost.value:
       case DataMap.Resource_Type.nutanixCluster.value:
+      case DataMap.Resource_Type.VirtualDemoVm.value:
         return this.modifyVirtual(params, option);
       case ProtectResourceCategory.vmware:
       case ProtectResourceCategory.vmwares:

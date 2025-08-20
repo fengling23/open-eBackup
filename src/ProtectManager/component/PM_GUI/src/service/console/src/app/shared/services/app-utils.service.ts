@@ -219,6 +219,19 @@ export class AppUtilsService {
           ]
         },
         {
+          id: 'demo-db',
+          slaId: ApplicationType.DBDemo,
+          key: DataMap.Resource_Type.DBDemo.value,
+          hide: !includes(items, ApplicationType.DBDemo),
+          label: this.i18n.get('数据库Demo'),
+          prefix: 'D',
+          color: '#01618B',
+          protected_count: 0,
+          count: 0,
+          protectionUrl: RouterUrl.ProtectionDatabaseDemoDB,
+          copyUrl: RouterUrl.ExploreCopyDataDemoDB
+        },
+        {
           id: 'oralce',
           slaId: ApplicationType.Oracle,
           key: [
@@ -995,6 +1008,19 @@ export class AppUtilsService {
           ]
         },
         {
+          id: 'virtualization-demo',
+          slaId: ApplicationType.VirtualDemo,
+          key: [DataMap.Resource_Type.VirtualDemoVm.value],
+          hide: !includes(items, ApplicationType.VirtualDemo),
+          label: this.i18n.get('虚拟化Demo'),
+          prefix: 'C',
+          color: '#EA1E28',
+          protected_count: 0,
+          count: 0,
+          protectionUrl: RouterUrl.ProtectionVirtualizationDemo,
+          copyUrl: RouterUrl.ExploreCopyDataVirtualizationDemo
+        },
+        {
           id: 'cnware',
           slaId: ApplicationType.CNware,
           key: [
@@ -1446,20 +1472,21 @@ export class AppUtilsService {
           jobTargetType: [DataMap.Job_Target_Type.ObjectSet.value]
         },
         {
-          id: 'fileset',
-          slaId: ApplicationType.Fileset,
-          key: DataMap.Resource_Type.fileset.value,
-          hide: !includes(items, ApplicationType.Fileset),
-          label: this.i18n.get('common_fileset_label'),
-          prefix: 'F',
-          color: '#EBAA44',
-          protected_count: 0,
-          count: 0,
-          protectionUrl: RouterUrl.ProtectionHostAppFilesetTemplate,
-          copyUrl: RouterUrl.ExploreCopyDataFileset,
-          livemountUrl: RouterUrl.ExploreLiveMountApplicationFileset,
-          antiUrl: RouterUrl.ExploreAntiApplicationFileset,
+          id: 'fileset', // 应用id，只用与前端区分应用，前端自定义即可
+          slaId: ApplicationType.Fileset, // SLA ID 需要和后端保持一致
+          key: DataMap.Resource_Type.fileset.value, // 应用下拥有的资源子类
+          hide: !includes(items, ApplicationType.Fileset), // 是否在页面上展示该应用
+          label: this.i18n.get('common_fileset_label'), // 应用在界面上展示的名称
+          prefix: 'F', // 应用图标中的字母
+          color: '#EBAA44', // 应用图标颜色
+          protected_count: 0, // 应用被保护的资源数
+          count: 0, // 应用资源总数
+          protectionUrl: RouterUrl.ProtectionHostAppFilesetTemplate, // 保护URL
+          copyUrl: RouterUrl.ExploreCopyDataFileset, // 数据利用副本URL
+          livemountUrl: RouterUrl.ExploreLiveMountApplicationFileset, // 即时挂载URL
+          antiUrl: RouterUrl.ExploreAntiApplicationFileset, // 防勒索URL
           tabs: [
+            // RBAC资源集tab切换
             {
               label: this.i18n.get('common_fileset_label'),
               resType: DataMap.Resource_Type.fileset.value
@@ -1469,8 +1496,21 @@ export class AppUtilsService {
               resType: 'filesetTemplate'
             }
           ],
-          resourceSetType: ResourceSetType.Fileset,
-          jobTargetType: [DataMap.Job_Target_Type.Fileset.value]
+          resourceSetType: ResourceSetType.Fileset, // RBAC资源集应用类型
+          jobTargetType: [DataMap.Job_Target_Type.Fileset.value] // 分布式支持的任务类型
+        },
+        {
+          id: 'fileset-demo',
+          slaId: ApplicationType.FilesetDemo,
+          key: DataMap.Resource_Type.FilesetDemo.value,
+          hide: !includes(items, ApplicationType.FilesetDemo),
+          label: this.i18n.get('文件集Demo'),
+          prefix: 'F',
+          color: '#EBAA44',
+          protected_count: 0,
+          count: 1,
+          protectionUrl: RouterUrl.ProtectionHostAppDemoFileset,
+          copyUrl: RouterUrl.ExploreCopyDataDemoFileset
         },
         {
           id: 'volume',
