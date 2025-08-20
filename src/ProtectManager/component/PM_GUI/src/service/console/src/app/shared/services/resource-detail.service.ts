@@ -103,6 +103,7 @@ import { SummaryComponent as HypervSummaryComponent } from 'app/business/protect
 import { NameDetailComponent } from 'app/business/protection/virtualization/kubernetes/base-template/name-detail/name-detail.component';
 import { SummaryComponent as StateFulSetSummaryComponent } from 'app/business/protection/virtualization/kubernetes/base-template/summary/summary.component';
 import { CopyDataComponent as StateFulSetCopyDataComponent } from 'app/business/protection/virtualization/kubernetes/statefulset/copy-data/copy-data.component';
+import { DemoSummaryComponent } from 'app/business/protection/virtualization/virtualization-demo/demo-summary/demo-summary.component';
 import { GroupSummaryComponent } from 'app/business/protection/virtualization/virtualization-group/group-summary/group-summary.component';
 import { CopyDataComponent as VmwareCopyDataComponent } from 'app/business/protection/virtualization/vmware/vm/copy-data/copy-data.component';
 import { SummaryComponent as VmwareSummaryComponent } from 'app/business/protection/virtualization/vmware/vm/summary/summary.component';
@@ -1790,6 +1791,22 @@ const DETAIL_CONFIG = {
         title: 'common_copy_data_label',
         activeId: 'copydata',
         component: MongoDBCopyDataComponent
+      },
+      ...JOBS_CONFIG
+    ]
+  },
+  [DataMap.Resource_Type.VirtualDemoVm.value]: {
+    lvWidth: MODAL_COMMON.xLargeModal,
+    tabs: [
+      {
+        title: 'common_summary_label',
+        activeId: 'summary',
+        component: DemoSummaryComponent
+      },
+      {
+        title: 'common_copy_data_label',
+        activeId: 'copydata',
+        component: CopyDataComponent
       },
       ...JOBS_CONFIG
     ]
