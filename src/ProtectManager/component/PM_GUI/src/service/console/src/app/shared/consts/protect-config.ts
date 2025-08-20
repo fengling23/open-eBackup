@@ -381,6 +381,17 @@ export const PROTECTION_CONFIG: any = {
       }
     ]
   },
+  [DataMap.Resource_Type.VirtualDemoVm.value]: {
+    steps: [
+      {
+        component: ProtectionObjectComponent
+      },
+      ...BASIC_CONFIG,
+      {
+        component: ProtectionAdvancedComponent
+      }
+    ]
+  },
   [DataMap.Resource_Type.nutanixVm.value]: {
     steps: [
       {

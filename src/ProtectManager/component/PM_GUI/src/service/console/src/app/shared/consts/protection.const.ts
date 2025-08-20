@@ -161,6 +161,7 @@ export enum ResourceType {
   VM_GROUP = 'vmGroup',
   CLOUD_GROUP = 'CloudGroup',
   HCSProject = 'HCSProject',
+  VirtualDemo = 'VirtualDemo',
   Virtualization = 'Virtualization',
   VirtualPlatform = 'VirtualPlatform'
 }
@@ -285,6 +286,7 @@ export enum ApplicationType {
   Oracle = 'Oracle',
   Vmware = 'vim.VirtualMachine',
   CNware = 'CNwareVm',
+  VirtualDemo = 'VirtualDemo',
   Nutanix = 'NutanixVm',
   FusionCompute = 'FusionCompute',
   FusionOne = 'FusionOneCompute',
@@ -486,6 +488,10 @@ export const APP_HOST_ICONS = [
 ];
 
 export const VM_ICONS = [
+  {
+    id: ApplicationType.VirtualDemo,
+    label: '虚拟化Demo'
+  },
   {
     id: ApplicationType.Vmware,
     label: 'VMware'

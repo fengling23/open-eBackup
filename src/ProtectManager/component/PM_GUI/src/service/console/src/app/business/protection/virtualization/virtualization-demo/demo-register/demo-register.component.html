@@ -1,0 +1,52 @@
+<lv-form [formGroup]="formGroup" class="formGroup">
+  <lv-form-item>
+    <lv-form-label>
+      {{ 'common_name_label' | i18n }}
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.nameErrorTip">
+      <input lv-input type="text" formControlName="name"/>
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>
+      {{ 'protection_clients_label' | i18n }}
+    </lv-form-label>
+    <lv-form-control>
+      <aui-agent-select [lvOptions]="hostOptions" formControlName="agents" lvValueKey="value" lvMode="multiple" isSimple="true">
+      </aui-agent-select>
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>
+      {{'common_ip_address_domain_label' | i18n}}
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.ipErrorTip">
+      <input lv-input type="text" formControlName="ip" />
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>
+      {{'common_port_label' | i18n}}
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+      <input lv-input type="text" formControlName="port" />
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>{{'common_username_label' | i18n}}</lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+      <input lv-input type="text" formControlName="userName" autocomplete="new-password" />
+    </lv-form-control>
+  </lv-form-item>
+
+  <lv-form-item>
+    <lv-form-label lvRequired>{{'common_password_label' | i18n}}</lv-form-label>
+    <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+      <aui-inupt-with-eye formControlName="password" [lvPasteAllowed]="false"></aui-inupt-with-eye>
+    </lv-form-control>
+  </lv-form-item>
+</lv-form>

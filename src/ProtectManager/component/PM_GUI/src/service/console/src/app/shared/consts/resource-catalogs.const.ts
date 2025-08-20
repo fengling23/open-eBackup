@@ -161,6 +161,10 @@ export const RESOURCE_CATALOGS = [
         show: true
       },
       {
+        catalogName: DataMap.Resource_Type.VirtualDemo.value,
+        show: true
+      },
+      {
         catalogName: DataMap.Resource_Type.cNwareVm.value,
         show: true
       },

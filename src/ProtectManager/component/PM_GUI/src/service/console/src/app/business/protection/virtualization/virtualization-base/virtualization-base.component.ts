@@ -1,17 +1,18 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MessageService } from '@iux/live';
+import { DemoRegisterComponent } from 'app/business/protection/virtualization/virtualization-demo/demo-register/demo-register.component';
 import {
   CommonConsts,
   CookieService,
@@ -151,6 +152,20 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
 
   getAllTabs() {
     switch (this.type) {
+      case ResourceType.VirtualDemo:
+        this.tabs = [
+          {
+            id: 'vm',
+            subType: DataMap.Resource_Type.VirtualDemoVm.value,
+            label: this.i18n.get('虚拟机'),
+            hidden: false,
+            hiddenFn: (node: any) => {
+              return false;
+            },
+            resourceTotal: 0
+          }
+        ];
+        break;
       case ResourceType.CNWARE:
         this.tabs = [
           {
@@ -391,6 +406,23 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
 
   getRegisterModalExt(item) {
     switch (this.type) {
+      case ResourceType.VirtualDemo:
+        return {
+          lvWidth: MODAL_COMMON.normalWidth + 150,
+          lvContent: DemoRegisterComponent,
+          lvComponentParams: {
+            isModify: !isEmpty(item),
+            treeSelection: this.treeSelection,
+            resourceType: this.type,
+            item
+          },
+          lvAfterOpen: modal => {
+            const content = modal.getContentComponent();
+            content.formGroup.statusChanges.subscribe(status => {
+              modal.getInstance().lvOkDisabled = status !== 'VALID';
+            });
+          }
+        };
       case ResourceType.CNWARE:
       case ResourceType.NUTANIX:
         return {
@@ -528,6 +560,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
         ResourceType.CNWARE,
         ResourceType.NUTANIX,
         ResourceType.ApsaraStack,
+        ResourceType.VirtualDemo,
         DataMap.Resource_Type.hyperVHost.value,
         DataMap.Resource_Type.hyperVScvmm.value,
         DataMap.Resource_Type.hyperVCluster.value

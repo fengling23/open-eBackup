@@ -1117,6 +1117,16 @@ export class SelectSlaComponent implements OnInit {
       this.applications = [DataMap.Resource_Type.saphanaDatabase.value];
     } else if (
       includes(
+        [DataMap.Resource_Type.VirtualDemoVm.value],
+        this.subResourceType
+      )
+    ) {
+      this.applications = [
+        DataMap.Resource_Type.VirtualDemo.value,
+        ApplicationType.Common
+      ];
+    } else if (
+      includes(
         [DataMap.Resource_Type.saponoracleDatabase.value],
         this.subResourceType
       )

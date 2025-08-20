@@ -925,6 +925,7 @@ export class ProtectService {
       case DataMap.Resource_Type.nutanixVm.value:
       case DataMap.Resource_Type.nutanixHost.value:
       case DataMap.Resource_Type.nutanixCluster.value:
+      case DataMap.Resource_Type.VirtualDemoVm.value:
         return this.protectVirtual(params, option);
       case ProtectResourceCategory.host:
       case ProtectResourceCategory.hosts:
@@ -1030,6 +1031,7 @@ export class ProtectService {
       case DataMap.Resource_Type.nutanixVm.value:
       case DataMap.Resource_Type.nutanixHost.value:
       case DataMap.Resource_Type.nutanixCluster.value:
+      case DataMap.Resource_Type.VirtualDemoVm.value:
         return this.modifyVirtual(params, option);
       case ProtectResourceCategory.vmware:
       case ProtectResourceCategory.vmwares:

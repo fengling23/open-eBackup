@@ -721,6 +721,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   childrenLink: [
                     RouterUrl.ProtectionVirtualizationVmware,
                     RouterUrl.ProtectionVirtualizationCnware,
+                    RouterUrl.ProtectionVirtualizationDemo,
                     RouterUrl.ProtectionVirtualizationFusionCompute,
                     RouterUrl.ProtectionVirtualizationHyperV,
                     RouterUrl.ProtectionVirtualizationFusionOne,
@@ -907,6 +908,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   childrenLink: [
                     RouterUrl.ExploreCopyDataVMware,
                     RouterUrl.ExploreCopyDataCNware,
+                    RouterUrl.ExploreCopyDataVirtualizationDemo,
                     RouterUrl.ExploreCopyDataHyperv,
                     RouterUrl.ExploreCopyDataFusionCompute,
                     RouterUrl.ExploreCopyDataFusionOne,

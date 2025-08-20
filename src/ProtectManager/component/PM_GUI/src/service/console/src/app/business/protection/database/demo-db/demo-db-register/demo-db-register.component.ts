@@ -7,12 +7,13 @@ import {
   DataMapService,
   I18NService,
   InstanceType,
-  ProtectedResourceApiService
+  ProtectedResourceApiService,
+  ProtectedEnvironmentApiService
 } from 'app/shared';
 import { ProtectedResourceRequest } from 'app/shared/api/models/protected-resource-request';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
-import { each } from 'lodash';
+import { each, find, map } from 'lodash';
 import { Observable, Observer } from 'rxjs';
 
 @Component({
@@ -29,6 +30,7 @@ export class DemoDbRegisterComponent implements OnInit {
     private fb: FormBuilder,
     private appUtilsService: AppUtilsService,
     private clientManagerApiService: ClientManagerApiService,
+    private protectedEnvironmentApiService: ProtectedEnvironmentApiService,
     private protectedResourceApiService: ProtectedResourceApiService
   ) {}
 
@@ -49,24 +51,20 @@ export class DemoDbRegisterComponent implements OnInit {
   getHostOptions() {
     const extParams = {
       conditions: JSON.stringify({
-        pluginType: `${DataMap.Resource_Type.oracle.value}Plugin`
+        pluginType: `DEMODBPlugin`
       })
     };
     this.appUtilsService.getResourceByRecursion(
       extParams,
       params => this.clientManagerApiService.queryAgentListInfoUsingGET(params),
       resource => {
-        const hostArray = [];
-        each(resource, item => {
-          hostArray.push({
-            ...item,
-            key: item.uuid,
-            value: item.uuid,
-            label: `${item.name}(${item.endpoint})`,
-            isLeaf: true
-          });
-        });
-        this.hostOptions = [...hostArray];
+        this.hostOptions = map(resource, item => ({
+          ...item,
+          key: item.uuid,
+          value: item.uuid,
+          label: `${item.name}(${item.endpoint})`,
+          isLeaf: true
+        }));
       }
     );
   }
@@ -75,14 +73,20 @@ export class DemoDbRegisterComponent implements OnInit {
     if (this.formGroup.invalid) {
       return;
     }
+    const agent = find(this.hostOptions, {
+      value: this.formGroup.value.client
+    });
     const params: any = {
       name: this.formGroup.value.name,
       type: 'Database',
       subType: DataMap.Resource_Type.DBDemo.value,
       parentUuid: this.formGroup.value.client,
       extendInfo: {
-        hostId: this.formGroup.value.client
+        hostId: this.formGroup.value.client,
+        agents: this.formGroup.value.client,
+        deployType: '1'
       },
+      endpoint: agent.endpoint,
       dependencies: {
         agents: [{ uuid: this.formGroup.value.client }]
       },
@@ -91,8 +95,8 @@ export class DemoDbRegisterComponent implements OnInit {
         extendInfo: {}
       }
     };
-    return this.protectedResourceApiService.CreateResource({
-      CreateResourceRequestBody: params
+    return this.protectedEnvironmentApiService.RegisterProtectedEnviroment({
+      RegisterProtectedEnviromentRequestBody: params
     });
   }
 }

@@ -1008,6 +1008,19 @@ export class AppUtilsService {
           ]
         },
         {
+          id: 'virtualization-demo',
+          slaId: ApplicationType.VirtualDemo,
+          key: [DataMap.Resource_Type.VirtualDemoVm.value],
+          hide: !includes(items, ApplicationType.VirtualDemo),
+          label: this.i18n.get('虚拟化Demo'),
+          prefix: 'C',
+          color: '#EA1E28',
+          protected_count: 0,
+          count: 0,
+          protectionUrl: RouterUrl.ProtectionVirtualizationDemo,
+          copyUrl: RouterUrl.ExploreCopyDataVirtualizationDemo
+        },
+        {
           id: 'cnware',
           slaId: ApplicationType.CNware,
           key: [
