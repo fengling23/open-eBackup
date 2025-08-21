@@ -497,11 +497,8 @@ spec:
             - -c
             - |
               sh /opt/script/infra_init_ctnr_gaussdb.sh &&\
-              python /usr/bin/init_logic_ports.py inf &&\
-              python /opt/upgrade/init_agent_package.py
+              python /usr/bin/init_logic_ports.py inf
           volumeMounts:
-            - name: osm-image
-              mountPath: /opt/osm-image
             - name: data-nas
               mountPath: /opt/third_data
             - name: pm-nas
@@ -533,9 +530,6 @@ spec:
             - configMapRef:
                 name: cluster-conf
       volumes:
-        - name: osm-image
-          hostPath:
-            path: /OSM/container_repo/MasterServer/image
         - name: protectengine-e-conf
           configMap:
             name: protectengine-e-conf
