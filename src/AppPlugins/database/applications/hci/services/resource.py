@@ -73,8 +73,8 @@ class ResourceSCP:
         log.error(f"Get wrong backup type! Type:{self._backup_type}")
         return False
 
-    def get_vm_id(self):
-        return self._body_param.get("job", {}).get("jobParam", {}).get("backupObject", {}).get("vmIds", [])
+    def get_backup_objects(self):
+        return self._body_param.get("job", {}).get("jobParam", {}).get("backupObject", [])
 
     def get_vm_checkpoint(self, vm_id):
         return self._body_param.get("job", {}).get("jobParam", {}).get("backupObject", {}).get("vm_checkpoint", {}).get(vm_id, "")

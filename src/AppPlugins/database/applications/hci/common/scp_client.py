@@ -1,5 +1,8 @@
 import os
 import requests
+import time
+import subprocess
+
 from requests.exceptions import RequestException
 from hci.services.resource import ResourceSCP
 from hci.common.utils import encrypt_with_modulus
@@ -294,14 +297,14 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to retrieve changed disk areas for VM {server_id}: {e}")
+            log.error(f"Failed to retrieve changed disk areas for VM {vm_id}: {e}")
             return None
 
-    def get_snapshot_cbt(snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
         """
         Backs up CBT information for the specified VM.
         """
-        get_disk_list = disk_size_list if disk_size_list else self.get_disk_list(snap_id, vm_id)
+        get_disk_list = disk_list if disk_list else self.get_disk_list(snap_id, vm_id)
         if not get_disk_list:
             log.error(f"Failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}.")
             return None
@@ -335,7 +338,7 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to create backup resource for VM {vm_id}: {e}")
+            log.error(f"Failed to query backup resource : {e}")
             return None
 
     def update_backup_resource(self, resource_id):
@@ -356,7 +359,7 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json()
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to create backup resource for VM {vm_id}: {e}")
+            log.error(f"Failed to update backup resource: {e}")
             return None
 
     def create_backup_resource(self, vm_id, resource_type="backup"):

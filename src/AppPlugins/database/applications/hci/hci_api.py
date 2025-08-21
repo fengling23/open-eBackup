@@ -38,6 +38,7 @@ fun = {
     "BackupPostJob": BackupApi.backup_post_job,
     'BackupPostJobProgress': BackupApi.backup_post_job_progress,
     "QueryBackupCopy": BackupApi.query_backup_copy,
+    "AbortJob": BackupApi.abort_job,
 }
 
 # hci Plugin API 入口
