@@ -437,90 +437,8 @@ spec:
               readOnly: true
             - mountPath: /opt/network-conf
               name: network-conf
-        - name: protectagent
-          image: protectagent:{{ .Values.global.version }}
-          imagePullPolicy: Never
-          resources:
-            requests:
-              cpu: "0.2"
-              memory: "1G"
-            limits:
-              cpu: "4"
-              memory: "8G"
-          securityContext:
-            {{- if ne $environment "Dorado" }}
-            privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-                - NET_ADMIN
-                - IPC_LOCK
-                - SYS_RESOURCE
-              drop:
-                - KILL
-                - MKNOD
-                - SETFCAP
-            {{- end }}
-            seccompProfile:
-              type: RuntimeDefault
-            readOnlyRootFilesystem: false
-            runAsUser: 1000
-          livenessProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                - /opt/DataBackup/ProtectClient/ProtectClient-E/bin/check_health.sh
-            initialDelaySeconds: 120
-            periodSeconds: 10
-            failureThreshold: 4
-            timeoutSeconds: 10
-          volumeMounts:
-            - mountPath: /opt/logpath
-              name: common-path
-            - mountPath: /etc/localtime
-              name: date-config
-              readOnly: true
-            - mountPath: /mnt
-              name: agent-tmp
-            - mountPath: /opt/common-conf
-              name: common-conf
-              readOnly: true
-            - mountPath: /opt/cluster_config
-              name: cluster-conf
-              readOnly: true
-            - mountPath: /kmc_conf
-              name: kmc-conf
-              readOnly: true
-            - mountPath: /opt/protectagent
-              name: agent-volume
-            - mountPath: /opt/network-conf
-              name: network-conf
-            - mountPath: /opt/nas-conf
-              name: nas-conf
-            - mountPath: /opt/obs-conf
-              name: obs-conf
-          env:
-            - name: MY_POD_NAME
-              valueFrom:
-                fieldRef:
-                  apiVersion: v1
-                  fieldPath: metadata.name
-            - name: NODE_NAME
-              valueFrom:
-                fieldRef:
-                  fieldPath: spec.nodeName
-            - name: ENVIRONMENT
-              value: {{ $environment }}
-            - name: DEPLOY_TYPE
-              value: d1
-            - name: POD_IP
-              valueFrom:
-                fieldRef:
-                  fieldPath: status.podIP
         - name: dee-global-search
-          image: dee_global_search:{{ .Values.global.version }}
+          image: dee_global_search:1.0.7.011
           imagePullPolicy: Never
           resources:
             requests:
@@ -585,7 +503,7 @@ spec:
             readOnlyRootFilesystem: true
             {{- end }}
         - name: dee-db-anonymization
-          image: dee_db_anonymization:{{ .Values.global.version }}
+          image: dee_db_anonymization:1.0.7.011
           imagePullPolicy: Never
           resources:
             requests:
@@ -657,7 +575,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-indexer
-          image: dee_indexer:{{ .Values.global.version }}
+          image: dee_indexer:1.0.7.011
           imagePullPolicy: Never
           resources:
             requests:
@@ -746,7 +664,7 @@ spec:
                   key: REDIS_PORT
                   name: dataenableengine-conf
         - name: dee-base-parser
-          image: dee_base_parser:{{ .Values.global.version }}
+          image: dee_base_parser:1.0.7.011
           imagePullPolicy: Never
           securityContext:
             runAsUser: 0
@@ -829,7 +747,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-anti-ransomware
-          image: dee_anti_ransomware:{{ .Values.global.version }}
+          image: dee_anti_ransomware:1.0.7.011
           imagePullPolicy: Never
           securityContext:
             runAsUser: 15033
@@ -1144,7 +1062,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container
-          image: dee_initcontainer:{{ .Values.global.version }}
+          image: dee_initcontainer:1.0.7.011
           command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
           imagePullPolicy: Never
           volumeMounts:
