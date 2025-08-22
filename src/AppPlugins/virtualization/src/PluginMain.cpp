@@ -301,7 +301,7 @@ void InitApsaraStackCfg()
 void InitCNwareCfg()
 {
     Module::ConfigReaderImpl::instance()->putStringConfigInfo("CNwareConfig", "SupportVersion",
-        "8.2.2,8.2.3,9.2,9.3");
+        "8.2.2,8.2.3,9.2,9.3,9.4");
     Module::ConfigReaderImpl::instance()->putIntConfigInfo("CNwareConfig", "CpuLimit",
         MIN_RATE, MAX_RATE, DEFAULT_CPU_USAGE_RATE_LIMIT);
     Module::ConfigReaderImpl::instance()->putIntConfigInfo("CNwareConfig", "MemoryLimit",
