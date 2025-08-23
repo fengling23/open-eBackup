@@ -42,6 +42,7 @@ import openbackup.system.base.sdk.cluster.model.CheckInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterCapacityInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterComponentPwdInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterDetailInfo;
+import openbackup.system.base.sdk.cluster.model.ClusterJobStatistics;
 import openbackup.system.base.sdk.cluster.model.ClusterJobsInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterRelationRequest;
 import openbackup.system.base.sdk.cluster.model.ClusterResourcesInfo;
@@ -1261,4 +1262,18 @@ public interface TargetClusterRestApi {
     @RequestLine("GET /v1/system/esn")
     @Headers({"x-auth-token: {token}"})
     EsnInfo getSystemEsn(URI uri, @Param("token") String token);
+
+    /**
+     * 获取目标集群任务类型统计信息
+     *
+     * @param uri uri
+     * @param token token
+     * @param queryParams query参数
+     * @return ClusterJobStatistics
+     */
+    @ExterAttack
+    @RequestLine("GET v1/jobs/statistics")
+    @Headers({"x-auth-token: {token}"})
+    ClusterJobStatistics getClusterJobTypeStatistics(URI uri, @Param("token") String token,
+        @QueryMap Map<String, Object> queryParams);
 }

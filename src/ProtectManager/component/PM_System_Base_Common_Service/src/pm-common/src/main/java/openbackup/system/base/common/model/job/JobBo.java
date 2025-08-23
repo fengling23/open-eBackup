@@ -182,4 +182,9 @@ public class JobBo {
      * 文件数量（目前仅用于Nas共享、文件集）
      */
     private Integer fileNum;
+
+    /**
+     * 任务优先级
+     */
+    private Integer priority;
 }

@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.protection.listener.v1.archive;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.functionswitch.template.service.FunctionSwitchService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.user.service.UserInternalService;
@@ -33,7 +34,6 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.kafka.annotations.MessageListener;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
 import openbackup.system.base.security.exterattack.ExterAttack;
@@ -71,7 +71,8 @@ public class ArchiveListener {
 
     private final UserQuotaManager userQuotaManager;
 
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
+
     private UserInternalService userInternalService;
 
     // 老框架已经支持资源类型列表
@@ -92,8 +93,8 @@ public class ArchiveListener {
     }
 
     @Autowired
-    public void setCopyRestApi(final CopyRestApi copyRestApi) {
-        this.copyRestApi = copyRestApi;
+    public void setCopyService(CopyEntityService copyEntityService) {
+        this.copyEntityService = copyEntityService;
     }
 
     @Autowired
@@ -146,7 +147,7 @@ public class ArchiveListener {
     }
 
     private void cloudArchivePreCheck(RMap<String, String> rMap, String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         if (VerifyUtil.isEmpty(copy)) {
             log.error("Copy is not present when cloudArchivePreCheck!CopyId:{}", copyId);
             return;

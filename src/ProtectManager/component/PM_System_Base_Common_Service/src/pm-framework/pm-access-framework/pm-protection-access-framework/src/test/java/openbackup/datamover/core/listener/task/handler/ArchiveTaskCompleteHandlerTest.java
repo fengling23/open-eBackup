@@ -12,9 +12,13 @@
 */
 package openbackup.datamover.core.listener.task.handler;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.powermock.api.mockito.PowerMockito.when;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.access.framework.protection.handler.v1.archive.ArchiveTaskCompleteHandler;
 import openbackup.data.access.framework.protection.service.archive.ArchiveTaskService;
@@ -26,7 +30,9 @@ import openbackup.system.base.common.msg.NotifyManager;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.common.model.UuidObject;
 import openbackup.system.base.sdk.copy.CopyRestApi;
+import openbackup.system.base.sdk.copy.model.CopyInfo;
 import openbackup.system.base.sdk.protection.model.PolicyBo;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,9 +49,6 @@ import org.redisson.client.codec.StringCodec;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 
 import java.util.UUID;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.powermock.api.mockito.PowerMockito.when;
 
 /**
  * ArchiveTaskCompleteHandler LLT
@@ -99,7 +102,7 @@ public class ArchiveTaskCompleteHandlerTest {
         taskCompleteMessageBo.setJobStatus(3);
         CopyProvider copyProvider = PowerMockito.mock(CopyProvider.class);
         when(registry.findProvider(any(), any())).thenReturn(copyProvider);
-        PowerMockito.doNothing().when(userQuotaManager).increaseUsedQuota(Mockito.anyString(),Mockito.any());
+        PowerMockito.doNothing().when(userQuotaManager).increaseUsedQuota(Mockito.anyString(), (CopyInfo) any());
         when(copyProvider.buildCopy(any(), any(), any())).thenReturn(new CopyInfoBo());
         UuidObject uuidObject = new UuidObject();
         uuidObject.setUuid(UUID.randomUUID().toString());

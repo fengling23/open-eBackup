@@ -15,6 +15,7 @@ package openbackup.system.base.sdk.cluster;
 import openbackup.system.base.common.rest.CommonFeignConfiguration;
 import openbackup.system.base.sdk.alarm.model.ClusterAlarmsInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterCapacityInfo;
+import openbackup.system.base.sdk.cluster.model.ClusterJobStatistics;
 import openbackup.system.base.sdk.cluster.model.ClusterJobsInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterResourcesInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterSlaComplianceInfo;
@@ -60,6 +61,20 @@ public interface LocalClusterRestApi {
     @ExterAttack
     @GetMapping("/v1/jobs/summary")
     ClusterJobsInfo getClusterJobs(URI uri, @RequestHeader(name = "x-auth-token") String token,
+        @RequestParam("startTime") Long startTime, @RequestParam("endTime") Long endTime);
+
+    /**
+     * 获取目标集群任务数量统计
+     *
+     * @param uri uri
+     * @param token token
+     * @param startTime startTime
+     * @param endTime endTime
+     * @return ClusterJobsInfo
+     */
+    @ExterAttack
+    @GetMapping("/v1/jobs/statistics")
+    ClusterJobStatistics getClusterJobStatistics(URI uri, @RequestHeader(name = "x-auth-token") String token,
         @RequestParam("startTime") Long startTime, @RequestParam("endTime") Long endTime);
 
     /**

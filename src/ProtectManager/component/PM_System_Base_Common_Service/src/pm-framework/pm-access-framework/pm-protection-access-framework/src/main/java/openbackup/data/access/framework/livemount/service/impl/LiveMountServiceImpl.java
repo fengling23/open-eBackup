@@ -18,6 +18,7 @@ import static openbackup.system.base.common.constants.DateFormatConstant.DATE_TI
 import com.huawei.oceanprotect.base.cluster.sdk.enums.StorageUnitTypeEnum;
 import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterBasicService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
 import com.huawei.oceanprotect.job.constants.JobPayloadKeys;
 import com.huawei.oceanprotect.job.sdk.JobService;
@@ -276,6 +277,9 @@ public class LiveMountServiceImpl implements LiveMountService {
 
     @Autowired
     private CopyRestApi copyRestApi;
+
+    @Autowired
+    private CopyEntityService copyEntityService;
 
     @Autowired
     private LiveMountRestApi liveMountClientRestApi;
@@ -872,7 +876,7 @@ public class LiveMountServiceImpl implements LiveMountService {
      */
     @Override
     public Copy queryValidCopy(String sourceResourceId, String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         if (!Objects.equals(copy.getResourceId(), sourceResourceId)) {
             throw new LegoCheckedException(
                 CommonErrorCode.ERR_PARAM, "resource of copy is inconsistent with the source resource");
@@ -1024,7 +1028,7 @@ public class LiveMountServiceImpl implements LiveMountService {
                 .set(TARGET_LOCATION, getJobTargetLocation(provider, liveMountEntity)).set(DATA, jobData);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
         if (!VerifyUtil.isEmpty(mountedCopyId)) {
-            Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId, false);
+            Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId, false);
             if (mountedCopy != null) {
                 task.set(COPY_TIME, NumberUtil.convertToLong(mountedCopy.getTimestamp()))
                         .set(COPY_ID, mountedCopy.getUuid());
@@ -1201,7 +1205,7 @@ public class LiveMountServiceImpl implements LiveMountService {
      */
     @Override
     public BasePage<Environment> queryTargetEnvironments(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         LambdaQueryWrapper<LiveMountEntity> wrapper =
                 new LambdaQueryWrapper<LiveMountEntity>().eq(LiveMountEntity::getResourceId, copy.getResourceId());
         List<LiveMountEntity> liveMountEntities = liveMountEntityDao.selectList(wrapper);
@@ -1403,7 +1407,7 @@ public class LiveMountServiceImpl implements LiveMountService {
                         .set(TARGET_LOCATION, getJobTargetLocation(provider, liveMountEntity))
                         .set(DATA, jobData);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
+        Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
         task.set(COPY_TIME, NumberUtil.convertToLong(mountedCopy.getTimestamp())).set(COPY_ID, mountedCopy.getUuid());
 
         JSONObject params = new JSONObject().set(LIVE_MOUNT, liveMountEntity).set(MIGRATE, mountMigrateRequest);

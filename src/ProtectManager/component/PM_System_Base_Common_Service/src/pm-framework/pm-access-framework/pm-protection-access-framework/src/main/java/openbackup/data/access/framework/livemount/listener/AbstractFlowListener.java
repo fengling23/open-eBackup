@@ -12,6 +12,8 @@
 */
 package openbackup.data.access.framework.livemount.listener;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.livemount.common.LiveMountRestApi;
 import openbackup.data.access.framework.livemount.common.enums.RetentionType;
@@ -188,6 +190,12 @@ public abstract class AbstractFlowListener {
      */
     @Autowired
     protected CopyRestApi copyRestApi;
+
+    /**
+     * copyRestApi
+     */
+    @Autowired
+    protected CopyEntityService copyEntityService;
 
     /**
      * liveMountClientRestApi
@@ -460,7 +468,7 @@ public abstract class AbstractFlowListener {
      * @return has clean old copy
      */
     protected boolean cleanCopyByPolicy(LiveMountEntity liveMountEntity, Copy mountedCopy, LiveMountPolicyEntity policy,
-        String requestId, boolean hasLastedGn) {
+                                        String requestId, boolean hasLastedGn) {
         if (VerifyUtil.isEmpty(liveMountEntity.getPolicyId())) {
             CopyRetentionPolicy retentionPolicy = new CopyRetentionPolicy();
             retentionPolicy.setRetentionType(PERMANENT_RETENTION); // 1:永久保留

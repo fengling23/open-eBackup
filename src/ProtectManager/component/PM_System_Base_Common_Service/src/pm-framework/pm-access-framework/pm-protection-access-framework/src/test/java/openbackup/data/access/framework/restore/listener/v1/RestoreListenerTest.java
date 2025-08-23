@@ -12,17 +12,21 @@
 */
 package openbackup.data.access.framework.restore.listener.v1;
 
-import openbackup.data.access.framework.core.manager.ProviderManager;
-import openbackup.data.access.framework.restore.listener.v1.RestoreListener;
-import openbackup.data.protection.access.provider.sdk.restore.RestoreProvider;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.functionswitch.template.service.FunctionSwitchService;
 import com.huawei.oceanprotect.job.sdk.JobService;
+
+import openbackup.data.access.framework.core.manager.ProviderManager;
+import openbackup.data.protection.access.provider.sdk.restore.RestoreProvider;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.UUIDGenerator;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatchers;
@@ -40,9 +44,6 @@ import org.springframework.kafka.support.Acknowledgment;
 
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-
 /**
  * RestoreListener LLT
  *
@@ -58,7 +59,7 @@ public class RestoreListenerTest {
     private RedissonClient redissonClient;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Mock
     private JobService jobService;
@@ -89,11 +90,11 @@ public class RestoreListenerTest {
         data.set("request_id", UUID.randomUUID().toString());
         Copy copy = new Copy();
         copy.setGeneratedBy("Backup");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString(), ArgumentMatchers.anyBoolean())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString(), ArgumentMatchers.anyBoolean())).thenReturn(copy);
         RestoreProvider provider = PowerMockito.mock(RestoreProvider.class);
         PowerMockito.when(registry.findProvider(any(), any())).thenReturn(provider);
         restoreListener.restore(data.toString(), acknowledgment);
-        Mockito.verify(copyRestApi, Mockito.times(1))
+        Mockito.verify(copyEntityService, Mockito.times(1))
                 .queryCopyByID(job.getJobId(),false);
     }
 
@@ -118,7 +119,7 @@ public class RestoreListenerTest {
         Copy copy = new Copy();
         copy.setGeneratedBy("Backup");
         copy.setResourceSubType(ResourceSubTypeEnum.VMWARE.getType());
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString(), ArgumentMatchers.anyBoolean())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString(), ArgumentMatchers.anyBoolean())).thenReturn(copy);
         RestoreProvider provider = PowerMockito.mock(RestoreProvider.class);
         PowerMockito.when(registry.findProvider(any(), any())).thenReturn(provider);
         JSONObject data = new JSONObject();

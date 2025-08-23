@@ -29,6 +29,7 @@ import openbackup.system.base.sdk.infrastructure.model.beans.LogLevelInfo;
 import openbackup.system.base.sdk.infrastructure.model.beans.NetworkCheckRequest;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodeControllerInfo;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodeDetail;
+import openbackup.system.base.sdk.infrastructure.model.beans.NodeNameInfo;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodePodInfo;
 import openbackup.system.base.sdk.infrastructure.model.beans.PostClusterHaRequest;
 import openbackup.system.base.sdk.infrastructure.model.beans.SftpUserInfo;
@@ -115,6 +116,15 @@ public interface InfrastructureRestApi {
     @GetMapping("/v1/infra/collect/node/info")
     @ResponseBody
     InfraResponseWithError<List<NodeDetail>> getInfraNodeInfo();
+
+    /**
+     * 基础设施调用k8s接口获取宿主机节点名称信息
+     *
+     * @return InfrastructureResponse
+     */
+    @GetMapping("/v1/infra/collect/node/names")
+    @ResponseBody
+    InfraResponseWithError<List<NodeNameInfo>> getInfraNodeNameInfo();
 
     /**
      * secret修改接口

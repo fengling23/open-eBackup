@@ -26,6 +26,7 @@ import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.enums.AgentMountTypeEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceExtendInfoService;
 import openbackup.data.protection.access.provider.sdk.resource.model.ProtectedResourceExtendInfo;
+import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.ResExtendConstant;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.VerifyUtil;
@@ -36,7 +37,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -52,7 +53,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CommonAgentServiceImpl implements CommonAgentService {
-    private final Set<String> needDeliverKeys = new HashSet<>(Collections.singletonList("subNetFixedIp"));
+    private final Set<String> needDeliverKeys = new HashSet<>(Arrays.asList(Constants.SUB_NET_FIXED_IP,
+        Constants.FRAMEWORK_VERSION));
 
     private final ResourceExtendInfoService resourceExtendInfoService;
 
@@ -109,6 +111,27 @@ public class CommonAgentServiceImpl implements CommonAgentService {
         return AgentMountTypeEnum.MOUNT;
     }
 
+    @Override
+    public List<Endpoint> filterFrameworkVersionAgent(List<Endpoint> endpointList) {
+        if (VerifyUtil.isEmpty(endpointList)) {
+            return new ArrayList<>();
+        }
+        // 一次性遍历：分区为 V2 的和非 V2
+        Map<Boolean, List<Endpoint>> partitioned = endpointList.stream()
+            .collect(Collectors.partitioningBy(this::isFrameworkV2));
+        List<Endpoint> v2EndpointList = partitioned.get(true);
+        if (!v2EndpointList.isEmpty()) {
+            return v2EndpointList;
+        }
+        return endpointList;
+    }
+
+    private boolean isFrameworkV2(Endpoint endpoint) {
+        return endpoint.getAdvanceParams() != null &&
+            Constants.FRAMEWORK_VERSION_V2.equals(
+                endpoint.getAdvanceParams().get(Constants.FRAMEWORK_VERSION)
+            );
+    }
 
     private void handleAgentExtendInfo(Endpoint endpoint, List<ProtectedResourceExtendInfo> extendInfoList) {
         for (ProtectedResourceExtendInfo extendInfo : extendInfoList) {

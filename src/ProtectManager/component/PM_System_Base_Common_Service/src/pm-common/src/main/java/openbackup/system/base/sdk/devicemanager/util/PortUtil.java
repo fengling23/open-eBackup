@@ -12,8 +12,6 @@
 */
 package openbackup.system.base.sdk.devicemanager.util;
 
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
@@ -21,6 +19,7 @@ import openbackup.system.base.common.utils.network.IPv6Address;
 import openbackup.system.base.common.utils.network.IPv6NetworkMask;
 import openbackup.system.base.sdk.cluster.netplane.PortRoute;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
+import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import sun.net.util.IPAddressUtil;
 
 import org.springframework.beans.BeanUtils;
