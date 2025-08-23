@@ -12,6 +12,8 @@
 */
 package openbackup.dameng.protection.access.service.impl;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.dameng.protection.access.constant.DamengConstant;
 import openbackup.dameng.protection.access.service.DamengService;
@@ -34,7 +36,6 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
@@ -70,20 +71,20 @@ public class DamengServiceImpl implements DamengService {
 
     private final AgentUnifiedService agentUnifiedService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     /**
      * 构造方法
      *
      * @param resourceService 资源服务接口
      * @param agentUnifiedService agent接口实现
-     * @param copyRestApi 副本查询接口
+     * @param copyEntityService 副本查询接口
      */
     public DamengServiceImpl(ResourceService resourceService, AgentUnifiedService agentUnifiedService,
-        CopyRestApi copyRestApi) {
+        CopyEntityService copyEntityService) {
         this.resourceService = resourceService;
         this.agentUnifiedService = agentUnifiedService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
     /**
@@ -406,7 +407,7 @@ public class DamengServiceImpl implements DamengService {
      */
     @Override
     public void checkDbVersion(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         Map<String, String> extendInfo = resourceJson.getJSONObject(DamengConstant.EXTEND_INFO).toMap(String.class);
         String targetVersion = extendInfo.get(DamengConstant.VERSION);
@@ -426,7 +427,7 @@ public class DamengServiceImpl implements DamengService {
      */
     @Override
     public void setRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(generatedBy)) {

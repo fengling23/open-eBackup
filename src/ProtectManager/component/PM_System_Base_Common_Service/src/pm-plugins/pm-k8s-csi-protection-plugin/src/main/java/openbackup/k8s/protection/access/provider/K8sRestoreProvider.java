@@ -12,6 +12,8 @@
 */
 package openbackup.k8s.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import com.alibaba.fastjson.JSON;
 
 import lombok.AllArgsConstructor;
@@ -38,7 +40,6 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.ValidateUtil;
 import openbackup.system.base.common.utils.ValidationUtil;
 import openbackup.system.base.common.validator.constants.RegexpConstants;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.request.AdvancedConfigReq;
@@ -64,7 +65,8 @@ import java.util.regex.Pattern;
 @AllArgsConstructor
 @Slf4j
 public class K8sRestoreProvider implements RestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
+
     private final K8sCommonService commonService;
 
     /**
@@ -84,7 +86,7 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
             log.info("Origin restore skip.");
             return;
         }
-        ProtectedResource resource = commonService.queryEnvByCopy(copyRestApi.queryCopyByID(task.getCopyId()))
+        ProtectedResource resource = commonService.queryEnvByCopy(copyEntityService.queryCopyByID(task.getCopyId()))
                 .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR,
                         "Original cluster not exist, check fail."));
 
@@ -143,7 +145,7 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
     public RestoreTask initialize(RestoreTask task) {
         ProtectedEnvironment targetEnv = BeanTools.copy(task.getTargetEnv(), ProtectedEnvironment::new);
         commonService.addIpRule(targetEnv);
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         setRestoreMode(task, copy);
         setDeployType(task);
 
@@ -179,10 +181,8 @@ public class K8sRestoreProvider implements RestoreInterceptorProvider {
             extendInfo = new HashMap<>();
         }
         Map<String, String> advanceParams = task.getAdvanceParams();
-
         // 填充环境变量参数
         fillEnvConfig(extendInfo, advanceParams);
-
         // 填充Sc参数
         fillScParameter(extendInfo, advanceParams);
         targetEnv.setExtendInfo(extendInfo);

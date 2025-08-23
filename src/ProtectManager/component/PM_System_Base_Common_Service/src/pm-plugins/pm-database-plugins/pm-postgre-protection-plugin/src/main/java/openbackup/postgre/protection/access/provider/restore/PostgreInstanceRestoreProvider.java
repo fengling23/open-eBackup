@@ -12,6 +12,8 @@
 */
 package openbackup.postgre.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnv;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
@@ -43,7 +45,6 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JsonUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
@@ -76,7 +77,7 @@ public class PostgreInstanceRestoreProvider extends AbstractDbRestoreInterceptor
 
     private final AgentUnifiedService agentUnifiedService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     /**
      * 构造方法
@@ -84,15 +85,18 @@ public class PostgreInstanceRestoreProvider extends AbstractDbRestoreInterceptor
      * @param postgreInstanceService postgre实例业务类
      * @param protectedEnvironmentService protected environment service
      * @param agentUnifiedService agent unified service
-     * @param copyRestApi copy REST API
+     * @param copyEntityService copy REST API
      */
-    public PostgreInstanceRestoreProvider(PostgreInstanceService postgreInstanceService,
-        ProtectedEnvironmentService protectedEnvironmentService, AgentUnifiedService agentUnifiedService,
-        CopyRestApi copyRestApi) {
+    public PostgreInstanceRestoreProvider(
+            PostgreInstanceService postgreInstanceService,
+            ProtectedEnvironmentService protectedEnvironmentService,
+            AgentUnifiedService agentUnifiedService,
+            CopyEntityService copyEntityService
+    ) {
         this.postgreInstanceService = postgreInstanceService;
         this.protectedEnvironmentService = protectedEnvironmentService;
         this.agentUnifiedService = agentUnifiedService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
     /**
@@ -175,7 +179,7 @@ public class PostgreInstanceRestoreProvider extends AbstractDbRestoreInterceptor
      * @param task 恢复任务
      */
     private void checkSupportRestore(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         String srcVersion = resourceJson.getString(DatabaseConstants.VERSION);
         ProtectedResource protectedResource = postgreInstanceService.getResourceById(task.getTargetObject().getUuid());
@@ -206,7 +210,7 @@ public class PostgreInstanceRestoreProvider extends AbstractDbRestoreInterceptor
      * @param task 恢复任务
      */
     private void setRestoreTaskRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(generatedBy)) {
@@ -233,7 +237,7 @@ public class PostgreInstanceRestoreProvider extends AbstractDbRestoreInterceptor
         advancedParams.put(PostgreConstants.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
         advancedParams.put(PostgreConstants.RESTORE_TYPE_KEY, task.getRestoreType());
 
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         ResourceEntity resource = JSONObject.fromObject(copy.getResourceProperties()).toBean(ResourceEntity.class);
         // 添加副本的数据库版本号
         advancedParams.put(PostgreConstants.COPY_PROTECT_OBJECT_VERSION_KEY, resource.getVersion());

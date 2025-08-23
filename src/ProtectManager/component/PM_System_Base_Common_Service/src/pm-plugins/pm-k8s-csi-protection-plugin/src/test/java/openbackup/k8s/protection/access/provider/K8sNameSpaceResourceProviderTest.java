@@ -13,7 +13,6 @@
 package openbackup.k8s.protection.access.provider;
 
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
-import openbackup.k8s.protection.access.provider.K8sNameSpaceResourceProvider;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.junit.Assert;
 import org.junit.Before;

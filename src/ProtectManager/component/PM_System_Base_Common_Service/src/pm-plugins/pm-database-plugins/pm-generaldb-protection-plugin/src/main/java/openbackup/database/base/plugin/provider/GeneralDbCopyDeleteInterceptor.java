@@ -36,9 +36,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
@@ -160,7 +160,7 @@ public class GeneralDbCopyDeleteInterceptor extends AbstractDbCopyDeleteIntercep
      * @return 需要删除的集合
      */
     protected List<String> getCopiesCopyTypeIsDifferenceIncrementIsSAPHANA(
-        List<Copy> copies, Copy thisCopy, Copy nextFullCopy) {
+            List<Copy> copies, Copy thisCopy, Copy nextFullCopy) {
         List<Copy> differenceCopies = CopyUtil.getCopiesByCopyType(copies, BackupTypeConstants.DIFFERENCE_INCREMENT);
         return CopyUtil.getCopyUuidsBetweenTwoCopy(differenceCopies, thisCopy, nextFullCopy);
     }
@@ -174,13 +174,13 @@ public class GeneralDbCopyDeleteInterceptor extends AbstractDbCopyDeleteIntercep
      * @return 需要删除的集合
      */
     protected List<String> getCopiesCopyTypeIsCumulativeIncrementIsSAPHANA(
-        List<Copy> copies, Copy thisCopy, Copy nextFullCopy) {
+            List<Copy> copies, Copy thisCopy, Copy nextFullCopy) {
         List<Copy> differenceCopies = CopyUtil.getCopiesByCopyType(copies, BackupTypeConstants.DIFFERENCE_INCREMENT);
         return CopyUtil.getCopyUuidsBetweenTwoCopy(differenceCopies, thisCopy, nextFullCopy);
     }
 
     private List<String> getShouldDeleteCopiesIsSAPHANA(List<Copy> copies, Copy thisCopy, String backupType,
-                                                          Copy nextFullCopy) {
+                                                        Copy nextFullCopy) {
         if (BackupTypeConstants.FULL.getBackupType().equals(backupType)) {
             return getCopiesCopyTypeIsFullIsSAPHANA(copies, thisCopy, nextFullCopy);
         } else if (BackupTypeConstants.DIFFERENCE_INCREMENT.getBackupType().equals(backupType)) {
@@ -228,7 +228,7 @@ public class GeneralDbCopyDeleteInterceptor extends AbstractDbCopyDeleteIntercep
     }
 
     private List<String> getAssociatedTypeCopies(List<Copy> copies, Copy thisCopy, Copy nextFullCopy,
-        List<String> associatedTypes) {
+                                                 List<String> associatedTypes) {
         if (VerifyUtil.isEmpty(associatedTypes)) {
             return Collections.emptyList();
         }

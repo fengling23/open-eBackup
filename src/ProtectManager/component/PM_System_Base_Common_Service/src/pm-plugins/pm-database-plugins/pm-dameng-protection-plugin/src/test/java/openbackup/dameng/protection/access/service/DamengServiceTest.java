@@ -15,6 +15,8 @@ package openbackup.dameng.protection.access.service;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.dameng.protection.access.DamengTestDataUtil;
 import openbackup.dameng.protection.access.constant.DamengConstant;
 import openbackup.dameng.protection.access.service.impl.DamengServiceImpl;
@@ -35,7 +37,6 @@ import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.UUIDGenerator;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -67,10 +68,10 @@ public class DamengServiceTest {
 
     private final AgentUnifiedService agentUnifiedService = PowerMockito.mock(AgentUnifiedService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final DamengServiceImpl damengService = new DamengServiceImpl(resourceService, agentUnifiedService,
-        copyRestApi);
+            copyEntityService);
 
     @Rule
     public ExpectedException expectedException = ExpectedException.none();
@@ -277,7 +278,7 @@ public class DamengServiceTest {
         PowerMockito.when(resourceService.getResourceById(any())).thenReturn(Optional.of(environment));
         Copy copy = new Copy();
         copy.setResourceProperties("{\"extendInfo\":{\"version\":\"V8\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         damengService.checkDbVersion(DamengTestDataUtil.buildRestoreTask());
         Assert.assertTrue(environment.getExtendInfo().get(DamengConstant.VERSION).equals("V8"));
     }
@@ -294,7 +295,7 @@ public class DamengServiceTest {
         PowerMockito.when(resourceService.getResourceById(any())).thenReturn(Optional.of(environment));
         Copy copy = new Copy();
         copy.setResourceProperties("{\"extendInfo\":{\"version\":\"V2\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         Assert.assertThrows(LegoCheckedException.class,
             () -> damengService.checkDbVersion(DamengTestDataUtil.buildRestoreTask()));
     }
@@ -308,7 +309,7 @@ public class DamengServiceTest {
     public void set_restore_mode_success_if_copy_generated_by_cloud() {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         RestoreTask restoreTask = DamengTestDataUtil.buildRestoreTask();
         damengService.setRestoreMode(restoreTask);
         Assert.assertTrue(restoreTask.getRestoreMode().equals(RestoreModeEnum.DOWNLOAD_RESTORE.getMode()));
@@ -323,7 +324,7 @@ public class DamengServiceTest {
     public void set_restore_mode_success_if_copy_generated_by_local() {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         RestoreTask restoreTask = DamengTestDataUtil.buildRestoreTask();
         damengService.setRestoreMode(restoreTask);
         Assert.assertTrue(restoreTask.getRestoreMode().equals(RestoreModeEnum.LOCAL_RESTORE.getMode()));

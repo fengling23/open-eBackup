@@ -19,8 +19,6 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceConstants
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.openstack.protection.access.common.OpenstackCommonService;
 import openbackup.openstack.protection.access.constant.OpenstackConstant;
-import openbackup.openstack.protection.access.provider.OpenstackDomainResourceProvider;
-import openbackup.openstack.protection.access.provider.OpenstackResourceScanProvider;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.junit.Assert;
 import org.junit.BeforeClass;

@@ -12,6 +12,7 @@
 */
 package openbackup.openstack.adapter.service;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
 
 import feign.FeignException;
@@ -59,10 +60,15 @@ public class OpenStackCopyManager {
 
     private final CopyRestApi copyRestApi;
 
+    private final CopyEntityService copyEntityService;
+
     private final OpenStackUserManager userManager;
 
-    public OpenStackCopyManager(CopyRestApi copyRestApi, OpenStackUserManager userManager) {
+    public OpenStackCopyManager(
+            CopyRestApi copyRestApi, CopyEntityService copyEntityService, OpenStackUserManager userManager
+    ) {
         this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.userManager = userManager;
     }
 
@@ -90,7 +96,7 @@ public class OpenStackCopyManager {
      */
     public OpenStackCopyDto queryCopy(String copyId) {
         try {
-            Copy copy = copyRestApi.queryCopyByID(copyId, false);
+            Copy copy = copyEntityService.queryCopyByID(copyId, false);
             if (copy == null) {
                 throw new OpenStackException(OpenStackErrorCodes.NOT_FOUND,
                     String.format("Copy: %s is not exists.", copyId));
@@ -134,7 +140,7 @@ public class OpenStackCopyManager {
         int pageNo = 0;
         int pageSize = 100;
         do {
-            response = copyRestApi.queryCopies(pageNo, pageSize, filters, orders);
+            response = copyEntityService.queryCopies(pageNo, pageSize, filters, orders);
             result.addAll(response.getItems());
             pageNo++;
         } while (response.getItems().size() == pageSize);

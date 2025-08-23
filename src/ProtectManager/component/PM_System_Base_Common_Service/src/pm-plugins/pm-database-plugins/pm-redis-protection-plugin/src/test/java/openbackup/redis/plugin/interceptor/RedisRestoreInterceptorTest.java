@@ -12,6 +12,12 @@
 */
 package openbackup.redis.plugin.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
+
+import com.google.common.collect.Maps;
+
 import openbackup.data.access.client.sdk.api.framework.dme.DmeCopyInfo;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeUnifiedRestApi;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
@@ -24,17 +30,12 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 import openbackup.redis.plugin.constant.RedisConstant;
 import openbackup.redis.plugin.provider.RedisAgentProvider;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-
-import com.google.common.collect.Maps;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -70,7 +71,7 @@ public class RedisRestoreInterceptorTest {
     private DmeUnifiedRestApi dmeUnifiedRestApi;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Mock
     private KerberosService kerberosService;
@@ -81,7 +82,7 @@ public class RedisRestoreInterceptorTest {
     @Before
     public void setup() {
         RedisAgentProvider redisAgentProvider = new RedisAgentProvider();
-        redisRestoreInterceptor = new RedisRestoreInterceptor(resourceService, dmeUnifiedRestApi, copyRestApi,
+        redisRestoreInterceptor = new RedisRestoreInterceptor(resourceService, dmeUnifiedRestApi, copyEntityService,
             kerberosService, encryptorService, redisAgentProvider);
     }
 
@@ -117,7 +118,7 @@ public class RedisRestoreInterceptorTest {
             .thenReturn(buildDmeCopyRestResponse());
         PowerMockito.when(resourceService.getResourceById(ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString()))
             .thenReturn(Optional.of(buildProtectedResource("0")));
-        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(buildCopyInfo());
+        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(buildCopyInfo());
         RestoreTask task = buildRestoreTask();
         redisRestoreInterceptor.initialize(task);
     }
@@ -134,7 +135,7 @@ public class RedisRestoreInterceptorTest {
             .thenReturn(buildDmeCopyRestResponse());
         PowerMockito.when(resourceService.getResourceById(ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString()))
             .thenReturn(Optional.of(buildProtectedResource("1")));
-        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(buildCopyInfo());
+        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(buildCopyInfo());
         RestoreTask task = buildRestoreTask();
         redisRestoreInterceptor.initialize(task);
     }

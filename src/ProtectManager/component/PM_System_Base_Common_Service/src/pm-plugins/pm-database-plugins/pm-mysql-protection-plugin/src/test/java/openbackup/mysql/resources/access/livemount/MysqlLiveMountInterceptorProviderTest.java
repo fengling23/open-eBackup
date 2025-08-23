@@ -12,11 +12,14 @@
 */
 package openbackup.mysql.resources.access.livemount;
 
+import static org.mockito.ArgumentMatchers.any;
+
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
 import openbackup.data.access.framework.livemount.common.model.LiveMountFileSystemShareInfo;
-import openbackup.database.base.plugin.utils.StorageRepositoryUtil;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.BaseTask;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
@@ -26,23 +29,22 @@ import openbackup.data.protection.access.provider.sdk.enums.RepositoryTypeEnum;
 import openbackup.data.protection.access.provider.sdk.livemount.LiveMountCancelTask;
 import openbackup.data.protection.access.provider.sdk.livemount.LiveMountCreateTask;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.database.base.plugin.utils.StorageRepositoryUtil;
 import openbackup.mysql.resources.access.enums.MysqlResourceSubTypeEnum;
 import openbackup.mysql.resources.access.interceptor.MysqlBaseMock;
-
 import openbackup.mysql.resources.access.service.MysqlBaseService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.powermock.api.mockito.PowerMockito;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
-
-import static org.mockito.ArgumentMatchers.any;
 
 /**
  * mysql即时挂载provider
@@ -53,10 +55,10 @@ public class MysqlLiveMountInterceptorProviderTest {
 
     private final AgentUnifiedService agentUnifiedService = Mockito.mock(AgentUnifiedService.class);
 
-    private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
 
     private final MysqlLiveMountInterceptorProvider provider = new MysqlLiveMountInterceptorProvider(mysqlBaseService,
-            agentUnifiedService, copyRestApi);
+            agentUnifiedService, copyEntityService);
 
     /**
      * 用例场景：provider应用检验
@@ -94,13 +96,13 @@ public class MysqlLiveMountInterceptorProviderTest {
         mockGetEndpoint();
         Copy copy = MysqlBaseMock.getCopy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         PowerMockito.doNothing().when(mysqlBaseService).checkSubType(any(),any());
         PowerMockito.doNothing().when(mysqlBaseService).checkVersion(any(),any());
         PowerMockito.doNothing().when(mysqlBaseService).checkNewDatabaseName(any());
         PowerMockito.doNothing().when(mysqlBaseService).checkClusterType(any(),any());
         provider.initialize(createTask);
-        Mockito.verify(copyRestApi, Mockito.times(1)).queryCopyByID(any());
+        Mockito.verify(copyEntityService, Mockito.times(1)).queryCopyByID(any());
     }
 
     /**

@@ -15,6 +15,8 @@ package openbackup.kingbase.protection.access.provider.restore;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreLocationEnum;
@@ -30,7 +32,6 @@ import openbackup.kingbase.protection.access.service.KingBaseService;
 import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -51,12 +52,12 @@ import java.util.UUID;
 public class KingBaseRestoreInterceptorProviderTest {
     private static final String kingBaseVersion = "V008R006C005B0054";
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final KingBaseService kingBaseService = PowerMockito.mock(KingBaseService.class);
 
     private final KingBaseRestoreInterceptorProvider provider = new KingBaseRestoreInterceptorProvider(kingBaseService,
-        copyRestApi);
+            copyEntityService);
 
     /**
      * 用例场景：KingBase恢复适配器
@@ -87,7 +88,7 @@ public class KingBaseRestoreInterceptorProviderTest {
      */
     @Test
     public void execute_kingbase_restore_intercept_success() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy());
         PowerMockito.when(kingBaseService.getResourceById(any())).thenReturn(mockInstanceResource());
         PowerMockito.when(kingBaseService.getDeployType(eq(ResourceSubTypeEnum.KING_BASE_INSTANCE.getType())))
             .thenReturn(DatabaseDeployTypeEnum.SINGLE.getType());
@@ -110,7 +111,7 @@ public class KingBaseRestoreInterceptorProviderTest {
      */
     @Test
     public void should_raise_LegoCheckedException_when_execute_restore_intercept_failed_if_restore_to_different_os_usr() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockDifUserCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockDifUserCopy());
         PowerMockito.when(kingBaseService.getResourceById(any())).thenReturn(mockInstanceResource());
         PowerMockito.when(kingBaseService.getDeployType(eq(ResourceSubTypeEnum.KING_BASE_INSTANCE.getType())))
             .thenReturn(DatabaseDeployTypeEnum.SINGLE.getType());
@@ -127,7 +128,7 @@ public class KingBaseRestoreInterceptorProviderTest {
      */
     @Test
     public void should_raise_LegoCheckedException_if_restore_to_different_db_mode_when_execute_restore_intercept() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockDifDbModeCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockDifDbModeCopy());
         ProtectedResource instanceResource = mockInstanceResource();
         instanceResource.setExtendInfoByKey(DatabaseConstants.DB_MODE_KEY, "oracle");
         PowerMockito.when(kingBaseService.getResourceById(any())).thenReturn(instanceResource);
@@ -146,7 +147,7 @@ public class KingBaseRestoreInterceptorProviderTest {
      */
     @Test
     public void should_execute_success_if_restore_copy_db_mode_is_empty_when_execute_restore_intercept() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy());
         PowerMockito.when(kingBaseService.getResourceById(any())).thenReturn(mockInstanceResource());
         PowerMockito.when(kingBaseService.getDeployType(eq(ResourceSubTypeEnum.KING_BASE_INSTANCE.getType())))
             .thenReturn(DatabaseDeployTypeEnum.SINGLE.getType());

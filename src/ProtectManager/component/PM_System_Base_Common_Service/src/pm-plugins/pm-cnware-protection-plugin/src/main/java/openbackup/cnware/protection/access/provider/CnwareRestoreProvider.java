@@ -12,6 +12,9 @@
 */
 package openbackup.cnware.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.cnware.protection.access.constant.CnwareConstant;
 import openbackup.data.access.framework.core.common.util.RestoreUtil;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
@@ -23,12 +26,9 @@ import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -47,17 +47,17 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class CnwareRestoreProvider implements RestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private CopyRansomwareService copyRansomwareService;
 
     /**
      * 构造器注入
      *
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyRestApi
      */
-    public CnwareRestoreProvider(CopyRestApi copyRestApi) {
-        this.copyRestApi = copyRestApi;
+    public CnwareRestoreProvider(CopyEntityService copyEntityService) {
+        this.copyEntityService = copyEntityService;
     }
 
     @Autowired
@@ -96,7 +96,7 @@ public class CnwareRestoreProvider implements RestoreInterceptorProvider {
     }
 
     private void fillRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         switch (CopyGeneratedByEnum.getByGenerateType(copy.getGeneratedBy())) {
             case BY_CLOUD_ARCHIVE:
                 task.setRestoreMode(RestoreModeEnum.REMOTE_RESTORE.getMode());
