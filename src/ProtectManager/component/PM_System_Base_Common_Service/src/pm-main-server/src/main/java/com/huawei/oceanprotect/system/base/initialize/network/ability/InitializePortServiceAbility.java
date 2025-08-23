@@ -53,7 +53,6 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.Failove
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.LogicType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RunningStatus;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.BondPortServiceApi;
@@ -84,6 +83,7 @@ import openbackup.system.base.common.enums.IpType;
 import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.exception.DeviceManagerException;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.thread.ThreadPoolTool;
 import openbackup.system.base.common.utils.CommonUtil;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONArray;
@@ -91,6 +91,7 @@ import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.cluster.netplane.NetPlaneInfoReq;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
+import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import openbackup.system.base.sdk.system.PortService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.NetworkService;
@@ -116,6 +117,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -1533,16 +1535,25 @@ public class InitializePortServiceAbility implements InitializePortService, Port
             .collect(Collectors.toMap(ServicePortPo::getId, ServicePortPo::getRole));
         Map<String, NetWorkIpRoute> netWorkIpRouteMap = getAllNetWorkIpRouteMap(deviceNetworkInfo);
 
-        return dbServicePortList.stream().map(servicePort -> {
+        final List<String> backupIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo
+            .getBackupConfig()));
+        final List<String> replicationIps = new ArrayList<>(networkService.getNetPlaneIp(
+            deviceNetworkInfo.getReplicationConfig()));
+        final List<String> archiveIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo
+            .getArchiveConfig()));
+        List<CompletableFuture<LogicPortDto>> futures = dbServicePortList.stream().map(servicePort ->
+            CompletableFuture.supplyAsync(() -> {
             LogicPortDto logicPort = new LogicPortDto();
             logicPort.setName(servicePort.getName());
             fillPropertiesFromDm(dmLogicPortMap, logicPort);
-            fillPropertiesFromCm(deviceNetworkInfo, logicPort);
+            fillPropertiesFromCm(backupIps, replicationIps, archiveIps, logicPort);
             fillPropertiesFromDb(dbPortMapFitered, logicPort);
             fillIsWorkedFromAll(servicePort, dmLogicPortMap, netWorkIpRouteMap, logicPort);
             mappingProperties(logicPort);
             return logicPort;
-        }).collect(Collectors.toList());
+        }, ThreadPoolTool.getPool())).collect(Collectors.toList());
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenApply((v) ->
+            futures.stream().map(CompletableFuture::join).collect(Collectors.toList())).join();
     }
 
     /**
@@ -1702,24 +1713,20 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         }
     }
 
-    private void fillPropertiesFromCm(DeviceNetworkInfo deviceNetworkInfo, LogicPortDto logicPortDto) {
-        List<String> backupIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo.getBackupConfig()));
+    private void fillPropertiesFromCm(List<String> backupIps, List<String> replicationIps,
+        List<String> archiveIps, LogicPortDto logicPortDto) {
         if (backupIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.SERVICE);
             return;
         }
-        List<String> replicationIps = new ArrayList<>(networkService.getNetPlaneIp(
-            deviceNetworkInfo.getReplicationConfig()));
         if (replicationIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.TRANSLATE);
             return;
         }
-        List<String> archiveIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo.getArchiveConfig()));
         if (archiveIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.ARCHIVE);
         }
     }
-
 
     @Override
     public void writePortsToDbFromConfigWhenUpdateBeforeSix() {

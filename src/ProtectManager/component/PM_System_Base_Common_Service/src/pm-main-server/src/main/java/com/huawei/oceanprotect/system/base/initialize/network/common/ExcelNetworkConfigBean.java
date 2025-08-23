@@ -13,12 +13,12 @@
 package com.huawei.oceanprotect.system.base.initialize.network.common;
 
 import com.huawei.oceanprotect.system.base.model.NetworkInfo;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 
 import lombok.Data;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
+import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 
 import org.springframework.util.StringUtils;
 

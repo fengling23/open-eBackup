@@ -254,7 +254,7 @@ public class SystemController {
 
         RMap<String, String> statusMap = redissonClient.getMap(InitConfigConstant.INIT_RUNNING_FLAG);
         String modifyStatus = statusMap.get(InitConfigConstant.INIT_STAUS_FLAG);
-        log.info("get initialize status info is modifyStatus: {}", modifyStatus);
+        log.debug("get initialize status info is modifyStatus: {}", modifyStatus);
 
         // 从数据库中查询状态码“INIT_ERROR_FLAG”
         List<InitConfigInfo> statusCode = initNetworkConfigMapper.queryInitConfig(Constants.INIT_ERROR_FLAG);
