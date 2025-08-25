@@ -833,6 +833,7 @@ ExecUpgrade()
         cp -r "${CLIENT_NAME}" "${TAR_PATH}"
 
         cd "${TAR_PATH}"
+        chmod 550 ${INSTALL_PACKAGE_PATH}/third_party_software/XZ/xz
         ${INSTALL_PACKAGE_PATH}/third_party_software/XZ/xz -d ${CLIENT_NAME}
         packName=${CLIENT_NAME%%.xz}
         tar -xf ${packName}
