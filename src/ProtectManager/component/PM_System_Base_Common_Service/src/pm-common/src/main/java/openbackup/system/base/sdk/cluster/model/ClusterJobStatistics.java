@@ -10,36 +10,45 @@
 * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 */
-package openbackup.data.protection.access.provider.sdk.resourcegroup.dto;
-
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
+package openbackup.system.base.sdk.cluster.model;
 
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
-
 /**
- * ResourceGroupExtendDto
+ * 目标集群任务数量统计查询数据返回模型
  *
  */
 @Getter
 @Setter
-@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class ResourceGroupExtendParam {
+public class ClusterJobStatistics {
     /**
-     * 按路径过滤条件
+     * 备份失败数量
      */
-    private String resourcePathFilter;
+    private long backupFailCount;
 
     /**
-     * 按名称过滤条件
+     * 备份运行中数量
      */
-    private List<ResourceFilterParam> resourceFilters;
+    private long backupRunningCount;
 
     /**
-     * 按tag过滤条件
+     * 复制失败数量
      */
-    private List<ResourceFilterParam> resourceTagFilters;
+    private long replicationFailCount;
+
+    /**
+     * 复制运行中数量
+     */
+    private long replicationRunningCount;
+
+    /**
+     * 归档失败数量
+     */
+    private long archiveFailCount;
+
+    /**
+     * 归档运行中数量
+     */
+    private long archiveRunningCount;
 }

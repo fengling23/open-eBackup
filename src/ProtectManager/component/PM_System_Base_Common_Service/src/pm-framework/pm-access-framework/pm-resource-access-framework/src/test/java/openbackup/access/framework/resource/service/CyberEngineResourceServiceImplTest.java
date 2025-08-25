@@ -15,22 +15,21 @@ package openbackup.access.framework.resource.service;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.NoArgsConstructor;
 import openbackup.access.framework.resource.persistence.model.ProtectedResourceExtendInfoPo;
 import openbackup.access.framework.resource.persistence.model.ProtectedResourcePo;
-import openbackup.access.framework.resource.service.CyberEngineResourceServiceImpl;
-import openbackup.access.framework.resource.service.ProtectedResourceRepository;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.FileSystemInfo;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.resource.StorageInfo;
 import openbackup.data.protection.access.provider.sdk.resource.TenantInfo;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.util.MessageTemplate;
 
-import lombok.NoArgsConstructor;
 import org.assertj.core.util.Lists;
 import org.junit.Assert;
 import org.junit.Test;
@@ -228,11 +227,11 @@ public class CyberEngineResourceServiceImplTest {
         CyberEngineResourceServiceImpl cyberResourceService = Mockito.mock(CyberEngineResourceServiceImpl.class);
         ResourceService resourceService = Mockito.mock(ResourceService.class);
         Mockito.doReturn(Optional.of(protectedResource)).when(resourceService).getBasicResourceById(anyString());
-        CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
+        CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
         Copy copy = new Copy();
         copy.setResourceId("test_resource_id");
-        Mockito.doReturn(copy).when(copyRestApi).queryCopyByID(anyString());
-        WhiteboxImpl.setInternalState(cyberResourceService, "copyRestApi", copyRestApi);
+        Mockito.doReturn(copy).when(copyEntityService).queryCopyByID(anyString());
+        WhiteboxImpl.setInternalState(cyberResourceService, "copyEntityService", copyEntityService);
         WhiteboxImpl.setInternalState(cyberResourceService, "resourceService", resourceService);
         Mockito.doCallRealMethod().when(cyberResourceService).getBasicResourceInfoById(anyString());
         Assert.assertEquals("System_env",

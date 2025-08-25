@@ -73,7 +73,7 @@ public class UnmountFlowListener extends AbstractFlowListener {
         liveMountService.checkTargetEnvironmentStatus(liveMountEntity);
         liveMountService.updateLiveMountStatus(liveMountEntity, LiveMountStatus.UNMOUNTING);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        if (copyRestApi.queryCopyByID(mountedCopyId, false) != null) {
+        if (copyEntityService.queryCopyByID(mountedCopyId, false) != null) {
             messageTemplate.send(TopicConstants.LIVE_MOUNT_UNMOUNT_ACTION, data);
         } else {
             updateJobStatus(json, JobStatusEnum.RUNNING);
@@ -120,7 +120,7 @@ public class UnmountFlowListener extends AbstractFlowListener {
         updateJobStatus(json, JobStatusEnum.RUNNING);
         LiveMountEntity liveMountEntity = getLiveMountEntity(json);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
+        Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
         updateCopyStatus(mountedCopy, CopyStatus.UNMOUNTING);
         JSONObject param = json.pick(REQUEST_ID, JOB_ID, LIVE_MOUNT, RESERVE_COPY, FORCE_DELETE);
         param.set(RESERVE_APP, false);
@@ -170,9 +170,9 @@ public class UnmountFlowListener extends AbstractFlowListener {
     private boolean isNeedDeleteCloneCopy(JSONObject json, LiveMountEntity liveMountEntity, String mountedCopyId,
         Long nowTimestamp) {
         boolean isDeleteCloneCopy;
-        if (copyRestApi.queryCopyByID(mountedCopyId, false) != null) {
+        if (copyEntityService.queryCopyByID(mountedCopyId, false) != null) {
             boolean isReserveCopy = json.getBoolean(RESERVE_COPY);
-            Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
+            Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
             LiveMountPolicyEntity policy = getLiveMountPolicy(liveMountEntity);
             updateCopyStatus(mountedCopy, CopyStatus.NORMAL, true, String.valueOf(nowTimestamp),
                 new SimpleDateFormat(DateFormatConstant.DATE_TIME_WITH_MILLIS).format(nowTimestamp));

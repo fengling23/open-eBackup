@@ -16,6 +16,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.sla.sdk.api.SlaQueryService;
+
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
@@ -34,9 +37,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.gaussdbt.protection.access.provider.constant.GaussDBTConstant;
-import com.huawei.oceanprotect.sla.sdk.api.SlaQueryService;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -66,12 +67,12 @@ public class GaussDBTRestoreInterceptorProviderTest {
     private final ResourceConnectionCheckProvider resourceConnectionCheckProvider = PowerMockito.mock(
         ResourceConnectionCheckProvider.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final SlaQueryService slaQueryService = PowerMockito.mock(SlaQueryService.class);
 
     private final GaussDBTRestoreInterceptorProvider gaussDBTRestoreInterceptorProvider
-        = new GaussDBTRestoreInterceptorProvider(providerManager, resourceService, copyRestApi, slaQueryService);
+        = new GaussDBTRestoreInterceptorProvider(providerManager, resourceService, copyEntityService, slaQueryService);
 
     /**
      * 用例场景：框架调 applicable接口
@@ -223,7 +224,7 @@ public class GaussDBTRestoreInterceptorProviderTest {
     public void build_task_restore_mode_with_LocalRestore_type_success() throws Exception {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         restoreTask.setCopyId("test_copy");
         Whitebox.invokeMethod(gaussDBTRestoreInterceptorProvider, "buildRestoreMode", restoreTask);
@@ -240,7 +241,7 @@ public class GaussDBTRestoreInterceptorProviderTest {
     public void build_task_restore_mode_with_DownloadRestore_type_success() throws Exception {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         restoreTask.setCopyId("test_copy");
         Whitebox.invokeMethod(gaussDBTRestoreInterceptorProvider, "buildRestoreMode", restoreTask);

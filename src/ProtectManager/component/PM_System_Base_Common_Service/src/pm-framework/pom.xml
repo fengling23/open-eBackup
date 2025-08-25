@@ -53,6 +53,8 @@
         <module>pm-exercise</module>
         <module>pm-external-system</module>
         <module>pm-label</module>
+        <module>pm-network</module>
+        <module>pm-copy</module>
     </modules>
 
     <artifactId>pm-framework</artifactId>

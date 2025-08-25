@@ -131,7 +131,7 @@ public class MysqlDbBackupInterceptorTest {
         ex.put("status", "0");
         appEnvResponse.setExtendInfo(ex);
         PowerMockito.when(agentUnifiedService.getClusterInfo(any(), any())).thenReturn(appEnvResponse);
-        mysqlDbBackupInterceptor.checkConnention(task);
+        mysqlDbBackupInterceptor.checkConnection(task);
         Assert.assertEquals(1, task.getAgents().size());
     }
 
@@ -139,7 +139,7 @@ public class MysqlDbBackupInterceptorTest {
     public void check_connection_for_eapp() {
         BackupTask task = getBackupTask("fullBackup", MysqlResourceSubTypeEnum.MYSQL_CLUSTER_INSTANCE);
         task.getProtectEnv().getExtendInfo().put(DatabaseConstants.CLUSTER_TYPE, MysqlConstants.EAPP);
-        mysqlDbBackupInterceptor.checkConnention(task);
+        mysqlDbBackupInterceptor.checkConnection(task);
         Assert.assertNotNull(mysqlDbBackupInterceptor);
     }
 

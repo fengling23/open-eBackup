@@ -382,7 +382,7 @@ public class MountFlowListener extends AbstractFlowListener {
         }
         UuidObject uuidObject = copyRestApi.saveCopy(cloneCopy);
         resourceSetApi.createCopyResourceSetRelation(uuidObject.getUuid(), sourceCopy.getUuid(), Strings.EMPTY);
-        Copy copy = copyRestApi.queryCopyByID(uuidObject.getUuid());
+        Copy copy = copyEntityService.queryCopyByID(uuidObject.getUuid());
         setRequestCache(requestId, LiveMountConstants.CLONE_COPY_ID, copy.getUuid());
         log.info("Clone copy success, requestId: {}, cloneCopyId:{}, status: {}.",
                 requestId, copy.getUuid(), copy.getStatus());
@@ -686,7 +686,7 @@ public class MountFlowListener extends AbstractFlowListener {
         if (VerifyUtil.isEmpty(copyId)) {
             return;
         }
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         String resourceId = copy.getResourceId();
         List<LiveMountEntity> liveMountEntities = liveMountEntityDao.queryAutoUpdateWhenBackupDoneLiveMounts(
             resourceId);

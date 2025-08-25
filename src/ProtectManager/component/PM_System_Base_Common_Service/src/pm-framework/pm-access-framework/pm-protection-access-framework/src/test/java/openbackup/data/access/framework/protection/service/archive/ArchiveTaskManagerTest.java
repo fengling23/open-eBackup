@@ -24,6 +24,13 @@ import static org.powermock.api.mockito.PowerMockito.whenNew;
 import com.huawei.LocalRedisConfiguration;
 import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterQueryService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.job.sdk.JobService;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+import com.huawei.oceanprotect.repository.s3.service.S3StorageService;
+
+import com.google.common.collect.Lists;
+
 import openbackup.data.access.client.sdk.api.framework.archive.ArchiveUnifiedRestApi;
 import openbackup.data.access.framework.core.common.constants.CopyInfoConstants;
 import openbackup.data.access.framework.core.common.constants.TopicConstants;
@@ -33,7 +40,6 @@ import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.access.framework.protection.mocks.CopyMocker;
 import openbackup.data.access.framework.protection.mocks.RepositoryMocker;
 import openbackup.data.access.framework.protection.mocks.SlaMock;
-
 import openbackup.data.access.framework.protection.service.context.ContextManager;
 import openbackup.data.access.framework.protection.service.job.InternalApiHub;
 import openbackup.data.access.framework.protection.service.quota.UserQuotaManager;
@@ -45,10 +51,6 @@ import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.enums.CopyFeatureEnum;
 import openbackup.data.protection.access.provider.sdk.enums.RepositoryProtocolEnum;
-import com.huawei.oceanprotect.job.sdk.JobService;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-import com.huawei.oceanprotect.repository.s3.service.S3StorageService;
-
 import openbackup.system.base.common.msg.NotifyManager;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
 import openbackup.system.base.sdk.cluster.model.ClusterDetailInfo;
@@ -62,8 +64,6 @@ import openbackup.system.base.sdk.protection.QosCommonRestApi;
 import openbackup.system.base.sdk.protection.model.QosBo;
 import openbackup.system.base.sdk.repository.api.BackupStorageApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-
-import com.google.common.collect.Lists;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -124,6 +124,9 @@ public class ArchiveTaskManagerTest {
 
     @MockBean
     private CopyRestApi copyRestApi;
+
+    @MockBean
+    private CopyEntityService copyEntityService;
 
     @MockBean
     private NotifyManager notifyManager;
@@ -204,7 +207,7 @@ public class ArchiveTaskManagerTest {
         given(internalApiHub.getJobService()).willReturn(jobService);
         given(qosCommonRestApi.queryQos(eq(qosId))).willReturn(qosBo);
         given(internalApiHub.getCopyRestApi()).willReturn(copyRestApi);
-        given(copyRestApi.queryCopyByID(any(), eq(true))).willReturn(CopyMocker.mockNasCopy());
+        given(copyEntityService.queryCopyByID(any(), eq(true))).willReturn(CopyMocker.mockNasCopy());
         RepositoryStrategy nativeNfsStrategy = mock(RepositoryStrategy.class);
         given(repositoryStrategyManager.getStrategy(eq(RepositoryProtocolEnum.NATIVE_NFS))).willReturn(
             nativeNfsStrategy);
@@ -246,7 +249,7 @@ public class ArchiveTaskManagerTest {
         mockArchiveSuccessContext(requestId, protocol);
         given(internalApiHub.getCopyRestApi()).willReturn(copyRestApi);
         given(internalApiHub.getJobService()).willReturn(jobService);
-        given(copyRestApi.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(CopyMocker.mockNasCopy());
+        given(copyEntityService.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(CopyMocker.mockNasCopy());
         given(copyRestApi.saveCopy(any())).willReturn(new UuidObject("test_archive_132323232"));
         CopyInfo copyInfo = new CopyInfo();
         try {
@@ -309,7 +312,7 @@ public class ArchiveTaskManagerTest {
         given(internalApiHub.getJobService()).willReturn(jobService);
         Copy copy = CopyMocker.mockCommonCopy();
         copy.setResourceSubType(ResourceSubTypeEnum.FUSION_COMPUTE.getType());
-        given(copyRestApi.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
+        given(copyEntityService.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
         // When
         archiveTaskManager.archiveSuccess(requestId, DmcJobStatus.SUCCESS, new HashMap());
         ArgumentCaptor<CopyInfo> argumentCaptor = ArgumentCaptor.forClass(CopyInfo.class);
@@ -333,7 +336,7 @@ public class ArchiveTaskManagerTest {
         given(internalApiHub.getCopyRestApi()).willReturn(copyRestApi);
         given(internalApiHub.getJobService()).willReturn(jobService);
         Copy copy = CopyMocker.mockCommonCopy();
-        given(copyRestApi.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
+        given(copyEntityService.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
         // When
         archiveTaskManager.archiveSuccess(requestId, DmcJobStatus.SUCCESS, new HashMap());
         ArgumentCaptor<CopyInfo> argumentCaptor = ArgumentCaptor.forClass(CopyInfo.class);
@@ -343,7 +346,7 @@ public class ArchiveTaskManagerTest {
         Assert.assertEquals(copyInfo.getOriginCopyTimeStamp(), String.valueOf(Long.parseLong(copy.getTimestamp()) / 1000));
 
         copy.setOriginCopyTimeStamp("2023-10-20 15:44:56");
-        given(copyRestApi.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
+        given(copyEntityService.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
         archiveTaskManager.archiveSuccess(requestId, DmcJobStatus.SUCCESS, new HashMap());
         argumentCaptor = ArgumentCaptor.forClass(CopyInfo.class);
         Mockito.verify(copyRestApi, Mockito.times(2)).saveCopy(argumentCaptor.capture());
@@ -370,7 +373,7 @@ public class ArchiveTaskManagerTest {
         Copy copy = CopyMocker.mockCommonCopy();
         // final S3Storage mockS3 = RepositoryMocker.mockS3StorageFullInfo();
         copy.setResourceSubType(ResourceSubTypeEnum.FUSION_COMPUTE.getType());
-        given(copyRestApi.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
+        given(copyEntityService.queryCopyByID(eq("test_original_132323232"), eq(true))).willReturn(copy);
         // When
         archiveTaskManager.archiveSuccess(requestId, DmcJobStatus.SUCCESS, new HashMap());
         ArgumentCaptor<CopyInfo> argumentCaptor = ArgumentCaptor.forClass(CopyInfo.class);

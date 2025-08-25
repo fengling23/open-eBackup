@@ -13,6 +13,7 @@
 package openbackup.data.protection.access.provider.sdk.protection.service;
 
 import openbackup.data.protection.access.provider.sdk.protection.model.ProtectionExecuteDto;
+import openbackup.system.base.sdk.resource.model.ProtectedObjectInfo;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -39,4 +40,12 @@ public interface ProjectedObjectService {
      * @return 任务id
      */
     String changeGroupProjectedObject(ProtectionExecuteDto dto, List<String> toDeleteResourceIds);
+
+    /**
+     * 根据资源id查询保护对象
+     *
+     * @param resourceId 资源id
+     * @return 保护对象
+     */
+    ProtectedObjectInfo getProtectObjectByResourceId(String resourceId);
 }

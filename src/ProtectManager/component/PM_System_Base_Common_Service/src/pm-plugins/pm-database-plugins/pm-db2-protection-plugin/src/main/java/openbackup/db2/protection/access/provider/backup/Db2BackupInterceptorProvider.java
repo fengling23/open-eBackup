@@ -51,7 +51,6 @@ import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyInfo;
-import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
 
@@ -113,6 +112,7 @@ public class Db2BackupInterceptorProvider extends AbstractDbBackupInterceptor {
 
     @Override
     public BackupTask initialize(BackupTask backupTask) {
+        log.info("Start db2 backup interceptor to set parameters. uuid: {}", backupTask.getTaskId());
         backupTask.setBackupType(getBackupType(backupTask));
 
         super.setCopyRestoreNeedWritable(backupTask);
@@ -140,33 +140,11 @@ public class Db2BackupInterceptorProvider extends AbstractDbBackupInterceptor {
         // 日志备份加上检查任务类型校验
         checkIsLogBackup(backupTask);
 
-        // 检查所有Agent的状态
-        checkAgentsStatus(backupTask);
-
         db2Service.updateHadrDatabaseStatus(backupTask.getProtectObject(), Db2ResourceStatusEnum.BACKUPING.getStatus());
 
         // 设置保护对象的数据量大小
         fillProtectObjectDatabaseSize(backupTask, resource);
         return backupTask;
-    }
-
-    private void checkAgentsStatus(BackupTask backupTask) {
-        Map<String, String> envExtendInfo = Optional.ofNullable(backupTask.getProtectEnv().getExtendInfo())
-            .orElseGet(HashMap::new);
-        String clusterType = envExtendInfo.get(DatabaseConstants.CLUSTER_TYPE);
-        if (!Db2ClusterTypeEnum.DPF.getType().equals(clusterType)) {
-            return;
-        }
-        // DPF集群需保证所有Agent在线
-        boolean hasOfflineAgent = backupTask.getAgents()
-            .stream()
-            .anyMatch(agent -> LinkStatusEnum.OFFLINE.getStatus()
-                .toString()
-                .equals(protectedEnvironmentService.getEnvironmentById(agent.getId()).getLinkStatus()));
-        if (hasOfflineAgent) {
-            log.error("The DB2 cluster has offline agent.");
-            throw new LegoCheckedException(CommonErrorCode.HOST_OFFLINE, "The DB2 cluster has offline agent.");
-        }
     }
 
     private void fillProtectObjectDatabaseSize(BackupTask backupTask, ProtectedResource resource) {

@@ -12,12 +12,21 @@
 */
 package openbackup.access.framework.resource.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.job.sdk.JobService;
 
-import openbackup.access.framework.resource.service.impl.AgentBusinessServiceImpl;
+import openbackup.access.framework.resource.dto.DeliverTaskReq;
+import openbackup.access.framework.resource.service.AgentBusinessService;
 import openbackup.data.access.client.sdk.api.framework.dee.DeeLiveMountRestApi;
+import openbackup.data.access.framework.core.agent.AgentUnifiedService;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.system.base.common.model.job.JobBo;
+import openbackup.system.base.query.SessionService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
+import openbackup.system.base.sdk.copy.model.Copy;
+import openbackup.system.base.service.DeployTypeService;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,18 +36,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import openbackup.access.framework.resource.dto.DeliverTaskReq;
-import openbackup.access.framework.resource.service.AgentBusinessService;
-import openbackup.data.access.framework.core.agent.AgentUnifiedService;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
-import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
-import com.huawei.oceanprotect.job.sdk.JobService;
-import openbackup.system.base.common.model.job.JobBo;
-import openbackup.system.base.query.SessionService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
-import openbackup.system.base.sdk.copy.model.Copy;
-import openbackup.system.base.service.DeployTypeService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * AgentBusinessService 测试类
@@ -59,6 +59,8 @@ public class AgentBusinessServiceTest {
     @MockBean
     private CopyRestApi copyRestApi;
     @MockBean
+    private CopyEntityService copyEntityService;
+    @MockBean
     private AgentUnifiedService agentUnifiedService;
     @MockBean
     private DeployTypeService deployTypeService;
@@ -73,7 +75,7 @@ public class AgentBusinessServiceTest {
      */
     @Test
     public void task_status_should_deliver_success() {
-        Mockito.when(copyRestApi.queryCopyByID(Mockito.any())).thenReturn(new Copy());
+        Mockito.when(copyEntityService.queryCopyByID(Mockito.any())).thenReturn(new Copy());
         Mockito.when(jobService.queryJob(Mockito.any())).thenReturn(new JobBo());
 
         ProtectedResource protectedResource = new ProtectedResource();

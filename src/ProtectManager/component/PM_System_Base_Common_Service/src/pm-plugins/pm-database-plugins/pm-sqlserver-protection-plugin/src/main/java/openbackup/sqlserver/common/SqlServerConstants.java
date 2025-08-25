@@ -122,6 +122,11 @@ public class SqlServerConstants {
      */
     public static final String IS_RESTORE_LOCATION = "isRestoreNew";
 
+    /**
+     * 是否需要删除meta目录
+     */
+    public static final String IS_NEED_DELETE_META = "is_need_delete_meta";
+
     private SqlServerConstants() {
     }
 }

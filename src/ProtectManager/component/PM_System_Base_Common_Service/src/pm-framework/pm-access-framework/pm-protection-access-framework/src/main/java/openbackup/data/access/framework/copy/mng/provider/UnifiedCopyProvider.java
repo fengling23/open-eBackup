@@ -27,6 +27,7 @@ import openbackup.data.access.framework.protection.service.SanClientService;
 import openbackup.data.access.framework.protection.service.repository.RepositoryStrategyManager;
 import openbackup.data.access.framework.servitization.util.OpServiceHelper;
 import openbackup.data.protection.access.provider.sdk.agent.CommonAgentService;
+import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.BaseStorageRepository;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.copy.CopyBo;
@@ -228,6 +229,10 @@ public class UnifiedCopyProvider implements CopyProvider {
             log.info("send copy delete task successfully, requestId is {}, copyId is {}", requestId, copy.getUuid());
             return ;
         }
+        commonAgentService.supplyAgentCommonInfo(task.getAgents());
+        // 适配n-1 过滤agent，保证下发agent都是同一版本
+        List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
+        task.setAgents(endpointList);
         // 有agent，通过agent id获取能通的dme uri，然后下发任务
         URI uri = domainService.getUrlByAgents(AgentApiUtil.getAgentIds(task.getAgents()));
         log.info("copy delete uri:{}, task id:{}", JSONObject.stringify(uri), task.getRequestId());

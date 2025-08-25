@@ -46,4 +46,9 @@ public class ProtocolPortConstant {
      * dm管理口端口号
      */
     public static final int DM_MANAGE_PORT = 8088;
+
+    /**
+     * osa内部端口号
+     */
+    public static final int OSA_PORT = 30173;
 }

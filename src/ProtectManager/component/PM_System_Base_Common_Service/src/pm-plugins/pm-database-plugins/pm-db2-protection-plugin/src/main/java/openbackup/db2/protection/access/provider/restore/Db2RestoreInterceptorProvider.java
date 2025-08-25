@@ -12,6 +12,8 @@
 */
 package openbackup.db2.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.ProviderJobStatusEnum;
@@ -32,7 +34,6 @@ import openbackup.db2.protection.access.enums.Db2ClusterTypeEnum;
 import openbackup.db2.protection.access.enums.Db2ResourceStatusEnum;
 import openbackup.db2.protection.access.service.Db2Service;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
@@ -55,7 +56,7 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class Db2RestoreInterceptorProvider extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final InstanceResourceService instanceResourceService;
 
@@ -63,9 +64,11 @@ public class Db2RestoreInterceptorProvider extends AbstractDbRestoreInterceptorP
 
     private final ResourceService resourceService;
 
-    public Db2RestoreInterceptorProvider(CopyRestApi copyRestApi, InstanceResourceService instanceResourceService,
-        Db2Service db2Service, ResourceService resourceService) {
-        this.copyRestApi = copyRestApi;
+    public Db2RestoreInterceptorProvider(
+            CopyEntityService copyEntityService, InstanceResourceService instanceResourceService, Db2Service db2Service,
+            ResourceService resourceService
+    ) {
+        this.copyEntityService = copyEntityService;
         this.instanceResourceService = instanceResourceService;
         this.db2Service = db2Service;
         this.resourceService = resourceService;
@@ -89,7 +92,7 @@ public class Db2RestoreInterceptorProvider extends AbstractDbRestoreInterceptorP
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
 
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
 
         // 设置目标环境扩展参数
         setTargetEnvExtendInfo(task);
@@ -139,7 +142,7 @@ public class Db2RestoreInterceptorProvider extends AbstractDbRestoreInterceptorP
     }
 
     private JSONObject getCopyResource(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         return JSONObject.fromObject(copy.getResourceProperties());
     }
 
@@ -173,7 +176,7 @@ public class Db2RestoreInterceptorProvider extends AbstractDbRestoreInterceptorP
 
     @Override
     public List<LockResourceBo> getLockResources(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         if (ResourceSubTypeEnum.DB2_DATABASE.getType().equals(copy.getResourceSubType())) {
             return getRestoreLockResource(task.getTargetObject().getUuid());
         }

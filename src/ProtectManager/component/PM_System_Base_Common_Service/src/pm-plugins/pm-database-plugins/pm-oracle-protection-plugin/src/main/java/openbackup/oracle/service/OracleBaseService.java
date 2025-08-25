@@ -12,6 +12,8 @@
 */
 package openbackup.oracle.service;
 
+import static openbackup.oracle.constants.OracleConstants.IS_ASM_INSTANCE;
+
 import com.huawei.oceanprotect.client.resource.manager.service.dto.RequestBodyDTO;
 
 import com.alibaba.fastjson.JSON;
@@ -42,6 +44,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.utils.AgentDtoUtil;
+import openbackup.oracle.bo.AsmInfo;
 import openbackup.oracle.bo.OracleStorage;
 import openbackup.oracle.constants.OracleConstants;
 import openbackup.system.base.common.constants.CommonErrorCode;
@@ -57,7 +60,6 @@ import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.asserts.PowerAssert;
 import openbackup.system.base.sdk.alarm.CommonAlarmService;
 import openbackup.system.base.sdk.dee.DeeDbAnonymizationRest;
-import openbackup.system.base.sdk.host.model.AsmInfo;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
@@ -320,11 +322,14 @@ public class OracleBaseService {
         List<AppResource> resourceList = detail.getResourceList();
         if (VerifyUtil.isEmpty(resourceList)) {
             log.warn("Get oracle asm info fail,resource id:{}", resource.getUuid());
-            return;
+            throw new DataProtectionAccessException(CommonErrorCode.USER_OR_PASSWORD_IS_INVALID, new String[]{},
+                "get oracle asm error.");
         }
         Map<String, String> extendInfo = resourceList.get(0).getExtendInfo();
         AsmInfo asmInfo = JSON.parseObject(JSON.toJSONString(extendInfo), AsmInfo.class);
-        resource.getExtendInfo().put(OracleConstants.ASM_INFO, JSON.toJSONString(asmInfo));
+        if (asmInfo != null && !IS_ASM_INSTANCE.equals(asmInfo.getIsCluster())) {
+            resource.getExtendInfo().put(OracleConstants.ASM_INFO, JSON.toJSONString(asmInfo));
+        }
     }
 
     /**

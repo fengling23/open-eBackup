@@ -14,6 +14,9 @@ package openbackup.exchange.protection.access.interceptor;
 
 import static java.util.stream.Collectors.toList;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -33,13 +36,10 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorProvider;
 import openbackup.exchange.protection.access.constant.ExchangeConstant;
 import openbackup.exchange.protection.access.service.ExchangeService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.StreamUtil;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Component;
 
@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
 public class ExchangeDagRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
     private final ExchangeService exchangeService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final ResourceService resourceService;
 
@@ -68,13 +68,13 @@ public class ExchangeDagRestoreInterceptor extends AbstractDbRestoreInterceptorP
      * 构造器
      *
      * @param exchangeService exchangeService
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyEntityService
      * @param resourceService resourceService
      */
-    public ExchangeDagRestoreInterceptor(ExchangeService exchangeService, CopyRestApi copyRestApi,
+    public ExchangeDagRestoreInterceptor(ExchangeService exchangeService, CopyEntityService copyEntityService,
         ResourceService resourceService) {
         this.exchangeService = exchangeService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.resourceService = resourceService;
     }
 
@@ -142,7 +142,7 @@ public class ExchangeDagRestoreInterceptor extends AbstractDbRestoreInterceptorP
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         if (Arrays.asList(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value(), CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value())
             .contains(copy.getGeneratedBy())) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());

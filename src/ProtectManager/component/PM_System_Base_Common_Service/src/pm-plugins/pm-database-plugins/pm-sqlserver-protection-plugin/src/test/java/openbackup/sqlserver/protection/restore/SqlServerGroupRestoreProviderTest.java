@@ -17,6 +17,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.client.sdk.api.framework.agent.AgentUnifiedRestApi;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.core.common.enums.v2.RestoreTypeEnum;
@@ -85,6 +87,9 @@ public class SqlServerGroupRestoreProviderTest {
     private CopyRestApi copyRestApi;
 
     @MockBean
+    private CopyEntityService copyEntityService;
+
+    @MockBean
     protected ProviderManager providerManager;
 
     @MockBean
@@ -107,6 +112,7 @@ public class SqlServerGroupRestoreProviderTest {
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value());
         copy.setBackupType(1);
         PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         PageListResponse<ProtectedResource> pageListResponse = new PageListResponse<>();
         pageListResponse.setRecords(Collections.singletonList(getClusterInstance().get()));
         pageListResponse.setTotalCount(2);

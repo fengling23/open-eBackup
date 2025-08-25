@@ -12,6 +12,8 @@
 */
 package openbackup.antdb.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.antdb.protection.access.common.AntDBConstants;
 import openbackup.antdb.protection.access.common.AntDBErrorCode;
@@ -38,7 +40,6 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JsonUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
@@ -70,22 +71,22 @@ public class AntDBInstanceRestoreProvider extends AbstractDbRestoreInterceptorPr
 
     private final ProtectedEnvironmentService protectedEnvironmentService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     /**
      * 构造方法
      *
      * @param antDBInstanceService antdb实例业务类
      * @param protectedEnvironmentService protected environment service
-     * @param copyRestApi copy REST API
+     * @param copyEntityService copy REST API
      * @param resourceService 资源服务
      */
     public AntDBInstanceRestoreProvider(AntDBInstanceService antDBInstanceService,
-        ProtectedEnvironmentService protectedEnvironmentService, CopyRestApi copyRestApi,
+        ProtectedEnvironmentService protectedEnvironmentService, CopyEntityService copyEntityService,
         ResourceService resourceService) {
         this.antDBInstanceService = antDBInstanceService;
         this.protectedEnvironmentService = protectedEnvironmentService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.resourceService = resourceService;
     }
 
@@ -169,7 +170,7 @@ public class AntDBInstanceRestoreProvider extends AbstractDbRestoreInterceptorPr
      * @param task 恢复任务
      */
     private void checkSupportRestore(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         String srcVersion = resourceJson.getString(DatabaseConstants.VERSION);
         ProtectedResource protectedResource = antDBInstanceService.getResourceById(task.getTargetObject().getUuid());
@@ -201,7 +202,7 @@ public class AntDBInstanceRestoreProvider extends AbstractDbRestoreInterceptorPr
      * @param task 恢复任务
      */
     private void setRestoreTaskRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(generatedBy)) {
@@ -228,7 +229,7 @@ public class AntDBInstanceRestoreProvider extends AbstractDbRestoreInterceptorPr
         advancedParams.put(AntDBConstants.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
         advancedParams.put(AntDBConstants.RESTORE_TYPE_KEY, task.getRestoreType());
 
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         ResourceEntity resource = JSONObject.fromObject(copy.getResourceProperties()).toBean(ResourceEntity.class);
         // 添加副本的数据库版本号
         advancedParams.put(AntDBConstants.COPY_PROTECT_OBJECT_VERSION_KEY, resource.getVersion());

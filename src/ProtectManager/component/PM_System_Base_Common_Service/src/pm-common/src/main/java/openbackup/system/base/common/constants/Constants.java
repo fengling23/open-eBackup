@@ -12,10 +12,13 @@
 */
 package openbackup.system.base.common.constants;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.user.enums.ResourceSetTypeEnum;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -258,6 +261,26 @@ public class Constants {
     public static final String USE_OLD_PRIVATE = "use_old_private";
 
     /**
+     * 框架版本
+     */
+    public static final String FRAMEWORK_VERSION = "frameworkVersion";
+
+    /**
+     * agent调度框架v1版本
+     */
+    public static final String FRAMEWORK_VERSION_V1 = "v1";
+
+    /**
+     * agent调度框架v2版本
+     */
+    public static final String FRAMEWORK_VERSION_V2 = "v2";
+
+    /**
+     * resources extend info的固定网络ip
+     */
+    public static final String SUB_NET_FIXED_IP = "subNetFixedIp";
+
+    /**
      * 本控session REDIS KEY
      */
     public static final String LOCAL_STORAGE_SESSION_KEY = LOCAL_STORAGE_SESSION_PREFIX + System.getenv("NODE_NAME");
@@ -376,9 +399,129 @@ public class Constants {
             ResourceSubTypeEnum.DWS_BACKUP_AGENT.getType(), ResourceSubTypeEnum.PROTECT_AGENT.getType()));
 
     /**
+     * 公共的json解析对象
+     */
+    public static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    /**
      * RBAC数据库更新相关操作的batch size 用于防止批量操作时单个sql语句耗时过长导致失败
      */
     public static final int RBAC_DATABASE_BATCH_SIZE = 1000;
+
+    /**
+     * 操作事件中参数的默认值
+     */
+    public static final String DEFAULT_VALUE_IN_OPERATION_LOG = "--";
+
+    /**
+     * 特别版本号，先解决主干阻塞，在ST例会中提出整改
+     */
+    public static final String VERSION_V200R001_PREFIX = "V200R001";
+
+    /**
+     * 短时间过期时间
+     */
+    public static final Integer MEMORY_SHORT_EXPIRATION_TIME;
+
+    /**
+     * 长时间过期时间
+     */
+    public static final Integer MEMORY_LONG_EXPIRATION_TIME;
+
+    /**
+     * 内存的key永不过期
+     */
+    public static final Integer MEMORY_NEVER_EXPIRE = -1;
+
+    /**
+     * 当前节点esn的内存key
+     */
+    public static final String CURRENT_CLUSTER_ESN_KEY = "CURRENT_CLUSTER_ESN";
+
+    /**
+     * 当前环境的任务限制
+     */
+    public static final String SYSTEM_JOB_QUOTA_COUNT_KEY = "SYSTEM_JOB_QUOTA_COUNT";
+
+    /**
+     * 所有任务策略的key
+     */
+    public static final String JOB_SCHEDULE_POLICIES_KEY = "JOB_SCHEDULE_POLICIES";
+
+
+    /**
+     * 所有任务策略的映射key
+     */
+    public static final String JOB_SCHEDULE_POLICIES_MAPPING_KEY = "JOB_SCHEDULE_POLICIES_MAPPING_MAPPING";
+
+
+    /**
+     * policy的内存key前缀
+     */
+    public static final String POLICY_DTO_PREFIX_KEY = "POLICY_DTO_";
+
+    /**
+     * 最大任务限制的内存key
+     */
+    public static final String TOTAL_JOB_LIMIT_KEY = "TOTAL_JOB_LIMIT";
+
+    /**
+     * 是否保护某种policy类型的前缀
+     */
+    public static final String POLICIES_CONTAINS_JOB_PREFIX_KEY = "PoliciesContainsJob_";
+
+    /**
+     * 运行任务限制
+     */
+    public static final String SYSTEM_RUNNING_JOB_QUOTA_KEY = "SYSTEM_RUNNING_JOB_QUOTA";
+
+    /**
+     * 本地License检查结果
+     */
+    public static final String LOCAL_CHECK_LICENSE_RESULT = "LOCAL_CHECK_LICENSE_RESULT";
+
+    /**
+     * 集群的License检查结果
+     */
+    public static final String CLUSTER_CHECK_LICENSE_RESULT = "CLUSTER_CHECK_LICENSE_RESULT";
+
+    /**
+     * 任务类型通道限制
+     */
+    public static final String GLOBAL_JOB_QUOTA_TYPE_PREFIX_KEY = "GLOBAL_JOB_QUOTA_TYPE_";
+
+    /**
+     * 紧急优先设置限制
+     */
+    public static final String URGE_SYSTEM_JOB_QUOTA = "URGE_SYSTEM_JOB_QUOTA";
+
+    /**
+     * 是否多节点的key
+     */
+    public static final String CLUSTER_ESTABLISHED_KEY = "CLUSTER_ESTABLISHED";
+
+    /**
+     * 存储单元信息
+     */
+    public static final String STORAGE_UNIT_VO_PREFIX_KEY = "storageUnitVo_";
+
+    /**
+     * 存储单元组信息
+     */
+    public static final String NAS_DISTRIBUTION_STORAGE_DETAIL_PREFIX_KEY = "NasDistributionStorageDetail_";
+
+    /**
+     * 已授权的存储单元列表
+     */
+    public static final String AUTHORIZED_UNITS_PREFIX_KEY = "AUTHORIZED_UNITS_";
+
+
+    static {
+        MEMORY_SHORT_EXPIRATION_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.COMMON_MODULE,
+            "MEMORY_SHORT_EXPIRATION_TIME", 60);
+        MEMORY_LONG_EXPIRATION_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.COMMON_MODULE,
+            "MEMORY_LONG_EXPIRATION_TIME", 300);
+    }
 
     /**
      * Builtin
@@ -442,15 +585,15 @@ public class Constants {
          * 默认内置角色集合
          */
         public static final List<String> DEFAULT_BUILT_IN_ROLES_LIST = ImmutableList.of(Constants.ROLE_SYS_ADMIN,
-            Constants.Builtin.AUDITOR_ROLE_ID, Constants.ROLE_DEVICE_MANAGER, Constants.ROLE_DR_ADMIN,
+            Builtin.AUDITOR_ROLE_ID, Constants.ROLE_DEVICE_MANAGER, Constants.ROLE_DR_ADMIN,
             Constants.ROLE_RD_ADMIN);
 
         /**
          * 默认内置角色集合-角色名称
          */
         public static final List<String> DEFAULT_BUILT_IN_ROLES_NAME_LIST = ImmutableList.of(
-            Constants.Builtin.ROLE_SYS_ADMIN, Builtin.ROLE_AUDITOR, Constants.Builtin.ROLE_DEVICE_MANAGER,
-            Constants.Builtin.ROLE_DR_ADMIN, Constants.Builtin.ROLE_RD_ADMIN);
+            Builtin.ROLE_SYS_ADMIN, Builtin.ROLE_AUDITOR, Builtin.ROLE_DEVICE_MANAGER,
+            Builtin.ROLE_DR_ADMIN, Builtin.ROLE_RD_ADMIN);
 
         /**
          * E1000系列需要屏蔽的角色id集合

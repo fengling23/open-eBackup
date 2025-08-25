@@ -14,6 +14,8 @@ package openbackup.db2.protection.access.service.impl;
 
 import static org.mockito.ArgumentMatchers.any;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
@@ -36,7 +38,6 @@ import openbackup.db2.protection.access.service.Db2InstanceService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -66,14 +67,14 @@ public class Db2ServiceImplTest {
 
     private final ResourceService resourceService = PowerMockito.mock(ResourceService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private AgentUnifiedService agentUnifiedService = PowerMockito.mock(AgentUnifiedService.class);
 
     private Db2InstanceService db2instanceService = PowerMockito.mock(Db2InstanceService.class);
 
     private Db2ServiceImpl db2ServiceImpl = new Db2ServiceImpl(instanceResourceService, instanceProtectionService,
-        databaseRestoreService, copyRestApi, resourceService);
+        databaseRestoreService, copyEntityService, resourceService);
 
     @Before
     public void init() {
@@ -152,7 +153,7 @@ public class Db2ServiceImplTest {
      */
     @Test
     public void checkSupportRestore() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
@@ -167,7 +168,7 @@ public class Db2ServiceImplTest {
      */
     @Test
     public void should_throw_LegoCheckedException_if_tablespace_timestamp_restore_when_check_tablespace_restore() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
@@ -185,7 +186,7 @@ public class Db2ServiceImplTest {
      */
     @Test
     public void should_throw_LegoCheckedException_if_tablespace_new_restore_when_check_tablespace_restore() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
@@ -203,7 +204,7 @@ public class Db2ServiceImplTest {
      */
     @Test
     public void should_throw_LegoCheckedException_if_instance_is_inconsistent_when_check_instance_name() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_DATABASE.getType()));
@@ -220,7 +221,7 @@ public class Db2ServiceImplTest {
      */
     @Test
     public void should_throw_LegoCheckedException_if_node_is_inconsistent_when_check_node_num() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_DATABASE.getType()));
@@ -241,7 +242,7 @@ public class Db2ServiceImplTest {
     public void should_throw_LegoCheckedException_if_database_is_consistent_when_check_database_name() {
         Copy copy = mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType());
         copy.setResourceId("921cf09d-f31b-4cd6-bf4e-04d6ccdfae8d");
-        PowerMockito.when(copyRestApi.queryCopyByID(any()))
+        PowerMockito.when(copyEntityService.queryCopyByID(any()))
             .thenReturn(copy);
         PowerMockito.when(instanceResourceService.getResourceById(any()))
             .thenReturn(mockResource(ResourceSubTypeEnum.DB2_DATABASE.getType()));

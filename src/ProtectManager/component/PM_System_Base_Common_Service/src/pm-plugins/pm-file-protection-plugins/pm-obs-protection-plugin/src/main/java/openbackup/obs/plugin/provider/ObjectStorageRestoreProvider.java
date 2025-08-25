@@ -12,6 +12,7 @@
 */
 package openbackup.obs.plugin.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
@@ -35,7 +36,6 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
@@ -70,7 +70,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
     private static final String IS_OCEAN_SMALL_FILES = "is_ocean_small_files";
 
     @Autowired
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Autowired
     private ResourceService resourceService;
@@ -188,7 +188,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
     }
 
     private void setRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());
@@ -246,7 +246,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
             log.error("not find copyId, task id is {}", task.getTaskId());
             return new ArrayList<>();
         }
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         if (copy == null) {
             log.error("not find copy by copy id, task id is {}", task.getTaskId());
             return new ArrayList<>();

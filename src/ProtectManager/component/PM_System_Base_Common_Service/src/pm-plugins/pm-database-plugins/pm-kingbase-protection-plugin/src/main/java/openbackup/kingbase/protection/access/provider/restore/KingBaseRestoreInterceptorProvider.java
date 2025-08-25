@@ -12,6 +12,8 @@
 */
 package openbackup.kingbase.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
@@ -27,7 +29,6 @@ import openbackup.kingbase.protection.access.provider.common.KingbaseErrorCode;
 import openbackup.kingbase.protection.access.service.KingBaseService;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -53,17 +54,17 @@ public class KingBaseRestoreInterceptorProvider extends AbstractDbRestoreInterce
 
     private final KingBaseService kingBaseService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     /**
      * 构造方法
      *
      * @param kingBaseService kingbase业务类
-     * @param copyRestApi copy REST API
+     * @param copyEntityService copy REST API
      */
-    public KingBaseRestoreInterceptorProvider(KingBaseService kingBaseService, CopyRestApi copyRestApi) {
+    public KingBaseRestoreInterceptorProvider(KingBaseService kingBaseService, CopyEntityService copyEntityService) {
         this.kingBaseService = kingBaseService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
     @Override
@@ -80,7 +81,7 @@ public class KingBaseRestoreInterceptorProvider extends AbstractDbRestoreInterce
         // 检查是否支持恢复到目标实例
         checkSupportRestore(task);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
         ProtectedResource instanceResource = kingBaseService.getResourceById(task.getTargetObject().getUuid());
 
         // 设置agents参数
@@ -110,7 +111,7 @@ public class KingBaseRestoreInterceptorProvider extends AbstractDbRestoreInterce
      * @param task 恢复任务
      */
     private void checkSupportRestore(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         ProtectedResource protectedResource = kingBaseService.getResourceById(task.getTargetObject().getUuid());
 
@@ -158,7 +159,7 @@ public class KingBaseRestoreInterceptorProvider extends AbstractDbRestoreInterce
     }
 
     private String getCopyResourceVersion(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         ResourceEntity resource = JSONObject.fromObject(copy.getResourceProperties()).toBean(ResourceEntity.class);
         return resource.getVersion();
     }

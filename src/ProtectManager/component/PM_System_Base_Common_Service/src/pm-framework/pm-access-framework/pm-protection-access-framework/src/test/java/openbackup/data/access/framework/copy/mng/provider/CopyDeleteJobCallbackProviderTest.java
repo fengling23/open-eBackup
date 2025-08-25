@@ -12,7 +12,12 @@
 */
 package openbackup.data.access.framework.copy.mng.provider;
 
-import openbackup.data.access.framework.copy.mng.provider.CopyDeleteJobCallbackProvider;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -22,10 +27,6 @@ import org.junit.Test;
 import org.mockito.Mockito;
 import org.powermock.api.mockito.PowerMockito;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
-
 /**
  * CopyDeleteJobCallbackProvider测试
  *
@@ -33,12 +34,15 @@ import static org.mockito.ArgumentMatchers.anyString;
 public class CopyDeleteJobCallbackProviderTest {
     private CopyRestApi copyRestApi;
 
+    private CopyEntityService copyEntityService;
+
     private CopyDeleteJobCallbackProvider copyDeleteJobCallbackProvider;
 
     @Before
     public void init() {
         copyRestApi = Mockito.mock(CopyRestApi.class);
-        copyDeleteJobCallbackProvider = new CopyDeleteJobCallbackProvider(copyRestApi);
+        copyEntityService = Mockito.mock(CopyEntityService.class);
+        copyDeleteJobCallbackProvider = new CopyDeleteJobCallbackProvider(copyRestApi, copyEntityService);
     }
 
     /**
@@ -51,7 +55,7 @@ public class CopyDeleteJobCallbackProviderTest {
         JobBo jobBo = new JobBo();
         jobBo.setJobId("jobId");
         jobBo.setCopyId("copyId");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString(),anyBoolean())).thenReturn(new Copy());
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString(),anyBoolean())).thenReturn(new Copy());
         copyDeleteJobCallbackProvider.doCallback(jobBo);
         Mockito.verify(copyRestApi, Mockito.times(1)).updateCopyStatus(Mockito.eq(jobBo.getCopyId()), any());
     }

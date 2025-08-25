@@ -12,6 +12,8 @@
 */
 package openbackup.mysql.resources.access.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.copy.CopyBo;
@@ -23,7 +25,6 @@ import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorP
 import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.mysql.resources.access.service.MysqlBaseService;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.util.BeanTools;
 
@@ -37,17 +38,17 @@ import java.util.Optional;
  */
 @Slf4j
 public abstract class AbstractMysqlRestoreProvider extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
     private final MysqlBaseService mysqlBaseService;
 
     /**
      * 构造器
      *
-     * @param copyRestApi 副本restApi
+     * @param copyEntityService 副本restApi
      * @param mysqlBaseService mysql应用基本的Service
      */
-    public AbstractMysqlRestoreProvider(CopyRestApi copyRestApi, MysqlBaseService mysqlBaseService) {
-        this.copyRestApi = copyRestApi;
+    public AbstractMysqlRestoreProvider(CopyEntityService copyEntityService, MysqlBaseService mysqlBaseService) {
+        this.copyEntityService = copyEntityService;
         this.mysqlBaseService = mysqlBaseService;
     }
 
@@ -65,7 +66,7 @@ public abstract class AbstractMysqlRestoreProvider extends AbstractDbRestoreInte
 
     @Override
     public void restoreTaskCreationPreCheck(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         // 恢复校验
         checkRestore(task, copy);
     }
@@ -82,10 +83,10 @@ public abstract class AbstractMysqlRestoreProvider extends AbstractDbRestoreInte
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
 
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
 
         // 从副本里查询SLA里的并发数，设置到恢复的高级参数里
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         CopyBo copyBo = new CopyBo();
         BeanTools.copy(copy, copyBo);
         task.getAdvanceParams().put(DatabaseConstants.SLA_KEY, copyBo.getSlaProperties());

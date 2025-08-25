@@ -12,6 +12,8 @@
 */
 package openbackup.data.access.framework.copy.index.listener.v1;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.common.constants.CopyConstants;
@@ -53,6 +55,8 @@ public class CopyScanResponseListener {
 
     private final CopyRestApi copyRestApi;
 
+    private final CopyEntityService copyEntityService;
+
     private final RedissonClient redissonClient;
 
     /**
@@ -60,12 +64,16 @@ public class CopyScanResponseListener {
      *
      * @param notifyManager notifyManager
      * @param copyRestApi copyRestApi
+     * @param copyEntityService copyEntityService
      * @param redissonClient redissonClient
      */
-    public CopyScanResponseListener(NotifyManager notifyManager, CopyRestApi copyRestApi,
-        RedissonClient redissonClient) {
+    public CopyScanResponseListener(
+            NotifyManager notifyManager, CopyRestApi copyRestApi, CopyEntityService copyEntityService,
+            RedissonClient redissonClient
+    ) {
         this.notifyManager = notifyManager;
         this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.redissonClient = redissonClient;
     }
 
@@ -99,7 +107,7 @@ public class CopyScanResponseListener {
             return;
         }
 
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         if (copy == null) {
             errorCode = StringUtils.isBlank(errorCode)
                 ? CopyIndexStatus.INDEX_COPY_STATUS_ERROR_LABEL.getIndexStaus()
