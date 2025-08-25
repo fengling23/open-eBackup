@@ -597,19 +597,7 @@ spec:
               name: multicluster-conf
           securityContext:
             runAsUser: 0
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           env:
             - name: POD_NAME
               valueFrom:
@@ -649,20 +637,7 @@ spec:
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 0
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-                - DAC_READ_SEARCH
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           ports:
             - containerPort: {{ .Values.base_parser_port }}
               name: web
@@ -732,20 +707,7 @@ spec:
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 15033
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-                - IPC_OWNER
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           ports:
             - containerPort: {{ .Values.anti_ransomware_port}}
               name: web
