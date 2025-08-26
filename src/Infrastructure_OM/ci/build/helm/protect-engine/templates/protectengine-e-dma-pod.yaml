@@ -136,7 +136,7 @@ spec:
             {{- end }}
           resources:
             limits:
-              memory: "50Mi"
+              memory: "200Mi"
               cpu: "0.1"
         - name: dme-dns
           env:
@@ -170,7 +170,7 @@ spec:
               name: log-path
           resources:
             limits:
-              memory: "30Mi"
+              memory: "100Mi"
               cpu: "0.1"
       initContainers:
         - name: init-infrastructure

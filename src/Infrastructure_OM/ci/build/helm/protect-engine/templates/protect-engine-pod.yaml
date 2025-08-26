@@ -73,7 +73,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "2G"
+              memory: "1G"
             limits:
               cpu: "3"
               memory: "8G"
@@ -157,8 +157,8 @@ spec:
             requests:
               cpu: "0.1"
             limits:
-              cpu: "0.2"
-              memory: "0.1G"
+              cpu: "0.1"
+              memory: "0.2G"
           livenessProbe:
             {{- if ne $environment "Dorado" }}
             tcpSocket:
@@ -223,7 +223,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "0.5G"
             limits:
               cpu: "1"
               memory: "2G"
@@ -293,7 +293,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "2G"
+              memory: "1G"
             limits:
               cpu: "3"
               memory: "8G"
@@ -388,7 +388,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "0.5G"
             limits:
               cpu: "1"
               memory: "2G"
@@ -443,10 +443,10 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "0.5G"
             limits:
               cpu: "1"
-              memory: "5G"
+              memory: "2G"
           env:
             - name: NODE_NAME
               valueFrom:
@@ -508,10 +508,10 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "2G"
+              memory: "1G"
             limits:
               cpu: "3"
-              memory: "8G"
+              memory: "7G"
           livenessProbe:
             exec:
               command:
@@ -624,7 +624,7 @@ spec:
             timeoutSeconds: 10
           resources:
             requests:
-              memory: "1G"
+              memory: "0.5G"
               cpu: "0.1"
             limits:
               memory: "6G"
@@ -753,7 +753,7 @@ spec:
               value: {{ $environment }}
           resources:
             requests:
-              memory: "1G"
+              memory: "0.5G"
               cpu: "0.1"
             limits:
               memory: "3G"
@@ -797,7 +797,7 @@ spec:
             timeoutSeconds: 30
           resources:
             requests:
-              memory: "2G"
+              memory: "1G"
               cpu: "0.1"
             limits:
               memory: "8G"
@@ -839,7 +839,7 @@ spec:
           imagePullPolicy: Never
           resources:
             requests:
-              memory: "2G"
+              memory: "0.5G"
               cpu: "0.1"
             limits:
               memory: "2G"
@@ -909,7 +909,7 @@ spec:
           imagePullPolicy: Never
           resources:
             requests:
-              memory: "2G"
+              memory: "0.5G"
               cpu: "0.1"
             limits:
               memory: "2G"
