@@ -123,12 +123,16 @@ struct CopyExtendInfo {
     std::vector<BridgeInterfaceInfo> m_interfaceList;
     std::string m_bootType;
     std::string m_copyVerifyFile;
+    std::string m_hostMetadata;
+    std::string m_snapshotInfo;
 
     BEGIN_SERIAL_MEMEBER
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_volList, volList)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_interfaceList, interfaceList)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_bootType, bootType)
     SERIAL_MEMBER_TO_SPECIFIED_NAME(m_copyVerifyFile, copyVerifyFile)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_hostMetadata, hostMetadata)
+    SERIAL_MEMBER_TO_SPECIFIED_NAME(m_snapshotInfo, virtSnapshotInfo)
     END_SERIAL_MEMEBER
 };
 

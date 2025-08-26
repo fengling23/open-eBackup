@@ -60,6 +60,8 @@ export class GoldendbComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'nodeIpAddress',
         'sla_name',
         'sla_compliance',

@@ -1,0 +1,14 @@
+/usr/include/c++/7.3.0/bits/basic_string.h
+/usr/include/c++/7.3.0/bits/char_traits.h
+/usr/include/c++/7.3.0/bits/allocator.h
+/usr/include/c++/7.3.0/bits/atomic_base.h
+/usr/include/c++/7.3.0/bits/shared_ptr.h
+/usr/include/c++/7.3.0/bits/stl_algobase.h
+/usr/include/c++/7.3.0/tuple
+/usr/include/c++/7.3.0/bits/basic_string.tcc
+/usr/include/c++/7.3.0/bits/ios_base.h
+/usr/include/c++/7.3.0/bits/cpp_type_traits.h
+/usr/include/c++/7.3.0/bits/atomic_base.h
+/usr/include/c++/7.3.0/bits/stl_pair.h
+/usr/include/c++/7.3.0/thread
+/usr/include/c++/7.3.0/bits/alloc_traits.h

@@ -10,8 +10,6 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
-#!/usr/bin/env python
-# coding: utf-8
 import os
 import json
 import time

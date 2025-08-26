@@ -67,6 +67,7 @@ import { PostgreDetailComponent } from './detail/postgre-detail.component';
 import { SetResourceTagService } from 'app/shared/services/set-resource-tag.service';
 import { USER_GUIDE_CACHE_DATA } from 'app/shared/consts/guide-config';
 import { GetLabelOptionsService } from 'app/shared/services/get-labels.service';
+import { ProtectService } from 'app/shared/services/protect.service';
 
 @Component({
   selector: 'aui-postgre-cluster',
@@ -87,6 +88,8 @@ export class PostgreClusterComponent implements OnInit, AfterViewInit {
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('resourceTagTpl', { static: true })
   resourceTagTpl: TemplateRef<any>;
+  @ViewChild('userHelpTpl', { static: true })
+  userHelpTpl: TemplateRef<any>;
 
   constructor(
     private i18n: I18NService,
@@ -98,7 +101,8 @@ export class PostgreClusterComponent implements OnInit, AfterViewInit {
     private warningMessageService: WarningMessageService,
     private protectedResourceApiService: ProtectedResourceApiService,
     private setResourceTagService: SetResourceTagService,
-    private getLabelOptionsService: GetLabelOptionsService
+    private getLabelOptionsService: GetLabelOptionsService,
+    private protectService: ProtectService
   ) {}
 
   ngAfterViewInit(): void {
@@ -120,6 +124,20 @@ export class PostgreClusterComponent implements OnInit, AfterViewInit {
         onClick: () => this.register(),
         popoverContent: this.i18n.get('protection_guide_cluster_tip_label'),
         popoverShow: USER_GUIDE_CACHE_DATA.active
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disableCheck: data => {
+          return !size(data) || some(data, v => !hasResourcePermission(v));
+        },
+        onClick: ([data]) => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.dataTable.fetchData());
+        }
       },
       {
         id: 'modify',
@@ -176,10 +194,7 @@ export class PostgreClusterComponent implements OnInit, AfterViewInit {
     ];
     const optsItem = getPermissionMenuItem(opts);
     this.optsConfig = reject(optsItem, item => {
-      return includes(
-        ['resourceAuth', 'resourceReclaiming', 'modify'],
-        item.id
-      );
+      return includes(['modifyUser', 'modify'], item.id);
     });
     this.optItems = cloneDeep(reject(optsItem, { id: 'register' }));
 
@@ -255,6 +270,15 @@ export class PostgreClusterComponent implements OnInit, AfterViewInit {
       {
         key: 'endpoint',
         name: this.i18n.get('common_virtual_ip_label'),
+        filter: {
+          type: 'search'
+        }
+      },
+      {
+        key: 'authorizedUser',
+        name: this.i18n.get('common_owned_user_label'),
+        thExtra: this.userHelpTpl,
+        hidden: true,
         filter: {
           type: 'search'
         }

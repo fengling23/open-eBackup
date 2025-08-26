@@ -64,9 +64,13 @@ mp_bool CWinServiceHanlder::InstallService(
         COMMLOG(OS_LOG_ERROR, "OpenSCManager failed, errorno[%d].", GetLastError());
         return MP_FALSE;
     }
-    
+
     // Create the service
-    if (strWorkingUser != "") {
+    if (strWorkingUser == NETWORK_SERVICE_USER) {
+        hService = CreateService(hSCM, strServcieName.c_str(), strServcieName.c_str(), SERVICE_ALL_ACCESS,
+            SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, strBinPath.c_str(), NULL, NULL, NULL,
+            NETWORK_SERVICE_NAME.c_str(), NULL);
+    } else if (strWorkingUser != "") {
         hService = CreateService(hSCM, strServcieName.c_str(), strServcieName.c_str(), SERVICE_ALL_ACCESS,
             SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, strBinPath.c_str(), NULL, NULL, NULL,
             strWorkingUser.c_str(), strWorkingUserPwd.c_str());
@@ -175,8 +179,11 @@ mp_bool CWinServiceHanlder::ChangeServiceUser(const mp_string &strServcieName,
 
     LPCSTR userPwd = NULL;
     LPCSTR workingUser = "LocalSystem";
-    if (strWorkingUser != "") {
-        workingUser = ".\\rdadmin";
+    if (strWorkingUser == NETWORK_SERVICE_USER) {
+        workingUser = NETWORK_SERVICE_NAME.c_str();
+    } else if (strWorkingUser != "") {
+        mp_string strNowWorkingUser = ".\\" + strWorkingUser;
+        workingUser = strNowWorkingUser.c_str();
         userPwd = strWorkingUserPwd.c_str();
     }
     BOOL bResult = ChangeServiceConfig(

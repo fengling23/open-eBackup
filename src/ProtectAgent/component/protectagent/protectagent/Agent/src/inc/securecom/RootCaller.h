@@ -87,9 +87,6 @@ typedef enum ROOT_COMMAND_E {
     ROOT_COMMAND_SANCLIENT_ACTION_ISCSI, // 通过iscsi协议创建lun的操作
     ROOT_COMMAND_SANCLIENT_COPY_LOG_META, // 拷贝日志仓meta文件的操作
     ROOT_COMMAND_SANCLIENT_CLEAR, // 删除lun等操作
-    ROOT_COMMAND_SCRIPT_VMFS_CHECK_TOOL,     // VMFS工具查询
-    ROOT_COMMAND_SCRIPT_VMFS_MOUNT,     // VMFS文件系统挂载
-    ROOT_COMMAND_SCRIPT_VMFS_UMOUNT,    // VMFS文件系统解除挂载
     ROOT_COMMAND_SCRIPT_END,       // ===============================================================
     ROOT_COMMAND_SYSTEM_BEGIN,     // ***************************************************************
     ROOT_COMMAND_FSCK,             // fsck

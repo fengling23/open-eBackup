@@ -55,8 +55,7 @@ export class LightCloudGaussdbComponent implements OnInit, OnDestroy {
       ],
       tableOpts: [
         'register',
-        'resourceAuth',
-        'resourceReclaiming',
+        'modifyUser',
         'rescan',
         'connectivityTest',
         'allowRecovery',
@@ -72,6 +71,8 @@ export class LightCloudGaussdbComponent implements OnInit, OnDestroy {
       tableCols: [
         'uuid',
         'name',
+        'customAgentId',
+        'customAgentName',
         'pmAddress',
         'instanceStatus',
         'parentName',

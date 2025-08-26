@@ -125,14 +125,7 @@ mp_int32 CHost::SetHostSN(const mp_string& strHostSnFile, vector<mp_string>& vec
 
     // 修改权限
 #ifdef WIN32
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strHostSnFile + "\" /E /R Users";
-    // cmd命令调用
-    iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_ERROR, "cacls hostsn file failed %d.", iRet);
 
-        return iRet;
-    }
 #else
     if (ChmodFile(strHostSnFile, S_IRUSR | S_IWUSR) != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "chmod file failed, file %s.", strHostSnFile.c_str());
@@ -204,13 +197,6 @@ mp_int32 CHost::GetHostExtendInfo(Json::Value& jValue, mp_int32 m_proxyRole)
 
 mp_int32 CHost::GetHostAgentIplist(Json::Value& jIpList)
 {
-    std::vector<mp_string> ipv4List;
-    std::vector<mp_string> ipv6List;
-    mp_int32 iRet = CIP::GetHostIPList(ipv4List, ipv6List);
-    if (iRet != MP_SUCCESS) {
-        ERRLOG("Get host iplist failed.");
-        return MP_FAILED;
-    }
     std::string strPort;
     std::string strIp;
     if (CIP::GetListenIPAndPort(strIp, strPort) != MP_SUCCESS) {
@@ -218,16 +204,37 @@ mp_int32 CHost::GetHostAgentIplist(Json::Value& jIpList)
         return MP_FAILED;
     }
     mp_string ipList = strIp;
-    for (const auto& iter : ipv4List) {
-        if (iter.compare(strIp) != 0) {
-            ipList += ',';
-            ipList += iter;
+    if (StaticConfig::IsInnerAgent()) {
+        std::vector<mp_string> ipVec;
+        if (!StaticConfig::GetInnerAgentNodeIps(ipVec)) {
+            ERRLOG("Get inner agent node ips failed.");
+            return MP_FAILED;
         }
-    }
-    for (const auto& iter : ipv6List) {
-        if (iter.compare(strIp) != 0) {
-            ipList += ',';
-            ipList += iter;
+        for (const auto& iter : ipVec) {
+            if (iter.compare(strIp) != 0) {
+                ipList += ',';
+                ipList += iter;
+            }
+        }
+    } else {
+        std::vector<mp_string> ipv4List;
+        std::vector<mp_string> ipv6List;
+        mp_int32 iRet = CIP::GetHostIPList(ipv4List, ipv6List);
+        if (iRet != MP_SUCCESS) {
+            ERRLOG("Get host iplist failed.");
+            return MP_FAILED;
+        }
+        for (const auto& iter : ipv4List) {
+            if (iter.compare(strIp) != 0) {
+                ipList += ',';
+                ipList += iter;
+            }
+        }
+        for (const auto& iter : ipv6List) {
+            if (iter.compare(strIp) != 0) {
+                ipList += ',';
+                ipList += iter;
+            }
         }
     }
     jIpList[PARAM_KEY_EXTEND_AGENTIPLIST] = ipList;
@@ -244,8 +251,6 @@ mp_int32 CHost::CopyHostSN(const mp_string& strSrcHostSnFile, const mp_string& s
     mp_string strCommand = "cmd.exe /c copy /y " + strSrcHostSnFile + " " + strDestDir + "\\ >nul";
     CHECK_FAIL_EX(CSystemExec::ExecSystemWithoutEcho(strCommand));
 
-    strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strDestHostSnFile + "\" /E /R Users";
-    CHECK_FAIL_EX(CSystemExec::ExecSystemWithoutEcho(strCommand));
 #else
     mp_string strCommand = "cp -f " + strSrcHostSnFile + " " + strDestDir;
     CHECK_FAIL_EX(CheckCmdDelimiter(strCommand));
@@ -2414,7 +2419,7 @@ mp_int32 CHost::AccumulateResourceUsageLinux(ResourceUageInfoT& ResourceUsageInf
             + m_userName + " | grep " + processName;
         iRet = CSystemExec::ExecSystemWithEcho(strCmd, vecResult);
         if (iRet != MP_SUCCESS) {
-            ERRLOG("check 'ps' command may not exist, iRet is %d.", iRet);
+            ERRLOG("check 'ps' command(%s) may not exist, iRet is %d.", strCmd.c_str(), iRet);
             return MP_FAILED;
         }
     }
@@ -2423,8 +2428,8 @@ mp_int32 CHost::AccumulateResourceUsageLinux(ResourceUageInfoT& ResourceUsageInf
             mp_string strCmd = "ps -eo user,pid,pcpu,pmem,args | grep -v grep | grep " + processName;
             iRet = CSystemExec::ExecSystemWithEcho(strCmd, vecResult);
             if (iRet != MP_SUCCESS) {
-                ERRLOG("check 'ps' command may not exist, iRet is %d.", iRet);
-                return MP_FAILED;
+                DBGLOG("check 'ps' command(%s) may not exist, iRet is %d.", strCmd.c_str(), iRet);
+                continue;
             }
         }
     }

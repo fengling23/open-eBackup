@@ -177,12 +177,14 @@ void VirtualizationBasicJob::ReportJobResult(int ret, const std::string &msg, ui
     if (ret == SUCCESS) {
         // 任务成功后，需要将备份数据上报
         param = {"", JobLogLevel::TASK_LOG_INFO, SubJobStatus::COMPLETED, 100, dataSizeInByte / KB_NUM};
+        SetJobStatus(SubJobStatus::COMPLETED);
     } else {
         if (!reportPara.m_jobDetailsParam.label.empty()) {
             ReportJobDetailWithLabel(reportPara.m_jobDetailsParam, reportPara.m_args);
             return;
         }
         param = {"", JobLogLevel::TASK_LOG_ERROR, SubJobStatus::FAILED, 100, 0};
+        SetJobStatus(SubJobStatus::FAILED);
     }
     ReportJobDetailsWithLabel(param, msg);
 }

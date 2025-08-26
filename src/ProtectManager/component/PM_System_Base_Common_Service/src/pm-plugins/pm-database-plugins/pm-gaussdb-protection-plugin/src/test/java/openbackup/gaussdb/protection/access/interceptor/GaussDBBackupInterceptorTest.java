@@ -15,6 +15,7 @@ package openbackup.gaussdb.protection.access.interceptor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 
+import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterBasicService;
 import openbackup.access.framework.resource.service.provider.UnifiedClusterResourceIntegrityChecker;
 import openbackup.data.access.framework.core.common.util.EnvironmentLinkStatusHelper;
 import openbackup.data.access.framework.core.manager.ProviderManager;
@@ -79,6 +80,8 @@ public class GaussDBBackupInterceptorTest {
 
     private EncryptorService encryptorService;
 
+    private ClusterBasicService clusterBasicService;
+
     private final ResourceConnectionCheckProvider resourceConnectionCheckProvider = Mockito.mock(
         ResourceConnectionCheckProvider.class);
 
@@ -93,11 +96,12 @@ public class GaussDBBackupInterceptorTest {
         providerManager = Mockito.mock(ProviderManager.class);
         clusterNativeApi = Mockito.mock(ClusterNativeApi.class);
         encryptorService = Mockito.mock(EncryptorService.class);
+        clusterBasicService = Mockito.mock(ClusterBasicService.class);
         clusterIntegrityChecker = Mockito.mock(UnifiedClusterResourceIntegrityChecker.class);
         gaussDbService = new GaussDBServiceImpl(resourceService, providerManager, resourceConnectionCheckProvider,
             clusterIntegrityChecker, taskRepositoryManager);
         gaussDBBackupInterceptor = new GaussDBBackupInterceptor(localStorageService, gaussDbService,
-            new GaussDBAgentProvider(null, resourceService));
+            new GaussDBAgentProvider(null, resourceService), clusterBasicService);
 
         LocalStorageInfoRes localStorageInfoRes = new LocalStorageInfoRes();
         localStorageInfoRes.setEsn("xxxxxxxxxxxxxxxxx");

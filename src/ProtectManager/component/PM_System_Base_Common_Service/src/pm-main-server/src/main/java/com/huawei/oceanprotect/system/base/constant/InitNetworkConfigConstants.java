@@ -16,6 +16,9 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePor
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 
+import openbackup.system.base.common.enums.PMModuleEnum;
+import openbackup.system.base.util.VariableParameterUtil;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -112,12 +115,12 @@ public class InitNetworkConfigConstants {
     /**
      * 初始化超时时间：默认30分钟
      */
-    public static final long INIT_OVER_TIME = 30 * 60 * 1000L;
+    public static final long INIT_OVER_TIME;
 
     /**
      * 修改超时时间：默认30分钟
      */
-    public static final long MODIFY_OVER_TIME = 30 * 60 * 1000L;
+    public static final long MODIFY_OVER_TIME;
 
     /**
      * 单控最多创建业务端口数量(备份、归档)
@@ -158,4 +161,11 @@ public class InitNetworkConfigConstants {
      * 查询漂移组的类型
      */
     public static final String FAIL_OVER_GROUP_TYPE = "289";
+
+    static {
+        INIT_OVER_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.INIT_MODULE,
+            "INIT_OVER_TIME", 30 * 60 * 1000L);
+        MODIFY_OVER_TIME = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.INIT_MODULE,
+            "MODIFY_OVER_TIME", 30 * 60 * 1000L);
+    }
 }

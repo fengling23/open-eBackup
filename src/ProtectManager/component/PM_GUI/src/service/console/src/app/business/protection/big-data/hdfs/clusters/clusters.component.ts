@@ -321,7 +321,9 @@ export class ClustersComponent implements OnInit, AfterViewInit {
           selectionTrigger: 'selector',
           showSelector: true
         },
-        colDisplayControl: false,
+        colDisplayControl: {
+          ignoringColsType: 'hide'
+        },
         fetchData: (filters: Filters, args) => {
           this.getData(filters, args);
         },

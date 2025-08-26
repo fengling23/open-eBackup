@@ -503,6 +503,50 @@ mp_int32 CheckConnectStatus::Init()
     return MP_SUCCESS;
 }
 
+bool CheckConnectStatus::GetAgentMorefByVmTools(mp_string &moref)
+{
+    DBGLOG("Enter GetAgentMorefByVmTools...");
+    moref = DEFAUTL_INVAILID_MOREF;
+    // strCmd无外部注入
+    mp_string strCmd = "command -v vmtoolsd";
+    std::vector<mp_string> vecReturn;
+    CSystemExec::ExecSystemWithEcho(strCmd, vecReturn);
+    if (vecReturn.empty()) {
+        WARNLOG("No vmtoolsd command found!");
+        return false;
+    }
+
+    strCmd = "vmtoolsd --cmd 'info-get guestinfo.vmtools.moref'";
+    vecReturn.clear();
+    CSystemExec::ExecSystemWithEcho(strCmd, vecReturn);
+    if (vecReturn.empty()) {
+        WARNLOG("Nothing returned by vmtoolsd!");
+        return false;
+    } else {
+        mp_string strCMDReturn = vecReturn[0];
+        if (strCMDReturn == VMTOOLSD_NO_VALUE_FOUND) {
+            WARNLOG("No moref value set");
+            return false;
+        }
+        moref = strCMDReturn;
+    }
+    DBGLOG("Get agent vmware moref(%s)", moref.c_str());
+    return true;
+}
+
+void CheckConnectStatus::SetAgentVMorefT2Conf()
+{
+    mp_string moref = DEFAUTL_INVAILID_MOREF;
+    if (!GetAgentMorefByVmTools(moref)) {
+        COMMLOG(OS_LOG_WARN, "No valid agent morf found.");
+        return;
+    }
+    mp_int32 iRet = CConfigXmlParser::GetInstance().SetValue(CFG_DATAPROCESS_SECTION, CFG_AGENT_MOREF, moref);
+    if (iRet != MP_SUCCESS) {
+        COMMLOG(OS_LOG_ERROR, "Set agent morf to conf failed.");
+    }
+}
+
 #ifdef WIN32
 DWORD WINAPI CheckConnectStatus::CheckConnectivity(LPVOID param)
 #else
@@ -517,6 +561,8 @@ mp_void* CheckConnectStatus::CheckConnectivity(mp_void* param)
         COMMLOG(OS_LOG_INFO, "Current role is not VMBackupAgent, no need check connect status.");
         CMPTHREAD_RETURN;
     }
+    // 若为vmware代理尝试设置代理虚拟机moref
+    pthis->SetAgentVMorefT2Conf();
     vector<pFuncGetComList> getComList;
     // if VMBackupAgent, need check connect status
     getComList.push_back(&CheckConnectStatus::GetPmControllerIpFromConfig);
@@ -1608,6 +1654,27 @@ mp_int32 CheckConnectStatus::GetPmControllerIp()
     return MP_SUCCESS;
 }
 
+void CheckConnectStatus::UpdateConnectedPMIp(const std::vector<mp_string>& vecValue)
+{
+    std::vector<IpCheckPair> ipPairsToBeChecked;
+    mp_int32 tmpPort = CMpString::SafeStoi(m_PMPort);
+    COMMLOG(OS_LOG_DEBUG, "Test pm ip:port(%d) connectivity with agentIp(%s)", tmpPort, m_AgentIp.c_str());
+    for (const auto& ip : vecValue) {
+        IpCheckPair pair;
+        pair.srcIp = m_AgentIp;
+        pair.dstIp = ip;
+        pair.dstPort = tmpPort;
+        ipPairsToBeChecked.push_back(pair);
+    }
+    std::vector<IpCheckPair> ipPairConnected =
+        ConnectivityManager::GetInstance().GetConnectedIpPairs(ipPairsToBeChecked);
+    m_connectedPMInLastRound.clear();
+    for (const auto& ipPair : ipPairConnected) {
+        m_connectedPMInLastRound.push_back(ipPair.dstIp);
+    }
+    return;
+}
+
 mp_int32 CheckConnectStatus::GetPmControllerIpFromConfig()
 {
     LOGGUARD("");
@@ -1623,8 +1690,8 @@ mp_int32 CheckConnectStatus::GetPmControllerIpFromConfig()
         return MP_FAILED;
     }
     // check PM ip connectivity by ConnectivityManager
-    m_connectedPMInLastRound =
-        ConnectivityManager::GetInstance().GetConnectedIps(vecValue, CMpString::SafeStoi(m_PMPort));
+    UpdateConnectedPMIp(vecValue);
+
     std::set<std::string> connectedIpSet;
     for (const std::string& a : m_connectedPMInLastRound) {
         COMMLOG(OS_LOG_DEBUG, "IP: %s Port: %s can be connected", a.c_str(), m_PMPort.c_str());

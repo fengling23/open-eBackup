@@ -10,7 +10,6 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
-
 import os
 import pathlib
 import stat
@@ -30,7 +29,7 @@ from k8s.common.error_code import ErrorCode
 from k8s.services.backup.param_mgr import ParamMgr
 from k8s.services.backup.backup_task import BackupTask
 from common.common import exter_attack, output_result_file, report_job_details
-from common.common_models import ActionResult, SubJobDetails, LogDetail
+from common.common_models import ActionResult, SubJobDetails, LogDetail, SubJobModel
 from common.const import ExecuteResultEnum, SubJobStatusEnum, DBLogLevel, ReportDBLabel
 from k8s.common.k8s_manager.backup_pod_manager import ImageNameIllegalError
 
@@ -91,7 +90,7 @@ class BackupApi:
         log.info(f'Exec backup prepare, jod id: {job_id}.')
         param_mgr = ParamMgr(req_id, job_id, sub_job_id)
         try:
-            BackupPod(param_mgr.job_info.resource.cluster_authentication)
+            BackupPod(param_mgr.job_info)
         except Exception as error:
             log.error("Check K8S Cluster Connection Failed!", error)
             param_mgr.clean_backup_auth_info()

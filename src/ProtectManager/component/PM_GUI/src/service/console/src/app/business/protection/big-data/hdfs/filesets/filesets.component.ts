@@ -27,6 +27,7 @@ import {
   DataMapService,
   DATE_PICKER_MODE,
   disableDeactiveProtectionTips,
+  extendCustomAgent,
   extendSlaInfo,
   getLabelList,
   getPermissionMenuItem,
@@ -424,6 +425,15 @@ export class FilesetsComponent implements OnInit, AfterViewInit {
           : null
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'environment_name',
         name: this.i18n.get('protection_cluster_label'),
         filter: {
@@ -582,6 +592,7 @@ export class FilesetsComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading:
@@ -655,6 +666,7 @@ export class FilesetsComponent implements OnInit, AfterViewInit {
           item['environment_name'] = item.environment?.name;
           item['environment_endpoint'] = item.environment?.endpoint;
           extendSlaInfo(item);
+          extendCustomAgent(item);
           return item;
         })
       };

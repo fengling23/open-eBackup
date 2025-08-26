@@ -47,7 +47,7 @@
             {{'protection_auth_mode_label' | i18n}}
             <ng-container *ngIf="data.isHbase">
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_hbase_auth_mode_tips_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </ng-container>
         </lv-form-label>
         <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
@@ -59,7 +59,7 @@
         <lv-form-item>
             <lv-form-label lvRequired>
                 Kerberos
-                <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate" lvTooltipTheme="light"
+                <i lv-icon="aui-icon-help" [lv-tooltip]="tipsTemplate"
                     class="configform-constraint" lvColorState='true'></i>
                 <ng-template #tipsTemplate>
                     <span [innerHTML]="kerberosTips"></span>
@@ -89,7 +89,7 @@
             <lv-form-label lvRequired>
                 {{'common_username_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_cluster_user_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="nameErrorTip">
                 <input lv-input type="text" formControlName="username" />
@@ -110,7 +110,7 @@
         <lv-form-label lvRequired>
             {{ 'protection_hbase_register_division_table_label' | i18n }}
             <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_hbase_register_division_table_tips_label' | i18n}}"
-                lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>
             <lv-switch formControlName="isBackupDivisionTable"></lv-switch>
@@ -120,7 +120,7 @@
     <lv-form-item *ngIf="!data?.isHbase">
         <lv-form-label>
             {{'explore_acl_backup_label' | i18n}}
-            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_acl_help_label' | i18n}}" lvTooltipTheme="light"
+            <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_acl_help_label' | i18n}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>
         <lv-form-control>

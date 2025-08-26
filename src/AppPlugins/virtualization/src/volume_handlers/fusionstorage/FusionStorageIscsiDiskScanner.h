@@ -44,6 +44,8 @@ public:
 
 private:
     FusionStorageIscsiDiskScanner();
+
+    std::mutex m_iscsiMutext {};
 };
 
 VIRT_PLUGIN_NAMESPACE_END

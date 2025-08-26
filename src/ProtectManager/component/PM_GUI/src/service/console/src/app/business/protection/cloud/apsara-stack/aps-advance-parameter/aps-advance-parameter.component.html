@@ -43,7 +43,7 @@
                         {{'protection_overwrite_policy_label' | i18n}}
                         <i lv-icon="aui-icon-help" *ngIf="!isResourceSet"
                             lv-tooltip="{{'protection_overwrite_policy_aps_help_label' | i18n}}"
-                            lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                            lvTooltipPosition="rightTop"  class="configform-constraint"
                             lvColorState='true'></i>
                     </lv-form-label>
                     <lv-form-control>
@@ -71,7 +71,7 @@
                                     'protection_apply_sla_in_aps_project_label') | i18n }}
                                     <i lv-icon="aui-icon-help" *ngIf="!isResourceSet"
                                         lv-tooltip="{{'protection_aps_sla_help_label' | i18n}}"
-                                        lvTooltipPosition="rightTop" lvTooltipTheme="light" lvColorState='true'></i>
+                                        lvTooltipPosition="rightTop"  lvColorState='true'></i>
                                 </lv-checkbox>
                                 <lv-checkbox lvValue="APPLY_TO_NEW">
                                     {{(isResourceSet ? 'protection_apply_sla_in_new_resource_project_label' :

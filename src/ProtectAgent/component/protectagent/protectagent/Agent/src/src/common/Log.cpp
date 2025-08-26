@@ -35,6 +35,7 @@ const mp_int32 LOG_NUM_1024 = 1024;
 const mp_int32 LOG_NUM_3600 = 3600;
 const mp_int32 LOG_NUM_1900 = 1900;
 const mp_int32 LOG_NUM_1000 = 1000;
+const mp_int32 LOG_NUM_900 = 900;
 const mp_uchar LOG_NUM_2 = 2;
 const mp_uchar LOG_NUM_4 = 4;
 const mp_uchar LOG_NUM_6 = 6;
@@ -142,6 +143,15 @@ mp_void CLogger::OpenLogCache()
 
     m_cacheFlg = LOG_CACHE_ON;
     ++m_OpenCacheNum;
+}
+
+/* ------------------------------------------------------------
+Description  : 设置m_logRotateFlag以开闭日志转储功能
+Return       :
+------------------------------------------------------------- */
+mp_void CLogger::SetlogRotateValue(bool flag)
+{
+    m_logRotateFlag = flag;
 }
 
 /* ------------------------------------------------------------
@@ -413,14 +423,6 @@ mp_int32 CLogger::CreateLogFile(const mp_string& pszLogFile)
         return MP_FAILED;
     }
     pszLogFileName = pszLogFile.substr(itmp + 1);
-
-    string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + string(pszLogFile) + "\" /E /R Users > NUL";
-    mp_uint32 uiRetCode = 0;
-
-    mp_int32 iRtn = ExecWinCmd(strCommand, uiRetCode);
-    if ((iRtn != MP_SUCCESS) || (uiRetCode != 0)) {
-        return MP_FAILED;
-    }
 #else
     mp_int32 itmp = pszLogFile.find_last_of(PATH_SEPARATOR);
     if (string::npos == itmp) {
@@ -613,7 +615,7 @@ FILE* CLogger::GetLogFile()
             return NULL;
         }
 
-        if (uiFileSize >= (mp_uint32)m_iMaxSize) {
+        if (uiFileSize >= (mp_uint32)m_iMaxSize && m_logRotateFlag) {
             iRet = SwitchLogFile(m_strFilePath, m_strFileName, m_iLogCount, m_iLogKeepTime);
             if (iRet == MP_FAILED) {
                 return NULL;
@@ -654,7 +656,7 @@ EXTER_ATTACK FILE* CLogger::GetLogFile()
         (void)fstat(fd, &st);
         close(fd);
         // 日志超过大小切换日志
-        if (st.st_size >= m_iMaxSize) {
+        if (st.st_size >= m_iMaxSize && m_logRotateFlag) {
             iRet = SwitchLogFile(m_strFilePath, m_strFileName, m_iLogCount, m_iLogKeepTime);
             if (iRet == MP_FAILED) {
                 return NULL;
@@ -705,7 +707,7 @@ mp_int32 CLogger::ExecWinCmd(mp_string pszCmdBuf, mp_uint32& uiRetCode)
         return MP_FAILED;
     }
 
-    if (WAIT_TIMEOUT == WaitForSingleObject(stProcessInfo.hProcess, LOG_NUM_1000 * LOG_NUM_3600)) {
+    if (WAIT_TIMEOUT == WaitForSingleObject(stProcessInfo.hProcess, LOG_NUM_1000 * LOG_NUM_900)) {
         uiRetCode = 1;
     } else {
         GetExitCodeProcess(stProcessInfo.hProcess, &dwCode);

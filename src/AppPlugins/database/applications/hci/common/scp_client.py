@@ -1,9 +1,13 @@
 import os
 import requests
+import time
+import subprocess
+
 from requests.exceptions import RequestException
 from hci.services.resource import ResourceSCP
 from hci.common.utils import encrypt_with_modulus
 from hci.logger import log
+from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
 
 class SCPAPIClient:
     def __init__(self, pid, scp_info: ResourceSCP):
@@ -12,6 +16,7 @@ class SCPAPIClient:
         self.base_url = f"https://{self.scp_info._auth.endpoint}:{self.scp_info._auth.port}"
         # Disable SSL verification if server uses self-signed cert (not recommended for production)
         self.verify_ssl = False
+        self._snapshot_dict = {}
 
     def get_public_key(self):
         """
@@ -26,7 +31,7 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"get public key API request failed: {e}")
             return None
-    
+
     def get_auth_token(self):
         """
         Fetches the authentication token from the Janus API.
@@ -71,3 +76,468 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
+
+    def list_all_hosts(self):
+        """
+        Lists all hosts from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/hosts"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None, 0
+
+    def list_all_clusters(self):
+        """
+        Lists all clusters from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/clusters"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None, 0
+
+    def list_all_storages(self):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/storages"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None, 0
+
+    def query_task_status(self, task_id):
+        """
+        Queries the status of a task by its ID.
+        """
+        url = f"{self.base_url}/janus/20210725/tasks/{task_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("status"), response.json().get("data", {}).get("progress", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"create snapshot for vm API request failed: {e}")
+            return "failure", 0
+
+    def create_snapshot_for_vm(self, vm_id, name, description):
+        """
+        Creates a snapshot for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20210725/servers/{vm_id}/snapshots"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            payload = {
+                "name": name, 
+                "description": description
+            }
+            response = requests.post(url, json=payload, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f"Snapshot for VM {vm_id} created successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to create snapshot for VM {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"Snapshot creation in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            self._snapshot_dict[vm_id] = response.json().get("data", {}).get("resource_id", {})
+            return self._snapshot_dict[vm_id]
+        except requests.exceptions.RequestException as e:
+            log.error(f"create snapshot for vm API request failed: {e}")
+            return None
+
+    def update_cbt(self, vm_id, cbt_status):
+        """
+        Opens CBT for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return False
+            headers = {"Authorization": f"Token {token}"}
+            payload = {"action": cbt_status}
+            response = requests.put(url, json=payload, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f"CBT for VM {vm_id} opened successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to open CBT for VM {vm_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"CBT opening in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"CBT opened successfully for VM {vm_id}.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to open CBT for VM {vm_id}: {e}")
+            return False
+
+    def query_cbt_status(self, vm_id):
+        """
+        Queries the CBT status for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("is_enabled", False)
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to query CBT for VM {vm_id}: {e}")
+            return None
+
+    def get_disk_list(self, snap_id, vm_id):
+        """
+        Retrieves the list of disks for the specified snapshot and VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return []
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            diskinfo_list = response.json().get("data", {}).get("hardware_option", {}).get("disks", [])
+            disk_list = [(disk.get("device_id"), disk.get("size_gb")) for disk in diskinfo_list if disk.get("device_id") is not None and disk.get("size_gb") is not None]
+            return disk_list
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}: {e}")
+            return None
+
+    def get_vm_disk_size(self, vm_id, snap_id, disk_id):
+        """
+        Retrieves the size of the specified disk for the given VM and snapshot.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return []
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            diskinfo_list = response.json().get("data", {}).get("hardware_option", {}).get("disks", [])
+            for disk in diskinfo_list:
+                if disk.get("device_id") == disk_id:
+                    return disk.get("size_gb", 0)
+            return 0
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to retrieve disk size for VM {vm_id}, snapshot {snap_id}, disk {disk_id}: {e}")
+            return 0
+
+    def get_vm_disk_changed_areas(self, vm_id, disk_id, snap_id, checkpoint_id, offset):
+        """
+        Retrieves the changed disk areas for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/disks/{disk_id}/snapshots/{snap_id}/changed-areas"
+        params = {
+            "disk_id": disk_id,
+            "snapshot_id": snap_id,
+            "checkpoint_id": checkpoint_id,
+            "start_offset": offset
+        }
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, params=params, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {})
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to retrieve changed disk areas for VM {vm_id}: {e}")
+            return None
+
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+        """
+        Backs up CBT information for the specified VM.
+        """
+        get_disk_list = disk_list if disk_list else self.get_disk_list(snap_id, vm_id)
+        if not get_disk_list:
+            log.error(f"Failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}.")
+            return None
+        vm_changed_areas = {}
+        for disk_id, disk_size in get_disk_list:
+            disk_byte_size = disk_size * 1024 * 1024 * 1024
+            offset = 0
+            disk_changed_areas = []
+            while offset < disk_byte_size:
+                result = self.get_vm_disk_changed_areas(vm_id, disk_id, snap_id, last_checkpoint_id, offset)
+                if result is None:
+                    log.error(f"Failed to retrieve changed areas for VM {vm_id}, disk {disk_id}, snapshot {snap_id}.")
+                    return None
+                offset += result['length']
+                disk_changed_areas.extend(result['changed_area'])
+            vm_changed_areas[disk_id] = disk_changed_areas
+        return vm_changed_areas
+
+    def query_backup_resource(self, resource_id):
+        """
+        Queries the backup resource for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.post(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to query backup resource : {e}")
+            return None
+
+    def update_backup_resource(self, resource_id):
+        """
+        Updates the backup resource for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
+        data = {
+            "lock_time": 7200  # seconds
+        }
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.put(url, headers=headers, json=data, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to update backup resource: {e}")
+            return None
+
+    def create_backup_resource(self, vm_id, resource_type="backup"):
+        """
+        Creates a backup resource for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/backup-resources"
+        data = {
+            "server_id": vm_id,
+            "resource_type": resource_type.lower(),
+            "lock_time": 7200 # seconds
+        }
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.post(url, headers=headers, json=data, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            resource_id = response.json().get("data", {}).get("resource_id", None)
+            task_id = response.json().get("data", {}).get("task_id", None)
+
+            while True:
+                status, ca_cert, remain_time = self.query_backup_resource(resource_id)
+                if status == "running":
+                    log.info(f"Backup resource for VM {vm_id} created successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to create backup resource for VM {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"Backup resource creation in progress for VM {vm_id}")
+                    time.sleep(5)
+            return resource_id, ca_cert
+
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to create backup resource for VM {vm_id}: {e}")
+            return None
+
+    def delete_backup_resource(self, resource_id):
+        """
+        Deletes the backup resource for the specified VM.
+        """
+        url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.delete(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            log.info(f"Backup resource {resource_id} deleted successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to delete backup resource {resource_id}: {e}")
+            return False
+
+    def execute_backup(self, backup_resource, disk_id, copy_path, cbt_file):
+        """
+        Executes the backup operation for the specified backup resource.
+        """
+        vm_id = backup_resource.get("vm_id")
+        snap_id = backup_resource.get("snap_id")
+        cmd_arg = ["--host", self.scp_info._auth.endpoint, "--port", self.scp_info._auth.port, "--host_type", "SCP",
+                   "--auth_type", "AK/SK", "--access_key", self.scp_info._auth.ak,
+                   "--secret_key", self.scp_info._auth.sk, "--vmid", vm_id, "--snapid", snap_id, '--diskid', disk_id,
+                   '--backupfile', copy_path, '--changeareafile', cbt_file]
+
+        cmd = ["sanfor_backup backup"] + cmd_arg
+        try:
+            result = subprocess.run(cmd, capture_output=True)
+            if result.returncode != 0:
+                log.error('sanfor_backup backup failed!')
+                log.error('sanfor_backup stdout:',
+                          result.stdout.decode('utf-8'))
+                log.error('sanfor_backup stderr:',
+                          result.stderr.decode('utf-8'))
+                raise Exception("sanfor_backup backup failed!")
+            return True
+        except Exception as ex:
+            os.remove(copy_path)
+            os.remove(cbt_file)
+            log.error(f"Backup execution failed for VM {vm_id}, disk {disk_id}: {ex}")
+            log.error(f"Backup command: {' '.join(cmd)}")
+            log.error(f"Backup copy path: {copy_path}")
+            log.error(f"Backup CBT file: {cbt_file}")
+            log.error(f"Backup resource: {backup_resource}")
+            log.error(f"Error details: {ex}")
+            return False
+
+    def delete_snapshot(self, vm_id, snap_id):
+        """
+        Deletes the specified snapshot for the given VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return False
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.delete(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            log.info(f"Snapshot {snap_id} for VM {vm_id} deleted successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to delete snapshot {snap_id} for VM {vm_id}: {e}")
+            return False
+
+    def get_snapshot_info(self, vm_id, snap):
+        """
+        Retrieves the boot disk for the specified snapshot of a VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {})
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}: {e}")
+            return None
+
+    def get_snapshot_vmconf(self, vm_id, snap):
+        snap_info = self.get_snapshot_info(vm_id, snap)
+        if snap_info is None:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        vm_conf = snap_info.get("vmconf",{})
+        if vm_conf is None:
+            log.error(f"No boot disk found in VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        return vm_conf
+
+    def get_snapshot_bootdisk(self, vm_id, snap):
+        """
+        Retrieves the boot disk for the specified snapshot of a VM.
+        """
+        snap_info = self.get_snapshot_info(vm_id, snap)
+        if snap_info is None:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        boot_disk = snap_info.get("vmconf",{}).get("hardware_option", {}).get("bios", {}).get("boot_disk", None)
+        if boot_disk is None:
+            log.error(f"No boot disk found in VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        return boot_disk
+
+    def get_snapshot_checkpoint(self, vm_id, snap):
+        """
+        Retrieves the checkpoint ID for the specified snapshot of a VM.
+        """
+        snap_info = self.get_snapshot_info(vm_id, snap)
+        if snap_info is None:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        checkpoint_id = snap_info.get("checkpoint_id", None)
+        if checkpoint_id is None:
+            log.error(f"No checkpoint ID found in VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        return checkpoint_id
+
+    def get_snapshot_time(self, vm_id, snap):
+        """
+        Retrieves the checkpoint ID for the specified snapshot of a VM.
+        """
+        snap_info = self.get_snapshot_info(vm_id, snap)
+        if snap_info is None:
+            log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        time = snap_info.get("created_at", None)
+        if time is None:
+            log.error(f"No checkpoint ID found in VM config for VM {vm_id} and snapshot {snap}.")
+            return None
+        return time

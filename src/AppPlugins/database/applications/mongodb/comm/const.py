@@ -38,6 +38,7 @@ class AllStepEnum(str, Enum):
     DELIVE_TASK_STATUS = "DeliverTaskStatus"
     RESTORE_GEN_SUB = "RestoreGenSubJob"
     BACKUP_GEN_SUB = "BackupGenSubJob"
+    QUERY_SCAN_REPOSITORIES = "QueryScanRepositories"
 
 
 class Status:
@@ -61,11 +62,11 @@ class ErrorCode(int, Enum):
     # 清理目标实例data目录失败
     CLEAN_DATA_DIR_ERROR = 1677873198
     # 复制数据到data目录失败
-    COPY_DATA_ERROR = 1677873199
+    COPY_DATA_ERROR = 1677873201
     # 修改目标实例data目录权限失败
-    MODIFY_DATA_DIR_ERROR = 1677873200
+    MODIFY_DATA_DIR_ERROR = 1677873199
     # 生成mongo启动Yaml文件失败
-    PARSE_YAML_FILE_ERROR = 1677873201
+    PARSE_YAML_FILE_ERROR = 1677873200
     # 连接数据库失败
     CONNECT_TO_DB_ERROR = 1677873202
     # 未找到主节点

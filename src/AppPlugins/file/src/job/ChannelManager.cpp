@@ -19,7 +19,7 @@ using namespace FilePlugin;
 size_t DEFAULT_CHANNEL_NUM = 1;
 namespace FilePlugin {
 
-ChannelManager& ChannelManager::getInstance()
+ChannelManager& ChannelManager::GetInstance()
 {
     static ChannelManager instance;
     return instance;
@@ -27,37 +27,55 @@ ChannelManager& ChannelManager::getInstance()
 
 ChannelManager::ChannelManager() = default;
 
-// add subJobId to jobId
-bool ChannelManager::addSubJob(const std::string& jobId, const std::string& subJobId, const std::string& numOfChannels)
+bool ChannelManager::AcceptSubJob(const std::string& jobId, const std::string& subJobId,
+                                  const std::string& numOfChannels)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     size_t limit;
-    stringstream sstream(numOfChannels);
-    sstream >> limit;
+    try {
+        limit = std::stoul(numOfChannels);
+    } catch (const std::exception& e) {
+        WARNLOG("switch string to int for limit channel num failed, err: %s", e.what());
+        limit = DEFAULT_CHANNEL_NUM;
+    } catch (...) {
+        WARNLOG("switch string to int for limit channel num failed, unknown error");
+        limit = DEFAULT_CHANNEL_NUM;
+    }
+ 
+    std::unordered_set<std::string>& subJobs = m_subJobs[jobId]; //  subjob set of jobId
+    size_t currentSize = subJobs.size();
+    if (currentSize < limit) {
+        return true; //  允许
+    }
+    return false; //  拒绝
+}
+
+// add subJobId to jobId
+void ChannelManager::AddSubJob(const std::string& jobId, const std::string& subJobId)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
 
     auto& subJobs = m_subJobs[jobId];//  subjob set of jobId
     size_t currentSize = subJobs.size();
 
     // 检查是否已经存在
     if (subJobs.find(subJobId) != subJobs.end()) {
-        INFOLOG("SubJob ID: %s already exists in Job ID: %s.", subJobId.c_str(), jobId.c_str());
-        return true;// 已存在，不需要添加
+        INFOLOG("SubJob ID: %s already exists in Job ID: %s.", subJobId.c_str(), jobId.c_str());// 已存在，不需要添加
     }
-
-    if (currentSize < limit) {
-        subJobs.insert(subJobId);
-        return true;
-    }
-    return false;
+    subJobs.insert(subJobId);
+    INFOLOG("Insert job to channel map success, jobId: %s, subJobId:%s, Curent size: %d",
+            jobId.c_str(), subJobId.c_str(), subJobs.size());
 }
 
 // 移除subJobId
-void ChannelManager::removeSubJob(const std::string& jobId, const std::string& subJobId)
+void ChannelManager::RemoveSubJob(const std::string& jobId, const std::string& subJobId)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     auto it = m_subJobs.find(jobId);
     if (it != m_subJobs.end()) {
         size_t erasedCount = it->second.erase(subJobId);
+        INFOLOG("Remove job from channel map, jobId: %s, subJobId: %s, Curent size: %d",
+                jobId.c_str(), subJobId.c_str(), it->second.size());
         // 如果子任务集合为空，删除jobId
         if (it->second.empty()) {
             m_subJobs.erase(it);
@@ -66,7 +84,7 @@ void ChannelManager::removeSubJob(const std::string& jobId, const std::string& s
     }
 }
 
-int ChannelManager::getSubJobCount(const std::string& jobId)
+int ChannelManager::GetSubJobCount(const std::string& jobId)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     auto it = m_subJobs.find(jobId);
@@ -76,7 +94,7 @@ int ChannelManager::getSubJobCount(const std::string& jobId)
     return 0; // jobId not found
 }
 
-void ChannelManager::printSubJobs(const std::string& jobId)
+void ChannelManager::PrintSubJobs(const std::string& jobId)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     auto it = m_subJobs.find(jobId);

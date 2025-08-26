@@ -13,13 +13,20 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { BaseModule } from 'app/shared';
+import { ControlFileComponent } from 'app/shared/components/control-file/control-file.component';
 import { ProTableModule } from 'app/shared/components/pro-table';
 import { ResourceFilterModule } from 'app/shared/components/resource-filter/resource-filter.module';
 import { FilesetRestoreComponent } from './fileset-restore.component';
 
 @NgModule({
   declarations: [FilesetRestoreComponent],
-  imports: [CommonModule, BaseModule, ResourceFilterModule, ProTableModule],
+  imports: [
+    CommonModule,
+    BaseModule,
+    ResourceFilterModule,
+    ProTableModule,
+    ControlFileComponent
+  ],
   exports: [FilesetRestoreComponent]
 })
 export class FilesetRestoreModule {}

@@ -46,9 +46,21 @@ LogError()
 # Check disk space
 CheckFreeDiskSpace()
 {
-    # make sure at least 2GB(1024 * 2048) space left
-    FREE_SPACE_MIN=2097152
-    # total 12 times of package size is required
+    sysName=`uname -s`
+    FREE_SPACE_MIN=524288
+    if [ "${sysName}" = "Linux" ]; then
+        if du -sk "${AGENT_INSTALL_PATH}" >/dev/null 2>&1; then
+            FREE_SPACE_MIN=`du -sk "${AGENT_INSTALL_PATH}" | awk '{print $1}'`
+        else
+            FREE_SPACE_MIN=`du -s --block-size=1K "${AGENT_INSTALL_PATH}" | awk '{print $1}'`
+        fi
+    elif [ "${sysName}" = "AIX" ] || [ "${sysName}" = "SunOS" ]; then
+        if du -sk "${AGENT_INSTALL_PATH}" >/dev/null 2>&1; then
+            FREE_SPACE_MIN=`du -sk "${AGENT_INSTALL_PATH}" | awk '{print $1}'`
+        fi
+    fi
+    Log "FREE_SPACE_MIN for rollback is ${FREE_SPACE_MIN}, packagesize is $1"
+    # total 6 times of package size is required
     old_size=`expr $1 \* 4`
     old_log_size=`expr ${FREE_SPACE_MIN} \* 2`
     backup_size=`expr $old_size + $old_log_size`
@@ -62,7 +74,6 @@ CheckFreeDiskSpace()
     if [ "${TESTCFG_BACK_ROLE}" = "${BACKUP_ROLE_SANCLIENT_PLUGIN}" ] ; then
         CHECK_DIR=${DATA_BACKUP_SANCLIENT_HOME}
     fi
-    sysName=`uname -s`
     if [ "${sysName}" = "Linux" ]; then
         FREE_SPACE=`df -k ${CHECK_DIR} | grep -n '' | ${MYAWK} 'END{print $4}'`
     elif [ "${sysName}" = "AIX" ]; then

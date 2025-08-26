@@ -217,6 +217,7 @@ namespace Archive_Test {
         SCANNER_STATUS EnqueueV2(const std::string& directory) override;
         SCANNER_STATUS GetStatus() override;
         ScanStatistics GetStatistics() override;
+        ErrRecorder QueryFailure() override;
     };
 
     ScanTest::ScanTest(const ScanConfig& scanConfig) : Scanner(scanConfig) {};
@@ -244,6 +245,11 @@ namespace Archive_Test {
     ScanStatistics ScanTest::GetStatistics() {
         ScanStatistics scanStats {};
         return scanStats;
+    }
+
+    ErrRecorder ScanTest::QueryFailure() {
+        ErrRecorder errRecorder {};
+        return errRecorder;
     }
 }// namespace archive_test
 

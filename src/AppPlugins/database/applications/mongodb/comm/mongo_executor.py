@@ -40,7 +40,7 @@ def parse_config_bool(item):
         try:
             return item.strip().lower() == "true"
         except AttributeError:
-            LOGGER.error("Parse config: %s failed, raise AttributeError.", item)
+            LOGGER.error(f"Parse config: {item} failed, raise AttributeError.")
             return False
     return False
 
@@ -182,7 +182,7 @@ class DB:
         try:
             status = json.loads(new_lines_str)
         except Exception as e:
-            LOGGER.error("Bson to json failed! msg: (%s), type : %s", e, type(e))
+            LOGGER.error(f"Bson to json failed! msg: ({e}), type: {type(e)}.")
             status = {}
         return status
 
@@ -210,22 +210,17 @@ class DB:
         LOGGER.info(f"mongodb version: {version}")
         if compare_version(version):
             try:
-                LOGGER.debug(
-                    "Getting MongoDB connection to %s (replicaSet=%s, readPreference=%s, readPreferenceTags=%s)",
-                    self.uri,
-                    self.replset,
-                    self.read_pref,
-                    self.do_rp_tags,
-                )
+                LOGGER.debug(f"Getting MongoDB connection to {self.uri} (replicaSet={self.replset}, "
+                             f"readPreference={self.read_pref}, readPreferenceTags={self.do_rp_tags})")
                 conn = MongoClient(**self.client_opts())
                 if self.do_connect:
                     conn['admin'].command({"ping": 1})
             except (ConfigurationError, ConnectionFailure, ServerSelectionTimeoutError) as ex:
-                LOGGER.error("Ip, port, network or server shut down when connect to %s! Error: %s", self.uri, ex)
+                LOGGER.error(f"Ip, port, network or server shut down when connect to {self.uri}! Error: {ex}.")
                 raise DBConnectionError(ex) from ex
             except OperationFailure as ex:
                 if ex.code == MongodbErrorCode.AUTH_ERROR.value:
-                    LOGGER.error("Authentication error when connect to %s, Error: %s", self.uri, ex)
+                    LOGGER.error(f"Authentication error when connect to {self.uri}, Error: {ex}.")
                     raise DBAuthenticationError(ex) from ex
                 raise DBConnectionError(ex) from ex
         else:
@@ -295,7 +290,7 @@ class DB:
                 status = self._conn['admin'].command(admin_command)
             except OperationFailure as e:
                 if not quiet:
-                    LOGGER.error("Error running admin command '%s': %s", admin_command, e)
+                    LOGGER.error(f"Error running admin command '{admin_command}': {e}.")
                 if e.code == MongodbErrorCode.NOT_AUTHORIZED_ERROR.value:
                     raise DBAuthorizedError(
                         "Not authorized on admin to execute command '%s': %s" % (admin_command, e)) from e
@@ -322,14 +317,14 @@ class DB:
         try:
             self.admin_command({'shutdown': 1, 'force': 'true'})
         except AutoReconnect as ex:
-            LOGGER.debug("Shut down mongo server success! msg: %s.", ex)
+            LOGGER.debug(f"Shut down mongo server success! msg: {ex}.")
 
     def initiate_cluster(self, param):
         try:
             self.admin_command({'replSetInitiate': param})
         except Exception as e:
-            LOGGER.error("ReplSetInitiate server failed! msg: (%s), type : %s", e, type(e))
-            raise Error("Unable to init cluster server! Error: %s" % e) from e
+            LOGGER.error(f"ReplSetInitiate server failed! msg: ({e}), type: {type(e)}.")
+            raise Error(f"Unable to init cluster server! Error: {e}") from e
 
     def is_mongos(self):
         return self._conn.is_mongos
@@ -356,7 +351,7 @@ class DB:
 
     def close(self):
         if self._conn:
-            LOGGER.debug("Closing connection to: %s", self.uri)
+            LOGGER.debug(f"Closing connection to: {self.uri}.")
             self._conn.close()
 
     def clean(self):
@@ -390,7 +385,7 @@ class DB:
             else:
                 LOGGER.info("Balancer stopped success.")
                 return True
-        err_msg = "Could not stop balancer %s!" % self.uri
+        err_msg = f"Could not stop balancer {self.uri}!"
         LOGGER.error(err_msg)
         return False
 
@@ -400,8 +395,8 @@ class DB:
         try:
             self._conn.drop_database('local')
         except Exception as e:
-            LOGGER.error("Unable to drop local database! Error: %s, type : %s", e, type(e))
-            raise Error("Unable to drop local database! Error: %s" % e) from e
+            LOGGER.error(f"Unable to drop local database! Error: {e}, type: {type(e)}.")
+            raise Error(f"Unable to drop local database! Error: {e}.") from e
 
     def get_oplog(self):
         if not self._conn:

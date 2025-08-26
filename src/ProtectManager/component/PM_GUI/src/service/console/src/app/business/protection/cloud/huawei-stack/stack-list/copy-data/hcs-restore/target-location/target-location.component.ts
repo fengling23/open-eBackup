@@ -24,7 +24,8 @@ import {
   CookieService,
   ClientManagerApiService,
   MultiCluster,
-  filterVersion
+  filterVersion,
+  getAgentEndpoint
 } from 'app/shared';
 import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
@@ -618,8 +619,12 @@ export class TargetLocationComponent implements OnInit {
       params => this.clientManagerApiService.queryAgentListInfoUsingGET(params),
       resource => {
         const hostArray = [];
-        // 多集群场景下HCS的注册 保护 恢复场景 过滤内置代理主机
-        if (MultiCluster.isMulti) {
+        // 多集群场景下HCS的注册 保护 恢复场景 过滤内置代理主机，E1000和E6000去掉内置代理
+        if (
+          MultiCluster.isMulti ||
+          this.appUtilsService.isDecouple ||
+          this.appUtilsService.isDistributed
+        ) {
           resource = reject(
             resource,
             item =>
@@ -631,7 +636,7 @@ export class TargetLocationComponent implements OnInit {
             ...item,
             key: item.uuid,
             value: item.uuid,
-            label: `${item.name}(${item.endpoint})`,
+            label: `${item.name}(${getAgentEndpoint(item)})`,
             isLeaf: true
           });
         });

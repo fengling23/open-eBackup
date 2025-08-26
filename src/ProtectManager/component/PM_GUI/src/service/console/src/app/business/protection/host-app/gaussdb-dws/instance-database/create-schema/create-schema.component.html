@@ -141,7 +141,7 @@
                     [lvColorState]="true"
                     lv-popover
                     [lvPopoverContent]="nameFilterTpl"
-                    lvPopoverTheme="light"
+
                     lvPopoverPosition="bottom"
                     lvPopoverTrigger="click"
                     [ngClass]="{ active: !!queryTableName }"
@@ -260,7 +260,7 @@
                   <span>{{ item?.name | nil }}</span>
                   <i
                     lv-icon="lv-icon-close"
-                    lvTooltipTheme="light"
+
                     lvColorState="true"
                     (click)="removeSingle(item)"
                   ></i>

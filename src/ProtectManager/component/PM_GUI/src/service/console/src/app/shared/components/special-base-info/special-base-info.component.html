@@ -33,7 +33,7 @@
           <lv-form-item *ngFor="let item of column">
             <lv-form-label class="summary-info-label">{{item.label}}</lv-form-label>
             <lv-form-control class="summary-info-item">
-              <span lv-overflow lvTooltipTheme="light" class="name-overflow" *ngIf="
+              <span lv-overflow  class="name-overflow" *ngIf="
                   'link_status' !== item.key &&
                   'sla_policy' !== item.key &&
                   'sla_compliance' !== item.key &&
@@ -65,7 +65,7 @@
               </span>
               <span *ngIf="'sla_policy' === item.key">
                 <ng-container *ngIf="item.content; else slaTemplate">
-                  <span lv-overflow lvTooltipTheme="light" class="sla-overflow">
+                  <span lv-overflow  class="sla-overflow">
                     <sla-type [name]="item.content"></sla-type>
                   </span>
                 </ng-container>

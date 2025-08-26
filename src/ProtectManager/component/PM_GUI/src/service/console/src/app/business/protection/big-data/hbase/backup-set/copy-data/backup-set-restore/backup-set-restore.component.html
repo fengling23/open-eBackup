@@ -46,7 +46,7 @@
             <lv-form-label lvRequired>
                 {{'protection_temporary_path_label' | i18n}}
                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_temporary_path_tip_label' | i18n}}"
-                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                     class="configform-constraint" lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="directoryErrorTip">
                 <input lv-input formControlName='temporary_directory' />
@@ -91,7 +91,7 @@
             <lv-form-label>
                 {{'protection_vmware_capacity_threshold_label' | i18n}}
                 <i lv-icon="aui-icon-help" [lv-tooltip]="capacityThresholdToolTip"
-                   lvTooltipPosition="rightTop" lvTooltipTheme="light" class="configform-constraint"
+                   lvTooltipPosition="rightTop"  class="configform-constraint"
                    lvColorState='true'></i>
             </lv-form-label>
             <lv-form-control [lvErrorTip]="capacityThresholdErrorTip">

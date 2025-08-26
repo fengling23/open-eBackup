@@ -38,7 +38,8 @@ import {
   ProtectedEnvironmentApiService,
   ProtectedResourceApiService,
   ResourceType,
-  RouterUrl
+  RouterUrl,
+  getAgentEndpoint
 } from 'app/shared';
 import { ProButton } from 'app/shared/components/pro-button/interface';
 import { TableCols, TableConfig } from 'app/shared/components/pro-table';
@@ -475,7 +476,7 @@ export class RegisterHuaWeiStackComponent implements OnInit {
             ...item,
             key: item.uuid,
             value: item.uuid,
-            label: `${item.name}(${item.endpoint})`,
+            label: `${item.name}(${getAgentEndpoint(item)})`,
             isLeaf: true
           });
         });

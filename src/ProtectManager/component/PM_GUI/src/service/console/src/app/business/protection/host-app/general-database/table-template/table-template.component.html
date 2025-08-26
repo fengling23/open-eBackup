@@ -53,18 +53,28 @@
 </ng-template>
 
 <ng-template #deployTypeTpl let-item>
-  <span>{{ item.deployType | textMap:'generalDbClusterType' }}</span>
+  <span>{{ item.deployType | textMap: 'generalDbClusterType' }}</span>
 </ng-template>
 
 <ng-template #resourceTagTpl let-item>
   <ng-container *ngIf="item?.labelList?.length; else emptyTpl">
-      <lv-tag [ngModel]="item?.showLabelList" [lv-tooltip]="TagTpl"></lv-tag>
-      <ng-template #TagTpl>
-          <lv-tag [ngModel]="item?.hoverLabelList"></lv-tag>
-      </ng-template>
+    <lv-tag [ngModel]="item?.showLabelList" [lv-tooltip]="TagTpl"></lv-tag>
+    <ng-template #TagTpl>
+      <lv-tag [ngModel]="item?.hoverLabelList"></lv-tag>
+    </ng-template>
   </ng-container>
 </ng-template>
 
 <ng-template #emptyTpl>
   --
+</ng-template>
+
+<ng-template #userHelpTpl>
+  <i
+    lv-icon="aui-icon-help"
+    lv-tooltip="{{ 'common_owned_user_help_label' | i18n }}"
+
+    class="custom-icon"
+    lvColorState="true"
+  ></i>
 </ng-template>

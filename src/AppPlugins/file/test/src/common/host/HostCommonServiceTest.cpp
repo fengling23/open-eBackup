@@ -88,43 +88,6 @@ TEST_F(HostCommonServiceTest, SerializeBackupStats)
     EXPECT_EQ(backupStatistic.noOfDirToBackup, backupStats.noOfDirToBackup);
 }
 
-
-/*
- * 用例名称:CalcuSumStructBackupStatistic
- * 前置条件：
- * check点：结构体信息求和
- */
-TEST_F(HostCommonServiceTest, CalcuSumStructBackupStatistic)
-{
-
-    BackupStatistic A_backupStatistic, B_backupStatistic;
-    A_backupStatistic.noOfDirToBackup = 1;
-    B_backupStatistic.noOfDirToBackup = 2;
-
-    BackupStatistic ret = hostCommonServiceImp.CalcuSumStructBackupStatistic(A_backupStatistic, B_backupStatistic);
-
-    EXPECT_EQ(ret.noOfDirToBackup, 3);
-}
-
-
-/*
- * 用例名称:CalcuAddedBackupStatistic
- * 前置条件：
- * check点：结构体数据相加
- */
-TEST_F(HostCommonServiceTest, CalcuAddedBackupStatistic)
-{
-
-    BackupStatistic A_backupStatistic, B_backupStatistic;
-    A_backupStatistic.noOfDirToBackup = 2;
-    B_backupStatistic.noOfDirToBackup = 1;
-
-    BackupStatistic ret = hostCommonServiceImp.CalcuAddedBackupStatistic(A_backupStatistic, B_backupStatistic);
-
-    EXPECT_EQ(ret.noOfDirToBackup, 1);
-}
-
-
 /*
  * 用例名称:GetIncBackupStats
  * 前置条件：

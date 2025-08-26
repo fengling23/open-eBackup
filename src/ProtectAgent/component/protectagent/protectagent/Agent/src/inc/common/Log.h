@@ -182,6 +182,7 @@ public:
     mp_void OpenLogCache();
     // 关闭日志缓存
     mp_int32 CloseLogCache();
+    mp_void SetlogRotateValue(bool flag);
     mp_void GetLogCfgInfo();
     mp_void LoadLogCfg();
     mp_void ReadLevelAndCount();
@@ -252,6 +253,8 @@ private:
     std::atomic<bool> m_stopFlag { false };
     // 日志配置信息读取线程停止条件变量互斥锁
     std::mutex m_logCfgThreadCVLock;
+    // 日志转储开关
+    bool m_logRotateFlag{ true };
 
     mp_int32 MkHead(mp_int32 iLevel, mp_char pszHeadBuf[], mp_int32 iBufLen);
     mp_int32 HandleEachLogFile(const mp_string& OldLogNameStr, const mp_string& NewLogNameStr, mp_int32 LogNum,

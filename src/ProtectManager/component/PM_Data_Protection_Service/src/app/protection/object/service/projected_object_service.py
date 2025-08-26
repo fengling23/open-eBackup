@@ -1236,7 +1236,7 @@ class ProtectedObjectService(object):
         return backup_job_ids
 
     @staticmethod
-    def sync_sla_info_change(session: Session, sla_id: str):
+    def sync_sla_info_change(session: Session, sla_id: str, policy_ids: str):
         """
         sla信息变更时，绑定了该SLA的保护对象及调度策略需要刷新
         1. 查询SLA绑定的所有保护对象
@@ -1265,7 +1265,8 @@ class ProtectedObjectService(object):
             policy_obj_dict = {}
             for projected_object in grouped_obj:
                 # 找到需要删除的schedule_id
-                ProtectedObjectService.update_single_obj(need_delete_schedule, projected_object, sla, policy_obj_dict)
+                ProtectedObjectService.update_single_obj(need_delete_schedule, projected_object, sla, policy_obj_dict,
+                                                         policy_ids)
             # 不同topic、policy单独生成模板发给PM,减少数据量
             for policy in sla.get("policy_list"):
                 if not filter_sla_policy(sla, policy):
@@ -1284,9 +1285,14 @@ class ProtectedObjectService(object):
         }
 
     @staticmethod
-    def update_single_obj(need_delete_schedule, projected_object, sla, policy_obj_dict: dict):
+    def update_single_obj(need_delete_schedule, projected_object, sla, policy_obj_dict: dict, policy_ids: str):
         old_policy_schedule_id = {task.policy_id: task.schedule_id for task in projected_object.task_list}
-        new_policy_ids = {policy.get("uuid") for policy in sla.get("policy_list") if filter_sla_policy(sla, policy)}
+        policy_list = [policy for policy in sla.get("policy_list") if filter_sla_policy(sla, policy)]
+        new_policy_ids = {policy.get("uuid") for policy in policy_list}
+        policy_id_list = json.loads(policy_ids)
+        # 根据策略里面的调度类型为每月最后一天，且策略id相同；将策略id加到need_delete_schedule_ids
+        ProtectedObjectService.fill_need_del_schedule_from_old(need_delete_schedule, old_policy_schedule_id,
+                                                               policy_id_list, policy_list)
         need_delete_schedule_ids = [
             old_policy_schedule_id.get(policy_id)
             for policy_id in old_policy_schedule_id.keys()
@@ -1310,7 +1316,7 @@ class ProtectedObjectService(object):
 
         log.info(
             f"Change sla, old policy ids: {old_policy_schedule_id}, new policy ids: {new_policy_ids}, need delete "
-            f"schedule ids: {need_delete_schedule_ids}.")
+            f"schedule ids: {need_delete_schedule_ids}, need_delete_schedule:{need_delete_schedule}.")
         need_delete_schedule.extend(need_delete_schedule_ids)
         task_list = build_new_task_list(projected_object, old_policy_schedule_id, sla, policy_obj_dict)
         projected_object.task_list = task_list
@@ -1318,6 +1324,20 @@ class ProtectedObjectService(object):
         projected_object.sla_name = sla.get("name")
         if is_need_generate_new_chain_id(ResourceSubTypeEnum(projected_object.sub_type)):
             projected_object.chain_id = str(uuid.uuid4())
+
+    @staticmethod
+    def fill_need_del_schedule_from_old(need_delete_schedule, old_policy_schedule_id, policy_id_list, policy_list):
+        for policy_id in old_policy_schedule_id.keys():
+            if policy_id in policy_id_list:
+                need_delete_schedule.append(old_policy_schedule_id.get(policy_id))
+        for policy in policy_list:
+            schedule = policy.get("schedule", {})
+            trigger = schedule.get("trigger", 1)
+            days_of_month = schedule.get("days_of_month", "-1")
+            is_last_day_of_month = (trigger == TriggerEnum.customize_interval.value
+                                    and days_of_month == MonthDayEnum.last_day_of_each_month.value)
+            if is_last_day_of_month and policy.get("uuid") in old_policy_schedule_id:
+                need_delete_schedule.append(old_policy_schedule_id.get(policy.get("uuid")))
 
     @staticmethod
     def update_compliance(session: Session, resource_id: str, compliance: bool):

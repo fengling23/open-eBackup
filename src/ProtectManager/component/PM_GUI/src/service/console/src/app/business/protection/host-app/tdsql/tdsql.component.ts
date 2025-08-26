@@ -43,11 +43,14 @@ export class TdsqlComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'mysql_version',
         'sla_name',
         'sla_compliance',
         'protectionStatus',
+        'authorizedUser',
         'operation'
       ],
       tableOpts: [
@@ -61,6 +64,7 @@ export class TdsqlComponent implements OnInit, OnDestroy {
         'manualBackup',
         'connectivityTest',
         'modify',
+        'modifyUser',
         'deleteResource'
       ]
     };
@@ -69,8 +73,7 @@ export class TdsqlComponent implements OnInit, OnDestroy {
       tableCols: ['uuid', 'name', 'linkStatus', 'authorizedUser', 'operation'],
       tableOpts: [
         'register',
-        'resourceAuth',
-        'resourceReclaiming',
+        'modifyUser',
         'connectivityTest',
         'modify',
         'deleteResource'

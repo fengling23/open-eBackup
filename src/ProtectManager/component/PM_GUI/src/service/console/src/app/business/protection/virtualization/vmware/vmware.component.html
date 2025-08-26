@@ -99,6 +99,12 @@
                 <span [ngClass]="{'tree-node-offline': item.rootNodeLinkStatus === 0}">{{item.label}}</span>
             </div>
         </lv-group>
-        <lv-group></lv-group>
+        <ng-container *ngIf="item.type === ResourceType.VSPHERE && item.authorized_user; else elseTemplate">
+            <i lv-icon="aui-fc-auth-user" lvTooltipPosition="right"
+                lv-tooltip="{{'common_new_assigned_label' | i18n: [item.authorized_user]}}"></i>
+        </ng-container>
+        <ng-template #elseTemplate>
+            <lv-group></lv-group>
+        </ng-template>
     </lv-group>
 </ng-template>

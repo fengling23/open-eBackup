@@ -395,7 +395,8 @@ class CopyExpireThreadWrap:
 
     def start_copy_expire_thread(self):
         log.info("Start copy expire thread.")
-        self.copy_expire_thread = threading.Thread(target=handle_expired_copy, name=f"expired-copy-handle-thread")
+        self.copy_expire_thread = threading.Thread(target=handle_expired_copy,
+                                                   name=f"expired-copy-handle-thread_{int(time.time())}")
         self.copy_expire_thread.start()
 
     def check_copy_expire_thread(self):

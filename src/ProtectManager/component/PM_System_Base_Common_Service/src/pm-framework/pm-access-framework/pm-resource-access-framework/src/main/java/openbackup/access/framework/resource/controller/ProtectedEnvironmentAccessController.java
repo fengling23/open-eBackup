@@ -259,7 +259,8 @@ public class ProtectedEnvironmentAccessController {
         }
         mergeAuth(environment, environmentDto);
         ResourceUtil.supplySourceTypeWhenUuidNull(environment, ResourceConstants.SOURCE_TYPE_REGISTER);
-        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_ENV_LOCK, environment);
+        String lockKey = distributedLockService.getResourceLockKey(ResourceConstants.UPDATE_ENV_LOCK,
+                environment.getUuid());
         distributedLockService.tryLockAndRun(lockKey, environment, environmentService::updateEnvironment);
     }
 

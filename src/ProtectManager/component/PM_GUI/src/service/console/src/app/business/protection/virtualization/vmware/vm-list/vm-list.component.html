@@ -56,7 +56,7 @@
                             </div>
                             <div lvCustom *ngIf="col.key === 'resource_group_name'" class="resource-sla-help">
                                 <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_vmware_group_help_label' | i18n}}"
-                                    lvTooltipTheme="light" class="configform-constraint" lvColorState='true'></i>
+                                     class="configform-constraint" lvColorState='true'></i>
                             </div>
                             <div lvCustom *ngIf="col.key === 'sla_compliance'" class="resource-sla-help">
                                 <aui-sla-compliance-tooltip margin="true"></aui-sla-compliance-tooltip>
@@ -97,7 +97,7 @@
                 </th>
                 <th width='16px' style="padding: 0;" lvResizable="false" [lvRight]="tdAlign">
                     <i lv-icon='lv-icon-col-setting' #colPopover='lvPopover' lv-popover lvPopoverPosition='bottomRight'
-                        [lvPopoverContent]='colSelectTp' lvPopoverTheme='light' lvPopoverTrigger='click'
+                        [lvPopoverContent]='colSelectTp'  lvPopoverTrigger='click'
                         style="cursor: pointer;">
                     </i>
                 </th>

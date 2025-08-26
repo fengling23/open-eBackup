@@ -15,6 +15,7 @@ from threading import Thread, Event
 
 from app.base.db_base import database
 from app.common import toolkit
+from app.common.clients.resource_client import ResourceClient
 from app.common.clients.scheduler_client import SchedulerClient
 from app.common.enums.job_enum import JobLogLevel, JobType, JobStatus
 from app.common.enums.resource_enum import ResourceSubTypeEnum
@@ -23,6 +24,8 @@ from app.common.exception.common_error_codes import CommonErrorCodes
 from app.common.exception.unified_exception import EmeiStorBizException
 from app.common.logger import get_logger
 from app.common.toolkit import query_job_list, JobMessage
+from app.resource.client.system_base import text_decrypt
+from app.resource.common.constants import VMWareCertConstants, VMWareScanConstants
 from app.resource.discovery.plugin_factory import plugin_factory
 from app.resource.kafka.topics import RESCAN_ENVIRONMENT
 from app.resource.models.resource_models import ResourceTable, EnvironmentTable
@@ -143,13 +146,16 @@ class DiscoveryManager:
 
     @staticmethod
     def fill_env_param(env_params: ScanEnvSchema, env_res):
-        if env_res.cert_name:
+        if env_res.get(VMWareScanConstants.EXTEND_INFO, {}).get(VMWareCertConstants.CERT_NAME, ''):
             env_params.verify_cert = 1
         if env_params.sub_type in [ResourceSubTypeEnum.vCenter.value, ResourceSubTypeEnum.ESXi.value,
                                    ResourceSubTypeEnum.ESX.value]:
             env_params.sub_type = ResourceSubTypeEnum.VMware.value
+        env_params.user_name = env_res.get(VMWareScanConstants.USER_NAME, '')
+        env_params.sub_type = env_res.get(VMWareScanConstants.SUB_TYPE, '')
+        env_params.user_id = env_res.get(VMWareScanConstants.USER_ID, '')
         # 扫描会更新定时调度
-        env_params.rescan_interval_in_sec = env_res.scan_interval
+        env_params.rescan_interval_in_sec = env_res.get(VMWareScanConstants.SCAN_INTERVAL)
 
     @staticmethod
     def check_scan_task_is_running(env_id):
@@ -255,7 +261,7 @@ class DiscoveryManager:
             if result:
                 update_schedule_task(result)
         except Exception as ex:
-            log.error(f'Fail external call, Exception - {ex}')
+            log.exception(f'Fail external call, Exception - {ex}')
             if isinstance(ex, EmeiStorBizException):
                 raise ex
             else:
@@ -323,10 +329,14 @@ class DiscoveryManager:
         self._close_job(request_id, request_id, JobStatus.FAIL)
 
     def build_manual_scan_param(self, env_id: str, job_id):
-        env_res = resource_service.query_resource_by_id(env_id)
+        env_res = ResourceClient.query_v2_resource(env_id)
         if env_res is None:
             raise EmeiStorBizException(error=CommonErrorCodes.OBJ_NOT_EXIST, parameters=[])
-        env_params = ScanEnvSchema.parse_obj(env_res.dict())
+        env_params = ScanEnvSchema.parse_obj(env_res)
+        env_params.extend_context = env_res.get(VMWareScanConstants.EXTEND_INFO, {})
+        certification = env_params.extend_context.get(VMWareCertConstants.CERTIFICATION)
+        certification = text_decrypt(certification)
+        env_params.extend_context.update({VMWareCertConstants.CERTIFICATION:certification})
         env_params.job_id = job_id
         self.fill_env_param(env_params, env_res)
         return env_params

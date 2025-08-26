@@ -25,7 +25,14 @@ set DS_REPAIR_MODE=DsRepair
 
 set USAGE= Usage: "agent_start" or "agent_start rdagent" or "agent_start monitor" or "agent_start nginx" or "agent_start provider"
 
-call :checkServiceUser
+rem windows2008: rdagent service user is rdadmin
+set WIN_RELEASE_VERSION=
+for /f "delims=" %%i in ('"!AGENT_BIN_PATH!xmlcfg.exe" read System win_version') do (set WIN_RELEASE_VERSION=%%i)
+
+if "!WIN_RELEASE_VERSION!" == "6.1" (
+    call :Log "windows version is !WIN_RELEASE_VERSION!, need to check service."
+    call :checkServiceUser
+)
 
 if not "%2" == "" goto other
 if "%1" == "nginx" goto startnginx
@@ -42,7 +49,7 @@ exit /b 0
 
 :checkServiceUser
     set USER_NAME=
-    for /f "tokens=2 delims='='" %%a in ('wmic service where "name='%NGINX_SERVICE_NAME%'" get startname /value') do (
+    for /f "tokens=2 delims='='" %%a in ('wmic service where "name='%AGENT_SERVICE_NAME%'" get startname /value') do (
         set USER_NAME=%%a
     )
     set USER_NAME=%USER_NAME:.\=%
@@ -53,20 +60,16 @@ exit /b 0
         if "!STATUS!" == "%DS_REPAIR_MODE%" (
             call "%AGENT_BIN_PATH%\agent_stop.bat" %AGENT_SERVICE_NAME%
             call "%AGENT_BIN_PATH%\agent_start.bat" %AGENT_SERVICE_NAME%
-            call "%AGENT_BIN_PATH%\agent_stop.bat" %NGINX_SERVICE_NAME% 
-            call "%AGENT_BIN_PATH%\agent_start.bat" %NGINX_SERVICE_NAME%
         )
     ) else (
         if "!STATUS!" == ""  (
             call "%AGENT_BIN_PATH%\agent_stop.bat" %AGENT_SERVICE_NAME%
             call "%AGENT_BIN_PATH%\agent_start.bat" %AGENT_SERVICE_NAME%
-            call "%AGENT_BIN_PATH%\agent_stop.bat" %NGINX_SERVICE_NAME%
-            call "%AGENT_BIN_PATH%\agent_start.bat" %NGINX_SERVICE_NAME%
         ) else (
-            for /f "delims=" %%i in ('2^>nul sc query !NGINX_SERVICE_NAME! ^| find "RUNNING"') do (set SERVICE_CHECK=%%i)
+            for /f "delims=" %%i in ('2^>nul sc query !AGENT_SERVICE_NAME! ^| find "RUNNING"') do (set SERVICE_CHECK=%%i)
             if "!SERVICE_CHECK!" == "" (
-                call :Log "Nginx start!"
-                call "%AGENT_BIN_PATH%\agent_start.bat" %NGINX_SERVICE_NAME%
+                call :Log "RdAgent start!"
+                call "%AGENT_BIN_PATH%\agent_start.bat" %AGENT_SERVICE_NAME%
             ) 
         )
     )

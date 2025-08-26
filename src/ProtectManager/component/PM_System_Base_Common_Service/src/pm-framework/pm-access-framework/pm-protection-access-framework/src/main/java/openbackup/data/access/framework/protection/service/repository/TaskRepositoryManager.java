@@ -115,7 +115,7 @@ public class TaskRepositoryManager {
         }
         BackupClusterVo clusterStorage = backupStorageApi.getClusterStorage(storageId, clusterIdList.get(0));
         Map<String, Object> extendInfo = Optional.ofNullable(storageRepository.getExtendInfo()).orElse(new HashMap<>());
-        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityLimitExceeded(clusterStorage));
+        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityWarningQuotaLimitExceeded(clusterStorage));
         storageRepository.setExtendInfo(extendInfo);
     }
 
@@ -271,13 +271,13 @@ public class TaskRepositoryManager {
         newRepository.setLocalCluster(clusterNativeApi.getCurrentEsn().equals(storageEsn));
         BackupClusterVo clusterStorage = backupStorageApi.getClusterStorage(storageId, clusterId);
         Map<String, Object> extendInfo = new HashMap<>();
-        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityLimitExceeded(clusterStorage));
+        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityWarningQuotaLimitExceeded(clusterStorage));
         newRepository.setRole(RepositoryRoleEnum.SLAVE_ROLE.getRoleType());
         extendInfo.put(StorageRepository.REPOSITORIES_KEY_ENS, storageEsn);
         return buildRepositoryAuthInfo(clusterDetailInfo, newRepository, extendInfo);
     }
 
-    private boolean capacityLimitExceeded(BackupClusterVo clusterStorage) {
+    private boolean capacityWarningQuotaLimitExceeded(BackupClusterVo clusterStorage) {
         int availableCapacityRatio = clusterStorage.getAvailableCapacityRatio();
         BigDecimal count = clusterStorage.getUsedCapacity().multiply(BigDecimal.valueOf(PERCENTAGE))
                 .divide(clusterStorage.getCapacity(), RoundingMode.HALF_UP);
@@ -338,7 +338,7 @@ public class TaskRepositoryManager {
         newRepository.setLocal(isLocal);
         newRepository.setId(clusterStorage.getStorageEsn());
         Map<String, Object> extendInfo = new HashMap<>();
-        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityLimitExceeded(clusterStorage));
+        extendInfo.put(StorageRepository.CAPACITY_AVAILABLE, capacityWarningQuotaLimitExceeded(clusterStorage));
         newRepository.setRole(RepositoryRoleEnum.SLAVE_ROLE.getRoleType());
         extendInfo.put(StorageRepository.REPOSITORIES_KEY_ENS, clusterStorage.getStorageEsn());
         ClusterDetailInfo clusterDetailInfo = clusterDetailInfos.get(0);

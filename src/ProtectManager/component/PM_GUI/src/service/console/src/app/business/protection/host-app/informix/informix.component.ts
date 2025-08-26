@@ -52,8 +52,7 @@ export class InformixComponent implements OnInit, OnDestroy {
       ],
       tableOpts: [
         'register',
-        'resourceAuth',
-        'resourceReclaiming',
+        'modifyUser',
         'connectivityTest',
         'modify',
         'deleteResource'
@@ -67,12 +66,15 @@ export class InformixComponent implements OnInit, OnDestroy {
         'uuid',
         'name',
         'linkStatus',
+        'customAgentId',
+        'customAgentName',
         'environmentName',
         'databaseType',
         'version',
         'sla_name',
         'sla_compliance',
         'protectionStatus',
+        'authorizedUser',
         'operation'
       ],
       tableOpts: [
@@ -85,6 +87,7 @@ export class InformixComponent implements OnInit, OnDestroy {
         'recovery',
         'manualBackup',
         'connectivityTest',
+        'modifyUser',
         'modify',
         'deleteResource'
       ],

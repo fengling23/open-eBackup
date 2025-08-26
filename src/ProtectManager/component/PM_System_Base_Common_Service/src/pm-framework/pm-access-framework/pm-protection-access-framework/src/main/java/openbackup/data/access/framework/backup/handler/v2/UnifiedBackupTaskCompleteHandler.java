@@ -19,6 +19,7 @@ import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableSet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.google.common.collect.Lists;
@@ -50,6 +51,7 @@ import openbackup.data.access.framework.protection.service.quota.UserQuotaManage
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
 import openbackup.data.protection.access.provider.sdk.backup.NextBackupChangeCauseEnum;
 import openbackup.data.protection.access.provider.sdk.backup.NextBackupModifyReq;
+import openbackup.data.protection.access.provider.sdk.backup.PredefineBackupParameters;
 import openbackup.data.protection.access.provider.sdk.backup.ProtectedObject;
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.backup.v2.PostBackupTask;
@@ -318,7 +320,7 @@ public class UnifiedBackupTaskCompleteHandler extends UnifiedTaskCompleteHandler
         if (!VerifyUtil.isEmpty(dmeCopyInfo.getExtendInfo())) {
             properties.putAll(dmeCopyInfo.getExtendInfo());
         }
-
+        setDataTurboOn(properties, context);
         // 增加保护对象额外参数
         selectFieldsAndSetProperties(properties, dmeCopyInfo.getProtectObject());
         log.debug("Retrieve copy type from dme: {}", dmeCopyInfo.getType());
@@ -540,6 +542,20 @@ public class UnifiedBackupTaskCompleteHandler extends UnifiedTaskCompleteHandler
             log.debug("Add protect object extend info:{}", extendInfoParam);
             properties.put(extendInfoParam, protectObject.getExtendInfo().get(extendInfoParam));
         }
+    }
+
+    private void setDataTurboOn(Map<String, Object> properties, Map<String, String> context) {
+        PolicyBo policyBo = JSONObject.fromObject(context.get("policy")).toBean(PolicyBo.class);
+        if (policyBo == null) {
+            return;
+        }
+
+        boolean dataTurboOn = Optional.ofNullable(policyBo.getExtParameters())
+            .map(ext -> ext.get(PredefineBackupParameters.SOURCE_DEDUPLICATION.getKey()))
+            .map(JsonNode::asBoolean)
+            .orElse(Boolean.FALSE);
+
+        properties.put(CopyPropertiesKeyConstant.KEY_DATA_TURBO_ON, dataTurboOn);
     }
 
     private void postProcess(Map<String, String> backupContext, ProviderJobStatusEnum jobStatus, CopyInfo copyInfo) {

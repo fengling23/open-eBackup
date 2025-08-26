@@ -29,6 +29,6 @@ class ReplSetRestore(MetaRestore):
         nodes = self.param.get_all_instances_dic_info()
         result = self.snapshot_restore.gen_replset_sub_job(nodes, jobs)
         if not result:
-            LOGGER.error("Gen replset sub job failed, result is false, job id: %s", self.job_id)
+            LOGGER.error(f"Gen replset sub job failed, result is false, job id: {self.job_id}.")
             return []
         return jobs

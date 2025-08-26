@@ -12,6 +12,9 @@
 */
 package openbackup.openstack.protection.access.constant;
 
+import openbackup.system.base.common.enums.PMModuleEnum;
+import openbackup.system.base.util.VariableParameterUtil;
+
 /**
  * OpenStack常量类
  *
@@ -260,12 +263,12 @@ public class OpenstackConstant {
     /**
      * openstack最大平台数
      */
-    public static final int MAX_OPENSTACK_COUNT = 8;
+    public static final int MAX_OPENSTACK_COUNT;
 
     /**
      * openstack最大域名数
      */
-    public static final int MAX_DOMAIN_COUNT = 256;
+    public static final int MAX_DOMAIN_COUNT;
 
     /**
      * 本地存储esn
@@ -336,4 +339,11 @@ public class OpenstackConstant {
      * appLabel Type OpenStack
      */
     public static final String APPLABEL_OPENSTACK = "\"appLabel\":\"OpenStack\"";
+
+    static {
+        MAX_OPENSTACK_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "MAX_OPENSTACK_COUNT", 8);
+        MAX_DOMAIN_COUNT = VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.OPENSTACK_PLUGIN,
+            "MAX_DOMAIN_COUNT", 256);
+    }
 }

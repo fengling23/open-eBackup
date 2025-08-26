@@ -33,6 +33,7 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.cluster.model.StorageUnitVo;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -72,6 +73,8 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
     private static final String OLD_LOCATION = "O";
 
     private static final String DEFAULT_STORAGE_POOL = "0";
+
+    private static final String UNKNOWN = "unknown";
 
     @Autowired
     private CopyRestApi copyRestApi;
@@ -225,7 +228,7 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
         if (!Strings.isEmpty(copyOsType)) {
             return copyOsType;
         }
-        throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "not get current os type");
+        return UNKNOWN;
     }
 
     private void checkOs(RestoreObject restoreObject) {
@@ -237,11 +240,12 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
         // 新位置恢复检查,副本虚拟机资源和目标资源操作系统是否一致
         Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId());
         String currentOsType = obtainCurrentProtectedResourceOsType(copy);
+        currentOsType = VerifyUtil.isEmpty(currentOsType) ? UNKNOWN : currentOsType;
         ProtectedResource targetResource = obtainProtectedResource(restoreObject.getTarget().getEnvId());
         String targetOsType = targetResource.getExtendInfo().get("os_type");
         log.info("FLR restore osType check. currentOsType:{}, targetOsType:{}, request id:{}",
                 currentOsType, targetOsType, restoreObject.getRequestId());
-
+        targetOsType = VerifyUtil.isEmpty(targetOsType) ? UNKNOWN : targetOsType;
         if (!Objects.equals(currentOsType, targetOsType)) {
             updateJobOsDiffFail(restoreObject, currentOsType, targetOsType);
             log.error("OS type is different");

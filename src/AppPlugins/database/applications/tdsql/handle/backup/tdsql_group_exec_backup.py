@@ -284,6 +284,7 @@ class TdsqlGroupBackUp:
         with open(time_file, "r", encoding='UTF-8') as file:
             start_time = file.read().strip()
         ret, data_size = scan_dir_size(job_id, data_path)
+        log.info(f"scan_dir_size, original_size {original_size}, start_time {start_time}, data_size: {data_size}")
         if ret:
             if data_size > self._max_data_size:
                 self._max_data_size = data_size
@@ -300,6 +301,7 @@ class TdsqlGroupBackUp:
         except Exception:
             log.error("Error while calculating speed! time difference is 0!")
             return 0, 0
+        log.info(f"query_size_and_speed, size: {size}, speed: {speed}")
         return size, speed
 
     def set_log_detail_with_params(self, log_label, sub_job_id, err_code=None, log_detail_param=None,
@@ -821,7 +823,7 @@ class TdsqlGroupBackUp:
             log.error(f"mount_bind_tdsqlbackup failed")
             return False
         # 挂载分布式实例备份目录到X8000文件系统
-        # mount 8.40.168.103:/home/nfs/nfs_server /tdsqlbackup/tdsqlzk/group_id
+        # mount ip:/home/nfs/nfs_server /tdsqlbackup/tdsqlzk/group_id
         if not self.mount_group_backup_path():
             log.error(f"mount_group_backup_path failed")
             return False
@@ -832,6 +834,9 @@ class TdsqlGroupBackUp:
     def mount_group_backup_path(self):
         # 创建分布式实例备份目录mkdir -p /tdsqlbackup/tdsqlzk/group_id
         backup_path = os.path.join("/tdsqlbackup/tdsqlzk/", self._group_id)
+        if self._mount_type != MountType.FUSE:
+            if not self.check_mount_filesystem(backup_path):
+                return False
         log.info(f"step 2-5 mkdir backup_path: {backup_path}")
         return_code, out_info, err_info = execute_cmd(f"mkdir -p {backup_path}", timeout=300)
         if return_code != CMDResult.SUCCESS:
@@ -860,10 +865,6 @@ class TdsqlGroupBackUp:
             return_code, out_info, err_info = execute_cmd(mount_cmd_str)
             if return_code != CMDResult.SUCCESS:
                 log.error(f"mount group_backup_path out_info: {out_info} err_info: {err_info}")
-        else:
-            if self._mount_type != MountType.FUSE:
-                if not self.check_mount_filesystem(backup_path):
-                    return False
 
         if self._mount_type != MountType.FUSE:
             # 挂载后修改backup_path属主为tdsql

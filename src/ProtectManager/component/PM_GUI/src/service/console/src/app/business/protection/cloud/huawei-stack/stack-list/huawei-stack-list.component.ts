@@ -134,6 +134,8 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
 
   tdAlign: boolean | string = false;
 
+  addTelnetAuth = true;
+
   @Output() updateTable = new EventEmitter();
 
   @ViewChild(DatatableComponent, { static: false }) lvTable: DatatableComponent;
@@ -158,10 +160,18 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
+    this.getAddTelnetAuth();
     this.getAddBtnstation();
     this.getMoreMenus();
     this.virtualScroll.getScrollParam(400);
     autoTableScroll(this.virtualScroll, 400, null);
+  }
+
+  getAddTelnetAuth() {
+    if (isEmpty(this.treeSelection)) {
+      return;
+    }
+    this.addTelnetAuth = hasResourcePermission(this.treeSelection);
   }
 
   getAddBtnstation() {
@@ -284,6 +294,7 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    this.getAddTelnetAuth();
     this.tdAlign = this.tab.id === ResourceType.CLOUD_HOST ? '0px' : false;
     this.getAddBtnstation();
     if (changes.tab) {
@@ -357,6 +368,11 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
           showFilter: true,
           filterMap: this.dataMapService.toArray('Protection_Status'),
           isShow: true
+        },
+        {
+          key: 'authorizedUser',
+          label: this.i18n.get('common_owned_user_label'),
+          hidden: this.tab.id === ResourceType.CLOUD_HOST
         },
         {
           key: 'resourceGroupName',
@@ -625,6 +641,19 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
         onClick: () => this.rescanEnv(data)
       },
       {
+        id: 'modifyUser',
+        hidden: this.tab.id !== ResourceType.PROJECT,
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !hasResourcePermission(data),
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.refresh());
+        }
+      },
+      {
         id: 'addTag',
         permission: OperateItems.AddTag,
         disabled: !hasResourcePermission(data),
@@ -654,6 +683,18 @@ export class HuaWeiStackListComponent implements OnInit, OnChanges {
             .subscribe(res => {
               this.updateTable.emit(this.filterParams);
             });
+        }
+      },
+      {
+        id: 'modifyUser',
+        divide: true,
+        permission: OperateItems.ResourceAuth,
+        label: this.i18n.get('common_modify_owned_user_label'),
+        disabled: !hasResourcePermission(data),
+        onClick: () => {
+          this.protectService
+            .modifyOwnedUser(data)
+            .subscribe(() => this.refresh());
         }
       },
       {

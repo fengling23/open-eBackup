@@ -11,8 +11,10 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+import json
 import copy
 import sys
+from pathlib import Path
 
 from common.common import output_result_file, exter_attack
 from common.const import ParamConstant, DeployType
@@ -169,7 +171,11 @@ class Resource:
         if not node:
             return {"resourceList": []}
         cluster_name = self.cluster.cluster_name if self.cluster.cluster_name else name
-        instance_id = set_uuid(self.cluster.get_instance_data_path(), self.cluster.get_instance_port(), uid)
+        ident_file = Path(__file__).parent.parent / "config.json"
+        identifier = "" if not ident_file.exists() else \
+            json.loads(ident_file.read_text(encoding="utf-8")).get("identifier", "")
+        logger.info(f"identifier: {identifier}")
+        instance_id = set_uuid(self.cluster.get_instance_data_path(), uid + identifier)
         # 取环境id后4位为当前instance标识
         instance_tag = uid[-4:]
         instance_name = f"{cluster_name}_{instance_tag}_{node.instance_id}"

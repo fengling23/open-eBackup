@@ -207,7 +207,7 @@ public class AgentUnifiedServiceImplTest {
         String dtoStr = "{\"code\":200,\"id\":\"6d5b1d6e-4678-337a-8a69-5d732b094a27\",\"results\":{\"items\":[{\"name\":\"ns000000000000000000001\",\"parentName\":\"\",\"parentUuid\":\"6d5b1d6e-4678-337a-8a69-5d732b094a27\",\"subType\":\"KubernetesNamespace\",\"type\":\"Namespace\",\"uuid\":\"4fe3a579-9c8d-472a-a82a-f9b61664a143\"}],\"pageNo\":1,\"pageSize\":0,\"pages\":1,\"total\":1}}\n";
         req = JSONObject.toBean(dtoStr, AsyncListResourceV2Req.class);
 
-        AsyncListResourceReq request = new AsyncListResourceReq("123", "", new ListResourceV2Req());
+        AsyncListResourceReq request = new AsyncListResourceReq("test_resource_id", "123", "", new ListResourceV2Req());
 
         PageListResponse<ProtectedResource> pageListResponse = new PageListResponse<>(0, new ArrayList<>());
         ResourceListDto resourceListDto = req.getResults();

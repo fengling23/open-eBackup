@@ -83,6 +83,7 @@ AUTH_PASSWORD=""
 AUTH_PROTOCOL=""
 ARCHIVE_THRESHOLD=""
 ARCHIVE_THREAD_TIMEOUT=""
+ALL_DATATURNO_MOUNT_OPTION=""
 
 ########################################################################################
 # Function Definition
@@ -541,6 +542,10 @@ GetSNMPCfg()
 
     archive_threshold=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Backup \"archive_threshold\""`
     archive_thread_timeout=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Backup \"archive_thread_timeout\""`
+    all_dataturbo_mount_option=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read Mount \"all_dataturbo_mount_option\""`
+
+    restart_wait_time=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read DataProcess \"restart_wait_time\""`
+    dp_recently_restat_time_limit=`SUExecCmdWithOutput "\"${OLD_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" read DataProcess \"dp_recently_restat_time_limit\""`
 
     LOG_LEVEL=${log_level}
     LOG_COUNT=${log_count}
@@ -559,6 +564,9 @@ GetSNMPCfg()
     AUTH_PROTOCOL=${auth_protocol}
     ARCHIVE_THRESHOLD=${archive_threshold}
     ARCHIVE_THREAD_TIMEOUT=${archive_thread_timeout}
+    ALL_DATATURNO_MOUNT_OPTION=${all_dataturbo_mount_option}
+    RESTART_WAIT_TIME=${restart_wait_time}
+    DP_RECENTLY_RESTAT_TIME_LIMIT=${dp_recently_restat_time_limit}
     UPGRADE_BEFORE_LOGLEVEL=${LOG_LEVEL}
     export UPGRADE_BEFORE_LOGLEVEL
 }
@@ -582,6 +590,9 @@ SetSNMPCfg()
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write SNMP private_password \"${PRIVATE_PASSWORD}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Backup archive_threshold \"${ARCHIVE_THRESHOLD}\""
     SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Backup archive_thread_timeout \"${ARCHIVE_THREAD_TIMEOUT}\""
+    SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess restart_wait_time \"${restart_wait_time}\""
+    SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write DataProcess dp_recently_restat_time_limit \"${dp_recently_restat_time_limit}\""
+    SUExecCmd "\"${NEW_INSTALL_PATH}/ProtectClient-E/sbin/xmlcfg\" write Mount all_dataturbo_mount_option \"${ALL_DATATURNO_MOUNT_OPTION}\""
 }
 
 InstallUpgradeProxy()

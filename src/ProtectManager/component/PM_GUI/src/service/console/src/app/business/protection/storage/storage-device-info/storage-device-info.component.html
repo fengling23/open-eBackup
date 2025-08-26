@@ -15,7 +15,8 @@
     <div class="aui-block aui-paginator-container">
         <div class="aui-operation">
             <lv-group>
-                <lv-pro-button-group [config]="optsConfig" [bindData]="selectionData" [maxDisplayItems]="maxDisplayItems">
+                <lv-pro-button-group [config]="optsConfig" [bindData]="selectionData"
+                    [maxDisplayItems]="maxDisplayItems">
                 </lv-pro-button-group>
             </lv-group>
             <lv-group [lvGutter]="groupCommon.middleRowGutter">
@@ -44,4 +45,9 @@
 
 <ng-template #emptyTpl>
     --
+</ng-template>
+
+<ng-template #userHelpTpl>
+    <i lv-icon="aui-icon-help" lv-tooltip="{{'common_owned_user_help_label' | i18n}}"
+        class="custom-icon" lvColorState='true'></i>
 </ng-template>

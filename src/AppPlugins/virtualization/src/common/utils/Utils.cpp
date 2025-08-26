@@ -374,6 +374,7 @@ int32_t CallAgentExecCmd(const std::vector<Module::CmdParam> &cmdParams, std::ve
     TransCmdParamsToCmdStr(cmdParams, cmdStr);
     SecurityService::RunCommand(returnValue, cmdStr);
     cmdOut = std::move(returnValue.output);
+    DBGLOG("Call cmd [%s] end, result: %d", cmdStr.c_str(), returnValue.result);
     return returnValue.result;
 }
 #endif

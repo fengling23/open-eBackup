@@ -55,7 +55,8 @@ import {
   getLabelList,
   SetTagType,
   hasResourcePermission,
-  disableDeactiveProtectionTips
+  disableDeactiveProtectionTips,
+  extendCustomAgent
 } from 'app/shared';
 import {
   filter,
@@ -355,6 +356,15 @@ export class DatabaseComponent implements OnInit, AfterViewInit {
         }
       },
       {
+        key: 'customAgentId',
+        hidden: true,
+        name: this.i18n.get('common_agent_id_label')
+      },
+      {
+        key: 'customAgentName',
+        name: this.i18n.get('common_agent_name_label')
+      },
+      {
         key: 'parentName',
         name: this.i18n.get('insight_report_belong_cluster_label'),
         filter: {
@@ -625,6 +635,7 @@ export class DatabaseComponent implements OnInit, AfterViewInit {
 
   getData(filters: Filters, args) {
     const params = {
+      queryAgents: true,
       pageNo: filters.paginator.pageIndex,
       pageSize: filters.paginator.pageSize,
       akLoading: !isNil(args) && args.isAutoPolling ? !args.isAutoPolling : true
@@ -692,6 +703,7 @@ export class DatabaseComponent implements OnInit, AfterViewInit {
               hoverLabelList: hoverList
             });
             extendSlaInfo(item);
+            extendCustomAgent(item);
           });
           return res;
         })

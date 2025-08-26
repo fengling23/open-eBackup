@@ -13,12 +13,12 @@
 
 import sys
 import os
-import requests
+import signal
 
 from common.process_handle import process_handle
 from hci.logger import log
 from hci.services.resource_api import SCPResourceAPI
-
+from hci.services.backup_api import BackupApi
 
 '''
 功能映射字典
@@ -26,6 +26,19 @@ from hci.services.resource_api import SCPResourceAPI
 fun = {
     'CheckApplication': SCPResourceAPI.check_application,
     'ListApplicationResourceV2': SCPResourceAPI.list_application_resource,
+
+    'AllowBackupInLocalNode': BackupApi.allow_backup_in_local_node,
+    'AllowBackupSubJobInLocalNode': BackupApi.allow_backup_in_local_node,
+    'CheckBackupJobType': BackupApi.check_backup_job_type,
+    'QueryJobPermission': BackupApi.query_job_permission,
+    'BackupPrerequisite': BackupApi.backup_prerequisite,
+    'BackupPrerequisiteProgress': BackupApi.backup_prerequisite_progress,
+    'BackupGenSubJob': BackupApi.backup_gen_sub_job,
+    'Backup': BackupApi.backup,
+    "BackupPostJob": BackupApi.backup_post_job,
+    'BackupPostJobProgress': BackupApi.backup_post_job_progress,
+    "QueryBackupCopy": BackupApi.query_backup_copy,
+    "AbortJob": BackupApi.abort_job,
 }
 
 # hci Plugin API 入口
@@ -44,5 +57,7 @@ if __name__ == '__main__':
     """
     # 打印日志
     log.info('Enter hci Plugin process')
+    signal.signal(signal.SIGINT, BackupApi.handle_signal)
+    signal.signal(signal.SIGTERM, BackupApi.handle_signal)
     process_handle(log, sys.argv, sys.stdin, fun)
     log.info('Exit  hci Plugin process')

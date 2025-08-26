@@ -202,8 +202,8 @@ mp_string PluginSubPostJob::GetMountPublicPath()
 {
     mp_string mountPublicPath = "";
     if (CConfigXmlParser::GetInstance().GetValueString(CFG_MOUNT_SECTION,
-        CFG_WIN_MOUNT_PUBLIC_PATH, mountPublicPath) != MP_SUCCESS || mountPublicPath == "") {
-        WARNLOG("Failed to get CFG_WIN_MOUNT_PUBLIC_PATH.");
+        CFG_MOUNT_PUBLIC_PATH, mountPublicPath) != MP_SUCCESS || mountPublicPath == "") {
+        WARNLOG("Failed to get CFG_MOUNT_PUBLIC_PATH .");
         mountPublicPath = "C:\\mnt\\databackup\\";
     }
     INFOLOG("mountPublicPath from cfg file: %s.", mountPublicPath.c_str());
