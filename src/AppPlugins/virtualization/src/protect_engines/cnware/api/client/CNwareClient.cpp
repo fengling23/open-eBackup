@@ -437,7 +437,7 @@ std::shared_ptr<ResponseModel> CNwareClient::GetVersionInfo(CNwareRequest &req)
         return nullptr;
     }
     INFOLOG("Login to CNware client ip: %s", req.GetEndpoint().c_str());
-    req.url = "api/identity/about/us/product";
+    req.url = "/api/identity/about/us/product";
     RequestInfo requestInfo;
     requestInfo.m_method = "Get";
     requestInfo.m_queryParams = {};
