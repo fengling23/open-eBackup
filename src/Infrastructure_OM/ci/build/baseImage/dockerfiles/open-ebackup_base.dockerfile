@@ -33,7 +33,9 @@ RUN dnf install -y python3-pip python39 openssl libatomic net-tools libuser shad
     && chown -R root:root /usr/local/common-init \
     && dnf clean all \
     && chmod -R 555 "/usr/bin/restclient" \
-    && ln -s /usr/bin/python3 /usr/bin/python
+    && ln -s /usr/bin/python3 /usr/bin/python \
+    && ln -s /etc/pam.d/system-auth /etc/pam.d/system-auth-local \
+    && ln -s /etc/pam.d/password-auth /etc/pam.d/password-auth-local
 
 #环境配置
 ENV JAVA_HOME /usr/local/$JDK_VERSION
