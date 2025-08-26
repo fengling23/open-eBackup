@@ -892,7 +892,7 @@ void CNwareClient::SetResourceParams(RequestInfo &requestInfo, CNwareRequest &re
 int32_t CNwareClient::SendRequest(std::shared_ptr<ResponseModel> response, CNwareRequest &req,
     RequestInfo &requestInfo, std::string &errorDes, int64_t &errorCode)
 {
-    requestInfo.m_resourcePath = "https://{cnwareAddr}:{port}/" + req.url;
+    requestInfo.m_resourcePath = "https://{cnwareAddr}:{port}" + req.url;
     std::string address = req.GetEndpoint();
     requestInfo.m_pathParams["cnwareAddr"] = Utils::CheckIpv6Valid(address) ? "[" + address + "]" : address;
     requestInfo.m_pathParams["port"] = req.GetPort();
