@@ -1855,12 +1855,14 @@ else
     fi
 fi
 
-# 18.Set user env
-SetRdadminUserEnv
+if [ "$UPGRADE_FLAG_TEMPORARY" != "1" ]; then
+    # 18.Set user env
+    SetRdadminUserEnv
 
-SetRdadminUserEnv2
+    SetRdadminUserEnv2
 
-Log "Create user rdadmin finish."
+    Log "Create user rdadmin finish."
+fi
 
 # 19.Changing File Permissions
 Log "Modify the ProtectAgent file permissions."
