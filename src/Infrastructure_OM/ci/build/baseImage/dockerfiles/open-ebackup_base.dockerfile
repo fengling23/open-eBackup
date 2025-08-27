@@ -45,4 +45,6 @@ RUN lgroupadd nobody -g 99
 
 # 不需要登录的账号禁止登录，当前涉及root和dnsmasq两个账号
 # 禁止root ssh登录
+# openelur装完openssh 默认路径配置不对
 RUN sed -i "s/\/bin\/bash/\/sbin\/nologin/" /etc/passwd \
+    && sed -i 's|/openssh/openssh/|/openssh/|' /etc/ssh/sshd_config
