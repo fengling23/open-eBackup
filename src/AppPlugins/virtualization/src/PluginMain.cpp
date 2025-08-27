@@ -387,10 +387,15 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API void ListApplicationResourceV2(ResourceResultByP
 {
     Json::Value requestJv;
     StructToJson(request, requestJv);
+
+    Json::StyledWriter styledWriter;
+    std::string jsonStr = styledWriter.write(requestJv);
+    INFOLOG("ListApplicationResourceV2 param: %s", jsonStr.c_str());
+
 #ifndef WIN32
     ParamCheck("ListResourceRequest", requestJv);
 #endif
-    std:string appType = request.appEnv.subType;
+    std::string appType = request.appEnv.subType;
     std::shared_ptr<ProtectEngine> protectEngine = EngineFactory::CreateProtectEngineWithoutTask(appType);
     if (protectEngine.get() == nullptr) {
         return;
