@@ -26,7 +26,7 @@ if [ "${SYS_ARCH}" = "x86_64" ]; then
         exit 0
     fi
 elif [ "${SYS_ARCH}" = "aarch64" ]; then
-    cat /etc/*release | grep -i "CentOS Linux release 7.6"
+    cat /etc/*release | grep -i "CentOS Linux release 7.9"
     os1=$?
     cat /etc/*release | grep -i "openEuler release 20.03"
     os2=$?
