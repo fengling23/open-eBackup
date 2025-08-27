@@ -14,6 +14,7 @@
 #include <vector>
 #include <unordered_set>
 #include "log/Log.h"
+#include <stdio.h>
 #include "common/Path.h"
 #include "common/Macros.h"
 #include "common/Structs.h"
@@ -350,6 +351,14 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API void CheckApplication(ActionResult& returnValue,
         {"ApplicationEnvironment", appEnvJv},
         {"Application", applicationJv}
     };
+
+    Json::StyledWriter styledWriter;
+    std::string jsonStr = styledWriter.write(appEnvJv);
+    INFOLOG("CheckApplication param appEnv : %s", jsonStr.c_str());
+
+    jsonStr = styledWriter.write(applicationJv);
+    INFOLOG("CheckApplication param application : %s", jsonStr.c_str());
+
     if (!ParamCheck(params, returnValue)) {
         return;
     }
@@ -391,6 +400,7 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API void ListApplicationResourceV2(ResourceResultByP
     Json::StyledWriter styledWriter;
     std::string jsonStr = styledWriter.write(requestJv);
     INFOLOG("ListApplicationResourceV2 param: %s", jsonStr.c_str());
+    printf("ListApplicationResourceV2 param: %s", jsonStr.c_str());
 
 #ifndef WIN32
     ParamCheck("ListResourceRequest", requestJv);
