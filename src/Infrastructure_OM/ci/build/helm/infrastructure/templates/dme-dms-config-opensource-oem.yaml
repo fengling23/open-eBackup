@@ -1,6 +1,6 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") (eq $deploytype "d12") }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

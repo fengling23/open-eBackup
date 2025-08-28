@@ -10,7 +10,7 @@ Get running environment
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if eq $deploytype "d11" }}
+{{- if or (eq $deploytype "d11") (eq $deploytype "d12") }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
