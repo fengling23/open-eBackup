@@ -7486,6 +7486,10 @@ export const DataMap = {
     openX6000: {
       value: 'd11', // 开源x6000
       label: 'open-eBackup'
+    },
+    openX8000: {
+      value: 'd12', // 开源x8000
+      label: 'open-eBackup'
     }
   },
   Fileset_Template_Os_Type: {

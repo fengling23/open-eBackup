@@ -106,17 +106,8 @@ export class CreateuserComponent implements OnInit {
     return item;
   });
 
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
-  isCyberengine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isOceanProtect = this.appUtilsService.isOceanProtect;
+  isCyberengine = this.appUtilsService.isCyberEngine;
 
   emailErrorTip = assign(
     {},
