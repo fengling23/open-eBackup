@@ -438,7 +438,7 @@ spec:
             - mountPath: /opt/network-conf
               name: network-conf
         - name: dee-global-search
-          image: dee_global_search:1.0.7.011
+          image: dee_global_search:1.0.7.013
           imagePullPolicy: Never
           resources:
             requests:
@@ -503,7 +503,7 @@ spec:
             readOnlyRootFilesystem: true
             {{- end }}
         - name: dee-db-anonymization
-          image: dee_db_anonymization:1.0.7.011
+          image: dee_db_anonymization:1.0.7.013
           imagePullPolicy: Never
           resources:
             requests:
@@ -575,7 +575,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-indexer
-          image: dee_indexer:1.0.7.011
+          image: dee_indexer:1.0.7.013
           imagePullPolicy: Never
           resources:
             requests:
@@ -664,7 +664,7 @@ spec:
                   key: REDIS_PORT
                   name: dataenableengine-conf
         - name: dee-base-parser
-          image: dee_base_parser:1.0.7.011
+          image: dee_base_parser:1.0.7.013
           imagePullPolicy: Never
           securityContext:
             runAsUser: 0
@@ -747,7 +747,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-anti-ransomware
-          image: dee_anti_ransomware:1.0.7.011
+          image: dee_anti_ransomware:1.0.7.013
           imagePullPolicy: Never
           securityContext:
             runAsUser: 15033
@@ -1071,7 +1071,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container
-          image: dee_initcontainer:1.0.7.011
+          image: dee_initcontainer:1.0.7.013
           command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
           imagePullPolicy: Never
           volumeMounts:
