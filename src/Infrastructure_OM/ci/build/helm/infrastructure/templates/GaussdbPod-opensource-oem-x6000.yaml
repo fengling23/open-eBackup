@@ -141,7 +141,7 @@ spec:
                 fieldRef:
                   fieldPath: spec.nodeName
             - name: DEPLOY_TYPE
-              value: d2
+              value: d1
           volumeMounts:
             - name: log-path
               mountPath: /opt/OceanProtect
