@@ -35,6 +35,7 @@ import {
   ProtectedResourceApiService,
   ResourceType
 } from 'app/shared';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import {
@@ -72,20 +73,7 @@ export class RegisterNasShareComponent implements OnInit {
   equipmentOptions = [{ value: 1, label: 'test', isLeaf: true }];
   osType = DataMap.Os_Type.linux.value;
   isEn = this.i18n.language === LANGUAGE.EN;
-  exterAgent = includes(
-    [
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.e6000.value,
-      DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openDecouple.value,
-      DataMap.Deploy_Type.openX6000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  exterAgent = this.appUtilsService.exterAgent;
   hostOptions = [];
   sharedModeOptions = this.dataMapService
     .toArray('Shared_Mode')
@@ -138,6 +126,7 @@ export class RegisterNasShareComponent implements OnInit {
   constructor(
     private i18n: I18NService,
     private fb: FormBuilder,
+    private appUtilsService: AppUtilsService,
     public dataMapService: DataMapService,
     public baseUtilService: BaseUtilService,
     private kerberosApi: KerberosAPIService,

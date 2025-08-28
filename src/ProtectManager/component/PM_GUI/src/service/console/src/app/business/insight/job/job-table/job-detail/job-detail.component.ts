@@ -767,11 +767,13 @@ export class JobDetailComponent implements OnInit, OnDestroy {
         right = ['targetLocation'];
         break;
       case DataMap.Job_type.archive_import_job.value:
-        right =
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.a8000.value ||
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.x8000.value
-            ? ['targetLocation']
-            : [];
+        right = [
+          DataMap.Deploy_Type.a8000.value,
+          DataMap.Deploy_Type.x8000.value,
+          DataMap.Deploy_Type.openX8000.value
+        ].includes(this.i18n.get('deploy_type'))
+          ? ['targetLocation']
+          : [];
         break;
       case DataMap.Job_type.exercise.value:
         right = ['exerciseName', 'exercisePeriod'];

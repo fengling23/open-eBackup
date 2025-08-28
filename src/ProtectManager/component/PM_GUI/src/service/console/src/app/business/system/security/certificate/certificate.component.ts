@@ -109,13 +109,11 @@ export class CertificateComponent implements OnInit {
   importInteralCerLabel = this.i18n.get(
     'system_import_internal_certificate_label'
   );
-  isHyperdetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
+  isHyperdetect = this.appUtilsService.isHyperDetect;
   currentItem: any;
   isDataBackup = this.appUtilsService.isDataBackup;
 
-  isCyberEngine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isCyberEngine = this.appUtilsService.isCyberEngine;
 
   constructor(
     public i18n: I18NService,
@@ -620,10 +618,9 @@ export class CertificateComponent implements OnInit {
         id: 'delete',
         label: this.deleteLabel,
         permission: OperateItems.DeletingCertificate,
-        hidden:
-          this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value
-            ? false
-            : data.name === 'ExternalComponent',
+        hidden: this.appUtilsService.isCyberEngine
+          ? false
+          : data.name === 'ExternalComponent',
         onClick: (d: any) => {
           this.warningMessageService.create({
             content: this.i18n.get('system_delete_component_warn_label', [
