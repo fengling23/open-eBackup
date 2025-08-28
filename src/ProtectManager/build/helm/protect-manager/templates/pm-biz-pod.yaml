@@ -44,7 +44,7 @@
   {{- end }}
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if or (eq $deploytype "a8000") (eq $deploytype "d0") }}
+{{- if or (eq $deploytype "a8000") (eq $deploytype "d0") (eq $deploytype "d12") }}
 
 kind: StatefulSet
 apiVersion: apps/v1

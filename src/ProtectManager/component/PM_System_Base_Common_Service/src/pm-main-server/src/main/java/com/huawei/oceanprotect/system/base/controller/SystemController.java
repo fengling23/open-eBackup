@@ -390,7 +390,7 @@ public class SystemController {
             "@init_log_params_service_get_copy_network_name.call($1)",
             "@init_log_params_service_get_archive_network_name.call($1)"},
         deployType = {DeployTypeEnum.X3000, DeployTypeEnum.X6000, DeployTypeEnum.OPEN_SOURCE_K6,
-            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE}),
+            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K8}),
         @Logging(name = CommonOperationCode.CREATE_E6000_INITCONFIG, rank = FaultEnum.AlarmSeverity.INFO,
             target = EventTarget.SYSTEM,
             details = {"@init_log_params_service_get_backup_network_info_from_request.call($1)",
@@ -401,7 +401,7 @@ public class SystemController {
             details = {"@init_log_params_service_get_backup_network_info_from_request.call($1)",
                 "@init_log_params_service_get_archive_network_info_from_request.call($1)",
                 "@init_log_params_service_get_copy_network_info_from_request.call($1)"},
-            deployType = {DeployTypeEnum.E1000})})
+            deployType = {DeployTypeEnum.E1000, DeployTypeEnum.OPEN_SERVER})})
     public ConfigStatus createInitConfig(@RequestBody @Valid InitNetworkBody initNetworkBody) {
         log.info("Receive the initialize backup config message");
         ConfigStatus status = new ConfigStatus();
