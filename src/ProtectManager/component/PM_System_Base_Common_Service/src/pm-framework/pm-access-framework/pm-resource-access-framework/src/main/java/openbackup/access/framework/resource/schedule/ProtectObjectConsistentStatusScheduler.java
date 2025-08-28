@@ -40,7 +40,7 @@ import java.util.List;
 public class ProtectObjectConsistentStatusScheduler implements InitializingBean {
     private static final List<DeployTypeEnum> SUPPORTED_DEPLOY_TYPE = Arrays.asList(DeployTypeEnum.X9000,
         DeployTypeEnum.A8000, DeployTypeEnum.X8000, DeployTypeEnum.X6000, DeployTypeEnum.X3000,
-        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K6);
+        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K6, DeployTypeEnum.OPEN_SOURCE_K8);
 
     private final ProtectObjectConsistentService protectObjectService;
 
