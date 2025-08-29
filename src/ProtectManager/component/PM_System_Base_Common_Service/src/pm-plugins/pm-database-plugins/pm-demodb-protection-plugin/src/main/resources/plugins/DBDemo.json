@@ -1,0 +1,14 @@
+{
+  "type": "Database",
+  "subType": "DBDemo",
+  "functions": {
+    "connection": {
+      "dependency": [
+        {
+          "resource": "",
+          "environment": "agents"
+        }
+      ]
+    }
+  }
+}

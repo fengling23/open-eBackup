@@ -57,6 +57,9 @@ agent-application:
         - appLabel: agent.application.general
           appValue: GeneralDb,SAPHANA-instance,SAPHANA-database
           pluginName: GeneralDBPlugin
+        - appLabel: DEMODB
+          appValue: DEMODB
+          pluginName: GeneralDBPlugin
     - menuLabel: agent.application.menu.bigdata
       menuValue: Big Data
       applications:
@@ -98,6 +101,9 @@ agent-application:
           pluginName: VirtualizationPlugin
         - appLabel: Nutanix
           appValue: Nutanix,NutanixCluster,NutanixHost,NutanixVm,NutanixDisk
+          pluginName: VirtualizationPlugin
+        - appLabel: VirtualDemo
+          appValue: VirtualDemo
           pluginName: VirtualizationPlugin
     - menuLabel: agent.application.menu.containers
       menuValue: Containers
@@ -188,6 +194,9 @@ agent-application:
           pluginName: FilePlugin
         - appLabel: agent.application.volume
           appValue: Volume
+          pluginName: FilePlugin
+        - appLabel: agent.application.fileset
+          appValue: Fileset
           pluginName: FilePlugin
     - menuLabel: agent.application.applications
       menuValue: Applications

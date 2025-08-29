@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import openbackup.system.base.common.utils.json.JsonUtil;
 
 /**
  * 根据资源选择selector
@@ -54,6 +55,7 @@ public class DataBaseAgentSelector implements AgentSelector {
         Optional<ProtectedResource> resOptional =
                 resourceService.getResourceById(agentSelectParam.getResource().getUuid());
         if (!resOptional.isPresent()) {
+            log.info("================== GOT EMPTY ======================{}=", JsonUtil.json(resOptional));
             return Collections.emptyList();
         }
         ProtectedResourceChecker checker =
@@ -72,6 +74,7 @@ public class DataBaseAgentSelector implements AgentSelector {
                         endpointList.add(endpoint);
                     }
                 }));
+        log.info("================== GOT EMPTY ======================{}=", JsonUtil.json(endpointList));
         return endpointList;
     }
 

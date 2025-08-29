@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "title": "受保护Fileset资源",
+  "properties": {
+    "uuid": {
+      "type": "string",
+      "description": "Fileset文件集uuid",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9-]+$"
+    },
+    "rootUuid": {
+      "type": "string",
+      "description": "Fileset文件集rootUuid"
+    },
+    "name": {
+      "type": "string",
+      "description": "Fileset文件集名称",
+      "maxLength": 256,
+      "pattern": "^[_A-Za-z\\u4e00-\\u9fa5][-_A-Za-z0-9\\u4e00-\\u9fa5]*$"
+    },
+    "type": {
+      "type": "string",
+      "description": "Fileset文件集类型，Fileset"
+    },
+    "subType": {
+      "type": "string",
+      "description": "Fileset文件集子类型，Fileset"
+    },
+    "extendInfo": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "description": "需要备份的文件集关联的文件集模板Id",
+          "minLength": 0,
+          "maxLength": 36
+        },
+        "paths": {
+          "type": "string",
+          "description": "Fileset文件集保护的目录或文件列表",
+          "minLength": 0,
+          "maxLength": 100000
+        },
+        "filters": {
+          "type": "string",
+          "description": "Fileset文件集过滤规则列表",
+          "minLength": 0,
+          "maxLength": 100000
+        }
+      },
+      "description": "备份资源扩展信息"
+    }
+  },
+  "description": "要备份的文件集集资源",
+  "required": [
+    "rootUuid",
+    "name",
+    "type",
+    "subType",
+    "extendInfo"
+  ]
+}

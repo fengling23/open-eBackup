@@ -55,12 +55,12 @@ enum class AppType {
     APPTYPE_ARCHIVE_RESTORE,
     APPTYPE_VOLUME,
     APPTYPE_VOLUME_GRANULAR_RESTORE,
-    APPTYPE_FILESET_DEMO
+    APPTYPE_FILESET_DEMO = 999
 };
 
 const std::string FILESET_STR = "Fileset";
 const std::string VOLUME_STR = "Volume";
-const std::string FILESET_DEMO_STR = "Fileset_DEMO";
+const std::string FILESET_DEMO_STR = "FilesetDemo";
 }  // namespace
 
 CommonJobFactory::CommonJobFactory()

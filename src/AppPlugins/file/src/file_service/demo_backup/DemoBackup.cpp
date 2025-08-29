@@ -8,7 +8,6 @@
 #include "common/Path.h"
 #include "ShareResourceManager.h"
 #include "PluginConstants.h"
-#include "native/FileSystemAPI.h"
 
 namespace {
     const int SUCCESS = 1;

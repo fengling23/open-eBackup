@@ -1,0 +1,16 @@
+{
+  "type": "VirtualDemo",
+  "subType": "VirtualDemo",
+  "functions": {
+    "connection": {
+      "dependency": [
+        {
+          "environment": "agents"
+        }
+      ]
+    },
+    "scan": {
+      "auto-scan": true
+    }
+  }
+}

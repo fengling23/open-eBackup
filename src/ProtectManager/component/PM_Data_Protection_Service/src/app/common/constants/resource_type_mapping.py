@@ -52,6 +52,7 @@ class SubTypeMapper:
                           ResourceSubTypeEnum.APSARA_STACK_DISK,
                           ResourceSubTypeEnum.EXCHANGE_GROUP, ResourceSubTypeEnum.CNWARE_VM,
                           ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE,
+                          ResourceSubTypeEnum.VIRTUAL_DEMO_VM,
                           ResourceSubTypeEnum.NUTANIX_VM, ResourceSubTypeEnum.NUTANIX_HOST,
                           ResourceSubTypeEnum.NUTANIX,
                           ResourceSubTypeEnum.SAPHANA_DATABASE,

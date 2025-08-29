@@ -30,4 +30,4 @@ class GaussDBDwsProtectionExtParam(BaseExtParam):
     @staticmethod
     def support_values() -> List[object]:
         return [ResourceSubTypeEnum.DWSCluster, ResourceSubTypeEnum.DWSDateBase, ResourceSubTypeEnum.DWSSchema,
-                ResourceSubTypeEnum.DWSTable]
+                ResourceSubTypeEnum.DWSTable, ResourceSubTypeEnum.DEMODB]

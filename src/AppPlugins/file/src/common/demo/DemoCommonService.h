@@ -12,7 +12,6 @@
 #include "ClientInvoke.h"
 #include "ErrorCode.h"
 #include "PluginConstants.h"
-#include "VolumeCommonStruct.h"
 #include "ShareResourceManager.h"
 #include "PluginTypes.h"
 /* Module include path */
@@ -24,7 +23,7 @@
 /* Backup included path */
 #include "BackupMgr.h"
 #include "ScanMgr.h"
-#include "VolumeProtector.h"
+
 
 namespace FilePlugin {
 

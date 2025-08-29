@@ -193,6 +193,11 @@
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-demodb-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-sqlserver-protection-plugin</artifactId>
             <version>${project.base.version}</version>
         </dependency>
@@ -255,6 +260,11 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-cnware-protection-plugin</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-virtualdemo-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
@@ -348,6 +358,11 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-obs-protection-plugin</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-demo-protection-plugin</artifactId>
+            <version>${project.base.version}</version>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>

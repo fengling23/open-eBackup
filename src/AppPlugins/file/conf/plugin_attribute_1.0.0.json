@@ -1,5 +1,5 @@
 {
-    "application": "Fileset,Volume",
+    "application": "Fileset,Volume,FilesetDemo",
     "name": "FilePlugin",
     "cpu_limit": -1,
     "application_version": [{
@@ -9,6 +9,11 @@
     },
     {
         "application": "Volume",
+        "min_version": "",
+        "max_version": ""
+    },
+	{
+        "application": "FilesetDemo",
         "min_version": "",
         "max_version": ""
     }
