@@ -21,6 +21,7 @@ from common.common import report_job_details
 from common.common_models import SubJobDetails
 from common.const import SubJobStatusEnum
 from common.exception.common_exception import ErrCodeException
+from k8s.common.hostpath_pvc_manager import HostPathPvcManager
 from k8s.common.k8s_manager.backup_pod_manager import BackupPodManager, CreatePodInfo
 from k8s.common.const import NFS_DATA_PATH, ActionType, BackupPodType, JobInfo, K8SProtectError, \
     TARGET_PREFIX, RestoreCommandParam, Event
@@ -104,6 +105,13 @@ class K8sDispatcher:
         # pvc对应状态  {pvc_name: PvcInfo()}
         self._pvc_status_dict = {}
         self._task_timeout = job_info.task_timeout
+
+        # 初始化 hostpath 管理器
+        self.hostpath_pvc_manager = HostPathPvcManager(
+            self._job_info.resource.cluster_authentication,
+            self._job_info.resource.namespace.name,
+            self._job_info.task_id
+        )
 
     @staticmethod
     def _get_pod_name(pvc):
@@ -296,6 +304,7 @@ class K8sDispatcher:
             return True
         return False
 
+    """
     def _add_many_pvc(self, create_pod_list):
         for pvc in self._many_pvc:
             if self._check_pvc_completed_or_running(pvc):
@@ -314,6 +323,49 @@ class K8sDispatcher:
                     self._node_status.get(node).total_nums += 1
                     self._add_and_check_pvc_start_times(pvc, node)
                     break
+      """
+    def _add_many_pvc(self, create_pod_list):
+        for pvc in self._many_pvc:
+            if self._check_pvc_completed_or_running(pvc):
+                continue
+
+            target_pvc = self._pvc_dict.get(pvc)
+            # 判断当前 PVC 是否为 hostPath 类型
+            is_hostpath, host_path = self.hostpath_pvc_manager.is_hostpath_pvc(target_pvc)
+            for node, status in self._node_status.items():
+                if is_hostpath:
+                    # 仅当hostPath且能获取到绑定节点时才判断节点是否匹配
+                    # 若为 hostPath 类型，获取其绑定的节点
+                    bound_node = self.hostpath_pvc_manager.get_pvc_bound_node(target_pvc) if is_hostpath else None
+                    if bound_node:
+                        if node != bound_node:
+                            # 场景1：是hostPath，但节点不匹配
+                            log.info(
+                                f"PVC {target_pvc} 是hostPath类型，当前节点 {node} 与绑定节点 {bound_node} 不匹配，跳过该节点")
+                            continue
+                        else:
+                            # 场景2：是hostPath，且节点匹配
+                            log.info(
+                                f"PVC {target_pvc} 是hostPath类型，当前节点 {node} 与绑定节点 {bound_node} 匹配，继续检查节点状态")
+
+                # 原节点状态和 pod 数量校验逻辑
+                if status.status and status.pod_nums < self._pod_nums:
+                    pod_name = self._get_pod_name(pvc)
+                    command = self._generate_command([pvc])
+                    create_pod_info = CreatePodInfo(
+                        node_name=node,
+                        pvc_name_list=[pvc],
+                        pod_name=pod_name,
+                        command=command,
+                        pod_type=BackupPodType.BACKUP_PVC_TYPE,
+                        labels=self._generate_labels(pvc, node)
+                    )
+                    create_pod_list.append(create_pod_info)
+                    self._pod.append(pod_name)
+                    self._node_status[node].pod_nums += 1
+                    self._node_status[node].total_nums += 1
+                    self._add_and_check_pvc_start_times(pvc, node)
+                    break  # 找到符合条件的节点后退出循环
         return create_pod_list
 
     def _add_and_check_pvc_start_times(self, pvc, node):

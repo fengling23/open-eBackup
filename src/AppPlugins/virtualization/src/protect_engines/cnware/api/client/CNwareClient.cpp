@@ -437,7 +437,7 @@ std::shared_ptr<ResponseModel> CNwareClient::GetVersionInfo(CNwareRequest &req)
         return nullptr;
     }
     INFOLOG("Login to CNware client ip: %s", req.GetEndpoint().c_str());
-    req.url = "api/identity/about/us/product";
+    req.url = "/api/identity/about/us/product";
     RequestInfo requestInfo;
     requestInfo.m_method = "Get";
     requestInfo.m_queryParams = {};
@@ -892,7 +892,7 @@ void CNwareClient::SetResourceParams(RequestInfo &requestInfo, CNwareRequest &re
 int32_t CNwareClient::SendRequest(std::shared_ptr<ResponseModel> response, CNwareRequest &req,
     RequestInfo &requestInfo, std::string &errorDes, int64_t &errorCode)
 {
-    requestInfo.m_resourcePath = "https://{cnwareAddr}:{port}/" + req.url;
+    requestInfo.m_resourcePath = "https://{cnwareAddr}:{port}" + req.url;
     std::string address = req.GetEndpoint();
     requestInfo.m_pathParams["cnwareAddr"] = Utils::CheckIpv6Valid(address) ? "[" + address + "]" : address;
     requestInfo.m_pathParams["port"] = req.GetPort();

@@ -12,7 +12,11 @@
 #
 
 from .k8s_stateful_set_api import ResourceStatefulSet
+from .k8s_deployment_api import ResourceDeployment
+from .k8s_daemon_set_api import ResourceDaemonSet
 
 __all__ = [
-    'ResourceStatefulSet'
+    'ResourceStatefulSet',
+    'ResourceDeployment',
+    'ResourceDaemonSet'
 ]
