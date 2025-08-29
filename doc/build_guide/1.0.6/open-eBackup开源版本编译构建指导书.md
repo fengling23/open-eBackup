@@ -1,19 +1,19 @@
-# 简介<a name="ZH-CN_TOPIC_0000002349796242"></a>
+# 1. 简介<a name="ZH-CN_TOPIC_0000002349796242"></a>
 
 本文档主要介绍open-eBackup 1.0.6 版本产品大包编译方法，以及编译时所需服务器详细信息，按照该文档要求操作，可以顺利编译出项目所需的产品大包。
 
 
 
 
-## 目的<a name="ZH-CN_TOPIC_0000002349636486"></a>
+## 1.1. 目的<a name="ZH-CN_TOPIC_0000002349636486"></a>
 
 介绍open-eBackup版本构建，阐述了版本编译环境搭建及编译方式，指导读者完成版本构建。
 
-## 适用范围<a name="ZH-CN_TOPIC_0000002383316925"></a>
+## 1.2. 适用范围<a name="ZH-CN_TOPIC_0000002383316925"></a>
 
 本文用于指导open-eBackup版本出包，编译环境搭建和产品软件编译。
 
-## 概述<a name="ZH-CN_TOPIC_0000002383476637"></a>
+## 1.3. 概述<a name="ZH-CN_TOPIC_0000002383476637"></a>
 
 **图 1**  开源构建<a name="fig136211534111117"></a>  
 
@@ -27,16 +27,16 @@
 
 4. 在服务器端编译服务端软件代码，并将客户端与服务端软件包打成完整包。
 
-# 服务端环境准备<a name="ZH-CN_TOPIC_0000002400016949"></a>
+# 2. 服务端环境准备<a name="ZH-CN_TOPIC_0000002400016949"></a>
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002398335441"></a>
+## 2.1. 环境准备<a name="ZH-CN_TOPIC_0000002398335441"></a>
 
 
 
 
-### 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
+### 2.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002364855496"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b17346192471218"><a name="b17346192471218"></a><a name="b17346192471218"></a>系统类别</strong></p>
@@ -58,7 +58,7 @@
 >![](public_sys-resources/icon-caution.gif) **注意：** 
 >ARM架构的主机编译后生成open-eBackup引擎ARM类型的软件包。暂不支持X86架构的主机编译。
 
-### 软件要求<a name="ZH-CN_TOPIC_0000002398455325"></a>
+### 2.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002398455325"></a>
 
 <a name="table2264mcpsimp"></a>
 <table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="31.920000000000005%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1388183917125"><a name="b1388183917125"></a><a name="b1388183917125"></a>软件</strong></p>
@@ -103,7 +103,7 @@
 </tbody>
 </table>
 
-### 软件安装<a name="ZH-CN_TOPIC_0000002399868593"></a>
+### 2.1.3. 软件安装<a name="ZH-CN_TOPIC_0000002399868593"></a>
 
 1.  使用root用户登录主机。
 2.  执行以下命令安装docker
@@ -128,7 +128,7 @@
     yum install -y git
     ```
 
-## 共享准备<a name="ZH-CN_TOPIC_0000002399857073"></a>
+## 2.2. 共享准备<a name="ZH-CN_TOPIC_0000002399857073"></a>
 
 1.  使用root用户登录主机。
 2.  创建并进入源码下载目录。
@@ -169,23 +169,23 @@
 
 6.  记录主机IP地址，用于编译构建时共享二进制包路径。
 
-# Linux环境编译<a name="ZH-CN_TOPIC_0000002393268581"></a>
+# 3. Linux环境编译<a name="ZH-CN_TOPIC_0000002393268581"></a>
 
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002395265241"></a>
+## 3.1. 环境准备<a name="ZH-CN_TOPIC_0000002395265241"></a>
 
 
 
 
 
-### CentOS 6.10 x86环境编译<a name="ZH-CN_TOPIC_0000002359553782"></a>
+### 3.1.1. CentOS 6.10 x86环境编译<a name="ZH-CN_TOPIC_0000002359553782"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002395404693"></a>
+#### 3.1.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404693"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b711874561211"><a name="b711874561211"></a><a name="b711874561211"></a>系统类别</strong></p>
@@ -203,7 +203,7 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002361884754"></a>
+#### 3.1.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884754"></a>
 
 <a name="table2264mcpsimp"></a>
 <table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1482574781211"><a name="b1482574781211"></a><a name="b1482574781211"></a>软件</strong></p>
@@ -231,7 +231,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724874"></a>
+#### 3.1.1.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724874"></a>
 
 1.  yum源安装docker
 
@@ -283,12 +283,12 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-6-x86
     ```
 
-### CentOS 7.6 x86环境编译<a name="ZH-CN_TOPIC_0000002393228701"></a>
+### 3.1.2. CentOS 7.6 x86环境编译<a name="ZH-CN_TOPIC_0000002393228701"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002349636490"></a>
+#### 3.1.2.1. 硬件要求<a name="ZH-CN_TOPIC_0000002349636490"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b14822155516122"><a name="b14822155516122"></a><a name="b14822155516122"></a>系统类别</strong></p>
@@ -306,7 +306,7 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002383316929"></a>
+#### 3.1.2.2. 软件要求<a name="ZH-CN_TOPIC_0000002383316929"></a>
 
 <a name="table2264mcpsimp"></a>
 <table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b182421459101217"><a name="b182421459101217"></a><a name="b182421459101217"></a>软件</strong></p>
@@ -329,7 +329,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395258957"></a>
+#### 3.1.2.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395258957"></a>
 
 1.  yum源安装docker
 
@@ -381,12 +381,12 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-7-x86
     ```
 
-### CentOS 7.6 arm环境编译<a name="ZH-CN_TOPIC_0000002359713670"></a>
+### 3.1.3. CentOS 7.6 arm环境编译<a name="ZH-CN_TOPIC_0000002359713670"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002395404697"></a>
+#### 3.1.3.1. 硬件要求<a name="ZH-CN_TOPIC_0000002395404697"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b139451945134"><a name="b139451945134"></a><a name="b139451945134"></a>系统类别</strong></p>
@@ -404,7 +404,7 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002361884758"></a>
+#### 3.1.3.2. 软件要求<a name="ZH-CN_TOPIC_0000002361884758"></a>
 
 <a name="table2264mcpsimp"></a>
 <table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b91299815135"><a name="b91299815135"></a><a name="b91299815135"></a>软件</strong></p>
@@ -427,7 +427,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724878"></a>
+#### 3.1.3.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002361724878"></a>
 
 1.  yum源安装docker
 
@@ -479,12 +479,12 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:centos-7-arm
     ```
 
-### openEuler 20.03 arm环境编译<a name="ZH-CN_TOPIC_0000002393233785"></a>
+### 3.1.4. openEuler 20.03 arm环境编译<a name="ZH-CN_TOPIC_0000002393233785"></a>
 
 
 
 
-#### 硬件要求<a name="ZH-CN_TOPIC_0000002361748784"></a>
+#### 3.1.4.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361748784"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b15991101215133"><a name="b15991101215133"></a><a name="b15991101215133"></a>系统类别</strong></p>
@@ -502,7 +502,7 @@
 </tbody>
 </table>
 
-#### 软件要求<a name="ZH-CN_TOPIC_0000002395428625"></a>
+#### 3.1.4.2. 软件要求<a name="ZH-CN_TOPIC_0000002395428625"></a>
 
 <a name="table2264mcpsimp"></a>
 <table><tbody><tr id="row2270mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2274mcpsimp"><a name="p2274mcpsimp"></a><a name="p2274mcpsimp"></a><strong id="b1547021611134"><a name="b1547021611134"></a><a name="b1547021611134"></a>软件</strong></p>
@@ -525,7 +525,7 @@
 </tbody>
 </table>
 
-#### 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395268749"></a>
+#### 3.1.4.3. 构建编译容器镜像<a name="ZH-CN_TOPIC_0000002395268749"></a>
 
 1.  yum源安装docker
 
@@ -572,19 +572,19 @@
     docker run -it --network host -v /code/open-eBackup:/code/open-eBackup --privileged=true open-ebackup-agent:openeuler-20-arm
     ```
 
-## 编译流程介绍<a name="ZH-CN_TOPIC_0000002383316941"></a>
+## 3.2. 编译流程介绍<a name="ZH-CN_TOPIC_0000002383316941"></a>
 
 
-### 编译流程介绍<a name="ZH-CN_TOPIC_0000002383476653"></a>
+### 3.2.1. 编译流程介绍<a name="ZH-CN_TOPIC_0000002383476653"></a>
 
 -   总体编译：包括编译和打包两个步骤。适合用在整体出包场景。
 -   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块。
 
-## 编译构建<a name="ZH-CN_TOPIC_0000002349636506"></a>
+## 3.3. 编译构建<a name="ZH-CN_TOPIC_0000002349636506"></a>
 
 
 
-### 总体编译<a name="ZH-CN_TOPIC_0000002393378597"></a>
+### 3.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002393378597"></a>
 
 1.  在3.1.1\~3.1.4章节编译容器中分别执行以下编译命令
 
@@ -603,7 +603,7 @@
     >sh /code/open-eBackup/build/build_open_source_agent.sh -i xx.xx.xx.xx:/code/open-eBackup-bin -p /code/open-eBackup-bin
     >```
 
-### 分步编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002359738504"></a>
+### 3.3.2. 分步编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002359738504"></a>
 
 
 
@@ -611,7 +611,7 @@
 
 
 
-#### Agent编译<a name="ZH-CN_TOPIC_0000002359578620"></a>
+#### 3.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002359578620"></a>
 
 执行如下命令编译
 
@@ -630,7 +630,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -m agen
 >sh /code/open-eBackup/build/build_open_source_agent.sh  -p /code/open-eBackup-bin -m agent -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 文件集编译<a name="ZH-CN_TOPIC_0000002393298473"></a>
+#### 3.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002393298473"></a>
 
 执行如下命令编译
 
@@ -649,7 +649,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m fil
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m file -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### NAS共享插件编译<a name="ZH-CN_TOPIC_0000002393378601"></a>
+#### 3.3.2.3. NAS共享插件编译<a name="ZH-CN_TOPIC_0000002393378601"></a>
 
 >![](public_sys-resources/icon-caution.gif) **注意：** 
 >由于NAS模块与其它模块在编译公共模块时的编译选项配置不同，公共模块的编译缓存可能会造成编译出的动态库在使用时存在链接错误的动态库等问题，在这种情况下需要清理公共模块的编译缓存后再进行编译。
@@ -675,7 +675,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m nas
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m nas -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 对象存储插件编译<a name="ZH-CN_TOPIC_0000002359738508"></a>
+#### 3.3.2.4. 对象存储插件编译<a name="ZH-CN_TOPIC_0000002359738508"></a>
 
 执行如下命令编译
 
@@ -694,7 +694,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m objec
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m object -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 数据库插件编译<a name="ZH-CN_TOPIC_0000002359578624"></a>
+#### 3.3.2.5. 数据库插件编译<a name="ZH-CN_TOPIC_0000002359578624"></a>
 
 执行如下命令编译
 
@@ -713,7 +713,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m datab
 >sh /code/open-eBackup/build/build_open_source_agent.sh -p /code/open-eBackup-bin -m database -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-#### 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002393298477"></a>
+#### 3.3.2.6. 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002393298477"></a>
 
 执行如下命令编译
 
@@ -732,17 +732,17 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >sh /code/open-eBackup/build/build_open_source_agent.sh  -p /code/open-eBackup-bin -m virtualization -i xx.xx.xx.xx:/code/open-eBackup-bin
 >```
 
-# Window环境编译<a name="ZH-CN_TOPIC_0000002393273645"></a>
+# 4. Window环境编译<a name="ZH-CN_TOPIC_0000002393273645"></a>
 
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002359783690"></a>
+## 4.1. 环境准备<a name="ZH-CN_TOPIC_0000002359783690"></a>
 
 
 
 
-### 硬件要求<a name="ZH-CN_TOPIC_0000002361920796"></a>
+### 4.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002361920796"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b18693629141312"><a name="b18693629141312"></a><a name="b18693629141312"></a>系统类别</strong></p>
@@ -759,7 +759,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 </tbody>
 </table>
 
-### 软件要求<a name="ZH-CN_TOPIC_0000002395440701"></a>
+### 4.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002395440701"></a>
 
 <a name="table346712372011"></a>
 <table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="44.74%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a><strong id="b1490184915363"><a name="b1490184915363"></a><a name="b1490184915363"></a>软件名称</strong></p>
@@ -815,19 +815,19 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 </tbody>
 </table>
 
-### 安装编译工具<a name="ZH-CN_TOPIC_0000002395280837"></a>
+### 4.1.3. 安装编译工具<a name="ZH-CN_TOPIC_0000002395280837"></a>
 
 
 
 
 
-#### 安装Visual Studio<a name="ZH-CN_TOPIC_0000002395658133"></a>
+#### 4.1.3.1. 安装Visual Studio<a name="ZH-CN_TOPIC_0000002395658133"></a>
 
 1.  下载Visual Studio 2017 professional后解压，点击vs\_setup开始安装
 2.  选择“使用C++的桌面开发”，默认安装。![](figures/zh-cn_image_0000002372658790.png)
 3.  安装完成后重启主机。
 
-#### 下载依赖的编译工具<a name="ZH-CN_TOPIC_0000002361978224"></a>
+#### 4.1.3.2. 下载依赖的编译工具<a name="ZH-CN_TOPIC_0000002361978224"></a>
 
 1.  参考4.1.2 软件要求章节，下载7-Zip、CMake、gawk、Perl及patch依赖编译工具后，解压至C:\\buildtools（或其他指定目录）路径。
 2.  设置Path系统环境变量，设置的路径对应编译工具路径。
@@ -838,7 +838,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
     ![](figures/zh-cn_image_0000002376263694.png)
 
-#### 安装Python<a name="ZH-CN_TOPIC_0000002395498253"></a>
+#### 4.1.3.3. 安装Python<a name="ZH-CN_TOPIC_0000002395498253"></a>
 
 1.  请从官网下载python-3.9.11-amd64.exe后按步骤安装。
 2.  安装时选择定制化安装。
@@ -862,7 +862,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
     注：如果有安装失败的包，请访问https://pypi.org搜索对应的名称和版本，下载后完成安装。
 
-#### windows系统编码格式设置与日期格式设置<a name="ZH-CN_TOPIC_0000002404037837"></a>
+#### 4.1.3.4. windows系统编码格式设置与日期格式设置<a name="ZH-CN_TOPIC_0000002404037837"></a>
 
 1.  编码格式：控制面板---更改日期时间或数字格式---管理---更改系统区域设置---使用Unicode UTF —8提供全球语言支持![](figures/zh-cn_image_0000002404038313.png)
 2.  时间格式：控制面板---更改日期时间或数字格式--短日期---yyyy/MM/dd![](figures/zh-cn_image_0000002404118521.png)
@@ -870,12 +870,12 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
     ![](figures/zh-cn_image_0000002406492885.png)
 
-## 编译流程介绍<a name="ZH-CN_TOPIC_0000002359943594"></a>
+## 4.2. 编译流程介绍<a name="ZH-CN_TOPIC_0000002359943594"></a>
 
 -   总体编译：包括编译和打包两个步骤，适合用在整体出包场景。
 -   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块。
 
-## 编译构建<a name="ZH-CN_TOPIC_0000002393423689"></a>
+## 4.3. 编译构建<a name="ZH-CN_TOPIC_0000002393423689"></a>
 
 1.  下载代码
 
@@ -904,7 +904,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
 
 
-### 总体编译<a name="ZH-CN_TOPIC_0000002368113114"></a>
+### 4.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002368113114"></a>
 
 在windows编译环境中执行以下编译命令
 
@@ -916,13 +916,13 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 ><binary\_path\>：<binary\_path\>二进制所存放路径
 >package\_open\_source\_agent.bat 脚本会执行编译和打包的过程，如只需编译调试不需要打包可以执行build\_open\_source\_agent.bat脚本
 
-### 分步编译<a name="ZH-CN_TOPIC_0000002368272986"></a>
+### 4.3.2. 分步编译<a name="ZH-CN_TOPIC_0000002368272986"></a>
 
 
 
 
 
-#### Agent编译<a name="ZH-CN_TOPIC_0000002371910108"></a>
+#### 4.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002371910108"></a>
 
 执行如下命令编译
 
@@ -933,7 +933,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >![](public_sys-resources/icon-note.gif) **说明：** 
 ><binary\_path\>：二进制仓共享路径
 
-#### 文件集编译<a name="ZH-CN_TOPIC_0000002405469857"></a>
+#### 4.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002405469857"></a>
 
 执行如下命令编译
 
@@ -944,7 +944,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >![](public_sys-resources/icon-note.gif) **说明：** 
 ><binary\_path\>：二进制仓共享路径
 
-#### 数据库插件编译<a name="ZH-CN_TOPIC_0000002405589737"></a>
+#### 4.3.2.3. 数据库插件编译<a name="ZH-CN_TOPIC_0000002405589737"></a>
 
 执行如下命令编译
 
@@ -955,7 +955,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >![](public_sys-resources/icon-note.gif) **说明：** 
 ><binary\_path\>：二进制仓共享路径
 
-#### 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002371750212"></a>
+#### 4.3.2.4. 虚拟化插件编译<a name="ZH-CN_TOPIC_0000002371750212"></a>
 
 执行如下命令编译
 
@@ -966,16 +966,16 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >![](public_sys-resources/icon-note.gif) **说明：** 
 ><binary\_path\>：二进制仓共享路径
 
-# AIX环境编译<a name="ZH-CN_TOPIC_0000002359553786"></a>
+# 5. AIX环境编译<a name="ZH-CN_TOPIC_0000002359553786"></a>
 
 
 
 
-## 环境准备<a name="ZH-CN_TOPIC_0000002393343573"></a>
+## 5.1. 环境准备<a name="ZH-CN_TOPIC_0000002393343573"></a>
 
 
 
-### 硬件要求<a name="ZH-CN_TOPIC_0000002405224549"></a>
+### 5.1.1. 硬件要求<a name="ZH-CN_TOPIC_0000002405224549"></a>
 
 <a name="table2346mcpsimp"></a>
 <table><tbody><tr id="row2352mcpsimp"><td class="cellrowborder" valign="top" width="34.52%"><p id="p2356mcpsimp"><a name="p2356mcpsimp"></a><a name="p2356mcpsimp"></a><strong id="b62892448135"><a name="b62892448135"></a><a name="b62892448135"></a>系统类别</strong></p>
@@ -992,7 +992,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 </tbody>
 </table>
 
-### 软件要求<a name="ZH-CN_TOPIC_0000002371824788"></a>
+### 5.1.2. 软件要求<a name="ZH-CN_TOPIC_0000002371824788"></a>
 
 <a name="table346712372011"></a>
 <table><tbody><tr id="row13975124752216"><td class="cellrowborder" valign="top" width="51.42%"><p id="p19759475227"><a name="p19759475227"></a><a name="p19759475227"></a><strong id="b197820486136"><a name="b197820486136"></a><a name="b197820486136"></a>软件名称</strong></p>
@@ -1018,7 +1018,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 </tbody>
 </table>
 
-## 安装编译工具<a name="ZH-CN_TOPIC_0000002374482048"></a>
+## 5.2. 安装编译工具<a name="ZH-CN_TOPIC_0000002374482048"></a>
 
 **GCC安装：<a name="section913022812221"></a>**
 
@@ -1050,14 +1050,14 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 >![](public_sys-resources/icon-caution.gif) **注意：** 
 >下载安装包时尽量选择低版本的，避免增加多余的依赖安装包。本文档只涉及必须的编译工具，相关的依赖需要自行下载。
 
-## 编译构建<a name="ZH-CN_TOPIC_0000002359943598"></a>
+## 5.3. 编译构建<a name="ZH-CN_TOPIC_0000002359943598"></a>
 
 -   总体编译：包括编译和打包两个步骤。适合用在整体出包场景。
 -   Agent和插件单独编译：仅包括编译步骤，适合在开发过程中使用，单独编译某个模块
 
 
 
-### 总体编译<a name="ZH-CN_TOPIC_0000002371366788"></a>
+### 5.3.1. 总体编译<a name="ZH-CN_TOPIC_0000002371366788"></a>
 
 总体编译
 
@@ -1098,7 +1098,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
     >![](public_sys-resources/icon-caution.gif) **注意：** 
     >在AIX系统中，编译动态库时会先生成 .a 文件，并将 .so 文件归档到这个 .a 文件中。如果进行多次编译，每次新的 .so 文件都会被添加到同一个 .a 文件中，这样会导致动态库的体积不断增大。因此，建议在每次重新编译时，清除之前的编译残留文件（例如：清理每个模块下的build-cmake文件夹中的旧文件），以避免动态库文件体积膨胀，保持编译环境的整洁和高效。
 
-### Agent和插件单独编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002404966453"></a>
+### 5.3.2. Agent和插件单独编译（分步编译或调测时使用，该步骤可跳过）<a name="ZH-CN_TOPIC_0000002404966453"></a>
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >单独编译AIX的某个模块同样需要设置环境变量，设置步骤请参考**5.3.1**中的**步骤一**
@@ -1106,7 +1106,7 @@ sh /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m virtu
 
 
 
-#### Agent编译<a name="ZH-CN_TOPIC_0000002371649210"></a>
+#### 5.3.2.1. Agent编译<a name="ZH-CN_TOPIC_0000002371649210"></a>
 
 Agent编译
 
@@ -1128,7 +1128,7 @@ bash /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -m ag
 >```
 >AIX环境上单独编译agent模块后会生成一个agent小包，包的存放位置为share\_path/dependency/common/protectclient-AIX-ppc\_64.tar.xz
 
-#### 文件集编译<a name="ZH-CN_TOPIC_0000002405328745"></a>
+#### 5.3.2.2. 文件集编译<a name="ZH-CN_TOPIC_0000002405328745"></a>
 
 执行如下命令编译
 
@@ -1148,7 +1148,7 @@ bash /code/open-eBackup/build/build_open_source_agent.sh  -p <binary_path>  -m f
 >```
 >AIX环境上单独编译文件集插件后会生成一个文件集插件AIX小包，包的存放位置为 share\_path/Plugins/AIX/FilePlugin\_ppc\_64.tar.xz
 
-#### 数据库插件编译<a name="ZH-CN_TOPIC_0000002405208869"></a>
+#### 5.3.2.3. 数据库插件编译<a name="ZH-CN_TOPIC_0000002405208869"></a>
 
 执行如下命令编译
 
@@ -1168,11 +1168,11 @@ bash /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m dat
 >```
 >AIX环境上单独编译数据库插件后会生成一个数据库插件AIX小包，包的存放位置为 share\_path/Plugins/AIX/GeneralDBPlugin\_ppc\_64.tar.xz
 
-# 软件大包构建<a name="ZH-CN_TOPIC_0000002366378540"></a>
+# 6. 软件大包构建<a name="ZH-CN_TOPIC_0000002366378540"></a>
 
 
 
-## 编译大包<a name="ZH-CN_TOPIC_0000002399858457"></a>
+## 6.1. 编译大包<a name="ZH-CN_TOPIC_0000002399858457"></a>
 
 **操作步骤<a name="section123040261592"></a>**
 
@@ -1324,7 +1324,7 @@ bash /code/open-eBackup/build/build_open_source_agent.sh -p <binary_path> -m dat
 
     编译完成后会在/code/open-eBackup/src/DPAProduct/package目录下生成open-ebackup-<version\>.zip文件。
 
-## 软件签名（一体机部署模式必选，通用服务器部署模式跳过）<a name="ZH-CN_TOPIC_0000002366218668"></a>
+## 6.2. 软件签名（一体机部署模式必选，通用服务器部署模式跳过）<a name="ZH-CN_TOPIC_0000002366218668"></a>
 
 执行如下命令签名软件包：
 
@@ -1338,7 +1338,7 @@ sh sign_open_source_package.sh <open-eBackup-package> <ROOT_KEY> <ROOT_CRT>
 >ROOT\_KEY：证书秘钥
 >ROOT\_CET：证书文件
 
-# jenkins流水线搭建<a name="ZH-CN_TOPIC_0000002411156966"></a>
+# 7. jenkins流水线搭建<a name="ZH-CN_TOPIC_0000002411156966"></a>
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >本章节主要介绍如何使用Jenkins来搭建软件出包流水线，关于环境准备问题可同时参考前面的章节来对编译环境进行配置。
@@ -1349,15 +1349,15 @@ sh sign_open_source_package.sh <open-eBackup-package> <ROOT_KEY> <ROOT_CRT>
 
 
 
-## jenkins环境准备<a name="ZH-CN_TOPIC_0000002410997078"></a>
+## 7.1. jenkins环境准备<a name="ZH-CN_TOPIC_0000002410997078"></a>
 
 
 
-### jenkins服务准备<a name="ZH-CN_TOPIC_0000002414491912"></a>
+### 7.1.1. jenkins服务准备<a name="ZH-CN_TOPIC_0000002414491912"></a>
 
 
 
-#### master服务部署<a name="ZH-CN_TOPIC_0000002417265008"></a>
+#### 7.1.1.1. master服务部署<a name="ZH-CN_TOPIC_0000002417265008"></a>
 
 1.  通过jenkins官方网站获取安装包，参考官方指导文档进行安装部署。
 2.  设置默认语言格式为中文UTF-8
@@ -1369,7 +1369,7 @@ sh sign_open_source_package.sh <open-eBackup-package> <ROOT_KEY> <ROOT_CRT>
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >步骤2设置为后续执行回显中文日志打印需要。
 
-#### 插件配置<a name="ZH-CN_TOPIC_0000002450744009"></a>
+#### 7.1.1.2. 插件配置<a name="ZH-CN_TOPIC_0000002450744009"></a>
 
 必要插件清单：
 
@@ -1385,7 +1385,7 @@ Clone Workspace SCM Plug-in
 Extended Choice Parameter Plug-In
 ```
 
-### 节点挂载配置<a name="ZH-CN_TOPIC_0000002414332080"></a>
+### 7.1.2. 节点挂载配置<a name="ZH-CN_TOPIC_0000002414332080"></a>
 
 1.  使用root用户登录主机。
 2.  创建并进入源码下载目录。
@@ -1429,13 +1429,13 @@ Extended Choice Parameter Plug-In
 
 
 
-#### linux节点<a name="ZH-CN_TOPIC_0000002450664141"></a>
+#### 7.1.2.1. linux节点<a name="ZH-CN_TOPIC_0000002450664141"></a>
 
 
 
 
 
-##### centos 6.10 x86<a name="ZH-CN_TOPIC_0000002417105160"></a>
+##### 7.1.2.1.1. centos 6.10 x86<a name="ZH-CN_TOPIC_0000002417105160"></a>
 
 1.  根据3.1.1章步骤准备镜像
 2.  启动容器
@@ -1480,7 +1480,7 @@ Extended Choice Parameter Plug-In
 >/code：代码及二进制文件更新公用共享目录
 >**重要：挂载节点需要安装java8以上版本**
 
-##### centos 7.6 x86<a name="ZH-CN_TOPIC_0000002417265012"></a>
+##### 7.1.2.1.2. centos 7.6 x86<a name="ZH-CN_TOPIC_0000002417265012"></a>
 
 1.  根据3.1.2章步骤准备镜像
 2.  启动容器
@@ -1527,7 +1527,7 @@ Extended Choice Parameter Plug-In
 >sleep infinity：容器防睡眠启动方式
 >**重要：挂载节点需要安装java8以上版本**
 
-##### centos 7.6 arm<a name="ZH-CN_TOPIC_0000002450744013"></a>
+##### 7.1.2.1.3. centos 7.6 arm<a name="ZH-CN_TOPIC_0000002450744013"></a>
 
 1.  根据3.1.3章步骤准备镜像
 2.  启动容器
@@ -1581,7 +1581,7 @@ Extended Choice Parameter Plug-In
 >sleep infinity：容器防睡眠启动方式
 >**重要：挂载节点需要安装java8以上版本**
 
-##### openEuler 20.03 arm<a name="ZH-CN_TOPIC_0000002450664145"></a>
+##### 7.1.2.1.4. openEuler 20.03 arm<a name="ZH-CN_TOPIC_0000002450664145"></a>
 
 1.  根据3.1.4章步骤准备镜像
 2.  启动容器
@@ -1627,18 +1627,18 @@ Extended Choice Parameter Plug-In
 >sleep infinity：容器防睡眠启动方式
 >**重要：挂载节点需要安装java8以上版本**
 
-#### windows节点<a name="ZH-CN_TOPIC_0000002417105164"></a>
+#### 7.1.2.2. windows节点<a name="ZH-CN_TOPIC_0000002417105164"></a>
 
 根据4.1章步骤准备环境
 
-#### aix节点<a name="ZH-CN_TOPIC_0000002417265016"></a>
+#### 7.1.2.3. aix节点<a name="ZH-CN_TOPIC_0000002417265016"></a>
 
 根据5.1章步骤准备环境
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >挂载节点依赖jdk8，请参考官方文档进行设置
 
-## Linux客户端流水线<a name="ZH-CN_TOPIC_0000002444436241"></a>
+## 7.2. Linux客户端流水线<a name="ZH-CN_TOPIC_0000002444436241"></a>
 
 设置相应节点在jinkins流水线上的配置，以centos x86为例
 
@@ -1663,7 +1663,7 @@ cd ${WORKSPACE}/open-eBackup/build
 sh build_open_source_agent.sh -p /code/open-eBackup-bin
 ```
 
-## Windows客户端流水线<a name="ZH-CN_TOPIC_0000002444596165"></a>
+## 7.3. Windows客户端流水线<a name="ZH-CN_TOPIC_0000002444596165"></a>
 
 1. 设置对应的编译环境
 
@@ -1690,7 +1690,7 @@ dir Y:\open-eBackup-bin\ThirdParty\common
 >xxx.xxx.xxx.xxx：前面设置的共享目录ip
 >xxxxxx：smb服务设置的密码
 
-## AIX客户端流水线<a name="ZH-CN_TOPIC_0000002411156974"></a>
+## 7.4. AIX客户端流水线<a name="ZH-CN_TOPIC_0000002411156974"></a>
 
 1. 参数设置
 
@@ -1725,7 +1725,7 @@ cd ${WORKSPACE}
 bash ${WORKSPACE}/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -i <share_path>
 ```
 
-## 软件大包流水线<a name="ZH-CN_TOPIC_0000002410997094"></a>
+## 7.5. 软件大包流水线<a name="ZH-CN_TOPIC_0000002410997094"></a>
 
 1.设置环境变量
 
@@ -1755,7 +1755,7 @@ sh package_open_source_agent.sh -p /code/open-eBackup-bin
 sh package_open_source_final.sh ${WORKSPACE} ${WORKSPACE}/open-eBackup/open-eBackup /code/open-eBackup-bin
 ```
 
-## 任务编排<a name="ZH-CN_TOPIC_0000002450744017"></a>
+## 7.6. 任务编排<a name="ZH-CN_TOPIC_0000002450744017"></a>
 
 1.参数配置
 
@@ -1775,5 +1775,5 @@ sh package_open_source_final.sh ${WORKSPACE} ${WORKSPACE}/open-eBackup/open-eBac
 
 ![](figures/zh-cn_image_0000002453961077.png)
 
-# FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
+# 8. FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
 
