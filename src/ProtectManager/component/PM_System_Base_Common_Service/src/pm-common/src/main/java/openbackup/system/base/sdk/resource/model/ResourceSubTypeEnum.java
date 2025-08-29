@@ -324,11 +324,11 @@ public enum ResourceSubTypeEnum {
      */
     HCI(1174, "HCI", "HCI"),
     HCI_CLUSTER(1175, "HCICluster", "HCI"),
-    CNWARE_HOST(1176, "HCIHost", "HCI"),
-    CNWARE_HOST_POOL(1177, "HCIHostPool", "HCI"),
-    CNWARE_VM(1178, "HCIVm", "HCI"),
-    CNWARE_DISK(1179, "HCIDisk", "HCI"),
-    CNWARE_STORAGE_POOL(1180, "HCIStoragePool", "HCI"),
+    HCI_HOST(1176, "HCIHost", "HCI"),
+    HCI_HOST_POOL(1177, "HCIHostPool", "HCI"),
+    HCI_VM(1178, "HCIVm", "HCI"),
+    HCI_DISK(1179, "HCIDisk", "HCI"),
+    HCI_STORAGE_POOL(1180, "HCIStoragePool", "HCI"),
     /**
      * 阿里云ApsaraStack，1.6.0新增阿里云ApsaraStack备份
      */
