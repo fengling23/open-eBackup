@@ -818,6 +818,77 @@ OceanProtect 备份介质内置智能勒索病毒扫描能力，在每次备份�
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >当前版本支持VMware、文件备份、NAS备份副本勒索病毒检测。
 
+# X6000-pod 资源配额清单
+
+| 类型 | 微服务 | 微服务-CPU-request | 微服务-CPU-limit | 微服务-memory-requests | 微服务-memory-limit |
+|---|---|---:|---:|---:|---:|
+| gaussdb | gaussdb | 1 | 6 | 1 | 10 |
+| infrastructure | dme_dmc | 0.1 | 0.25 | 0.5 | 0.5 |
+| infrastructure | dmc_nginx | 0 | 0.1 | 0 | 0.2 |
+| infrastructure | om | 0.2 | 1 | 0.5 | 1.5 |
+| infrastructure | redis | 0.1 | 1.5 | 1 | 1 |
+| infrastructure | kafaka | 0.2 | 2 | 2 | 2 |
+| infrastructure | zookeeper | 0.1 | 1.5 | 1 | 1 |
+| infrastructure | elasticsearch | 0.2 | 2 | 3 | 4 |
+| protectengine | dee-base-parser | 0.2 | 6 | 0.5 | 6 |
+| protectengine | dee-anti-ransomware | 0.2 | 6 | 0.5 | 4 |
+| protectengine | dme-archive | 0.2 | 4 | 1 | 8 |
+| protectengine | dme_vmware | 0.2 | 4 | 1 | 8 |
+| protectengine | dme_jobmanager | 0.1 | 1.5 | 0.5 | 2 |
+| protectengine | dme_replication | 0.2 | 4 | 1 | 8 |
+| protectengine | dme_unifiedbackupcontroller | 0.2 | 1.5 | 0.5 | 2 |
+| protectengine | dee_global_search | 0.2 | 2 | 0.5 | 2 |
+| protectengine | dee_indexer | 0.2 | 4 | 1 | 7 |
+| protectengine | dme_nginx | 0.1 | 0.25 | 0 | 0.25 |
+| protectengine | dee-db-anonymization | 0.1 | 4 | 0.5 | 3 |
+| protectagent | protectagent | - | - | - | - |
+| dme_openstorageapi | dme_openstorageapi | 0.1 | 1.5 | 0.5 | 2 |
+| dme_openstorageapi | dme-openstorageapi-controller | 0.1 | 1.5 | 0.5 | 2 |
+| sftp | sftp | 0.1 | 0.5 | 0.25 | 0.5 |
+| protectengine-e-dma | dma-nginx | 0 | 0.1 | 0 | 0.2 |
+| dme-dns | dme-dns | 0 | 0.1 | 0 | 0.1 |
+| protectmanager-biz-service | pm-gui | 0.5 | 0.5 | 1.5 | 1.5 |
+| protectmanager-biz-service | pm-protection-service | 0.7 | 0.7 | 0.8 | 1.6 |
+| protectmanager-system-base | pm-nginx | 0.5 | 0.5 | 0.1 | 0.1 |
+| protectmanager-system-base | pm-system-base | 1.8 | 1.8 | 4.5 | 4.5 |
+| **总计** |  | **7.6** | **63.8** | **24.15** | **78.95** |
+
+# X3000-pod 资源配额清单
+
+| 类型 | 微服务 | 微服务-CPU-request | 微服务-CPU-limit | 微服务-memory-requests | 微服务-memory-limit |
+|---|---|---:|---:|---:|---:|
+| gaussdb | gaussdb | 0.4 | 3 | 1 | 8 |
+| infrastructure | dme_dmc | 0 | 0.25 | 0 | 0.5 |
+| infrastructure | dmc_nginx | 0 | 0.1 | 0 | 0.2 |
+| infrastructure | om | 0.2 | 1 | 0.5 | 1.5 |
+| infrastructure | redis | 0.1 | 1 | 1 | 1 |
+| infrastructure | kafaka | 0.1 | 2 | 2 | 2 |
+| infrastructure | zookeeper | 0.1 | 1 | 0.5 | 1 |
+| infrastructure | elasticsearch | 0.2 | 1.5 | 3 | 4 |
+| protectengine | dee-base-parser | 0.1 | 3 | 0.5 | 6 |
+| protectengine | dee-anti-ransomware | 0.1 | 1 | 0.5 | 3 |
+| protectengine | dme-archive | 0.1 | 3 | 1 | 8 |
+| protectengine | dme_vmware | 0.1 | 3 | 1 | 8 |
+| protectengine | dme_jobmanager | 0.1 | 1 | 0.5 | 2 |
+| protectengine | dme_replication | 0.1 | 3 | 1 | 8 |
+| protectengine | dme_unifiedbackupcontroller | 0.1 | 1 | 0.5 | 2 |
+| protectengine | dee_global_search | 0.1 | 1 | 0.5 | 2 |
+| protectengine | dee_indexer | 0.1 | 3 | 1 | 7 |
+| protectengine | dme_nginx | 0.1 | 0.1 | 0 | 0.2 |
+| protectagent | protectagent | - | - | - | - |
+| dme_openstorageapi | dme_openstorageapi | 0.1 | 1 | 0.5 | 2 |
+| dme_openstorageapi | dme-openstorageapi-controller | 0.1 | 0.5 | 1 | 2 |
+| protectengine-e-dma | dma-nginx | 0 | 0.1 | 0 | 0.2 |
+| dme-dns | dme-dns | 0 | 0.1 | 0 | 0.1 |
+| protectmanager-biz-service | pm-gui | 0.1 | 0.5 | 1.5 | 1.5 |
+| protectmanager-biz-service | pm-protection-service | 0.3 | 0.7 | 0.8 | 1.6 |
+| protectmanager-system-base | pm-nginx | 0.1 | 0.3 | 0.1 | 0.1 |
+| protectmanager-system-base | pm-system-base | 0.4 | 1 | 3.5 | 4.5 |
+| **总计** |  | **3.2** | **32.65** | **22.4** | **76.4** |
+
+# E1000-pod 资源配额清单
+不做限制，用户根据需要自行配置。
+
 # 缩略语<a name="ZH-CN_TOPIC_0000002013231069"></a>
 
 <a name="zh-cn_topic_0000001302926093_table18443210"></a>
