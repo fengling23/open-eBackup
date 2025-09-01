@@ -886,8 +886,59 @@ OceanProtect 备份介质内置智能勒索病毒扫描能力，在每次备份�
 | protectmanager-system-base | pm-system-base | 0.4 | 1 | 3.5 | 4.5 |
 | **总计** |  | **3.2** | **32.65** | **22.4** | **76.4** |
 
-# E1000-pod 资源配额清单
-不做限制，用户根据需要自行配置。
+# 通用服务器 资源配额清单
+不做限制，用户可参照以下流程自行配置。
+
+```
+# 获取要修改的容器名字
+sudo kubectl get sts -n dpa
+# 替换sts_name为要修改的容器
+sudo kubectl edit statefulset sts_name -n dpa
+```
+可根据服务器配置修改如下部分  
+![](figures\容器规格.png)  
+以下是可配置的最小规格
+
+| 软硬解耦pod                    | 微服务                                | 微服务-CPU-request | 微服务-CPU-limit | 微服务-memory-requests | 微服务-memory-limit |
+|----------------------------|------------------------------------|-----------------|---------------|---------------------|------------------|
+| gaussdb                    | gaussdb                            | 0.4             | 2             | 1                   | 2                |
+|                            |                                    |                 |               |                     |                  |
+| infrastructure             | dme_dmc                            | 0.5             | 1             | 0.5                 | 1                |
+|                            | dmc_nginx                          | 0.1             | 0.1           | 0.5                 | 0.5              |
+|                            | om                                 | 0.2             | 0.5           | 1                   | 4                |
+|                            | redis                              | 0.1             | 0.5           | 0.8                 | 1                |
+|                            | kafaka                             | 0.1             | 0.5           | 1                   | 2                |
+|                            | zookeeper                          | 0.1             | 0.5           | 0.5                 | 1                |
+|                            | elasticsearch                      | 1               | 1             | 1                   | 4                |
+|                            |                                    |                 |               |                     |                  |
+| protectengine              | dme-archive                        | 0.3             | 0.8           | 2                   | 2                |
+|                            | dme_vmware                         | /               | 1             | /                   | 2                |
+|                            | dme_jobmanager                     | /               | /             | /                   | /                |
+|                            | dme_replication                    | 0.25            | 1             | 0.5                 | 6                |
+|                            | dme-openstorageapi-controller      | 0.1             | 0.5           | 0.5                 | 1                |
+|                            | dme-openstorageapi                 | 0.5             | 2             | 0.5                 | 6                |
+|                            | dme-nginx                          | 0.1             | 0.2           | 0.1                 | 0.1              |
+|                            | unified-data-protection-controller | 0.25            | 1             | 0.5                 | 6                |
+|                            | dee-base-parser                    | 0.25            | 0.5           | 3                   | 3                |
+|                            | dee-anti-ransomware                | 0.3             | 0.8           | 1.5                 | 1.5              |
+|                            | dee_global_search                  | 0.1             | 3             | 0.3                 | 6                |
+|                            | dee_indexer                        | 0.25            | 3             | 0.5                 | 6                |
+|                            | dee-db-anonymization               | 1               | 3             | 3                   | 6                |
+|                            |                                    |                 |               |                     |                  |
+| protectengine-e-dma        | dma-nginx                          | 0.1             | 0.1           | 0.05                | 0.05             |
+|                            | dme-dns                            | 0.1             | 0.1           | 0.03                | 0.03             |
+| pm-nodeproxy               | open-storage-mgmt-api              | 0.25            | 0.5           | 1                   | 2                |
+|                            | pm-node-proxy                      | 0.1             | 0.2           | 0.1                 | 0.1              |
+|                            | pm-config                          | 0.1             | 0.2           | 0.1                 | 0.5              |
+|                            |                                    |                 |               |                     |                  |
+| protectmanager-biz-service | pm-gui                             | 0.1             | 0.1           | 1.5                 | 1.5              |
+|                            | pm-protection-service              | 0.3             | 0.3           | 0.8                 | 0.8              |
+|                            |                                    |                 |               |                     |                  |
+| protectmanager-system-base | pm-nginx                           | 0.1             | 0.3           | 0.1                 | 0.1              |
+|                            | pm-system-base                     | 0.4             | 1             | 3.5                 | 4.5              |
+|                            | 总计                                 | 7.45            | 25.7          | 25.88               | 70.68            |
+
+
 
 # 缩略语<a name="ZH-CN_TOPIC_0000002013231069"></a>
 
