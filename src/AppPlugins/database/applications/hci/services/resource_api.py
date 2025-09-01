@@ -1,6 +1,9 @@
+import os
+
 from common.exception.common_exception import ErrCodeException
 from common.const import ParamConstant
 from common.const import ExecuteResultEnum
+from common.common import exter_attack
 from common.util.exec_utils import exec_overwrite_file
 from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
