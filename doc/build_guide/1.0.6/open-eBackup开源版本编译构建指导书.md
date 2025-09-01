@@ -1338,5 +1338,442 @@ sh sign_open_source_package.sh <open-eBackup-package> <ROOT_KEY> <ROOT_CRT>
 >ROOT\_KEY：证书秘钥
 >ROOT\_CET：证书文件
 
-# 7. FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
+# 7. jenkins流水线搭建<a name="ZH-CN_TOPIC_0000002411156966"></a>
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>本章节主要介绍如何使用Jenkins来搭建软件出包流水线，关于环境准备问题可同时参考前面的章节来对编译环境进行配置。
+
+
+
+
+
+
+
+## 7.1. jenkins环境准备<a name="ZH-CN_TOPIC_0000002410997078"></a>
+
+
+
+### 7.1.1. jenkins服务准备<a name="ZH-CN_TOPIC_0000002414491912"></a>
+
+
+
+#### 7.1.1.1. master服务部署<a name="ZH-CN_TOPIC_0000002417265008"></a>
+
+1.  通过jenkins官方网站获取安装包，参考官方指导文档进行安装部署。
+2.  设置默认语言格式为中文UTF-8
+
+    ```
+    echo 'LANG="zh_CN.UTF-8"' | sudo tee /etc/default/locale
+    ```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>步骤2设置为后续执行回显中文日志打印需要。
+
+#### 7.1.1.2. 插件配置<a name="ZH-CN_TOPIC_0000002450744009"></a>
+
+必要插件清单：
+
+```
+git
+Multijob plugin
+Pipeline:job
+SSH Agent
+SSH Build Agents
+SSH Credentials
+Workspace Cleanup
+Clone Workspace SCM Plug-in
+Extended Choice Parameter Plug-In
+```
+
+### 7.1.2. 节点挂载配置<a name="ZH-CN_TOPIC_0000002414332080"></a>
+
+1.  使用root用户登录主机。
+2.  创建并进入源码下载目录。
+
+    此处以将源码下载到目录“/code”为例进行说明，您可根据实际环境进行替换。
+
+    ```
+    mkdir -p /code
+    ```
+
+    ```
+    cd /code
+    ```
+
+3.  执行以下命令下载open-eBackup引擎源码。
+
+    ```
+    git clone https://gitcode.com/eBackup/open-eBackup.git
+    ```
+
+4.  下载[open-eBackup-bin.tgz](https://support.huawei.com/carrier/navi?coltype=software#col=software&detailId=PBI1-263970951&path=PBI1-262732232/PBI1-262732236/PBI1-261607562/PBI1-251366310/PBI1-258115661)到当前目录并解压。
+
+    ```
+    tar -zxvf open-eBackup-bin.tgz
+    ```
+
+5.  创建共享。
+
+    ```
+    cd /code/open-eBackup/build
+    sh prepare_share_path.sh <binary_path>
+    ```
+
+    >![](public_sys-resources/icon-note.gif) **说明：** 
+    >binary\_path: 二进制包open-eBackup-bin.tgz解压后存放路径。
+    >例：sh prepare\_share\_path.sh /code/open-eBackup-bin
+    >该步骤会创建对所输入目录会创建两种共享NFS和samba共享，分别在后面的Linux、AIX、windows编译环境中使用到。共享IP即为本机IP地址。
+
+6.  记录主机IP地址，用于编译构建时共享二进制包路径。
+
+
+
+
+#### 7.1.2.1. linux节点<a name="ZH-CN_TOPIC_0000002450664141"></a>
+
+
+
+
+
+##### 7.1.2.1.1. centos 6.10 x86<a name="ZH-CN_TOPIC_0000002417105160"></a>
+
+1.  根据3.1.1章步骤准备镜像
+2.  启动容器
+
+    ```
+    docker run -dti -p 445:445 -p 10033:22 --name=centos6_x86_build -v /usr1/workspace:/usr1/workspace -v /code/:/code --privileged szvecr02.his.huawei.com:80/ecr-build/oceanprotectx8000_centos6_x86_docker_img:20240419 /bin/bash -login
+    ```
+
+3.  进入容器内
+
+    ```
+    docker exec -it centos6_x86_build bash
+    ```
+
+4.  设置登录密码
+
+    ```
+    echo “root:admin123” | chpasswd
+    ```
+
+5.  设置ssh连接公私钥
+
+    ```
+    ssh-keygen -A
+    ```
+
+6.  设置sshd后台占用进程
+
+    ```
+    nohup /usr/sbin/sshd -D -e &
+    ```
+
+7.  在Jenkins上挂载节点
+
+    ![](figures/zh-cn_image_0000002417198400.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>需要在宿主机上提前设置好共享。
+>445端口：smb共享服务使用
+>10033端口：jenkins挂载节点使用
+>/usr1/workspace：编译工作目录
+>/code：代码及二进制文件更新公用共享目录
+>**重要：挂载节点需要安装java8以上版本**
+
+##### 7.1.2.1.2. centos 7.6 x86<a name="ZH-CN_TOPIC_0000002417265012"></a>
+
+1.  根据3.1.2章步骤准备镜像
+2.  启动容器
+
+    ```
+    docker run -itd -p 445:445 -p 10033:22 --name=centos7_x86_build -v /usr1/workspace:/usr1/workspace -v /code:/code --privileged images:images_tag sleep infinity
+    ```
+
+3.  进入容器内
+
+    ```
+    docker exec -it centos7_x86_build bash
+    ```
+
+4.  设置登录密码
+
+    ```
+    echo “root:admin123” | chpasswd
+    ```
+
+5.  设置ssh连接公私钥
+
+    ```
+    ssh-keygen -A
+    ```
+
+6.  设置sshd后台占用进程
+
+    ```
+    nohup /usr/sbin/sshd -D -e &
+    ```
+
+7.  在Jenkins上挂载节点
+
+    ![](figures/zh-cn_image_0000002419403618.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>需要在宿主机上提前设置好共享。
+>**images:images\_tag：替换为相应的镜像**
+>445端口：smb共享服务使用
+>10033端口：jenkins挂载节点使用
+>/usr1/workspace：编译工作目录
+>/code：代码及二进制文件更新公用共享目录
+>sleep infinity：容器防睡眠启动方式
+>**重要：挂载节点需要安装java8以上版本**
+
+##### 7.1.2.1.3. centos 7.6 arm<a name="ZH-CN_TOPIC_0000002450744013"></a>
+
+1.  根据3.1.3章步骤准备镜像
+2.  启动容器
+
+    ```
+    docker run -dit -p 445:445 -p 10035:22 --name=centos7_arm_build -v /usr1/workspace:/usr1/workspace -v /etc/yum:/etc/yum -v /code:/code --privileged images:images_tag sleep infinity
+    ```
+
+3.  进入容器内
+
+    ```
+    docker exec -it centos7_arm_build bash
+    ```
+
+4.  设置yum免https证书校验
+
+    ```
+    echo “sslverify=0” >> /etc/yum.conf
+    ```
+
+5.  使用yum安装openssh-server net-tools
+6.  设置登录密码
+
+    ```
+    echo “root:admin123” | chpasswd
+    ```
+
+7.  设置ssh连接公私钥
+
+    ```
+    ssh-keygen -A
+    ```
+
+8.  设置sshd后台占用进程
+
+    ```
+    nohup /usr/sbin/sshd -D -e &
+    ```
+
+9.  在Jenkins上挂载节点
+
+    ![](figures/zh-cn_image_0000002419566674.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>需要在宿主机上提前设置好共享。
+>**images:images\_tag：替换为相应的镜像**
+>445端口：smb共享服务使用
+>10035端口：jenkins挂载节点使用
+>/usr1/workspace：编译工作目录
+>/code：代码及二进制文件更新公用共享目录
+>sleep infinity：容器防睡眠启动方式
+>**重要：挂载节点需要安装java8以上版本**
+
+##### 7.1.2.1.4. openEuler 20.03 arm<a name="ZH-CN_TOPIC_0000002450664145"></a>
+
+1.  根据3.1.4章步骤准备镜像
+2.  启动容器
+
+    ```
+    docker run -itd --name=openeuler_arm_build -p 10033:22 -p 445:445 -v /code:/code/ -v /usr1/workspace:/usr1/workspace --privileged=true open-ebackup:openeuler20-arm  sleep infinity
+    ```
+
+3.  进入容器内
+
+    ```
+    docker exec -it openeuler_arm_build bash
+    ```
+
+4.  设置登录密码
+
+    ```
+    echo “root:admin123” | chpasswd
+    ```
+
+5.  设置ssh连接公私钥
+
+    ```
+    ssh-keygen -A
+    ```
+
+6.  设置sshd后台占用进程
+
+    ```
+    nohup /usr/sbin/sshd -D -e &
+    ```
+
+7.  在Jenkins上挂载节点
+
+    ![](figures/zh-cn_image_0000002419568778.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>需要在宿主机上提前设置好共享。
+>445端口：smb共享服务使用
+>10033端口：jenkins挂载节点使用
+>/usr1/workspace：编译工作目录
+>/code：代码及二进制文件更新公用共享目录
+>sleep infinity：容器防睡眠启动方式
+>**重要：挂载节点需要安装java8以上版本**
+
+#### 7.1.2.2. windows节点<a name="ZH-CN_TOPIC_0000002417105164"></a>
+
+根据4.1章步骤准备环境
+
+#### 7.1.2.3. aix节点<a name="ZH-CN_TOPIC_0000002417265016"></a>
+
+根据5.1章步骤准备环境
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>挂载节点依赖jdk8，请参考官方文档进行设置
+
+## 7.2. Linux客户端流水线<a name="ZH-CN_TOPIC_0000002444436241"></a>
+
+设置相应节点在jinkins流水线上的配置，以centos x86为例
+
+1.设置产品信息，设置对应的编译环境
+
+![](figures/zh-cn_image_0000002452972249.png)
+
+2.Source Code Management，不涉及，设置为None
+
+![](figures/zh-cn_image_0000002417004962.png)
+
+3.在Build配置项中，配置运行的脚本
+
+![](figures/zh-cn_image_0000002454040005.png)
+
+```
+#!/bin/bash
+
+mkdir -p ${WORKSPACE}/open-eBackup | true
+cp -rf /code/open-eBackup/ ${WORKSPACE}
+cd ${WORKSPACE}/open-eBackup/build
+sh build_open_source_agent.sh -p /code/open-eBackup-bin
+```
+
+## 7.3. Windows客户端流水线<a name="ZH-CN_TOPIC_0000002444596165"></a>
+
+1. 设置对应的编译环境
+
+![](figures/zh-cn_image_0000002450619273.png)
+
+2. 设置源代码管理
+
+使用Git对源代码进行管理，Repository URL设置为代码仓的克隆链接
+
+![](figures/zh-cn_image_0000002452996329.png)
+
+3. Build, 配置运行的脚本
+
+![](figures/zh-cn_image_0000002420324908.png)
+
+```
+echo %WORKSPACE%
+net use Y: \\xxx.xxx.xxx.xxx\code /u:root xxxxxx
+dir Y:\open-eBackup-bin\ThirdParty\common
+.\open-eBackup\build\package_open_source_agent.bat Y:\open-eBackup-bin
+```
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>xxx.xxx.xxx.xxx：前面设置的共享目录ip
+>xxxxxx：smb服务设置的密码
+
+## 7.4. AIX客户端流水线<a name="ZH-CN_TOPIC_0000002411156974"></a>
+
+1. 参数设置
+
+![](figures/zh-cn_image_0000002420455276.png)
+
+2. 设置对应的编译环境
+
+![](figures/zh-cn_image_0000002420297056.png)
+
+3. 代码管理，AIX不涉及
+
+![](figures/zh-cn_image_0000002420457552.png)
+
+4. 构建使用的参数和命令
+
+![](figures/zh-cn_image_0000002453902613.png)
+
+```
+#!/bin/bash
+set -x
+bash
+# (需要根据环境实际情况单独设置)
+export CC=/user/bin/gcc 
+export CXX=/user/bin/g++ 
+export OBJECT_MODE=64
+export CFLAGS="-maix64 -fPIC -pthread"
+export CXXFLAGS="-maix64 -fPIC -pthread"
+export LDFLAGS="-maix64"
+
+cp /code/open_eBackup /code/open-eBackup-bin/ ${WORKSPACE}
+cd ${WORKSPACE}
+bash ${WORKSPACE}/open-eBackup/build/build_open_source_agent.sh  -p <binary_path> -i <share_path>
+```
+
+## 7.5. 软件大包流水线<a name="ZH-CN_TOPIC_0000002410997094"></a>
+
+1.设置环境变量
+
+![](figures/zh-cn_image_0000002450828877.png)
+
+2. 设置对应的编译环境
+
+![](figures/zh-cn_image_0000002419418684.png)
+
+3. Build
+
+![](figures/zh-cn_image_0000002420479400.png)
+
+```
+#!/bin/bash
+set -ex
+export Version=${Version}
+export MS_IMAGE_TAG=${MS_IMAGE_TAG}
+rm -rf ${WORKSPACE}/open-eBackup/*
+cp -rf /code/open-eBackup ${WORKSPACE}/open-eBackup
+cp -rf /code/bak/* /code/open-eBackup-bin/
+cp -rf /code/openEuler.repo ${WORKSPACE}/open-eBackup/open-eBackup/src/Infrastructure_OM/ci/build/baseImage/dockerfiles/
+export PATH='/usr/lib64/ccache:/code/open-eBackup-bin/nodejs//bin:/usr/lib/jvm/java-1.8.0-openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+
+cd ${WORKSPACE}/open-eBackup/open-eBackup/build
+sh package_open_source_agent.sh -p /code/open-eBackup-bin 
+sh package_open_source_final.sh ${WORKSPACE} ${WORKSPACE}/open-eBackup/open-eBackup /code/open-eBackup-bin
+```
+
+## 7.6. 任务编排<a name="ZH-CN_TOPIC_0000002450744017"></a>
+
+1.参数配置
+
+字符串参数 Version、MS\_IMAGE\_TAG
+
+多选参数
+
+![](figures/zh-cn_image_0000002451150745.png)
+
+2.任务配置
+
+添加筛选项
+
+![](figures/zh-cn_image_0000002451117529.png)
+
+3.配置完后总流程结构
+
+![](figures/zh-cn_image_0000002453961077.png)
+
+# 8. FAQ<a name="ZH-CN_TOPIC_0000002383476677"></a>
 
