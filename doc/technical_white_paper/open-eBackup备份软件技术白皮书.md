@@ -896,7 +896,7 @@ sudo kubectl get sts -n dpa
 sudo kubectl edit statefulset sts_name -n dpa
 ```
 可根据服务器配置修改如下部分  
-![](figures\容器规格.png)  
+![](figures/容器规格.png)  
 以下是可配置的最小规格
 
 | 软硬解耦pod                    | 微服务                                | 微服务-CPU-request | 微服务-CPU-limit | 微服务-memory-requests | 微服务-memory-limit |
