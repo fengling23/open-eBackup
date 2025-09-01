@@ -109,6 +109,7 @@ export class RegisterVmComponent implements OnInit {
   originNameList = [];
   originIpList = [];
   defaultNutanixPort = '9440';
+  defaultHCIPort = '4430';
   nameErrorTip = {
     ...this.baseUtilService.nameErrorTip,
     invalidName: this.i18n.get('common_valid_name_label'),
@@ -282,6 +283,9 @@ export class RegisterVmComponent implements OnInit {
     } else {
       if (includes([ResourceType.NUTANIX], this.resourceType)) {
         defaultPort = this.defaultNutanixPort;
+      }
+      if (includes([ResourceType.HCI], this.resourceType)) {
+        defaultPort = this.defaultHCIPort;
       }
     }
 
