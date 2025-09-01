@@ -1,7 +1,5 @@
 import csv
-import subprocess
 import sys
-import re
 import os
 import json
 import pathlib
@@ -14,8 +12,6 @@ from common.util.exec_utils import exec_overwrite_file
 from common.common import check_path_legal, check_command_injection, exter_attack
 from common.common import output_result_file, output_execution_result_ex, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
-from requests.exceptions import HTTPError
-from urllib3.exceptions import MaxRetryError
 from hci.common.scp_client import SCPAPIClient
 from hci.common.error_code import ErrorCode
 from hci.services.resource import ResourceSCP, BackupResourceContext, SnapshotContext

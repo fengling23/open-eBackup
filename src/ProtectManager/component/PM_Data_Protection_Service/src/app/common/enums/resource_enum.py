@@ -465,6 +465,15 @@ class ResourceSubTypeWithOrderEnum(Enum):
     CNWARE_VM = ("CNwareVm", 178)
     CNWARE_DISK = ("CNwareDisk", 179)
     CNWARE_STORAGE_POOL = ("CNwareStoragePool", 180)
+    # like CNWARE
+    HCI = ("HCI", 1174)
+    HCI_CLUSTER = ("HCICluster", 1175)
+    HCI_HOST = ("HCIHost", 1176)
+    HCI_HOST_POOL = ("HCIHostPool", 1177)
+    HCI_VM = ("HCIVm", 1178)
+    HCI_DISK = ("HCIDisk", 1179)
+    HCI_STORAGE_POOL = ("HCIStoragePool", 1180)
+
     APSARA_STACK = ("ApsaraStack", 181)
     APSARA_STACK_ORGANIZATION = ("APS-organization", 182)
     APSARA_STACK_RESOURCE_SET = ("APS-resourceSet", 183)

@@ -12,7 +12,6 @@
 #
 
 import sys
-import os
 import signal
 
 from common.process_handle import process_handle

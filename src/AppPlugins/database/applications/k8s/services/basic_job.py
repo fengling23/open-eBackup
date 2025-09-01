@@ -60,9 +60,11 @@ class BasicJob:
 
     def _move_file(self, cache_path, file, log_path):
         try:
-            shutil.copy(os.path.join(cache_path, file), log_path)
-            os.remove(os.path.join(cache_path, file))
-            return os.path.isfile(os.path.join(cache_path, file))
+            source_file = os.path.join(cache_path, file)
+            shutil.copy(source_file, log_path)
+            os.remove(source_file)
+            # 修复：文件移动成功的标志是原文件不再存在
+            return not os.path.isfile(source_file)
         except FileNotFoundError as err:
             log.exception(f'Move cache file {file} Failed! Err:{err}.ID:{self.task_id}.')
             return False

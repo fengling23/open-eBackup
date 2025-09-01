@@ -1,19 +1,7 @@
-import os
 import threading
 from time import sleep
 import time
-import json
-import os
-import uuid
-import datetime
-import hashlib
-from urllib.parse import urlparse
-from utils import Ec2Signer
-
-import requests
-from requests.packages import urllib3
-from requests import auth
-
+from common.common_models import SubJobModel
 
 from common.exception.common_exception import ErrCodeException
 from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
