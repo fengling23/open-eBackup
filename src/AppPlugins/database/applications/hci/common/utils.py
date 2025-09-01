@@ -1,11 +1,7 @@
 import json
 import math
-
 import os
-
-import stat
-import uuid
-import sys
+import binascii
 
 from pydantic.types import UUID4
 
@@ -15,25 +11,41 @@ from common.const import ParamConstant, CMDResult, SysData
 from common.util.exec_utils import exec_overwrite_file, exec_mkdir_cmd, exec_write_file_without_x_permission
 from hci.logger import log
 
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.backends import default_backend
 
-from binascii import a2b_hex, b2a_hex
-from Crypto.PublicKey import RSA
-from Crypto.Cipher import PKCS1_v1_5
-from Crypto.Util.number import bytes_to_long
+
+#from binascii import a2b_hex, b2a_hex
+#from Crypto.PublicKey import RSA
+#from Crypto.Cipher import PKCS1_v1_5
+#from Crypto.Util.number import bytes_to_long
 
 SCP_PENDING_TIMEOUT = 60 * 60
 
+#def encrypt_with_modulus_old(content, modulus=None):
+#    content = content.encode('utf-8')
+#    e = 65537
+#    n = bytes_to_long(a2b_hex(modulus))
+#    rsa_key = RSA.construct((n, e))
+#    # generate/export public key
+#    public_key = rsa_key.publickey()
+#    cipher = PKCS1_v1_5.new(public_key)
+#    content = cipher.encrypt(content)
+#    content = b2a_hex(content)
+#    return str(content.decode('utf-8'))
+
 def encrypt_with_modulus(content, modulus=None):
-    content = content.encode('utf-8')
+    content_bytes = content.encode('utf-8')
     e = 65537
-    n = bytes_to_long(a2b_hex(modulus))
-    rsa_key = RSA.construct((n, e))
-    # generate/export public key
-    public_key = rsa_key.publickey()
-    cipher = PKCS1_v1_5.new(public_key)
-    content = cipher.encrypt(content)
-    content = b2a_hex(content)
-    return str(content.decode('utf-8'))
+    n = int(modulus, 16)
+    public_numbers = rsa.RSAPublicNumbers(e, n)
+    public_key = public_numbers.public_key(default_backend())
+    encrypted = public_key.encrypt(
+        content_bytes,
+        padding.PKCS1v15()
+    )
+    return binascii.b2a_hex(encrypted).decode('utf-8')
+
 
 def get_uuid_last_section(uid: UUID4):
     return str(uid).split('-')[-1]
