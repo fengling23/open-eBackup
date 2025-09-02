@@ -41,7 +41,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 功能描述: Cnware恢复拦截器
+ * 功能描述: Hci恢复拦截器
  *
  */
 @Slf4j
@@ -67,14 +67,14 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
 
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(subType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
         String taskId = task.getTaskId();
         String targetId = task.getTargetObject().getUuid();
-        log.info("Start cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Start hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
 
         // 填充环境扩展信息
         fillEnvironmentExtendInfo(task);
@@ -91,7 +91,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         // 填充恢复目标位置
         fillRestoreTargetLocation(task);
 
-        log.info("End cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("End hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
         return task;
     }
 
@@ -107,7 +107,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             default:
                 task.setRestoreMode(RestoreModeEnum.LOCAL_RESTORE.getMode());
         }
-        log.info("Build CnWare copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
+        log.info("Build Hci copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
     }
 
     private void fillTargetExtendInfo(RestoreTask task) {

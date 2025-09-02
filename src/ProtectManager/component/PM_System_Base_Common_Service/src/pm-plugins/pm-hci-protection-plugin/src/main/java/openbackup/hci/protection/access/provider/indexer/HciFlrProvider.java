@@ -36,7 +36,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * CnwareFirProvider CNware细粒度恢复
+ * HciFirProvider HCI细粒度恢复
  *
  */
 @Component

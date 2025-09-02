@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 功能描述 CnwareLiveMountServiceProvider
+ * 功能描述 HciLiveMountServiceProvider
  *
  */
 @Slf4j

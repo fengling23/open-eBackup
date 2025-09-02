@@ -19,7 +19,7 @@ import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.springframework.stereotype.Component;
 
 /**
- * Cnware环境类ResourceProvider
+ * Hci环境类ResourceProvider
  *
  */
 @Component
@@ -31,10 +31,10 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
-        return ResourceSubTypeEnum.CNWARE_CLUSTER.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_HOST.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_HOST_POOL.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_DISK.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_STORAGE_POOL.equalsSubType(object.getSubType());
+        return ResourceSubTypeEnum.HCI_CLUSTER.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_HOST.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_HOST_POOL.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_DISK.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_STORAGE_POOL.equalsSubType(object.getSubType());
     }
 }
