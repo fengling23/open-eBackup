@@ -25,6 +25,7 @@ from hci.services.backup_api import BackupApi
 fun = {
     'CheckApplication': SCPResourceAPI.check_application,
     'ListApplicationResourceV2': SCPResourceAPI.list_application_resource,
+    'QueryCluster': SCPResourceAPI.query_cluster,
 
     'AllowBackupInLocalNode': BackupApi.allow_backup_in_local_node,
     'AllowBackupSubJobInLocalNode': BackupApi.allow_backup_in_local_node,

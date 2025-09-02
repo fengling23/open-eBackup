@@ -4,20 +4,28 @@ import os
 import json
 import pathlib
 import psutil
+from pydantic import BaseModel, Field
 
 from common.exception.common_exception import ErrCodeException
-from common.const import ParamConstant, DBLogLevel, ActionResponse
+
+from common.const import ParamConstant, DBLogLevel
 from common.const import ExecuteResultEnum, SubJobStatusEnum, SubJobPriorityEnum, RepositoryDataTypeEnum
 from common.util.exec_utils import exec_overwrite_file
 from common.common import check_path_legal, check_command_injection, exter_attack
 from common.common import output_result_file, output_execution_result_ex, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
-from hci.common.scp_client import SCPAPIClient
-from hci.common.error_code import ErrorCode
+from hci.comm.scp_client import SCPAPIClient
+from hci.comm.error_code import ErrorCode
 from hci.services.resource import ResourceSCP, BackupResourceContext, SnapshotContext
 from hci.logger import log
 from hci.services.resource_api import SCPResourceAPI
-from hci.common.utils import read_param_file
+from hci.comm.utils import read_param_file
+
+class ActionResponse(BaseModel):
+    code: int = Field(default=0, description="执行结果")
+    body_err: int = Field(None, description="错误码", alias='bodyErr')
+    message: str = Field(default='', description="错误信息")
+    body_err_params: list = Field(None, description="错误码具体参数", alias="bodyErrParams")
 
 class BackupApi:
     def __init__(self):

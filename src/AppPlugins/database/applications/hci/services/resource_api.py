@@ -1,14 +1,16 @@
 import os
+import json
 
 from common.exception.common_exception import ErrCodeException
 from common.const import ParamConstant
 from common.const import ExecuteResultEnum
-from common.common import exter_attack
+from common.common import exter_attack, output_result_file, read_tmp_json_file
+from common.common_models import ActionResult
 from common.util.exec_utils import exec_overwrite_file
 from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
-from hci.common.scp_client import SCPAPIClient
-from hci.common.error_code import ErrorCode
+from hci.comm.scp_client import SCPAPIClient
+from hci.comm.error_code import ErrorCode
 from hci.services.resource import ResourceSCP
 from hci.logger import log
 
@@ -56,6 +58,52 @@ class SCPResourceAPI:
             log.error(f"Action check_application unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
+            scp_info.clean_auth_info()
+
+    @exter_attack
+    def query_cluster(req_id, job_id, sub_id, std_in):
+        log.info("Start action: query!!!")
+        scp_info = ResourceSCP(req_id, job_id, sub_id)
+        scp_client = SCPAPIClient(req_id, scp_info)
+        try:
+            cluster_response = scp_client.do_query_cluster()
+            if cluster_response is None:
+                result = ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                      body_err=ErrorCode.AUTH_FAILED,
+                                      message=ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT.value).dict(by_alias=True)
+                output_result_file(req_id, result)
+            else:
+                output_result_file(req_id, cluster_response.dict(by_alias=True))
+                output_file_name = "{}{}".format("result", req_id)
+                json_data = read_tmp_json_file(os.path.join(ParamConstant.RESULT_PATH, output_file_name))
+                log.info(f"{output_file_name} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+                return
+        except ErrCodeException as err:
+            err_dict = json.loads(err.error_message)
+            result = ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                  body_err=err_dict.get("errorCode"),
+                                  message=err_dict.get("errorCode").value).dict(by_alias=True)
+            output_result_file(req_id, result)
+            log.error(f"Action query_cluster failed.{err}")
+        except HTTPError as err:
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                                    body_err=ErrorCode.AUTH_FAILED,
+                                                    message=ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT.value)
+                               .dict(by_alias=True))
+            log.error(f"Action query_cluster HTTPError failed.{err}")
+        except MaxRetryError as err:
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                                    body_err=ErrorCode.AUTH_FAILED,
+                                                    message=ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT.value)
+                               .dict(by_alias=True))
+            log.error(f"Action query_cluster MaxRetryError failed.{err}")
+        except Exception as exception_str:
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
+                                                    body_err=ErrorCode.ERROR_AGENT_INTERNAL_ERROR,
+                                                    message="OPERATION_FAILED").dict(by_alias=True))
+            log.error(f"Action query_cluster Exception failed.{exception_str}")
+        finally:
             scp_info.clean_auth_info()
 
     @exter_attack

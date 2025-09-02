@@ -3,14 +3,15 @@ import requests
 import time
 import subprocess
 
+from common.common_models import QueryClusterResponse
 from requests.exceptions import RequestException
-from hci.services.resource import ResourceSCP
-from hci.common.utils import encrypt_with_modulus
+from hci.comm.utils import encrypt_with_modulus
 from hci.logger import log
+import hci.services.resource
 from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
 
 class SCPAPIClient:
-    def __init__(self, pid, scp_info: ResourceSCP):
+    def __init__(self, pid, scp_info: hci.services.resource.ResourceSCP):
         self.pid = pid
         self.scp_info = scp_info
         self.base_url = f"https://{self.scp_info._auth.endpoint}:{self.scp_info._auth.port}"
@@ -58,7 +59,40 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"get auth token API request failed: {e}")
             return None
-    
+
+    def do_query_cluster(self):
+        """
+        查询集群信息
+        """
+        log.info(f"Start do_query_cluster! ReqID:{self.pid}")
+        url = f"{self.base_url}/janus/20180725/platform"
+
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+
+            query_response = QueryClusterResponse()
+            query_response.uuid = response.json().get("data", {}).get("region_info", {}).get("region_uuid", None)
+            query_response.endpoint = self.base_url
+            query_response.type = "HCI"
+            query_response.sub_type = "HCI"
+            query_response.extend_info = dict()
+            scp_version = response.json().get("data", {}).get("version", None)
+            if scp_version is None:
+                log.error("ERROR! Get no version info!")
+                return None
+            query_response.extend_info.update({"version": scp_version})
+            log.info(f"Action do_query_cluster succeed! Version={scp_version}, req_id={self.pid}")
+            return query_response
+        except requests.exceptions.RequestException as e:
+            log.error(f"query cluster API request failed: {e}")
+            return None
+
     def list_all_servers(self):
         """
         Lists all servers from the Janus API.
