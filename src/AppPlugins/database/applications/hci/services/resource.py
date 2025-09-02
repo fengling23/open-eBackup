@@ -100,12 +100,12 @@ class ResourceSCP:
         #b = get_env_variable(f'application_auth_authPwd_{self.pid}')
         #log.info(f'******Start create resource, pid: {self.pid}, ky: {a}, pd: {b}')
 
-        self._auth.ak = "15b791c0cdd149be88a06e2c0ed95f12"
+        self._auth.ak = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ka", None)
         if not validate_auth_str(self._auth.ak):
             log.error(f"Validate ak Failed! req_id:{self.pid}")
             return False
 
-        self._auth.sk = "acfbcb03077544b78560694e0aaa0872"
+        self._auth.sk = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ks", None)
         if not validate_auth_str(self._auth.sk):
             log.error(f"Validate sk Failed! req_id:{self.pid}")
             return False
