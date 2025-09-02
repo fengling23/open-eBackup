@@ -909,34 +909,32 @@ sudo kubectl edit statefulset sts_name -n dpa
 |                            | redis                              | 0.1             | 0.5           | 0.8                 | 1                |
 |                            | kafaka                             | 0.1             | 0.5           | 1                   | 2                |
 |                            | zookeeper                          | 0.1             | 0.5           | 0.5                 | 1                |
-|                            | elasticsearch                      | 1               | 1             | 1                   | 4                |
+|                            | elasticsearch                      | 1               | 1             | 1                   | 15               |
 |                            |                                    |                 |               |                     |                  |
 | protectengine              | dme-archive                        | 0.3             | 0.8           | 2                   | 2                |
 |                            | dme_vmware                         | /               | 1             | /                   | 2                |
 |                            | dme_jobmanager                     | /               | /             | /                   | /                |
 |                            | dme_replication                    | 0.25            | 1             | 0.5                 | 6                |
-|                            | dme-openstorageapi-controller      | 0.1             | 0.5           | 0.5                 | 1                |
-|                            | dme-openstorageapi                 | 0.5             | 2             | 0.5                 | 6                |
-|                            | dme-nginx                          | 0.1             | 0.2           | 0.1                 | 0.1              |
+|                            | dme-openstorageapi-controller      | /               | /             | /                   | /                |
+|                            | dme-openstorageapi                 | 0.3             | 2             | 0.5                 | 6                |
+|                            | dme-nginx                          | /               | /             | /                   | /                |
 |                            | unified-data-protection-controller | 0.25            | 1             | 0.5                 | 6                |
-|                            | dee-base-parser                    | 0.25            | 0.5           | 3                   | 3                |
-|                            | dee-anti-ransomware                | 0.3             | 0.8           | 1.5                 | 1.5              |
-|                            | dee_global_search                  | 0.1             | 3             | 0.3                 | 6                |
-|                            | dee_indexer                        | 0.25            | 3             | 0.5                 | 6                |
-|                            | dee-db-anonymization               | 1               | 3             | 3                   | 6                |
+|                            | dee-base-parser                    | /               | /             | /                   | /                |
+|                            | dee-anti-ransomware                | /               | /             | /                   | /                |
+|                            | dee_global_search                  | /               | /             | /                   | /                |
+|                            | dee_indexer                        | /               | /             | /                   | /                |
+|                            | dee-db-anonymization               | /               | /             | /                   | /                |
 |                            |                                    |                 |               |                     |                  |
 | protectengine-e-dma        | dma-nginx                          | 0.1             | 0.1           | 0.05                | 0.05             |
 |                            | dme-dns                            | 0.1             | 0.1           | 0.03                | 0.03             |
-| pm-nodeproxy               | open-storage-mgmt-api              | 0.25            | 0.5           | 1                   | 2                |
-|                            | pm-node-proxy                      | 0.1             | 0.2           | 0.1                 | 0.1              |
-|                            | pm-config                          | 0.1             | 0.2           | 0.1                 | 0.5              |
+|                            |                                    |                 |               |                     |                  |
+| pm-nodeproxy               | pm-config                          | 0.1             | 0.2           | 0.1                 | 0.5              |
 |                            |                                    |                 |               |                     |                  |
 | protectmanager-biz-service | pm-gui                             | 0.1             | 0.1           | 1.5                 | 1.5              |
 |                            | pm-protection-service              | 0.3             | 0.3           | 0.8                 | 0.8              |
 |                            |                                    |                 |               |                     |                  |
 | protectmanager-system-base | pm-nginx                           | 0.1             | 0.3           | 0.1                 | 0.1              |
 |                            | pm-system-base                     | 0.4             | 1             | 3.5                 | 4.5              |
-|                            | 总计                                 | 7.45            | 25.7          | 25.88               | 70.68            |
 
 
 
