@@ -77,7 +77,7 @@ open-eBackup工程中包含3个重要的目录：
     -   DPAProduct: 构建脚本目录。
 
 # 编译指导<a name="ZH-CN_TOPIC_0000001976671066"></a>
-[open-eBackup开源版本编译构建指导书](./doc/build_guide/1.0.6/open-eBackup开源版本编译构建指导书.md)
+[open-eBackup开源版本编译构建指导书](./doc/build_guide/open-eBackup开源版本编译构建指导书.md)
 
 # 在通用服务器上安装<a name="ZH-CN_TOPIC_0000002030791265"></a>
 
