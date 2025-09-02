@@ -44,7 +44,7 @@
   {{- end }}
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if or (eq $deploytype "d9") }}
+{{- if eq $deploytype "d9" }}
 kind: StatefulSet
 apiVersion: apps/v1
 metadata:
@@ -198,6 +198,9 @@ spec:
             - mountPath: /kmc_conf
               name: kmc-conf
               readOnly: true
+          envFrom:
+            - configMapRef:
+                name: protect-manager-conf
           {{- if eq $environment "Dorado" }}
           resources:
             requests:

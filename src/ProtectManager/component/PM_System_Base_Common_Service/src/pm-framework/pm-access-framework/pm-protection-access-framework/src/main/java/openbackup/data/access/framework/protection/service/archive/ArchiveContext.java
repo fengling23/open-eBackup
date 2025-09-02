@@ -62,6 +62,11 @@ public interface ArchiveContext {
     String JOB_ID = "job_id";
 
     /**
+     * 归档任务状态
+     */
+    String STATUS = "status";
+
+    /**
      * 归档任务自动重试次数
      */
     String AUTO_RETRY_TIMES = "auto_retry_times";

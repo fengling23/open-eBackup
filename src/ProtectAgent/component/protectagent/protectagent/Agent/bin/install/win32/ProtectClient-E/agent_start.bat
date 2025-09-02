@@ -210,8 +210,8 @@ exit /b 0
     rem change user while using original password
     if not "!STATUS!" == "%DS_REPAIR_MODE%" (
         if not "!USER_NAME!" == "%WORKING_USER%" (
-            echo "Normal boot start!"
             call :Log "Normal boot start!"
+            echo "Normal boot start!"
             if "!WIN_RELEASE_VERSION!" == "6.1" (
                 call "%AGENT_BIN_PATH%\winservice.exe" rdagent changeUser !WORKING_USER! !WORKING_USER_PWD!
                 call :Log "Set working user of rdagent process rdadmin."
@@ -219,8 +219,8 @@ exit /b 0
         )
     ) else (
         if "!USER_NAME!" == "%WORKING_USER%" (
-            echo "Directory repair mode start!"
             call :Log "Directory repair mode start!"
+            echo "Directory repair mode start!"
             if "!WIN_RELEASE_VERSION!" == "6.1" (
                 call "%AGENT_BIN_PATH%\winservice.exe" rdagent changeUser
             )

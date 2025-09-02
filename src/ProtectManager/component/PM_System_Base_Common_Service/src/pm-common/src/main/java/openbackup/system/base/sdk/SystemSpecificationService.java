@@ -37,4 +37,11 @@ public interface SystemSpecificationService {
      * @return 单节点任务最大限额数
      */
     int getSingleNodeJobMaximumLimit();
+
+    /**
+     * 获取紧急通道任务限制数
+     *
+     * @return 紧急通道任务限制数
+     */
+    int getSingleNodeUrgeJobLimitCount();
 }

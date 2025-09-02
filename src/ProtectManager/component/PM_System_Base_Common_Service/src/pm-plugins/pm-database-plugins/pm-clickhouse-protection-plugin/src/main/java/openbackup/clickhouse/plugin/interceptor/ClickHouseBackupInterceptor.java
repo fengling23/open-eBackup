@@ -33,6 +33,7 @@ import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceBase;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceConstants;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
@@ -116,8 +117,7 @@ public class ClickHouseBackupInterceptor extends AbstractDbBackupInterceptor {
     }
 
     @Override
-    protected void checkConnention(BackupTask backupTask) {
-        // do nothing
+    protected void checkConnection(BackupTask backupTask) {
     }
 
     @Override
@@ -208,7 +208,7 @@ public class ClickHouseBackupInterceptor extends AbstractDbBackupInterceptor {
         List<List<ProtectedResource>> tablesInDatabases) {
         if (isBackupDatabaseObject) {
             List<Set<String>> tableNamesInDatabases = tablesInDatabases.stream()
-                .map(item -> item.stream().map(it -> it.getName()).collect(Collectors.toSet()))
+                .map(item -> item.stream().map(ResourceBase::getName).collect(Collectors.toSet()))
                 .collect(Collectors.toList());
             // 并集
             HashSet<String> union = new HashSet<>(tableNamesInDatabases.get(0));
@@ -263,10 +263,10 @@ public class ClickHouseBackupInterceptor extends AbstractDbBackupInterceptor {
     private void fillInDoesNotExistTableNames(List<ProtectedResource> protectedTables,
         Set<String> doesNotExistTableNames, List<ProtectedResource> tablesInDatabase) {
         Set<String> protectedTableNames = protectedTables.stream()
-            .map(item -> item.getName())
+            .map(ResourceBase::getName)
             .collect(Collectors.toSet());
         Set<String> tablesInDatabaseNames = tablesInDatabase.stream()
-            .map(item -> item.getName())
+            .map(ResourceBase::getName)
             .collect(Collectors.toSet());
         protectedTableNames.removeAll(tablesInDatabaseNames);
         doesNotExistTableNames.addAll(protectedTableNames);

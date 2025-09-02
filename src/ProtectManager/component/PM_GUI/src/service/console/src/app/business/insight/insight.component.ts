@@ -19,6 +19,7 @@ import {
   DataMap,
   CommonConsts
 } from 'app/shared';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { includes } from 'lodash';
 
 @Component({
@@ -33,7 +34,8 @@ export class InsightComponent implements OnInit {
   constructor(
     public i18n: I18NService,
     public cookieService: CookieService,
-    public globalService: GlobalService
+    public globalService: GlobalService,
+    private appUtilsService: AppUtilsService
   ) {}
 
   ngOnInit() {
@@ -69,20 +71,10 @@ export class InsightComponent implements OnInit {
         label: this.i18n.get('common_report_label'),
         icon: 'aui-icon-reports',
         routerLink: '/insight/reports',
-        hidden: !includes(
-          [
-            DataMap.Deploy_Type.x3000.value,
-            DataMap.Deploy_Type.x6000.value,
-            DataMap.Deploy_Type.openX3000.value,
-            DataMap.Deploy_Type.openX6000.value,
-            DataMap.Deploy_Type.x8000.value,
-            DataMap.Deploy_Type.a8000.value,
-            DataMap.Deploy_Type.x9000.value,
-            DataMap.Deploy_Type.e6000.value,
-            DataMap.Deploy_Type.decouple.value,
-            DataMap.Deploy_Type.openDecouple.value
-          ],
-          this.i18n.get('deploy_type')
+        hidden: !(
+          this.appUtilsService.isDistributed ||
+          this.appUtilsService.isDataBackup ||
+          this.appUtilsService.isDecouple
         )
       }
     ];

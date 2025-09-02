@@ -12,6 +12,8 @@
 */
 package openbackup.data.access.framework.copy.mng.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.job.JobCallbackProvider;
 import openbackup.system.base.common.model.job.JobBo;
@@ -39,8 +41,11 @@ public class CopyDeleteJobCallbackProvider implements JobCallbackProvider {
 
     private final CopyRestApi copyRestApi;
 
-    public CopyDeleteJobCallbackProvider(CopyRestApi copyRestApi) {
+    private final CopyEntityService copyEntityService;
+
+    public CopyDeleteJobCallbackProvider(CopyRestApi copyRestApi, CopyEntityService copyEntityService) {
         this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
 
@@ -54,7 +59,7 @@ public class CopyDeleteJobCallbackProvider implements JobCallbackProvider {
         if (VerifyUtil.isEmpty(job.getCopyId())) {
             return;
         }
-        CopyInfo copyInfo = copyRestApi.queryCopyByID(job.getCopyId(), false);
+        CopyInfo copyInfo = copyEntityService.queryCopyByID(job.getCopyId(), false);
         if (copyInfo == null) {
             log.info("No copy: {} exist, job_id: {}", job.getCopyId(), job.getJobId());
             return;

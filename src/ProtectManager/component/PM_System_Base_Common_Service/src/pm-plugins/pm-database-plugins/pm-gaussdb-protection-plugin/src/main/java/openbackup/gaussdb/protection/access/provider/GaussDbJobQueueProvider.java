@@ -16,11 +16,7 @@ import com.huawei.oceanprotect.job.sdk.JobQueueProvider;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
-import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
-import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.system.base.common.model.job.Job;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
@@ -30,12 +26,10 @@ import openbackup.system.base.sdk.job.model.request.JobMessage;
 import openbackup.system.base.sdk.job.model.request.JobSchedulePolicy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.curator.shaded.com.google.common.collect.ImmutableSet;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -106,35 +100,10 @@ public class GaussDbJobQueueProvider implements JobQueueProvider {
         JobMessage jobMessage = Optional.ofNullable(JSONObject.toBean(job.getMessage(), JobMessage.class))
                 .orElse(new JobMessage());
         JSONObject payload = Optional.ofNullable(jobMessage.getPayload()).orElse(new JSONObject());
+
+        // 用实例ID作为排队列表key值
         payload.put(KEY_QUEUE_JOB_TYPE, job.getType());
-
-        // pm传下来的参数，项目ID可能为空，用实例ID的root uuid 作为项目ID
-        String projectId = payload.getString(CopyPropertiesKeyConstant.KEY_RESOURCE_PROPERTIES_ROOT_UUID);
-        if (StringUtils.isEmpty(projectId)) {
-            String resourceUuid = job.getSourceId();
-            Optional<ProtectedResource> resourceOptional = resourceService.getBasicResourceById(resourceUuid);
-            if (resourceOptional.isPresent()) {
-                projectId = resourceOptional.get().getRootUuid();
-            }
-        }
-        log.info("GaussDbJobQueueProvider targetLocation {}", job.getTargetLocation());
-
-        // 用项目ID + 实例名 作为排队key值
         payload.put(RESOURCE_ID, job.getSourceId());
-        if (!StringUtils.equals(RESTORE_TO_LOCAL_POSITION, job.getTargetLocation())) {
-            log.info("GaussDbJobQueueProvider getCustomizedSchedulePolicy targetObject {}", job.getTargetName());
-            HashMap<String, Object> conditions = new HashMap<>();
-            conditions.put(DatabaseConstants.PARENT_UUID, projectId);
-            conditions.put(DatabaseConstants.NAME, job.getTargetName());
-            PageListResponse<ProtectedResource> result = resourceService
-                    .query(true, 0, 1, conditions);
-            String instanceId = job.getSourceId();
-            if (result.getTotalCount() != 0) {
-                instanceId = result.getRecords().get(0).getUuid();
-            }
-            log.info("GaussDbJobQueueProvider getCustomizedSchedulePolicy target instance: {}", instanceId);
-            payload.put(RESOURCE_ID, instanceId);
-        }
         log.info("GaussDbJobQueueProvider get resourceId: {}", payload.get(RESOURCE_ID));
         jobMessage.setPayload(payload);
         job.setMessage(JSONObject.writeValueAsString(jobMessage));

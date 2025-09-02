@@ -19,6 +19,7 @@
 namespace {
 const std::string MODULE_NAME = "IamClient";
 const std::string TOKEN_URL = "https://iam-apigateway-proxy.{domain}/v3/auth/tokens";
+const std::string END_POINT_URL = "https://iam-apigateway-proxy.{domain}/v3/endpoints";
 }
 
 HCS_PLUGIN_NAMESPACE_BEGIN
@@ -259,6 +260,25 @@ std::shared_ptr<GetTokenResponse> IamClient::GetAdminTokenOfProject(GetTokenRequ
     std::shared_ptr<GetTokenResponse> response = std::make_shared<GetTokenResponse>();
     if (CallApi(requestInfo, response, request) != SUCCESS) {
         ERRLOG("Failed to send request.");
+        return response;
+    }
+    return response;
+}
+
+std::shared_ptr<ResponseModel> IamClient::GetEndpoints(ModelBase &request, const std::string &token)
+{
+    RequestInfo requestInfo;
+    requestInfo.m_method = "GET";
+    requestInfo.m_resourcePath = END_POINT_URL;
+    requestInfo.m_pathParams["domain"] = request.GetEndpoint();
+    requestInfo.m_queryParams = {};
+    requestInfo.m_headerParams["Content-Type"] = "application/json";
+    requestInfo.m_headerParams["X-Auth-Token"] = token;
+    requestInfo.m_auth = request.GetIamUserInfo();
+    std::shared_ptr<ResponseModel> response = std::make_shared<ResponseModel>();
+    if (CallApi(requestInfo, response, request) != SUCCESS) {
+        ERRLOG("Get endpoint failed, errorCode:%d, errorString:%s", response->GetErrCode(),
+            response->GetErrString().c_str());
         return response;
     }
     return response;

@@ -15,6 +15,8 @@ package openbackup.access.framework.resource.persistence.model;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -106,4 +108,7 @@ public class VirtualResourcePo {
      * 虚拟机设置中引导选项中的固件信息，如"bios"
      */
     private String firmware;
+
+    @JsonProperty("mac_address")
+    private String macAddress;
 }

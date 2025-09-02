@@ -261,6 +261,8 @@ class ReportDBLabel:
     CANCEL_LIVE_MOUNT_FAILED = "dme_databases_cancel_livemount_failed_label"
     # 子任务（{0}）备份成功，共备份文件数量：（{1}），共备份数据量：（{2}）。
     BACKUP_SUB_JOB_SUCCESS = "plugin_backup_subjob_success_label"
+    # 恢复邮箱时，存储空间不足导致失败
+    RESTORE_MAILBOX_STORAGE_SPACE_FAILED = "plugin_restore_mailbox_storage_space_failed_label"
 
 
 class EnumPathType(int, Enum):

@@ -425,7 +425,7 @@ spec:
             - mountPath: /opt/network-conf
               name: network-conf
         - name: dee-global-search
-          image: dee_global_search:1.0.6.025
+          image: dee_global_search:1.0.7.013
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_NAME
@@ -487,7 +487,7 @@ spec:
             readOnlyRootFilesystem: true
             {{- end }}
         - name: dee-db-anonymization
-          image: dee_db_anonymization:1.0.6.025
+          image: dee_db_anonymization:1.0.7.013
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.db_anonymization_port}}
@@ -554,7 +554,7 @@ spec:
             - name: DEPLOY_TYPE
               value: {{ $deploytype }}
         - name: dee-indexer
-          image: dee_indexer:1.0.6.025
+          image: dee_indexer:1.0.7.013
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: {{ .Values.indexer_port }}
@@ -597,19 +597,7 @@ spec:
               name: multicluster-conf
           securityContext:
             runAsUser: 0
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           env:
             - name: POD_NAME
               valueFrom:
@@ -645,24 +633,11 @@ spec:
             - name: DEPLOY_TYPE
               value: {{ $deploytype }}
         - name: dee-base-parser
-          image: dee_base_parser:1.0.6.025
+          image: dee_base_parser:1.0.7.013
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 0
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-                - DAC_READ_SEARCH
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           ports:
             - containerPort: {{ .Values.base_parser_port }}
               name: web
@@ -728,24 +703,11 @@ spec:
             - name: FILECLIENT_LOG_PATH
               value: /opt/OceanProtect/logs/$(NODE_NAME)/dataenableengine/dee_base_parser
         - name: dee-anti-ransomware
-          image: dee_anti_ransomware:1.0.6.025
+          image: dee_anti_ransomware:1.0.7.013
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 15033
-            {{- if ne $environment "Dorado" }}
             privileged: true
-            {{- else }}
-            capabilities:
-              add:
-                - SYS_ADMIN
-                - IPC_OWNER
-              drop:
-                - NET_RAW
-                - SETFCAP
-                - KILL
-                - MKNOD
-            readOnlyRootFilesystem: true
-            {{- end }}
           ports:
             - containerPort: {{ .Values.anti_ransomware_port}}
               name: web
@@ -1052,7 +1014,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container
-          image: dee_initcontainer:1.0.6.025
+          image: dee_initcontainer:1.0.7.013
           command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
           imagePullPolicy: IfNotPresent
           volumeMounts:

@@ -427,11 +427,15 @@ class K8sDispatcher:
 
     def _categorize_pvc(self, pvc_dict: dict):
         for pvc in pvc_dict.keys():
-            res = self._pvc_api.read(pvc, self._job_info.resource.namespace.name)
-            if 'ReadOnlyMany' in res.spec.access_modes and self._job_info.action_type == ActionType.RESTORE.value:
-                continue
-            if pvc not in self._many_pvc:
-                self._many_pvc.append(pvc)
+            try:
+                pvc_detail = self._pvc_api.read(pvc, self._job_info.resource.namespace.name)
+                if pvc_detail.spec.access_modes == ['ReadOnlyMany'] \
+                        and self._job_info.action_type == ActionType.RESTORE.value:
+                    continue
+                if pvc not in self._many_pvc:
+                    self._many_pvc.append(pvc)
+            except Exception as err:
+                log.error(f"Can't find pvc:{pvc}. RESPONSE:{err}")
 
     def _update_node_status(self):
         node_dict = BackupPodManager.get_node_dict(self._job_info)

@@ -12,6 +12,8 @@
 */
 package openbackup.gaussdbt.protection.access.provider.service.impl;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -36,7 +38,6 @@ import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -63,17 +64,17 @@ public class GaussDBTSingleServiceImpl implements GaussDBTSingleService {
 
     private final InstanceProtectionService instanceProtectionService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final DatabaseRestoreService databaseRestoreService;
 
     public GaussDBTSingleServiceImpl(ResourceService resourceService, ProviderManager providerManager,
-        InstanceProtectionService instanceProtectionService, CopyRestApi copyRestApi,
+        InstanceProtectionService instanceProtectionService, CopyEntityService copyEntityService,
         DatabaseRestoreService databaseRestoreService) {
         this.resourceService = resourceService;
         this.providerManager = providerManager;
         this.instanceProtectionService = instanceProtectionService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.databaseRestoreService = databaseRestoreService;
     }
 
@@ -160,7 +161,7 @@ public class GaussDBTSingleServiceImpl implements GaussDBTSingleService {
 
     @Override
     public void checkSupportRestore(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resource = JSONObject.fromObject(copy.getResourceProperties());
         databaseRestoreService.checkResourceSubType(copy.getResourceSubType(), task.getTargetObject().getSubType());
         databaseRestoreService.checkVersion(resource.getString(DatabaseConstants.VERSION),

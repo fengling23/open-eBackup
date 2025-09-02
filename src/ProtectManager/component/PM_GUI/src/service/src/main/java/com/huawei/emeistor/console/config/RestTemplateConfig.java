@@ -56,6 +56,8 @@ public class RestTemplateConfig {
 
     private static final int TIMEOUT = 1000 * 60;
 
+    private static final int USER_READ_TIME_OUT = 1000 * 60 * 5;
+
     private static final int MAX_CONN_TOTAL = 200;
 
     private static final int MAX_CONN_PER_ROUTE = 200;
@@ -93,7 +95,7 @@ public class RestTemplateConfig {
      */
     @Bean("userRestTemplate")
     public RestTemplate loginRestTemplate() throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
-        return generateRestTemplate(TIMEOUT, TIMEOUT);
+        return generateRestTemplate(USER_READ_TIME_OUT, TIMEOUT);
     }
 
     /**

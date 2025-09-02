@@ -242,7 +242,7 @@ private:
     EXTER_ATTACK mp_int32 JudgeMainJobCnt();
     EXTER_ATTACK mp_int32 JudgeSubJobCnt(const mp_string &appType);
     bool IsNasLiveMountJob(std::shared_ptr<Job> job);
-    mp_int32 FilterValidDoradoIpEIPMode(std::shared_ptr<Job> job);
+    mp_int32 FilterValidDoradoIpSpecifySrcIpMode(std::shared_ptr<Job> job);
     mp_int32 ParseValidLocalIps(std::shared_ptr<Job> job, std::vector<mp_string>& validLocalIps);
     mp_int32 ParseValidLocalIpsInnerAgent(std::shared_ptr<Job> job,
         std::vector<mp_string>& validLocalIps, const std::multimap<mp_string, std::vector<mp_string>>& doradoIp);

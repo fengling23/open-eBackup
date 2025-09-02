@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.copy.index.listener.v1;
 
-import openbackup.data.access.framework.copy.index.listener.v1.AsyncGenIndex;
-import openbackup.data.access.framework.copy.index.listener.v1.CopyIndexListener;
 import openbackup.data.access.framework.copy.mng.listener.CopyListener;
 import openbackup.data.access.framework.core.common.model.CopyIndexResponse;
 import openbackup.data.protection.access.provider.sdk.index.IndexerProvider;
@@ -26,6 +24,7 @@ import openbackup.system.base.sdk.infrastructure.model.InfraResponseWithError;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodePodInfo;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.ServiceManager;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatchers;

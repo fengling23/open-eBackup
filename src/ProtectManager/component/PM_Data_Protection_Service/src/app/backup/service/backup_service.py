@@ -166,7 +166,6 @@ def check_sla_active(protected_obj):
     sla_id = protected_obj.get("sla_id")
     sla = ProtectionClient.query_sla(sla_id)
     if sla is None or not sla.get("enabled"):
-        log.info(f"sla {sla_id} is deactive")
         return False
     return True
 
@@ -197,8 +196,7 @@ def check_can_be_backup_for_anti_ransomware(request_id, resource_obj):
     return True
 
 
-def backup_pre_check(request_id, execute_type, policy, protected_obj, resource_obj,
-                     is_first_backup) -> bool:
+def backup_pre_check(request_id, execute_type, policy, protected_obj, resource_obj, is_first_backup) -> bool:
     """
     任务执行前校验
         1. 校验保护对象是否存在
@@ -222,52 +220,44 @@ def backup_pre_check(request_id, execute_type, policy, protected_obj, resource_o
     # 查询保护对象
     if not protected_obj:
         # 如果不存在保护对象，则不执行备份
-        log.warn(
-            f"[initialize backup], request_id={request_id}, protected object not exist, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because protect obj not exist.")
         return False
     # 根据资源类型进行校验
     if resource_obj is None:
-        log.warn(f"[initialize backup], request_id={request_id}, resource info is None, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because resource not exist.")
         return False
     if not check_sla_active(protected_obj):
-        log.info(
-            f"[initialize backup], request_id={request_id}, sla is deactive, workflow stop")
+        log.info(f"Backup start failed, requestId: {request_id}, because sla is deactivate.")
         return False
     if not check_backup_by_resource_type(resource_obj):
-        log.warn(
-            f"[initialize backup], request_id={request_id}, resource link_status is offline, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because resource link_status is offline.")
         return False
     # 手动备份放开某些限制
     if execute_type == ExecuteType.MANUAL.value:
-        log.warn(
-            f"[initialize backup], request_id={request_id}, [MANUAL] backup don't need check")
         return True
     # 任务类型为自动备份时
     if protected_obj.get("status", Status.Inactive.value) != Status.Active.value:
         # 如果保护对象 是未激活状态，则不执行备份
-        log.warn(
-            f"[initialize backup], request_id={request_id}, protected object status is inactive, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because protected object status is inactive.")
         return False
     if PolicyActionEnum(policy["action"]) is PolicyActionEnum.log:
         if is_first_backup:
             # 日志备份不能是首次备份
-            log.warn(
-                f"[initialize backup], request_id={request_id}, first backup type can't be backup, workflow stop")
+            log.warning(f"Backup start failed, requestId: {request_id}, because first backup type can't be backup.")
             return False
         else:
             return True
     # 主存防勒索和安全一体机的校验
     if not check_can_be_backup_for_anti_ransomware(request_id, resource_obj):
+        log.warning(f"Backup start failed, requestId: {request_id}.")
         return False
     schedule = policy["schedule"]
     current_time = datetime.now()
 
     if not ParamsValidator.check_time_window(schedule["window_start"], schedule["window_end"], current_time):
         # 当前时间不在时间窗范围，不执行调度策略
-        log.warn(
-            f"[initialize backup], request_id={request_id}, current time is not in time window, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because time window check failed.")
         return False
-
     return True
 
 

@@ -1775,7 +1775,7 @@ class PgBackup(object):
         if status == SubJobStatusEnum.FAILED.value:
             error_code = progress_info.get("error_code", ErrCode.BACKUP_FAILED)
             log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED, logInfoParam=[self._sub_job_id],
-                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code, logDetailParam=[])
             output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, taskStatus=status,
                                    progress=progress, logDetail=[log_detail])
         # 如果子任务job log已上报，则不需要再次上报

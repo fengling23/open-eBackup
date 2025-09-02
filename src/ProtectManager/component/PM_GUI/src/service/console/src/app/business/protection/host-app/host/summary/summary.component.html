@@ -30,7 +30,7 @@
           <ng-container
             *ngIf="source.extendInfo?.subNetFixedIp && source.extendInfo?.subNetFixedIp !== source?.endpoint; else elseTemplate">
             <span lv-overflow class="warp-name">
-              {{source?.endpoint | nil}}({{source?.extendInfo?.subNetFixedIp | nil}})
+              {{source?.extendInfo?.subNetFixedIp | nil}}
             </span>
           </ng-container>
           <ng-template #elseTemplate>
@@ -51,7 +51,7 @@
       <lv-form-item>
         <lv-form-label>{{'common_status_label' | i18n}}</lv-form-label>
         <lv-form-control>
-          <aui-status [value]="source.link_status" type="resource_Host_LinkStatus">
+          <aui-status [value]="getLinkStatus(source)" type="resource_Host_LinkStatus">
           </aui-status>
         </lv-form-control>
       </lv-form-item>

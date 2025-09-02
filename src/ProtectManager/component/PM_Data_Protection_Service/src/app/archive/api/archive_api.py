@@ -8,10 +8,13 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+import json
+
 from fastapi import Header, Body, Query
 
 from app.archive.schemas.archive_request import ArchiveRequest
-from app.archive.service.service import manual_archive, prepare_archive, is_allow_create_archive_job
+from app.archive.service.service import manual_archive, prepare_archive, is_allow_create_archive_job, \
+    archive_done_handle
 from app.common import logger
 from app.common.auth.check_ath import CheckAuthModel
 from app.common.concurrency import async_route, async_depend
@@ -72,3 +75,16 @@ def examine_archive(
         params: dict = Body(..., description="归档前置检查")
 ):
     return prepare_archive(params)
+
+
+@exter_attack
+@api.post("/internal/archive/done", status_code=200, summary="归档完成处理")
+def archive_done(
+        params: str = Body(..., description="归档完成处理参数")
+):
+    try:
+        params = json.loads(params)
+    except json.JSONDecodeError:
+        log.error(f"Json parse fail!")
+        return
+    archive_done_handle(**params)

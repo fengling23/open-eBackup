@@ -130,7 +130,7 @@ def db_restore_reate_resource(request, **params):
 @resource_client.topic_handler(RESOURCE_PROTECTION_SCHEDULE)
 def protect_resource(request, **params):
     request_id = request.request_id
-    if not job_center_client.query_is_job_present(request_id):
+    if job_center_client.is_job_finish(request_id):
         return
     res = resource_service.query_resource_by_id(params.get("resources")[0].get("resource_id"))
     if not res:

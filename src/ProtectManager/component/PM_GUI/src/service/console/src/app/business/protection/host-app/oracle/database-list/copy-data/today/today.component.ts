@@ -21,6 +21,7 @@ import {
 import {
   CopiesService,
   CopyControllerService,
+  getDeleteCopyParams,
   getGeneralDatabaseConf,
   isIncompleteOracleCopy,
   isJson,
@@ -1880,10 +1881,7 @@ export class TodayComponent implements OnInit {
       ]),
       onOK: modal => {
         this.copiesApiService
-          .deleteCopyV1CopiesCopyIdDelete({
-            copyId: data.uuid,
-            isForced: get(modal, 'contentInstance.forciblyDeleteCopy', null)
-          })
+          .deleteCopyV1CopiesCopyIdDelete(getDeleteCopyParams(data, modal))
           .subscribe(res => {
             if (
               includes(

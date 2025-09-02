@@ -22,6 +22,7 @@ from common.common import execute_cmd, invoke_rpc_tool_interface, get_host_sn
 from common.common_models import SubJobDetails, LogDetail
 from common.const import DBLogLevel, RpcParamKey, ReportDBLabel
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.backup.exchange_backup_sqlite import SqliteInputParam, ExchangeSqliteService
 from exchange.commons.command import Commands
 from exchange.commons.common import output_execution_result_ex, get_key_value, \
@@ -37,10 +38,7 @@ from exchange.commons.exchange_function_tool import log_start_end, out_result_wi
     progress_notify_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
 from exchange.commons.fs_backup_win import BackupTask, BackupConfig
-from exchange.commons.logger_wins import Logger
 from exchange.commons.powershell import execute
-
-log = Logger().get_logger()
 
 
 def write_mailbox_to_sqlite_file(condition, job_info):

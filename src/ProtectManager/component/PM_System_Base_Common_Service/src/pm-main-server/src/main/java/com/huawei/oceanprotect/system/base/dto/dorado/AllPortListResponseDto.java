@@ -59,4 +59,9 @@ public class AllPortListResponseDto {
      * 是否有不生效的端口
      */
     boolean isAllLogicPortsValid;
+
+    /**
+     * 版本信息
+     */
+    String productVersion;
 }

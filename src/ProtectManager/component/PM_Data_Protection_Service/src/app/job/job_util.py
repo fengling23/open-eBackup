@@ -8,6 +8,8 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from app.base.db_base import database
@@ -50,3 +52,17 @@ def update_job(job_id: str, request_id: str, status: JobStatus, progress=None):
     elif status is JobStatus.SUCCESS or status is JobStatus.PARTIAL_SUCCESS:
         update_req.update(progress=100)
     toolkit.complete_job_center_task(request_id, job_id, update_req)
+
+
+def update_job_log_with_code(request_id, level, code, code_param):
+    param = {
+        "status": JobStatus.FAIL.value,
+        "jobLogs": [{
+            "jobId": request_id,
+            "startTime": int(datetime.now().timestamp() * 1000),
+            "level": level,
+            "logDetail": code,
+            "logDetailParam": code_param
+        }]
+    }
+    toolkit.modify_task_log(request_id, request_id, param)

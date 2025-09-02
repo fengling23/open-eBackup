@@ -236,7 +236,7 @@ class BackupPodManager:
         _ns_name = job_info.resource.namespace.name
         backup_pod.set_job_namespace(_ns_name)
         log.info(f"Backup pod name space is {_ns_name}")
-        backup_pod.set_node_name(node_name)
+        backup_pod.set_node(node_name)
         backup_pod.create_backup_pod()
         log.info(f'Create backup pod {pod_name} result task id is {task_id}.')
 

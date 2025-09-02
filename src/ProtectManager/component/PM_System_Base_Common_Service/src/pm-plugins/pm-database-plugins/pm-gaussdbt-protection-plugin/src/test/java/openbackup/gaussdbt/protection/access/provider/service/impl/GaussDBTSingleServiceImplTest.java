@@ -15,6 +15,8 @@ package openbackup.gaussdbt.protection.access.provider.service.impl;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -40,7 +42,6 @@ import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.UUIDGenerator;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
@@ -73,12 +74,12 @@ public class GaussDBTSingleServiceImplTest {
     private final InstanceProtectionService instanceProtectionService = PowerMockito.mock(
         InstanceProtectionService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final DatabaseRestoreService databaseRestoreService = PowerMockito.mock(DatabaseRestoreService.class);
 
     private GaussDBTSingleServiceImpl gaussDBTSingleService = new GaussDBTSingleServiceImpl(resourceService,
-        providerManager, instanceProtectionService, copyRestApi, databaseRestoreService);
+        providerManager, instanceProtectionService, copyEntityService, databaseRestoreService);
 
     /**
      * 用例场景：校验GaussDBT单机资源是否被注册
@@ -240,7 +241,7 @@ public class GaussDBTSingleServiceImplTest {
      */
     @Test
     public void execute_check_support_restore_success() {
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy());
         PowerMockito.when(resourceService.getResourceById(any())).thenReturn(Optional.of(mockResource()));
         gaussDBTSingleService.checkSupportRestore(mockRestoreTask());
     }

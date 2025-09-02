@@ -204,9 +204,10 @@
       <lv-pro-table #logicDataTable [config]="logicTableConfig" [data]="logicTableData"></lv-pro-table>
     </div>
   </ng-container>
-  <ng-container *ngIf="vlan && !(formGroup.value.homePortType ===
+  <ng-container
+    *ngIf="vlan && !(formGroup.value.homePortType ===
   dataMap.initHomePortType.ethernet.value &&
-formGroup.value.portChoice === '0')">
+formGroup.value.portChoice === '0') && !(isDmLowerVersion && formGroup.value.portChoice === '0' && !!logicSelectionData.length && logicSelectionData[0]?.vlanId)">
     <lv-form-item>
       <lv-form-label lvRequired>
         {{ 'VLAN ID' | i18n }}
@@ -214,7 +215,8 @@ formGroup.value.portChoice === '0')">
       <lv-form-control [lvErrorTip]="vlanErrorTip">
         <lv-group lvGutter="4px" lvDirection="vertical">
           <input lv-input type="text" formControlName="vlanId" />
-          <span *ngIf="!modifyData">{{ 'common_old_vlan_id_tip_label' | i18n : [usedVlanList.join('、') || '--']
+          <span *ngIf="!modifyData && !isDmLowerVersion">{{ 'common_old_vlan_id_tip_label' | i18n :
+            [usedVlanList.join('、') || '--']
             }}</span>
         </lv-group>
       </lv-form-control>

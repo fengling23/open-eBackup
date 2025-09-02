@@ -18,13 +18,11 @@ from common.common import execute_cmd, check_command_injection
 from common.common_models import SubJobDetails, LogDetail
 from common.const import RepositoryDataTypeEnum, CopyDataTypeEnum, RestoreTypeEnum, DBLogLevel, AuthType
 from common.parse_parafile import get_env_variable
+from sqlserver import log
 from sqlserver.commons.common import output_execution_result_ex
 from sqlserver.commons.const import SqlServerReportLabel, BodyErr, SQLServerStrConstant, \
     SQLServerProgressFileType, ParamConstant, SQLServerJsonConstant
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_utils import SqlServerUtils
-
-log = Logger().get_logger()
 
 
 def get_livemount_path(job_id, path):

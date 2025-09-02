@@ -155,7 +155,6 @@ pack_files_bin="                     \
     bin/monitor                      \
     bin/agentcli                     \
     bin/openssl                      \
-    bin/sanclient                    \
     bin/lib*.so                      \
     conf/kmc/agentcli*.txt           \
     conf/agent_cfg.xml               \
@@ -471,6 +470,8 @@ AgentCompile()
 #step4 : config plugins version
 ConfigPluginsVersion()
 {
+    cp -r ${AGENT_ROOT}/conf/${CONF_DIR}/pluginmgr.xml   ${AGENT_ROOT}/conf/pluginmgr.xml
+
     #mk version file
     if [ -f "${AGENT_ROOT}/conf/version" ]; then
         rm -rf "${AGENT_ROOT}/conf/version"
@@ -513,15 +514,15 @@ PrepareAgentPackage()
 
     # snmp private_password encrypted by KMC
     SNMP_PRIVATE_PASSWD="00000001000000010000000000000005000000010000000153d515e41001697d5474c6f329a671cb3ba511f45c21ec57572163012c0c354e0000002000000000000000006b181ea5dc07d3f3646c8d17bddbca2966483054258e4b33d07b77af771e145e0000000100000000000008040000000100000001e5aa69c27edd0c2181b9898d1f3de54c00000000000000001ef5368807eda14b417b61330ded694e63798d17e9de90ab5a1374ecabce8f89"
-    ${AGENT_ROOT}/sbin/xmlcfg write SNMP private_password "$SNMP_PRIVATE_PASSWD"
+    ${AGENT_ROOT}/bin/xmlcfg write SNMP private_password "$SNMP_PRIVATE_PASSWD"
     
     # snmp auth_password encrypted by KMC
     SNMP_AUTH_PASSWD="000000010000000100000000000000050000000100000001c1b831a0fbb4e9f7bcdf5f9f4903357dfd6306be5b3c74eba3ac2d5081a2b0d2000000200000000000000000da7037e7e90938720c84c633cb6e1d231c47907a657f5c1f646755fa695310ed000000010000000000000804000000010000000198e0022f6e462a60bac5c6f5ef9d1e040000000000000000a17ab32d8a80c0e64782ed86bb9039fcac47d166699e01e7a643f910eb32ae77"
-    ${AGENT_ROOT}/sbin/xmlcfg write SNMP auth_password "$SNMP_AUTH_PASSWD"
+    ${AGENT_ROOT}/bin/xmlcfg write SNMP auth_password "$SNMP_AUTH_PASSWD"
 
     # nginx ssl key passwd of Application consistency
     NGINX_SSL_KEY_PASSWD="000000010000000100000000000000050000000100000001b343ffca851b6d034c6bb7d445fd4af708a3ee07194e9743b540044239695b2b000000200000000000000000078c3a332e83382aae523e3a0c0b69bab0624250a72a5cb1655cab72e2f607860000000100000000000008040000000100000001410d4a21dd845af48ffb5e0ef920aece00000000000000001f63687345f329caacd70fc94b202ee87e4d5bd85385d0e971cafe26b31f841b"
-    ${AGENT_ROOT}/sbin/xmlcfg write Monitor nginx ssl_key_password "$NGINX_SSL_KEY_PASSWD"
+    ${AGENT_ROOT}/bin/xmlcfg write Monitor nginx ssl_key_password "$NGINX_SSL_KEY_PASSWD"
 
     rm -f ${AGENT_ROOT}/log/*
 
@@ -546,7 +547,9 @@ AgentPack()
         rm -f "${BIN_NAME_BASE}.tar" "${BIN_NAME_BASE}.tar.xz"
     fi
     cd ${AGENT_ROOT}
-    mv ${AGENT_ROOT}/bin/nginx ${AGENT_ROOT}
+    if [ -d ${AGENT_ROOT}/bin/nginx ]; then
+        cp -rf ${AGENT_ROOT}/bin/nginx ${AGENT_ROOT}
+    fi
     if [ ${sys} = "AIX" ]; then
         tar cvf ${AGENT_PACK}/${BIN_NAME_BASE}.tar ${pack_files_bin} ${pack_files_sbin}
         xz -ve ${AGENT_PACK}/${BIN_NAME_BASE}.tar

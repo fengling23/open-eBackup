@@ -16,14 +16,12 @@ import os
 from common.common_models import LogDetail
 from common.const import DBLogLevel, BackupTypeEnum
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.commons.common import get_last_copy_info
 from exchange.commons.const import ExchangeJobInfo, BodyErr, CopyType
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
-from exchange.commons.logger_wins import Logger
-
-log = Logger().get_logger()
 
 
 # Exchange检查备份类型基类

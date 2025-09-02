@@ -27,6 +27,7 @@ import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,7 @@ import openbackup.system.base.common.thread.ThreadPoolTool;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.job.model.JobLogBo;
 import openbackup.system.base.sdk.job.model.JobLogLevelEnum;
 import openbackup.system.base.sdk.job.model.JobStatusEnum;
@@ -61,6 +63,7 @@ import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
 import openbackup.system.base.sdk.job.model.request.JobStepParam;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
 import openbackup.system.base.sdk.resource.ProtectObjectRestApi;
+import openbackup.system.base.sdk.resource.model.ProtectedObjectInfo;
 import openbackup.system.base.sdk.resource.model.ProtectionBatchOperationReq;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.schedule.model.Schedule;
@@ -169,6 +172,26 @@ public class ProjectedObjectServiceImpl implements ProjectedObjectService {
             doUpdateGroupProjectedObject(dto, sla, jobId, toDeleteResourceIds);
         });
         return jobId;
+    }
+
+    @Override
+    public ProtectedObjectInfo getProtectObjectByResourceId(String resourceId) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("resource_id", resourceId);
+        ProtectedObjectPo protectedObjectPo = protectedObjectMapper.selectOne(queryWrapper);
+        if (protectedObjectPo == null) {
+            return new ProtectedObjectInfo();
+        }
+        return convertProtectedObjectInfo(protectedObjectPo);
+    }
+
+    private ProtectedObjectInfo convertProtectedObjectInfo(ProtectedObjectPo protectedObjectPo) {
+        ProtectedObjectInfo protectedObjectInfo = new ProtectedObjectInfo();
+        BeanUtils.copyProperties(protectedObjectPo, protectedObjectInfo);
+        JsonNode extNode = JsonUtil.read(protectedObjectPo.getExtParameters(), JsonNode.class);
+        Map<String, Object> extParams = JSONObject.fromObject(extNode.textValue()).toMap(Object.class);
+        protectedObjectInfo.setExtParameters(extParams);
+        return protectedObjectInfo;
     }
 
     private void doUpdateGroupProjectedObject(ProtectionExecuteDto dto, SlaDto sla, String jobId,

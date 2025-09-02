@@ -1,0 +1,20 @@
+<lv-alert lvType="info" lvClosable="false">
+    <span [innerHTML]="'explore_protect_name_tip_label' | i18n"></span>
+</lv-alert>
+<lv-group lvGutter="20" class="aui-gutter-column-lg">
+    <input [(ngModel)]="protectedObjectName" (ngModelChange)="resetResult()"
+        placeholder="{{'explore_protect_name_placeholder_label' | i18n}}" lv-input style="width: 300px;" />
+    <button lv-button [disabled]="!protectedObjectName" (click)="getSelfLearning()">
+        {{'common_view_label' | i18n}}
+    </button>
+</lv-group>
+<lv-form class="formGroup" lvLayout="horizontal" *ngIf="learningShow">
+    <lv-form-item>
+        <lv-form-label>{{'explore_incremental_backup_label' | i18n}}</lv-form-label>
+        <lv-form-control>{{incrementalCount}}/15</lv-form-control>
+    </lv-form-item>
+    <lv-form-item>
+        <lv-form-label>{{'explore_full_backup_label' | i18n}}</lv-form-label>
+        <lv-form-control>{{fullCount}}/15</lv-form-control>
+    </lv-form-item>
+</lv-form>

@@ -11,10 +11,13 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
-from common.common import exter_attack, output_result_file
+import os
+
+from common.common import exter_attack, output_result_file, log
 from common.common_models import ActionResult, SubJobDetails
 from common.const import ExecuteResultEnum, SubJobStatusEnum
-from hcs.gaussdb.common.const import EnvName
+from common.util.exec_utils import exec_overwrite_file
+from hcs.gaussdb.common.const import EnvName, RoachConstant
 from hcs.gaussdb.common.safe_get_information import ResourceParam
 from hcs.gaussdb.handle.backup.exec_backup import BackUp
 from hcs.gaussdb.handle.backup.gaussdb_backup_service import GaussDBBackupService
@@ -63,7 +66,12 @@ class BackupAbility:
     @staticmethod
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_id, json):
-        return GaussDBBackupService.backup_pre_job(req_id, job_id, sub_id, json)
+        try:
+            GaussDBBackupService.backup_pre_job(req_id, job_id, sub_id, json)
+        except Exception as err:
+            cache_info_path = os.path.join(RoachConstant.XBSA_FILE, f"hcs_pre_backup_failed_{job_id}.txt")
+            log.info(f"Pre backup failed: {err}, write cache info path {cache_info_path}")
+            exec_overwrite_file(cache_info_path, {})
 
     @staticmethod
     @exter_attack

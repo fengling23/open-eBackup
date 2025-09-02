@@ -238,6 +238,11 @@ public class CommonOperationCode {
     public static final String JOB_RETRY = "0x2064033E0007";
 
     /**
+     * 批量修改排队中的任务优先级
+     */
+    public static final String JOB_BATCH_MODIFY_PENDING_PRIORITY = "0x2064033E0008";
+
+    /**
      * 操作性能开关
      */
     public static final String CLUSTER_PERFORMANCE_SWITCH = "0x2064032D0007";

@@ -31,16 +31,15 @@ from common.common import check_command_injection_exclude_quote, execute_cmd, ge
     write_content_to_file
 from common.common_models import ActionResult, LogDetail
 from common.const import SysData, RpcParamKey, CMDResult, DBLogLevel
-from common.env_common import adaptation_win_path
+from common.env_common import adaptation_win_path, get_install_head_path
 from common.util.exec_utils import exec_overwrite_file, exec_mkdir_cmd
+from exchange import log
 from exchange.commons.command import Commands
 from exchange.commons.const import ParamConstant, ExchangeCode, ExchangeWindowsPath, LastCopyType, \
     ExchangeServiceStatus, CreateSoftLink
 from exchange.commons.exchange_exception import ExchangeErrCodeException, ExchangeInternalException
-from exchange.commons.logger_wins import Logger
 from exchange.commons.powershell import execute, execute_without_auth, execute_with_output_bool
 
-log = Logger().get_logger()
 
 
 def query_job_permission(self):
@@ -1076,3 +1075,30 @@ def convert_byte_to_mb(capacity):
 
 def get_percentage_data(data, percent):
     return int(data * percent / 100)
+
+
+def get_exchange_conf_path():
+    """
+     功能描述：获取exchange配置文件地址
+        Returns:
+           str: 文件地址字符串
+    """
+    exchange_conf_path = f"{get_install_head_path()}" \
+                         f"/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/bin/applications/exchange/exchange.conf"
+    return exchange_conf_path
+
+
+def get_exchange_config():
+    """
+    功能描述：获取exchange下配置文件内容
+       Returns:
+           dict: 配置文件内容
+    """
+    exchange_conf_path = get_exchange_conf_path()
+    try:
+        with open(exchange_conf_path, "r") as temp_f:
+            exchange_config = json.loads(temp_f.read())
+    except Exception as err:
+        log.error("Fail to read exchange conf for %s", err)
+        return {}
+    return exchange_config

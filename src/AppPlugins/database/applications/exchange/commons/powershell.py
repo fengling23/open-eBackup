@@ -13,14 +13,12 @@
 
 from common.common import execute_cmd, execute_cmd_with_input, get_win_dir
 from exchange.commons.command import Commands
-from exchange.commons.logger_wins import Logger
 
 # powershell路径
 PS_LOC = f"{get_win_dir()}/system32/WindowsPowerShell/v1.0/powershell.exe"
 # 执行命令超时时间，120s
 TIMEOUT = 120
 DEFAULT_DEPTH = 10
-LOGGER = Logger().get_logger()
 
 
 def execute_without_auth(script):

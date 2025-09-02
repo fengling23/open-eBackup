@@ -64,11 +64,14 @@ int32_t DoradoApiOperator::CreateMappingSet(const std::string& objId, MO_TYPE ob
     if (CreateLunGroupAndAddObj(m_lunGroupName, objId, objType) != Module::SUCCESS) {
         return Module::FAILED; /* Log error inside. */
     }
-    iRet = QueryHostLunGroupMapping(m_hostName, m_lunGroupName);
-    if (iRet != Module::SUCCESS) {
-        iRet = CreateHostLunGroupMapping(m_hostName, m_lunGroupName); // 创建主机-Lun组映射视图
+    {
+        std::lock_guard<std::mutex> guard(m_mutexMappingView);
+        iRet = QueryHostLunGroupMapping(m_hostName, m_lunGroupName);
         if (iRet != Module::SUCCESS) {
-            return Module::FAILED;
+            iRet = CreateHostLunGroupMapping(m_hostName, m_lunGroupName); // 创建主机-Lun组映射视图
+            if (iRet != Module::SUCCESS) {
+                return Module::FAILED;
+            }
         }
     }
     INFOLOG("Create mapping set success.");

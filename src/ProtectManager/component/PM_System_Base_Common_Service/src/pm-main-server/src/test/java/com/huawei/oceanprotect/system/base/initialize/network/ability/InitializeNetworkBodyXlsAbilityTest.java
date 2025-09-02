@@ -29,13 +29,13 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.ethport
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicport.LogicPortAddRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
 import com.huawei.oceanprotect.system.base.service.SystemService;
 import com.huawei.oceanprotect.system.base.vo.DeviceInfo;
 
 import openbackup.system.base.common.enums.DeployTypeEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.devicemanager.model.enums.PortType;
 import openbackup.system.base.service.DeployTypeService;
 
 import org.junit.Assert;

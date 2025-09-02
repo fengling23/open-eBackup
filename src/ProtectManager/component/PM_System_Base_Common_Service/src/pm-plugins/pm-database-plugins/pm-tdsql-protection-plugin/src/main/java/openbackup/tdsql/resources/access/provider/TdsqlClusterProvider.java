@@ -290,7 +290,7 @@ public class TdsqlClusterProvider extends DatabaseEnvironmentProvider {
         }
         PageListResponse<ProtectedResource> detailPageList = tdsqlService.getBrowseResult(environmentConditions,
             environment);
-        if (detailPageList.getRecords().size() == 0) {
+        if (detailPageList.getRecords().isEmpty()) {
             if (!environmentConditions.getConditions().contains("dataNodes")) {
                 // 当返回结果为空，并且environmentConditions里Conditions中不含dataNodes字段，说明是注册时扫描实例节点返回值为空
                 throw new LegoCheckedException(TdsqlConstant.NO_DATA_NODE_INFO,
@@ -315,7 +315,7 @@ public class TdsqlClusterProvider extends DatabaseEnvironmentProvider {
         if (StringUtils.equals(subType, TdsqlConstant.TDSQL_CLUSTERINSTACE)) {
             String clusterInstance = extendInfo.get(TdsqlConstant.CLUSTER_INSTANCE_INFO);
             TdsqlInstance instanceFromEnv = JsonUtil.read(clusterInstance, TdsqlInstance.class);
-            if (instanceFromEnv.getGroups().size() == 0) {
+            if (instanceFromEnv.getGroups().isEmpty()) {
                 if (!environmentConditions.getConditions().contains("dataNodes")) {
                     // 当返回结果为空，并且environmentConditions里Conditions中不含dataNodes字段，说明是注册时扫描实例节点返回值为空
                     throw new LegoCheckedException(TdsqlConstant.NO_DATA_NODE_INFO,
@@ -328,8 +328,8 @@ public class TdsqlClusterProvider extends DatabaseEnvironmentProvider {
             }
         } else if (StringUtils.equals(subType, TdsqlConstant.TDSQL_CLUSTER_GROUP)) {
             TdsqlGroup tdsqlGroup = JsonUtil.read(extendInfo.get(TdsqlConstant.CLUSTER_GROUP_INFO), TdsqlGroup.class);
-            if (tdsqlGroup.getGroup() == null || tdsqlGroup.getGroup().getSetIds().size() == 0
-                || tdsqlGroup.getGroup().getDataNodes().size() == 0) {
+            if (tdsqlGroup.getGroup() == null || tdsqlGroup.getGroup().getSetIds().isEmpty()
+                || tdsqlGroup.getGroup().getDataNodes().isEmpty()) {
                 throw new LegoCheckedException(TdsqlConstant.NO_DATA_NODE_INFO,
                     "The data node information of the entered group cannot be scanned or queried");
             }
@@ -464,7 +464,7 @@ public class TdsqlClusterProvider extends DatabaseEnvironmentProvider {
         PageListResponse<ProtectedResource> detailPageList = tdsqlService.getBrowseResult(conditions, clusterEnv);
         String status;
         try {
-            if (detailPageList.getRecords().size() == 0) {
+            if (detailPageList.getRecords().isEmpty()) {
                 log.error("This single instance {} check connection size 0.", resource.getName());
                 status = LinkStatusEnum.OFFLINE.getStatus().toString();
             } else {
@@ -497,7 +497,7 @@ public class TdsqlClusterProvider extends DatabaseEnvironmentProvider {
 
     private void dataNodeHealthCheck(ProtectedResource resource, TdsqlInstance tdsqlInstance,
         TdsqlInstance instanceFromEnv) {
-        if (instanceFromEnv.getGroups().size() == 0) {
+        if (instanceFromEnv.getGroups().isEmpty()) {
             throw new LegoCheckedException(CommonErrorCode.CLUSTER_NODES_QUERY_FAILED,
                 "The TDSQL instance healthCheck failed.");
         }

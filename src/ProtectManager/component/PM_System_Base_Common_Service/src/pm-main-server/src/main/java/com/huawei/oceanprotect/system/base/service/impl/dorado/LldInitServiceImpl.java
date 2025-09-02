@@ -22,7 +22,6 @@ import com.huawei.oceanprotect.system.base.initialize.network.common.InitNetwork
 import com.huawei.oceanprotect.system.base.initialize.network.enums.InitType;
 import com.huawei.oceanprotect.system.base.model.ModifyLogicPortRouteRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortType;
 import com.huawei.oceanprotect.system.base.service.InitConfigMethodService;
 
 import lombok.AllArgsConstructor;
@@ -33,6 +32,7 @@ import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
+import openbackup.system.base.sdk.devicemanager.model.enums.PortType;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;

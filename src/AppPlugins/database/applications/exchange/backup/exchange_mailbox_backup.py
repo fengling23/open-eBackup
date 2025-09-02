@@ -28,6 +28,7 @@ from common.cleaner import clear
 from common.common import execute_cmd, exter_attack
 from common.common_models import SubJobModel, LogDetail, SubJobDetails
 from common.const import SysData, SubJobStatusEnum, BackupJobResult, RepositoryDataTypeEnum
+from exchange import log
 from exchange.backup.exchange_backup_base import ExchangeBackupBase
 from exchange.backup.exchange_mailbox_exec_backup import ExchangeMailBoxService
 from exchange.commons.common import read_temp_file, check_del_dir_or_file, output_action_result, \
@@ -36,12 +37,10 @@ from exchange.commons.common import read_temp_file, check_del_dir_or_file, outpu
 from exchange.commons.const import ExchangeCode, ParamConstant, BodyErr, JobBackupType, TaskStage, SubJobPriorityEnum, \
     ExchangeMailBosConstants, ExchangeWindowsPath, ExchangeReportDBLabel
 from exchange.commons.exchange_exception import ExchangeInternalException
-from exchange.commons.logger_wins import Logger
 from oceanbase.common.const import LogLevel
 
 DAG_NODE = "DAG"
 SINGLE_NODE = "Single"
-LOGGER = Logger().get_logger()
 
 
 def get_command_result(command):
@@ -62,9 +61,9 @@ def stop_child_process(process):
         child_cmd = child.cmdline()
         try:
             child.terminate()
-            LOGGER.info(f"mailbox kill child: {child_pid}")
+            log.info(f"mailbox kill child: {child_pid}")
         except Exception as e:
-            LOGGER.info(f"mailbox kill child: {child_pid} failed, error: {e}")
+            log.info(f"mailbox kill child: {child_pid} failed, error: {e}")
 
 
 class ExchangeMailboxBackupComm(ExchangeBackupBase):
@@ -72,7 +71,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
     m_check_output = {'code': ExchangeCode.FAILED.value, 'bodyErr': 0, 'message': ''}
 
     def __init__(self, pid, job_id, sub_job_id):
-        LOGGER.info("init start!")
+        log.info("init start!")
         self._exchange_object = None
         self._database_type = ""
         self.pid = pid
@@ -111,7 +110,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         备份鉴权
         :return: True 运行成功, False 运行失败
         """
-        LOGGER.info("allow_backup_in_local_node start!")
+        log.info("allow_backup_in_local_node start!")
         # 获取要备份的邮箱
         self.mailbox_address = \
             self._json_param.get("job").get("protectObject").get("extendInfo").get("PrimarySmtpAddress")
@@ -119,10 +118,10 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
 
         ret = check_exchange_mailbox_exist(self.m_username, self.m_password, self.mailbox_address)
         if not ret:
-            LOGGER.error(f"mailbox: {self.anonymization_mailbox} check exists FAILED!")
+            log.error(f"mailbox: {self.anonymization_mailbox} check exists FAILED!")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             return False
-        LOGGER.info(f"mailbox: {self.anonymization_mailbox} allow_backup_in_local_node SUCCESS!")
+        log.info(f"mailbox: {self.anonymization_mailbox} allow_backup_in_local_node SUCCESS!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         return True
 
@@ -132,15 +131,15 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         判断能否进行增量备份
         :return: True 可以执行增量, False:增量需要转全量
         """
-        LOGGER.info("mailbox backup check_backup_job_type!")
+        log.info("mailbox backup check_backup_job_type!")
         ret = self.check_can_backup_inc()
         if not ret:
-            LOGGER.error("backup_prerequisite FAILED! check_can_backup_inc!")
+            log.error("backup_prerequisite FAILED! check_can_backup_inc!")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_INC_TO_FULL.value, "")
             return False
 
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
-        LOGGER.info("mailbox check_backup_job_type SUCCESSES")
+        log.info("mailbox check_backup_job_type SUCCESSES")
         return True
 
     # 前置任务
@@ -150,7 +149,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         备份前置任务
         :return: True 执行成功，False 执行失败
         """
-        LOGGER.info("mailbox backup_prerequisite start!")
+        log.info("mailbox backup_prerequisite start!")
         self.m_progress = 50
         self.m_progress_status = SubJobStatusEnum.RUNNING.value
         # 获取要备份的邮箱 Guid
@@ -159,7 +158,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         self.get_data_hub_and_meta_hub_path(self._json_param.get("job").get("jobId"))
         ret = self.init_cache_and_data_directory(self.data_hub, self.meta_hub)
         if not ret:
-            LOGGER.error("backup_prerequisite FAILED! init_cache_and_data_directory")
+            log.error("backup_prerequisite FAILED! init_cache_and_data_directory")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             return False
 
@@ -167,7 +166,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             ret = self.create_mailbox_backup_permissions()
         if not ret:
             # 增加用户组权限失败
-            LOGGER.error("backup_prerequisite FAILED! create_mailbox_backup_permissions")
+            log.error("backup_prerequisite FAILED! create_mailbox_backup_permissions")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             return False
         if self.set_job_type():
@@ -181,21 +180,21 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                                                          ExchangeMailBosConstants.META_DIR,
                                                          ExchangeMailBosConstants.INC_BACKUP)
                 if not os.path.exists(last_full_backup_meta_file) and not os.path.exists(last_inc_backup_meta_file):
-                    LOGGER.error("backup_prerequisite FAILED! inc backup meta data not exist!")
+                    log.error("backup_prerequisite FAILED! inc backup meta data not exist!")
                     log_detail = LogDetail(logInfo=ExchangeReportDBLabel.COPY_VERIFICATION_FAILED,
                                            logLevel=LogLevel.ERROR.value,
                                            logDetail=BodyErr.EXCHANGE_CHECK_DEPENDENCE_COPY_FAILED.value)
                     self.write_progress_to_file(SubJobStatusEnum.FAILED.value, 100, log_detail, "common")
                     return False
         else:
-            LOGGER.error("backup_prerequisite FAILED! get backup job type failed")
+            log.error("backup_prerequisite FAILED! get backup job type failed")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             return False
 
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
-        LOGGER.info("FINISH output_action_result!!!")
+        log.info("FINISH output_action_result!!!")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        LOGGER.info("backup_prerequisite SUCCESS!")
+        log.info("backup_prerequisite SUCCESS!")
         return True
 
     def create_mailbox_backup_permissions(self):
@@ -207,7 +206,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         result = '\n'.join(std_out.splitlines()[-1:])
         if result == "True":
             return True
-        LOGGER.error(f"mailbox create user permission failed, error: {std_out}!")
+        log.error(f"mailbox create user permission failed, error: {std_out}!")
         return False
 
     def check_mailbox_backup_permissions(self):
@@ -217,15 +216,15 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         ret, std_out, std_err = execute_cmd(cmds)
         result = '\n'.join(std_out.splitlines()[-1:])
         if result == "True":
-            LOGGER.info(f"mailbox check user permission success!")
+            log.info(f"mailbox check user permission success!")
             return True
-        LOGGER.info(f"mailbox check user permission failed!")
+        log.info(f"mailbox check user permission failed!")
         return False
 
     def get_data_hub_and_meta_hub_path(self, job_id):
         self.meta_hub = os.path.join(self.get_unc_path(), job_id, "meta")
         self.data_hub = os.path.join(self.get_unc_path(), job_id, "data")
-        LOGGER.info("get_data_hub_and_meta_hub_path finished!")
+        log.info("get_data_hub_and_meta_hub_path finished!")
 
     def get_unc_path(self, index=1):
         return ExchangeWindowsPath.UNC + self._json_param.get('job').get('repositories')[index].get('path')[0]
@@ -236,7 +235,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         生成子任务
         :return: True 运行成功, False 运行失败
         """
-        LOGGER.info("mailbox backup_gen_sub_job start!")
+        log.info("mailbox backup_gen_sub_job start!")
         node_name = self._json_param.get("job").get("protectObject").get("extendInfo").get("PSComputerName")
         response = []
         node_type = self.check_node_type(node_name)
@@ -249,7 +248,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             response.append(SubJobModel(jobId=self._job_id, execNodeId=node_id, jobName='queryCopy', jobType=2,
                                         jobPriority=SubJobPriorityEnum.JOB_PRIORITY_4.value).dict(by_alias=True))
         output_result_file(self.pid, response)
-        LOGGER.info("mailbox backup_gen_sub_job SUCCESS!")
+        log.info("mailbox backup_gen_sub_job SUCCESS!")
         return True
 
     @exter_attack
@@ -261,7 +260,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         @job_id： 主任务任务ID
         返回值：CommonBodyResponse
         """
-        LOGGER.info(f'mailbox execute to query_backup_copy, pid: {self._job_id}, job_id: {self._sub_job_id}')
+        log.info(f'mailbox execute to query_backup_copy, pid: {self._job_id}, job_id: {self._sub_job_id}')
         copy_info = {}
         try:
             copy_id = self._json_param['job']['copy'][0]['id']
@@ -276,7 +275,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             copy_info['repositories'] = report_repositories
             copy_info['extendInfo'] = {'copyId': copy_id}
         except Exception as e:
-            LOGGER.error(e, exc_info=True)
+            log.error(e, exc_info=True)
         output_result_file(self.pid, copy_info)
 
     @exter_attack
@@ -288,7 +287,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         @job_id： 主任务任务ID
         返回值：CommonBodyResponse
         """
-        LOGGER.info(f'execute to abort_job, job_id:{self._job_id}, sub_job_id:{self._sub_job_id}')
+        log.info(f'execute to abort_job, job_id:{self._job_id}, sub_job_id:{self._sub_job_id}')
         if self._job_id is None or len(self._job_id) == 0:
             return True
         processes = psutil.process_iter()
@@ -302,7 +301,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                 stop_child_process(process)
                 # windows下没有SIGKILL, 使用SIGTERM
                 process.terminate()
-                LOGGER.info(f"mailbox kill pid: {process.pid} for job id: {self._job_id} in stage: {cmd_lines[2]}")
+                log.info(f"mailbox kill pid: {process.pid} for job id: {self._job_id} in stage: {cmd_lines[2]}")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         return True
 
@@ -316,7 +315,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                                logDetail=list(), taskStatus=SubJobStatusEnum.RUNNING.value).dict(by_alias=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
         try:
-            LOGGER.info("mailbox Backup Start!")
+            log.info("mailbox Backup Start!")
             # 获取要备份的邮箱 Guid
             self.guid = self._json_param.get("job").get("protectObject").get("id")
             # 获取要备份的邮箱
@@ -332,7 +331,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             final_meta_path = final_meta_path.replace("/", "\\")
             repo_path = self.get_unc_path()
             self.windows_version = get_windows_server_version()
-            LOGGER.info(f"guid: {self.guid}, mailbox: {self.anonymization_mailbox}, input_data_hub: {final_data_path}, "
+            log.info(f"guid: {self.guid}, mailbox: {self.anonymization_mailbox}, input_data_hub: {final_data_path}, "
                         f"input_meta_hub: {final_meta_path}, repo_path: {repo_path}, win_ver: {self.windows_version}")
             if self.set_job_type():
                 self.backup_start_time = time.time()
@@ -342,7 +341,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                 # 保存此次备份的任务相关信息
                 self.write_backup_metadata(final_meta_path)
             else:
-                LOGGER.error("mailbox set Backup Type Error!")
+                log.error("mailbox set Backup Type Error!")
                 output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
                                        logDetail=[], taskStatus=SubJobStatusEnum.FAILED.value, dataSize=0).dict(
                     by_alias=True)
@@ -358,7 +357,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         return True
 
     def report_backup_result(self, return_code_set, total_size):
-        LOGGER.info(f"mailbox: Backup return_code_set {return_code_set} Backup!")
+        log.info(f"mailbox: Backup return_code_set {return_code_set} Backup!")
         if not return_code_set:
             task_status = SubJobStatusEnum.COMPLETED.value
             log_details = [
@@ -373,16 +372,16 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                                logDetail=log_details, taskStatus=task_status, dataSize=total_size).dict(
             by_alias=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
-        LOGGER.info(f"mailbox: {self.anonymization_mailbox} Backup SUCCESS!")
+        log.info(f"mailbox: {self.anonymization_mailbox} Backup SUCCESS!")
 
     def deal_with_backup_other_error(self, error):
         log_detail = self.get_log_detail_from_error_code(BodyErr.ERROR_INTERNAL.value)
         output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
                                logDetail=[log_detail], taskStatus=SubJobStatusEnum.FAILED.value, dataSize=0).dict(
             by_alias=True)
-        LOGGER.error(error, exc_info=True)
+        log.error(error, exc_info=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
-        LOGGER.info(f"mailbox: {self.anonymization_mailbox} Backup Failed!")
+        log.info(f"mailbox: {self.anonymization_mailbox} Backup Failed!")
 
     def get_log_detail_from_error_code(self, error_code):
         # 数据库状态异常或邮件超过大小限制，需要添加参数
@@ -424,7 +423,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             latest_copy_id = self._json_param.get('job').get('extendInfo').get('latest_copy_id')
             return mail_service.inc_backup_entry(latest_copy_id, self.process_shared_dict)
         else:
-            LOGGER.error(f"unsupported job type {self.job_type}")
+            log.error(f"unsupported job type {self.job_type}")
             raise ExchangeInternalException(f"unsupported job type {self.job_type}")
 
     def write_backup_metadata(self, metadata_path):
@@ -444,15 +443,15 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         后置任务
         :return: True 运行成功, False 运行失败
         """
-        LOGGER.info("backup_post_job Start!")
+        log.info("backup_post_job Start!")
         job_result = self._json_param.get("backupJobResult")
         if job_result != BackupJobResult.SUCCESS:
-            LOGGER.info(f"backup_post_job get job_result: {job_result}!")
+            log.info(f"backup_post_job get job_result: {job_result}!")
             self.clean_data()
 
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        LOGGER.info("backup_post_job SUCCESS!")
+        log.info("backup_post_job SUCCESS!")
         return True
 
     def clean_data(self):
@@ -463,18 +462,18 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         final_path = final_path.replace("/", "\\")
         if os.path.exists(final_path):
             shutil.rmtree(final_path)
-            LOGGER.info(f"mailbox clean data path: {final_path}")
+            log.info(f"mailbox clean data path: {final_path}")
         # Meta 仓
         final_path = os.path.join(self.get_unc_path(index=0), self._json_param.get("job").get("jobId"))
         final_path = final_path.replace("/", "\\")
         if os.path.exists(final_path):
             shutil.rmtree(final_path)
-            LOGGER.info(f"mailbox clean meta path: {final_path}")
-        LOGGER.info("mailbox clean data SUCCESS!")
+            log.info(f"mailbox clean meta path: {final_path}")
+        log.info("mailbox clean data SUCCESS!")
 
     def set_job_type(self):
         ret = self._json_param.get("job").get("jobParam").get("backupType")
-        LOGGER.info("Set Job Type:%d", ret)
+        log.info("Set Job Type:%d", ret)
         if ret == JobBackupType.EXCHANGE_BACKUP_FULL:
             self.job_type = ExchangeMailBosConstants.FULL_BACKUP
             return True
@@ -482,7 +481,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
             self.job_type = ExchangeMailBosConstants.INC_BACKUP
             return True
         else:
-            LOGGER.error("Set job type Failed! JobBackupType Error!")
+            log.error("Set job type Failed! JobBackupType Error!")
             return False
 
     def check_can_backup_inc(self):
@@ -490,13 +489,13 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         检查是否需要增量转全量, 不存在全量备份, 增量需要转全量
         :return: True: 可以增量备份，False: 需要转成全量备份
         """
-        LOGGER.info("check_can_backup_inc start!")
+        log.info("check_can_backup_inc start!")
         try:
             # 获取要备份的邮箱 Guid
             self.guid = self._json_param.get("job").get("protectObject").get("id")
             root_meta_path = self.get_unc_path()
             if not os.path.exists(root_meta_path):
-                LOGGER.error("No Full Backup Copy! Start Inc To Full!")
+                log.error("No Full Backup Copy! Start Inc To Full!")
                 return False
             files = os.listdir(root_meta_path)
             # 过滤掉文件和.snapshot目录
@@ -508,17 +507,17 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                 full_backup_file = os.path.join(root_meta_path, dir_name, ExchangeMailBosConstants.META_DIR,
                                                 ExchangeMailBosConstants.FULL_BACKUP)
                 if os.path.exists(full_backup_file):
-                    LOGGER.info(f"exist: check_can_backup_inc SUCCESS!")
+                    log.info(f"exist: check_can_backup_inc SUCCESS!")
                     return True
-            LOGGER.error("No Full Backup Copy! Start Inc To Full!")
+            log.error("No Full Backup Copy! Start Inc To Full!")
             return False
         except Exception as error:
-            LOGGER.error(error, exc_info=True)
-            LOGGER.error("check_can_backup_inc FAILED!")
+            log.error(error, exc_info=True)
+            log.error("check_can_backup_inc FAILED!")
             return False
 
     def init_cache_and_data_directory(self, data_hub_path, meta_hub_path):
-        LOGGER.info("init_cache_and_data_directory start!")
+        log.info("init_cache_and_data_directory start!")
         ori_meta_hub_path = os.path.join(self._json_param.get("job").get("repositories")[0].get('path')[0],
                                          self._job_id)
         path_list = [data_hub_path, meta_hub_path, ori_meta_hub_path]
@@ -527,12 +526,12 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
                 if not os.path.exists(path):
                     os.makedirs(path)
             except Exception as error:
-                LOGGER.error(error, exc_info=True)
-                LOGGER.info("mailbox init_cache_and_data_directory FAILED!")
+                log.error(error, exc_info=True)
+                log.info("mailbox init_cache_and_data_directory FAILED!")
                 return False
             else:
                 continue
-        LOGGER.info("init cache SUCCESS!")
+        log.info("init cache SUCCESS!")
         return True
 
     @exter_attack
@@ -541,7 +540,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         return True
 
     def check_node_type(self, node_name):
-        LOGGER.info("check_node_type start!")
+        log.info("check_node_type start!")
         username = self.m_username.replace("\\", "\\\\")
         cmds = f"{ParamConstant.PS_LOC} {ParamConstant.PS1_SCRIPTS_PATH}CheckNodeType.ps1 \
             {username} {self.m_password} {node_name}"
@@ -555,7 +554,7 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         获取节点id
         :return: 节点id
         """
-        LOGGER.info("get_server_id start!")
+        log.info("get_server_id start!")
         username = self.m_username.replace("\\", "\\\\")
         cmds = f"{ParamConstant.PS_LOC} {ParamConstant.PS1_SCRIPTS_PATH}GetServerGuid.ps1 \
             {username} {self.m_password} {server_name}"
@@ -569,14 +568,14 @@ class ExchangeMailboxBackupComm(ExchangeBackupBase):
         进度上报
         :return: True 运行成功, False 运行失败
         """
-        LOGGER.info("mailbox backup progress_com Start!!!")
+        log.info("mailbox backup progress_com Start!!!")
         self.report_progress_comm()
-        LOGGER.info("mailbox backup progress_com Finished!!!")
+        log.info("mailbox backup progress_com Finished!!!")
         return True
 
 
 def do_work(args_list):
-    LOGGER.info("exchange mailbox do_work start!")
+    log.info("exchange mailbox do_work start!")
     cmd = args_list[0]
     pid = args_list[1]
     job_id = ""
@@ -589,11 +588,11 @@ def do_work(args_list):
 
     flags, backup_comm_inst.m_username = get_key_value(f'job_protectEnv_auth_authKey_{pid}')
     if not flags:
-        LOGGER.error("get username FAILED")
+        log.error("get username FAILED")
         return False
     flags, backup_comm_inst.m_password = get_key_value(f'job_protectEnv_auth_authPwd_{pid}')
     if not flags:
-        LOGGER.error("get user password FAILED")
+        log.error("get user password FAILED")
         return False
 
     cmd_dict = {
@@ -615,7 +614,7 @@ def do_work(args_list):
     try:
         ret = func_array[0]()
     except Exception as err:
-        LOGGER.error(f"Exec cmd failed as err: {str(err)} pid: {pid} jobId: {job_id}")
+        log.error(f"Exec cmd failed as err: {str(err)} pid: {pid} jobId: {job_id}")
         return False
     finally:
         clear(SysData.SYS_STDIN)
@@ -623,14 +622,14 @@ def do_work(args_list):
 
 
 if __name__ == "__main__":
-    LOGGER.info("Running exchange mailbox backup main....")
+    log.info("Running exchange mailbox backup main....")
     for line in sys.stdin:
         SysData.SYS_STDIN = line
         break
 
     args = sys.argv[1:]
     if len(args) < 2:
-        LOGGER.error("Not enough parameters, param cnt: %s.", len(args))
+        log.error("Not enough parameters, param cnt: %s.", len(args))
         sys.exit(1)
     if not do_work(args):
         sys.exit(0)

@@ -12,6 +12,8 @@
 */
 package openbackup.dameng.protection.access.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import com.google.common.collect.Maps;
 
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +40,6 @@ import openbackup.database.base.plugin.utils.AgentDtoUtil;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.VerifyUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -65,13 +66,13 @@ public class DamengSingleNodeRestoreInterceptor extends AbstractDbRestoreInterce
 
     private final AgentUnifiedService agentUnifiedService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     public DamengSingleNodeRestoreInterceptor(DamengService damengService, AgentUnifiedService agentUnifiedService,
-        CopyRestApi copyRestApi) {
+              CopyEntityService copyEntityService) {
         this.damengService = damengService;
         this.agentUnifiedService = agentUnifiedService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
     @Override
@@ -193,7 +194,7 @@ public class DamengSingleNodeRestoreInterceptor extends AbstractDbRestoreInterce
                 "Dameng tablespace restoration supports only the original location of the original host.");
         }
         // 归档副本不支持表空间恢复
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(copy.getGeneratedBy())
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(copy.getGeneratedBy())) {
             log.error("Dameng archive copy restore task:{} do not support tablespace restoration.", task.getTaskId());
@@ -224,7 +225,7 @@ public class DamengSingleNodeRestoreInterceptor extends AbstractDbRestoreInterce
             return;
         }
         // 复制再归档的副本不支持原位置恢复
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         if ((CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(copy.getGeneratedBy())
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(copy.getGeneratedBy())) && copy.getIsReplicated()) {
             throw new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR,

@@ -213,48 +213,6 @@ def get_agent_roach_host_and_port():
     return host, port
 
 
-def merge_time_body_info(time_body_infos):
-    """
-    合并区间列表中的重叠或相邻区间
-
-    参数:
-    time_body_infos (list): 区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
-
-    返回:
-    merged (list): 合并后的区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
-    举例：
-    举例1：
-    输入：[[[10, 20], [21, 24]], [[23, 26]]
-
-    输出：[[10, 26]]
-
-
-    举例2：
-    输入：[[[10, 20]], [[25, 26]]]
-
-    输出：[[10, 20], [25, 26]]
-    """
-    # 将所有区间展平为一维列表
-    flattened = [
-        interval
-        for sublist in time_body_infos
-        for interval in sublist
-    ]
-
-    # 按照区间的起始时间排序
-    flattened.sort(key=lambda x: x[0])
-
-    merged = []
-    for interval in flattened:
-        # 如果merged为空，或者当前区间与merged中最后一个区间不重叠也不相邻，则直接添加
-        if not merged or interval[0] > merged[-1][1] + 1:
-            merged.append(interval)
-        else:
-            # 否则合并区间
-            merged[-1][1] = max(merged[-1][1], interval[1])
-    return merged
-
-
 def check_path_valid(input_path, parent_dir="/mnt/databackup/"):
     """
     将路径转为绝对路径，并校验起是否在指定父目录下,防止目录逃逸
@@ -381,6 +339,49 @@ def build_str_line_list(db_file_list, close_resource_params, is_skip_same_append
             str_line = str(line).replace("None", "''")
             tuple_str_line = ast.literal_eval(str_line)
             str_line_list.append(tuple_str_line)
+
+
+def merge_time_body_info(time_body_infos):
+    """
+    合并区间列表中的重叠或相邻区间
+
+    参数:
+    time_body_infos (list): 区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
+
+    返回:
+    merged (list): 合并后的区间列表，每个区间是一个包含两个元素的列表，表示区间的起始和结束时间
+    举例：
+    举例1：
+    输入：[[[10, 20], [21, 24]], [[23, 26]]
+
+    输出：[[10, 26]]
+
+
+    举例2：
+    输入：[[[10, 20]], [[25, 26]]]
+
+    输出：[[10, 20], [25, 26]]
+    """
+    # 将所有区间展平为一维列表
+    flattened = [
+        interval
+        for sublist in time_body_infos
+        for interval in sublist
+    ]
+
+    # 按照区间的起始时间排序
+    flattened.sort(key=lambda x: x[0])
+
+    merged = []
+    for interval in flattened:
+        # 如果merged为空，或者当前区间与merged中最后一个区间不重叠也不相邻，则直接添加
+        if not merged or interval[0] > merged[-1][1] + 1:
+            merged.append(interval)
+        else:
+            # 否则合并区间
+            merged[-1][1] = max(merged[-1][1], interval[1])
+
+    return merged
 
 
 def execute_sql_with_retries(statement, str_line_list, close_resource_params, sql_type, max_retries=3):

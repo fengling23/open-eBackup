@@ -1,4 +1,9 @@
-# 1. 简介
+# 1. 简介<a name="ZH-CN_TOPIC_0000002369313390"></a>
+
+
+
+
+
 ## 1.1. 目的<a name="ZH-CN_TOPIC_0000002402754645"></a>
 
 本文指导用户如何基于open-eBackup开源备份软件进行二次开发，其中包括：界面（GUI）、DataProtect Engine和ProtectAgent以及插件开发等部分。
@@ -50,6 +55,10 @@
 
 # 2. 界面开发指南<a name="ZH-CN_TOPIC_0000002402754657"></a>
 
+
+
+
+
 ## 2.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002402755889"></a>
 
 GUI入口文件为index.html，html中渲染根组件app.component，根组件主要负责一些全局功能。
@@ -68,10 +77,38 @@ GUI中添加一个应用时需要修改的文件比较多，首先需要做的�
 
 **protection.const.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|protection.const.ts|ApplicationTypeResourceTypeResourceSetTypeAPP_HOST_ICONS|APP_HOST_ICONS = {id: string,label: string}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/protection.const.ts|资源大类配置文件，记录应用枚举。|
-
+<a name="table18541181263717"></a>
+<table><thead align="left"><tr id="row13541151223718"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p135411312163713"><a name="p135411312163713"></a><a name="p135411312163713"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p135411512173713"><a name="p135411512173713"></a><a name="p135411512173713"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p7541112143713"><a name="p7541112143713"></a><a name="p7541112143713"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p9541131253717"><a name="p9541131253717"></a><a name="p9541131253717"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p1654121215374"><a name="p1654121215374"></a><a name="p1654121215374"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1454101223713"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p1054171263715"><a name="p1054171263715"></a><a name="p1054171263715"></a>protection.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p10541131293711"><a name="p10541131293711"></a><a name="p10541131293711"></a>ApplicationType</p>
+<p id="p884414493816"><a name="p884414493816"></a><a name="p884414493816"></a>ResourceType</p>
+<p id="p18541131212378"><a name="p18541131212378"></a><a name="p18541131212378"></a>ResourceSetType</p>
+<p id="p354113122371"><a name="p354113122371"></a><a name="p354113122371"></a>APP_HOST_ICONS</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p145411712113716"><a name="p145411712113716"></a><a name="p145411712113716"></a>APP_HOST_ICONS = {</p>
+<p id="p125411712133717"><a name="p125411712133717"></a><a name="p125411712133717"></a>id: string,</p>
+<p id="p3541101243719"><a name="p3541101243719"></a><a name="p3541101243719"></a>label: string</p>
+<p id="p6541312163713"><a name="p6541312163713"></a><a name="p6541312163713"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p0541112113713"><a name="p0541112113713"></a><a name="p0541112113713"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/protection.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p16541151210373"><a name="p16541151210373"></a><a name="p16541151210373"></a>资源大类配置文件，记录应用枚举。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 // 应用类型
@@ -107,10 +144,39 @@ export enum ProtectResourceCategory {
 
 **data-map.config.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|data-map.config.ts|Resource_TypeJob_Target_TypeGlobal_Search_Resource_TypeApplication_Type|{value: stringlabel: string}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/data-map.config.ts|全局映射文件，记录着整个项目所有的枚举值。用于任务类型映射、资源类型映射等。会细分到一个资源类下面所有的资源类型。|
-
+<a name="table35341721153919"></a>
+<table><thead align="left"><tr id="row165341321143916"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p175345212399"><a name="p175345212399"></a><a name="p175345212399"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p135341021163916"><a name="p135341021163916"></a><a name="p135341021163916"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p0534321113919"><a name="p0534321113919"></a><a name="p0534321113919"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p165345214391"><a name="p165345214391"></a><a name="p165345214391"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p17534621103916"><a name="p17534621103916"></a><a name="p17534621103916"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row195341221183919"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p14534112111393"><a name="p14534112111393"></a><a name="p14534112111393"></a>data-map.config.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p1534202118394"><a name="p1534202118394"></a><a name="p1534202118394"></a>Resource_Type</p>
+<p id="p1553482153917"><a name="p1553482153917"></a><a name="p1553482153917"></a>Job_Target_Type</p>
+<p id="p353492193914"><a name="p353492193914"></a><a name="p353492193914"></a>Global_Search_Resource_Type</p>
+<p id="p15349214392"><a name="p15349214392"></a><a name="p15349214392"></a>Application_Type</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p75341821143914"><a name="p75341821143914"></a><a name="p75341821143914"></a>{</p>
+<p id="p11534142113911"><a name="p11534142113911"></a><a name="p11534142113911"></a>value: string</p>
+<p id="p1853418213392"><a name="p1853418213392"></a><a name="p1853418213392"></a>label: string</p>
+<p id="p15535621173913"><a name="p15535621173913"></a><a name="p15535621173913"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p20535122173918"><a name="p20535122173918"></a><a name="p20535122173918"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/data-map.config.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p19535152143914"><a name="p19535152143914"></a><a name="p19535152143914"></a>全局映射文件，记录着整个项目所有的枚举值。用于任务类型映射、资源类型映射等。</p>
+<p id="p19535182133914"><a name="p19535182133914"></a><a name="p19535182133914"></a>会细分到一个资源类下面所有的资源类型。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 Resource_Type: { // 资源类型
@@ -144,10 +210,36 @@ Application_Type: { // 资源大类
 
 **protect-config.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|protect-config.ts|PROTECTION_CONFIG|{[key:string]:{steps: {component}[]}}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/protect-config.ts|资源类型和保护组件的映射，框架会根据应用类型找到对应的保护组件进行调用。|
-
+<a name="table16141165517447"></a>
+<table><thead align="left"><tr id="row1614135554420"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p13141125534410"><a name="p13141125534410"></a><a name="p13141125534410"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p13141955144416"><a name="p13141955144416"></a><a name="p13141955144416"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p9141185517448"><a name="p9141185517448"></a><a name="p9141185517448"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p5141165534420"><a name="p5141165534420"></a><a name="p5141165534420"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p6141145516440"><a name="p6141145516440"></a><a name="p6141145516440"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row914115551443"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p814185574415"><a name="p814185574415"></a><a name="p814185574415"></a>protect-config.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p19141165515441"><a name="p19141165515441"></a><a name="p19141165515441"></a>PROTECTION_CONFIG</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p414117554443"><a name="p414117554443"></a><a name="p414117554443"></a>{</p>
+<p id="p414113557444"><a name="p414113557444"></a><a name="p414113557444"></a>[key:string]:{</p>
+<p id="p414125544410"><a name="p414125544410"></a><a name="p414125544410"></a>steps: {component}[]</p>
+<p id="p7141855104410"><a name="p7141855104410"></a><a name="p7141855104410"></a>}</p>
+<p id="p18141155584419"><a name="p18141155584419"></a><a name="p18141155584419"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p314105513446"><a name="p314105513446"></a><a name="p314105513446"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/protect-config.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p214135564415"><a name="p214135564415"></a><a name="p214135564415"></a>资源类型和保护组件的映射，框架会根据应用类型找到对应的保护组件进行调用。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 const BASIC_CONFIG = [
@@ -185,10 +277,33 @@ const BASIC_CONFIG = [
 
 **permission.const.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|permission.const.ts|RouterUrlURL_PERMISSION|Type = string|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/permission.const.ts|路由映射文件，可以对不同的角色配置不同的权限。|
-
+<a name="table11617123184517"></a>
+<table><thead align="left"><tr id="row361720384519"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p861710318454"><a name="p861710318454"></a><a name="p861710318454"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p261711311453"><a name="p261711311453"></a><a name="p261711311453"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p15617193194520"><a name="p15617193194520"></a><a name="p15617193194520"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p1061793174516"><a name="p1061793174516"></a><a name="p1061793174516"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p06175314452"><a name="p06175314452"></a><a name="p06175314452"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row6617233454"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p1617933456"><a name="p1617933456"></a><a name="p1617933456"></a>permission.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p5617163174510"><a name="p5617163174510"></a><a name="p5617163174510"></a>RouterUrl</p>
+<p id="p06171832450"><a name="p06171832450"></a><a name="p06171832450"></a>URL_PERMISSION</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p13617133184515"><a name="p13617133184515"></a><a name="p13617133184515"></a>Type = string</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p186181033454"><a name="p186181033454"></a><a name="p186181033454"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/permission.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p1261814310450"><a name="p1261814310450"></a><a name="p1261814310450"></a>路由映射文件，可以对不同的角色配置不同的权限。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 ProtectionFileService = '/protection/file-service', // 保护->文件系统
@@ -201,10 +316,35 @@ ExploreLiveMountApplicationFileset = '/explore/live-mounts/application/fileset',
 
 **resource-catalogs.const.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|resource-catalogs.const.ts|RESOURCE_CATALOGS|{catalog_name: string,show: boolean}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/resource-catalogs.const.ts|资源目录，记录资源大类下的所有子资源，控制应用是否在页面上展示。|
-
+<a name="table841111518457"></a>
+<table><thead align="left"><tr id="row194111115164517"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p541181517454"><a name="p541181517454"></a><a name="p541181517454"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p20411161515458"><a name="p20411161515458"></a><a name="p20411161515458"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p1841120151459"><a name="p1841120151459"></a><a name="p1841120151459"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p141111154455"><a name="p141111154455"></a><a name="p141111154455"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p18411191516451"><a name="p18411191516451"></a><a name="p18411191516451"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1041161515458"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p18411515164519"><a name="p18411515164519"></a><a name="p18411515164519"></a>resource-catalogs.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p14411815154518"><a name="p14411815154518"></a><a name="p14411815154518"></a>RESOURCE_CATALOGS</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p1241151514519"><a name="p1241151514519"></a><a name="p1241151514519"></a>{</p>
+<p id="p44111515114514"><a name="p44111515114514"></a><a name="p44111515114514"></a>catalog_name: string,</p>
+<p id="p1941161534517"><a name="p1941161534517"></a><a name="p1941161534517"></a>show: boolean</p>
+<p id="p141161519458"><a name="p141161519458"></a><a name="p141161519458"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p74111515114514"><a name="p74111515114514"></a><a name="p74111515114514"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/consts/resource-catalogs.const.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p24111115174518"><a name="p24111115174518"></a><a name="p24111115174518"></a>资源目录，记录资源大类下的所有子资源，控制应用是否在页面上展示。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 export const RESOURCE_CATALOGS = [
@@ -222,10 +362,49 @@ export const RESOURCE_CATALOGS = [
 
 **app-utils.service.ts**
 
-|文件名称|参数位置|参数结构|文件所在位置|作用|
-|--|--|--|--|--|
-|app-utils.service.ts|getApplicationConfig|{id: string; // 应用idslaId: ApplicationType; // sla idkey: (string)[];// 应用下拥有的资源子类hide: boolean;// 是否展示应用label: any; // 应用展示在界面的名称prefix: string; // 应用图标内容color: string; // 应用图标颜色protected_count: number; // 应用下被保护的资源总数count: number; // 应用下的资源总数protectionUrl: RouterUrl; // 保护路由copyUrl: RouterUrl; // 备份副本路由resourceSetType: ResourceSetType; // RBAC资源集资源大类resType: string; // RBAC资源集资源子类tabs?:({ resType: string; label: string})[] // RBAC资源集应用tabjobTargetType: (string)[]; // 应用下能触发任务的资源类型}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/app-utils.service.ts|记录着应用的全局数据，例如资源总数、被保护总数，资源下拥有的子类等信息。|
-
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="12.458754124587541%" id="mcps1.1.6.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>文件名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="19.10808919108089%" id="mcps1.1.6.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="21.287871212878713%" id="mcps1.1.6.1.3"><p id="p1524416251615"><a name="p1524416251615"></a><a name="p1524416251615"></a>参数结构</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.667733226677335%" id="mcps1.1.6.1.4"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>文件所在位置</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.47755224477552%" id="mcps1.1.6.1.5"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>作用</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row96378455614"><td class="cellrowborder" valign="top" width="12.458754124587541%" headers="mcps1.1.6.1.1 "><p id="p32121319145610"><a name="p32121319145610"></a><a name="p32121319145610"></a>app-utils.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.10808919108089%" headers="mcps1.1.6.1.2 "><p id="p1995812615710"><a name="p1995812615710"></a><a name="p1995812615710"></a>getApplicationConfig</p>
+</td>
+<td class="cellrowborder" valign="top" width="21.287871212878713%" headers="mcps1.1.6.1.3 "><p id="p107601521389"><a name="p107601521389"></a><a name="p107601521389"></a>{</p>
+<p id="p107601721582"><a name="p107601721582"></a><a name="p107601721582"></a>id: string; // 应用id</p>
+<p id="p2760829810"><a name="p2760829810"></a><a name="p2760829810"></a>slaId: ApplicationType; // sla id</p>
+<p id="p5760182486"><a name="p5760182486"></a><a name="p5760182486"></a>key: (string)[];// 应用下拥有的资源子类</p>
+<p id="p77604213814"><a name="p77604213814"></a><a name="p77604213814"></a>hide: boolean;// 是否展示应用</p>
+<p id="p2076011213813"><a name="p2076011213813"></a><a name="p2076011213813"></a>label: any; // 应用展示在界面的名称</p>
+<p id="p14760221984"><a name="p14760221984"></a><a name="p14760221984"></a>prefix: string; // 应用图标内容</p>
+<p id="p107601824818"><a name="p107601824818"></a><a name="p107601824818"></a>color: string; // 应用图标颜色</p>
+<p id="p476092585"><a name="p476092585"></a><a name="p476092585"></a>protected_count: number; // 应用下被保护的资源总数</p>
+<p id="p12760192386"><a name="p12760192386"></a><a name="p12760192386"></a>count: number; // 应用下的资源总数</p>
+<p id="p107601529819"><a name="p107601529819"></a><a name="p107601529819"></a>protectionUrl: RouterUrl; // 保护路由</p>
+<p id="p1176072385"><a name="p1176072385"></a><a name="p1176072385"></a>copyUrl: RouterUrl; // 备份副本路由</p>
+<p id="p076082483"><a name="p076082483"></a><a name="p076082483"></a>resourceSetType: ResourceSetType; // RBAC资源集资源大类</p>
+<p id="p5187162019231"><a name="p5187162019231"></a><a name="p5187162019231"></a>resType: string; // RBAC资源集资源子类</p>
+<p id="p1922518453203"><a name="p1922518453203"></a><a name="p1922518453203"></a>tabs?:</p>
+<p id="p1119419184224"><a name="p1119419184224"></a><a name="p1119419184224"></a>({ resType: string; label: string})[] // RBAC资源集应用tab</p>
+<p id="p97601321489"><a name="p97601321489"></a><a name="p97601321489"></a>jobTargetType: (string)[]; // 应用下能触发任务的资源类型</p>
+<p id="p1076015210819"><a name="p1076015210819"></a><a name="p1076015210819"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.667733226677335%" headers="mcps1.1.6.1.4 "><p id="p16381046568"><a name="p16381046568"></a><a name="p16381046568"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/app-utils.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.47755224477552%" headers="mcps1.1.6.1.5 "><p id="p26388465618"><a name="p26388465618"></a><a name="p26388465618"></a>记录着应用的全局数据，例如资源总数、被保护总数，资源下拥有的子类等信息。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 {
@@ -431,12 +610,204 @@ export const RESOURCE_CATALOGS = [
 
 **表 1** **资源注册接口介绍**
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|RegisterService.register|interfaceRegisterParams{  subType:any; // 资源类型  component:any; // 注册组件，里面实现表单功能  refreshData:()=> any; // 注册完成后刷新数据  refreshDetail:(item)=> any; // 注册完成后刷新资源资源详情  rowData?:any; // 修改资源时，传入数据}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/register.service.ts|以抽屉的方式打开传入的注册组件，然后调用组件内的onOK函数。|
-|ProtectedEnvironmentApiService.RegisterProtectedEnviroment|interfaceAuthentication{  /***使用用户名密码认证时该字段填用户名，使用AK/SK认证时该字段填充AK*/  authKey?:string;  /***使用用户名密码认证时该字段填密码，使用AK/SK认证时该字段填充SK*/  authPwd?:string;  /***认证扩展信息，使用其他方式认证时，认证信息放在扩展该字段里。*/  extendInfo?:{[key:string]:string};}interfaceRegisterProtectedEnvironmentRequest{  /***环境认证信息   */  auth?:Authentication;  /***依赖参数，依赖其他资源   */  dependencies?:{[key:string]:Array<{}>};  /***环境的IP地址或域名   */  endpoint?:string;  /***环境扩展参数，存放不同环境的自定义扩展属性。*/  extendInfo?:{[key:string]:string};  /***受保护环境名称   */  name:string;  /***环境的操作系统   */  osType?:string;  /***环境的密码   */  password?:string;  /***环境的接入端口   */  port?:number;  /***自动扫描时间间隔，单位是秒   */  scanInterval?:number;  /***环境的子类型   */  subType:string;  /***环境的类型   */  type:string;  /***环境的用户名   */  username?:string;  /***环境的版本   */  version?:string;}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/protected-environment-api.service.ts|注册受保护的环境，修改保护环境时调用ProtectedEnvironmentApiService.UpdateProtectedEnvironment，传递被修改资源uuid|
-|ProtectedResourceApiService.CreateResource|interfaceAuthentication{  /***使用用户名密码认证时该字段填用户名，使用AK/SK认证时该字段填充AK*/  authKey?:string;  /***使用用户名密码认证时该字段填密码，使用AK/SK认证时该字段填充SK*/  authPwd?:string;  /***认证扩展信息，使用其他方式认证时，认证信息放在扩展该字段里。*/  extendInfo?:{[key:string]:string};}interfaceProtectedResourceRequest{  auth?:Authentication;  /***证书文件的文本内容内容   */  certContent?:string;  /***资源扩展属性   */  extendInfo?:{[key:string]:string};  /***资源名称   */  name:string;  /***父资源ID*/  parentUuid:string;  /***资源路径   */  path?:string;  /***资源子类型   */  subType:string;  /***资源主类型   */  type:string;  /***资源uuid*/  uuid?:string;  /***资源的版本   */  version?:string;}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/protected-resource-api.service.ts|创建资源，修改资源时调用ProtectedResourceApiService.UpdateResource，传递被修改资源uuid和要更新的内容key-value映射。|
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="19.97%" id="mcps1.2.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.049999999999997%" id="mcps1.2.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.490000000000002%" id="mcps1.2.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.490000000000002%" id="mcps1.2.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2401131317111"><td class="cellrowborder" valign="top" width="19.97%" headers="mcps1.2.5.1.1 "><p id="p114011513912"><a name="p114011513912"></a><a name="p114011513912"></a>RegisterService.register</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.049999999999997%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen17690174163212"><a name="screen17690174163212"></a><a name="screen17690174163212"></a><span>interface </span><span>RegisterParams </span><span>{</span>
+  <span>subType</span><span>: </span><span>any</span><span>;</span> <span>// 资源类型</span>
+  <span>component</span><span>: </span><span>any</span><span>;</span> <span>// 注册组件，里面实现表单功能</span>
+  <span>refreshData</span><span>: </span><span>() </span><span>=</span><span>&gt;</span> <span>any</span><span>;</span> <span>// 注册完成后刷新数据</span>
+  <span>refreshDetail</span><span>: </span><span>(</span>item<span>) </span><span>=</span><span>&gt;</span> <span>any</span><span>;</span> <span>// 注册完成后刷新资源资源详情</span>
+  <span>rowData</span><span>?: </span><span>any</span><span>;</span> <span>// 修改资源时，传入数据</span>
+<span>}</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p240119137113"><a name="p240119137113"></a><a name="p240119137113"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/register.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p1140119131316"><a name="p1140119131316"></a><a name="p1140119131316"></a>以抽屉的方式打开传入的注册组件，然后调用组件内的onOK函数。</p>
+<p id="p12605164912449"><a name="p12605164912449"></a><a name="p12605164912449"></a></p>
+<p id="p014365154419"><a name="p014365154419"></a><a name="p014365154419"></a></p>
+</td>
+</tr>
+<tr id="row19690229122312"><td class="cellrowborder" valign="top" width="19.97%" headers="mcps1.2.5.1.1 "><p id="p296593702320"><a name="p296593702320"></a><a name="p296593702320"></a>ProtectedEnvironmentApiService.RegisterProtectedEnviroment</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.049999999999997%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen574995917297"><a name="screen574995917297"></a><a name="screen574995917297"></a><span>interface </span><span>Authentication</span><span>{</span>
+  <span>/**</span>
+<span>   * </span><span>使用用户名密码认证时该字段填用户名，使用</span><span>AK/SK</span><span>认证时该字段填充</span><span>AK</span>
+<span>   */</span>
+  <span>authKey</span><span>?: </span><span>string</span><span>;</span>
 
+  <span>/**</span>
+<span>   * </span><span>使用用户名密码认证时该字段填密码，使用</span><span>AK/SK</span><span>认证时该字段填充</span><span>SK</span>
+<span>   */</span>
+  <span>authPwd</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>认证扩展信息，使用其他方式认证时，认证信息放在扩展该字段里。</span>
+<span>   */</span>
+  <span>extendInfo</span><span>?: </span><span>{</span><span>[</span><span>key</span><span>: </span><span>string</span><span>]</span><span>: </span><span>string</span><span>}</span><span>;</span>
+<span>}</span>
+
+<span>interface </span><span>RegisterProtectedEnvironmentRequest </span><span>{</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境认证信息</span>
+   <span>*/</span>
+  <span>auth</span><span>?: </span><span>Authentication</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>依赖参数，依赖其他资源</span>
+   <span>*/</span>
+  <span>dependencies</span><span>?: </span><span>{</span><span>[</span><span>key</span><span>: </span><span>string</span><span>]</span><span>: </span><span>Array</span><span>&lt;</span><span>{}</span><span>&gt;</span><span>}</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的</span><span>IP</span><span>地址或域名</span>
+   <span>*/</span>
+  <span>endpoint</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境扩展参数，存放不同环境的自定义扩展属性。</span>
+
+<span>   */</span>
+  <span>extendInfo</span><span>?: </span><span>{</span><span>[</span><span>key</span><span>: </span><span>string</span><span>]</span><span>: </span><span>string</span><span>}</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>受保护环境名称</span>
+   <span>*/</span>
+  <span>name</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的操作系统</span>
+   <span>*/</span>
+  <span>osType</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的密码</span>
+   <span>*/</span>
+  <span>password</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的接入端口</span>
+   <span>*/</span>
+  <span>port</span><span>?: </span><span>number</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>自动扫描时间间隔，单位是秒</span>
+   <span>*/</span>
+  <span>scanInterval</span><span>?: </span><span>number</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的子类型</span>
+   <span>*/</span>
+  <span>subType</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的类型</span>
+   <span>*/</span>
+  <span>type</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的用户名</span>
+   <span>*/</span>
+  <span>username</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>环境的版本</span>
+   <span>*/</span>
+  <span>version</span><span>?: </span><span>string</span><span>;</span>
+<span>}</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p269018294233"><a name="p269018294233"></a><a name="p269018294233"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/protected-environment-api.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p56901529162315"><a name="p56901529162315"></a><a name="p56901529162315"></a>注册受保护的环境，修改保护环境时调用ProtectedEnvironmentApiService.</p>
+<p id="p42911456164814"><a name="p42911456164814"></a><a name="p42911456164814"></a>UpdateProtectedEnvironment，传递被修改资源uuid</p>
+</td>
+</tr>
+<tr id="row13424165611230"><td class="cellrowborder" valign="top" width="19.97%" headers="mcps1.2.5.1.1 "><p id="p12295135720235"><a name="p12295135720235"></a><a name="p12295135720235"></a>ProtectedResourceApiService.CreateResource</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.049999999999997%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen188442049142715"><a name="screen188442049142715"></a><a name="screen188442049142715"></a><span>interface </span><span>Authentication</span><span>{</span>
+  <span>/**</span>
+<span>   * </span><span>使用用户名密码认证时该字段填用户名，使用</span><span>AK/SK</span><span>认证时该字段填充</span><span>AK</span>
+<span>   */</span>
+  <span>authKey</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>使用用户名密码认证时该字段填密码，使用</span><span>AK/SK</span><span>认证时该字段填充</span><span>SK</span>
+<span>   */</span>
+  <span>authPwd</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>认证扩展信息，使用其他方式认证时，认证信息放在扩展该字段里。</span>
+<span>   */</span>
+  <span>extendInfo</span><span>?: </span><span>{</span><span>[</span><span>key</span><span>: </span><span>string</span><span>]</span><span>: </span><span>string</span><span>}</span><span>;</span>
+<span>}</span>
+
+<span>interface </span><span>ProtectedResourceRequest</span><span>{</span>
+  <span>auth</span><span>?: </span><span>Authentication</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>证书文件的文本内容内容</span>
+   <span>*/</span>
+  <span>certContent</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源扩展属性</span>
+   <span>*/</span>
+  <span>extendInfo</span><span>?: </span><span>{</span><span>[</span><span>key</span><span>: </span><span>string</span><span>]</span><span>: </span><span>string</span><span>}</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源名称</span>
+   <span>*/</span>
+  <span>name</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>父资源</span><span>ID</span>
+<span>   */</span>
+  <span>parentUuid</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源路径</span>
+   <span>*/</span>
+  <span>path</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源子类型</span>
+   <span>*/</span>
+  <span>subType</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源主类型</span>
+   <span>*/</span>
+  <span>type</span><span>: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源</span><span>uuid</span>
+<span>   */</span>
+  <span>uuid</span><span>?: </span><span>string</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>资源的版本</span>
+   <span>*/</span>
+  <span>version</span><span>?: </span><span>string</span><span>;</span>
+<span>}</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p24251656202317"><a name="p24251656202317"></a><a name="p24251656202317"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/protected-resource-api.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p1998818571292"><a name="p1998818571292"></a><a name="p1998818571292"></a>创建资源，修改资源时调用ProtectedResourceApiService.</p>
+<p id="p93624917321"><a name="p93624917321"></a><a name="p93624917321"></a>UpdateResource，传递被修改资源uuid和要更新的内容key-value映射。</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 { // 资源注册参数
@@ -519,10 +890,49 @@ export const RESOURCE_CATALOGS = [
 
 **表 1** **保护接口介绍**
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|projectedObjectApiService.batchCreateV1ProtectedObjectsBatchPost|{  /***扩展属性   */  ext_parameters?:BaseExtParam;  /***绑定SLA成功后执行的操作   */  post_action?:ProtectPostAction;  /***保护的资源列表   */  resources:Array<ProtectResource>;  /***关联的SLA ID*/  sla_id:string;}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/projected-object-api.service.ts|调用PM接口下发保护任务|
+<a name="table439042215720"></a>
+<table><thead align="left"><tr id="row93902224576"><th class="cellrowborder" valign="top" width="19.96%" id="mcps1.2.5.1.1"><p id="p17390152215572"><a name="p17390152215572"></a><a name="p17390152215572"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.060000000000002%" id="mcps1.2.5.1.2"><p id="p9390142235719"><a name="p9390142235719"></a><a name="p9390142235719"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.490000000000002%" id="mcps1.2.5.1.3"><p id="p639062210579"><a name="p639062210579"></a><a name="p639062210579"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.490000000000002%" id="mcps1.2.5.1.4"><p id="p11390112295712"><a name="p11390112295712"></a><a name="p11390112295712"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row5390422125720"><td class="cellrowborder" valign="top" width="19.96%" headers="mcps1.2.5.1.1 "><p id="p154501056257"><a name="p154501056257"></a><a name="p154501056257"></a>projectedObjectApiService.batchCreateV1ProtectedObjectsBatchPost</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.060000000000002%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen2098916513277"><a name="screen2098916513277"></a><a name="screen2098916513277"></a><span>{</span>
 
+  <span>/**</span>
+<span>   * </span><span>扩展属性</span>
+   <span>*/</span>
+  <span>ext_parameters</span><span>?: </span><span>BaseExtParam</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>绑定</span><span>SLA</span><span>成功后执行的操作</span>
+   <span>*/</span>
+  <span>post_action</span><span>?: </span><span>ProtectPostAction</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>保护的资源列表</span>
+   <span>*/</span>
+  <span>resources</span><span>: </span><span>Array</span><span>&lt;</span><span>ProtectResource</span><span>&gt;</span><span>;</span>
+
+  <span>/**</span>
+<span>   * </span><span>关联的</span><span>SLA ID</span>
+<span>   */</span>
+  <span>sla_id</span><span>: </span><span>string</span><span>;</span>
+<span>}</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p1597020918133"><a name="p1597020918133"></a><a name="p1597020918133"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/projected-object-api.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p29726188135"><a name="p29726188135"></a><a name="p29726188135"></a>调用PM接口下发保护任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 { // 资源保护参数
@@ -552,11 +962,73 @@ export const RESOURCE_CATALOGS = [
 
 **表 2** **备份接口介绍**
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|TakeManualBackupService.execute|{  sla_id:string;// SLA id  proxy_id?:string;// 代理id  host_ip?:string; // ip  resource_id:string;// 资源id  resource_type:string; // 资源类型}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/take-manual-backup.service.ts|调用TakeManualBackupComponent组件中的onOK函数，调用接口下发备份任务。|
-|projectedObjectApiService.manualBackupV1ProtectedObjectsResourceIdActionBackupPost|{  /***保护对象资源ID*/  resourceId:string;  body:{    /***备份动作     */    action:PolicyActionEnum;    /***副本名     */    copy_name?:string;    /***绑定SLA的ID*/    sla_id:string;  };}typePolicyActionEnum =  'full'|  'log'|  'cumulative_increment'|  'difference_increment'|  'replication'|  'archiving';|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/projected-object-api.service.ts|调用PM接口下发备份任务|
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="19.96%" id="mcps1.2.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.060000000000002%" id="mcps1.2.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.490000000000002%" id="mcps1.2.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.490000000000002%" id="mcps1.2.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2401131317111"><td class="cellrowborder" valign="top" width="19.96%" headers="mcps1.2.5.1.1 "><p id="p7456151716289"><a name="p7456151716289"></a><a name="p7456151716289"></a></p>
+<p id="p74782179285"><a name="p74782179285"></a><a name="p74782179285"></a>TakeManualBackupService.execute</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.060000000000002%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen163871619122619"><a name="screen163871619122619"></a><a name="screen163871619122619"></a><span>{</span>
+  <span>sla_id</span><span>: </span><span>string</span><span>;</span><span>// SLA id</span>
+  <span>proxy_id</span><span>?: </span><span>string</span><span>;</span><span>// 代理id</span>
+  <span>host_ip</span><span>?: </span><span>string</span><span>;</span> <span>// ip</span>
+  <span>resource_id</span><span>: </span><span>string</span><span>;</span><span>// 资源id</span>
+  <span>resource_type</span><span>: </span><span>string</span><span>;</span> <span>// 资源类型</span>
+<span>}</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p240119137113"><a name="p240119137113"></a><a name="p240119137113"></a>src/ProtectManager/component/PM_GUI/</p>
+<p id="p52501771319"><a name="p52501771319"></a><a name="p52501771319"></a>src/service/console/src/app/shared/services/take-manual-backup.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p1140119131316"><a name="p1140119131316"></a><a name="p1140119131316"></a>调用TakeManualBackupComponent组件中的onOK函数，调用接口下发备份任务。</p>
+</td>
+</tr>
+<tr id="row2688627152918"><td class="cellrowborder" valign="top" width="19.96%" headers="mcps1.2.5.1.1 "><p id="p1219192618359"><a name="p1219192618359"></a><a name="p1219192618359"></a>projectedObjectApiService.manualBackupV1ProtectedObjectsResourceIdActionBackupPost</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.060000000000002%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen67216182510"><a name="screen67216182510"></a><a name="screen67216182510"></a><span>{</span>
+  <span>/**</span>
+<span>   * </span><span>保护对象资源</span><span>ID</span>
+<span>   */</span>
+  <span>resourceId</span><span>: </span><span>string</span><span>;</span>
+  <span>body</span><span>: </span><span>{</span>
+    <span>/**</span>
+<span>     * </span><span>备份动作</span>
+     <span>*/</span>
+    <span>action</span><span>: </span><span>PolicyActionEnum</span><span>;</span>
 
+    <span>/**</span>
+<span>     * </span><span>副本名</span>
+     <span>*/</span>
+    <span>copy_name</span><span>?: </span><span>string</span><span>;</span>
+
+    <span>/**</span>
+<span>     * </span><span>绑定</span><span>SLA</span><span>的</span><span>ID</span>
+<span>     */</span>
+    <span>sla_id</span><span>: </span><span>string</span><span>;</span>
+  <span>}</span><span>;</span>
+<span>}</span>
+<span>type </span>PolicyActionEnum <span>=</span>
+  <span>'full' </span><span>|</span>
+  <span>'log' </span><span>|</span>
+  <span>'cumulative_increment' </span><span>|</span>
+  <span>'difference_increment' </span><span>|</span>
+  <span>'replication' </span><span>|</span>
+  <span>'archiving'</span><span>;</span></pre>
+</td>
+<td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p13114431555"><a name="p13114431555"></a><a name="p13114431555"></a>src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/api/services/projected-object-api.service.ts</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p10688627172913"><a name="p10688627172913"></a><a name="p10688627172913"></a>调用PM接口下发备份任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 { // 资源备份参数
@@ -662,10 +1134,92 @@ export const RESOURCE_CATALOGS = [
 
     **表 1** **恢复接口介绍**
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|RestoreV2Service.CreateRestoreTask|{  /***恢复时保护代理的ID列表   */  agents?:Array<string>;  /***副本ID*/  copyId:string;  /***恢复参数，以key/value键值对存放   */  extendInfo?:{};  /***恢复时对某些要恢复的对象进行过滤，比如：   *比如根据一定的过滤规则只恢复某些类型文件或目录   */  filters?:Array<Filter>;  /***恢复方式   * CR：普通恢复   * IR：即时恢复   * FLR：细粒度恢复（文件级恢复）   */  restoreType:'CR'|'IR'|'FLR';  /***恢复任务脚本配置，需要agent框架来执行的脚本，应该设置到此参数中   */  scripts?:TaskScript;  /***恢复子对象列表，细粒度恢复时指定要具体恢复的子对象，如   *恢复子对象列表，细粒度恢复时指定要具体恢复的子对象，如：   * 1、文件系统恢复时可以指定只恢复哪些目录   * 2、虚拟机恢复时指定恢复哪些磁盘   * 3、数据库实例恢复时指定恢复实例下的某个数据库   */  subObjects?:Array<string>;  /***恢复的目标环境的ID*/  targetEnv:string;  /***恢复的目标位置，original -原位置，new -新位置, native-恢复到A8000本机   */  targetLocation:'original'|'new'|'native';  /***恢复的目标对象ID，如：   * 1、虚拟机恢复时可以目标主机或集群的ID，或虚拟机ID* 2、文件系统恢复时，为目标的目录地址   * 3、数据库恢复时为目标实例ID*/  targetObject:string;}|src/ProtectManager/component/PM_GUI/src/service/console/src/app/shared/services/take-manual-backup.service.ts|调用TakeManualBackupComponent组件中的onOK函数，调用接口下发备份任务。|
-
+    <a name="table1965316454143"></a>
+    <table><thead align="left"><tr id="row1665316457145"><th class="cellrowborder" valign="top" width="19.96%" id="mcps1.2.5.1.1"><p id="p4653114511411"><a name="p4653114511411"></a><a name="p4653114511411"></a>接口名称</p>
+    </th>
+    <th class="cellrowborder" valign="top" width="29.060000000000002%" id="mcps1.2.5.1.2"><p id="p46531845201412"><a name="p46531845201412"></a><a name="p46531845201412"></a>参数</p>
+    </th>
+    <th class="cellrowborder" valign="top" width="24.490000000000002%" id="mcps1.2.5.1.3"><p id="p13653645201414"><a name="p13653645201414"></a><a name="p13653645201414"></a>接口所在文件</p>
+    </th>
+    <th class="cellrowborder" valign="top" width="26.490000000000002%" id="mcps1.2.5.1.4"><p id="p1465374513147"><a name="p1465374513147"></a><a name="p1465374513147"></a>接口作用说明</p>
+    </th>
+    </tr>
+    </thead>
+    <tbody><tr id="row66531945141418"><td class="cellrowborder" valign="top" width="19.96%" headers="mcps1.2.5.1.1 "><p id="p6653114581414"><a name="p6653114581414"></a><a name="p6653114581414"></a></p>
+    <p id="p1465334516144"><a name="p1465334516144"></a><a name="p1465334516144"></a>RestoreV2Service.CreateRestoreTask</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="29.060000000000002%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen19468155914210"><a name="screen19468155914210"></a><a name="screen19468155914210"></a><span>{</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复时保护代理的</span><span>ID</span><span>列表</span>
+       <span>*/</span>
+      <span>agents</span><span>?: </span>Array<span>&lt;</span><span>string</span><span>&gt;</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>副本</span><span>ID</span>
+    <span>   */</span>
+      <span>copyId</span><span>: </span><span>string</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复参数，以</span><span>key/value</span><span>键值对存放</span>
+       <span>*/</span>
+      <span>extendInfo</span><span>?: </span><span>{}</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复时对某些要恢复的对象进行过滤，比如：</span>
+       <span>* </span><span>比如根据一定的过滤规则只恢复某些类型文件或目录</span>
+       <span>*/</span>
+      <span>filters</span><span>?: </span>Array<span>&lt;</span>Filter<span>&gt;</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复方式</span>
+       <span>* CR</span><span>：普通恢复</span>
+       <span>* IR</span><span>：即时恢复</span>
+       <span>* FLR</span><span>：细粒度恢复（文件级恢复）</span>
+       <span>*/</span>
+      <span>restoreType</span><span>: </span><span>'CR' </span><span>| </span><span>'IR' </span><span>| </span><span>'FLR'</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复任务脚本配置，需要</span><span>agent</span><span>框架来执行的脚本，应该设置到此参数中</span>
+       <span>*/</span>
+      <span>scripts</span><span>?: </span>TaskScript<span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复子对象列表，细粒度恢复时指定要具体恢复的子对象，如</span>
+       <span>* </span><span>恢复子对象列表，细粒度恢复时指定要具体恢复的子对象，如：</span>
+       <span>* 1</span><span>、文件系统恢复时可以指定只恢复哪些目录</span>
+       <span>* 2</span><span>、虚拟机恢复时指定恢复哪些磁盘</span>
+       <span>* 3</span><span>、数据库实例恢复时指定恢复实例下的某个数据库</span>
+       <span>*/</span>
+      <span>subObjects</span><span>?: </span>Array<span>&lt;</span><span>string</span><span>&gt;</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复的目标环境的</span><span>ID</span>
+    <span>   */</span>
+      <span>targetEnv</span><span>: </span><span>string</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复的目标位置，</span><span>original - </span><span>原位置，</span><span>new - </span><span>新位置</span><span>, native-</span><span>恢复到</span><span>A8000</span><span>本机</span>
+       <span>*/</span>
+      <span>targetLocation</span><span>: </span><span>'original' </span><span>| </span><span>'new' </span><span>| </span><span>'native'</span><span>;</span>
+    
+      <span>/**</span>
+    <span>   * </span><span>恢复的目标对象</span><span>ID</span><span>，如：</span>
+       <span>* 1</span><span>、虚拟机恢复时可以目标主机或集群的</span><span>ID</span><span>，或虚拟机</span><span>ID</span>
+    <span>   * 2</span><span>、文件系统恢复时，为目标的目录地址</span>
+       <span>* 3</span><span>、数据库恢复时为目标实例</span><span>ID</span>
+    <span>   */</span>
+      <span>targetObject</span><span>: </span><span>string</span><span>;</span>
+    <span>}</span></pre>
+    </td>
+    <td class="cellrowborder" valign="top" width="24.490000000000002%" headers="mcps1.2.5.1.3 "><p id="p196531645171415"><a name="p196531645171415"></a><a name="p196531645171415"></a>src/ProtectManager/component/PM_GUI/</p>
+    <p id="p4653164515146"><a name="p4653164515146"></a><a name="p4653164515146"></a>src/service/console/src/app/shared/services/take-manual-backup.service.ts</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="26.490000000000002%" headers="mcps1.2.5.1.4 "><p id="p16653104591415"><a name="p16653104591415"></a><a name="p16653104591415"></a>调用TakeManualBackupComponent组件中的onOK函数，调用接口下发备份任务。</p>
+    </td>
+    </tr>
+    </tbody>
+    </table>
 
     ```
     {
@@ -860,13 +1414,63 @@ ProtectedEnvironment：特定化的资源概念，为顶层资源，表示一类
 
 **表 1**  资源注册
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|register|ProtectedEnvironment env：待注册的环境，包括用户名、密码、环境名称、端口等环境参数。openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment|openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#register|环境注册接口，插件实现该接口，验证环境是否可联通、登录|
-|scan|输入参数：ProtectedEnvironment env：待资源扫描的环境，包括用户名、密码、环境名称、端口等环境参数。对于数据库来说，环境就是数据库主机，对于VMware虚拟机来说，环境是是ESXi server或vecntet。环境是特殊的资源openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment输出参数：List<ProtectedResource>：本环境中与该应用相关的所有资源列表，插件实现可以返回继承ProtectedResource的子类openbackup.data.protection.access.provider.sdk.resource.ProtectedResource|openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#validate|资源扫描接口，插件实现该接口，上报本环境中的资源列表|
-|validate|ProtectedEnvironment env：待验证的环境，包括用户名、密码、环境名称、端口等环境参数。openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment|openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#validate|环境验证接口，插件实现该接口，验证环境的连通性和输入的环境参数是否合法，用于healthcheck|
-|remove|ProtectedResource resource：待删除的资源openbackup.data.protection.access.provider.sdk.resource.ProtectedResource|openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#remove|资源删除接口，插件可选实现该接口，处理资源在数据库删除时相关的特殊逻辑|
-
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="19.99%" id="mcps1.2.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.03%" id="mcps1.2.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.51%" id="mcps1.2.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.47%" id="mcps1.2.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2401131317111"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p114011513912"><a name="p114011513912"></a><a name="p114011513912"></a>register</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p1635435322318"><a name="p1635435322318"></a><a name="p1635435322318"></a>ProtectedEnvironment env：待注册的环境，包括用户名、密码、环境名称、端口等环境参数。</p>
+<p id="p9354125322310"><a name="p9354125322310"></a><a name="p9354125322310"></a>openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p240119137113"><a name="p240119137113"></a><a name="p240119137113"></a>openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#register</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p1140119131316"><a name="p1140119131316"></a><a name="p1140119131316"></a>环境注册接口，插件实现该接口，验证环境是否可联通、登录</p>
+</td>
+</tr>
+<tr id="row5808141714016"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p480811717401"><a name="p480811717401"></a><a name="p480811717401"></a><span>scan</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p09406464496"><a name="p09406464496"></a><a name="p09406464496"></a><span>输入参数</span>：</p>
+<p id="p1994014674918"><a name="p1994014674918"></a><a name="p1994014674918"></a>ProtectedEnvironment env：待资源扫描的环境，包括用户名、密码、环境名称、端口等环境参数。对于数据库来说，环境就是数据库主机，对于VMware虚拟机来说，环境是是ESXi server或vecntet。环境是特殊的资源</p>
+<p id="p094014467491"><a name="p094014467491"></a><a name="p094014467491"></a>openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment</p>
+<p id="p13940134613497"><a name="p13940134613497"></a><a name="p13940134613497"></a><span>输出参数</span>：</p>
+<p id="p15940114612493"><a name="p15940114612493"></a><a name="p15940114612493"></a>List&lt;ProtectedResource&gt;：本环境中与该应用相关的所有资源列表，插件实现可以返回继承ProtectedResource的子类</p>
+<p id="p794016464493"><a name="p794016464493"></a><a name="p794016464493"></a>openbackup.data.protection.access.provider.sdk.resource.ProtectedResource</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p1280815175405"><a name="p1280815175405"></a><a name="p1280815175405"></a>openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#validate</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p10808171714402"><a name="p10808171714402"></a><a name="p10808171714402"></a><span>资源扫描接口，插件实现该接口，上报本环境中的资源列表</span></p>
+</td>
+</tr>
+<tr id="row101121837155113"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p1511218373514"><a name="p1511218373514"></a><a name="p1511218373514"></a>validate</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p12571826173414"><a name="p12571826173414"></a><a name="p12571826173414"></a>ProtectedEnvironment env：待验证的环境，包括用户名、密码、环境名称、端口等环境参数。</p>
+<p id="p1657122663417"><a name="p1657122663417"></a><a name="p1657122663417"></a>openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p18112173755114"><a name="p18112173755114"></a><a name="p18112173755114"></a>openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#validate</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p7112123712516"><a name="p7112123712516"></a><a name="p7112123712516"></a>环境验证接口，插件实现该接口，验证环境的连通性和输入的环境参数是否合法，用于healthcheck</p>
+</td>
+</tr>
+<tr id="row371494719343"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p371484743411"><a name="p371484743411"></a><a name="p371484743411"></a><span>remove</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p14158103813359"><a name="p14158103813359"></a><a name="p14158103813359"></a>ProtectedResource resource：待删除的资源</p>
+<p id="p11582384351"><a name="p11582384351"></a><a name="p11582384351"></a>openbackup.data.protection.access.provider.sdk.resource.ProtectedResource</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p471404743420"><a name="p471404743420"></a><a name="p471404743420"></a><span>openbackup.data.protection.access.provider.sdk.resource.EnvironmentProvider#remove</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p771414716345"><a name="p771414716345"></a><a name="p771414716345"></a><span>资源删除接口，插件可选实现该接口，处理资源在数据库删除时相关的特殊逻辑</span></p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 // OpenStack环境资源信息
@@ -970,11 +1574,44 @@ public BackupTask initialize(BackupTask task) {
 
 **表 2**  备份
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|initialize|输入参数：BackupTask task：待执行的备份任务openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask输出参数：BackupTask task：待执行的备份任务|openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider#initialize|初始化备份任务接口，插件可选实现该接口，在任务执行之前1. 检查备份参数2. 填充备份需要的必要参数，比如备份客户端、备份节点、sla信息等|
-|finalize|PostBackupTask task：后处理的备份任务openbackup.data.protection.access.provider.sdk.backup.v2.PostBackupTask|openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider#finalize|后处理备份任务接口，插件可选实现该接口，在任务成功或失败之后进行一些必要的处理|
-
+<a name="table71711811369"></a>
+<table><thead align="left"><tr id="row1181918123619"><th class="cellrowborder" valign="top" width="19.838016198380164%" id="mcps1.2.5.1.1"><p id="p18184188363"><a name="p18184188363"></a><a name="p18184188363"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.117088291170884%" id="mcps1.2.5.1.2"><p id="p201821820360"><a name="p201821820360"></a><a name="p201821820360"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.52754724527547%" id="mcps1.2.5.1.3"><p id="p2181218163619"><a name="p2181218163619"></a><a name="p2181218163619"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.517348265173478%" id="mcps1.2.5.1.4"><p id="p1261423918365"><a name="p1261423918365"></a><a name="p1261423918365"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row201851815362"><td class="cellrowborder" valign="top" width="19.838016198380164%" headers="mcps1.2.5.1.1 "><p id="p618161817361"><a name="p618161817361"></a><a name="p618161817361"></a>initialize</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.117088291170884%" headers="mcps1.2.5.1.2 "><p id="p364555373712"><a name="p364555373712"></a><a name="p364555373712"></a><span>输入参数：</span></p>
+<p id="p1964514535373"><a name="p1964514535373"></a><a name="p1964514535373"></a>BackupTask task：待执行的备份任务</p>
+<p id="p136451653183714"><a name="p136451653183714"></a><a name="p136451653183714"></a>openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask</p>
+<p id="p19645115393715"><a name="p19645115393715"></a><a name="p19645115393715"></a><span>输出参数：</span></p>
+<p id="p864515393716"><a name="p864515393716"></a><a name="p864515393716"></a>BackupTask task：待执行的备份任务</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.52754724527547%" headers="mcps1.2.5.1.3 "><p id="p81891893614"><a name="p81891893614"></a><a name="p81891893614"></a>openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider#initialize</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.517348265173478%" headers="mcps1.2.5.1.4 "><p id="p4454174153818"><a name="p4454174153818"></a><a name="p4454174153818"></a>初始化备份任务接口，插件可选实现该接口，在任务执行之前</p>
+<p id="p345484183817"><a name="p345484183817"></a><a name="p345484183817"></a>1. 检查备份参数</p>
+<p id="p1945414183815"><a name="p1945414183815"></a><a name="p1945414183815"></a>2. 填充备份需要的必要参数，比如备份客户端、备份节点、sla信息等</p>
+</td>
+</tr>
+<tr id="row1918111811361"><td class="cellrowborder" valign="top" width="19.838016198380164%" headers="mcps1.2.5.1.1 "><p id="p151851818361"><a name="p151851818361"></a><a name="p151851818361"></a><span>finalize</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="29.117088291170884%" headers="mcps1.2.5.1.2 "><p id="p1840122454014"><a name="p1840122454014"></a><a name="p1840122454014"></a>PostBackupTask task：后处理的备份任务</p>
+<p id="p1840924154012"><a name="p1840924154012"></a><a name="p1840924154012"></a>openbackup.data.protection.access.provider.sdk.backup.v2.PostBackupTask</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.52754724527547%" headers="mcps1.2.5.1.3 "><p id="p121841810368"><a name="p121841810368"></a><a name="p121841810368"></a><span>openbackup.data.protection.access.provider.sdk.backup.v2.BackupInterceptorProvider#finalize</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="26.517348265173478%" headers="mcps1.2.5.1.4 "><p id="p18614039133619"><a name="p18614039133619"></a><a name="p18614039133619"></a><span>后处理备份任务接口，插件可选实现该接口，在任务成功或失败之后进行一些必要的处理</span></p>
+</td>
+</tr>
+</tbody>
+</table>
 
 BackupTask参考
 
@@ -1216,11 +1853,47 @@ public RestoreTask initialize(RestoreTask task) {
 
 **表 3**  恢复
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|initialize|输入参数：RestoreTask task：待执行的恢复任务openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask输出参数：RestoreTask task：待执行的恢复任务|openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider#initialize|初始化恢复任务接口，插件必选实现该接口，在任务执行之前1. 检查副本恢复的参数，如待恢复节点版本校验2. 填充恢复所需要的必要参数，比如待恢复节点、设置恢复速度|
-|finalize|输入参数：PostRestoreTask task：后处理的恢复任务输入参数：如果有错，抛出异常|openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider#finalize|后处理恢复任务接口，插件可选实现该接口，在任务成功或失败之后进行一些必要的处理|
-
+<a name="table12567115512504"></a>
+<table><thead align="left"><tr id="row5568195512505"><th class="cellrowborder" valign="top" width="19.99%" id="mcps1.2.5.1.1"><p id="p1556819557509"><a name="p1556819557509"></a><a name="p1556819557509"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.03%" id="mcps1.2.5.1.2"><p id="p656855595019"><a name="p656855595019"></a><a name="p656855595019"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.51%" id="mcps1.2.5.1.3"><p id="p75684554507"><a name="p75684554507"></a><a name="p75684554507"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.47%" id="mcps1.2.5.1.4"><p id="p1556835513507"><a name="p1556835513507"></a><a name="p1556835513507"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1056855585018"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p1556865516504"><a name="p1556865516504"></a><a name="p1556865516504"></a>initialize</p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p15365123412618"><a name="p15365123412618"></a><a name="p15365123412618"></a><span>输入参数：</span></p>
+<p id="p16365193419618"><a name="p16365193419618"></a><a name="p16365193419618"></a>RestoreTask task：待执行的恢复任务</p>
+<p id="p0365173418610"><a name="p0365173418610"></a><a name="p0365173418610"></a>openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask</p>
+<p id="p11365203415613"><a name="p11365203415613"></a><a name="p11365203415613"></a><span>输出参数：</span></p>
+<p id="p173658343617"><a name="p173658343617"></a><a name="p173658343617"></a>RestoreTask task：待执行的恢复任务</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p14985522065"><a name="p14985522065"></a><a name="p14985522065"></a>openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider#initialize</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p4527254667"><a name="p4527254667"></a><a name="p4527254667"></a>初始化恢复任务接口，插件必选实现该接口，在任务执行之前</p>
+<p id="p16527754267"><a name="p16527754267"></a><a name="p16527754267"></a>1. 检查副本恢复的参数，如待恢复节点版本校验</p>
+<p id="p1452755412610"><a name="p1452755412610"></a><a name="p1452755412610"></a>2. 填充恢复所需要的必要参数，比如待恢复节点、设置恢复速度</p>
+</td>
+</tr>
+<tr id="row85685555505"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.2.5.1.1 "><p id="p4568155510503"><a name="p4568155510503"></a><a name="p4568155510503"></a><span>finalize</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="29.03%" headers="mcps1.2.5.1.2 "><p id="p1774973020715"><a name="p1774973020715"></a><a name="p1774973020715"></a><span>输入参数：</span></p>
+<p id="p47491301475"><a name="p47491301475"></a><a name="p47491301475"></a>PostRestoreTask task：后处理的恢复任务</p>
+<p id="p12749330571"><a name="p12749330571"></a><a name="p12749330571"></a></p>
+<p id="p16749203011718"><a name="p16749203011718"></a><a name="p16749203011718"></a><span>输入参数：</span></p>
+<p id="p19749113013711"><a name="p19749113013711"></a><a name="p19749113013711"></a>如果有错，抛出异常</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.51%" headers="mcps1.2.5.1.3 "><p id="p6568115513502"><a name="p6568115513502"></a><a name="p6568115513502"></a>openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider#<span>finalize</span></p>
+</td>
+<td class="cellrowborder" valign="top" width="26.47%" headers="mcps1.2.5.1.4 "><p id="p1456814552505"><a name="p1456814552505"></a><a name="p1456814552505"></a><span>后处理恢复任务接口，插件可选实现该接口，在任务成功或失败之后进行一些必要的处理</span></p>
+</td>
+</tr>
+</tbody>
+</table>
 
 RestoreTask参考
 
@@ -1502,16 +2175,50 @@ Agent跟基础插件框架通过thrift通信，定义了一套thrift通信的函
 
 **表 1**  Agent一层目录介绍
 
-|路径|说明|
-|--|--|
-|bin|存放一些脚本，主要用于客户端安装、升级等客户端操作，以及备份过程中依赖的脚本。|
-|build|存放构建客户端Agent包的脚本，主要是Agent在linux编译打包、windows下编译打包、aix下编译打包等。|
-|ci|自动化构建工程入口脚本，下层调用build目录内的脚本来编译出Agent包；以及最终生成备份客户端软件包|
-|conf|存放一些Agent的配置文件|
-|open_src|存放依赖的其他开源三方|
-|src|C++源码|
-|vsprj|windows工程文件|
-
+<a name="table53309111401"></a>
+<table><thead align="left"><tr id="row1733014113409"><th class="cellrowborder" valign="top" width="17.29%" id="mcps1.2.3.1.1"><p id="p1333019117409"><a name="p1333019117409"></a><a name="p1333019117409"></a>路径</p>
+</th>
+<th class="cellrowborder" valign="top" width="82.71%" id="mcps1.2.3.1.2"><p id="p15330151114407"><a name="p15330151114407"></a><a name="p15330151114407"></a>说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row233071184010"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p233071120405"><a name="p233071120405"></a><a name="p233071120405"></a>bin</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p1330161110407"><a name="p1330161110407"></a><a name="p1330161110407"></a>存放一些脚本，主要用于客户端安装、升级等客户端操作，以及备份过程中依赖的脚本。</p>
+</td>
+</tr>
+<tr id="row1633091194018"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p12330181117408"><a name="p12330181117408"></a><a name="p12330181117408"></a>build</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p6330311184010"><a name="p6330311184010"></a><a name="p6330311184010"></a>存放构建客户端Agent包的脚本，主要是Agent在linux编译打包、windows下编译打包、aix下编译打包等。</p>
+</td>
+</tr>
+<tr id="row1051363774118"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p14513437184113"><a name="p14513437184113"></a><a name="p14513437184113"></a>ci</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p1951319373419"><a name="p1951319373419"></a><a name="p1951319373419"></a>自动化构建工程入口脚本，下层调用build目录内的脚本来编译出Agent包；以及最终生成备份客户端软件包</p>
+</td>
+</tr>
+<tr id="row16191452417"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p1719184534110"><a name="p1719184534110"></a><a name="p1719184534110"></a>conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p11194455416"><a name="p11194455416"></a><a name="p11194455416"></a>存放一些Agent的配置文件</p>
+</td>
+</tr>
+<tr id="row155261117114214"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p4526121744219"><a name="p4526121744219"></a><a name="p4526121744219"></a>open_src</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p17526181714213"><a name="p17526181714213"></a><a name="p17526181714213"></a>存放依赖的其他开源三方</p>
+</td>
+</tr>
+<tr id="row01926248422"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p7193162454212"><a name="p7193162454212"></a><a name="p7193162454212"></a>src</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p91931424174213"><a name="p91931424174213"></a><a name="p91931424174213"></a>C++源码</p>
+</td>
+</tr>
+<tr id="row3143419436"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.2.3.1.1 "><p id="p0116349431"><a name="p0116349431"></a><a name="p0116349431"></a>vsprj</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.2.3.1.2 "><p id="p131234154318"><a name="p131234154318"></a><a name="p131234154318"></a>windows工程文件</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 Agent源码目录介绍
 
@@ -1519,20 +2226,70 @@ Agent源码目录介绍
 
 Agent C++源码路径介绍
 
-|路径|说明|
-|--|--|
-|agent|主函数以及模块入口|
-|alarm|发送告警的能力|
-|common|公共使用的一些变量和函数|
-|host|客户端在线信息展示|
-|message|rest，dpp等消息通信框架|
-|pluginfx|插件管理，包括插件拉起，插件通信，插件资源配置等|
-|plugins|Agent提供的服务组件，客户端修改，备份任务处理的入口|
-|rootexec|Agent提权执行的一些能力|
-|servicecenter|提供挂载能力，为插件提供存储仓库|
-|taskmanager|任务管理模块，Agent任务定义，生成与管理|
-|tools|提供一些工具，如进程监控工具monitor，提供一些内部处理的工具agentcli等|
-
+<a name="table1616181839"></a>
+<table><thead align="left"><tr id="row1011218136"><th class="cellrowborder" valign="top" width="17.29%" id="mcps1.1.3.1.1"><p id="p1915181339"><a name="p1915181339"></a><a name="p1915181339"></a>路径</p>
+</th>
+<th class="cellrowborder" valign="top" width="82.71%" id="mcps1.1.3.1.2"><p id="p1021018739"><a name="p1021018739"></a><a name="p1021018739"></a>说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row13216189311"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p1411832954"><a name="p1411832954"></a><a name="p1411832954"></a>agent</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p124072417518"><a name="p124072417518"></a><a name="p124072417518"></a>主函数以及模块入口</p>
+</td>
+</tr>
+<tr id="row528188320"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p911716214514"><a name="p911716214514"></a><a name="p911716214514"></a>alarm</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p164062041455"><a name="p164062041455"></a><a name="p164062041455"></a>发送告警的能力</p>
+</td>
+</tr>
+<tr id="row727181233"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p711718211516"><a name="p711718211516"></a><a name="p711718211516"></a>common</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p140654451"><a name="p140654451"></a><a name="p140654451"></a>公共使用的一些变量和函数</p>
+</td>
+</tr>
+<tr id="row7221816311"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p711615219510"><a name="p711615219510"></a><a name="p711615219510"></a>host</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p144060415512"><a name="p144060415512"></a><a name="p144060415512"></a>客户端在线信息展示</p>
+</td>
+</tr>
+<tr id="row2271818314"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p16116721655"><a name="p16116721655"></a><a name="p16116721655"></a>message</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p19406124152"><a name="p19406124152"></a><a name="p19406124152"></a>rest，dpp等消息通信框架</p>
+</td>
+</tr>
+<tr id="row821418239"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p611612216516"><a name="p611612216516"></a><a name="p611612216516"></a>pluginfx</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p968815468134"><a name="p968815468134"></a><a name="p968815468134"></a>插件管理，包括插件拉起，插件通信，插件资源配置等</p>
+</td>
+</tr>
+<tr id="row18217181136"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p111510211513"><a name="p111510211513"></a><a name="p111510211513"></a>plugins</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p6393241559"><a name="p6393241559"></a><a name="p6393241559"></a>Agent提供的服务组件，客户端修改，备份任务处理的入口</p>
+</td>
+</tr>
+<tr id="row272935661512"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p1672913560153"><a name="p1672913560153"></a><a name="p1672913560153"></a>rootexec</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p13729115614150"><a name="p13729115614150"></a><a name="p13729115614150"></a>Agent提权执行的一些能力</p>
+</td>
+</tr>
+<tr id="row1040401165"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p6408051619"><a name="p6408051619"></a><a name="p6408051619"></a>servicecenter</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p14341426131810"><a name="p14341426131810"></a><a name="p14341426131810"></a>提供挂载能力，为插件提供存储仓库</p>
+</td>
+</tr>
+<tr id="row181030481618"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p81031541165"><a name="p81031541165"></a><a name="p81031541165"></a>taskmanager</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p15103144171612"><a name="p15103144171612"></a><a name="p15103144171612"></a>任务管理模块，Agent任务定义，生成与管理</p>
+</td>
+</tr>
+<tr id="row13650121661610"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p1065031615165"><a name="p1065031615165"></a><a name="p1065031615165"></a>tools</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p18650916151616"><a name="p18650916151616"></a><a name="p18650916151616"></a>提供一些工具，如进程监控工具monitor，提供一些内部处理的工具agentcli等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 4.1.2  基础插件框架介绍
 
@@ -1540,15 +2297,79 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 
 **表 2**  Agent与插件的thrift服务
 
-|服务|定义文件|调用者|执行者|说明|
-|--|--|--|--|--|
-|RegisterPluginService|ApplicationProtectFramework.thrift|插件|Agent|注册插件：插件启动时，上报自己的进程和监听端口信息给Agent，Agent将对插件插件进行管控|
-|ShareResource|ApplicationProtectFramework.thrift|插件|Agent|共享资源管理：支持插件在服务端创建一个共享资源以及加锁访问，不同客户端间协调控制|
-|JobService|ApplicationProtectFramework.thrift|插件|Agent|任务服务：提供添加任务，上报任务详情，上报副本，查询副本等相关接口|
-|PluginService|ApplicationProtectPlugin.thrift|Agent|插件|插件管理：查询插件，判断插件是否正常服务|
-|ApplicationService|ApplicationProtectPlugin.thrift|Agent|插件|资源注册：发现资源，连接资源，查询资源详情等接口|
-|ProtectService|ApplicationProtectPlugin.thrift|Agent|插件|任务服务|
-
+<a name="table748574842616"></a>
+<table><thead align="left"><tr id="row34852048202619"><th class="cellrowborder" valign="top" width="15.67%" id="mcps1.2.6.1.1"><p id="p174851248202610"><a name="p174851248202610"></a><a name="p174851248202610"></a>服务</p>
+</th>
+<th class="cellrowborder" valign="top" width="17.990000000000002%" id="mcps1.2.6.1.2"><p id="p20485154882613"><a name="p20485154882613"></a><a name="p20485154882613"></a>定义文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="12.1%" id="mcps1.2.6.1.3"><p id="p748518483266"><a name="p748518483266"></a><a name="p748518483266"></a>调用者</p>
+</th>
+<th class="cellrowborder" valign="top" width="11.08%" id="mcps1.2.6.1.4"><p id="p5486348192616"><a name="p5486348192616"></a><a name="p5486348192616"></a>执行者</p>
+</th>
+<th class="cellrowborder" valign="top" width="43.16%" id="mcps1.2.6.1.5"><p id="p184861248172616"><a name="p184861248172616"></a><a name="p184861248172616"></a>说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row778494343714"><td class="cellrowborder" valign="top" width="15.67%" headers="mcps1.2.6.1.1 "><p id="p0784643133720"><a name="p0784643133720"></a><a name="p0784643133720"></a>RegisterPluginService</p>
+</td>
+<td class="cellrowborder" rowspan="3" valign="top" width="17.990000000000002%" headers="mcps1.2.6.1.2 "><p id="p497592183819"><a name="p497592183819"></a><a name="p497592183819"></a>ApplicationProtectFramework.thrift</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.1%" headers="mcps1.2.6.1.3 "><p id="p15293720153814"><a name="p15293720153814"></a><a name="p15293720153814"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" width="11.08%" headers="mcps1.2.6.1.4 "><p id="p510618259388"><a name="p510618259388"></a><a name="p510618259388"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" width="43.16%" headers="mcps1.2.6.1.5 "><p id="p15785343193711"><a name="p15785343193711"></a><a name="p15785343193711"></a>注册插件：插件启动时，上报自己的进程和监听端口信息给Agent，Agent将对插件插件进行管控</p>
+</td>
+</tr>
+<tr id="row215119254323"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p215152517329"><a name="p215152517329"></a><a name="p215152517329"></a>ShareResource</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p6293020123814"><a name="p6293020123814"></a><a name="p6293020123814"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p610611250385"><a name="p610611250385"></a><a name="p610611250385"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16151202514321"><a name="p16151202514321"></a><a name="p16151202514321"></a>共享资源管理：支持插件在服务端创建一个共享资源以及加锁访问，不同客户端间协调控制</p>
+</td>
+</tr>
+<tr id="row6939422103214"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1939112215323"><a name="p1939112215323"></a><a name="p1939112215323"></a>JobService</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p029317204387"><a name="p029317204387"></a><a name="p029317204387"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p2106152553815"><a name="p2106152553815"></a><a name="p2106152553815"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p99400229321"><a name="p99400229321"></a><a name="p99400229321"></a>任务服务：提供添加任务，上报任务详情，上报副本，查询副本等相关接口</p>
+</td>
+</tr>
+<tr id="row154861848112620"><td class="cellrowborder" valign="top" width="15.67%" headers="mcps1.2.6.1.1 "><p id="p11486114832611"><a name="p11486114832611"></a><a name="p11486114832611"></a>PluginService</p>
+</td>
+<td class="cellrowborder" rowspan="3" valign="top" width="17.990000000000002%" headers="mcps1.2.6.1.2 "><p id="p19486124822611"><a name="p19486124822611"></a><a name="p19486124822611"></a>ApplicationProtectPlugin.thrift</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.1%" headers="mcps1.2.6.1.3 "><p id="p9486114818260"><a name="p9486114818260"></a><a name="p9486114818260"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" width="11.08%" headers="mcps1.2.6.1.4 "><p id="p648654812620"><a name="p648654812620"></a><a name="p648654812620"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" width="43.16%" headers="mcps1.2.6.1.5 "><p id="p17486154842620"><a name="p17486154842620"></a><a name="p17486154842620"></a>插件管理：查询插件，判断插件是否正常服务</p>
+</td>
+</tr>
+<tr id="row12486248142615"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1848614842613"><a name="p1848614842613"></a><a name="p1848614842613"></a>ApplicationService</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p748619481262"><a name="p748619481262"></a><a name="p748619481262"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p34861848142617"><a name="p34861848142617"></a><a name="p34861848142617"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p18486154802611"><a name="p18486154802611"></a><a name="p18486154802611"></a>资源注册：发现资源，连接资源，查询资源详情等接口</p>
+</td>
+</tr>
+<tr id="row12641928162714"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p064132872716"><a name="p064132872716"></a><a name="p064132872716"></a>ProtectService</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p1864192820278"><a name="p1864192820278"></a><a name="p1864192820278"></a>Agent</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p264102822713"><a name="p264102822713"></a><a name="p264102822713"></a>插件</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p5646288271"><a name="p5646288271"></a><a name="p5646288271"></a>任务服务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 从上面的表格中可以看出来，插件需要实现PluginService，ApplicationService，ProtectService的功能；Agent会调用这些接口来下发注册、备份任务等。
 
@@ -1582,17 +2403,55 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 
 Agent C++源码路径介绍
 
-|路径|说明|
-|--|--|
-|client|插件作为客户端访问的Agent提供的接口：RegisterPluginService，JobService，ShareResource，SecurityService，FrameworkService|
-|job|任务基类|
-|job_mgr|任务管理器|
-|lib_mgr|动态库加载器|
-|rpc|thrift框架|
-|server|插件实现的服务（提供给Agent调用）：PluginService，ApplicationService，ProtectService|
-|startup|插件主函数任务，生成可执行二进制文件|
-|utils|定义了一些常用的函数|
-
+<a name="table13254457141310"></a>
+<table><thead align="left"><tr id="row132541571135"><th class="cellrowborder" valign="top" width="17.29%" id="mcps1.1.3.1.1"><p id="p132541957181311"><a name="p132541957181311"></a><a name="p132541957181311"></a>路径</p>
+</th>
+<th class="cellrowborder" valign="top" width="82.71%" id="mcps1.1.3.1.2"><p id="p17254257191315"><a name="p17254257191315"></a><a name="p17254257191315"></a>说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row172547573131"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p185559337367"><a name="p185559337367"></a><a name="p185559337367"></a>client</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p5555193318367"><a name="p5555193318367"></a><a name="p5555193318367"></a>插件作为客户端访问的Agent提供的接口：RegisterPluginService，JobService，ShareResource，SecurityService，FrameworkService</p>
+</td>
+</tr>
+<tr id="row1725495711130"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p1955513337363"><a name="p1955513337363"></a><a name="p1955513337363"></a>job</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p155523383615"><a name="p155523383615"></a><a name="p155523383615"></a>任务基类</p>
+</td>
+</tr>
+<tr id="row10254155771315"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p15551233103613"><a name="p15551233103613"></a><a name="p15551233103613"></a>job_mgr</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p6555193333614"><a name="p6555193333614"></a><a name="p6555193333614"></a>任务管理器</p>
+</td>
+</tr>
+<tr id="row112540576138"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p85541733173612"><a name="p85541733173612"></a><a name="p85541733173612"></a>lib_mgr</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p45541133103619"><a name="p45541133103619"></a><a name="p45541133103619"></a>动态库加载器</p>
+</td>
+</tr>
+<tr id="row52544579139"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p1554633193612"><a name="p1554633193612"></a><a name="p1554633193612"></a>rpc</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p19554103343618"><a name="p19554103343618"></a><a name="p19554103343618"></a>thrift框架</p>
+</td>
+</tr>
+<tr id="row1425419572137"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p5553143363615"><a name="p5553143363615"></a><a name="p5553143363615"></a>server</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p1755320338363"><a name="p1755320338363"></a><a name="p1755320338363"></a>插件实现的服务（提供给Agent调用）：PluginService，ApplicationService，ProtectService</p>
+</td>
+</tr>
+<tr id="row12541857151315"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p8553233193618"><a name="p8553233193618"></a><a name="p8553233193618"></a>startup</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p35531733193611"><a name="p35531733193611"></a><a name="p35531733193611"></a>插件主函数任务，生成可执行二进制文件</p>
+</td>
+</tr>
+<tr id="row142541857101317"><td class="cellrowborder" valign="top" width="17.29%" headers="mcps1.1.3.1.1 "><p id="p20552733183618"><a name="p20552733183618"></a><a name="p20552733183618"></a>utils</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.71%" headers="mcps1.1.3.1.2 "><p id="p1555293383619"><a name="p1555293383619"></a><a name="p1555293383619"></a>定义了一些常用的函数</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 4.1.2.4 Agent与插件包结构介绍
 
@@ -2397,10 +3256,29 @@ Visual studio
 
 资源接入
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|ListApplicationResourceV2|ResourceResultByPage&  returnValueconst ListResourceRequest& request|src/AppPlugins/file/src/job/FilePlugin.cpp|获取环境中的资源，例如目录和文件|
-
+<a name="table9182181333516"></a>
+<table><thead align="left"><tr id="row51821213203511"><th class="cellrowborder" valign="top" width="19.75%" id="mcps1.1.5.1.1"><p id="p26891030104718"><a name="p26891030104718"></a><a name="p26891030104718"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="16.31%" id="mcps1.1.5.1.2"><p id="p126907304470"><a name="p126907304470"></a><a name="p126907304470"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.529999999999998%" id="mcps1.1.5.1.3"><p id="p126908300474"><a name="p126908300474"></a><a name="p126908300474"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="39.410000000000004%" id="mcps1.1.5.1.4"><p id="p1169063010479"><a name="p1169063010479"></a><a name="p1169063010479"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row118216133351"><td class="cellrowborder" valign="top" width="19.75%" headers="mcps1.1.5.1.1 "><p id="p5805182905417"><a name="p5805182905417"></a><a name="p5805182905417"></a>ListApplicationResourceV2</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.31%" headers="mcps1.1.5.1.2 "><p id="p158581145205417"><a name="p158581145205417"></a><a name="p158581145205417"></a>ResourceResultByPage&amp;  returnValue</p>
+<p id="p1285812458547"><a name="p1285812458547"></a><a name="p1285812458547"></a>const ListResourceRequest&amp; request</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.529999999999998%" headers="mcps1.1.5.1.3 "><p id="p24251656202317"><a name="p24251656202317"></a><a name="p24251656202317"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.410000000000004%" headers="mcps1.1.5.1.4 "><p id="p13182121317356"><a name="p13182121317356"></a><a name="p13182121317356"></a>获取环境中的资源，例如目录和文件</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 返回值ResourceResultByPage说明：
 
@@ -2421,24 +3299,119 @@ struct ResourceResultByPage {
 
 备份
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|CommonJobFactory()||src/AppPlugins/file/src/job/CommonJobFactory.cpp|将成员函数绑定到 CommonJobFactory 的实例上，使对应的插件服务成为可调用的对象|
-|JobFactoryBase* CreateFactory()||src/AppPlugins/file/src/job/FilePlugin.cpp|创建插件工厂对象|
-|CheckBackupJobType|ActionResult& returnValue,const AppProtect::BackupJob& job|src/AppPlugins/file/src/job/FilePlugin.cpp|检查任务类型，增量备份或者全量备份|
-|AllowBackupInLocalNode|ActionResult& returnValue,const AppProtect::BackupJob& job|src/AppPlugins/file/src/job/FilePlugin.cpp|插件是否可以执行备份任务|
-|AllowBackupSubJobInLocalNode|ActionResult& returnValue,const AppProtect::BackupJob& jobconst AppProtect::SubJob& subJob|src/AppPlugins/file/src/job/FilePlugin.cpp|插件是否可以执行备份子任务|
-
+<a name="table15458276152"></a>
+<table><thead align="left"><tr id="row94582721515"><th class="cellrowborder" valign="top" width="19.99%" id="mcps1.1.5.1.1"><p id="p1646182717159"><a name="p1646182717159"></a><a name="p1646182717159"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="16.509999999999998%" id="mcps1.1.5.1.2"><p id="p1146727141516"><a name="p1146727141516"></a><a name="p1146727141516"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="23.97%" id="mcps1.1.5.1.3"><p id="p164612274155"><a name="p164612274155"></a><a name="p164612274155"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="39.53%" id="mcps1.1.5.1.4"><p id="p446127101516"><a name="p446127101516"></a><a name="p446127101516"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row20800748131916"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p148332382015"><a name="p148332382015"></a><a name="p148332382015"></a>CommonJobFactory()</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.509999999999998%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="23.97%" headers="mcps1.1.5.1.3 "><p id="p12800448181917"><a name="p12800448181917"></a><a name="p12800448181917"></a>src/AppPlugins/file/src/job/CommonJobFactory.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p2080014811196"><a name="p2080014811196"></a><a name="p2080014811196"></a>将成员函数绑定到 CommonJobFactory 的实例上，使对应的插件服务成为可调用的对象</p>
+</td>
+</tr>
+<tr id="row623913310239"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p67896331239"><a name="p67896331239"></a><a name="p67896331239"></a>JobFactoryBase* CreateFactory()</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.509999999999998%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="23.97%" headers="mcps1.1.5.1.3 "><p id="p132401033122312"><a name="p132401033122312"></a><a name="p132401033122312"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p624063311235"><a name="p624063311235"></a><a name="p624063311235"></a>创建插件工厂对象</p>
+</td>
+</tr>
+<tr id="row94632712151"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p168938134516"><a name="p168938134516"></a><a name="p168938134516"></a>CheckBackupJobType</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.509999999999998%" headers="mcps1.1.5.1.2 "><p id="p97918154455"><a name="p97918154455"></a><a name="p97918154455"></a>ActionResult&amp; returnValue,</p>
+<p id="p12795153455"><a name="p12795153455"></a><a name="p12795153455"></a>const AppProtect::BackupJob&amp; job</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.97%" headers="mcps1.1.5.1.3 "><p id="p164682717157"><a name="p164682717157"></a><a name="p164682717157"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p34612771518"><a name="p34612771518"></a><a name="p34612771518"></a>检查任务类型，增量备份或者全量备份</p>
+</td>
+</tr>
+<tr id="row174622731513"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p18392255204515"><a name="p18392255204515"></a><a name="p18392255204515"></a>AllowBackupInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.509999999999998%" headers="mcps1.1.5.1.2 "><p id="p18334120114616"><a name="p18334120114616"></a><a name="p18334120114616"></a>ActionResult&amp; returnValue,</p>
+<p id="p433413015460"><a name="p433413015460"></a><a name="p433413015460"></a>const AppProtect::BackupJob&amp; job</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.97%" headers="mcps1.1.5.1.3 "><p id="p446122717157"><a name="p446122717157"></a><a name="p446122717157"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p1146172711511"><a name="p1146172711511"></a><a name="p1146172711511"></a>插件是否可以执行备份任务</p>
+</td>
+</tr>
+<tr id="row7461427121510"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p15682151012469"><a name="p15682151012469"></a><a name="p15682151012469"></a>AllowBackupSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.509999999999998%" headers="mcps1.1.5.1.2 "><p id="p32462019164610"><a name="p32462019164610"></a><a name="p32462019164610"></a>ActionResult&amp; returnValue,</p>
+<p id="p1424611954610"><a name="p1424611954610"></a><a name="p1424611954610"></a>const AppProtect::BackupJob&amp; job</p>
+<p id="p5579172818463"><a name="p5579172818463"></a><a name="p5579172818463"></a>const AppProtect::SubJob&amp; subJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.97%" headers="mcps1.1.5.1.3 "><p id="p164613278153"><a name="p164613278153"></a><a name="p164613278153"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p04610275154"><a name="p04610275154"></a><a name="p04610275154"></a>插件是否可以执行备份子任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 恢复
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|CommonJobFactory()||src/AppPlugins/file/src/job/CommonJobFactory.cpp|将成员函数绑定到 CommonJobFactory 的实例上，使对应的插件服务成为可调用的对象|
-|JobFactoryBase* CreateFactory()||src/AppPlugins/file/src/job/FilePlugin.cpp|创建工厂实例|
-|AllowRestoreInLocalNode|ActionResult& returnValue,const AppProtect::BackupJob& job|src/AppPlugins/file/src/job/FilePlugin.cpp|插件是否可以执行恢复任务|
-|AllowRestoreSubJobInLocalNode|ActionResult& returnValue,const AppProtect::BackupJob& jobconst AppProtect::SubJob& subJob|src/AppPlugins/file/src/job/FilePlugin.cpp|插件是否可以执行恢复子任务|
-
+<a name="table8592514171816"></a>
+<table><thead align="left"><tr id="row7592121410181"><th class="cellrowborder" valign="top" width="19.99%" id="mcps1.1.5.1.1"><p id="p9592171481817"><a name="p9592171481817"></a><a name="p9592171481817"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="16.619999999999997%" id="mcps1.1.5.1.2"><p id="p6592151417185"><a name="p6592151417185"></a><a name="p6592151417185"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="23.86%" id="mcps1.1.5.1.3"><p id="p15921814151816"><a name="p15921814151816"></a><a name="p15921814151816"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="39.53%" id="mcps1.1.5.1.4"><p id="p1559241410183"><a name="p1559241410183"></a><a name="p1559241410183"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row8775113624614"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p139601644134618"><a name="p139601644134618"></a><a name="p139601644134618"></a>CommonJobFactory()</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.619999999999997%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="23.86%" headers="mcps1.1.5.1.3 "><p id="p119601444154618"><a name="p119601444154618"></a><a name="p119601444154618"></a>src/AppPlugins/file/src/job/CommonJobFactory.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p1496084484610"><a name="p1496084484610"></a><a name="p1496084484610"></a>将成员函数绑定到 CommonJobFactory 的实例上，使对应的插件服务成为可调用的对象</p>
+</td>
+</tr>
+<tr id="row135921014101815"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p198232012112418"><a name="p198232012112418"></a><a name="p198232012112418"></a>JobFactoryBase* CreateFactory()</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.619999999999997%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="23.86%" headers="mcps1.1.5.1.3 "><p id="p1082219128247"><a name="p1082219128247"></a><a name="p1082219128247"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p980911212246"><a name="p980911212246"></a><a name="p980911212246"></a>创建工厂实例</p>
+</td>
+</tr>
+<tr id="row1359291451810"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p106533593212"><a name="p106533593212"></a><a name="p106533593212"></a>AllowRestoreInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.619999999999997%" headers="mcps1.1.5.1.2 "><p id="p16592151461811"><a name="p16592151461811"></a><a name="p16592151461811"></a>ActionResult&amp; returnValue,</p>
+<p id="p359281471819"><a name="p359281471819"></a><a name="p359281471819"></a>const AppProtect::BackupJob&amp; job</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.86%" headers="mcps1.1.5.1.3 "><p id="p5592161491810"><a name="p5592161491810"></a><a name="p5592161491810"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p1359210147184"><a name="p1359210147184"></a><a name="p1359210147184"></a>插件是否可以执行恢复任务</p>
+</td>
+</tr>
+<tr id="row155925143184"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p1059321461818"><a name="p1059321461818"></a><a name="p1059321461818"></a>AllowRestoreSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="16.619999999999997%" headers="mcps1.1.5.1.2 "><p id="p65935149183"><a name="p65935149183"></a><a name="p65935149183"></a>ActionResult&amp; returnValue,</p>
+<p id="p17593414131820"><a name="p17593414131820"></a><a name="p17593414131820"></a>const AppProtect::BackupJob&amp; job</p>
+<p id="p8593171416186"><a name="p8593171416186"></a><a name="p8593171416186"></a>const AppProtect::SubJob&amp; subJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.86%" headers="mcps1.1.5.1.3 "><p id="p165931146185"><a name="p165931146185"></a><a name="p165931146185"></a>src/AppPlugins/file/src/job/FilePlugin.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p2593714101814"><a name="p2593714101814"></a><a name="p2593714101814"></a>插件是否可以执行恢复子任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 返回值ActionResult说明：
 
@@ -2463,14 +3436,59 @@ struct ActionResult
 
 文件集插件备份任务执行流程
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|PrerequisiteJob||src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp|执行前置任务，例如打快照等|
-|GenerateSubJob||src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp|生成子任务，调用scanner对保护路径进行扫描|
-|ExecuteSubJob||src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp|执行子任务，进行备份|
-|PostJob||src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp|执行后置任务，清理残留|
-|CheckBackupJobType||src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp|检查任务类型，检查是否需要增量转全量|
-
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="17.82%" id="mcps1.1.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="12.85%" id="mcps1.1.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="29.799999999999997%" id="mcps1.1.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="39.53%" id="mcps1.1.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row250812447297"><td class="cellrowborder" valign="top" width="17.82%" headers="mcps1.1.5.1.1 "><p id="p395068122010"><a name="p395068122010"></a><a name="p395068122010"></a>PrerequisiteJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.85%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="29.799999999999997%" headers="mcps1.1.5.1.3 "><p id="p9508114410294"><a name="p9508114410294"></a><a name="p9508114410294"></a>src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p185081444132913"><a name="p185081444132913"></a><a name="p185081444132913"></a>执行前置任务，例如打快照等</p>
+</td>
+</tr>
+<tr id="row893394718293"><td class="cellrowborder" valign="top" width="17.82%" headers="mcps1.1.5.1.1 "><p id="p21414269209"><a name="p21414269209"></a><a name="p21414269209"></a>GenerateSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.85%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="29.799999999999997%" headers="mcps1.1.5.1.3 "><p id="p793344710298"><a name="p793344710298"></a><a name="p793344710298"></a>src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p693374710291"><a name="p693374710291"></a><a name="p693374710291"></a>生成子任务，调用scanner对保护路径进行扫描</p>
+</td>
+</tr>
+<tr id="row36043893013"><td class="cellrowborder" valign="top" width="17.82%" headers="mcps1.1.5.1.1 "><p id="p131637297203"><a name="p131637297203"></a><a name="p131637297203"></a>ExecuteSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.85%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="29.799999999999997%" headers="mcps1.1.5.1.3 "><p id="p860488163015"><a name="p860488163015"></a><a name="p860488163015"></a>src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p96041383309"><a name="p96041383309"></a><a name="p96041383309"></a>执行子任务，进行备份</p>
+</td>
+</tr>
+<tr id="row74837106307"><td class="cellrowborder" valign="top" width="17.82%" headers="mcps1.1.5.1.1 "><p id="p94044322204"><a name="p94044322204"></a><a name="p94044322204"></a>PostJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.85%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="29.799999999999997%" headers="mcps1.1.5.1.3 "><p id="p948351018308"><a name="p948351018308"></a><a name="p948351018308"></a>src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p1448314102301"><a name="p1448314102301"></a><a name="p1448314102301"></a>执行后置任务，清理残留</p>
+</td>
+</tr>
+<tr id="row8542161893011"><td class="cellrowborder" valign="top" width="17.82%" headers="mcps1.1.5.1.1 "><p id="p114011513912"><a name="p114011513912"></a><a name="p114011513912"></a>CheckBackupJobType</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.85%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="29.799999999999997%" headers="mcps1.1.5.1.3 "><p id="p240119137113"><a name="p240119137113"></a><a name="p240119137113"></a>src/AppPlugins/file/src/file_service/host_backup/HostBackup.cpp</p>
+</td>
+<td class="cellrowborder" valign="top" width="39.53%" headers="mcps1.1.5.1.4 "><p id="p1140119131316"><a name="p1140119131316"></a><a name="p1140119131316"></a>检查任务类型，检查是否需要增量转全量</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ### 5.1.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002403615817"></a>
 
@@ -2596,14 +3614,37 @@ target_link_libraries(file_plugin
 
 ![](figures/zh-cn_image_0000002385226722.png)
 
-资源接入
+5.2.2.1 资源接入
 
 **表 1**  配置文件
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|CheckApplication|"CheckApplication": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py CheckApplication","progress": ""}}|\open-eBackup\src\AppPlugins\database\applications\conf|检查数据库连通性接口|
-
+<a name="table9182181333516"></a>
+<table><thead align="left"><tr id="row51821213203511"><th class="cellrowborder" valign="top" width="7.99%" id="mcps1.2.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="28.07%" id="mcps1.2.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.2.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row118216133351"><td class="cellrowborder" valign="top" width="7.99%" headers="mcps1.2.5.1.1 "><p id="p1185363614366"><a name="p1185363614366"></a><a name="p1185363614366"></a>CheckApplication</p>
+</td>
+<td class="cellrowborder" valign="top" width="28.07%" headers="mcps1.2.5.1.2 "><p id="p855523414474"><a name="p855523414474"></a><a name="p855523414474"></a>"CheckApplication": {</p>
+<p id="p12555183411473"><a name="p12555183411473"></a><a name="p12555183411473"></a>"linux": {</p>
+<p id="p9555133464714"><a name="p9555133464714"></a><a name="p9555133464714"></a>"action": "tpops/gaussdb/tpops_gaussdb.py CheckApplication",</p>
+<p id="p9555934194718"><a name="p9555934194718"></a><a name="p9555934194718"></a>"progress": ""</p>
+<p id="p16555153415474"><a name="p16555153415474"></a><a name="p16555153415474"></a>}</p>
+<p id="p255563484714"><a name="p255563484714"></a><a name="p255563484714"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.2.5.1.3 "><p id="p24251656202317"><a name="p24251656202317"></a><a name="p24251656202317"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p13182121317356"><a name="p13182121317356"></a><a name="p13182121317356"></a>检查数据库连通性接口</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 接口实现
 
@@ -2655,10 +3696,33 @@ def check_application(req_id, job_id, sub_id, data):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|QueryCluster|"QueryCluster": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py QueryCluster","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|查询项目版本|
-
+<a name="table13821163218718"></a>
+<table><thead align="left"><tr id="row18821183219720"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p182113210717"><a name="p182113210717"></a><a name="p182113210717"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="25.89%" id="mcps1.1.5.1.2"><p id="p382116323713"><a name="p382116323713"></a><a name="p382116323713"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="37.14%" id="mcps1.1.5.1.3"><p id="p1882210325717"><a name="p1882210325717"></a><a name="p1882210325717"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p118225321710"><a name="p118225321710"></a><a name="p118225321710"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row082212325714"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p178225321775"><a name="p178225321775"></a><a name="p178225321775"></a>QueryCluster</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.89%" headers="mcps1.1.5.1.2 "><p id="p198831131387"><a name="p198831131387"></a><a name="p198831131387"></a>"QueryCluster": {</p>
+<p id="p48831431089"><a name="p48831431089"></a><a name="p48831431089"></a>"linux": {</p>
+<p id="p1488314320818"><a name="p1488314320818"></a><a name="p1488314320818"></a>"action": "tpops/gaussdb/tpops_gaussdb.py QueryCluster",</p>
+<p id="p38841731811"><a name="p38841731811"></a><a name="p38841731811"></a>"progress": ""</p>
+<p id="p188841037816"><a name="p188841037816"></a><a name="p188841037816"></a>}</p>
+<p id="p10884135819"><a name="p10884135819"></a><a name="p10884135819"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="37.14%" headers="mcps1.1.5.1.3 "><p id="p128221232878"><a name="p128221232878"></a><a name="p128221232878"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p26194371195"><a name="p26194371195"></a><a name="p26194371195"></a>查询项目版本</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def query_cluster(req_id, job_id, sub_id, data):
@@ -2679,10 +3743,33 @@ def query_cluster(req_id, job_id, sub_id, data):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|ListApplicationResourceV2|"ListApplicationResourceV2": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py ListApplicationResourceV2","progress": ""}}|\open-eBackup\src\AppPlugins\database\applications\conf|资源扫描接口，可以返回另外的资源信息|
-
+<a name="table1416883920120"></a>
+<table><thead align="left"><tr id="row1916803917116"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p1116873911115"><a name="p1116873911115"></a><a name="p1116873911115"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p51681839015"><a name="p51681839015"></a><a name="p51681839015"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p1168339812"><a name="p1168339812"></a><a name="p1168339812"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p716843917114"><a name="p716843917114"></a><a name="p716843917114"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row6168153916120"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p1616812391111"><a name="p1616812391111"></a><a name="p1616812391111"></a>ListApplicationResourceV2</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p13768931725"><a name="p13768931725"></a><a name="p13768931725"></a>"ListApplicationResourceV2": {</p>
+<p id="p207681131210"><a name="p207681131210"></a><a name="p207681131210"></a>"linux": {</p>
+<p id="p17681331823"><a name="p17681331823"></a><a name="p17681331823"></a>"action": "tpops/gaussdb/tpops_gaussdb.py ListApplicationResourceV2",</p>
+<p id="p376873420"><a name="p376873420"></a><a name="p376873420"></a>"progress": ""</p>
+<p id="p87681831722"><a name="p87681831722"></a><a name="p87681831722"></a>}</p>
+<p id="p37681312218"><a name="p37681312218"></a><a name="p37681312218"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p21681739317"><a name="p21681739317"></a><a name="p21681739317"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p16187181714212"><a name="p16187181714212"></a><a name="p16187181714212"></a><span>资源扫描接口，可以返回另外的资源信息</span></p>
+</td>
+</tr>
+</tbody>
+</table>
 
 接口实现
 
@@ -2734,13 +3821,49 @@ def list_application_v2(req_id, job_id, sub_id, data):
     return True
 ```
 
- 备份
+5.2.2.2 备份
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|AllowBackupInLocalNode|"AllowBackupInLocalNode": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py AllowBackupInLocalNode","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|判断是否允许本地运行|
-|AllowBackupSubJobInLocalNode|"AllowBackupSubJobInLocalNode": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py AllowBackupSubJobInLocalNode","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|判断是否允许本地运行|
-
+<a name="table1744594318203"></a>
+<table><thead align="left"><tr id="row1544524312203"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p18445043172017"><a name="p18445043172017"></a><a name="p18445043172017"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p944514372014"><a name="p944514372014"></a><a name="p944514372014"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p18445174317206"><a name="p18445174317206"></a><a name="p18445174317206"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p1844564342018"><a name="p1844564342018"></a><a name="p1844564342018"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row8445143202012"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p8445114362016"><a name="p8445114362016"></a><a name="p8445114362016"></a>AllowBackupInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p66641815418"><a name="p66641815418"></a><a name="p66641815418"></a>"AllowBackupInLocalNode": {</p>
+<p id="p106621825418"><a name="p106621825418"></a><a name="p106621825418"></a>"linux": {</p>
+<p id="p96613180540"><a name="p96613180540"></a><a name="p96613180540"></a>"action": "tpops/gaussdb/tpops_gaussdb.py AllowBackupInLocalNode",</p>
+<p id="p166181855412"><a name="p166181855412"></a><a name="p166181855412"></a>"progress": ""</p>
+<p id="p266201865413"><a name="p266201865413"></a><a name="p266201865413"></a>}</p>
+<p id="p66651845413"><a name="p66651845413"></a><a name="p66651845413"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p644514314208"><a name="p644514314208"></a><a name="p644514314208"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p8778422546"><a name="p8778422546"></a><a name="p8778422546"></a>判断是否允许本地运行</p>
+</td>
+</tr>
+<tr id="row8497162511715"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p13453133416716"><a name="p13453133416716"></a><a name="p13453133416716"></a>AllowBackupSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p94531534778"><a name="p94531534778"></a><a name="p94531534778"></a>"AllowBackupSubJobInLocalNode": {</p>
+<p id="p16453143412710"><a name="p16453143412710"></a><a name="p16453143412710"></a>"linux": {</p>
+<p id="p1045319341078"><a name="p1045319341078"></a><a name="p1045319341078"></a>"action": "tpops/gaussdb/tpops_gaussdb.py AllowBackupSubJobInLocalNode",</p>
+<p id="p16453434975"><a name="p16453434975"></a><a name="p16453434975"></a>"progress": ""</p>
+<p id="p34536346713"><a name="p34536346713"></a><a name="p34536346713"></a>}</p>
+<p id="p545373415711"><a name="p545373415711"></a><a name="p545373415711"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p445311341720"><a name="p445311341720"></a><a name="p445311341720"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p184539342719"><a name="p184539342719"></a><a name="p184539342719"></a>判断是否允许本地运行</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def allow_backup_in_local_node(req_id, job_id, sub_job_id):
@@ -2764,10 +3887,33 @@ def allow_backup_in_local_node(req_id, job_id, sub_job_id):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|CheckBackupJobType|"CheckBackupJobType": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py CheckBackupJobType","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|检查增量备份是否转全量|
-
+<a name="table202741832931"></a>
+<table><thead align="left"><tr id="row132747321930"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p6274432734"><a name="p6274432734"></a><a name="p6274432734"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p127410321534"><a name="p127410321534"></a><a name="p127410321534"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p62741321037"><a name="p62741321037"></a><a name="p62741321037"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p22741321839"><a name="p22741321839"></a><a name="p22741321839"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row62742327317"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p8791197389"><a name="p8791197389"></a><a name="p8791197389"></a>CheckBackupJobType</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p10638154951315"><a name="p10638154951315"></a><a name="p10638154951315"></a>"CheckBackupJobType": {</p>
+<p id="p36386495134"><a name="p36386495134"></a><a name="p36386495134"></a>"linux": {</p>
+<p id="p1463816493131"><a name="p1463816493131"></a><a name="p1463816493131"></a>"action": "tpops/gaussdb/tpops_gaussdb.py CheckBackupJobType",</p>
+<p id="p1663874919135"><a name="p1663874919135"></a><a name="p1663874919135"></a>"progress": ""</p>
+<p id="p96381549171312"><a name="p96381549171312"></a><a name="p96381549171312"></a>}</p>
+<p id="p863884991319"><a name="p863884991319"></a><a name="p863884991319"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p142741232536"><a name="p142741232536"></a><a name="p142741232536"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p1397652919154"><a name="p1397652919154"></a><a name="p1397652919154"></a>检查增量备份是否转全量</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def check_backup_job_type(req_id, job_id, sub_id, json_param):
@@ -2787,10 +3933,33 @@ def check_backup_job_type(req_id, job_id, sub_id, json_param):
     log.info(f'end to check_backup_job_type')
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|BackupPrerequisite|"BackupPrerequisite": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py BackupPrerequisite","progress": "tpops/gaussdb/tpops_gaussdb.py BackupPrerequisiteProgress"}},|\open-eBackup\src\AppPlugins\database\applications\conf|备份前置任务, 主任务执行|
-
+<a name="table3546155417193"></a>
+<table><thead align="left"><tr id="row11546854181916"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p054655431917"><a name="p054655431917"></a><a name="p054655431917"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p354795421913"><a name="p354795421913"></a><a name="p354795421913"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p195475546196"><a name="p195475546196"></a><a name="p195475546196"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p6547195421912"><a name="p6547195421912"></a><a name="p6547195421912"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1054735411195"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p17547125491915"><a name="p17547125491915"></a><a name="p17547125491915"></a>BackupPrerequisite</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p43896616259"><a name="p43896616259"></a><a name="p43896616259"></a>"BackupPrerequisite": {</p>
+<p id="p173891567256"><a name="p173891567256"></a><a name="p173891567256"></a>"linux": {</p>
+<p id="p1338912615258"><a name="p1338912615258"></a><a name="p1338912615258"></a>"action": "tpops/gaussdb/tpops_gaussdb.py BackupPrerequisite",</p>
+<p id="p1438976112519"><a name="p1438976112519"></a><a name="p1438976112519"></a>"progress": "tpops/gaussdb/tpops_gaussdb.py BackupPrerequisiteProgress"</p>
+<p id="p83891463254"><a name="p83891463254"></a><a name="p83891463254"></a>}</p>
+<p id="p93892068256"><a name="p93892068256"></a><a name="p93892068256"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p15473541199"><a name="p15473541199"></a><a name="p15473541199"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p14547105417196"><a name="p14547105417196"></a><a name="p14547105417196"></a>备份前置任务, 主任务执行</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def backup_pre_job(req_id, job_id, sub_id, json_param):
@@ -2842,10 +4011,33 @@ def backup_pre_job(req_id, job_id, sub_id, json_param):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|BackupGenSubJob|"BackupGenSubJob": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py BackupGenSubJob","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|生成备份所需要完成的子任务，如切换备份介质、指定备份工具等等|
-
+<a name="table208491517192"></a>
+<table><thead align="left"><tr id="row17849121713914"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p158499171797"><a name="p158499171797"></a><a name="p158499171797"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p084916171293"><a name="p084916171293"></a><a name="p084916171293"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p284917178919"><a name="p284917178919"></a><a name="p284917178919"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p184931710913"><a name="p184931710913"></a><a name="p184931710913"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1784991720913"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p284919171993"><a name="p284919171993"></a><a name="p284919171993"></a>BackupGenSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p1999531394"><a name="p1999531394"></a><a name="p1999531394"></a>"BackupGenSubJob": {</p>
+<p id="p2999931792"><a name="p2999931792"></a><a name="p2999931792"></a>"linux": {</p>
+<p id="p13999631592"><a name="p13999631592"></a><a name="p13999631592"></a>"action": "tpops/gaussdb/tpops_gaussdb.py BackupGenSubJob",</p>
+<p id="p9999183113914"><a name="p9999183113914"></a><a name="p9999183113914"></a>"progress": ""</p>
+<p id="p2999163114913"><a name="p2999163114913"></a><a name="p2999163114913"></a>}</p>
+<p id="p109999311190"><a name="p109999311190"></a><a name="p109999311190"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p1684991718916"><a name="p1684991718916"></a><a name="p1684991718916"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p3849717598"><a name="p3849717598"></a><a name="p3849717598"></a>生成备份所需要完成的子任务，如切换备份介质、指定备份工具等等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def backup_gen_sub_job(req_id, job_id, sub_id, json_param):
@@ -2868,10 +4060,33 @@ def backup_gen_sub_job(req_id, job_id, sub_id, json_param):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|Backup|"Backup": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py Backup","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|生成备份所需要完成的子任务，如切换备份介质、指定备份工具、备份等等|
-
+<a name="table199811434161612"></a>
+<table><thead align="left"><tr id="row15981143415169"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p598183481612"><a name="p598183481612"></a><a name="p598183481612"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p109817341168"><a name="p109817341168"></a><a name="p109817341168"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p698118342168"><a name="p698118342168"></a><a name="p698118342168"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p498116341167"><a name="p498116341167"></a><a name="p498116341167"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row9982434131612"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p3230165381611"><a name="p3230165381611"></a><a name="p3230165381611"></a>Backup</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p1013216791711"><a name="p1013216791711"></a><a name="p1013216791711"></a>"Backup": {</p>
+<p id="p8132157191710"><a name="p8132157191710"></a><a name="p8132157191710"></a>"linux": {</p>
+<p id="p1013213714177"><a name="p1013213714177"></a><a name="p1013213714177"></a>"action": "tpops/gaussdb/tpops_gaussdb.py Backup",</p>
+<p id="p1813211751712"><a name="p1813211751712"></a><a name="p1813211751712"></a>"progress": ""</p>
+<p id="p201335719172"><a name="p201335719172"></a><a name="p201335719172"></a>}</p>
+<p id="p1213317721714"><a name="p1213317721714"></a><a name="p1213317721714"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p129821934151611"><a name="p129821934151611"></a><a name="p129821934151611"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p7982103415166"><a name="p7982103415166"></a><a name="p7982103415166"></a>生成备份所需要完成的子任务，如切换备份介质、指定备份工具、备份等等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def backup(req_id, job_id, sub_id, json):
@@ -2890,10 +4105,33 @@ def backup(req_id, job_id, sub_id, json):
     return ExecuteResultEnum.SUCCESS
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|BackupPostJob|"BackupPostJob": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py BackupPostJob","progress": "tpops/gaussdb/tpops_gaussdb.py BackupPostJobProgress"}}|\open-eBackup\src\AppPlugins\database\applications\conf|备份后置任务，|
-
+<a name="table1941220494302"></a>
+<table><thead align="left"><tr id="row114121849113019"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p1141314913015"><a name="p1141314913015"></a><a name="p1141314913015"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p19413449103015"><a name="p19413449103015"></a><a name="p19413449103015"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p16413849183016"><a name="p16413849183016"></a><a name="p16413849183016"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p12413449153013"><a name="p12413449153013"></a><a name="p12413449153013"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row19413194915304"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p1757136193117"><a name="p1757136193117"></a><a name="p1757136193117"></a>BackupPostJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p7217152713320"><a name="p7217152713320"></a><a name="p7217152713320"></a>"BackupPostJob": {</p>
+<p id="p62172276326"><a name="p62172276326"></a><a name="p62172276326"></a>"linux": {</p>
+<p id="p6217132719324"><a name="p6217132719324"></a><a name="p6217132719324"></a>"action": "tpops/gaussdb/tpops_gaussdb.py BackupPostJob",</p>
+<p id="p172171727113217"><a name="p172171727113217"></a><a name="p172171727113217"></a>"progress": "tpops/gaussdb/tpops_gaussdb.py BackupPostJobProgress"</p>
+<p id="p1021718270324"><a name="p1021718270324"></a><a name="p1021718270324"></a>}</p>
+<p id="p18217122733211"><a name="p18217122733211"></a><a name="p18217122733211"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p174131549173014"><a name="p174131549173014"></a><a name="p174131549173014"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p1141334983019"><a name="p1141334983019"></a><a name="p1141334983019"></a>备份后置任务，</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def do_post_job(self):
@@ -2957,13 +4195,49 @@ def do_post_job(self):
     return
 ```
 
-恢复
+5.2.2.3 恢复
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|AllowRestoreInLocalNode|"AllowRestoreInLocalNode": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py AllowRestoreInLocalNode","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|检查是否允许本地运行|
-|AllowRestoreSubJobInLocalNode|"AllowRestoreSubJobInLocalNode": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py AllowRestoreSubJobInLocalNode","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|检查是否允许本地运行|
-
+<a name="table2165201915577"></a>
+<table><thead align="left"><tr id="row1716541955714"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p1116591965720"><a name="p1116591965720"></a><a name="p1116591965720"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p316531914573"><a name="p316531914573"></a><a name="p316531914573"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p10165519205714"><a name="p10165519205714"></a><a name="p10165519205714"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p141655192577"><a name="p141655192577"></a><a name="p141655192577"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row4165131955719"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p7165161945717"><a name="p7165161945717"></a><a name="p7165161945717"></a>AllowRestoreInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p116511425917"><a name="p116511425917"></a><a name="p116511425917"></a>"AllowRestoreInLocalNode": {</p>
+<p id="p116511485910"><a name="p116511485910"></a><a name="p116511485910"></a>"linux": {</p>
+<p id="p865112495914"><a name="p865112495914"></a><a name="p865112495914"></a>"action": "tpops/gaussdb/tpops_gaussdb.py AllowRestoreInLocalNode",</p>
+<p id="p96515411591"><a name="p96515411591"></a><a name="p96515411591"></a>"progress": ""</p>
+<p id="p1665174195917"><a name="p1665174195917"></a><a name="p1665174195917"></a>}</p>
+<p id="p96519415918"><a name="p96519415918"></a><a name="p96519415918"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p31653192579"><a name="p31653192579"></a><a name="p31653192579"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p131651019105715"><a name="p131651019105715"></a><a name="p131651019105715"></a>检查是否允许本地运行</p>
+</td>
+</tr>
+<tr id="row1259075512574"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p1959075525711"><a name="p1959075525711"></a><a name="p1959075525711"></a>AllowRestoreSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p6358171710596"><a name="p6358171710596"></a><a name="p6358171710596"></a>"AllowRestoreSubJobInLocalNode": {</p>
+<p id="p635851785911"><a name="p635851785911"></a><a name="p635851785911"></a>"linux": {</p>
+<p id="p83581317175917"><a name="p83581317175917"></a><a name="p83581317175917"></a>"action": "tpops/gaussdb/tpops_gaussdb.py AllowRestoreSubJobInLocalNode",</p>
+<p id="p735881765911"><a name="p735881765911"></a><a name="p735881765911"></a>"progress": ""</p>
+<p id="p1235811173598"><a name="p1235811173598"></a><a name="p1235811173598"></a>}</p>
+<p id="p335841755915"><a name="p335841755915"></a><a name="p335841755915"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p10590055105713"><a name="p10590055105713"></a><a name="p10590055105713"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p1659014554572"><a name="p1659014554572"></a><a name="p1659014554572"></a>检查是否允许本地运行</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def allow_restore_in_local_node(req_id, job_id, sub_job_id):
@@ -2984,10 +4258,33 @@ def allow_restore_in_local_node(req_id, job_id, sub_job_id):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|RestorePrerequisite|"RestorePrerequisite": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py RestorePrerequisite","progress": "tpops/gaussdb/tpops_gaussdb.py RestorePrerequisiteProgress"}},|\open-eBackup\src\AppPlugins\database\applications\conf|恢复前置任务, 主任务执行|
-
+<a name="table1193314301848"></a>
+<table><thead align="left"><tr id="row139338301247"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p593312301844"><a name="p593312301844"></a><a name="p593312301844"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p4933143011410"><a name="p4933143011410"></a><a name="p4933143011410"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p129333301742"><a name="p129333301742"></a><a name="p129333301742"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p149332309417"><a name="p149332309417"></a><a name="p149332309417"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row093320309416"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p89336303411"><a name="p89336303411"></a><a name="p89336303411"></a>RestorePrerequisite</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p54481420516"><a name="p54481420516"></a><a name="p54481420516"></a>"RestorePrerequisite": {</p>
+<p id="p194412142058"><a name="p194412142058"></a><a name="p194412142058"></a>"linux": {</p>
+<p id="p8442141953"><a name="p8442141953"></a><a name="p8442141953"></a>"action": "tpops/gaussdb/tpops_gaussdb.py RestorePrerequisite",</p>
+<p id="p134414141514"><a name="p134414141514"></a><a name="p134414141514"></a>"progress": "tpops/gaussdb/tpops_gaussdb.py RestorePrerequisiteProgress"</p>
+<p id="p144214958"><a name="p144214958"></a><a name="p144214958"></a>}</p>
+<p id="p12442014554"><a name="p12442014554"></a><a name="p12442014554"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p16933163015413"><a name="p16933163015413"></a><a name="p16933163015413"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p77611557519"><a name="p77611557519"></a><a name="p77611557519"></a>恢复前置任务, 主任务执行</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def restore_pre_job(req_id, job_id, sub_id, data):
@@ -3022,10 +4319,33 @@ def restore_pre_job(req_id, job_id, sub_id, data):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|RestoreGenSubJob|"RestoreGenSubJob": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py RestoreGenSubJob","progress": ""}}|\open-eBackup\src\AppPlugins\database\applications\conf|生成恢复所需要完成的子任务，如切换备份介质、指定备份工具、备份等等|
-
+<a name="table518615518168"></a>
+<table><thead align="left"><tr id="row3186125521620"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p1186155515160"><a name="p1186155515160"></a><a name="p1186155515160"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p171861955181619"><a name="p171861955181619"></a><a name="p171861955181619"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p101861255191616"><a name="p101861255191616"></a><a name="p101861255191616"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p81861559168"><a name="p81861559168"></a><a name="p81861559168"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1018655518168"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p4592315141715"><a name="p4592315141715"></a><a name="p4592315141715"></a>RestoreGenSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p12142115416172"><a name="p12142115416172"></a><a name="p12142115416172"></a>"RestoreGenSubJob": {</p>
+<p id="p1614225412175"><a name="p1614225412175"></a><a name="p1614225412175"></a>"linux": {</p>
+<p id="p14142125461717"><a name="p14142125461717"></a><a name="p14142125461717"></a>"action": "tpops/gaussdb/tpops_gaussdb.py RestoreGenSubJob",</p>
+<p id="p214255451718"><a name="p214255451718"></a><a name="p214255451718"></a>"progress": ""</p>
+<p id="p12142155461711"><a name="p12142155461711"></a><a name="p12142155461711"></a>}</p>
+<p id="p1414265410171"><a name="p1414265410171"></a><a name="p1414265410171"></a>}</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p318611550161"><a name="p318611550161"></a><a name="p318611550161"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p1289120407191"><a name="p1289120407191"></a><a name="p1289120407191"></a>生成恢复所需要完成的子任务，如切换备份介质、指定备份工具、备份等等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def restore_gen_sub_job(req_id, job_id, sub_id, json):
@@ -3047,10 +4367,33 @@ def restore_gen_sub_job(req_id, job_id, sub_id, json):
     return True
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|Restore|"Restore": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py Restore","progress": ""}},|\open-eBackup\src\AppPlugins\database\applications\conf|恢复任务|
-
+<a name="table788013263289"></a>
+<table><thead align="left"><tr id="row168811926172813"><th class="cellrowborder" valign="top" width="11.97%" id="mcps1.1.5.1.1"><p id="p13881102611282"><a name="p13881102611282"></a><a name="p13881102611282"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24.09%" id="mcps1.1.5.1.2"><p id="p1188102610286"><a name="p1188102610286"></a><a name="p1188102610286"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="38.940000000000005%" id="mcps1.1.5.1.3"><p id="p1888119269287"><a name="p1888119269287"></a><a name="p1888119269287"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.1.5.1.4"><p id="p98811926102815"><a name="p98811926102815"></a><a name="p98811926102815"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row788192618284"><td class="cellrowborder" valign="top" width="11.97%" headers="mcps1.1.5.1.1 "><p id="p04301412282"><a name="p04301412282"></a><a name="p04301412282"></a>Restore</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.09%" headers="mcps1.1.5.1.2 "><p id="p687205832816"><a name="p687205832816"></a><a name="p687205832816"></a>"Restore": {</p>
+<p id="p178735818281"><a name="p178735818281"></a><a name="p178735818281"></a>"linux": {</p>
+<p id="p187358152814"><a name="p187358152814"></a><a name="p187358152814"></a>"action": "tpops/gaussdb/tpops_gaussdb.py Restore",</p>
+<p id="p108765818281"><a name="p108765818281"></a><a name="p108765818281"></a>"progress": ""</p>
+<p id="p14871158142811"><a name="p14871158142811"></a><a name="p14871158142811"></a>}</p>
+<p id="p78718588284"><a name="p78718588284"></a><a name="p78718588284"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="38.940000000000005%" headers="mcps1.1.5.1.3 "><p id="p0881192619285"><a name="p0881192619285"></a><a name="p0881192619285"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.1.5.1.4 "><p id="p178811226142812"><a name="p178811226142812"></a><a name="p178811226142812"></a>恢复任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def restore(req_id, job_id, sub_id, data):
@@ -3069,10 +4412,33 @@ def restore(req_id, job_id, sub_id, data):
     return ExecuteResultEnum.SUCCESS
 ```
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|RestorePostJob|"RestorePostJob": {"linux": {"action": "tpops/gaussdb/tpops_gaussdb.py RestorePostJob","progress": "tpops/gaussdb/tpops_gaussdb.py RestorePostJobProgress"}},|\open-eBackup\src\AppPlugins\database\applications\conf|恢复后置任务|
-
+<a name="table46911250103019"></a>
+<table><thead align="left"><tr id="row11691195073012"><th class="cellrowborder" valign="top" width="14.87%" id="mcps1.1.5.1.1"><p id="p159725417329"><a name="p159725417329"></a><a name="p159725417329"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="47.25%" id="mcps1.1.5.1.2"><p id="p1797274119329"><a name="p1797274119329"></a><a name="p1797274119329"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="12.540000000000001%" id="mcps1.1.5.1.3"><p id="p109722417326"><a name="p109722417326"></a><a name="p109722417326"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="25.34%" id="mcps1.1.5.1.4"><p id="p8972144114327"><a name="p8972144114327"></a><a name="p8972144114327"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row3691950133012"><td class="cellrowborder" valign="top" width="14.87%" headers="mcps1.1.5.1.1 "><p id="p85571293312"><a name="p85571293312"></a><a name="p85571293312"></a>RestorePostJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="47.25%" headers="mcps1.1.5.1.2 "><p id="p055398173213"><a name="p055398173213"></a><a name="p055398173213"></a>"RestorePostJob": {</p>
+<p id="p755348133211"><a name="p755348133211"></a><a name="p755348133211"></a>"linux": {</p>
+<p id="p8553158103212"><a name="p8553158103212"></a><a name="p8553158103212"></a>"action": "tpops/gaussdb/tpops_gaussdb.py RestorePostJob",</p>
+<p id="p125531084323"><a name="p125531084323"></a><a name="p125531084323"></a>"progress": "tpops/gaussdb/tpops_gaussdb.py RestorePostJobProgress"</p>
+<p id="p175531284327"><a name="p175531284327"></a><a name="p175531284327"></a>}</p>
+<p id="p7553583329"><a name="p7553583329"></a><a name="p7553583329"></a>},</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.540000000000001%" headers="mcps1.1.5.1.3 "><p id="p12591552113215"><a name="p12591552113215"></a><a name="p12591552113215"></a>\open-eBackup\src\AppPlugins\database\applications\conf</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.34%" headers="mcps1.1.5.1.4 "><p id="p36912501301"><a name="p36912501301"></a><a name="p36912501301"></a>恢复后置任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 def restore_post_job(req_id, job_id, sub_id, data):
@@ -3120,50 +4486,221 @@ python代码通过pycharm工具开发
 
 虚拟化插件各目录说明
 
-|目录|说明|
-|--|--|
-|virtualization\src\common\cert_mgr|证书管理，一般不修改。|
-|virtualization\src\common\checkpoint|检查点目录文件管理，一般不修改。|
-|virtualization\src\common\client|RESTAPI客户端，一般不修改。|
-|virtualization\src\common\execute_python|Python执行器，一般不修改。|
-|virtualization\src\common\client|HTTP客户端，一般不修改。|
-|virtualization\src\common\login_host|SSH客户端，一般不修改。|
-|virtualization\src\common\model|请求体基类，一般不修改。|
-|virtualization\src\common\openstorage_api_client|openstorage API 客户端，一般不修改。|
-|virtualization\src\common\sha256|sha256计算工具，一般不修改。|
-|virtualization\src\common\token_mgr|令牌管理，一般不修改。|
-|virtualization\src\common\utils|通用工具类，一般不修改。|
-|virtualization\src\common\uuid|通用唯一标识符生成器，一般不修改|
-|virtualization\src\job_controller\aio_datamover|异步数据迁移，一般不修改|
-|virtualization\src\job_controller\factory|任务工厂，生成不同的任务|
-|virtualization\src\job_controller\io_scheduler|io调度器。|
-|virtualization\src\job_controller\jobs|不同任务的处理流程，主要有备份、恢复、副本删除、即时挂载、副本校验。|
-|virtualization\src\job_controller\manager|任务管理器，主要用于终止任务|
-|virtualization\src\protect_engines|数据保护引擎，不同的应用对应一个专有的引擎|
-|virtualization\src\repository_handlers|存储仓句柄类，目前有Meta仓，Cache仓，data仓|
-|virtualization\src\volume_handlers|卷句柄类，不同的卷对应不同的操作句柄|
-
+<a name="table19792105115015"></a>
+<table><thead align="left"><tr id="row10792454508"><th class="cellrowborder" valign="top" width="49.97%" id="mcps1.1.3.1.1"><p id="p1079214505012"><a name="p1079214505012"></a><a name="p1079214505012"></a>目录</p>
+</th>
+<th class="cellrowborder" valign="top" width="50.029999999999994%" id="mcps1.1.3.1.2"><p id="p147921659501"><a name="p147921659501"></a><a name="p147921659501"></a>说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row97925535011"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p12792145205015"><a name="p12792145205015"></a><a name="p12792145205015"></a>virtualization\src\common\cert_mgr</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p435719502290"><a name="p435719502290"></a><a name="p435719502290"></a>证书管理，一般不修改。</p>
+</td>
+</tr>
+<tr id="row679312517501"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p18522081115"><a name="p18522081115"></a><a name="p18522081115"></a>virtualization\src\common\checkpoint</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p47938512505"><a name="p47938512505"></a><a name="p47938512505"></a>检查点目录文件管理，一般不修改。</p>
+</td>
+</tr>
+<tr id="row1479312555017"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p0396173291316"><a name="p0396173291316"></a><a name="p0396173291316"></a>virtualization\src\common\client</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p77934510501"><a name="p77934510501"></a><a name="p77934510501"></a>RESTAPI客户端，一般不修改。</p>
+</td>
+</tr>
+<tr id="row87936545017"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p15744154171311"><a name="p15744154171311"></a><a name="p15744154171311"></a>virtualization\src\common\execute_python</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p491829154515"><a name="p491829154515"></a><a name="p491829154515"></a>Python执行器，一般不修改。</p>
+</td>
+</tr>
+<tr id="row1869313901"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p12693534016"><a name="p12693534016"></a><a name="p12693534016"></a>virtualization\src\common\client</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p1369317312018"><a name="p1369317312018"></a><a name="p1369317312018"></a>HTTP客户端，一般不修改。</p>
+</td>
+</tr>
+<tr id="row385473306"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p55161238153"><a name="p55161238153"></a><a name="p55161238153"></a>virtualization\src\common\login_host</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p14854183308"><a name="p14854183308"></a><a name="p14854183308"></a>SSH客户端，一般不修改。</p>
+</td>
+</tr>
+<tr id="row9811417017"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p1570343033020"><a name="p1570343033020"></a><a name="p1570343033020"></a>virtualization\src\common\model</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p1085412012"><a name="p1085412012"></a><a name="p1085412012"></a>请求体基类，一般不修改。</p>
+</td>
+</tr>
+<tr id="row116284005"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p61621145015"><a name="p61621145015"></a><a name="p61621145015"></a>virtualization\src\common\openstorage_api_client</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p181629412013"><a name="p181629412013"></a><a name="p181629412013"></a>openstorage API 客户端，一般不修改。</p>
+</td>
+</tr>
+<tr id="row430844402"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p173081741703"><a name="p173081741703"></a><a name="p173081741703"></a>virtualization\src\common\sha256</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p9308104306"><a name="p9308104306"></a><a name="p9308104306"></a>sha256计算工具，一般不修改。</p>
+</td>
+</tr>
+<tr id="row544419415017"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p5444941500"><a name="p5444941500"></a><a name="p5444941500"></a>virtualization\src\common\token_mgr</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p184441541601"><a name="p184441541601"></a><a name="p184441541601"></a>令牌管理，一般不修改。</p>
+</td>
+</tr>
+<tr id="row13696641201"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p179953481121"><a name="p179953481121"></a><a name="p179953481121"></a>virtualization\src\common\utils</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p1995104816219"><a name="p1995104816219"></a><a name="p1995104816219"></a>通用工具类，一般不修改。</p>
+</td>
+</tr>
+<tr id="row9844041308"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p099518483214"><a name="p099518483214"></a><a name="p099518483214"></a>virtualization\src\common\uuid</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p1597816483210"><a name="p1597816483210"></a><a name="p1597816483210"></a>通用唯一标识符生成器，一般不修改</p>
+</td>
+</tr>
+<tr id="row82215215220"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p182441657205211"><a name="p182441657205211"></a><a name="p182441657205211"></a>virtualization\src\job_controller\aio_datamover</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p124412579527"><a name="p124412579527"></a><a name="p124412579527"></a>异步数据迁移，一般不修改</p>
+</td>
+</tr>
+<tr id="row1193811619718"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p112432573524"><a name="p112432573524"></a><a name="p112432573524"></a>virtualization\src\job_controller\factory</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p1724311575524"><a name="p1724311575524"></a><a name="p1724311575524"></a>任务工厂，生成不同的任务</p>
+</td>
+</tr>
+<tr id="row1547015721210"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p2423162613812"><a name="p2423162613812"></a><a name="p2423162613812"></a>virtualization\src\job_controller\io_scheduler</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p469614419019"><a name="p469614419019"></a><a name="p469614419019"></a>io调度器。</p>
+</td>
+</tr>
+<tr id="row136175718125"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p1984434306"><a name="p1984434306"></a><a name="p1984434306"></a>virtualization\src\job_controller\jobs</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p12844349019"><a name="p12844349019"></a><a name="p12844349019"></a>不同任务的处理流程，主要有备份、恢复、副本删除、即时挂载、副本校验。</p>
+</td>
+</tr>
+<tr id="row71393814814"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p61391818486"><a name="p61391818486"></a><a name="p61391818486"></a>virtualization\src\job_controller\manager</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p161398854811"><a name="p161398854811"></a><a name="p161398854811"></a>任务管理器，主要用于终止任务</p>
+</td>
+</tr>
+<tr id="row16168652195112"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p41688526518"><a name="p41688526518"></a><a name="p41688526518"></a>virtualization\src\protect_engines</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p131681352195115"><a name="p131681352195115"></a><a name="p131681352195115"></a>数据保护引擎，不同的应用对应一个专有的引擎</p>
+</td>
+</tr>
+<tr id="row162711625115716"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p1631944115711"><a name="p1631944115711"></a><a name="p1631944115711"></a>virtualization\src\repository_handlers</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p12271825115720"><a name="p12271825115720"></a><a name="p12271825115720"></a>存储仓句柄类，目前有Meta仓，Cache仓，data仓</p>
+</td>
+</tr>
+<tr id="row1921681585911"><td class="cellrowborder" valign="top" width="49.97%" headers="mcps1.1.3.1.1 "><p id="p621691575915"><a name="p621691575915"></a><a name="p621691575915"></a>virtualization\src\volume_handlers</p>
+</td>
+<td class="cellrowborder" valign="top" width="50.029999999999994%" headers="mcps1.1.3.1.2 "><p id="p7216141505918"><a name="p7216141505918"></a><a name="p7216141505918"></a>卷句柄类，不同的卷对应不同的操作句柄</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ### 5.3.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002403722473"></a>
 
 虚拟化插件任务执行流程
 
-|接口名称|参数|接口所在文件|接口作用说明|
-|--|--|--|--|
-|PrerequisiteJob||src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h|执行前置任务，例如打快照等|
-|GenerateSubJob||src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h|生成子任务，每个卷对应一个子任务|
-|ExecuteSubJob||src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h|执行子任务，进行备份|
-|PostJob||src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.hsrc\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h|执行后置任务，清理残留|
-
+<a name="table8400141319110"></a>
+<table><thead align="left"><tr id="row84017139110"><th class="cellrowborder" valign="top" width="19.99%" id="mcps1.1.5.1.1"><p id="p3401213617"><a name="p3401213617"></a><a name="p3401213617"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.27%" id="mcps1.1.5.1.2"><p id="p184011613812"><a name="p184011613812"></a><a name="p184011613812"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="33.43%" id="mcps1.1.5.1.3"><p id="p040171313115"><a name="p040171313115"></a><a name="p040171313115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="36.309999999999995%" id="mcps1.1.5.1.4"><p id="p64013131210"><a name="p64013131210"></a><a name="p64013131210"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row250812447297"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p395068122010"><a name="p395068122010"></a><a name="p395068122010"></a>PrerequisiteJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.27%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="33.43%" headers="mcps1.1.5.1.3 "><p id="p13496940123416"><a name="p13496940123416"></a><a name="p13496940123416"></a>src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.h</p>
+<p id="p119714503416"><a name="p119714503416"></a><a name="p119714503416"></a>src\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h</p>
+<p id="p8224194113513"><a name="p8224194113513"></a><a name="p8224194113513"></a>src\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.h</p>
+<p id="p121110161354"><a name="p121110161354"></a><a name="p121110161354"></a>src\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.h</p>
+<p id="p1948015288351"><a name="p1948015288351"></a><a name="p1948015288351"></a>src\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.309999999999995%" headers="mcps1.1.5.1.4 "><p id="p185081444132913"><a name="p185081444132913"></a><a name="p185081444132913"></a>执行前置任务，例如打快照等</p>
+</td>
+</tr>
+<tr id="row893394718293"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p21414269209"><a name="p21414269209"></a><a name="p21414269209"></a>GenerateSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.27%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="33.43%" headers="mcps1.1.5.1.3 "><p id="p498520401355"><a name="p498520401355"></a><a name="p498520401355"></a>src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.h</p>
+<p id="p09851740113511"><a name="p09851740113511"></a><a name="p09851740113511"></a>src\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h</p>
+<p id="p1098510402353"><a name="p1098510402353"></a><a name="p1098510402353"></a>src\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.h</p>
+<p id="p7985104012356"><a name="p7985104012356"></a><a name="p7985104012356"></a>src\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.h</p>
+<p id="p298564093513"><a name="p298564093513"></a><a name="p298564093513"></a>src\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.309999999999995%" headers="mcps1.1.5.1.4 "><p id="p693374710291"><a name="p693374710291"></a><a name="p693374710291"></a>生成子任务，每个卷对应一个子任务</p>
+</td>
+</tr>
+<tr id="row36043893013"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p131637297203"><a name="p131637297203"></a><a name="p131637297203"></a>ExecuteSubJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.27%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="33.43%" headers="mcps1.1.5.1.3 "><p id="p102151046113518"><a name="p102151046113518"></a><a name="p102151046113518"></a>src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.h</p>
+<p id="p4215204614358"><a name="p4215204614358"></a><a name="p4215204614358"></a>src\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h</p>
+<p id="p1521584618353"><a name="p1521584618353"></a><a name="p1521584618353"></a>src\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.h</p>
+<p id="p7215154614351"><a name="p7215154614351"></a><a name="p7215154614351"></a>src\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.h</p>
+<p id="p13215246143517"><a name="p13215246143517"></a><a name="p13215246143517"></a>src\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.309999999999995%" headers="mcps1.1.5.1.4 "><p id="p96041383309"><a name="p96041383309"></a><a name="p96041383309"></a>执行子任务，进行备份</p>
+</td>
+</tr>
+<tr id="row74837106307"><td class="cellrowborder" valign="top" width="19.99%" headers="mcps1.1.5.1.1 "><p id="p94044322204"><a name="p94044322204"></a><a name="p94044322204"></a>PostJob</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.27%" headers="mcps1.1.5.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="33.43%" headers="mcps1.1.5.1.3 "><p id="p3131151183515"><a name="p3131151183515"></a><a name="p3131151183515"></a>src\AppPlugins\virtualization\src\job_controller\jobs\backup\BackupJob.h</p>
+<p id="p2013115163520"><a name="p2013115163520"></a><a name="p2013115163520"></a>src\AppPlugins\virtualization\src\job_controller\jobs\restore\RestoreJob.h</p>
+<p id="p14131951163518"><a name="p14131951163518"></a><a name="p14131951163518"></a>src\AppPlugins\virtualization\src\job_controller\jobs\delcopy\DelCopyJob.h</p>
+<p id="p1313118518356"><a name="p1313118518356"></a><a name="p1313118518356"></a>src\AppPlugins\virtualization\src\job_controller\jobs\livemount\LivemountJob.h</p>
+<p id="p413116511352"><a name="p413116511352"></a><a name="p413116511352"></a>src\AppPlugins\virtualization\src\job_controller\jobs\verify\VerifyJob.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.309999999999995%" headers="mcps1.1.5.1.4 "><p id="p1448314102301"><a name="p1448314102301"></a><a name="p1448314102301"></a>执行后置任务，清理残留</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 任务流程会根据任务类型创建不同的应用引擎并调用相应的引擎接口
 
 5.3.2.1 资源接入
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|ListApplicationResource|std::vector<ApplicationResource>& returnValueconst ApplicationEnvironment& appEnvconst Application& applicationconst ApplicationResource& parentResource|returnValue：[OUT] 资源列表appEnv：[IN] 受保护对象所在环境application：[IN] 受保护对象信息parentResource：[IN] 父资源信息||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|资源扫描老版（同步，已停止使用）|
-
+<a name="table132051429616"></a>
+<table><thead align="left"><tr id="row52055293116"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1920520299119"><a name="p1920520299119"></a><a name="p1920520299119"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p9205192911118"><a name="p9205192911118"></a><a name="p9205192911118"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1420532916115"><a name="p1420532916115"></a><a name="p1420532916115"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p152061629512"><a name="p152061629512"></a><a name="p152061629512"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p420614296112"><a name="p420614296112"></a><a name="p420614296112"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p72062297117"><a name="p72062297117"></a><a name="p72062297117"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row6206729714"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p820692912115"><a name="p820692912115"></a><a name="p820692912115"></a>ListApplicationResource</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p132060291719"><a name="p132060291719"></a><a name="p132060291719"></a>std::vector&lt;ApplicationResource&gt;&amp; returnValue</p>
+<p id="p920642910114"><a name="p920642910114"></a><a name="p920642910114"></a>const ApplicationEnvironment&amp; appEnv</p>
+<p id="p1020612294120"><a name="p1020612294120"></a><a name="p1020612294120"></a>const Application&amp; application</p>
+<p id="p6206929915"><a name="p6206929915"></a><a name="p6206929915"></a>const ApplicationResource&amp; parentResource</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p820692910112"><a name="p820692910112"></a><a name="p820692910112"></a>returnValue：[OUT] 资源列表</p>
+<p id="p120616291612"><a name="p120616291612"></a><a name="p120616291612"></a>appEnv：[IN] 受保护对象所在环境</p>
+<p id="p120620291015"><a name="p120620291015"></a><a name="p120620291015"></a>application：[IN] 受保护对象信息</p>
+<p id="p192061291916"><a name="p192061291916"></a><a name="p192061291916"></a>parentResource：[IN] 父资源信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p192061729616"><a name="p192061729616"></a><a name="p192061729616"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p14206729414"><a name="p14206729414"></a><a name="p14206729414"></a>资源扫描老版（同步，已停止使用）</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::ListApplicationResource(std::vector<ApplicationResource>& returnValue,
@@ -3173,10 +4710,37 @@ void CNwareProtectEngine::ListApplicationResource(std::vector<ApplicationResourc
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|ListApplicationResourceV2|ResourceResultByPage &pageconst ListResourceRequest &request|page：[OUT]分页结果request：[IN]资源扫描请求||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|资源扫描新版（异步）|
-
+<a name="table1316812283217"></a>
+<table><thead align="left"><tr id="row1116820285219"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1216815287210"><a name="p1216815287210"></a><a name="p1216815287210"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p3169192812216"><a name="p3169192812216"></a><a name="p3169192812216"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p18169142819216"><a name="p18169142819216"></a><a name="p18169142819216"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p191691281528"><a name="p191691281528"></a><a name="p191691281528"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p91691928525"><a name="p91691928525"></a><a name="p91691928525"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1716992810212"><a name="p1716992810212"></a><a name="p1716992810212"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row17169172811210"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p16169162811219"><a name="p16169162811219"></a><a name="p16169162811219"></a>ListApplicationResourceV2</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p616942817216"><a name="p616942817216"></a><a name="p616942817216"></a>ResourceResultByPage &amp;page</p>
+<p id="p81699286216"><a name="p81699286216"></a><a name="p81699286216"></a>const ListResourceRequest &amp;request</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p121695285217"><a name="p121695285217"></a><a name="p121695285217"></a>page：[OUT]分页结果</p>
+<p id="p17169122810215"><a name="p17169122810215"></a><a name="p17169122810215"></a>request：[IN]资源扫描请求</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p18169112814220"><a name="p18169112814220"></a><a name="p18169112814220"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p181695285217"><a name="p181695285217"></a><a name="p181695285217"></a>资源扫描新版（异步）</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::ListApplicationResourceV2(ResourceResultByPage& page, const ListResourceRequest& request)
@@ -3208,10 +4772,37 @@ void CNwareProtectEngine::ListApplicationResourceV2(ResourceResultByPage& page, 
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DiscoverHostCluster|ApplicationEnvironment& returnEnvconst ApplicationEnvironment& appEnv|returnEnv：[OUT] 远程主机列表,不存在时应用程序列表为空appEnv：[IN] 作为群集成员的应用程序环境信息||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|查询主机集群信息|
-
+<a name="table64361271317"></a>
+<table><thead align="left"><tr id="row18436192716312"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p9436727032"><a name="p9436727032"></a><a name="p9436727032"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p12436152714314"><a name="p12436152714314"></a><a name="p12436152714314"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p19436122717319"><a name="p19436122717319"></a><a name="p19436122717319"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p54362278312"><a name="p54362278312"></a><a name="p54362278312"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p114369272311"><a name="p114369272311"></a><a name="p114369272311"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p743617271232"><a name="p743617271232"></a><a name="p743617271232"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row54361327532"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1436627234"><a name="p1436627234"></a><a name="p1436627234"></a>DiscoverHostCluster</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p043622714310"><a name="p043622714310"></a><a name="p043622714310"></a>ApplicationEnvironment&amp; returnEnv</p>
+<p id="p243632710310"><a name="p243632710310"></a><a name="p243632710310"></a>const ApplicationEnvironment&amp; appEnv</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p843672713312"><a name="p843672713312"></a><a name="p843672713312"></a>returnEnv：[OUT] 远程主机列表,不存在时应用程序列表为空</p>
+<p id="p443632711317"><a name="p443632711317"></a><a name="p443632711317"></a>appEnv：[IN] 作为群集成员的应用程序环境信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p124366273313"><a name="p124366273313"></a><a name="p124366273313"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1543619271333"><a name="p1543619271333"></a><a name="p1543619271333"></a>查询主机集群信息</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::DiscoverHostCluster(ApplicationEnvironment& returnEnv,
@@ -3221,10 +4812,39 @@ void CNwareProtectEngine::DiscoverHostCluster(ApplicationEnvironment& returnEnv,
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DiscoverAppCluster|ApplicationEnvironment& returnEnvconst ApplicationEnvironment& appEnvconst Application& application|returnEnv：[OUT] 远程主机列表,不存在时应用程序列表为空appEnv：[IN] 作为群集成员的应用程序环境信息application：[IN] 应用信息||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|查询应用集群信息|
-
+<a name="table165983527011"></a>
+<table><thead align="left"><tr id="row13944592016"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p12281313415"><a name="p12281313415"></a><a name="p12281313415"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p132291513313"><a name="p132291513313"></a><a name="p132291513313"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p2022911132015"><a name="p2022911132015"></a><a name="p2022911132015"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p32297134119"><a name="p32297134119"></a><a name="p32297134119"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p722912138116"><a name="p722912138116"></a><a name="p722912138116"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p152290130116"><a name="p152290130116"></a><a name="p152290130116"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row9603652106"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p76038521501"><a name="p76038521501"></a><a name="p76038521501"></a>DiscoverAppCluster</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1960320521701"><a name="p1960320521701"></a><a name="p1960320521701"></a>ApplicationEnvironment&amp; returnEnv</p>
+<p id="p186036525015"><a name="p186036525015"></a><a name="p186036525015"></a>const ApplicationEnvironment&amp; appEnv</p>
+<p id="p2603452906"><a name="p2603452906"></a><a name="p2603452906"></a>const Application&amp; application</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p160445216010"><a name="p160445216010"></a><a name="p160445216010"></a>returnEnv：[OUT] 远程主机列表,不存在时应用程序列表为空</p>
+<p id="p3604952300"><a name="p3604952300"></a><a name="p3604952300"></a>appEnv：[IN] 作为群集成员的应用程序环境信息</p>
+<p id="p46042529016"><a name="p46042529016"></a><a name="p46042529016"></a>application：[IN] 应用信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p156049523010"><a name="p156049523010"></a><a name="p156049523010"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p96042529019"><a name="p96042529019"></a><a name="p96042529019"></a>查询应用集群信息</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::DiscoverAppCluster(ApplicationEnvironment& returnEnv,
@@ -3266,10 +4886,37 @@ void CNwareProtectEngine::DiscoverAppCluster(ApplicationEnvironment& returnEnv,
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DiscoverApplications|std::vector<Application>& returnValueconst std::string& appType|returnValue：[OUT]应用列表appType：[IN] 应用的类型||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|应用发现|
-
+<a name="table1228453413512"></a>
+<table><thead align="left"><tr id="row72847341359"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p102845345513"><a name="p102845345513"></a><a name="p102845345513"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p72847346510"><a name="p72847346510"></a><a name="p72847346510"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1028433419519"><a name="p1028433419519"></a><a name="p1028433419519"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p6284934756"><a name="p6284934756"></a><a name="p6284934756"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p528423411514"><a name="p528423411514"></a><a name="p528423411514"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p162841434754"><a name="p162841434754"></a><a name="p162841434754"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row14284234156"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p158914431653"><a name="p158914431653"></a><a name="p158914431653"></a>DiscoverApplications</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p108994318517"><a name="p108994318517"></a><a name="p108994318517"></a>std::vector&lt;Application&gt;&amp; returnValue</p>
+<p id="p178934314511"><a name="p178934314511"></a><a name="p178934314511"></a>const std::string&amp; appType</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p089154313511"><a name="p089154313511"></a><a name="p089154313511"></a>returnValue：[OUT]应用列表</p>
+<p id="p489443156"><a name="p489443156"></a><a name="p489443156"></a>appType：[IN] 应用的类型</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p178912431353"><a name="p178912431353"></a><a name="p178912431353"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1989174318517"><a name="p1989174318517"></a><a name="p1989174318517"></a>应用发现</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::DiscoverApplications(std::vector<Application>& returnValue, const std::string& appType)
@@ -3278,10 +4925,39 @@ void CNwareProtectEngine::DiscoverApplications(std::vector<Application>& returnV
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckApplication|ActionResult& returnValueconst ApplicationEnvironment& appEnvconst Application& application|returnValue：[OUT] 0 成功，其他失败appEnv：[IN] 受保护对象所在环境application：[IN] 受保护对象信息||src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|连通性校验|
-
+<a name="table16815653156"></a>
+<table><thead align="left"><tr id="row2081511531052"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p10815155316515"><a name="p10815155316515"></a><a name="p10815155316515"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p081514538514"><a name="p081514538514"></a><a name="p081514538514"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1581517531516"><a name="p1581517531516"></a><a name="p1581517531516"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p881585311515"><a name="p881585311515"></a><a name="p881585311515"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p18152534512"><a name="p18152534512"></a><a name="p18152534512"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1381513531959"><a name="p1381513531959"></a><a name="p1381513531959"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row18151153156"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p08854595514"><a name="p08854595514"></a><a name="p08854595514"></a>CheckApplication</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p168856591055"><a name="p168856591055"></a><a name="p168856591055"></a>ActionResult&amp; returnValue</p>
+<p id="p1088511594510"><a name="p1088511594510"></a><a name="p1088511594510"></a>const ApplicationEnvironment&amp; appEnv</p>
+<p id="p128851859251"><a name="p128851859251"></a><a name="p128851859251"></a>const Application&amp; application</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p288525919512"><a name="p288525919512"></a><a name="p288525919512"></a>returnValue：[OUT] 0 成功，其他失败</p>
+<p id="p6885859257"><a name="p6885859257"></a><a name="p6885859257"></a>appEnv：[IN] 受保护对象所在环境</p>
+<p id="p1188525916511"><a name="p1188525916511"></a><a name="p1188525916511"></a>application：[IN] 受保护对象信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p3885459359"><a name="p3885459359"></a><a name="p3885459359"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p88851593513"><a name="p88851593513"></a><a name="p88851593513"></a>连通性校验</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 void CNwareProtectEngine::CheckApplication(ActionResult &returnValue, const ApplicationEnvironment &appEnv,
@@ -3333,10 +5009,38 @@ void CNwareProtectEngine::CheckApplication(ActionResult &returnValue, const Appl
 
 5.3.2.2 备份
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowBackupInLocalNode|const AppProtect::BackupJob &jobint32_t &errorCode|job：[IN]主任务参数errorCode：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行当前备份任务|
-
+<a name="table33772443917"></a>
+<table><thead align="left"><tr id="row1937784418919"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p53771447910"><a name="p53771447910"></a><a name="p53771447910"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p11377544099"><a name="p11377544099"></a><a name="p11377544099"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p33771844096"><a name="p33771844096"></a><a name="p33771844096"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p123774441397"><a name="p123774441397"></a><a name="p123774441397"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p1237704420915"><a name="p1237704420915"></a><a name="p1237704420915"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1537734419912"><a name="p1537734419912"></a><a name="p1537734419912"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row123779446913"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p937717441595"><a name="p937717441595"></a><a name="p937717441595"></a>AllowBackupInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p18378044292"><a name="p18378044292"></a><a name="p18378044292"></a>const AppProtect::BackupJob &amp;job</p>
+<p id="p1378644193"><a name="p1378644193"></a><a name="p1378644193"></a>int32_t &amp;errorCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p193785445914"><a name="p193785445914"></a><a name="p193785445914"></a>job：[IN]主任务参数</p>
+<p id="p337815441915"><a name="p337815441915"></a><a name="p337815441915"></a>errorCode：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p13781441596"><a name="p13781441596"></a><a name="p13781441596"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p637819441197"><a name="p637819441197"></a><a name="p637819441197"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1837834414914"><a name="p1837834414914"></a><a name="p1837834414914"></a>节点是否可执行当前备份任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::AllowBackupInLocalNode(const AppProtect::BackupJob &job, int32_t &errorCode)
@@ -3345,10 +5049,39 @@ int32_t CNwareProtectEngine::AllowBackupInLocalNode(const AppProtect::BackupJob 
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowBackupSubJobInLocalNode|const AppProtect::BackupJob& jobconst AppProtect::SubJob& subJob int32_t &errorCode|job：[IN]主任务参数subJob：[IN]子任务参数errorCode：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行当前备份子任务|
-
+<a name="table165376401481"></a>
+<table><thead align="left"><tr id="row1053844010811"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p753814407810"><a name="p753814407810"></a><a name="p753814407810"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p2053812401685"><a name="p2053812401685"></a><a name="p2053812401685"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1653812401985"><a name="p1653812401985"></a><a name="p1653812401985"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p17538340687"><a name="p17538340687"></a><a name="p17538340687"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p953816401288"><a name="p953816401288"></a><a name="p953816401288"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p13538154016817"><a name="p13538154016817"></a><a name="p13538154016817"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row175915251891"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p357103020919"><a name="p357103020919"></a><a name="p357103020919"></a>AllowBackupSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p10571301913"><a name="p10571301913"></a><a name="p10571301913"></a>const AppProtect::BackupJob&amp; job</p>
+<p id="p17579301695"><a name="p17579301695"></a><a name="p17579301695"></a>const AppProtect::SubJob&amp; subJob int32_t &amp;errorCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p957030497"><a name="p957030497"></a><a name="p957030497"></a>job：[IN]主任务参数</p>
+<p id="p1857113013910"><a name="p1857113013910"></a><a name="p1857113013910"></a>subJob：[IN]子任务参数</p>
+<p id="p1757930197"><a name="p1757930197"></a><a name="p1757930197"></a>errorCode：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1557930497"><a name="p1557930497"></a><a name="p1557930497"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1557173017915"><a name="p1557173017915"></a><a name="p1557173017915"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1257133010917"><a name="p1257133010917"></a><a name="p1257133010917"></a>节点是否可执行当前备份子任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::AllowBackupSubJobInLocalNode(const AppProtect::BackupJob &job,
@@ -3380,10 +5113,37 @@ int32_t CNwareProtectEngine::AllowBackupSubJobInLocalNode(const AppProtect::Back
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckBackupJobType|const JobTypeParam &jobTypeParambool &checkRet|jobTypeParam：[IN]任务参数，快照信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|检查备份类型|
-
+<a name="table1364511182126"></a>
+<table><thead align="left"><tr id="row1464591851213"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p364561861212"><a name="p364561861212"></a><a name="p364561861212"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p18645101814127"><a name="p18645101814127"></a><a name="p18645101814127"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p12645171831211"><a name="p12645171831211"></a><a name="p12645171831211"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p764518187123"><a name="p764518187123"></a><a name="p764518187123"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p15645201819127"><a name="p15645201819127"></a><a name="p15645201819127"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p364513185127"><a name="p364513185127"></a><a name="p364513185127"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2645618101213"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1847034416128"><a name="p1847034416128"></a><a name="p1847034416128"></a>CheckBackupJobType</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p10470164415120"><a name="p10470164415120"></a><a name="p10470164415120"></a>const JobTypeParam &amp;jobTypeParam</p>
+<p id="p8470144416129"><a name="p8470144416129"></a><a name="p8470144416129"></a>bool &amp;checkRet</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p13470144171219"><a name="p13470144171219"></a><a name="p13470144171219"></a>jobTypeParam：[IN]任务参数，快照信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p14470184412123"><a name="p14470184412123"></a><a name="p14470184412123"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p0470134420120"><a name="p0470134420120"></a><a name="p0470134420120"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p64701644131213"><a name="p64701644131213"></a><a name="p64701644131213"></a>检查备份类型</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CheckBackupJobType(const JobTypeParam &jobTypeParam, bool &checkRet)
@@ -3417,10 +5177,34 @@ int32_t CNwareProtectEngine::CheckBackupJobType(const JobTypeParam &jobTypeParam
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckBeforeBackup|||0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|备份前检查|
-
+<a name="table3597125218719"></a>
+<table><thead align="left"><tr id="row155973523718"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p175970521273"><a name="p175970521273"></a><a name="p175970521273"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p5597125212715"><a name="p5597125212715"></a><a name="p5597125212715"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p195971652779"><a name="p195971652779"></a><a name="p195971652779"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p459715219710"><a name="p459715219710"></a><a name="p459715219710"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p1359712521879"><a name="p1359712521879"></a><a name="p1359712521879"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p165978521473"><a name="p165978521473"></a><a name="p165978521473"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row185972529710"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1525340688"><a name="p1525340688"></a><a name="p1525340688"></a>CheckBeforeBackup</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p20253601188"><a name="p20253601188"></a><a name="p20253601188"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p62531701482"><a name="p62531701482"></a><a name="p62531701482"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p22531103812"><a name="p22531103812"></a><a name="p22531103812"></a>备份前检查</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CheckBeforeBackup()
@@ -3462,10 +5246,38 @@ int32_t CNwareProtectEngine::CheckBeforeBackup()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CreateSnapshot|SnapshotInfo& snapshotstd::string& errCode|snapshot：[OUT]产生的快照信息errCode: 错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|创建生产端快照|
-
+<a name="table1895612311515"></a>
+<table><thead align="left"><tr id="row1995618381519"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p5956935151"><a name="p5956935151"></a><a name="p5956935151"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p2095613121518"><a name="p2095613121518"></a><a name="p2095613121518"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p14957337158"><a name="p14957337158"></a><a name="p14957337158"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p19571237153"><a name="p19571237153"></a><a name="p19571237153"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p995716319158"><a name="p995716319158"></a><a name="p995716319158"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p12957433156"><a name="p12957433156"></a><a name="p12957433156"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row139577318151"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p7780596159"><a name="p7780596159"></a><a name="p7780596159"></a>CreateSnapshot</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p578059181518"><a name="p578059181518"></a><a name="p578059181518"></a>SnapshotInfo&amp; snapshot</p>
+<p id="p978079141517"><a name="p978079141517"></a><a name="p978079141517"></a>std::string&amp; errCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1078015916155"><a name="p1078015916155"></a><a name="p1078015916155"></a>snapshot：[OUT]产生的快照信息</p>
+<p id="p147804920156"><a name="p147804920156"></a><a name="p147804920156"></a>errCode: 错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p17808913156"><a name="p17808913156"></a><a name="p17808913156"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p167802917156"><a name="p167802917156"></a><a name="p167802917156"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p137804901514"><a name="p137804901514"></a><a name="p137804901514"></a>创建生产端快照</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CreateSnapshot(SnapshotInfo &snapshot, std::string &errCode)
@@ -3508,10 +5320,36 @@ int32_t CNwareProtectEngine::CreateSnapshot(SnapshotInfo &snapshot, std::string 
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DeleteSnapshot|const SnapshotInfo& snapshot|snapshot：[IN]要删除的快照信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|刪除生产端快照|
-
+<a name="table597612341517"></a>
+<table><thead align="left"><tr id="row1897762331517"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p397722314158"><a name="p397722314158"></a><a name="p397722314158"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1597752311510"><a name="p1597752311510"></a><a name="p1597752311510"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p7977202312152"><a name="p7977202312152"></a><a name="p7977202312152"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p179772232157"><a name="p179772232157"></a><a name="p179772232157"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p199772023191518"><a name="p199772023191518"></a><a name="p199772023191518"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p8977122310157"><a name="p8977122310157"></a><a name="p8977122310157"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row12977423111518"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p9821103718153"><a name="p9821103718153"></a><a name="p9821103718153"></a>DeleteSnapshot</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p18821183712151"><a name="p18821183712151"></a><a name="p18821183712151"></a>const SnapshotInfo&amp; snapshot</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p5821133781519"><a name="p5821133781519"></a><a name="p5821133781519"></a>snapshot：[IN]要删除的快照信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p17821103710159"><a name="p17821103710159"></a><a name="p17821103710159"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1982193717152"><a name="p1982193717152"></a><a name="p1982193717152"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p208211037171516"><a name="p208211037171516"></a><a name="p208211037171516"></a>刪除生产端快照</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::DeleteSnapshot(const SnapshotInfo &snapshot)
@@ -3553,10 +5391,36 @@ int32_t CNwareProtectEngine::DeleteSnapshot(const SnapshotInfo &snapshot)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|QuerySnapshotExists|SnapshotInfo& snapshot|snapshot：[IN]要查询的快照|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|查询虚拟机快照|
-
+<a name="table1640149124312"></a>
+<table><thead align="left"><tr id="row24119911437"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p641495431"><a name="p641495431"></a><a name="p641495431"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p15411097439"><a name="p15411097439"></a><a name="p15411097439"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p174120984311"><a name="p174120984311"></a><a name="p174120984311"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p18414914314"><a name="p18414914314"></a><a name="p18414914314"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p1441993435"><a name="p1441993435"></a><a name="p1441993435"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p641179104315"><a name="p641179104315"></a><a name="p641179104315"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2411297438"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p13242612194317"><a name="p13242612194317"></a><a name="p13242612194317"></a>QuerySnapshotExists</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p3242161215435"><a name="p3242161215435"></a><a name="p3242161215435"></a>SnapshotInfo&amp; snapshot</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p024221224319"><a name="p024221224319"></a><a name="p024221224319"></a>snapshot：[IN]要查询的快照</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p17242112124312"><a name="p17242112124312"></a><a name="p17242112124312"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p182421612184315"><a name="p182421612184315"></a><a name="p182421612184315"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p924314125432"><a name="p924314125432"></a><a name="p924314125432"></a>查询虚拟机快照</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::QuerySnapshotExists(SnapshotInfo &snapshot)
@@ -3582,10 +5446,36 @@ int32_t CNwareProtectEngine::QuerySnapshotExists(SnapshotInfo &snapshot)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetMachineMetadata|VMInfo& vmInfo|vmInfo：[OUT]虚拟机元数据信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|获取虚拟机的元数据|
-
+<a name="table599616493188"></a>
+<table><thead align="left"><tr id="row599634901812"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p189960491185"><a name="p189960491185"></a><a name="p189960491185"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p29966492181"><a name="p29966492181"></a><a name="p29966492181"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1399619497182"><a name="p1399619497182"></a><a name="p1399619497182"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p159965499184"><a name="p159965499184"></a><a name="p159965499184"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p12996184911818"><a name="p12996184911818"></a><a name="p12996184911818"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p49961249151820"><a name="p49961249151820"></a><a name="p49961249151820"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row799604911814"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p12643155761812"><a name="p12643155761812"></a><a name="p12643155761812"></a>GetMachineMetadata</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p46431657171811"><a name="p46431657171811"></a><a name="p46431657171811"></a>VMInfo&amp; vmInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p86431857161813"><a name="p86431857161813"></a><a name="p86431857161813"></a>vmInfo：[OUT]虚拟机元数据信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p664316577189"><a name="p664316577189"></a><a name="p664316577189"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1664325721812"><a name="p1664325721812"></a><a name="p1664325721812"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p3643357191810"><a name="p3643357191810"></a><a name="p3643357191810"></a>获取虚拟机的元数据</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::GetMachineMetadata(VMInfo &vmInfo)
@@ -3605,10 +5495,37 @@ int32_t CNwareProtectEngine::GetMachineMetadata(VMInfo &vmInfo)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetVolumesMetadata|const VMInfo &vmInfo                                       std::unordered_map<std::string, std::string>& volsMetadata|vmInfo：[IN]所属虚拟机的信息volsMetadata：[OUT]卷的元数据信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|获取卷的元数据（目前不在使用，虚拟机元数据已包含卷信息）|
-
+<a name="table1366710538194"></a>
+<table><thead align="left"><tr id="row1166745371917"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1566755319194"><a name="p1566755319194"></a><a name="p1566755319194"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p366714539196"><a name="p366714539196"></a><a name="p366714539196"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p8667105321911"><a name="p8667105321911"></a><a name="p8667105321911"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p56671153191919"><a name="p56671153191919"></a><a name="p56671153191919"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p36686538198"><a name="p36686538198"></a><a name="p36686538198"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p16681453151913"><a name="p16681453151913"></a><a name="p16681453151913"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1866875312192"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1384517602014"><a name="p1384517602014"></a><a name="p1384517602014"></a>GetVolumesMetadata</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1484517620204"><a name="p1484517620204"></a><a name="p1484517620204"></a>const VMInfo &amp;vmInfo                                       std::unordered_map&lt;std::string, std::string&gt;&amp; volsMetadata</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p10846186182016"><a name="p10846186182016"></a><a name="p10846186182016"></a>vmInfo：[IN]所属虚拟机的信息</p>
+<p id="p784610622017"><a name="p784610622017"></a><a name="p784610622017"></a>volsMetadata：[OUT]卷的元数据信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p2846126112010"><a name="p2846126112010"></a><a name="p2846126112010"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p184656172013"><a name="p184656172013"></a><a name="p184656172013"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p108466672016"><a name="p108466672016"></a><a name="p108466672016"></a>获取卷的元数据（目前不在使用，虚拟机元数据已包含卷信息）</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::GetVolumesMetadata(const VMInfo &vmInfo,
@@ -3618,10 +5535,38 @@ int32_t CNwareProtectEngine::GetVolumesMetadata(const VMInfo &vmInfo,
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetVolumeHandler|const VolInfo& volInfostd::shared_ptr<VolumeHandler>&volHandler|volInfo：[IN]卷信息volHandler：[OUT]卷处理句柄|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|获取卷的处理句柄|
-
+<a name="table1875617274412"></a>
+<table><thead align="left"><tr id="row207563218449"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p4756182104414"><a name="p4756182104414"></a><a name="p4756182104414"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1975616244416"><a name="p1975616244416"></a><a name="p1975616244416"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p147561427449"><a name="p147561427449"></a><a name="p147561427449"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p1975611254415"><a name="p1975611254415"></a><a name="p1975611254415"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p127561213448"><a name="p127561213448"></a><a name="p127561213448"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p11756624443"><a name="p11756624443"></a><a name="p11756624443"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2075642134417"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1775458444"><a name="p1775458444"></a><a name="p1775458444"></a>GetVolumeHandler</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p4775059442"><a name="p4775059442"></a><a name="p4775059442"></a>const VolInfo&amp; volInfo</p>
+<p id="p27751851441"><a name="p27751851441"></a><a name="p27751851441"></a>std::shared_ptr&lt;VolumeHandler&gt;&amp;volHandler</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p67754544414"><a name="p67754544414"></a><a name="p67754544414"></a>volInfo：[IN]卷信息</p>
+<p id="p17755574416"><a name="p17755574416"></a><a name="p17755574416"></a>volHandler：[OUT]卷处理句柄</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p147752584418"><a name="p147752584418"></a><a name="p147752584418"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p47754544413"><a name="p47754544413"></a><a name="p47754544413"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p47751554447"><a name="p47751554447"></a><a name="p47751554447"></a>获取卷的处理句柄</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::GetVolumeHandler(const VolInfo &volInfo, std::shared_ptr<VolumeHandler> &volHandler)
@@ -3638,10 +5583,38 @@ int32_t CNwareProtectEngine::GetVolumeHandler(const VolInfo &volInfo, std::share
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetSnapshotsOfVolume|const VolInfo& volInfostd::vector<VolSnapInfo>& snapList|volInfo：[IN]卷信息snapList：[OUT]返回匹配的快照列表|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|获取指定卷之前创建的所有快照|
-
+<a name="table823410553440"></a>
+<table><thead align="left"><tr id="row02356552447"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p9235155515441"><a name="p9235155515441"></a><a name="p9235155515441"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p2235855104413"><a name="p2235855104413"></a><a name="p2235855104413"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1523585511449"><a name="p1523585511449"></a><a name="p1523585511449"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p623515551442"><a name="p623515551442"></a><a name="p623515551442"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p023519556445"><a name="p023519556445"></a><a name="p023519556445"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p5235125520449"><a name="p5235125520449"></a><a name="p5235125520449"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row723511551449"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1392715824418"><a name="p1392715824418"></a><a name="p1392715824418"></a>GetSnapshotsOfVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p18927135817440"><a name="p18927135817440"></a><a name="p18927135817440"></a>const VolInfo&amp; volInfo</p>
+<p id="p2927185854414"><a name="p2927185854414"></a><a name="p2927185854414"></a>std::vector&lt;VolSnapInfo&gt;&amp; snapList</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p092775812446"><a name="p092775812446"></a><a name="p092775812446"></a>volInfo：[IN]卷信息</p>
+<p id="p2927175819441"><a name="p2927175819441"></a><a name="p2927175819441"></a>snapList：[OUT]返回匹配的快照列表</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p199279587441"><a name="p199279587441"></a><a name="p199279587441"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p19927155818447"><a name="p19927155818447"></a><a name="p19927155818447"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p3928358204418"><a name="p3928358204418"></a><a name="p3928358204418"></a>获取指定卷之前创建的所有快照</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::GetSnapshotsOfVolume(const VolInfo &volInfo, std::vector<VolSnapInfo> &snapList)
@@ -3670,10 +5643,38 @@ int32_t CNwareProtectEngine::GetSnapshotsOfVolume(const VolInfo &volInfo, std::v
 
 5.3.2.3 恢复
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowRestoreInLocalNode|const AppProtect::RestoreJob &jobint32_t &errorCode|job：[IN]主任务参数errorCode：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行当前恢复任务|
-
+<a name="table587618235249"></a>
+<table><thead align="left"><tr id="row98771723142411"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p987732312244"><a name="p987732312244"></a><a name="p987732312244"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p8877122312413"><a name="p8877122312413"></a><a name="p8877122312413"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p48771523112411"><a name="p48771523112411"></a><a name="p48771523112411"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p1587742314245"><a name="p1587742314245"></a><a name="p1587742314245"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p787718232242"><a name="p787718232242"></a><a name="p787718232242"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p148771123102413"><a name="p148771123102413"></a><a name="p148771123102413"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row887716235246"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1116184631215"><a name="p1116184631215"></a><a name="p1116184631215"></a>AllowRestoreInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p125051521121613"><a name="p125051521121613"></a><a name="p125051521121613"></a>const AppProtect::RestoreJob &amp;job</p>
+<p id="p111620468127"><a name="p111620468127"></a><a name="p111620468127"></a>int32_t &amp;errorCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p12922153201614"><a name="p12922153201614"></a><a name="p12922153201614"></a>job：[IN]主任务参数</p>
+<p id="p18922534163"><a name="p18922534163"></a><a name="p18922534163"></a>errorCode：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p17596112153614"><a name="p17596112153614"></a><a name="p17596112153614"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p5800141121610"><a name="p5800141121610"></a><a name="p5800141121610"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p201171621111310"><a name="p201171621111310"></a><a name="p201171621111310"></a>节点是否可执行当前恢复任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::AllowRestoreInLocalNode(const RestoreJob &job, int32_t &errorCode)
@@ -3709,10 +5710,39 @@ int32_t CNwareProtectEngine::AllowRestoreInLocalNode(const RestoreJob &job, int3
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowRestoreSubJobInLocalNode|const AppProtect::RestoreJob& jobconst AppProtect::SubJob& subJob int32_t &errorCode|job：[IN]主任务参数subJob：[IN]子任务参数errorCode：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行当前恢复子任务|
-
+<a name="table54351550102415"></a>
+<table><thead align="left"><tr id="row84351150132413"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p19435550152418"><a name="p19435550152418"></a><a name="p19435550152418"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1943585014247"><a name="p1943585014247"></a><a name="p1943585014247"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p843625032413"><a name="p843625032413"></a><a name="p843625032413"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p204361450192419"><a name="p204361450192419"></a><a name="p204361450192419"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p154361450142415"><a name="p154361450142415"></a><a name="p154361450142415"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p5436115018248"><a name="p5436115018248"></a><a name="p5436115018248"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row104361750172418"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p248316534242"><a name="p248316534242"></a><a name="p248316534242"></a>AllowRestoreSubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1248375322415"><a name="p1248375322415"></a><a name="p1248375322415"></a>const AppProtect::RestoreJob&amp; job</p>
+<p id="p4483125382411"><a name="p4483125382411"></a><a name="p4483125382411"></a>const AppProtect::SubJob&amp; subJob int32_t &amp;errorCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1748395319244"><a name="p1748395319244"></a><a name="p1748395319244"></a>job：[IN]主任务参数</p>
+<p id="p44831953122420"><a name="p44831953122420"></a><a name="p44831953122420"></a>subJob：[IN]子任务参数</p>
+<p id="p1748335315248"><a name="p1748335315248"></a><a name="p1748335315248"></a>errorCode：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1548314531247"><a name="p1548314531247"></a><a name="p1548314531247"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p19483153192411"><a name="p19483153192411"></a><a name="p19483153192411"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p648318537248"><a name="p648318537248"></a><a name="p648318537248"></a>节点是否可执行当前恢复子任务</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::AllowRestoreSubJobInLocalNode(const RestoreJob &job, const SubJob &subJob,
@@ -3749,10 +5779,36 @@ int32_t CNwareProtectEngine::AllowRestoreSubJobInLocalNode(const RestoreJob &job
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckBeforeRecover|const VMInfo& vmObj|vmObj：副本虚拟机信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|恢复前检查|
-
+<a name="table207913072718"></a>
+<table><thead align="left"><tr id="row4791607277"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p379160182717"><a name="p379160182717"></a><a name="p379160182717"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p197919002720"><a name="p197919002720"></a><a name="p197919002720"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p479409278"><a name="p479409278"></a><a name="p479409278"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p47950182716"><a name="p47950182716"></a><a name="p47950182716"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p177911062718"><a name="p177911062718"></a><a name="p177911062718"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p079130202719"><a name="p079130202719"></a><a name="p079130202719"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row17791107279"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p51573620275"><a name="p51573620275"></a><a name="p51573620275"></a>CheckBeforeRecover</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p415716132715"><a name="p415716132715"></a><a name="p415716132715"></a>const VMInfo&amp; vmObj</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p51575612273"><a name="p51575612273"></a><a name="p51575612273"></a>vmObj：副本虚拟机信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p171577615273"><a name="p171577615273"></a><a name="p171577615273"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p121571369275"><a name="p121571369275"></a><a name="p121571369275"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p215817652712"><a name="p215817652712"></a><a name="p215817652712"></a>恢复前检查</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CheckBeforeRecover(const VMInfo &vmObj)
@@ -3794,10 +5850,42 @@ int32_t CNwareProtectEngine::CheckBeforeRecover(const VMInfo &vmObj)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GenVolPair|VMInfo &vmObjconst VolInfo &copyVolconst ApplicationResource &targetVolVolMatchPairInfo &volPairs|vmObj：[OUT]目标虚拟机对象copyVol：[IN]副本卷信息targetVol：[IN]目标卷volPairs：[OUT]卷匹配对，也做出参填充恢复目标卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|生成卷映射匹配对信息|
-
+<a name="table1658185913020"></a>
+<table><thead align="left"><tr id="row115805993010"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p658125903016"><a name="p658125903016"></a><a name="p658125903016"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p35855903018"><a name="p35855903018"></a><a name="p35855903018"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p8581759163010"><a name="p8581759163010"></a><a name="p8581759163010"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p658059173011"><a name="p658059173011"></a><a name="p658059173011"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p12591659143013"><a name="p12591659143013"></a><a name="p12591659143013"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p75915963015"><a name="p75915963015"></a><a name="p75915963015"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1459125917301"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p475418614318"><a name="p475418614318"></a><a name="p475418614318"></a>GenVolPair</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p4754106103117"><a name="p4754106103117"></a><a name="p4754106103117"></a>VMInfo &amp;vmObj</p>
+<p id="p1075419693111"><a name="p1075419693111"></a><a name="p1075419693111"></a>const VolInfo &amp;copyVol</p>
+<p id="p1875413673118"><a name="p1875413673118"></a><a name="p1875413673118"></a>const ApplicationResource &amp;targetVol</p>
+<p id="p11754166183119"><a name="p11754166183119"></a><a name="p11754166183119"></a>VolMatchPairInfo &amp;volPairs</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p675416183112"><a name="p675416183112"></a><a name="p675416183112"></a>vmObj：[OUT]目标虚拟机对象</p>
+<p id="p1075476143116"><a name="p1075476143116"></a><a name="p1075476143116"></a>copyVol：[IN]副本卷信息</p>
+<p id="p137541615311"><a name="p137541615311"></a><a name="p137541615311"></a>targetVol：[IN]目标卷</p>
+<p id="p97544623118"><a name="p97544623118"></a><a name="p97544623118"></a>volPairs：[OUT]卷匹配对，也做出参填充恢复目标卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p13754365314"><a name="p13754365314"></a><a name="p13754365314"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1675417620316"><a name="p1675417620316"></a><a name="p1675417620316"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p20754668311"><a name="p20754668311"></a><a name="p20754668311"></a>生成卷映射匹配对信息</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int CNwareProtectEngine::GenVolPair(VMInfo &vmObj, const VolInfo &copyVol,
@@ -3828,10 +5916,38 @@ int CNwareProtectEngine::GenVolPair(VMInfo &vmObj, const VolInfo &copyVol,
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|RenameMachine|const VMInfo &vmInfoconst std::string &newName|vmInfo：[IN]虚拟机的信息newName：[IN]新名称|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|重命名虚拟机|
-
+<a name="table1967501313220"></a>
+<table><thead align="left"><tr id="row7675131311323"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1267512134329"><a name="p1267512134329"></a><a name="p1267512134329"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p96751113163220"><a name="p96751113163220"></a><a name="p96751113163220"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p36751913163217"><a name="p36751913163217"></a><a name="p36751913163217"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p267518133328"><a name="p267518133328"></a><a name="p267518133328"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p7675113183218"><a name="p7675113183218"></a><a name="p7675113183218"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p116751913173220"><a name="p116751913173220"></a><a name="p116751913173220"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row367510133324"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1023019179328"><a name="p1023019179328"></a><a name="p1023019179328"></a>RenameMachine</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1230141763210"><a name="p1230141763210"></a><a name="p1230141763210"></a>const VMInfo &amp;vmInfo</p>
+<p id="p152301017103216"><a name="p152301017103216"></a><a name="p152301017103216"></a>const std::string &amp;newName</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p42307178329"><a name="p42307178329"></a><a name="p42307178329"></a>vmInfo：[IN]虚拟机的信息</p>
+<p id="p023071715328"><a name="p023071715328"></a><a name="p023071715328"></a>newName：[IN]新名称</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p19230917193217"><a name="p19230917193217"></a><a name="p19230917193217"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p132301117123211"><a name="p132301117123211"></a><a name="p132301117123211"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p3230017163213"><a name="p3230017163213"></a><a name="p3230017163213"></a>重命名虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::RenameMachine(const VMInfo &vmInfo, const std::string &newName)
@@ -3864,10 +5980,36 @@ int32_t CNwareProtectEngine::RenameMachine(const VMInfo &vmInfo, const std::stri
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|PowerOnMachine|const VMInfo &vmInfo|vmInfo：[IN]虚拟机的信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|上电虚拟机|
-
+<a name="table1257353723220"></a>
+<table><thead align="left"><tr id="row557393733219"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p9573113714326"><a name="p9573113714326"></a><a name="p9573113714326"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p18573143793215"><a name="p18573143793215"></a><a name="p18573143793215"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1457343717327"><a name="p1457343717327"></a><a name="p1457343717327"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p657353763217"><a name="p657353763217"></a><a name="p657353763217"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p17573137153214"><a name="p17573137153214"></a><a name="p17573137153214"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1157313377322"><a name="p1157313377322"></a><a name="p1157313377322"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row17573133783219"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p78609407322"><a name="p78609407322"></a><a name="p78609407322"></a>PowerOnMachine</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p386094043211"><a name="p386094043211"></a><a name="p386094043211"></a>const VMInfo &amp;vmInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p178601340193217"><a name="p178601340193217"></a><a name="p178601340193217"></a>vmInfo：[IN]虚拟机的信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p138601440103213"><a name="p138601440103213"></a><a name="p138601440103213"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p188604407322"><a name="p188604407322"></a><a name="p188604407322"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p686034016321"><a name="p686034016321"></a><a name="p686034016321"></a>上电虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::PowerOnMachine(const VMInfo &vmInfo)
@@ -3896,10 +6038,36 @@ int32_t CNwareProtectEngine::PowerOnMachine(const VMInfo &vmInfo)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|PowerOffMachine|const VMInfo &vmInfo|vmInfo：[IN]虚拟机的信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|下电虚拟机|
-
+<a name="table18109135818326"></a>
+<table><thead align="left"><tr id="row81092058103214"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p141096583327"><a name="p141096583327"></a><a name="p141096583327"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p41092589323"><a name="p41092589323"></a><a name="p41092589323"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p910995893214"><a name="p910995893214"></a><a name="p910995893214"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p10109558193212"><a name="p10109558193212"></a><a name="p10109558193212"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p4109358193214"><a name="p4109358193214"></a><a name="p4109358193214"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p201091958143219"><a name="p201091958143219"></a><a name="p201091958143219"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1010935823219"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p360716193319"><a name="p360716193319"></a><a name="p360716193319"></a>PowerOffMachine</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p060791193319"><a name="p060791193319"></a><a name="p060791193319"></a>const VMInfo &amp;vmInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1360710183315"><a name="p1360710183315"></a><a name="p1360710183315"></a>vmInfo：[IN]虚拟机的信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p136077118337"><a name="p136077118337"></a><a name="p136077118337"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p14607131153312"><a name="p14607131153312"></a><a name="p14607131153312"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p19607151143311"><a name="p19607151143311"></a><a name="p19607151143311"></a>下电虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::PowerOffMachine(const VMInfo &vmInfo)
@@ -3924,10 +6092,36 @@ int32_t CNwareProtectEngine::PowerOffMachine(const VMInfo &vmInfo)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CreateMachine|VMInfo& vmInfo|vmInfo：[IN,OUT]入参包含要创建虚拟机的基本信息和卷元数据信息；出参包含创建的虚拟机的标识moref或uri|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|创建虚拟机|
-
+<a name="table12838806405"></a>
+<table><thead align="left"><tr id="row128381606404"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p198387015409"><a name="p198387015409"></a><a name="p198387015409"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1683810184016"><a name="p1683810184016"></a><a name="p1683810184016"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p983800114013"><a name="p983800114013"></a><a name="p983800114013"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p19838608405"><a name="p19838608405"></a><a name="p19838608405"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p13838110104010"><a name="p13838110104010"></a><a name="p13838110104010"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1883913018403"><a name="p1883913018403"></a><a name="p1883913018403"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row48393024018"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1086110320405"><a name="p1086110320405"></a><a name="p1086110320405"></a>CreateMachine</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1986111310408"><a name="p1986111310408"></a><a name="p1986111310408"></a>VMInfo&amp; vmInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p6861143184015"><a name="p6861143184015"></a><a name="p6861143184015"></a>vmInfo：[IN,OUT]入参包含要创建虚拟机的基本信息和卷元数据信息；出参包含创建的虚拟机的标识moref或uri</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p13861193194013"><a name="p13861193194013"></a><a name="p13861193194013"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1586213310402"><a name="p1586213310402"></a><a name="p1586213310402"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p178622374019"><a name="p178622374019"></a><a name="p178622374019"></a>创建虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CreateMachine(VMInfo &vmInfo)
@@ -3973,10 +6167,36 @@ int32_t CNwareProtectEngine::CreateMachine(VMInfo &vmInfo)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DeleteMachine|const VMInfo& vmInfo|vmInfo：[IN]要删除的虚拟机的信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|删除虚拟机|
-
+<a name="table9509114112400"></a>
+<table><thead align="left"><tr id="row6510184118401"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p151064112403"><a name="p151064112403"></a><a name="p151064112403"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p4510124114409"><a name="p4510124114409"></a><a name="p4510124114409"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p5510154111409"><a name="p5510154111409"></a><a name="p5510154111409"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p18510241114014"><a name="p18510241114014"></a><a name="p18510241114014"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p15104418402"><a name="p15104418402"></a><a name="p15104418402"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1151094116409"><a name="p1151094116409"></a><a name="p1151094116409"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2510144154017"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p161471444409"><a name="p161471444409"></a><a name="p161471444409"></a>DeleteMachine</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1147194444011"><a name="p1147194444011"></a><a name="p1147194444011"></a>const VMInfo&amp; vmInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p9147104414408"><a name="p9147104414408"></a><a name="p9147104414408"></a>vmInfo：[IN]要删除的虚拟机的信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1614784494010"><a name="p1614784494010"></a><a name="p1614784494010"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p13147194434012"><a name="p13147194434012"></a><a name="p13147194434012"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p4147744164010"><a name="p4147744164010"></a><a name="p4147744164010"></a>删除虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::DeleteMachine(const VMInfo &vmInfo)
@@ -4005,10 +6225,36 @@ int32_t CNwareProtectEngine::DeleteMachine(const VMInfo &vmInfo)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DetachVolume|const VolInfo& volObj|volObj：[IN]卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|从生产存储卸载卷，用于卷挂载到备份客户端|
-
+<a name="table123203373333"></a>
+<table><thead align="left"><tr id="row1320837123314"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p6321837143318"><a name="p6321837143318"></a><a name="p6321837143318"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1932183793316"><a name="p1932183793316"></a><a name="p1932183793316"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p83216373330"><a name="p83216373330"></a><a name="p83216373330"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p14321237113311"><a name="p14321237113311"></a><a name="p14321237113311"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p9321637153319"><a name="p9321637153319"></a><a name="p9321637153319"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p7321153720334"><a name="p7321153720334"></a><a name="p7321153720334"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row113219371338"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p746244073310"><a name="p746244073310"></a><a name="p746244073310"></a>DetachVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p446211406334"><a name="p446211406334"></a><a name="p446211406334"></a>const VolInfo&amp; volObj</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p7462204093319"><a name="p7462204093319"></a><a name="p7462204093319"></a>volObj：[IN]卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p346214400331"><a name="p346214400331"></a><a name="p346214400331"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p18462640163314"><a name="p18462640163314"></a><a name="p18462640163314"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p17462140203316"><a name="p17462140203316"></a><a name="p17462140203316"></a>从生产存储卸载卷，用于卷挂载到备份客户端</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::DetachVolume(const VolInfo &volObj)
@@ -4029,10 +6275,36 @@ int32_t CNwareProtectEngine::DetachVolume(const VolInfo &volObj)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AttachVolume|const VolInfo& volObj|volObj：[IN]卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|挂载卷，将卷挂载到虚拟机|
-
+<a name="table1635462813419"></a>
+<table><thead align="left"><tr id="row143541282417"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p7355182819417"><a name="p7355182819417"></a><a name="p7355182819417"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p19355102817412"><a name="p19355102817412"></a><a name="p19355102817412"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p173557286417"><a name="p173557286417"></a><a name="p173557286417"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p113551628174114"><a name="p113551628174114"></a><a name="p113551628174114"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p7355102813413"><a name="p7355102813413"></a><a name="p7355102813413"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p635532813419"><a name="p635532813419"></a><a name="p635532813419"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row3355142874119"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p9873203394112"><a name="p9873203394112"></a><a name="p9873203394112"></a>AttachVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1387393310411"><a name="p1387393310411"></a><a name="p1387393310411"></a>const VolInfo&amp; volObj</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p208737335413"><a name="p208737335413"></a><a name="p208737335413"></a>volObj：[IN]卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p128731433114113"><a name="p128731433114113"></a><a name="p128731433114113"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p587363313418"><a name="p587363313418"></a><a name="p587363313418"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p987320335416"><a name="p987320335416"></a><a name="p987320335416"></a>挂载卷，将卷挂载到虚拟机</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::AttachVolume(const VolInfo &volObj)
@@ -4066,10 +6338,43 @@ int32_t CNwareProtectEngine::AttachVolume(const VolInfo &volObj)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CreateVolume|const VolInfo &volObjconst std::string &volMetaDataconst std::string &vmMoRef                               const DatastoreInfo &dsInfoVolInfo &newVol|volObj：待创卷的基本对象信息volMetaData：待创卷的元数据信息vmMoRef：卷所在的虚拟机morefdsInfo：数据存储信息newVol：新创卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|创建卷，用于恢复时创建新卷|
-
+<a name="table27752587406"></a>
+<table><thead align="left"><tr id="row207766588409"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p577665812405"><a name="p577665812405"></a><a name="p577665812405"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p17762581403"><a name="p17762581403"></a><a name="p17762581403"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p777605894012"><a name="p777605894012"></a><a name="p777605894012"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p77761858124012"><a name="p77761858124012"></a><a name="p77761858124012"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p5776258204015"><a name="p5776258204015"></a><a name="p5776258204015"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1477611582405"><a name="p1477611582405"></a><a name="p1477611582405"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row12776258164010"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p147688194112"><a name="p147688194112"></a><a name="p147688194112"></a>CreateVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p676811117412"><a name="p676811117412"></a><a name="p676811117412"></a>const VolInfo &amp;volObj</p>
+<p id="p1276818110415"><a name="p1276818110415"></a><a name="p1276818110415"></a>const std::string &amp;volMetaData</p>
+<p id="p276814154113"><a name="p276814154113"></a><a name="p276814154113"></a>const std::string &amp;vmMoRef                               const DatastoreInfo &amp;dsInfo</p>
+<p id="p127684120417"><a name="p127684120417"></a><a name="p127684120417"></a>VolInfo &amp;newVol</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1776813124116"><a name="p1776813124116"></a><a name="p1776813124116"></a>volObj：待创卷的基本对象信息</p>
+<p id="p127681817412"><a name="p127681817412"></a><a name="p127681817412"></a>volMetaData：待创卷的元数据信息</p>
+<p id="p67686164111"><a name="p67686164111"></a><a name="p67686164111"></a>vmMoRef：卷所在的虚拟机moref</p>
+<p id="p1776813184115"><a name="p1776813184115"></a><a name="p1776813184115"></a>dsInfo：数据存储信息</p>
+<p id="p976817164116"><a name="p976817164116"></a><a name="p976817164116"></a>newVol：新创卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1576817184120"><a name="p1576817184120"></a><a name="p1576817184120"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p177681104118"><a name="p177681104118"></a><a name="p177681104118"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p07689110415"><a name="p07689110415"></a><a name="p07689110415"></a>创建卷，用于恢复时创建新卷</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CreateVolume(const VolInfo &backupVol, const std::string &volMetaData,
@@ -4104,10 +6409,36 @@ int32_t CNwareProtectEngine::CreateVolume(const VolInfo &backupVol, const std::s
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|DeleteVolume|const VolInfo& volObj|volObj：[IN]卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|删除卷，将卷从虚拟机上删除掉|
-
+<a name="table1849018533411"></a>
+<table><thead align="left"><tr id="row1449016537418"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1549055374118"><a name="p1549055374118"></a><a name="p1549055374118"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p14490195313416"><a name="p14490195313416"></a><a name="p14490195313416"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p10491853184120"><a name="p10491853184120"></a><a name="p10491853184120"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p12491453164120"><a name="p12491453164120"></a><a name="p12491453164120"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p12491105374119"><a name="p12491105374119"></a><a name="p12491105374119"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p5491553134120"><a name="p5491553134120"></a><a name="p5491553134120"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1549185310414"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p15741145674114"><a name="p15741145674114"></a><a name="p15741145674114"></a>DeleteVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p67411256204118"><a name="p67411256204118"></a><a name="p67411256204118"></a>const VolInfo&amp; volObj</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p16741205612419"><a name="p16741205612419"></a><a name="p16741205612419"></a>volObj：[IN]卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p107411556194119"><a name="p107411556194119"></a><a name="p107411556194119"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p117411569417"><a name="p117411569417"></a><a name="p117411569417"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1741135612410"><a name="p1741135612410"></a><a name="p1741135612410"></a>删除卷，将卷从虚拟机上删除掉</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::DeleteVolume(const VolInfo &volObj)
@@ -4119,10 +6450,36 @@ int32_t CNwareProtectEngine::DeleteVolume(const VolInfo &volObj)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|ReplaceVolume|const VolInfo& volObj|volObj：[IN]卷信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|替换卷，将虚拟机上的卷替换成目标卷|
-
+<a name="table6122894213"></a>
+<table><thead align="left"><tr id="row612138174214"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p01310810428"><a name="p01310810428"></a><a name="p01310810428"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p31313814211"><a name="p31313814211"></a><a name="p31313814211"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p01388114214"><a name="p01388114214"></a><a name="p01388114214"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p18131813423"><a name="p18131813423"></a><a name="p18131813423"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p101310844212"><a name="p101310844212"></a><a name="p101310844212"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p131318894212"><a name="p131318894212"></a><a name="p131318894212"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1013981427"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p89561211144213"><a name="p89561211144213"></a><a name="p89561211144213"></a>ReplaceVolume</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p395611154210"><a name="p395611154210"></a><a name="p395611154210"></a>const VolInfo&amp; volObj</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p129561111144219"><a name="p129561111144219"></a><a name="p129561111144219"></a>volObj：[IN]卷信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p129561311114219"><a name="p129561311114219"></a><a name="p129561311114219"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p2956101110421"><a name="p2956101110421"></a><a name="p2956101110421"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p295661115426"><a name="p295661115426"></a><a name="p295661115426"></a>替换卷，将虚拟机上的卷替换成目标卷</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::ReplaceVolume(const VolInfo &volObj)
@@ -4133,10 +6490,38 @@ int32_t CNwareProtectEngine::ReplaceVolume(const VolInfo &volObj)
 
 5.3.2.4 副本删除
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowDelCopyInLocalNode|const AppProtect::DelCopyJob& jobActionResult& returnValue|job：[IN]主任务参数returnValue：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行副本删除任务（有默认实现）|
-
+<a name="table3449156463"></a>
+<table><thead align="left"><tr id="row124491456467"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p164492554620"><a name="p164492554620"></a><a name="p164492554620"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p94494519469"><a name="p94494519469"></a><a name="p94494519469"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p3449195154610"><a name="p3449195154610"></a><a name="p3449195154610"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p2449256465"><a name="p2449256465"></a><a name="p2449256465"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p12449135114618"><a name="p12449135114618"></a><a name="p12449135114618"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p144493584619"><a name="p144493584619"></a><a name="p144493584619"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row194498514469"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1490110102461"><a name="p1490110102461"></a><a name="p1490110102461"></a>AllowDelCopyInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p7901171094612"><a name="p7901171094612"></a><a name="p7901171094612"></a>const AppProtect::DelCopyJob&amp; job</p>
+<p id="p5901111014464"><a name="p5901111014464"></a><a name="p5901111014464"></a>ActionResult&amp; returnValue</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p990112108463"><a name="p990112108463"></a><a name="p990112108463"></a>job：[IN]主任务参数</p>
+<p id="p1990191015465"><a name="p1990191015465"></a><a name="p1990191015465"></a>returnValue：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1690171054617"><a name="p1690171054617"></a><a name="p1690171054617"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p17901210194617"><a name="p17901210194617"></a><a name="p17901210194617"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p199012010104617"><a name="p199012010104617"></a><a name="p199012010104617"></a>节点是否可执行副本删除任务（有默认实现）</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 virtual int32_t AllowDelCopyInLocalNode(const AppProtect::DelCopyJob &job, ActionResult& returnValue)
@@ -4145,10 +6530,40 @@ virtual int32_t AllowDelCopyInLocalNode(const AppProtect::DelCopyJob &job, Actio
     }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|AllowDelCopySubJobInLocalNode|const AppProtect::DelCopyJob& jobconst AppProtect::SubJob& subJobActionResult& returnValue|job：[IN]主任务参数subJob：[IN]子任务参数returnValue：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|节点是否可执行副本删除子任务（有默认实现）|
-
+<a name="table72112281466"></a>
+<table><thead align="left"><tr id="row20211828134616"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p15211172819465"><a name="p15211172819465"></a><a name="p15211172819465"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1021192814615"><a name="p1021192814615"></a><a name="p1021192814615"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p421112814460"><a name="p421112814460"></a><a name="p421112814460"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p162115288464"><a name="p162115288464"></a><a name="p162115288464"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p19211428134613"><a name="p19211428134613"></a><a name="p19211428134613"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1321111281463"><a name="p1321111281463"></a><a name="p1321111281463"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row14211142813468"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p39928336468"><a name="p39928336468"></a><a name="p39928336468"></a>AllowDelCopySubJobInLocalNode</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p999243374612"><a name="p999243374612"></a><a name="p999243374612"></a>const AppProtect::DelCopyJob&amp; job</p>
+<p id="p39921633104611"><a name="p39921633104611"></a><a name="p39921633104611"></a>const AppProtect::SubJob&amp; subJob</p>
+<p id="p499293334610"><a name="p499293334610"></a><a name="p499293334610"></a>ActionResult&amp; returnValue</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p2992163374619"><a name="p2992163374619"></a><a name="p2992163374619"></a>job：[IN]主任务参数</p>
+<p id="p19929337466"><a name="p19929337466"></a><a name="p19929337466"></a>subJob：[IN]子任务参数</p>
+<p id="p149928331469"><a name="p149928331469"></a><a name="p149928331469"></a>returnValue：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p19992173324612"><a name="p19992173324612"></a><a name="p19992173324612"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1899223312469"><a name="p1899223312469"></a><a name="p1899223312469"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p999223312461"><a name="p999223312461"></a><a name="p999223312461"></a>节点是否可执行副本删除子任务（有默认实现）</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 virtual int32_t AllowDelCopySubJobInLocalNode(const AppProtect::DelCopyJob& job,
@@ -4160,10 +6575,34 @@ virtual int32_t AllowDelCopySubJobInLocalNode(const AppProtect::DelCopyJob& job,
 
 5.3.2.5 即时挂载
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckBeforeMount|||0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|挂载前检查，检查虚拟机名称是否重复|
-
+<a name="table207816119484"></a>
+<table><thead align="left"><tr id="row19781131113485"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1781131124813"><a name="p1781131124813"></a><a name="p1781131124813"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p6781201115481"><a name="p6781201115481"></a><a name="p6781201115481"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p9781171174812"><a name="p9781171174812"></a><a name="p9781171174812"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p2078131114482"><a name="p2078131114482"></a><a name="p2078131114482"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p27811111144818"><a name="p27811111144818"></a><a name="p27811111144818"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p678113116485"><a name="p678113116485"></a><a name="p678113116485"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1781161111482"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1674051754820"><a name="p1674051754820"></a><a name="p1674051754820"></a>CheckBeforeMount</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p18740101720481"><a name="p18740101720481"></a><a name="p18740101720481"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p16740201764811"><a name="p16740201764811"></a><a name="p16740201764811"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p9740171718488"><a name="p9740171718488"></a><a name="p9740171718488"></a>挂载前检查，检查虚拟机名称是否重复</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CheckBeforeMount()
@@ -4203,10 +6642,34 @@ int32_t CNwareProtectEngine::CheckBeforeMount()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CheckBeforeUnmount|||0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|卸载前检查，检查虚拟机状态是否支持卸载|
-
+<a name="table9974173813495"></a>
+<table><thead align="left"><tr id="row8974153810495"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p12974438204919"><a name="p12974438204919"></a><a name="p12974438204919"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p897483813494"><a name="p897483813494"></a><a name="p897483813494"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p7974438164918"><a name="p7974438164918"></a><a name="p7974438164918"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p1297413819497"><a name="p1297413819497"></a><a name="p1297413819497"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p197413818498"><a name="p197413818498"></a><a name="p197413818498"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p11974133819490"><a name="p11974133819490"></a><a name="p11974133819490"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row297420381494"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1329714501496"><a name="p1329714501496"></a><a name="p1329714501496"></a>CheckBeforeUnmount</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1829875019491"><a name="p1829875019491"></a><a name="p1829875019491"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p929817502497"><a name="p929817502497"></a><a name="p929817502497"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p13298105004919"><a name="p13298105004919"></a><a name="p13298105004919"></a>卸载前检查，检查虚拟机状态是否支持卸载</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CheckBeforeUnmount()
@@ -4215,10 +6678,36 @@ int32_t CNwareProtectEngine::CheckBeforeUnmount()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CancelLiveMount|const VMInfo& liveVm|liveVm：[IN]即时挂载元数据|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|取消即时挂载|
-
+<a name="table869213304818"></a>
+<table><thead align="left"><tr id="row569383320485"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p3693153304820"><a name="p3693153304820"></a><a name="p3693153304820"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p96931033154820"><a name="p96931033154820"></a><a name="p96931033154820"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p369318338483"><a name="p369318338483"></a><a name="p369318338483"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p1169315332483"><a name="p1169315332483"></a><a name="p1169315332483"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p5693833124813"><a name="p5693833124813"></a><a name="p5693833124813"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p106939337486"><a name="p106939337486"></a><a name="p106939337486"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row069313339488"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1384124620483"><a name="p1384124620483"></a><a name="p1384124620483"></a>CancelLiveMount</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p484134612484"><a name="p484134612484"></a><a name="p484134612484"></a>const VMInfo&amp; liveVm</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p188484617483"><a name="p188484617483"></a><a name="p188484617483"></a>liveVm：[IN]即时挂载元数据</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1384746164819"><a name="p1384746164819"></a><a name="p1384746164819"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p88444614482"><a name="p88444614482"></a><a name="p88444614482"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p88414614816"><a name="p88414614816"></a><a name="p88414614816"></a>取消即时挂载</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CancelLiveMount(const VMInfo &liveVm)
@@ -4238,10 +6727,38 @@ int32_t CNwareProtectEngine::CancelLiveMount(const VMInfo &liveVm)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CreateLiveMount|const VMInfo& copyVmVMInfo& newVm|copyVm：[IN]副本元数据newVm：[OUT]新创建即时挂载虚拟机元数据|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|创建即时挂载|
-
+<a name="table17767228497"></a>
+<table><thead align="left"><tr id="row1176812264918"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p6768162184916"><a name="p6768162184916"></a><a name="p6768162184916"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p157681323494"><a name="p157681323494"></a><a name="p157681323494"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p176817244914"><a name="p176817244914"></a><a name="p176817244914"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p37689217494"><a name="p37689217494"></a><a name="p37689217494"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p07681212497"><a name="p07681212497"></a><a name="p07681212497"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p77681826495"><a name="p77681826495"></a><a name="p77681826495"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row47681215498"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p122171102491"><a name="p122171102491"></a><a name="p122171102491"></a>CreateLiveMount</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1421713104498"><a name="p1421713104498"></a><a name="p1421713104498"></a>const VMInfo&amp; copyVm</p>
+<p id="p142171410144912"><a name="p142171410144912"></a><a name="p142171410144912"></a>VMInfo&amp; newVm</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1721712101499"><a name="p1721712101499"></a><a name="p1721712101499"></a>copyVm：[IN]副本元数据</p>
+<p id="p1021714106499"><a name="p1021714106499"></a><a name="p1021714106499"></a>newVm：[OUT]新创建即时挂载虚拟机元数据</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p172171310194910"><a name="p172171310194910"></a><a name="p172171310194910"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p121801084916"><a name="p121801084916"></a><a name="p121801084916"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1721814107497"><a name="p1721814107497"></a><a name="p1721814107497"></a>创建即时挂载</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareProtectEngine::CreateLiveMount(const VMInfo &copyVm, VMInfo &newVm)
@@ -4271,10 +6788,42 @@ int32_t CNwareProtectEngine::CreateLiveMount(const VMInfo &copyVm, VMInfo &newVm
 
 5.3.2.6 通用接口
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|PreHook|const ExecHookParam& para|typedef struct ExecHookParam {HookType hookType{ HookType::PRE_HOOK };JobStage stage{ JobStage::PRE_PREREQUISITE };int nextState{0};int postHookState{0};int jobExecRet{Module::SUCCESS};} ExecHookParam;|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|任务的前置钩子，用于不同引擎的差异化处理|
-
+<a name="table2905531145015"></a>
+<table><thead align="left"><tr id="row13906831125014"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p18906163195010"><a name="p18906163195010"></a><a name="p18906163195010"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p090615315503"><a name="p090615315503"></a><a name="p090615315503"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p15906113119504"><a name="p15906113119504"></a><a name="p15906113119504"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p129061631115015"><a name="p129061631115015"></a><a name="p129061631115015"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p1906331165018"><a name="p1906331165018"></a><a name="p1906331165018"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p290653118500"><a name="p290653118500"></a><a name="p290653118500"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row109061131175019"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p18931234105010"><a name="p18931234105010"></a><a name="p18931234105010"></a>PreHook</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p168931434105016"><a name="p168931434105016"></a><a name="p168931434105016"></a>const ExecHookParam&amp; para</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1893143445014"><a name="p1893143445014"></a><a name="p1893143445014"></a>typedef struct ExecHookParam {</p>
+<p id="p168931434175016"><a name="p168931434175016"></a><a name="p168931434175016"></a>HookType hookType{ HookType::PRE_HOOK };</p>
+<p id="p11894163435015"><a name="p11894163435015"></a><a name="p11894163435015"></a>JobStage stage{ JobStage::PRE_PREREQUISITE };</p>
+<p id="p9894334185018"><a name="p9894334185018"></a><a name="p9894334185018"></a>int nextState{0};</p>
+<p id="p168941134145014"><a name="p168941134145014"></a><a name="p168941134145014"></a>int postHookState{0};</p>
+<p id="p148941834165018"><a name="p148941834165018"></a><a name="p148941834165018"></a>int jobExecRet{Module::SUCCESS};</p>
+<p id="p11894143410500"><a name="p11894143410500"></a><a name="p11894143410500"></a>} ExecHookParam;</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p198945345505"><a name="p198945345505"></a><a name="p198945345505"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1589414343502"><a name="p1589414343502"></a><a name="p1589414343502"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p689463425015"><a name="p689463425015"></a><a name="p689463425015"></a>任务的前置钩子，用于不同引擎的差异化处理</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int CNwareProtectEngine::PreHook(const ExecHookParam &para)
@@ -4298,10 +6847,42 @@ int CNwareProtectEngine::PreHook(const ExecHookParam &para)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|PostHook|const ExecHookParam& para|typedef struct ExecHookParam {HookType hookType{ HookType::PRE_HOOK };JobStage stage{ JobStage::PRE_PREREQUISITE };int nextState{0};int postHookState{0};int jobExecRet{Module::SUCCESS};} ExecHookParam;|0 成功，非0 失败|src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h|任务的后置钩子，用于不同引擎的差异化处理|
-
+<a name="table108961352115012"></a>
+<table><thead align="left"><tr id="row2897752125010"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p16897115217508"><a name="p16897115217508"></a><a name="p16897115217508"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p289775255011"><a name="p289775255011"></a><a name="p289775255011"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p158971852205017"><a name="p158971852205017"></a><a name="p158971852205017"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p1789725235010"><a name="p1789725235010"></a><a name="p1789725235010"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p28977521500"><a name="p28977521500"></a><a name="p28977521500"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p489719527508"><a name="p489719527508"></a><a name="p489719527508"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row10897165245011"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p4203560506"><a name="p4203560506"></a><a name="p4203560506"></a>PostHook</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p122075620501"><a name="p122075620501"></a><a name="p122075620501"></a>const ExecHookParam&amp; para</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p152085611503"><a name="p152085611503"></a><a name="p152085611503"></a>typedef struct ExecHookParam {</p>
+<p id="p420145616507"><a name="p420145616507"></a><a name="p420145616507"></a>HookType hookType{ HookType::PRE_HOOK };</p>
+<p id="p18201756135014"><a name="p18201756135014"></a><a name="p18201756135014"></a>JobStage stage{ JobStage::PRE_PREREQUISITE };</p>
+<p id="p320165612507"><a name="p320165612507"></a><a name="p320165612507"></a>int nextState{0};</p>
+<p id="p1020105675013"><a name="p1020105675013"></a><a name="p1020105675013"></a>int postHookState{0};</p>
+<p id="p02017562509"><a name="p02017562509"></a><a name="p02017562509"></a>int jobExecRet{Module::SUCCESS};</p>
+<p id="p320856105013"><a name="p320856105013"></a><a name="p320856105013"></a>} ExecHookParam;</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p920205685015"><a name="p920205685015"></a><a name="p920205685015"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1220105617509"><a name="p1220105617509"></a><a name="p1220105617509"></a>src\AppPlugins\virtualization\src\protect_engines\ProtectEngine.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p72025655016"><a name="p72025655016"></a><a name="p72025655016"></a>任务的后置钩子，用于不同引擎的差异化处理</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int CNwareProtectEngine::PostHook(const ExecHookParam &para)
@@ -4333,10 +6914,44 @@ int CNwareProtectEngine::PostHook(const ExecHookParam &para)
 
 5.3.2.7 卷操作接口
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetDirtyRanges|const VolSnapInfo &preVolSnapshotconst VolSnapInfo &curVolSnapshotDirtyRanges &dirtyRangesconst uint64_t startOffsetuint64_t &endOffset|preVolSnapshot：[IN]上一次CBT或快照curVolSnapshot：[IN]当前快照信息dirtyRanges：[IN,OUT]该卷的增量位置信息startOffset：[IN]块的起始位置endOffset：[IN]块的结束位置|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|获取卷特定块的增量位置信息|
-
+<a name="table1191271155212"></a>
+<table><thead align="left"><tr id="row19912811115214"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p0912811135212"><a name="p0912811135212"></a><a name="p0912811135212"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1791219113520"><a name="p1791219113520"></a><a name="p1791219113520"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1891261113529"><a name="p1891261113529"></a><a name="p1891261113529"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p59121611105215"><a name="p59121611105215"></a><a name="p59121611105215"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p11912111155212"><a name="p11912111155212"></a><a name="p11912111155212"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p291291112523"><a name="p291291112523"></a><a name="p291291112523"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1091291105212"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p9109121605220"><a name="p9109121605220"></a><a name="p9109121605220"></a>GetDirtyRanges</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p610914162523"><a name="p610914162523"></a><a name="p610914162523"></a>const VolSnapInfo &amp;preVolSnapshot</p>
+<p id="p14110516145214"><a name="p14110516145214"></a><a name="p14110516145214"></a>const VolSnapInfo &amp;curVolSnapshot</p>
+<p id="p1411021635219"><a name="p1411021635219"></a><a name="p1411021635219"></a>DirtyRanges &amp;dirtyRanges</p>
+<p id="p10110101655211"><a name="p10110101655211"></a><a name="p10110101655211"></a>const uint64_t startOffset</p>
+<p id="p8110916175217"><a name="p8110916175217"></a><a name="p8110916175217"></a>uint64_t &amp;endOffset</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p18110121617520"><a name="p18110121617520"></a><a name="p18110121617520"></a>preVolSnapshot：[IN]上一次CBT或快照</p>
+<p id="p10110191610529"><a name="p10110191610529"></a><a name="p10110191610529"></a>curVolSnapshot：[IN]当前快照信息</p>
+<p id="p16110161617525"><a name="p16110161617525"></a><a name="p16110161617525"></a>dirtyRanges：[IN,OUT]该卷的增量位置信息</p>
+<p id="p18110121605216"><a name="p18110121605216"></a><a name="p18110121605216"></a>startOffset：[IN]块的起始位置</p>
+<p id="p161101168522"><a name="p161101168522"></a><a name="p161101168522"></a>endOffset：[IN]块的结束位置</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p2110416135212"><a name="p2110416135212"></a><a name="p2110416135212"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p151101016185211"><a name="p151101016185211"></a><a name="p151101016185211"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p911014168528"><a name="p911014168528"></a><a name="p911014168528"></a>获取卷特定块的增量位置信息</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::GetDirtyRanges(const VolSnapInfo &preVolSnapshot, const VolSnapInfo &curVolSnapshot,
@@ -4349,10 +6964,38 @@ int32_t CloudVolumeHandler::GetDirtyRanges(const VolSnapInfo &preVolSnapshot, co
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|Open|const VolOpenMode& modeconst BackupSubJobInfo& jobInfo|mode：[IN]打开模式，只读或读写jobInfo：[IN]子任务对象信息|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|打开卷，用于卷备份前的操作，如挂卷等|
-
+<a name="table1015618265529"></a>
+<table><thead align="left"><tr id="row19156142685218"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p12157202635220"><a name="p12157202635220"></a><a name="p12157202635220"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p9157182655216"><a name="p9157182655216"></a><a name="p9157182655216"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p111572266520"><a name="p111572266520"></a><a name="p111572266520"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p615712655216"><a name="p615712655216"></a><a name="p615712655216"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p9157102635211"><a name="p9157102635211"></a><a name="p9157102635211"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p2157126125220"><a name="p2157126125220"></a><a name="p2157126125220"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row13157162635211"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p69595341525"><a name="p69595341525"></a><a name="p69595341525"></a>Open</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p695983435219"><a name="p695983435219"></a><a name="p695983435219"></a>const VolOpenMode&amp; mode</p>
+<p id="p19959334165212"><a name="p19959334165212"></a><a name="p19959334165212"></a>const BackupSubJobInfo&amp; jobInfo</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p19959203425210"><a name="p19959203425210"></a><a name="p19959203425210"></a>mode：[IN]打开模式，只读或读写</p>
+<p id="p8959153410525"><a name="p8959153410525"></a><a name="p8959153410525"></a>jobInfo：[IN]子任务对象信息</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p895917346526"><a name="p895917346526"></a><a name="p895917346526"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1295973465216"><a name="p1295973465216"></a><a name="p1295973465216"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p49591134175215"><a name="p49591134175215"></a><a name="p49591134175215"></a>打开卷，用于卷备份前的操作，如挂卷等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode, const BackupSubJobInfo &jobInfo)
@@ -4380,10 +7023,36 @@ int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode, const BackupSubJobInf
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|Open|const VolOpenMode& mode|mode：[IN]打开模式，只读或读写|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|打开卷，用于卷恢复操作|
-
+<a name="table184199516523"></a>
+<table><thead align="left"><tr id="row2041925117529"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1141910513527"><a name="p1141910513527"></a><a name="p1141910513527"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1041955135212"><a name="p1041955135212"></a><a name="p1041955135212"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p241955195210"><a name="p241955195210"></a><a name="p241955195210"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p44197511529"><a name="p44197511529"></a><a name="p44197511529"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p7419251165214"><a name="p7419251165214"></a><a name="p7419251165214"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p13419155115218"><a name="p13419155115218"></a><a name="p13419155115218"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row2420195175214"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p11778185616524"><a name="p11778185616524"></a><a name="p11778185616524"></a>Open</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p477895610520"><a name="p477895610520"></a><a name="p477895610520"></a>const VolOpenMode&amp; mode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p1577814565526"><a name="p1577814565526"></a><a name="p1577814565526"></a>mode：[IN]打开模式，只读或读写</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1777875665213"><a name="p1777875665213"></a><a name="p1777875665213"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1677818565520"><a name="p1677818565520"></a><a name="p1677818565520"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p16778556105210"><a name="p16778556105210"></a><a name="p16778556105210"></a>打开卷，用于卷恢复操作</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode)
@@ -4408,10 +7077,34 @@ int32_t CNwareVolumeHandler::Open(const VolOpenMode &mode)
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|Close|||0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|关闭卷，用于卷备份后的操作，如卸卷等|
-
+<a name="table4691612195313"></a>
+<table><thead align="left"><tr id="row10692121217536"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p169213129535"><a name="p169213129535"></a><a name="p169213129535"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p0692181220531"><a name="p0692181220531"></a><a name="p0692181220531"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1669241215310"><a name="p1669241215310"></a><a name="p1669241215310"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p6692111275315"><a name="p6692111275315"></a><a name="p6692111275315"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p126928122538"><a name="p126928122538"></a><a name="p126928122538"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p14692171215310"><a name="p14692171215310"></a><a name="p14692171215310"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1069211128538"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p195332015175312"><a name="p195332015175312"></a><a name="p195332015175312"></a>Close</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p12533315185317"><a name="p12533315185317"></a><a name="p12533315185317"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p12533171545313"><a name="p12533171545313"></a><a name="p12533171545313"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p175342153532"><a name="p175342153532"></a><a name="p175342153532"></a>关闭卷，用于卷备份后的操作，如卸卷等</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CNwareVolumeHandler::Close()
@@ -4425,10 +7118,42 @@ int32_t CNwareVolumeHandler::Close()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|ReadBlocks|const uint64_t &offsetInBytesuint64_t &bufSizeInBytes                               std::shared_ptr<uint8_t[]> &bufstd::shared_ptr<uint8_t[]> &calBuffer                             std::shared_ptr<uint8_t[]> &readBuffer|offsetInBytes：[IN]起始偏移bufSizeInBytes：[IN]要读的内容长度buf：[OUT]读缓冲区calBuffer：[OUT]计算Hash缓冲区readBuffer：[OUT]读取Hash缓冲区|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|按位置读卷中的块|
-
+<a name="table67271943095"></a>
+<table><thead align="left"><tr id="row197273431490"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p6727104320913"><a name="p6727104320913"></a><a name="p6727104320913"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p157276435918"><a name="p157276435918"></a><a name="p157276435918"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p5727114316914"><a name="p5727114316914"></a><a name="p5727114316914"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p6727184312912"><a name="p6727184312912"></a><a name="p6727184312912"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p127271043996"><a name="p127271043996"></a><a name="p127271043996"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p27276436914"><a name="p27276436914"></a><a name="p27276436914"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1672814310910"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p1037611491097"><a name="p1037611491097"></a><a name="p1037611491097"></a>ReadBlocks</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p123769491095"><a name="p123769491095"></a><a name="p123769491095"></a>const uint64_t &amp;offsetInBytes</p>
+<p id="p83761149798"><a name="p83761149798"></a><a name="p83761149798"></a>uint64_t &amp;bufSizeInBytes                               std::shared_ptr&lt;uint8_t[]&gt; &amp;buf</p>
+<p id="p637613497916"><a name="p637613497916"></a><a name="p637613497916"></a>std::shared_ptr&lt;uint8_t[]&gt; &amp;calBuffer                             std::shared_ptr&lt;uint8_t[]&gt; &amp;readBuffer</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p637674915915"><a name="p637674915915"></a><a name="p637674915915"></a>offsetInBytes：[IN]起始偏移</p>
+<p id="p9376154912910"><a name="p9376154912910"></a><a name="p9376154912910"></a>bufSizeInBytes：[IN]要读的内容长度</p>
+<p id="p17376149397"><a name="p17376149397"></a><a name="p17376149397"></a>buf：[OUT]读缓冲区</p>
+<p id="p4376154913913"><a name="p4376154913913"></a><a name="p4376154913913"></a>calBuffer：[OUT]计算Hash缓冲区</p>
+<p id="p2376174917914"><a name="p2376174917914"></a><a name="p2376174917914"></a>readBuffer：[OUT]读取Hash缓冲区</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p237613491893"><a name="p237613491893"></a><a name="p237613491893"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p53761249698"><a name="p53761249698"></a><a name="p53761249698"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1837694911918"><a name="p1837694911918"></a><a name="p1837694911918"></a>按位置读卷中的块</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::ReadBlocks(const uint64_t& offsetInBytes, uint64_t& bufferSizeInBytes,
@@ -4483,10 +7208,42 @@ int32_t CloudVolumeHandler::ReadBlocks(const uint64_t& offsetInBytes, uint64_t& 
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|ReadBlocks|const uint64_t &offsetInBytesuint64_t &bufSizeInBytes                               std::shared_ptr<uint8_t[]> &bufstd::shared_ptr<uint8_t[]> &calBuffer                             std::shared_ptr<uint8_t[]> &readBuffer|offsetInBytes：[IN]起始偏移bufSizeInBytes：[IN]要读的内容长度buf：[OUT]读缓冲区calBuffer：[OUT]计算Hash缓冲区readBuffer：[OUT]读取Hash缓冲区|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|按位置读卷中的块|
-
+<a name="table51991812201015"></a>
+<table><thead align="left"><tr id="row320061221014"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1420031215103"><a name="p1420031215103"></a><a name="p1420031215103"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1220091210102"><a name="p1220091210102"></a><a name="p1220091210102"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p1320031251014"><a name="p1320031251014"></a><a name="p1320031251014"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p72001812141017"><a name="p72001812141017"></a><a name="p72001812141017"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p620041261012"><a name="p620041261012"></a><a name="p620041261012"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1220018124107"><a name="p1220018124107"></a><a name="p1220018124107"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1920081271015"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p16200121271016"><a name="p16200121271016"></a><a name="p16200121271016"></a>ReadBlocks</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p1820021211101"><a name="p1820021211101"></a><a name="p1820021211101"></a>const uint64_t &amp;offsetInBytes</p>
+<p id="p8200161261020"><a name="p8200161261020"></a><a name="p8200161261020"></a>uint64_t &amp;bufSizeInBytes                               std::shared_ptr&lt;uint8_t[]&gt; &amp;buf</p>
+<p id="p16200112111019"><a name="p16200112111019"></a><a name="p16200112111019"></a>std::shared_ptr&lt;uint8_t[]&gt; &amp;calBuffer                             std::shared_ptr&lt;uint8_t[]&gt; &amp;readBuffer</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p5200101281018"><a name="p5200101281018"></a><a name="p5200101281018"></a>offsetInBytes：[IN]起始偏移</p>
+<p id="p82002012121018"><a name="p82002012121018"></a><a name="p82002012121018"></a>bufSizeInBytes：[IN]要读的内容长度</p>
+<p id="p92001512141011"><a name="p92001512141011"></a><a name="p92001512141011"></a>buf：[OUT]读缓冲区</p>
+<p id="p720131212104"><a name="p720131212104"></a><a name="p720131212104"></a>calBuffer：[OUT]计算Hash缓冲区</p>
+<p id="p220131218105"><a name="p220131218105"></a><a name="p220131218105"></a>readBuffer：[OUT]读取Hash缓冲区</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p7201161271011"><a name="p7201161271011"></a><a name="p7201161271011"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p1620121211012"><a name="p1620121211012"></a><a name="p1620121211012"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p1820115127107"><a name="p1820115127107"></a><a name="p1820115127107"></a>按位置读卷中的块</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::WriteBlocks(const uint64_t& offsetInBytes, uint64_t& bufferSizeInBytes,
@@ -4510,10 +7267,34 @@ int32_t CloudVolumeHandler::WriteBlocks(const uint64_t& offsetInBytes, uint64_t&
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetVolumeSize|||卷大小|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|获取卷大小|
-
+<a name="table184681230151014"></a>
+<table><thead align="left"><tr id="row1746873017103"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p16468830201020"><a name="p16468830201020"></a><a name="p16468830201020"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p18468730151012"><a name="p18468730151012"></a><a name="p18468730151012"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p174692302108"><a name="p174692302108"></a><a name="p174692302108"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p20469530161018"><a name="p20469530161018"></a><a name="p20469530161018"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p84691430171015"><a name="p84691430171015"></a><a name="p84691430171015"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p1846919304109"><a name="p1846919304109"></a><a name="p1846919304109"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row124691230101011"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p183171242191010"><a name="p183171242191010"></a><a name="p183171242191010"></a>GetVolumeSize</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p43171742121019"><a name="p43171742121019"></a><a name="p43171742121019"></a>卷大小</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p431711422102"><a name="p431711422102"></a><a name="p431711422102"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p11317442151014"><a name="p11317442151014"></a><a name="p11317442151014"></a>获取卷大小</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 uint64_t CloudVolumeHandler::GetVolumeSize()
@@ -4522,10 +7303,38 @@ uint64_t CloudVolumeHandler::GetVolumeSize()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|TestDeviceConnection|const std::string& authExtendInfoint32_t& erroCode|authExtendInfo：[IN]存储认证信息erroCode：[OUT]错误码|0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|检查卷对应生产存储连通性|
-
+<a name="table917555619102"></a>
+<table><thead align="left"><tr id="row15176256131017"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p1917618562102"><a name="p1917618562102"></a><a name="p1917618562102"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1417615641017"><a name="p1417615641017"></a><a name="p1417615641017"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p13176105671011"><a name="p13176105671011"></a><a name="p13176105671011"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p017635601014"><a name="p017635601014"></a><a name="p017635601014"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p11176656101013"><a name="p11176656101013"></a><a name="p11176656101013"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p8176556111018"><a name="p8176556111018"></a><a name="p8176556111018"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row141761256191019"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p17304127141110"><a name="p17304127141110"></a><a name="p17304127141110"></a>TestDeviceConnection</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 "><p id="p15304177141115"><a name="p15304177141115"></a><a name="p15304177141115"></a>const std::string&amp; authExtendInfo</p>
+<p id="p12304117141117"><a name="p12304117141117"></a><a name="p12304117141117"></a>int32_t&amp; erroCode</p>
+</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 "><p id="p113045721118"><a name="p113045721118"></a><a name="p113045721118"></a>authExtendInfo：[IN]存储认证信息</p>
+<p id="p930411712110"><a name="p930411712110"></a><a name="p930411712110"></a>erroCode：[OUT]错误码</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p18304147121114"><a name="p18304147121114"></a><a name="p18304147121114"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p143048791118"><a name="p143048791118"></a><a name="p143048791118"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p19304177101112"><a name="p19304177101112"></a><a name="p19304177101112"></a>检查卷对应生产存储连通性</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::TestDeviceConnection(const std::string &authExtendInfo, int32_t &erroCode)
@@ -4534,10 +7343,34 @@ int32_t CloudVolumeHandler::TestDeviceConnection(const std::string &authExtendIn
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|CleanLeftovers|||0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|清理资源|
-
+<a name="table1879151310113"></a>
+<table><thead align="left"><tr id="row1879131301117"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p107911213141110"><a name="p107911213141110"></a><a name="p107911213141110"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1679111341111"><a name="p1679111341111"></a><a name="p1679111341111"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p13791201311116"><a name="p13791201311116"></a><a name="p13791201311116"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p879117134111"><a name="p879117134111"></a><a name="p879117134111"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p1179221321117"><a name="p1179221321117"></a><a name="p1179221321117"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p197924132115"><a name="p197924132115"></a><a name="p197924132115"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1379211341111"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p105911417151112"><a name="p105911417151112"></a><a name="p105911417151112"></a>CleanLeftovers</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p6591181717115"><a name="p6591181717115"></a><a name="p6591181717115"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p185917171117"><a name="p185917171117"></a><a name="p185917171117"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p55914178119"><a name="p55914178119"></a><a name="p55914178119"></a>清理资源</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::CleanLeftovers()
@@ -4546,10 +7379,34 @@ int32_t CloudVolumeHandler::CleanLeftovers()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|Flush|||0 成功，非0 失败|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|刷新缓冲区|
-
+<a name="table1087927181120"></a>
+<table><thead align="left"><tr id="row15879277112"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p198722741113"><a name="p198722741113"></a><a name="p198722741113"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p1988127151111"><a name="p1988127151111"></a><a name="p1988127151111"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p198842712115"><a name="p198842712115"></a><a name="p198842712115"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p588127141113"><a name="p588127141113"></a><a name="p588127141113"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p148818275111"><a name="p148818275111"></a><a name="p148818275111"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p4881727191117"><a name="p4881727191117"></a><a name="p4881727191117"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row88862751113"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p2528134581116"><a name="p2528134581116"></a><a name="p2528134581116"></a>Flush</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p1052814455114"><a name="p1052814455114"></a><a name="p1052814455114"></a>0 成功，非0 失败</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p13529134514110"><a name="p13529134514110"></a><a name="p13529134514110"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p45291445151113"><a name="p45291445151113"></a><a name="p45291445151113"></a>刷新缓冲区</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 int32_t CloudVolumeHandler::Flush()
@@ -4558,10 +7415,34 @@ int32_t CloudVolumeHandler::Flush()
 }
 ```
 
-|接口名称|参数|参数说明|返回值|接口所在文件|接口作用说明|
-|--|--|--|--|--|--|
-|GetDiskDeviceFile|||磁盘文件对象|src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h|获取磁盘文件对象|
-
+<a name="table1936115211114"></a>
+<table><thead align="left"><tr id="row18936125214116"><th class="cellrowborder" valign="top" width="14.641464146414643%" id="mcps1.1.7.1.1"><p id="p3937135215117"><a name="p3937135215117"></a><a name="p3937135215117"></a>接口名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="14.5014501450145%" id="mcps1.1.7.1.2"><p id="p393716525115"><a name="p393716525115"></a><a name="p393716525115"></a>参数</p>
+</th>
+<th class="cellrowborder" valign="top" width="26.762676267626762%" id="mcps1.1.7.1.3"><p id="p29375526116"><a name="p29375526116"></a><a name="p29375526116"></a>参数说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.51105110511051%" id="mcps1.1.7.1.4"><p id="p793735211112"><a name="p793735211112"></a><a name="p793735211112"></a>返回值</p>
+</th>
+<th class="cellrowborder" valign="top" width="10.961096109610962%" id="mcps1.1.7.1.5"><p id="p149371852111115"><a name="p149371852111115"></a><a name="p149371852111115"></a>接口所在文件</p>
+</th>
+<th class="cellrowborder" valign="top" width="22.622262226222624%" id="mcps1.1.7.1.6"><p id="p8937145261117"><a name="p8937145261117"></a><a name="p8937145261117"></a>接口作用说明</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row1493725221116"><td class="cellrowborder" valign="top" width="14.641464146414643%" headers="mcps1.1.7.1.1 "><p id="p17129165715118"><a name="p17129165715118"></a><a name="p17129165715118"></a>GetDiskDeviceFile</p>
+</td>
+<td class="cellrowborder" valign="top" width="14.5014501450145%" headers="mcps1.1.7.1.2 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="26.762676267626762%" headers="mcps1.1.7.1.3 ">&nbsp;&nbsp;</td>
+<td class="cellrowborder" valign="top" width="10.51105110511051%" headers="mcps1.1.7.1.4 "><p id="p812925751115"><a name="p812925751115"></a><a name="p812925751115"></a>磁盘文件对象</p>
+</td>
+<td class="cellrowborder" valign="top" width="10.961096109610962%" headers="mcps1.1.7.1.5 "><p id="p18129165741119"><a name="p18129165741119"></a><a name="p18129165741119"></a>src\AppPlugins\virtualization\src\volume_handlers\VolumeHandler.h</p>
+</td>
+<td class="cellrowborder" valign="top" width="22.622262226222624%" headers="mcps1.1.7.1.6 "><p id="p6129195771115"><a name="p6129195771115"></a><a name="p6129195771115"></a>获取磁盘文件对象</p>
+</td>
+</tr>
+</tbody>
+</table>
 
 ```
 std::shared_ptr<DiskDeviceFile> GetDiskDeviceFile() override
@@ -4595,6 +7476,8 @@ CLion
 ![](figures/zh-cn_image_0000002407612236.png)
 
 # 6. Demo开发指导<a name="ZH-CN_TOPIC_0000002403639965"></a>
+
+
 
 
 ## 6.1. 文件集Demo<a name="ZH-CN_TOPIC_0000002403720105"></a>
@@ -4947,6 +7830,716 @@ src/AppPlugins/file/src/common/demo
 Demo中均实现了每个函数中日志的打印
 
 ![](figures/zh-cn_image_0000002397112768.png) ![](figures/zh-cn_image_0000002396953736.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
+>同时在生成子任务的流程中需要生成一个子任务，否则子任务列表为空。在这种情况下，生成子任务函数后会agent会直接调用后置任务，不会调用执行子任务。
+
+## 6.2. 数据库Demo<a name="ZH-CN_TOPIC_0000002412077808"></a>
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>此demo聚焦文件集备份流程，引导开发者快速熟悉业务代码，恢复流程请参考实际业务代码自行实现。
+
+
+
+
+### 6.2.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002412237676"></a>
+
+一、资源接入
+
+1.  先后执行命令，创建组件和模块
+
+    ng g m demo-fileset --routing
+
+    ng g c demo-fileset --module=demo-fileset
+
+2.  修改全局文件data-map.config.ts 在Resource\_Type、Application\_Type中增加类型
+
+    ![](figures/zh-cn_image_0000002412077816.png)
+
+    ![](figures/zh-cn_image_0000002412237688.png)
+
+    protection.const.ts的ResourceType和ApplicationType中增加类型
+
+    ![](figures/zh-cn_image_0000002445756857.png)
+
+    ![](figures/zh-cn_image_0000002445836933.png)
+
+    resource-catalogs.const.ts的RESOURCE\_CATALOGS 增加类型
+
+    ![](figures/zh-cn_image_0000002412077828.png)
+
+    permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
+
+    ![](figures/zh-cn_image_0000002412237692.png)
+
+    ![](figures/zh-cn_image_0000002445756865.png)
+
+    app-utils.service.ts在fileService中新增类型
+
+    ![](figures/zh-cn_image_0000002445836937.png)
+
+3.  修改app.component.ts和file-service-routing.module.ts
+
+    ![](figures/zh-cn_image_0000002412077832.png)
+
+    ![](figures/zh-cn_image_0000002412237696.png)
+
+4.  demo-fileset组件中引入aui-database-template，配置configParams参数。
+
+    html中使用aui-database-template组件
+
+    ![](figures/zh-cn_image_0000002445756869.png)
+
+    ts中定义config参数，传入activeIndex、tableCols、tableOpts
+
+    ![](figures/zh-cn_image_0000002445836941.png)
+
+    做完以上步骤，会看到如下界面
+
+    ![](figures/zh-cn_image_0000002412077836.png)
+
+5.  创建注册组件 ng g c demo-fileset-register --module
+
+    并将该组件引入到demo-fileset.component.ts，添加到config参数中的registerComponent。
+
+    ![](figures/zh-cn_image_0000002412237700.png)
+
+    注册组件需要实现两个功能，一个是创建表单收集用户填写的信息，一个是实现onOK函数调用service实现
+
+    表单组件使用lv-form，传入formGroup，
+
+    ![](figures/zh-cn_image_0000002445756873.png)
+
+    在ts中使用FormBuilder创建表单，BaseUtilService.VALID封装了一些常用的校验函数。
+
+    ![](figures/zh-cn_image_0000002445836945.png)
+
+6.  接下来就是获取客户端，调用ClientManagerApiService.queryAgentListInfoUsingGET获取客户端，只需要传pluginType: \`\{资源类型\}Plugin\`。默认使用pageNo:0，pageSize:200参数查询。可以调用AppUtilsService中的getResourceByRecursion实现递归查询数据，
+
+    ![](figures/zh-cn_image_0000002412077840.png)
+
+7.  最后一步就是实现onOK函数
+
+    注册资源只需要调用ProtectService.CreateResource接口，最简单版本的参数如下
+
+    ![](figures/zh-cn_image_0000002412237704.png)
+
+    通过以上步骤，简单的注册界面就弄好了，参数填写完毕后，点击注册按钮就可以下发接口
+
+    ![](figures/zh-cn_image_0000002445756881.png)
+
+    ![](figures/zh-cn_image_0000002412077844.png)
+
+    以上是资源接入的流程，实际开发中还会有查询客户端、安全校验等复杂流程。
+
+二、保护
+
+1.  app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
+
+    ![](figures/zh-cn_image_0000002412237708.png)
+
+    ![](figures/zh-cn_image_0000002445756885.png)
+
+2.  sla.component.ts组件中增加FilesetDemo适配，这样注册完后sla列表就能正常展示
+
+    ![](figures/zh-cn_image_0000002445836953.png)
+
+    ![](figures/zh-cn_image_0000002412077852.png)
+
+3.  select-sla组件中适配FileSetDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA
+
+    ![](figures/zh-cn_image_0000002412237712.png)
+
+4.  这里需要检查database-template.component中getProtectType函数。该函数按照activeIndex返回类型，默认会返回ProtectResourceCategory.GeneralDB。
+
+    ![](figures/zh-cn_image_0000002445756889.png)
+
+    ProtectService会按照getProtectType返回的类型去protect-config中寻找对应的组件。默认使用ProtectResourceCategory.GeneralDB的配置，只支持选择SLA。
+
+    ![](figures/zh-cn_image_0000002445836957.png)
+
+    ProtectResourceCategory.GeneralDB不满足需求可以在protect-config.ts中适配FilesetDemo类型。
+
+    ![](figures/zh-cn_image_0000002412077856.png)
+
+5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。
+
+    ![](figures/zh-cn_image_0000002412237716.png)
+
+6.  以上步骤做完后，会看到如下界面。
+
+    ![](figures/zh-cn_image_0000002445756893.png)
+
+7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量、增量、差异、日志备份
+
+    ![](figures/zh-cn_image_0000002445836961.png)
+
+8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量、增量、差异和日志。
+
+    ![](figures/zh-cn_image_0000002412237720.png)
+
+三、恢复
+
+1.  适配资源详情中的副本列表，修改resource-detail.service.ts，加入Demo类型
+
+    ![](figures/zh-cn_image_0000002445756897.png)
+
+    作用是点击资源名称时，会弹出资源详情抽屉，可以查看总览、副本数据以及任务
+
+    ![](figures/zh-cn_image_0000002445836965.png)
+
+2.  在app/business/explore/copy-data中新增copy-demo-fileset组件，
+
+    ng g m copy-demo-fileset --routing
+
+    ng g c copy-demo-file --module=copy-demo-fileset
+
+    routing.module中默认匹配Demo组件
+
+    ![](figures/zh-cn_image_0000002412077864.png)
+
+3.  然后引入copy-file-service-routing.module.ts中
+
+    ![](figures/zh-cn_image_0000002412237724.png)
+
+    html中使用公用组件
+
+    ![](figures/zh-cn_image_0000002445756901.png)
+
+    ts中定义header和resourceType
+
+    ![](figures/zh-cn_image_0000002445836969.png)
+
+4.  备份完成后就能在数据利用里看到副本
+
+    ![](figures/zh-cn_image_0000002412077868.png)
+
+5.  在protection/host-app/demo-fileset中创建组件demo-fileset-restore，将其加入到restore.service.ts中
+
+    ![](figures/zh-cn_image_0000002412237728.png)
+
+    点击恢复功能可以看到DemoFilesetRestore已生效。
+
+    ![](figures/zh-cn_image_0000002445756905.png)
+
+6.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
+
+    ![](figures/zh-cn_image_0000002445836973.png)
+
+### 6.2.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002445756849"></a>
+
+1. 公共部分的修改
+
+新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
+
+1.1 在src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
+
+```
+FILESET_DEMO = ("FilesetDemo", 999)
+```
+
+class ResourceSubTypeEnum\(str, Enum\)类中新增以下代码：
+
+```
+FILESET_DEMO = "FilesetDemo"
+```
+
+1.2 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
+
+```
+ /**
+  * 文件集插件demo
+  */
+ FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
+```
+
+1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+
+![](figures/zh-cn_image_0000002412077872.png)
+
+在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-framework/pm-access-framework/pm-protection-access-framework/src/main/resources/config/application/agent-application.yaml新增以下类
+
+![](figures/zh-cn_image_0000002412237732.png)
+
+2. FILESET\_DEMO PM插件的实现
+
+文件集PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin
+
+文件集PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
+
+如图：
+
+![](figures/zh-cn_image_0000002445756909.png)
+
+对于备份流程，需要创建以下几个文件，并对主要的函数进行实现
+
+```
+DemoBackupInterceptorProvider.java
+DemoProvider.java
+DemoAgentProvider.java
+DemoCommonJobProvider.java
+```
+
+DemoBackupInterceptorProvider.java
+
+自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
+
+```
+public BackupTask initialize(BackupTask backupTask) // 构造函数
+public boolean applicable(String subType) // 判断当前资源是否由本 Provider 处理
+```
+
+DemoProvider.java
+
+资源检查
+
+```
+ public DemoProvider(ResourceService resourceService) // 构造函数
+ public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
+ public void beforeCreate(ProtectedResource resource) // 在创建资源前检查是否存在该资源
+ public void beforeUpdate(ProtectedResource resource) // 在更新资源前检查是否存在该资源
+ public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
+```
+
+DemoAgentProvider.java
+
+一个主机代理资源提供者（ResourceProvider） 的实现类
+
+```
+public boolean applicable(ProtectedResource resource) //判断当前资源是否由本 Provider 处理
+public boolean supplyDependency(ProtectedResource resource) //环境资源是否支持当前任务类型
+public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) //配置资源参数
+```
+
+DemoCommonJobProvider.java
+
+在创建备份任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。
+
+```
+ public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
+ public void intercept(Job insertJob) //根据不同任务类型，在扩展信息中添加扩展操作系统
+```
+
+DemoEnvironmentProvider.java
+
+主要用于主机环境资源与资源接入\(demo中不涉及\)
+
+```
+public List<ProtectedResource> scan(ProtectedEnvironment environment) //扫描当前主机所有资源
+public void register(ProtectedEnvironment environment) // demo中不需要实现
+public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environment,BrowseEnvironmentResourceConditions environmentConditions) //资源列表（demo中不需要实现）
+```
+
+3. 编译构建
+
+对于新增PM插件FILESET\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
+
+3.1 在pm-demo-protection文件夹中新增pom.xml文件，可参考pm-obs-protection对新增的工程文件进行设置:
+
+注意需要设置对应的 artifactId
+
+```
+<artifactId>pm-demo-protection-plugin</artifactId>
+```
+
+3.2 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
+
+```
+<modules>
+    <module>pm-obs-protection-plugin</module>
+    <module>pm-demo-protection-plugin</module>（新增）
+</modules>
+```
+
+### 6.2.3. 文件插件Demo<a name="ZH-CN_TOPIC_0000002445836921"></a>
+
+1. 在新增文件集插件应用时，首先需要新增备份和恢复需要使用的公共模块，这里以新增应用demo为例。
+
+公共模块代码的存放位置为:
+
+src/AppPlugins/file/src/common/demo
+
+将新增demo的公共结构体放在DemoCommonStruct.h，将公共函数和流程的声明放在DemoCommonService.h，需要实现的函数放在DemoCommonService.cpp
+
+![](figures/zh-cn_image_0000002445836977.png)
+
+参考5.1.2章节中的介绍，新增一款Demo应用时需要实现以下接口
+
+![](figures/zh-cn_image_0000002412077876.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>新增的类需要放在命名空间FilePlugin中，DemoComminService需要继承框架中的BasicJob。
+>任务流程函数在这里声明为纯虚函数，在之后的backup和restore子类中进行实现。
+
+2. 实现Demo的备份流程
+
+![](figures/zh-cn_image_0000002412237736.png)
+
+在src/AppPlugins/file/src/file\_service目录下创建demo\_backup
+
+在DemoBackup类需要继承DemoCommonService类，同时对备份流程接口函数进行重写
+
+![](figures/zh-cn_image_0000002445756913.png)
+
+Demo中均实现了每个函数中日志的打印
+
+![](figures/zh-cn_image_0000002445836985.png) ![](figures/zh-cn_image_0000002412077880.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
+>同时在生成子任务的流程中需要生成一个子任务，否则子任务列表为空。在这种情况下，生成子任务函数后会agent会直接调用后置任务，不会调用执行子任务。
+
+## 6.3. 虚拟化Demo<a name="ZH-CN_TOPIC_0000002412077812"></a>
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>此demo聚焦文件集备份流程，引导开发者快速熟悉业务代码，恢复流程请参考实际业务代码自行实现。
+
+
+
+
+### 6.3.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002412237680"></a>
+
+一、资源接入
+
+1.  先后执行命令，创建组件和模块
+
+    ng g m demo-fileset --routing
+
+    ng g c demo-fileset --module=demo-fileset
+
+2.  修改全局文件data-map.config.ts 在Resource\_Type、Application\_Type中增加类型
+
+    ![](figures/zh-cn_image_0000002412237740.png)
+
+    ![](figures/zh-cn_image_0000002445756917.png)
+
+    protection.const.ts的ResourceType和ApplicationType中增加类型
+
+    ![](figures/zh-cn_image_0000002445836989.png)
+
+    ![](figures/zh-cn_image_0000002412077884.png)
+
+    resource-catalogs.const.ts的RESOURCE\_CATALOGS 增加类型
+
+    ![](figures/zh-cn_image_0000002412237744.png)
+
+    permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
+
+    ![](figures/zh-cn_image_0000002445756921.png)
+
+    ![](figures/zh-cn_image_0000002445836993.png)
+
+    app-utils.service.ts在fileService中新增类型
+
+    ![](figures/zh-cn_image_0000002412077888.png)
+
+3.  修改app.component.ts和file-service-routing.module.ts
+
+    ![](figures/zh-cn_image_0000002412237748.png)
+
+    ![](figures/zh-cn_image_0000002445756925.png)
+
+4.  demo-fileset组件中引入aui-database-template，配置configParams参数。
+
+    html中使用aui-database-template组件
+
+    ![](figures/zh-cn_image_0000002445836997.png)
+
+    ts中定义config参数，传入activeIndex、tableCols、tableOpts
+
+    ![](figures/zh-cn_image_0000002412077892.png)
+
+    做完以上步骤，会看到如下界面
+
+    ![](figures/zh-cn_image_0000002412237752.png)
+
+5.  创建注册组件 ng g c demo-fileset-register --module
+
+    并将该组件引入到demo-fileset.component.ts，添加到config参数中的registerComponent。
+
+    ![](figures/zh-cn_image_0000002445756929.png)
+
+    注册组件需要实现两个功能，一个是创建表单收集用户填写的信息，一个是实现onOK函数调用service实现
+
+    表单组件使用lv-form，传入formGroup，
+
+    ![](figures/zh-cn_image_0000002445837001.png)
+
+    在ts中使用FormBuilder创建表单，BaseUtilService.VALID封装了一些常用的校验函数。
+
+    ![](figures/zh-cn_image_0000002412077896.png)
+
+6.  接下来就是获取客户端，调用ClientManagerApiService.queryAgentListInfoUsingGET获取客户端，只需要传pluginType: \`\{资源类型\}Plugin\`。默认使用pageNo:0，pageSize:200参数查询。可以调用AppUtilsService中的getResourceByRecursion实现递归查询数据，
+
+    ![](figures/zh-cn_image_0000002412237756.png)
+
+7.  最后一步就是实现onOK函数
+
+    注册资源只需要调用ProtectService.CreateResource接口，最简单版本的参数如下
+
+    ![](figures/zh-cn_image_0000002445756933.png)
+
+    通过以上步骤，简单的注册界面就弄好了，参数填写完毕后，点击注册按钮就可以下发接口
+
+    ![](figures/zh-cn_image_0000002445837009.png)
+
+    ![](figures/zh-cn_image_0000002412077900.png)
+
+    以上是资源接入的流程，实际开发中还会有查询客户端、安全校验等复杂流程。
+
+二、保护
+
+1.  app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
+
+    ![](figures/zh-cn_image_0000002412237760.png)
+
+    ![](figures/zh-cn_image_0000002445756937.png)
+
+2.  sla.component.ts组件中增加FilesetDemo适配，这样注册完后sla列表就能正常展示
+
+    ![](figures/zh-cn_image_0000002445837013.png)
+
+    ![](figures/zh-cn_image_0000002412077904.png)
+
+3.  select-sla组件中适配FileSetDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA
+
+    ![](figures/zh-cn_image_0000002412237764.png)
+
+4.  这里需要检查database-template.component中getProtectType函数。该函数按照activeIndex返回类型，默认会返回ProtectResourceCategory.GeneralDB。
+
+    ![](figures/zh-cn_image_0000002445756941.png)
+
+    ProtectService会按照getProtectType返回的类型去protect-config中寻找对应的组件。默认使用ProtectResourceCategory.GeneralDB的配置，只支持选择SLA。
+
+    ![](figures/zh-cn_image_0000002445837017.png)
+
+    ProtectResourceCategory.GeneralDB不满足需求可以在protect-config.ts中适配FilesetDemo类型。
+
+    ![](figures/zh-cn_image_0000002412077908.png)
+
+5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。
+
+    ![](figures/zh-cn_image_0000002412237768.png)
+
+6.  以上步骤做完后，会看到如下界面。
+
+    ![](figures/zh-cn_image_0000002445756945.png)
+
+7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量、增量、差异、日志备份
+
+    ![](figures/zh-cn_image_0000002445837021.png)
+
+8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量、增量、差异和日志。
+
+    ![](figures/zh-cn_image_0000002412077912.png)
+
+三、恢复
+
+1.  适配资源详情中的副本列表，修改resource-detail.service.ts，加入Demo类型
+
+    ![](figures/zh-cn_image_0000002412237772.png)
+
+    作用是点击资源名称时，会弹出资源详情抽屉，可以查看总览、副本数据以及任务
+
+    ![](figures/zh-cn_image_0000002445756949.png)
+
+2.  在app/business/explore/copy-data中新增copy-demo-fileset组件，
+
+    ng g m copy-demo-fileset --routing
+
+    ng g c copy-demo-file --module=copy-demo-fileset
+
+    routing.module中默认匹配Demo组件
+
+    ![](figures/zh-cn_image_0000002445837025.png)
+
+3.  然后引入copy-file-service-routing.module.ts中
+
+    ![](figures/zh-cn_image_0000002412077916.png)
+
+    html中使用公用组件
+
+    ![](figures/zh-cn_image_0000002412237776.png)
+
+    ts中定义header和resourceType
+
+    ![](figures/zh-cn_image_0000002445756953.png)
+
+4.  备份完成后就能在数据利用里看到副本
+
+    ![](figures/zh-cn_image_0000002445837029.png)
+
+5.  在protection/host-app/demo-fileset中创建组件demo-fileset-restore，将其加入到restore.service.ts中
+
+    ![](figures/zh-cn_image_0000002412077920.png)
+
+    点击恢复功能可以看到DemoFilesetRestore已生效。
+
+    ![](figures/zh-cn_image_0000002412237780.png)
+
+6.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
+
+    ![](figures/zh-cn_image_0000002445756957.png)
+
+### 6.3.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002445756853"></a>
+
+1. 公共部分的修改
+
+新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
+
+1.1 在src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
+
+```
+FILESET_DEMO = ("FilesetDemo", 999)
+```
+
+class ResourceSubTypeEnum\(str, Enum\)类中新增以下代码：
+
+```
+FILESET_DEMO = "FilesetDemo"
+```
+
+1.2 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
+
+```
+ /**
+  * 文件集插件demo
+  */
+ FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
+```
+
+1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+
+![](figures/zh-cn_image_0000002445837033.png)
+
+在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-framework/pm-access-framework/pm-protection-access-framework/src/main/resources/config/application/agent-application.yaml新增以下类
+
+![](figures/zh-cn_image_0000002412077924.png)
+
+2. FILESET\_DEMO PM插件的实现
+
+文件集PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin
+
+文件集PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
+
+如图：
+
+![](figures/zh-cn_image_0000002412237788.png)
+
+对于备份流程，需要创建以下几个文件，并对主要的函数进行实现
+
+```
+DemoBackupInterceptorProvider.java
+DemoProvider.java
+DemoAgentProvider.java
+DemoCommonJobProvider.java
+```
+
+DemoBackupInterceptorProvider.java
+
+自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
+
+```
+public BackupTask initialize(BackupTask backupTask) // 构造函数
+public boolean applicable(String subType) // 判断当前资源是否由本 Provider 处理
+```
+
+DemoProvider.java
+
+资源检查
+
+```
+ public DemoProvider(ResourceService resourceService) // 构造函数
+ public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
+ public void beforeCreate(ProtectedResource resource) // 在创建资源前检查是否存在该资源
+ public void beforeUpdate(ProtectedResource resource) // 在更新资源前检查是否存在该资源
+ public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
+```
+
+DemoAgentProvider.java
+
+一个主机代理资源提供者（ResourceProvider） 的实现类
+
+```
+public boolean applicable(ProtectedResource resource) //判断当前资源是否由本 Provider 处理
+public boolean supplyDependency(ProtectedResource resource) //环境资源是否支持当前任务类型
+public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) //配置资源参数
+```
+
+DemoCommonJobProvider.java
+
+在创建备份任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。
+
+```
+ public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
+ public void intercept(Job insertJob) //根据不同任务类型，在扩展信息中添加扩展操作系统
+```
+
+DemoEnvironmentProvider.java
+
+主要用于主机环境资源与资源接入\(demo中不涉及\)
+
+```
+public List<ProtectedResource> scan(ProtectedEnvironment environment) //扫描当前主机所有资源
+public void register(ProtectedEnvironment environment) // demo中不需要实现
+public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environment,BrowseEnvironmentResourceConditions environmentConditions) //资源列表（demo中不需要实现）
+```
+
+3. 编译构建
+
+对于新增PM插件FILESET\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
+
+3.1 在pm-demo-protection文件夹中新增pom.xml文件，可参考pm-obs-protection对新增的工程文件进行设置:
+
+注意需要设置对应的 artifactId
+
+```
+<artifactId>pm-demo-protection-plugin</artifactId>
+```
+
+3.2 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
+
+```
+<modules>
+    <module>pm-obs-protection-plugin</module>
+    <module>pm-demo-protection-plugin</module>（新增）
+</modules>
+```
+
+### 6.3.3. 虚拟化插件Demo<a name="ZH-CN_TOPIC_0000002445836929"></a>
+
+1. 在新增文件集插件应用时，首先需要新增备份和恢复需要使用的公共模块，这里以新增应用demo为例。
+
+公共模块代码的存放位置为:
+
+src/AppPlugins/file/src/common/demo
+
+将新增demo的公共结构体放在DemoCommonStruct.h，将公共函数和流程的声明放在DemoCommonService.h，需要实现的函数放在DemoCommonService.cpp
+
+![](figures/zh-cn_image_0000002445756961.png)
+
+参考5.1.2章节中的介绍，新增一款Demo应用时需要实现以下接口
+
+![](figures/zh-cn_image_0000002445837045.png)
+
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>新增的类需要放在命名空间FilePlugin中，DemoComminService需要继承框架中的BasicJob。
+>任务流程函数在这里声明为纯虚函数，在之后的backup和restore子类中进行实现。
+
+2. 实现Demo的备份流程
+
+![](figures/zh-cn_image_0000002412077928.png)
+
+在src/AppPlugins/file/src/file\_service目录下创建demo\_backup
+
+在DemoBackup类需要继承DemoCommonService类，同时对备份流程接口函数进行重写
+
+![](figures/zh-cn_image_0000002412237792.png)
+
+Demo中均实现了每个函数中日志的打印
+
+![](figures/zh-cn_image_0000002445756965.png) ![](figures/zh-cn_image_0000002445837057.png)
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。

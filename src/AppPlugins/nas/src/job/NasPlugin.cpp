@@ -1,12 +1,15 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2022-2022. All rights reserved.
- *
- * @file NasPlugin.cpp
- * @brief export function
- * @version 1.2.1
- * @date 2022-07-29
- * @author l00347293
- */
+/*
+* This file is a part of the open-eBackup project.
+* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+* If a copy of the MPL was not distributed with this file, You can obtain one at
+* http://mozilla.org/MPL/2.0/.
+*
+* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+*
+* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+*/
 #include "NasPlugin.h"
 #include <vector>
 #include <unordered_set>
@@ -144,6 +147,7 @@ void InitBackupConfigurations2()
         MAX_CONNECTION_TIMEOUT, DEFAULT_CONNECTION_TIMEOUT);
     ConfigReader::setIntConfigInfo(DME_NAS_CONFIG_SECTION, "CIFS_STORAGE_CONNECTION_TIMEOUT", 0,
         MAX_CONNECTION_TIMEOUT, DEFAULT_CONNECTION_TIMEOUT);
+    ConfigReader::setIntConfigInfo(DME_NAS_CONFIG_SECTION, "DME_CIFS_BACKUP_ADS", 0, 1, 1);
 }
 
 void InitScannerConfigurations()
@@ -450,9 +454,14 @@ NASPLUGIN_API void CheckApplication(ActionResult& returnValue,
         ERRLOG("NasShareExtendInfo is invaild.");
         return;
     }
+    vector<string> ipList;
+    // extendInfo.ip是界面上的IP或者域名
+    // 如果是域名解析获取IP列表，如果是IP就返回IP
+    ResolveDomain(extendInfo.ip, ipList);
+    // 针对解析出的IP列表，按顺序对IP做检查，使用可以加上路由的IP进行连通性检测
+    // ipList是最后连通性检测的IP列表
 
-    vector<string> ipList { extendInfo.ip };
-    if (!OperateIpsRule(ipList, "ADD")) {
+    if (!OperateIpsRuleForRemoteIp(ipList, "ADD", tempIp)) {
         ERRLOG("add ip rule failed");
         returnValue.code = Module::FAILED;
         return;
@@ -463,12 +472,12 @@ NASPLUGIN_API void CheckApplication(ActionResult& returnValue,
             return;
         }
         SmbContextArgs smbContextArgs = GetSmbConnectParams(extendInfo, application, cifsAuthType);
-        if (!CheckSmbConnection(smbContextArgs, ipList)) {
+        if (!CheckSmbConnection(smbContextArgs, {tempIp})) {
             ERRLOG("Failed to connect cifs share %s", nasShareName.c_str());
             return;
         }
     } else if (extendInfo.shareMode == NFS_PROTOCOL) {
-        NasMountParams mountParams(NFS_OPT, version, nasShareName, tempFileName, NFS_MOUNT_OPTION, "", "", ipList);
+        NasMountParams mountParams(NFS_OPT, version, nasShareName, tempFileName, NFS_MOUNT_OPTION, "", "", {tempIp});
         int64_t ret = CheckNFSMount(mountParams, tempIp);
         if (ret != MP_SUCCESS) {
             ERRLOG("Failed to connect nfs share path %s", nasShareName.c_str());
@@ -481,8 +490,8 @@ NASPLUGIN_API void CheckApplication(ActionResult& returnValue,
     }
 
     returnValue.code = MP_SUCCESS;
-    if (!OperateIpsRule(ipList, "DELETE")) {
-        WARNLOG("delete ip rule failed");
+    if (!OperateIpsRuleForRemoteIp(ipList, "DELETE", tempIp)) {
+        WARNLOG("delete ip rule failed, %s", tempIp.c_str());
     }
     return;
 }

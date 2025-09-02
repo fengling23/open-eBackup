@@ -152,11 +152,11 @@ public class RedisBackupInterceptorTest {
         // 资源状态为在线，连通可以备份
         environment.setLinkStatus(String.valueOf(LinkStatusEnum.ONLINE.getStatus()));
         backupTask.setProtectEnv(environment);
-        redisBackupInterceptor.checkConnention(backupTask);
+        redisBackupInterceptor.checkConnection(backupTask);
         // 资源状态为异常，连通可以备份
         environment.setLinkStatus(String.valueOf(LinkStatusEnum.PARTLY_ONLING.getStatus()));
         backupTask.setProtectEnv(environment);
-        redisBackupInterceptor.checkConnention(backupTask);
+        redisBackupInterceptor.checkConnection(backupTask);
     }
 
     /**
@@ -170,7 +170,7 @@ public class RedisBackupInterceptorTest {
         TaskEnvironment environment = new TaskEnvironment();
         environment.setLinkStatus(String.valueOf(LinkStatusEnum.OFFLINE.getStatus()));
         backupTask.setProtectEnv(environment);
-        redisBackupInterceptor.checkConnention(backupTask);
+        redisBackupInterceptor.checkConnection(backupTask);
     }
 
     @Test

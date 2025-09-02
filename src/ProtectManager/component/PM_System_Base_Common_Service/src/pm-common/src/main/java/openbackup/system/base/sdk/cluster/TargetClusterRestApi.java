@@ -42,6 +42,7 @@ import openbackup.system.base.sdk.cluster.model.CheckInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterCapacityInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterComponentPwdInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterDetailInfo;
+import openbackup.system.base.sdk.cluster.model.ClusterJobStatistics;
 import openbackup.system.base.sdk.cluster.model.ClusterJobsInfo;
 import openbackup.system.base.sdk.cluster.model.ClusterRelationRequest;
 import openbackup.system.base.sdk.cluster.model.ClusterResourcesInfo;
@@ -75,6 +76,7 @@ import openbackup.system.base.sdk.cluster.model.storage.StoragePolicyRelationReq
 import openbackup.system.base.sdk.cluster.netplane.NetPlaneInfoReq;
 import openbackup.system.base.sdk.cluster.netplane.NetworkPlane;
 import openbackup.system.base.sdk.cluster.request.BackupTaskRequest;
+import openbackup.system.base.sdk.cluster.request.CheckMemberClusterRequest;
 import openbackup.system.base.sdk.cluster.request.RecentJobQueryReq;
 import openbackup.system.base.sdk.cluster.request.RecoveryTaskRequest;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -605,16 +607,13 @@ public interface TargetClusterRestApi {
      *
      * @param uri uri
      * @param token token
-     * @param version 版本号
-     * @param deployType 部署类型
-     * @param infraIp 主节点infra ip
+     * @param request 请求信息
      * @return CheckInfo 检查信息
      */
     @ExterAttack
     @RequestLine("GET /v1/clusters/backup/check?version={version}&deployType={deployType}&infraIp={infraIp}")
     @Headers({"x-auth-token: {token}"})
-    CheckInfo checkBackupCluster(URI uri, @Param("token") String token, @Param("version") String version,
-            @Param("deployType") String deployType, @Param("infraIp") String infraIp);
+    CheckInfo checkBackupCluster(URI uri, @Param("token") String token, @QueryMap CheckMemberClusterRequest request);
 
     /**
      * 功能说明 通知成员节点修改GaussDB ES映射接口
@@ -1263,4 +1262,18 @@ public interface TargetClusterRestApi {
     @RequestLine("GET /v1/system/esn")
     @Headers({"x-auth-token: {token}"})
     EsnInfo getSystemEsn(URI uri, @Param("token") String token);
+
+    /**
+     * 获取目标集群任务类型统计信息
+     *
+     * @param uri uri
+     * @param token token
+     * @param queryParams query参数
+     * @return ClusterJobStatistics
+     */
+    @ExterAttack
+    @RequestLine("GET v1/jobs/statistics")
+    @Headers({"x-auth-token: {token}"})
+    ClusterJobStatistics getClusterJobTypeStatistics(URI uri, @Param("token") String token,
+        @QueryMap Map<String, Object> queryParams);
 }

@@ -12,6 +12,8 @@
 */
 package openbackup.db2.protection.access.provider.copy;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.framework.core.copy.CopyManagerService;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -22,7 +24,6 @@ import openbackup.database.base.plugin.service.InstanceResourceService;
 import openbackup.db2.protection.access.enums.Db2ClusterTypeEnum;
 import openbackup.db2.protection.access.service.Db2Service;
 import openbackup.system.base.common.utils.UUIDGenerator;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -45,10 +46,10 @@ public class Db2CopyVerifyInterceptorProviderTest {
 
     private final CopyManagerService copyManagerService = PowerMockito.mock(CopyManagerService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
-    Db2CopyVerifyInterceptorProvider provider = new Db2CopyVerifyInterceptorProvider(instanceResourceService, db2Service,
-            copyManagerService, copyRestApi);
+    Db2CopyVerifyInterceptorProvider provider = new Db2CopyVerifyInterceptorProvider(
+            instanceResourceService, db2Service, copyManagerService, copyEntityService);
 
     /**
      * 用例场景：框架调用到db2的副本校验
@@ -75,7 +76,7 @@ public class Db2CopyVerifyInterceptorProviderTest {
         taskEnvironment.setExtendInfo(extendInfo);
         Mockito.when(copyManagerService.buildTaskResource(Mockito.any())).thenReturn(taskResource);
         Mockito.when(copyManagerService.buildTaskEnvironment(Mockito.any())).thenReturn(taskEnvironment);
-        Mockito.when(copyRestApi.queryCopyByID(Mockito.any())).thenReturn(new Copy());
+        Mockito.when(copyEntityService.queryCopyByID(Mockito.any())).thenReturn(new Copy());
         CopyVerifyTask copyVerifyTask = provider.interceptor(mockTask());
         Assert.assertEquals(DatabaseDeployTypeEnum.SINGLE.getType(), copyVerifyTask.getTargetEnv().getExtendInfo().get(
             DatabaseConstants.DEPLOY_TYPE));

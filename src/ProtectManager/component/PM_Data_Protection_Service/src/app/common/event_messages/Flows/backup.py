@@ -14,8 +14,8 @@ from app.common.event_messages.event import EventBase
 
 
 class BackupScheduleRequest(EventBase):
-    default_topic = 'schedule.backup'
-    group_backup_topic = 'schedule.group_backup'
+    schedule_backup_topic = 'schedule.backup'
+    schedule_group_backup_topic = 'schedule.group_backup'
 
     def __init__(
             self,
@@ -23,14 +23,14 @@ class BackupScheduleRequest(EventBase):
             user_id,
             params
     ):
-        super().__init__(request_id, BackupScheduleRequest.default_topic)
+        super().__init__(request_id, BackupScheduleRequest.schedule_backup_topic)
         self.request_id = request_id
         self.user_id = user_id
         self.params = params
 
 
 class BackupInit(EventBase):
-    default_topic = 'protection.backup.init'
+    protection_backup_init_topic = 'protection.backup.init'
 
     def __init__(
             self,
@@ -38,17 +38,17 @@ class BackupInit(EventBase):
             user_id,
             params
     ):
-        super().__init__(request_id, BackupInit.default_topic)
+        super().__init__(request_id, BackupInit.protection_backup_init_topic)
         self.request_id = request_id
         self.user_id = user_id
         self.params = params
 
 
 class BackupDone(EventBase):
-    default_topic = 'protection.backup.done'
+    protection_backup_done_topic = 'protection.backup.done'
 
     def __init__(self, copy_ids: List[str], request_id: str, job_id: str, status):
-        EventBase.__init__(self, request_id, BackupDone.default_topic)
+        EventBase.__init__(self, request_id, BackupDone.protection_backup_done_topic)
         self.copy_ids = copy_ids
         self.job_id = job_id
         self.status = status

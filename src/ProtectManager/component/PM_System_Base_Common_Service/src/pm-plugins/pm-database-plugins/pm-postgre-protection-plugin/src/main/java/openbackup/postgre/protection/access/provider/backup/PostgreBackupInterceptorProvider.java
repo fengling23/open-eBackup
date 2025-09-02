@@ -184,7 +184,7 @@ public class PostgreBackupInterceptorProvider extends AbstractDbBackupIntercepto
     }
 
     @Override
-    protected void checkConnention(BackupTask backupTask) {
+    protected void checkConnection(BackupTask backupTask) {
     }
 
     @Override

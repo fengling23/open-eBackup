@@ -19,6 +19,7 @@ from common.common_models import LogDetail, SubJobDetails
 from common.common import exter_attack, get_host_sn
 from common.const import SysData, DBLogLevel
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.commons.common import get_key_value, get_mailbox_database_active_copy, traverse_folder, \
     report_job_details_by_rpc
 from exchange.commons.const import ExchangeReportDBLabel, ExchangeJobInfo, ExchangeProgressPhase, \
@@ -27,13 +28,11 @@ from exchange.commons.exchange_exception import ExchangeErrCodeException, Exchan
 from exchange.commons.exchange_function_tool import log_start_end, progress_notify_with_job_info, \
     out_result_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
-from exchange.commons.logger_wins import Logger
 from exchange.restore.exchange_restore_base import ExchangeRestoreBase
 from exchange.restore.restore_base.base_exchange_restore_sub_job import ExchangeRestoreSubJob, \
     report_restore_table_failed_progress
 from exchange.restore.restore_param_parser import RestoreParamParser
 
-log = Logger().get_logger()
 
 
 class DagRestoreSubJob(ExchangeRestoreSubJob, ExchangeRestoreBase):
