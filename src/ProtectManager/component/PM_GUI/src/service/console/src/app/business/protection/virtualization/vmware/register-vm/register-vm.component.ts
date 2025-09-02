@@ -348,15 +348,11 @@ export class RegisterVmComponent implements OnInit {
         updateOn: 'change'
       }),
       ak: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.maxLength(64)
-        ],
+        validators: [this.baseUtilService.VALID.maxLength(64)],
         updateOn: 'change'
       }),
       sk: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.maxLength(64)
-        ],
+        validators: [this.baseUtilService.VALID.maxLength(64)],
         updateOn: 'change'
       }),
       cert: new FormControl(defaultCert),
@@ -382,15 +378,11 @@ export class RegisterVmComponent implements OnInit {
     if (includes([ResourceType.HCI], this.resourceType)) {
       this.formGroup
         .get('ak')
-        .setValidators([
-          this.baseUtilService.VALID.required()
-        ]);
+        .setValidators([this.baseUtilService.VALID.required()]);
 
-       this.formGroup
+      this.formGroup
         .get('sk')
-        .setValidators([
-          this.baseUtilService.VALID.required()
-        ]);
+        .setValidators([this.baseUtilService.VALID.required()]);
     }
 
     if (
@@ -990,6 +982,7 @@ export class RegisterVmComponent implements OnInit {
         this.formGroup.value.agents
       );
     }
+    const { ak, sk } = this.formGroup.value;
     return {
       name: this.formGroup.value.name,
       type: this.resourceType,
@@ -1001,6 +994,8 @@ export class RegisterVmComponent implements OnInit {
         authKey: this.formGroup.value.userName,
         authPwd: this.formGroup.value.password,
         extendInfo: {
+          ka: ak ?? '',
+          ks: sk ?? '',
           enableCert: this.formGroup.value.cert ? '1' : '0',
           certification: !isEmpty(this.selectFcSiteFile)
             ? this.selectFcSiteFile
