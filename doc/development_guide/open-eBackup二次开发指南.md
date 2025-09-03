@@ -1,18 +1,18 @@
-# 1. 简介<a name="ZH-CN_TOPIC_0000002369313390"></a>
+# 1. 简介<a name="ZH-CN_TOPIC_0000002408926482"></a>
 
 
 
 
 
-## 1.1. 目的<a name="ZH-CN_TOPIC_0000002402754645"></a>
+## 1.1. 目的<a name="ZH-CN_TOPIC_0000002442445753"></a>
 
 本文指导用户如何基于open-eBackup开源备份软件进行二次开发，其中包括：界面（GUI）、DataProtect Engine和ProtectAgent以及插件开发等部分。
 
-## 1.2. 适用范围<a name="ZH-CN_TOPIC_0000002402914481"></a>
+## 1.2. 适用范围<a name="ZH-CN_TOPIC_0000002408926462"></a>
 
 适用于企业或个人计划基于open-eBackup开源备份软件进行二次开发，扩展应用备份生态。
 
-## 1.3. 软件架构介绍<a name="ZH-CN_TOPIC_0000002369154914"></a>
+## 1.3. 软件架构介绍<a name="ZH-CN_TOPIC_0000002442325821"></a>
 
 **图 1**  open-eBackup逻辑架构图<a name="fig6190555461"></a>  
 
@@ -43,35 +43,37 @@
 
 **基础设施（Infrastructure\)**，主要负责系统初始化、升级以及提供公共能力，如：数据库服务，Kafka消息服务，ElasticSearch服务，Zookeeper服务等。
 
-## 1.4. 二次开发步骤介绍<a name="ZH-CN_TOPIC_0000002369314770"></a>
+## 1.4. 二次开发步骤介绍<a name="ZH-CN_TOPIC_0000002408766618"></a>
 
 **图 1**  二次开发流程<a name="fig1993617355158"></a>  
 
-![](figures/zh-cn_image_0000002408136316.png)
+![](figures/zh-cn_image_0000002408926546.png)
 
 1.  界面插件开发，新增应用备份时，需要在界面上新增入口。
 2.  控制面插件开发，新增应用备份时，需要在控制面新增插件，对界面参数的校验和控制逻辑的开发。
 3.  数据面插件开发，新增应用备份时，需要在Agent侧新增插件，实现备份、恢复业务逻辑。
 
-# 2. 界面开发指南<a name="ZH-CN_TOPIC_0000002402754657"></a>
+# 2. 界面开发指南（周杰）<a name="ZH-CN_TOPIC_0000002442445765"></a>
 
 
 
 
 
-## 2.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002402755889"></a>
+## 2.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002408766614"></a>
+
+![](figures/zh-cn_image_0000002448115581.png)
 
 GUI入口文件为index.html，html中渲染根组件app.component，根组件主要负责一些全局功能。
 
-![](figures/zh-cn_image_0000002383486930.png)
+![](figures/zh-cn_image_0000002442445817.png)
 
 功能页面都在console/src/app/business文件夹下，按照功能模块进行划分。
 
-![](figures/zh-cn_image_0000002383521188.png)
+![](figures/zh-cn_image_0000002408766690.png)
 
 国际化文件在src/assets/i18n中，代码中使用I18NService.get\('labelKey'\)实现中英文映射。
 
-![](figures/zh-cn_image_0000002427675349.png)
+![](figures/zh-cn_image_0000002442445821.png)
 
 GUI中添加一个应用时需要修改的文件比较多，首先需要做的是将新应用加入到下面几个全局配置文件中。
 
@@ -273,7 +275,7 @@ const BASIC_CONFIG = [
 
 效果如下图所示
 
-![](figures/zh-cn_image_0000002428467557.png)
+![](figures/zh-cn_image_0000002408926538.png)
 
 **permission.const.ts**
 
@@ -436,12 +438,12 @@ export const RESOURCE_CATALOGS = [
 },
 ```
 
-## 2.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002369156158"></a>
+## 2.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002442325789"></a>
 
 
 
 
-### 2.2.1. 资源接入<a name="ZH-CN_TOPIC_0000002371549454"></a>
+### 2.2.1. 资源接入<a name="ZH-CN_TOPIC_0000002408766642"></a>
 
 1.  将应用类型加入到上面提到的全局文件中，在protection文件夹中，创建应用组件，如filesetcomponent。
 2.  修改app.component.ts，在保护、数据利用、即时挂载模块的routerLink中加入路由，目的是为了激活侧边菜单栏，点到对应路由时，菜单自动展开激活。
@@ -527,7 +529,7 @@ export const RESOURCE_CATALOGS = [
       constructor() {}
       ngOnInit() {
         this.filesetConfig = {
-          activeIndex: DataMap.Resource_Type.fileset.value,
+          activeIndex: DataMap.Resource_Type.tdsqlCluster.value,
           tableCols: [ // 表格需要展示的列
             'uuid',
             'name',
@@ -823,7 +825,7 @@ export const RESOURCE_CATALOGS = [
 }
 ```
 
-### 2.2.2. 备份<a name="ZH-CN_TOPIC_0000002371389574"></a>
+### 2.2.2. 备份<a name="ZH-CN_TOPIC_0000002442325825"></a>
 
 1.  app-utils.service.ts和resource-catalogs.const.ts中添加应用后，SLA创建界面会出现该应用。SLA相关的配置在policy/sla/文件夹下。
 
@@ -844,7 +846,7 @@ export const RESOURCE_CATALOGS = [
     }
     ```
 
-    ![](figures/zh-cn_image_0000002430103061.png)
+    ![](figures/zh-cn_image_0000002408766694.png)
 
 3.  protect-config.ts中记录保护应用时支持的配置
 
@@ -867,7 +869,7 @@ export const RESOURCE_CATALOGS = [
     },
     ```
 
-    ![](figures/zh-cn_image_0000002430288797.png)
+    ![](figures/zh-cn_image_0000002442445825.png)
 
 4.  SLA配置后，继续修改take-manual-backup.component.ts，在actios中添加应用支持的备份类型。
 
@@ -886,7 +888,7 @@ export const RESOURCE_CATALOGS = [
 
     配置完后点击手动备份可以看到支持的保护策略
 
-    ![](figures/zh-cn_image_0000002430221149.png)
+    ![](figures/zh-cn_image_0000002442325885.png)
 
 **表 1** **保护接口介绍**
 
@@ -1038,7 +1040,7 @@ export const RESOURCE_CATALOGS = [
 }
 ```
 
-### 2.2.3. 恢复<a name="ZH-CN_TOPIC_0000002408117094"></a>
+### 2.2.3. 恢复<a name="ZH-CN_TOPIC_0000002408926470"></a>
 
 1.  适配资源详情中的副本列表，修改resource-detail.service.ts，将新增的应用类型加入其中，key是应用的subType，value是需要展示的tab页\(总览、副本数据、任务\)。
 
@@ -1089,7 +1091,7 @@ export const RESOURCE_CATALOGS = [
 
     然后切换到文件集Demo，可以看到已经生效了
 
-    ![](figures/zh-cn_image_0000002442035085.png)
+    ![](figures/zh-cn_image_0000002408926534.png)
 
 4.  创建恢复组件demo-fileset-restore.component，然后将这个组件和模块引入到restore.service.ts的restore函数中。
 
@@ -1108,7 +1110,7 @@ export const RESOURCE_CATALOGS = [
 
     此时点击恢复就能看到组件已经生效
 
-    ![](figures/zh-cn_image_0000002408435918.png)
+    ![](figures/zh-cn_image_0000002408766686.png)
 
 5.  restore组件中需要实现restore函数，调用RestoreV2Service.CreateRestoreTask下发恢复任务
 
@@ -1244,7 +1246,7 @@ export const RESOURCE_CATALOGS = [
     }
     ```
 
-## 2.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002402915733"></a>
+## 2.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002442445749"></a>
 
 vscdoe需要安装angular插件
 
@@ -1276,24 +1278,24 @@ webstorm 开箱即用不用额外做配置
 
     GUI里面有大量的联机帮助文档，启动项目时被系统限制了打开文件数量，可以使用ulimit -n 2048调大句柄或者移除assets/help文件夹。
 
-## 2.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002369316010"></a>
+## 2.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002408926494"></a>
 
 ```
 npm run open-build 执行打包
 执行编译时之前修改的angular.json需要还原
 ```
 
-# 3. 控制面开发指南<a name="ZH-CN_TOPIC_0000002402914485"></a>
+# 3. 控制面开发指南（蔡润峰）<a name="ZH-CN_TOPIC_0000002442445745"></a>
 
 
 
 
 
-## 3.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002370176094"></a>
+## 3.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002408766634"></a>
 
 java 部分
 
-![](figures/zh-cn_image_0000002407762068.png)
+![](figures/zh-cn_image_0000002442325997.png)
 
 ```
 pm-common: 公共的API、工具类、常量 
@@ -1304,9 +1306,9 @@ pm-plugin: 插件模块 新增插件写在这里
 
 Python部分
 
-![](figures/zh-cn_image_0000002407766808.png)
+![](figures/zh-cn_image_0000002408766806.png)
 
-## 3.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002370016210"></a>
+## 3.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002408766630"></a>
 
 3.2.1 资源注册
 
@@ -2123,7 +2125,7 @@ RestoreTask参考
 }
 ```
 
-## 3.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002403695949"></a>
+## 3.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002442325793"></a>
 
 idea
 
@@ -2135,19 +2137,19 @@ pycharm
 git config --global core.longpaths true
 ```
 
-## 3.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002403615813"></a>
+## 3.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002442325833"></a>
 
 本地maven仓配置
 
 打开maven settings文件，添加如下localRepository和mirror配置，路径替换为本地maven仓路径，将open-eBackup-bin/ProtectManager/PM\_MAVEN.tar.gz 解压到本地maven仓
 
-![](figures/zh-cn_image_0000002415742865.png)
+![](figures/zh-cn_image_0000002408926550.png)
 
 切到src/ProtectManager/component/PM\_Boot\_Dependencies，执行maven install安装依赖
 
 去到新增应用下执行maven install，最后到pm-main-server下执行maven install 可得pm-main-server.jar
 
-# 4. Agent开发指南<a name="ZH-CN_TOPIC_0000002370040390"></a>
+# 4. Agent开发指南（和建凡）<a name="ZH-CN_TOPIC_0000002442325829"></a>
 
 备份客户端插件化框架层包含了Agent模块和基础插件框架模块
 
@@ -2159,19 +2161,19 @@ Agent跟备份服务端通过rest进行通信；
 
 Agent跟基础插件框架通过thrift通信，定义了一套thrift通信的函数；
 
-![](figures/zh-cn_image_0000002396264478.png)
+![](figures/zh-cn_image_0000002408766698.png)
 
 
 
 
 
-## 4.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002370042866"></a>
+## 4.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002408766610"></a>
 
 4.1.1 Agent代码结构介绍
 
 4.1.1.1 一层目录
 
-![](figures/zh-cn_image_0000002419781353.png)
+![](figures/zh-cn_image_0000002408926530.png)
 
 **表 1**  Agent一层目录介绍
 
@@ -2222,7 +2224,7 @@ Agent跟基础插件框架通过thrift通信，定义了一套thrift通信的函
 
 Agent源码目录介绍
 
-![](figures/zh-cn_image_0000002386318976.png)
+![](figures/zh-cn_image_0000002408766682.png)
 
 Agent C++源码路径介绍
 
@@ -2381,7 +2383,7 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 
 基础插件框架资源注册调用类图
 
-![](figures/zh-cn_image_0000002394213150.png)
+![](figures/zh-cn_image_0000002442445785.png)
 
 对于ApplicationService和ProtectService中部分接口，基础插件框架通过dlsym函数从新增插件so中调用对应的具体实现。
 
@@ -2391,7 +2393,7 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 
 基础插件框架任务类图
 
-![](figures/zh-cn_image_0000002429403665.png)
+![](figures/zh-cn_image_0000002408766662.png)
 
 对于ProtectService中任务相关接口，基础插件框架定义了任务工厂基类JobFactoryBase和任务基类BasicJob；
 
@@ -2399,7 +2401,7 @@ Agent跟插件通信是通过thrift消息来进行的，定义了一套thrift通
 
 4.1.2.3 基础插件框架源码介绍
 
-![](figures/zh-cn_image_0000002427691009.png)
+![](figures/zh-cn_image_0000002408926526.png)
 
 Agent C++源码路径介绍
 
@@ -2457,7 +2459,7 @@ Agent C++源码路径介绍
 
 备份客户端最终会被解压安装为一个DataBackup目录，/opt是默认的安装路径（安装路径可以指定）；
 
-![](figures/zh-cn_image_0000002395459042.png)
+![](figures/zh-cn_image_0000002442325869.png)
 
 ProtectClient路径下存放了客户端操作的入口脚本，可对备份客户端进行升级卸载以及进程启动和停止等操作
 
@@ -2467,7 +2469,7 @@ Plugins下面是插件的安装目录，包含有插件的安装、启动、停�
 
 Agent启动后，会读取各插件属性信息文件plugin\_attribute\_1.0.0.json；当有某个应用的消息从备份服务端过来时，Agent将会通过应用找到对应的插件，若插件未注册，则通过start脚本将插件拉起
 
-![](figures/zh-cn_image_0000002428928641.png)
+![](figures/zh-cn_image_0000002408926522.png)
 
 4.1.2.5 基础插件框架main函数简要介绍
 
@@ -2491,23 +2493,23 @@ Agent启动后，会读取各插件属性信息文件plugin\_attribute\_1.0.0.js
 
 文件集插件的start脚本中，执行插件进程需要传入这5个参数
 
-![](figures/zh-cn_image_0000002395670584.png)
+![](figures/zh-cn_image_0000002442325849.png)
 
 可执行二进制文件中，对这几个参数进行解析
 
-![](figures/zh-cn_image_0000002407751528.png)
+![](figures/zh-cn_image_0000002442325865.png)
 
 函数InitApp中会调用具体插件实现的AppInit函数，参考FilePlugin.h和FilePlugin.cpp文件中AppInit的实现
 
-![](figures/zh-cn_image_0000002441311241.png)
+![](figures/zh-cn_image_0000002442325873.png)
 
 启动任务管理器
 
-![](figures/zh-cn_image_0000002429383913.png)
+![](figures/zh-cn_image_0000002442325861.png)
 
 启动thrift服务：找到一个可用的端口进行监听，并向Agent发起注册；
 
-![](figures/zh-cn_image_0000002429384109.png)
+![](figures/zh-cn_image_0000002442445797.png)
 
 4.1.2.6 新增一个插件包
 
@@ -2515,7 +2517,7 @@ Agent启动后，会读取各插件属性信息文件plugin\_attribute\_1.0.0.js
 
 在pack\_final\_agent.sh文件的PreparePlugins函数中，将插件包放到了客户端包路径下
 
-![](figures/zh-cn_image_0000002407590568.png)
+![](figures/zh-cn_image_0000002442325857.png)
 
 插件包下载
 
@@ -2523,15 +2525,15 @@ Agent启动后，会读取各插件属性信息文件plugin\_attribute\_1.0.0.js
 
 若选定linux下安装文件集插件，下载包的逻辑是找到linux目录，执行FilePlugin.conf的操作，再执行客户端下载的公共操作
 
-![](figures/zh-cn_image_0000002429396153.png)
+![](figures/zh-cn_image_0000002408926518.png)
 
 在FilePlugin.conf里提供拷贝文件集插件的操作
 
-![](figures/zh-cn_image_0000002429281381.png)
+![](figures/zh-cn_image_0000002408766666.png)
 
 在common.conf里提供了打客户端下载包的通用操作
 
-![](figures/zh-cn_image_0000002395882514.png)
+![](figures/zh-cn_image_0000002408766670.png)
 
 4.1.2.7 总结：
 
@@ -2549,9 +2551,9 @@ Agent启动后，会读取各插件属性信息文件plugin\_attribute\_1.0.0.js
 
 文件集定义和实现的接口示例
 
-![](figures/zh-cn_image_0000002407590160.png)
+![](figures/zh-cn_image_0000002442445793.png)
 
-## 4.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002403642437"></a>
+## 4.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002408926466"></a>
 
 4.2.1 资源注册
 
@@ -3015,7 +3017,7 @@ struct BackupJob {
 
 解析获取任务参数示例
 
-![](figures/zh-cn_image_0000002407265804.png)
+![](figures/zh-cn_image_0000002442445809.png)
 
 恢复参数RestoreJob说明：
 
@@ -3042,7 +3044,7 @@ struct RestoreJob {
 
 解析获取恢复任务参数示例
 
-![](figures/zh-cn_image_0000002440904853.png)
+![](figures/zh-cn_image_0000002408766674.png)
 
 4.2.4  Agent提供的接口
 
@@ -3133,7 +3135,7 @@ struct SubJob {
 
 添加子任务调用举例
 
-![](figures/zh-cn_image_0000002407264276.png)
+![](figures/zh-cn_image_0000002442445801.png)
 
 上报任务详情参数SubJobDetails说明：
 
@@ -3165,7 +3167,7 @@ struct SubJobDetails {
 
 上报任务详情调用示例
 
-![](figures/zh-cn_image_0000002407264304.png)
+![](figures/zh-cn_image_0000002408766678.png)
 
 任务状态枚举SubJobStatus说明：
 
@@ -3229,30 +3231,30 @@ struct Copy {
 
 上报副本详情使用示例
 
-![](figures/zh-cn_image_0000002440904445.png)
+![](figures/zh-cn_image_0000002442445805.png)
 
-## 4.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002370202758"></a>
+## 4.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002442445729"></a>
 
 Visual studio
 
-## 4.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002403722581"></a>
+## 4.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002442325817"></a>
 
-# 5. 生态插件开发指南<a name="ZH-CN_TOPIC_0000002369154918"></a>
-
-
-
-
-## 5.1. 文件集<a name="ZH-CN_TOPIC_0000002370200266"></a>
+# 5. 生态插件开发指南<a name="ZH-CN_TOPIC_0000002408926474"></a>
 
 
 
 
+## 5.1. 文件集（丁洋）<a name="ZH-CN_TOPIC_0000002442445737"></a>
 
-### 5.1.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002403695953"></a>
 
-![](figures/zh-cn_image_0000002384611026.png)
 
-### 5.1.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002370176102"></a>
+
+
+### 5.1.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002442445741"></a>
+
+![](figures/zh-cn_image_0000002442445789.png)
+
+### 5.1.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002442325805"></a>
 
 资源接入
 
@@ -3490,13 +3492,13 @@ struct ActionResult
 </tbody>
 </table>
 
-### 5.1.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002403615817"></a>
+### 5.1.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002408766646"></a>
 
 Windows: Visual studio
 
 Linux: VScode等文本编辑器
 
-### 5.1.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002370016214"></a>
+### 5.1.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002408926478"></a>
 
 Windows编译
 
@@ -3584,7 +3586,7 @@ target_link_libraries(file_plugin
 )
 ```
 
-## 5.2. 数据库<a name="ZH-CN_TOPIC_0000002403639961"></a>
+## 5.2. 数据库（赵震宇）<a name="ZH-CN_TOPIC_0000002408926486"></a>
 
 数据库代码整体调用链如下图所示
 
@@ -3595,7 +3597,7 @@ target_link_libraries(file_plugin
 
 
 
-### 5.2.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002403720101"></a>
+### 5.2.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002408766602"></a>
 
 数据库插件源码放置在/code/src/AppPlugins/database/applications目录下，主要涉及目录：conf、具体数据库插件代码目录
 
@@ -3604,15 +3606,15 @@ target_link_libraries(file_plugin
 
 具体代码结构如下所示
 
-![](figures/zh-cn_image_0000002383472322.png)
+![](figures/zh-cn_image_0000002442325841.png)
 
-### 5.2.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002370040394"></a>
+### 5.2.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002442325813"></a>
 
 数据库框架接收来自Agent的任务请求后，根据配置文件（conf文件）中预先定义的接口与Python脚本之间的映射关系，定位到对应的脚本，并调用该脚本进行执行。
 
 插件流程图
 
-![](figures/zh-cn_image_0000002385226722.png)
+![](figures/zh-cn_image_0000002442325877.png)
 
 5.2.2.1 资源接入
 
@@ -4466,23 +4468,23 @@ def restore_post_job(req_id, job_id, sub_id, data):
     return True
 ```
 
-### 5.2.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002403640473"></a>
+### 5.2.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002408766638"></a>
 
 python代码通过pycharm工具开发
 
-### 5.2.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002403720613"></a>
+### 5.2.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002408766650"></a>
 
 由于数据库使用python开发，不涉及编译流程。
 
-## 5.3. 虚拟化<a name="ZH-CN_TOPIC_0000002370200270"></a>
+## 5.3. 虚拟化（范润州）<a name="ZH-CN_TOPIC_0000002442445773"></a>
 
 
 
 
 
-### 5.3.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002370202646"></a>
+### 5.3.1. 代码结构介绍<a name="ZH-CN_TOPIC_0000002442445761"></a>
 
-![](figures/zh-cn_image_0000002381840720.png)
+![](figures/zh-cn_image_0000002442445813.png)
 
 虚拟化插件各目录说明
 
@@ -4596,7 +4598,7 @@ python代码通过pycharm工具开发
 </tbody>
 </table>
 
-### 5.3.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002403722473"></a>
+### 5.3.2. 开发接口介绍<a name="ZH-CN_TOPIC_0000002408926490"></a>
 
 虚拟化插件任务执行流程
 
@@ -7451,13 +7453,13 @@ std::shared_ptr<DiskDeviceFile> GetDiskDeviceFile() override
     }
 ```
 
-### 5.3.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002403642325"></a>
+### 5.3.3. 开发工具介绍<a name="ZH-CN_TOPIC_0000002442445733"></a>
 
 VSCode
 
 CLion
 
-### 5.3.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002370042746"></a>
+### 5.3.4. 编译步骤介绍<a name="ZH-CN_TOPIC_0000002408926458"></a>
 
 1. 在protect\_engines目录增加新的引擎
 
@@ -7465,30 +7467,29 @@ CLion
 
 3. 在目录下编写对应的CMakeLists
 
-![](figures/zh-cn_image_0000002407612276.png)
+![](figures/zh-cn_image_0000002442445781.png)
 
 4. 将新加的引擎加入protect\_engines的CMakelists
 
-![](figures/zh-cn_image_0000002407611980.png)
+![](figures/zh-cn_image_0000002442325845.png)
 
 5. 将新引擎加入virtualization目录下的CMakeLists
 
-![](figures/zh-cn_image_0000002407612236.png)
+![](figures/zh-cn_image_0000002408926506.png)
 
-# 6. Demo开发指导<a name="ZH-CN_TOPIC_0000002403639965"></a>
+# 6. Demo开发指导<a name="ZH-CN_TOPIC_0000002442445769"></a>
 
-
-
-
-## 6.1. 文件集Demo<a name="ZH-CN_TOPIC_0000002403720105"></a>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->此demo聚焦文件集备份流程，引导开发者快速熟悉业务代码，恢复流程请参考实际业务代码自行实现。
+此次demo开发代码均存放在open\_eBackup\_demo分支
 
 
 
 
-### 6.1.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002370040398"></a>
+## 6.1. 文件集Demo<a name="ZH-CN_TOPIC_0000002408926454"></a>
+
+
+
+
+### 6.1.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002408766622"></a>
 
 一、资源接入
 
@@ -7500,81 +7501,81 @@ CLion
 
 2.  修改全局文件data-map.config.ts 在Resource\_Type、Application\_Type中增加类型
 
-    ![](figures/zh-cn_image_0000002408618500.png)
+    ![](figures/zh-cn_image_0000002408926558.png)
 
-    ![](figures/zh-cn_image_0000002408665946.png)
+    ![](figures/zh-cn_image_0000002408766718.png)
 
     protection.const.ts的ResourceType和ApplicationType中增加类型
 
-    ![](figures/zh-cn_image_0000002408467284.png)
+    ![](figures/zh-cn_image_0000002442325901.png)
 
-    ![](figures/zh-cn_image_0000002408467876.png)
+    ![](figures/zh-cn_image_0000002442325913.png)
 
     resource-catalogs.const.ts的RESOURCE\_CATALOGS 增加类型
 
-    ![](figures/zh-cn_image_0000002408624028.png)
+    ![](figures/zh-cn_image_0000002442445829.png)
 
     permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
 
-    ![](figures/zh-cn_image_0000002442191305.png)
+    ![](figures/zh-cn_image_0000002442445877.png)
 
-    ![](figures/zh-cn_image_0000002442192133.png)
+    ![](figures/zh-cn_image_0000002408766754.png)
 
     app-utils.service.ts在fileService中新增类型
 
-    ![](figures/zh-cn_image_0000002408469024.png)
+    ![](figures/zh-cn_image_0000002408766706.png)
 
 3.  修改app.component.ts和file-service-routing.module.ts
 
-    ![](figures/zh-cn_image_0000002429476717.png)
+    ![](figures/zh-cn_image_0000002442445869.png)
 
-    ![](figures/zh-cn_image_0000002408474564.png)
+    ![](figures/zh-cn_image_0000002442325925.png)
 
 4.  demo-fileset组件中引入aui-database-template，配置configParams参数。
 
     html中使用aui-database-template组件
 
-    ![](figures/zh-cn_image_0000002408635328.png)
+    ![](figures/zh-cn_image_0000002408766750.png)
 
     ts中定义config参数，传入activeIndex、tableCols、tableOpts
 
-    ![](figures/zh-cn_image_0000002408741314.png)
+    ![](figures/zh-cn_image_0000002442325941.png)
 
     做完以上步骤，会看到如下界面
 
-    ![](figures/zh-cn_image_0000002429491565.png)
+    ![](figures/zh-cn_image_0000002442325893.png)
 
-5.  创建注册组件 ng g c demo-fileset-register --module
+5.  创建注册组件 ng g c demo-fileset-register --module，组件中声明formGroup使用liveUI中的lv-form创建表单，实现onOK函数，点击确认时框架会自动调用onOK函数实现下发接口功能。
 
     并将该组件引入到demo-fileset.component.ts，添加到config参数中的registerComponent。
 
-    ![](figures/zh-cn_image_0000002429511501.png)
+    ![](figures/zh-cn_image_0000002408926590.png)
 
     注册组件需要实现两个功能，一个是创建表单收集用户填写的信息，一个是实现onOK函数调用service实现
 
-    表单组件使用lv-form，传入formGroup，
+    注册组件使用lv-form，传入formGroup，
 
-    ![](figures/zh-cn_image_0000002442218989.png)
+    ![](figures/zh-cn_image_0000002442445885.png)
 
-    在ts中使用FormBuilder创建表单，BaseUtilService.VALID封装了一些常用的校验函数。
+    在ts中使用FormBuilder创建表单，
 
-    ![](figures/zh-cn_image_0000002408659754.png)
+    ![](figures/zh-cn_image_0000002442445845.png)
 
 6.  接下来就是获取客户端，调用ClientManagerApiService.queryAgentListInfoUsingGET获取客户端，只需要传pluginType: \`\{资源类型\}Plugin\`。默认使用pageNo:0，pageSize:200参数查询。可以调用AppUtilsService中的getResourceByRecursion实现递归查询数据，
 
-    ![](figures/zh-cn_image_0000002442224029.png)
+    ![](figures/zh-cn_image_0000002408926598.png)
 
 7.  最后一步就是实现onOK函数
 
     注册资源只需要调用ProtectService.CreateResource接口，最简单版本的参数如下
 
-    ![](figures/zh-cn_image_0000002442224437.png)
+    ![](figures/zh-cn_image_0000002408926570.png)
 
     通过以上步骤，简单的注册界面就弄好了，参数填写完毕后，点击注册按钮就可以下发接口
 
-    ![](figures/zh-cn_image_0000002408664946.png)
+    ![](figures/zh-cn_image_0000002408766746.png)
 
-    ![](figures/zh-cn_image_0000002408665422.png)
+    ![](figures/zh-cn_image_0000002442325917.png)
 
     以上是资源接入的流程，实际开发中还会有查询客户端、安全校验等复杂流程。
 
@@ -7582,57 +7583,57 @@ CLion
 
 1.  app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
 
-    ![](figures/zh-cn_image_0000002398415918.png)
+    ![](figures/zh-cn_image_0000002408766714.png)
 
-    ![](figures/zh-cn_image_0000002442104781.png)
+    ![](figures/zh-cn_image_0000002442445873.png)
 
 2.  sla.component.ts组件中增加FilesetDemo适配，这样注册完后sla列表就能正常展示
 
-    ![](figures/zh-cn_image_0000002408506154.png)
+    ![](figures/zh-cn_image_0000002442445833.png)
 
-    ![](figures/zh-cn_image_0000002442105369.png)
+    ![](figures/zh-cn_image_0000002408766702.png)
 
 3.  select-sla组件中适配FileSetDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA
 
-    ![](figures/zh-cn_image_0000002408665690.png)
+    ![](figures/zh-cn_image_0000002442325889.png)
 
 4.  这里需要检查database-template.component中getProtectType函数。该函数按照activeIndex返回类型，默认会返回ProtectResourceCategory.GeneralDB。
 
-    ![](figures/zh-cn_image_0000002442422253.png)
+    ![](figures/zh-cn_image_0000002442325929.png)
 
     ProtectService会按照getProtectType返回的类型去protect-config中寻找对应的组件。默认使用ProtectResourceCategory.GeneralDB的配置，只支持选择SLA。
 
-    ![](figures/zh-cn_image_0000002442300813.png)
+    ![](figures/zh-cn_image_0000002408766742.png)
 
     ProtectResourceCategory.GeneralDB不满足需求可以在protect-config.ts中适配FilesetDemo类型。
 
-    ![](figures/zh-cn_image_0000002408741518.png)
+    ![](figures/zh-cn_image_0000002442325945.png)
 
 5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。
 
-    ![](figures/zh-cn_image_0000002408672250.png)
+    ![](figures/zh-cn_image_0000002408926574.png)
 
 6.  以上步骤做完后，会看到如下界面。
 
-    ![](figures/zh-cn_image_0000002408506402.png)
+    ![](figures/zh-cn_image_0000002408926594.png)
 
 7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量、增量、差异、日志备份
 
-    ![](figures/zh-cn_image_0000002408666434.png)
+    ![](figures/zh-cn_image_0000002408926578.png)
 
 8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量、增量、差异和日志。
 
-    ![](figures/zh-cn_image_0000002407896672.png)
+    ![](figures/zh-cn_image_0000002408926602.png)
 
 三、恢复
 
 1.  适配资源详情中的副本列表，修改resource-detail.service.ts，加入Demo类型
 
-    ![](figures/zh-cn_image_0000002408666698.png)
+    ![](figures/zh-cn_image_0000002442325921.png)
 
     作用是点击资源名称时，会弹出资源详情抽屉，可以查看总览、副本数据以及任务
 
-    ![](figures/zh-cn_image_0000002441619557.png)
+    ![](figures/zh-cn_image_0000002408926586.png)
 
 2.  在app/business/explore/copy-data中新增copy-demo-fileset组件，
 
@@ -7642,43 +7643,41 @@ CLion
 
     routing.module中默认匹配Demo组件
 
-    ![](figures/zh-cn_image_0000002408744166.png)
+    ![](figures/zh-cn_image_0000002408926562.png)
 
 3.  然后引入copy-file-service-routing.module.ts中
 
-    ![](figures/zh-cn_image_0000002442106053.png)
+    ![](figures/zh-cn_image_0000002442325897.png)
 
     html中使用公用组件
 
-    ![](figures/zh-cn_image_0000002441634637.png)
+    ![](figures/zh-cn_image_0000002442325909.png)
 
     ts中定义header和resourceType
 
-    ![](figures/zh-cn_image_0000002442106061.png)
+    ![](figures/zh-cn_image_0000002442325937.png)
 
 4.  备份完成后就能在数据利用里看到副本
 
-    ![](figures/zh-cn_image_0000002441640205.png)
+    ![](figures/zh-cn_image_0000002442325933.png)
 
 5.  在protection/host-app/demo-fileset中创建组件demo-fileset-restore，将其加入到restore.service.ts中
 
-    ![](figures/zh-cn_image_0000002408085108.png)
+    ![](figures/zh-cn_image_0000002442445881.png)
 
     点击恢复功能可以看到DemoFilesetRestore已生效。
 
-    ![](figures/zh-cn_image_0000002441645825.png)
+    ![](figures/zh-cn_image_0000002408926554.png)
 
 6.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
 
-    ![](figures/zh-cn_image_0000002408510602.png)
+    ![](figures/zh-cn_image_0000002408926582.png)
 
-### 6.1.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002370200274"></a>
+### 6.1.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002442325837"></a>
 
-1. 公共部分的修改
+1. 新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
 
-新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
-
-1.1 在src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
+1.1 在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
 
 ```
 FILESET_DEMO = ("FilesetDemo", 999)
@@ -7690,7 +7689,7 @@ class ResourceSubTypeEnum\(str, Enum\)类中新增以下代码：
 FILESET_DEMO = "FilesetDemo"
 ```
 
-1.2 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
+1.2 在/REST\_API/src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
 
 ```
  /**
@@ -7699,96 +7698,75 @@ FILESET_DEMO = "FilesetDemo"
  FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
 ```
 
-1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+2.2 FILESET\_DEMO 主要逻辑实现在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/文件夹下，如图：
 
-![](figures/zh-cn_image_0000002408932286.png)
+![](figures/zh-cn_image_0000002442445837.png)
+
+2.1.1 DemoProvider.java文件是一个自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
+
+构造函数
+
+![](figures/zh-cn_image_0000002408766734.png)
+
+applicable函数：判断当前资源是否由本 Provider 处理
+
+![](figures/zh-cn_image_0000002442445849.png)
+
+beforeUpdate函数：在更新资源前检查是否存在该资源
+
+![](figures/zh-cn_image_0000002442445857.png)
+
+supplyDependency函数：返回是否能提供依赖项
+
+![](figures/zh-cn_image_0000002408766730.png)
+
+2.1.2 DemoAgentProvider.java文件是一个主机代理资源提供者（ResourceProvider） 的实现类，需要实现以下函数：
+
+applicable：判断当前资源是否由本 Provider 处理
+
+![](figures/zh-cn_image_0000002408766738.png)
+
+supplyDependency：
+
+![](figures/zh-cn_image_0000002408926566.png)
+
+DemoCommonJobProvider.java在创建备份任务或挂载任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。需要实现以下函数：
+
+applicable：判断当前资源是否由本 Provider 处理
+
+![](figures/zh-cn_image_0000002442445861.png)
+
+intercept:根据不同任务类型，在扩展信息中添加扩展操作系统
+
+![](figures/zh-cn_image_0000002408766726.png)
+
+2.1.1 DemoEnvironmentProvider.java文件主要用于主机环境资源与资源接入，需要实现以下函数：
+
+scan：扫描当前主机所有资源
+
+![](figures/zh-cn_image_0000002442445853.png)
+
+applicable函数：判断当前资源是否由本 Provider 处理
+
+![](figures/zh-cn_image_0000002408766710.png)
+
+3. 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+
+![](figures/zh-cn_image_0000002442325905.png)
 
 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-framework/pm-access-framework/pm-protection-access-framework/src/main/resources/config/application/agent-application.yaml新增以下类
 
-![](figures/zh-cn_image_0000002408772422.png)
+![](figures/zh-cn_image_0000002442445865.png)
 
-2. FILESET\_DEMO PM插件的实现
+2.新增FILESET\_DEMO PM插件，在/REST\_API/src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins目录下新增pm-demo-protection-plugin文件夹，如下图：
 
-文件集PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin
+![](figures/zh-cn_image_0000002408766722.png)
 
-文件集PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
+2.1 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
 
-如图：
+![](figures/zh-cn_image_0000002442445841.png)
 
-![](figures/zh-cn_image_0000002442311181.png)
-
-对于备份流程，需要创建以下几个文件，并对主要的函数进行实现
-
-```
-DemoBackupInterceptorProvider.java
-DemoProvider.java
-DemoAgentProvider.java
-DemoCommonJobProvider.java
-```
-
-DemoBackupInterceptorProvider.java
-
-自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
-
-```
-public BackupTask initialize(BackupTask backupTask) // 构造函数
-public boolean applicable(String subType) // 判断当前资源是否由本 Provider 处理
-```
-
-DemoProvider.java
-
-资源检查
-
-```
- public DemoProvider(ResourceService resourceService) // 构造函数
- public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
- public void beforeCreate(ProtectedResource resource) // 在创建资源前检查是否存在该资源
- public void beforeUpdate(ProtectedResource resource) // 在更新资源前检查是否存在该资源
- public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
-```
-
-DemoAgentProvider.java
-
-一个主机代理资源提供者（ResourceProvider） 的实现类
-
-```
-public boolean applicable(ProtectedResource resource) //判断当前资源是否由本 Provider 处理
-public boolean supplyDependency(ProtectedResource resource) //环境资源是否支持当前任务类型
-public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) //配置资源参数
-```
-
-DemoCommonJobProvider.java
-
-在创建备份任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。
-
-```
- public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
- public void intercept(Job insertJob) //根据不同任务类型，在扩展信息中添加扩展操作系统
-```
-
-DemoEnvironmentProvider.java
-
-主要用于主机环境资源与资源接入\(demo中不涉及\)
-
-```
-public List<ProtectedResource> scan(ProtectedEnvironment environment) //扫描当前主机所有资源
-public void register(ProtectedEnvironment environment) // demo中不需要实现
-public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environment,BrowseEnvironmentResourceConditions environmentConditions) //资源列表（demo中不需要实现）
-```
-
-3. 编译构建
-
-对于新增PM插件FILESET\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
-
-3.1 在pm-demo-protection文件夹中新增pom.xml文件，可参考pm-obs-protection对新增的工程文件进行设置:
-
-注意需要设置对应的 artifactId
-
-```
-<artifactId>pm-demo-protection-plugin</artifactId>
-```
-
-3.2 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
+2.2 在pm-demo-protection上层的pom.xml文件中新增以下构建依赖:
 
 ```
 <modules>
@@ -7797,7 +7775,7 @@ public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environme
 </modules>
 ```
 
-### 6.1.3. 文件插件Demo<a name="ZH-CN_TOPIC_0000002403720109"></a>
+### 6.1.3. 文件插件Demo<a name="ZH-CN_TOPIC_0000002442325797"></a>
 
 1. 在新增文件集插件应用时，首先需要新增备份和恢复需要使用的公共模块，这里以新增应用demo为例。
 
@@ -7807,11 +7785,11 @@ src/AppPlugins/file/src/common/demo
 
 将新增demo的公共结构体放在DemoCommonStruct.h，将公共函数和流程的声明放在DemoCommonService.h，需要实现的函数放在DemoCommonService.cpp
 
-![](figures/zh-cn_image_0000002430441201.png)
+![](figures/zh-cn_image_0000002408926510.png)
 
 参考5.1.2章节中的介绍，新增一款Demo应用时需要实现以下接口
 
-![](figures/zh-cn_image_0000002396853258.png)
+![](figures/zh-cn_image_0000002408766658.png)
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >新增的类需要放在命名空间FilePlugin中，DemoComminService需要继承框架中的BasicJob。
@@ -7819,117 +7797,122 @@ src/AppPlugins/file/src/common/demo
 
 2. 实现Demo的备份流程
 
-![](figures/zh-cn_image_0000002396864400.png)
+![](figures/zh-cn_image_0000002408766654.png)
 
 在src/AppPlugins/file/src/file\_service目录下创建demo\_backup
 
 在DemoBackup类需要继承DemoCommonService类，同时对备份流程接口函数进行重写
 
-![](figures/zh-cn_image_0000002430351349.png)
+![](figures/zh-cn_image_0000002408926514.png)
 
 Demo中均实现了每个函数中日志的打印
 
-![](figures/zh-cn_image_0000002397112768.png) ![](figures/zh-cn_image_0000002396953736.png)
+![](figures/zh-cn_image_0000002408926502.png)![](figures/zh-cn_image_0000002442325853.png)
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
 >同时在生成子任务的流程中需要生成一个子任务，否则子任务列表为空。在这种情况下，生成子任务函数后会agent会直接调用后置任务，不会调用执行子任务。
 
-## 6.2. 数据库Demo<a name="ZH-CN_TOPIC_0000002412077808"></a>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->此demo聚焦文件集备份流程，引导开发者快速熟悉业务代码，恢复流程请参考实际业务代码自行实现。
+## 6.2. 数据库Demo<a name="ZH-CN_TOPIC_0000002442325801"></a>
 
 
 
 
-### 6.2.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002412237676"></a>
+### 6.2.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002408766626"></a>
+
+数据库和文件集一样可以使用DatabaseTemplate组件快速搭建框架。
 
 一、资源接入
 
 1.  先后执行命令，创建组件和模块
 
-    ng g m demo-fileset --routing
+    ng g m demo-db --routing
 
-    ng g c demo-fileset --module=demo-fileset
+    ng g c demo-db --module=demo-db
 
 2.  修改全局文件data-map.config.ts 在Resource\_Type、Application\_Type中增加类型
 
-    ![](figures/zh-cn_image_0000002412077816.png)
+    ![](figures/zh-cn_image_0000002442325981.png)
 
-    ![](figures/zh-cn_image_0000002412237688.png)
+    ![](figures/zh-cn_image_0000002442325949.png)
 
     protection.const.ts的ResourceType和ApplicationType中增加类型
 
-    ![](figures/zh-cn_image_0000002445756857.png)
+    ![](figures/zh-cn_image_0000002408926622.png)
 
-    ![](figures/zh-cn_image_0000002445836933.png)
+    ![](figures/zh-cn_image_0000002442445913.png)
+
+    ![](figures/zh-cn_image_0000002442445921.png)
 
     resource-catalogs.const.ts的RESOURCE\_CATALOGS 增加类型
 
-    ![](figures/zh-cn_image_0000002412077828.png)
+    ![](figures/zh-cn_image_0000002408766786.png)
 
-    permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
+    permission.const.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
 
-    ![](figures/zh-cn_image_0000002412237692.png)
+    ![](figures/zh-cn_image_0000002408766790.png)
 
-    ![](figures/zh-cn_image_0000002445756865.png)
+    ![](figures/zh-cn_image_0000002408926626.png)
 
-    app-utils.service.ts在fileService中新增类型
+    app-utils.service.ts在database中新增类型
 
-    ![](figures/zh-cn_image_0000002445836937.png)
+    ![](figures/zh-cn_image_0000002442445929.png)
 
-3.  修改app.component.ts和file-service-routing.module.ts
+3.  修改app.component.ts和database-routing.module.ts
 
-    ![](figures/zh-cn_image_0000002412077832.png)
+    ![](figures/zh-cn_image_0000002408766766.png)
 
-    ![](figures/zh-cn_image_0000002412237696.png)
+    ![](figures/zh-cn_image_0000002408926606.png)
 
-4.  demo-fileset组件中引入aui-database-template，配置configParams参数。
+    ![](figures/zh-cn_image_0000002442325953.png)
+
+4.  demo-db组件中引入aui-database-template，配置configParams参数。
 
     html中使用aui-database-template组件
 
-    ![](figures/zh-cn_image_0000002445756869.png)
+    ![](figures/zh-cn_image_0000002408766778.png)
 
     ts中定义config参数，传入activeIndex、tableCols、tableOpts
 
-    ![](figures/zh-cn_image_0000002445836941.png)
+    ![](figures/zh-cn_image_0000002442445909.png)
 
     做完以上步骤，会看到如下界面
 
-    ![](figures/zh-cn_image_0000002412077836.png)
+    ![](figures/zh-cn_image_0000002442445889.png)
 
-5.  创建注册组件 ng g c demo-fileset-register --module
+5.  创建注册组件 ng g c demo-db-register --module，组件中声明formGroup使用liveUI中的lv-form创建表单，实现onOK函数，点击确认时框架会自动调用onOK函数实现下发接口功能。
 
-    并将该组件引入到demo-fileset.component.ts，添加到config参数中的registerComponent。
+    并将该组件引入到demo-db.component.ts，添加到config参数中的registerComponent。
 
-    ![](figures/zh-cn_image_0000002412237700.png)
+    ![](figures/zh-cn_image_0000002408766782.png)
 
     注册组件需要实现两个功能，一个是创建表单收集用户填写的信息，一个是实现onOK函数调用service实现
 
-    表单组件使用lv-form，传入formGroup，
+    注册组件使用lv-form，传入formGroup，
 
-    ![](figures/zh-cn_image_0000002445756873.png)
+    ![](figures/zh-cn_image_0000002442325985.png)
 
-    在ts中使用FormBuilder创建表单，BaseUtilService.VALID封装了一些常用的校验函数。
+    在ts中使用FormBuilder创建表单，
 
-    ![](figures/zh-cn_image_0000002445836945.png)
+    ![](figures/zh-cn_image_0000002442325957.png)
 
 6.  接下来就是获取客户端，调用ClientManagerApiService.queryAgentListInfoUsingGET获取客户端，只需要传pluginType: \`\{资源类型\}Plugin\`。默认使用pageNo:0，pageSize:200参数查询。可以调用AppUtilsService中的getResourceByRecursion实现递归查询数据，
 
-    ![](figures/zh-cn_image_0000002412077840.png)
+    ![](figures/zh-cn_image_0000002445956849.png)
 
-7.  最后一步就是实现onOK函数
+7.  最后一步就是实现onOK函数。注册资源需要调用下面的接口。
 
-    注册资源只需要调用ProtectService.CreateResource接口，最简单版本的参数如下
+    ```
+    ProtectedEnvironmentApiService.RegisterProtectedEnviroment
+    ```
 
-    ![](figures/zh-cn_image_0000002412237704.png)
+    ![](figures/zh-cn_image_0000002445917745.png)
 
     通过以上步骤，简单的注册界面就弄好了，参数填写完毕后，点击注册按钮就可以下发接口
 
-    ![](figures/zh-cn_image_0000002445756881.png)
+    ![](figures/zh-cn_image_0000002442325961.png)
 
-    ![](figures/zh-cn_image_0000002412077844.png)
+    ![](figures/zh-cn_image_0000002442325989.png)
 
     以上是资源接入的流程，实际开发中还会有查询客户端、安全校验等复杂流程。
 
@@ -7937,611 +7920,1552 @@ Demo中均实现了每个函数中日志的打印
 
 1.  app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
 
-    ![](figures/zh-cn_image_0000002412237708.png)
+    ![](figures/zh-cn_image_0000002408926630.png)
 
-    ![](figures/zh-cn_image_0000002445756885.png)
+    ![](figures/zh-cn_image_0000002408766758.png)
 
-2.  sla.component.ts组件中增加FilesetDemo适配，这样注册完后sla列表就能正常展示
+2.  sla.component.ts组件中增加DBDemo适配，这样注册完后sla列表就能正常展示****
 
-    ![](figures/zh-cn_image_0000002445836953.png)
+    ![](figures/zh-cn_image_0000002408766774.png)
 
-    ![](figures/zh-cn_image_0000002412077852.png)
+    ![](figures/zh-cn_image_0000002411792094.png)
 
-3.  select-sla组件中适配FileSetDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA
+3.  select-sla组件中适配DBDemo类型，Common指的是金银铜，DBDemo指的是上一步创建的SLA，不配置默认只会查询金银铜策略。
 
-    ![](figures/zh-cn_image_0000002412237712.png)
+    ![](figures/zh-cn_image_0000002408926610.png)
 
 4.  这里需要检查database-template.component中getProtectType函数。该函数按照activeIndex返回类型，默认会返回ProtectResourceCategory.GeneralDB。
 
-    ![](figures/zh-cn_image_0000002445756889.png)
+    ![](figures/zh-cn_image_0000002442445905.png)
 
-    ProtectService会按照getProtectType返回的类型去protect-config中寻找对应的组件。默认使用ProtectResourceCategory.GeneralDB的配置，只支持选择SLA。
+    ProtectService会按照getProtectType返回的type去protect-config中寻找对应的组件。
 
-    ![](figures/zh-cn_image_0000002445836957.png)
+    ![](figures/zh-cn_image_0000002442325973.png)
 
-    ProtectResourceCategory.GeneralDB不满足需求可以在protect-config.ts中适配FilesetDemo类型。
+    如果 getProtectType不修改，就会使用默认的GeneralDB配置
 
-    ![](figures/zh-cn_image_0000002412077856.png)
+    ![](figures/zh-cn_image_0000002408766762.png)
 
-5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。
+    如果protect-config.ts中的PROTECTION\_CONFIG无法满足现有的需求，可以像下面这样手动配置一下。
 
-    ![](figures/zh-cn_image_0000002412237716.png)
+    ![](figures/zh-cn_image_0000002408926618.png)
 
-6.  以上步骤做完后，会看到如下界面。
+    ![](figures/zh-cn_image_0000002442445917.png)
 
-    ![](figures/zh-cn_image_0000002445756893.png)
+5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。传入类型是GeneralDB的话默认会使用protectDatabases函数，这里按需适配。
 
-7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量、增量、差异、日志备份
+    ![](figures/zh-cn_image_0000002408766802.png)
 
-    ![](figures/zh-cn_image_0000002445836961.png)
+6.  以上步骤完成后，点击保护会看到如下界面。
 
-8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量、增量、差异和日志。
+    ![](figures/zh-cn_image_0000002412479652.png)
 
-    ![](figures/zh-cn_image_0000002412237720.png)
+7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量和日志备份
+
+    ![](figures/zh-cn_image_0000002408766794.png)
+
+8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量和日志。
+
+    ![](figures/zh-cn_image_0000002445919605.png)
 
 三、恢复
 
 1.  适配资源详情中的副本列表，修改resource-detail.service.ts，加入Demo类型
 
-    ![](figures/zh-cn_image_0000002445756897.png)
+    ![](figures/zh-cn_image_0000002408926650.png)
 
     作用是点击资源名称时，会弹出资源详情抽屉，可以查看总览、副本数据以及任务
 
-    ![](figures/zh-cn_image_0000002445836965.png)
+    ![](figures/zh-cn_image_0000002412480928.png)
 
-2.  在app/business/explore/copy-data中新增copy-demo-fileset组件，
+2.  在app/business/explore/copy-data中新增copy-demo-db组件，
 
-    ng g m copy-demo-fileset --routing
+    ng g m copy-demo-db --routing
 
-    ng g c copy-demo-file --module=copy-demo-fileset
+    ng g c copy-demo-db --module=copy-demo-db
 
-    routing.module中默认匹配Demo组件
+    然后在routing module中默认匹配Demo组件
 
-    ![](figures/zh-cn_image_0000002412077864.png)
+    ![](figures/zh-cn_image_0000002442445901.png)
 
-3.  然后引入copy-file-service-routing.module.ts中
+    将这个module引入copy-database-routing.module.ts中
 
-    ![](figures/zh-cn_image_0000002412237724.png)
+    ![](figures/zh-cn_image_0000002408766798.png)
 
     html中使用公用组件
 
-    ![](figures/zh-cn_image_0000002445756901.png)
+    ![](figures/zh-cn_image_0000002442445925.png)
 
     ts中定义header和resourceType
 
-    ![](figures/zh-cn_image_0000002445836969.png)
+    ![](figures/zh-cn_image_0000002442445897.png)
 
-4.  备份完成后就能在数据利用里看到副本
+3.  备份完成后就能在数据利用里看到副本
 
-    ![](figures/zh-cn_image_0000002412077868.png)
+    ![](figures/zh-cn_image_0000002445961273.png)
 
-5.  在protection/host-app/demo-fileset中创建组件demo-fileset-restore，将其加入到restore.service.ts中
+4.  在protection/database/demo-db中创建组件demo-db-restore，将其加入到restore.service.ts中
 
-    ![](figures/zh-cn_image_0000002412237728.png)
+    ![](figures/zh-cn_image_0000002442325965.png)
 
-    点击恢复功能可以看到DemoFilesetRestore已生效。
+    点击恢复功能可以看到DemoDbRestore已生效。
 
-    ![](figures/zh-cn_image_0000002445756905.png)
+    ![](figures/zh-cn_image_0000002445963425.png)
 
-6.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
+5.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
 
-    ![](figures/zh-cn_image_0000002445836973.png)
+    ![](figures/zh-cn_image_0000002442325969.png)
 
-### 6.2.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002445756849"></a>
+### 6.2.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002442445777"></a>
 
 1. 公共部分的修改
 
-新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
+新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增DBDEMO为例。
 
-1.1 在src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
+1.1 在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
 
 ```
-FILESET_DEMO = ("FilesetDemo", 999)
+DEMODB = ("DBDemo", 211)
 ```
 
 class ResourceSubTypeEnum\(str, Enum\)类中新增以下代码：
 
 ```
-FILESET_DEMO = "FilesetDemo"
+DEMODB = "DBDemo"
 ```
 
-1.2 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
+1.2 在/REST\_API/src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
 
 ```
- /**
-  * 文件集插件demo
-  */
- FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
+/**
+ * DemoDB subType
+ */
+DEMODB(211, "DBDemo", "DBDemo"),
 ```
 
-1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/ 新增文件 virtual\_demo\_ext\_param.py, 如下
 
-![](figures/zh-cn_image_0000002412077872.png)
+```
+from typing import List, Optional
+from pydantic import Field
+from app.common.enums.resource_enum import ResourceSubTypeEnum
+from app.protection.object.schemas.extends.base_ext_param import BaseExtParam
+from app.protection.object.schemas.extends.params.hbase_ext_param import PROTECTION_REGEX
+
+
+class DemoProtectionExtParam(BaseExtParam):
+    """
+    校验DemoDB保护的参数
+    """
+
+    @staticmethod
+    def support_values() -> List[object]:
+        return [ResourceSubTypeEnum.DEMODB]
+```
 
 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-framework/pm-access-framework/pm-protection-access-framework/src/main/resources/config/application/agent-application.yaml新增以下类
 
-![](figures/zh-cn_image_0000002412237732.png)
-
-2. FILESET\_DEMO PM插件的实现
-
-文件集PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin
-
-文件集PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
-
-如图：
-
-![](figures/zh-cn_image_0000002445756909.png)
-
-对于备份流程，需要创建以下几个文件，并对主要的函数进行实现
-
 ```
-DemoBackupInterceptorProvider.java
-DemoProvider.java
-DemoAgentProvider.java
-DemoCommonJobProvider.java
+- appLabel: DEMODB
+  appValue: DEMODB
+  pluginName: GeneralDBPlugin
 ```
 
-DemoBackupInterceptorProvider.java
+2. DBDEMO PM插件的实现
 
-自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
+虚拟化PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-database-plugins/pm-demodb-protection-plugin
 
-```
-public BackupTask initialize(BackupTask backupTask) // 构造函数
-public boolean applicable(String subType) // 判断当前资源是否由本 Provider 处理
-```
+对于备份流程，需要创建以下几个文件，并对主要的函数进行实现，如图所示：
 
-DemoProvider.java
+![](figures/zh-cn_image_0000002412611666.png)
 
-资源检查
+2.1 DemoDBProvider.java
 
-```
- public DemoProvider(ResourceService resourceService) // 构造函数
- public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
- public void beforeCreate(ProtectedResource resource) // 在创建资源前检查是否存在该资源
- public void beforeUpdate(ProtectedResource resource) // 在更新资源前检查是否存在该资源
- public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
-```
-
-DemoAgentProvider.java
-
-一个主机代理资源提供者（ResourceProvider） 的实现类
+DemoDBProvider 是一个实现了 DatabaseEnvironmentProvider 接口的 Spring 组件，专门负责识别、注册和处理类型为 DEMO\_DB 的数据库资源环境，用于在资源发现与保护策略配置流程中完成对 DemoDB 类型实例的适配，具体实现如下:
 
 ```
-public boolean applicable(ProtectedResource resource) //判断当前资源是否由本 Provider 处理
-public boolean supplyDependency(ProtectedResource resource) //环境资源是否支持当前任务类型
-public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) //配置资源参数
+package openbackup.demodb.protection.access.provider;
+ 
+import lombok.extern.slf4j.Slf4j;
+import openbackup.data.access.framework.core.manager.ProviderManager;
+import openbackup.data.protection.access.provider.sdk.plugin.PluginConfigManager;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.database.base.plugin.provider.DatabaseEnvironmentProvider;
+ 
+import org.springframework.stereotype.Component;
+ 
+@Slf4j
+@Component
+public class DemoDBProvider extends DatabaseEnvironmentProvider {
+ 
+    /**
+     * 构造方法
+     *
+     * @param providerManager provider管理器
+     * @param pluginConfigManager 插件配置管理器
+     * @param resourceService 资源服务
+     */
+    public DemoDBProvider(ProviderManager providerManager, PluginConfigManager pluginConfigManager,
+        ResourceService resourceService) {
+        super(providerManager, pluginConfigManager);
+    }
+ 
+    @Override
+    public boolean applicable(String resourceSubType) {
+        return ResourceSubTypeEnum.DEMODB.getType().equals(resourceSubType);
+    }
+ 
+    @Override
+    public void register(ProtectedEnvironment environment) {
+        log.info("start to check demo single node: {}.", environment.getName());
+    }
+}
 ```
 
-DemoCommonJobProvider.java
+2.2 DemoDBAgentProvider.java
 
-在创建备份任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。
-
-```
- public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
- public void intercept(Job insertJob) //根据不同任务类型，在扩展信息中添加扩展操作系统
-```
-
-DemoEnvironmentProvider.java
-
-主要用于主机环境资源与资源接入\(demo中不涉及\)
+DemoDBAgentProvider是一个实现DataBaseAgentSelector接口的 Spring组件，用于根据资源类型（ DEMO\_DB）选择合适的代理节点（Agent）来执行后续操作，具体实现如下:
 
 ```
-public List<ProtectedResource> scan(ProtectedEnvironment environment) //扫描当前主机所有资源
-public void register(ProtectedEnvironment environment) // demo中不需要实现
-public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environment,BrowseEnvironmentResourceConditions environmentConditions) //资源列表（demo中不需要实现）
+package openbackup.demodb.protection.access.provider;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import openbackup.demodb.protection.access.service.DemoService;
+import openbackup.data.access.framework.agent.DataBaseAgentSelector;
+import openbackup.data.protection.access.provider.sdk.agent.AgentSelectParam;
+import openbackup.data.protection.access.provider.sdk.base.Endpoint;
+import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.common.utils.json.JsonUtil;
+import org.springframework.stereotype.Component;
+import java.util.List;
+/**
+ * Demo的插件选择
+ *
+ */
+@Slf4j
+@Component
+@AllArgsConstructor
+public class DemoDBAgentProvider extends DataBaseAgentSelector {
+    private final DemoService demoService;
+    @Override
+    public List<Endpoint> getSelectedAgents(AgentSelectParam agentSelectParam) {
+        log.info("================== GOT HERE======================{}=", JsonUtil.json(agentSelectParam));
+        if (ResourceSubTypeEnum.DEMODB.getType().equals(agentSelectParam.getResource().getSubType())) {
+            List<Endpoint> ret = super.getSelectedAgents(agentSelectParam);
+            log.info("================== GOT HERE END======================{}=", JsonUtil.json(ret));
+            return ret;
+        }
+        List<Endpoint> ret = demoService.getEndpointList(agentSelectParam.getResource().getUuid());
+        log.info("================== GOT HERE END2======================{}=", JsonUtil.json(ret));
+        return ret;
+    }
+    @Override
+    public boolean applicable(AgentSelectParam agentSelectParam) {
+        log.info("================== GOT HERE======================{}=", JsonUtil.json(agentSelectParam));
+        String subType = agentSelectParam.getResource().getSubType();
+        return ResourceSubTypeEnum.DEMODB.getType().equals(subType)
+                || ResourceSubTypeEnum.DEMODB.getType().equals(subType);
+    }
+}
+```
+
+2.3 DemoServiceImpl.java
+
+DemoServiceImpl，它是 DemoService 接口的具体实现类，负责为 DemoDB 类型资源 提供集群信息查询、环境校验、Agent 节点获取等功能，具体信息如下:
+
+```
+package openbackup.demodb.protection.access.service.impl;
+import lombok.extern.slf4j.Slf4j;
+import openbackup.demodb.protection.access.service.DemoService;
+import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
+import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
+import openbackup.data.access.client.sdk.api.framework.agent.dto.NodeInfo;
+import openbackup.data.access.framework.core.agent.AgentUnifiedService;
+import openbackup.data.protection.access.provider.sdk.base.Authentication;
+import openbackup.data.protection.access.provider.sdk.base.Endpoint;
+import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
+import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+import openbackup.database.base.plugin.common.DatabaseConstants;
+import openbackup.database.base.plugin.utils.AgentDtoUtil;
+import openbackup.system.base.common.constants.CommonErrorCode;
+import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.utils.JSONArray;
+import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
+import openbackup.system.base.sdk.copy.model.Copy;
+import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
+import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
+import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.RecursiveTask;
+import java.util.stream.Collectors;
+/**
+ * Demo集群查询、校验的类
+ *
+ */
+@Slf4j
+@Service
+public class DemoServiceImpl implements DemoService {
+    private static final Integer THREAD_POOL_NUM = 5;
+    private final ResourceService resourceService;
+    private final AgentUnifiedService agentUnifiedService;
+    private final CopyRestApi copyRestApi;
+    /**
+     * 构造方法
+     *
+     * @param resourceService 资源服务接口
+     * @param agentUnifiedService agent接口实现
+     * @param copyRestApi 副本查询接口
+     */
+    public DemoServiceImpl(ResourceService resourceService, AgentUnifiedService agentUnifiedService,
+                             CopyRestApi copyRestApi) {
+        this.resourceService = resourceService;
+        this.agentUnifiedService = agentUnifiedService;
+        this.copyRestApi = copyRestApi;
+    }
+    /**
+     * 查询并校验集群实例
+     *
+     * @param resource 资源
+     * @return 集群查询结果
+     */
+    @Override
+    public List<AppEnvResponse> check(ProtectedResource resource) {
+        List<ProtectedResource> instances = resource.getDependencies().get(DatabaseConstants.CHILDREN);
+        List<AppEnvResponse> appEnvResponseList = queryClusterInfo(instances);
+        // 校验集群实例的一致性
+        checkClusterConsistence(appEnvResponseList, instances);
+        return appEnvResponseList;
+    }
+    @Override
+    public List<AppEnvResponse> queryClusterInfo(List<ProtectedResource> instances) {
+        updateAuth(instances);
+        int taskNum = Math.min(THREAD_POOL_NUM, instances.size());
+        ForkJoinPool forkJoinPool = new ForkJoinPool(taskNum);
+        List<AppEnvResponse> appEnvResponseList = new ArrayList<>();
+        try {
+            appEnvResponseList = forkJoinPool.submit(new RecursiveTask<List<AppEnvResponse>>() {
+                @Override
+                protected List<AppEnvResponse> compute() {
+                    return getClusterInfoFromAgent(instances);
+                }
+            }).get();
+        } catch (InterruptedException | ExecutionException e) {
+            log.error("Demo query cluster info thread exception: ", e);
+        }
+        return appEnvResponseList;
+    }
+    private void updateAuth(List<ProtectedResource> instances) {
+        instances.forEach(instance -> {
+            if (instance.getAuth().getAuthType() != 1 && VerifyUtil.isEmpty(instance.getAuth().getAuthPwd())) {
+                ProtectedResource oldInstance = resourceService.getResourceById(instance.getUuid())
+                        .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST));
+                instance.getAuth().setAuthPwd(oldInstance.getAuth().getAuthPwd());
+            }
+        });
+    }
+    private List<AppEnvResponse> getClusterInfoFromAgent(List<ProtectedResource> instances) {
+        return instances.parallelStream().map(instance -> {
+            ProtectedEnvironment environment = queryAgentEnvironment(instance);
+            return agentUnifiedService.getClusterInfoNoRetry(instance, environment);
+        }).collect(Collectors.toList());
+    }
+    /**
+     * 从单实例的dependency里，获取对应的Agent主机
+     *
+     * @param instance 单实例
+     * @return Agent主机信息
+     */
+    @Override
+    public ProtectedEnvironment queryAgentEnvironment(ProtectedResource instance) {
+        List<ProtectedResource> agentResources = instance.getDependencies().get(DatabaseConstants.AGENTS);
+        if (VerifyUtil.isEmpty(agentResources)) {
+            log.error("Single instance dependency agent is empty.");
+            throw new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR, "Single instance dependency agent is empty.");
+        }
+        String agentUuid = agentResources.get(0).getUuid();
+        return getEnvironmentById(agentUuid);
+    }
+    @Override
+    public ProtectedEnvironment getEnvironmentById(String envId) {
+        Optional<ProtectedResource> resOptional = resourceService.getResourceById(envId);
+        if (resOptional.isPresent() && resOptional.get() instanceof ProtectedEnvironment) {
+            return (ProtectedEnvironment) resOptional.get();
+        }
+        throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "Protected environment is not exists!");
+    }
+    private void checkClusterConsistence(List<AppEnvResponse> appEnvResponseList, List<ProtectedResource> instances) {
+        // 检查集群查询的返回结果是否为空
+        checkClusterResponse(appEnvResponseList);
+        List<AppEnvResponse> existingResponseList = appEnvResponseList.stream()
+                .filter(response -> response.getNodes() != null)
+                .collect(Collectors.toList());
+        // 检查注册的实例是否属于同一个集群
+        checkIsSameCluster(existingResponseList);
+        // 检查注册的实例是否包含所有节点
+        checkIsIncludeAllNodes(existingResponseList, instances);
+        existingResponseList.forEach(response -> {
+            // 检查节点的实例状态，节点离线不允许注册
+            checkInstanceStatus(response);
+        });
+    }
+    private void checkClusterResponse(List<AppEnvResponse> appEnvResponseList) {
+        if (VerifyUtil.isEmpty(appEnvResponseList)) {
+            log.error("The Demo cluster query result is empty.");
+            throw new LegoCheckedException(CommonErrorCode.CLUSTER_NODES_QUERY_FAILED,
+                    "The Demo cluster query result is empty.");
+        }
+        boolean isEmptyNodes = appEnvResponseList.stream()
+                .anyMatch(response -> VerifyUtil.isEmpty(response.getNodes()));
+        if (isEmptyNodes) {
+            log.error("The Demo cluster query nodes is empty.");
+            throw new LegoCheckedException(CommonErrorCode.CLUSTER_NODES_QUERY_FAILED,
+                    "The Demoemo cluster query nodes is empty.");
+        }
+    }
+    private void checkIsSameCluster(List<AppEnvResponse> existingResponseList) {
+        Set<String> firstIpAndPortSet = getIpAndPortSet(existingResponseList, 0);
+        for (int i = 1; i < existingResponseList.size(); i++) {
+            Set<String> otherIpAndPortSet = getIpAndPortSet(existingResponseList, i);
+            if (!otherIpAndPortSet.containsAll(firstIpAndPortSet)) {
+                log.error("The Demo registered instances are not in the same cluster.");
+                throw new LegoCheckedException(CommonErrorCode.INSTANCES_NOT_BELONG_SAME_CLUSTER,
+                        "The Demo registered instances are not in the same cluster.");
+            }
+        }
+    }
+    private void checkIsIncludeAllNodes(List<AppEnvResponse> existingResponseList, List<ProtectedResource> instances) {
+        boolean isIncludeAllNodes = existingResponseList.stream()
+                .anyMatch(response -> instances.size() < response.getNodes().size());
+        if (isIncludeAllNodes) {
+            log.error("The Demo registered instances are not included all node.");
+            throw new LegoCheckedException(CommonErrorCode.NOT_INCLUDE_ALL_CLUSTER_INSTANCES,
+                    "The Demo registered instances are not included all node.");
+        }
+    }
+    private Set<String> getIpAndPortSet(List<AppEnvResponse> existingResponseList, int index) {
+        return existingResponseList.get(index)
+                .getNodes()
+                .stream()
+                .map(node -> connectIpAndPort(node.getEndpoint(), node.getExtendInfo().get(DatabaseConstants.PORT)))
+                .collect(Collectors.toSet());
+    }
+    private void checkInstanceStatus(AppEnvResponse response) {
+        List<String> offLineNodes = response.getNodes()
+                .stream()
+                .filter(nodeInfo -> isInstanceOffline(nodeInfo))
+                .map(NodeInfo::getUuid)
+                .collect(Collectors.toList());
+        if (!VerifyUtil.isEmpty(offLineNodes)) {
+            log.error("The Demo nodes:{} is offline.", offLineNodes);
+            throw new LegoCheckedException(CommonErrorCode.RESOURCE_LINK_STATUS_OFFLINE,
+                    "The Demo nodes is offline.");
+            }
+    }
+    private boolean isInstanceOffline(NodeInfo nodeInfo) {
+        return false;
+    }
+    private String connectIpAndPort(String ip, String port) {
+        return ip + DatabaseConstants.IP_PORT_SPLIT_CHAR + port;
+    }
+
+
+    /**
+     * 针对单机，添加nodes
+     *
+     * @param agents agents
+     * @return nodes列表
+     */
+    @Override
+    public List<TaskEnvironment> buildTaskHosts(List<Endpoint> agents) {
+        if (CollectionUtils.isEmpty(agents)) {
+            return Collections.emptyList();
+        }
+        return agents.stream()
+                .map(agent -> agentUnifiedService.getHost(agent.getIp(), agent.getPort()))
+                .map(AgentDtoUtil::toTaskEnvironment)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 从集群实例中获取子实例
+     *
+     * @param clusterInstanceUuid 集群实例uuid
+     * @return 子实例列表
+     */
+    private List<ProtectedResource> getSubInstanceByClusterInstance(String clusterInstanceUuid) {
+        ProtectedResource clusterInstanceResource = resourceService.getResourceById(clusterInstanceUuid)
+                .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST));
+        Map<String, List<ProtectedResource>> dependencies = clusterInstanceResource.getDependencies();
+        return dependencies.get(DatabaseConstants.CHILDREN);
+    }
+    /**
+     * 根据Agent主机信息，获取Agent主机的Endpoint
+     *
+     * @param environment Agent环境信息
+     * @return Agent对应的Endpoint信息
+     */
+    @Override
+    public Endpoint getAgentEndpoint(ProtectedEnvironment environment) {
+        if (VerifyUtil.isEmpty(environment.getUuid()) || VerifyUtil.isEmpty(environment.getEndpoint())
+                || VerifyUtil.isEmpty(environment.getPort())) {
+            throw new LegoCheckedException(CommonErrorCode.SYSTEM_ERROR, "demo agent environment lack require msg.");
+        }
+        return new Endpoint(environment.getUuid(), environment.getEndpoint(), environment.getPort());
+    }
+    /**
+     * 获取agent列表
+     *
+     * @param uuid 环境的uuid
+     * @return agent列表
+     */
+    @Override
+    public List<Endpoint> getEndpointList(String uuid) {
+        List<Endpoint> endpointList = new ArrayList<>();
+        List<ProtectedResource> subInstances = getSubInstanceByClusterInstance(uuid);
+        // 遍历子实例信息
+        for (ProtectedResource subInstance : subInstances) {
+            // 从子实例的dependency里，获取子实例对应的Agent主机
+            ProtectedEnvironment agentEnv = queryAgentEnvironment(subInstance);
+            // 获取agent的endpoint信息
+            Endpoint endpoint = getAgentEndpoint(agentEnv);
+            boolean isEndpointExist = endpointList.stream()
+                    .anyMatch(subEndpoint -> subEndpoint.getId().equals(endpoint.getId()));
+            if (!isEndpointExist) {
+                endpointList.add(endpoint);
+            }
+        }
+        return endpointList;
+    }
+}
 ```
 
 3. 编译构建
 
-对于新增PM插件FILESET\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
+对于新增PM插件DBDEMO，需要修改以下工程构建文件（需要根据实际情况修改）
 
-3.1 在pm-demo-protection文件夹中新增pom.xml文件，可参考pm-obs-protection对新增的工程文件进行设置:
-
-注意需要设置对应的 artifactId
+3.1 在pm-database-plugins目录下的pom.xml中的module标签中新增以下代码:
 
 ```
-<artifactId>pm-demo-protection-plugin</artifactId>
+<module>pm-eccoracle-protection-plugin</module>
 ```
 
-3.2 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
+3.2 在pm-demodb-protection-plugin目录下新增pom.xml，内容如下
 
 ```
-<modules>
-    <module>pm-obs-protection-plugin</module>
-    <module>pm-demo-protection-plugin</module>（新增）
-</modules>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This file is a part of the open-eBackup project.
+  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+  If a copy of the MPL was not distributed with this file, You can obtain one at
+  http://mozilla.org/MPL/2.0/.
+
+  Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+
+  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>pm-system-base</artifactId>
+        <groupId>com.huawei.oceanprotect</groupId>
+        <version>0.0.1</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>pm-demodb-protection-plugin</artifactId>
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-access-provider-sdk</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-resource-access-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-database-base-plugin</artifactId>
+            <version>0.0.1</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+</project>
 ```
 
-### 6.2.3. 文件插件Demo<a name="ZH-CN_TOPIC_0000002445836921"></a>
+### 6.2.3. 数据库插件Demo<a name="ZH-CN_TOPIC_0000002408766606"></a>
 
-1. 在新增文件集插件应用时，首先需要新增备份和恢复需要使用的公共模块，这里以新增应用demo为例。
+**conf配置文件<a name="section5958413104117"></a>**
 
-公共模块代码的存放位置为:
+在新增数据库插件应用时，首先需要在/code/src/AppPlugins/database/applications/conf目录中创建DBDemo.conf文件，用于对接数据库框架，该配置文件定义了主要接口和其对应的执行脚本的路径和参数。
 
-src/AppPlugins/file/src/common/demo
+![](figures/zh-cn_image_0000002446180765.png)
 
-将新增demo的公共结构体放在DemoCommonStruct.h，将公共函数和流程的声明放在DemoCommonService.h，需要实现的函数放在DemoCommonService.cpp
+在DBDemo.conf文件中配置资源接入和备份所需要的接口和具体实现的python文件位置和参数，如下：
 
-![](figures/zh-cn_image_0000002445836977.png)
+```
+{
+    "CheckApplication": {
+        "linux": {
+            "action": "demo/demodb/test.py CheckApplication",
+            "progress":""
+        }
+    },
+    "QueryCluster": {
+        "linux": {
+            "action": "demo/demodb/test.py QueryCluster",
+            "progress": ""
+        }
+    },
+    "ListApplicationResourceV2": {
+        "linux": {
+            "action": "demo/demodb/test.py ListApplicationResourceV2",
+            "progress": ""
+        }
+    },
+    "CheckBackupJobType": {
+        "linux": {
+            "action": "demo/demodb/test.py CheckBackupJobType",
+            "progress": ""
+        }
+    },
+    "QueryJobPermission": {
+        "linux": {
+            "action": "demo/demodb/test.py QueryJobPermission",
+            "progress": ""
+        }
+    },
+    "AllowBackupInLocalNode": {
+        "linux": {
+            "action": "demo/demodb/test.py AllowBackupInLocalNode",
+            "progress": ""
+        }
+    },
+    "AllowBackupSubJobInLocalNode": {
+        "linux": {
+            "action": "demo/demodb/test.py AllowBackupSubJobInLocalNode",
+            "progress": ""
+        }
+    },
+    "BackupPrerequisite": {
+        "linux": {
+            "action": "demo/demodb/test.py BackupPrerequisite",
+            "progress": ""
+        }
+    },
+    "BackupGenSubJob": {
+        "linux": {
+            "action": "demo/demodb/test.py BackupGenSubJob",
+            "progress": ""
+        }
+    },
+    "Backup": {
+        "linux": {
+            "action": "demo/demodb/test.py Backup",
+            "progress": ""
+        }
+    },
+    "BackupPostJob": {
+        "linux": {
+            "action": "demo/demodb/test.py BackupPostJob",
+            "progress": ""
+        }
+    },
+}
 
-参考5.1.2章节中的介绍，新增一款Demo应用时需要实现以下接口
+```
 
-![](figures/zh-cn_image_0000002412077876.png)
+根据conf文件中的action值实现的对应位置的python函数，数据库demo使用**demo/demodb/test.py**作为参考，具体实现如下：
+
+```
+import sys
+from common.process_handle import process_handle
+from demo.demodb.common.log import log
+from demo.demodb.handle.resource.resource_ability import ResourceAbility
+from demo.demodb.handle.backup.backup_ability import BackupAbility
+from demo.demodb.handle.job.job_ability import JobAbility
+from process_handle import process_handle_demo
+fun = {
+    ## 资源接入    
+    'CheckApplication': ResourceAbility.check_application,
+    'QueryCluster': ResourceAbility.query_cluster,
+    'ListApplicationResourceV2': ResourceAbility.list_application_v2,
+    ## 备份
+    'QueryBackupCopy': BackupAbility.query_backup_copy,
+    'AllowBackupInLocalNode': BackupAbility.allow_backup_in_local_node,
+    'AllowBackupSubJobInLocalNode': BackupAbility.allow_backup_sub_job_in_local_node,
+    'CheckBackupJobType': BackupAbility.check_backup_job_type,
+    'BackupPrerequisite': BackupAbility.backup_prerequisite,
+    'BackupPrerequisiteProgress': BackupAbility.backup_prerequisite_progress,
+    'BackupGenSubJob': BackupAbility.backup_gen_sub_job,
+    'Backup': BackupAbility.backup,
+    'BackupPostJob': BackupAbility.backup_post_job,
+    'BackupPostJobProgress': BackupAbility.backup_post_job_progress,
+    'QueryBackupCopy': BackupAbility.query_backup_copy,
+    'QueryJobPermission': JobAbility.query_job_permission,
+}
+if __name__ == '__main__':
+    log.info("Enter DEMO Plugin process")
+    print("Start DEMO Plugin")
+    print(f'sys.argv is {sys.argv}, sys.stdin is {sys.stdin}, fun is {fun}')
+    process_handle_demo(log, sys.argv, sys.stdin, fun)
+    log.info("TEST DEMO process finished")
+```
+
+通过命令模式实现轻量级插件化架构，使其具有高扩展性，可以通过添加或修改命令映射快速新增和修改功能。
+
+完成相应的函数映射后，就要实现backup流程所需接口的具体逻辑，为实现一个数据库demo我们需要实现以下结构
+
+![](figures/zh-cn_image_0000002412594246.png)
+
+**数据库备份流程<a name="section69614271849"></a>**
+
+在resource\_ability.py文件中实现如下接口用于完成资源接入，实现相关任务流程打印和任务上报能力:
+
+```
+from common.common import exter_attack, output_result_file, report_job_details
+from common.common_models import SubJobDetails, LogDetail
+from common.common_models import ActionResult
+from common.const import ExecuteResultEnum, SubJobStatusEnum
+from demo.demodb.common.log import log
+from typing import List
+from pydantic import BaseModel, Field
+class Resource(BaseModel):
+    id: str = Field(default=None, description='id')
+    name: str = Field(default=None, description='name')
+    type: str = Field(default=None, description='type')
+    sub_type: str = Field(default=None, description='subType', alias='subType')
+    parent_id: str = Field(default=None, description='parentId', alias='parentId')
+    parent_name: str = Field(default=None, description='parentName', alias='parentName')
+    extend_info: dict = Field(None, description='extend_info', alias='extendInfo')
+class ListAppV2Response(BaseModel):
+    resource_list: List[Resource] = Field(default=[], description='resource list', alias='resourceList')
+    page_no: int = Field(default=0, description='页号', alias='pageNo')
+    pages: int = Field(default=1, description='总页数')
+    page_size: int = Field(default=200, description='页大小', alias='pageSize')
+    total: int = Field(default=0, description='总大小')
+class ResourceAbility:
+    def check_application(req_id, job_id, sub_id, data):
+        """
+        req_id: 请求id
+        job_id: 任务id
+        sub_id: 子任务id
+        data:
+        通用接口: 检查项目连通性
+        """
+        log.info(f"step 1-1: Start to check application.")
+        ## 构建返回文件，demo默认返回操作成功
+        check_output = ActionResult(code=ExecuteResultEnum.SUCCESS)
+        log.info(f"req id is {req_id} job_id is {job_id}")
+        output_result_file(req_id, check_output.dict(by_alias=True))
+        log.info(f"step 1-1: end to check application.")
+        return True
+
+    def query_cluster(req_id, job_id, sub_id, data):
+        """
+        req_id: 请求id
+        job_id: 任务id
+        sub_id: 子任务id
+        data:
+        通用接口: 查询项目版本
+        """
+        log.info(f"step 1-2: start to query_cluster.")
+        log_detail = LogDetail(logInfo="plugin_task_subjob_success_label",
+                               logLevel=1)
+        report_job_details(req_id,
+                           SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100, logDetail=[log_detail],
+                                         taskStatus=SubJobStatusEnum.COMPLETED.value))
+        log.info(f"step 1-2: end to query_cluster.")
+        return True
+
+    def list_application_v2(req_id, job_id, sub_id, data):
+        """
+        req_id: 请求id
+        job_id: 任务id
+        sub_id: 子任务id
+        data:
+        通用接口: 查询实例列表
+        """
+        log.info(f"step 1-3: start to list application v2.")
+        check_output = ActionResult(code=ExecuteResultEnum.SUCCESS)
+        response = ListAppV2Response()
+        response.total = 1
+        output_result_file(req_id, response.dict(by_alias=True))
+        log.info(f"step 1-3: end to list application v2.")
+        return True
+```
+
+在backup\_ability.py文件中实现如下接口用于完成备份流程，实现相关任务流程打印和任务上报能力:
+
+```
+import subprocess
+import os
+from common.common import output_result_file
+from common.const import ExecuteResultEnum, SubJobStatusEnum
+from common.common_models import ActionResult
+from demo.demodb.common.log import log
+from demo.demodb.handle.backup.demodb_backup_service import DemoDBBackupService
+from common.common_models import ActionResult, SubJobDetails
+from common.const import ExecuteResultEnum, CMDResult, SubJobStatusEnum
+from common.common_models import SubJobDetails, LogDetail
+from common.util.exec_utils import exec_overwrite_file
+class BackupAbility:
+    def __init__(self):
+        pass
+
+    @staticmethod
+    def allow_backup_in_local_node(req_id, job_id, sub_id, json):
+        return DemoDBBackupService.allow_backup_in_local_node(req_id, job_id, sub_id)
+    @staticmethod
+    def allow_backup_sub_job_in_local_node(req_id, job_id, sub_id, json):
+        log.info(
+            f'start allow_backup_sub_job_in_local_node, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.allow_backup_in_local_node(req_id, job_id, sub_id)
+    @staticmethod
+    def query_backup_copy(req_id, job_id, sub_id, json):
+        log.info(
+            f'start query_backup_copy, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.query_backup_copy(req_id, job_id, sub_id)
+    @staticmethod
+    def check_backup_job_type(req_id, job_id, sub_id, json):
+        log.info(
+            f'start check_backup_job_type, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.check_backup_job_type(req_id, job_id, sub_id, json)
+    @staticmethod
+    def backup_prerequisite(req_id, job_id, sub_id, json):
+        log.info(
+            f'start backup_prerequisite, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.backup_pre_job(req_id, job_id, sub_id, json)
+    @staticmethod
+    def backup_prerequisite_progress(req_id, job_id, sub_id, json):
+        log.info(
+            f'start backup_prerequisite_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.backup_prerequisite_progress(req_id, job_id, sub_id, json)
+    @staticmethod
+    def backup_gen_sub_job(req_id, job_id, sub_id, json):
+        log.info(
+            f'start backup_gen_sub_job, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.backup_gen_sub_job(req_id, job_id, sub_id, json)
+    @staticmethod
+    def backup(req_id, job_id, sub_id, json):
+        log.info(
+            f'start backup, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        output = ActionResult(code=ExecuteResultEnum.SUCCESS)
+        output_result_file(req_id, output.dict(by_alias=True))
+        def get_install_head_path():
+            """ 
+            功能描述: 通过环境变量获取agent安装目录
+            参数：无
+            linux路径: /opt/DataBackup/ProtectClient/ProtectClient-E/log/Plugins/GeneralDBPlugin  
+            windows路径:C:\DataBackup\ProtectClient\ProtectClient-E\log\Plugins\GeneralDBPlugin
+            默认返回值: 1.Linux:/opt  2.Windows: C:
+            """
+            return os.getenv("DATA_BACKUP_AGENT_HOME")
+        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100, taskStatus=SubJobStatusEnum.COMPLETED.value)
+        env_path = get_install_head_path()
+        interface_name = "ReportJobDetails"
+        PARAM_FILE_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/tmp"
+        RESULT_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/stmp"
+        INPUT_FILE_PREFFIX = "rpcInput"
+        OUTPUT_FILE_PREFFIX = "rpcOutput"
+        input_file_path = os.path.join(PARAM_FILE_PATH, INPUT_FILE_PREFFIX + str(req_id))
+        output_file_path = os.path.join(RESULT_PATH, OUTPUT_FILE_PREFFIX + str(req_id))
+        RPC_TOOL = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/bin/rpctool.sh"
+        exec_overwrite_file(input_file_path, sub_dict.dict(by_alias=True))
+        cmd = f"sh {RPC_TOOL} {interface_name} {input_file_path} {output_file_path}"
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True
+        )
+        return ExecuteResultEnum.SUCCESS
+    @staticmethod
+    def backup_post_job(req_id, job_id, sub_id, json):
+        log.info(
+            f'start execute backup_post_job, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        output = ActionResult(code=ExecuteResultEnum.SUCCESS)
+        output_result_file(req_id, output.dict(by_alias=True))
+        def get_install_head_path():
+            """ 
+            功能描述: 通过环境变量获取agent安装目录
+            参数：无
+            linux路径: /opt/DataBackup/ProtectClient/ProtectClient-E/log/Plugins/GeneralDBPlugin  
+            windows路径:C:\DataBackup\ProtectClient\ProtectClient-E\log\Plugins\GeneralDBPlugin
+            默认返回值: 1.Linux:/opt  2.Windows: C:
+            """
+            return os.getenv("DATA_BACKUP_AGENT_HOME")
+        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100, taskStatus=SubJobStatusEnum.COMPLETED.value)
+        env_path = get_install_head_path()
+        interface_name = "ReportJobDetails"
+        PARAM_FILE_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/tmp"
+        RESULT_PATH = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/stmp"
+        INPUT_FILE_PREFFIX = "rpcInput"
+        OUTPUT_FILE_PREFFIX = "rpcOutput"
+        input_file_path = os.path.join(PARAM_FILE_PATH, INPUT_FILE_PREFFIX + str(req_id))
+        output_file_path = os.path.join(RESULT_PATH, OUTPUT_FILE_PREFFIX + str(req_id))
+        RPC_TOOL = f"{env_path}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/bin/rpctool.sh"
+        exec_overwrite_file(input_file_path, sub_dict.dict(by_alias=True))
+        cmd = f"sh {RPC_TOOL} {interface_name} {input_file_path} {output_file_path}"
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True
+        )
+        return ExecuteResultEnum.SUCCESS
+    @staticmethod
+    def backup_post_job_progress(req_id, job_id, sub_id, json):
+        log.info(
+            f'start backup_prerequisite_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}')
+        return DemoDBBackupService.backup_post_job_progress(req_id, job_id, sub_id, json)
+```
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
->新增的类需要放在命名空间FilePlugin中，DemoComminService需要继承框架中的BasicJob。
->任务流程函数在这里声明为纯虚函数，在之后的backup和restore子类中进行实现。
-
-2. 实现Demo的备份流程
-
-![](figures/zh-cn_image_0000002412237736.png)
-
-在src/AppPlugins/file/src/file\_service目录下创建demo\_backup
-
-在DemoBackup类需要继承DemoCommonService类，同时对备份流程接口函数进行重写
-
-![](figures/zh-cn_image_0000002445756913.png)
-
-Demo中均实现了每个函数中日志的打印
-
-![](figures/zh-cn_image_0000002445836985.png) ![](figures/zh-cn_image_0000002412077880.png)
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
+>接口实现函数退出之前需要上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
 >同时在生成子任务的流程中需要生成一个子任务，否则子任务列表为空。在这种情况下，生成子任务函数后会agent会直接调用后置任务，不会调用执行子任务。
+>新增数据库插件后需要在plugin\_attribute\_1.0.0.json中增加6.2.2中新增的subType，否则在注册时会出现无法选中新增数据库类型的客户端。
 
-## 6.3. 虚拟化Demo<a name="ZH-CN_TOPIC_0000002412077812"></a>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->此demo聚焦文件集备份流程，引导开发者快速熟悉业务代码，恢复流程请参考实际业务代码自行实现。
+## 6.3. 虚拟化Demo<a name="ZH-CN_TOPIC_0000002442325809"></a>
 
 
 
 
-### 6.3.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002412237680"></a>
+### 6.3.1. 界面插件Demo<a name="ZH-CN_TOPIC_0000002442445757"></a>
+
+虚拟化和其他类型的应用有一些区别，左侧是一棵树接口，右侧是对应节点下的子资源表格。所以需要适配的点相比其他类型会多一些。
 
 一、资源接入
 
-1.  先后执行命令，创建组件和模块
+1.  创建组件和模块
 
-    ng g m demo-fileset --routing
+    ng g m virtualization-demo --routing
 
-    ng g c demo-fileset --module=demo-fileset
+    ng g c virtualization-demo --module=virtualization-demo
 
 2.  修改全局文件data-map.config.ts 在Resource\_Type、Application\_Type中增加类型
 
-    ![](figures/zh-cn_image_0000002412237740.png)
+    ![](figures/zh-cn_image_0000002445193981.png)
 
-    ![](figures/zh-cn_image_0000002445756917.png)
+    ![](figures/zh-cn_image_0000002446175081.png)
 
-    protection.const.ts的ResourceType和ApplicationType中增加类型
+    protection.const.ts的ResourceType、VM\_ICONS和ApplicationType中增加类型
 
-    ![](figures/zh-cn_image_0000002445836989.png)
+    ![](figures/zh-cn_image_0000002412736366.png)
 
-    ![](figures/zh-cn_image_0000002412077884.png)
+    ![](figures/zh-cn_image_0000002446175949.png)
 
-    resource-catalogs.const.ts的RESOURCE\_CATALOGS 增加类型
+    ![](figures/zh-cn_image_0000002446177293.png)
 
-    ![](figures/zh-cn_image_0000002412237744.png)
+    resource-catalogs.const.ts的RESOURCE\_CATALOGS 中CatalogName.Virtualization下增加类型
 
-    permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION中
+    ![](figures/zh-cn_image_0000002412740318.png)
 
-    ![](figures/zh-cn_image_0000002445756921.png)
+    permission.consts.ts 中新增保护路由和副本数据路由，然后将路由加到下方的URL\_PERMISSION权限表中
 
-    ![](figures/zh-cn_image_0000002445836993.png)
+    ![](figures/zh-cn_image_0000002442492933.png)
 
-    app-utils.service.ts在fileService中新增类型
-
-    ![](figures/zh-cn_image_0000002412077888.png)
-
-3.  修改app.component.ts和file-service-routing.module.ts
-
-    ![](figures/zh-cn_image_0000002412237748.png)
-
-    ![](figures/zh-cn_image_0000002445756925.png)
-
-4.  demo-fileset组件中引入aui-database-template，配置configParams参数。
-
-    html中使用aui-database-template组件
-
-    ![](figures/zh-cn_image_0000002445836997.png)
-
-    ts中定义config参数，传入activeIndex、tableCols、tableOpts
-
-    ![](figures/zh-cn_image_0000002412077892.png)
-
-    做完以上步骤，会看到如下界面
-
-    ![](figures/zh-cn_image_0000002412237752.png)
-
-5.  创建注册组件 ng g c demo-fileset-register --module
-
-    并将该组件引入到demo-fileset.component.ts，添加到config参数中的registerComponent。
-
-    ![](figures/zh-cn_image_0000002445756929.png)
-
-    注册组件需要实现两个功能，一个是创建表单收集用户填写的信息，一个是实现onOK函数调用service实现
-
-    表单组件使用lv-form，传入formGroup，
-
-    ![](figures/zh-cn_image_0000002445837001.png)
-
-    在ts中使用FormBuilder创建表单，BaseUtilService.VALID封装了一些常用的校验函数。
-
-    ![](figures/zh-cn_image_0000002412077896.png)
-
-6.  接下来就是获取客户端，调用ClientManagerApiService.queryAgentListInfoUsingGET获取客户端，只需要传pluginType: \`\{资源类型\}Plugin\`。默认使用pageNo:0，pageSize:200参数查询。可以调用AppUtilsService中的getResourceByRecursion实现递归查询数据，
-
-    ![](figures/zh-cn_image_0000002412237756.png)
-
-7.  最后一步就是实现onOK函数
-
-    注册资源只需要调用ProtectService.CreateResource接口，最简单版本的参数如下
-
-    ![](figures/zh-cn_image_0000002445756933.png)
-
-    通过以上步骤，简单的注册界面就弄好了，参数填写完毕后，点击注册按钮就可以下发接口
-
-    ![](figures/zh-cn_image_0000002445837009.png)
-
-    ![](figures/zh-cn_image_0000002412077900.png)
-
-    以上是资源接入的流程，实际开发中还会有查询客户端、安全校验等复杂流程。
-
-二、保护
-
-1.  app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
-
-    ![](figures/zh-cn_image_0000002412237760.png)
-
-    ![](figures/zh-cn_image_0000002445756937.png)
-
-2.  sla.component.ts组件中增加FilesetDemo适配，这样注册完后sla列表就能正常展示
-
-    ![](figures/zh-cn_image_0000002445837013.png)
-
-    ![](figures/zh-cn_image_0000002412077904.png)
-
-3.  select-sla组件中适配FileSetDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA
-
-    ![](figures/zh-cn_image_0000002412237764.png)
-
-4.  这里需要检查database-template.component中getProtectType函数。该函数按照activeIndex返回类型，默认会返回ProtectResourceCategory.GeneralDB。
-
-    ![](figures/zh-cn_image_0000002445756941.png)
-
-    ProtectService会按照getProtectType返回的类型去protect-config中寻找对应的组件。默认使用ProtectResourceCategory.GeneralDB的配置，只支持选择SLA。
-
-    ![](figures/zh-cn_image_0000002445837017.png)
-
-    ProtectResourceCategory.GeneralDB不满足需求可以在protect-config.ts中适配FilesetDemo类型。
-
-    ![](figures/zh-cn_image_0000002412077908.png)
-
-5.  还有protect.service.ts需要修改，createProtect和modifyProtect需要按照应用分类执行对应的函数。
-
-    ![](figures/zh-cn_image_0000002412237768.png)
-
-6.  以上步骤做完后，会看到如下界面。
-
-    ![](figures/zh-cn_image_0000002445756945.png)
-
-7.  点击保护完成后，修改take-manual-bakcup.component组件，让Demo支持全量、增量、差异、日志备份
-
-    ![](figures/zh-cn_image_0000002445837021.png)
-
-8.  修改成功后手动备份展示如下，支持的策略就是上面写的全量、增量、差异和日志。
-
-    ![](figures/zh-cn_image_0000002412077912.png)
-
-三、恢复
-
-1.  适配资源详情中的副本列表，修改resource-detail.service.ts，加入Demo类型
-
-    ![](figures/zh-cn_image_0000002412237772.png)
+    app-utils.service.ts中virtualization中新增类型
+
+    ![](figures/zh-cn_image_0000002446060689.png)
+
+3.  修改app.component.ts和virtualization-routing.module.ts
+
+    ![](figures/zh-cn_image_0000002442976577.png)
+
+    ![](figures/zh-cn_image_0000002409577388.png)
+
+    ![](figures/zh-cn_image_0000002409580500.png)
+
+4.  virtualization-demo组件中，引入虚拟化公共组件aui-virtualization-base，传入type=ReosurceType.DemoVirtualization
+
+    ![](figures/zh-cn_image_0000002443902473.png)
+
+5.  接着修改上述公用组件virtualization-base的getAllTabs，该函数控制虚拟化下展示哪些子类型。
+
+    每一个tab子项格式如下
+
+    ```
+    {
+      id: 'vm',
+      subType: DataMap.Resource_Type.DemoVirtualizationVm.value,
+      label: this.i18n.get('虚拟机'),
+      hidden: false,
+      hiddenFn: (node: any) => {
+        return false;
+      },
+      resourceTotal: 0
+    }
+    ```
+
+    适配完后，界面如下
+
+    ![](figures/zh-cn_image_0000002445272509.png)
+
+6.  此时的注册功能还没有实现，点击注册会一片空白。所以接下来要创建注册组件，然后将注册组件写在virtualization-base组件的getRegisterModalExt中
+
+    ng g m demo-register
+
+    ng g c demo-register --module=demo-register
+
+    ![](figures/zh-cn_image_0000002446181077.png)
+
+    然后点击注册，可见注册组件已被成功引入。
+
+    ![](figures/zh-cn_image_0000002443796281.png)
+
+7.  注册组件中使用lv-form实现表单
+
+    ```
+    <lv-form [formGroup]="formGroup" class="formGroup">
+      <lv-form-item>
+        <lv-form-label>
+          {{ 'common_name_label' | i18n }}
+        </lv-form-label>
+        <lv-form-control [lvErrorTip]="baseUtilService.nameErrorTip">
+          <input lv-input type="text" formControlName="name"/>
+        </lv-form-control>
+      </lv-form-item>
+    
+      <lv-form-item>
+        <lv-form-label lvRequired>
+          {{ 'protection_clients_label' | i18n }}
+        </lv-form-label>
+        <lv-form-control>
+          <aui-agent-select [lvOptions]="hostOptions" formControlName="agents" lvValueKey="value" lvMode="multiple" isSimple="true">
+          </aui-agent-select>
+        </lv-form-control>
+      </lv-form-item>
+    
+      <lv-form-item>
+        <lv-form-label lvRequired>
+          {{'common_ip_address_domain_label' | i18n}}
+        </lv-form-label>
+        <lv-form-control [lvErrorTip]="baseUtilService.ipErrorTip">
+          <input lv-input type="text" formControlName="ip" />
+        </lv-form-control>
+      </lv-form-item>
+    
+      <lv-form-item>
+        <lv-form-label lvRequired>
+          {{'common_port_label' | i18n}}
+        </lv-form-label>
+        <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+          <input lv-input type="text" formControlName="port" />
+        </lv-form-control>
+      </lv-form-item>
+    
+      <lv-form-item>
+        <lv-form-label lvRequired>{{'common_username_label' | i18n}}</lv-form-label>
+        <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+          <input lv-input type="text" formControlName="userName" autocomplete="new-password" />
+        </lv-form-control>
+      </lv-form-item>
+    
+      <lv-form-item>
+        <lv-form-label lvRequired>{{'common_password_label' | i18n}}</lv-form-label>
+        <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
+          <aui-inupt-with-eye formControlName="password" [lvPasteAllowed]="false"></aui-inupt-with-eye>
+        </lv-form-control>
+      </lv-form-item>
+    </lv-form>
+    ```
+
+    ts中初始化表单
+
+    ```
+    initForm() {
+      this.formGroup = this.fb.group({
+        name: new FormControl('', {
+          validators: [this.baseUtilService.VALID.name()]
+        }),
+        agents: new FormControl([], {
+          validators: [this.baseUtilService.VALID.required()]
+        }),
+        ip: new FormControl('', {
+          validators: [
+            this.baseUtilService.VALID.required(),
+            this.baseUtilService.VALID.ipv4()
+          ]
+        }),
+        port: new FormControl(333, {
+          validators: [
+            this.baseUtilService.VALID.required(),
+            this.baseUtilService.VALID.integer(),
+            this.baseUtilService.VALID.rangeValue(1, 65535)
+          ]
+        }),
+        userName: new FormControl('', {
+          validators: [this.baseUtilService.VALID.required()]
+        }),
+        password: new FormControl('', {
+          validators: [this.baseUtilService.VALID.required()]
+        })
+      });
+    }
+    ```
+
+    使用clientManagerApiService.queryAgentListInfoUsingGET获取代理主机
+
+    ```
+    getHostOptions() {
+      const extParams = {
+        conditions: JSON.stringify({
+          pluginType: `${DataMap.Resource_Type.VirtualDemo.value}Plugin`
+        })
+      };
+      this.appUtilsService.getResourceByRecursion(
+        extParams,
+        params => this.clientManagerApiService.queryAgentListInfoUsingGET(params),
+        resource => {
+          this.hostOptions = map(resource, item => ({
+            ...item,
+            key: item.uuid,
+            value: item.uuid,
+            label: `${item.name}(${item.endpoint})`,
+            isLeaf: true
+          }));
+        }
+      );
+    }
+    ```
+
+    最后需要实现onOK函数，create函数中调用protectedEnvironmentApiService.RegisterProtectedEnvironment函数
+
+    ```
+    getParams() {
+      return {
+        name: this.formGroup.value.name,
+        type: ResourceType.VirtualDemo,
+        subType: ResourceType.VirtualDemo,
+        endpoint: this.formGroup.value.ip,
+        port: this.formGroup.value.port,
+        auth: {
+          authType: 1,
+          authKey: this.formGroup.value.userName,
+          authPwd: this.formGroup.value.password,
+          extendInfo: {}
+        },
+        extendInfo: {},
+        dependencies: {
+          agents: map(this.formGroup.value.agents, item => {
+            return { uuid: item };
+          }),
+          '-agents': []
+        }
+      };
+    }
+    
+    onOK(): Observable<any> {
+      return this.protectedEnvironmentApiService.RegisterProtectedEnviroment({
+        RegisterProtectedEnviromentRequestBody: this.getParams()
+      });
+    }
+    ```
+
+    注册组件实现后，需要返回virtualization-base组件适配表单状态监听，增加lvAfterOpen控制注册组件的确认按钮置灰。
+
+    ![](figures/zh-cn_image_0000002411636086.png)
+
+    最后一步在disableBtn中适配Demo
+
+    ![](figures/zh-cn_image_0000002445275705.png)
+
+    再回到界面注册功能已经生效。
+
+    ![](figures/zh-cn_image_0000002445196681.png)
+
+    ![](figures/zh-cn_image_0000002445196757.png)
+
+    二、保护
+
+    1. app-utils.service中定义好类型后，SLA创建界面会自动适配该应用，创建时使用的类型为appUtilsService中记录的slaId。
+
+    ![](figures/zh-cn_image_0000002411594112.png)
+
+    ![](figures/zh-cn_image_0000002411434272.png)
+
+    ![](figures/zh-cn_image_0000002446065049.png)
+
+    3. select-sla组件中适配DBDemo类型，Common指的是金银铜，DemoFileset指的是上一步创建的SLA，不配置默认只会查询金银铜策略。
+
+    ![](figures/zh-cn_image_0000002412587306.png)
+
+    4. 修改protect-config.ts中的PROTECTION\_CONFIG，增加VirtualDemo适配
+
+    ![](figures/zh-cn_image_0000002412748658.png)
+
+    修改protect.service.ts，这里会按照类型执行不同的保护函数，虚拟化执行protectVirtual
+
+    ![](figures/zh-cn_image_0000002412760734.png)
+
+    以上步骤做完后，会看到如下界面。
+
+    ![](figures/zh-cn_image_0000002411614630.png)
+
+    ![](figures/zh-cn_image_0000002446188633.png)
+
+    5. 点击保护完成后，修改take-manual-bakcup.component组件，默认支持全量和增量，可以按照如下格式进行适配。
+
+    ![](figures/zh-cn_image_0000002412750910.png)
+
+    修改成功后手动备份展示如下，支持的策略就是上面写的4种策略。
+
+    ![](figures/zh-cn_image_0000002446070157.png)
+
+    三、恢复
+
+    1. 适配资源详情中的副本列表，这里需要实现summary组件，summary组件中需要调用公用组件resoure-base-info。
+
+    ng g c demo-summary
+
+    然后修改resource-detail.service.ts，加入Demo类型，
+
+    ![](figures/zh-cn_image_0000002446080561.png)
+
+    ![](figures/zh-cn_image_0000002412760998.png)
+
+    summary组件中调用公用组件
+
+    ```
+    <resoure-base-info [source]="source" [sourceType]="sourceType"></resoure-base-info>
+    ```
+
+    然后ts中实现函数initDetailData
+
+    ```
+    initDetailData(data: any) {
+      this.sourceType = data.sub_type || data.subType;
+      this.source = data;
+    }
+    ```
 
     作用是点击资源名称时，会弹出资源详情抽屉，可以查看总览、副本数据以及任务
 
-    ![](figures/zh-cn_image_0000002445756949.png)
+    ![](figures/zh-cn_image_0000002446202637.png)
 
-2.  在app/business/explore/copy-data中新增copy-demo-fileset组件，
+    2. 在app/business/explore/copy-data中新增copy-data-virtualization-demo组件，
 
-    ng g m copy-demo-fileset --routing
+    ng g m copy-data-virtualization-demo --routing
 
-    ng g c copy-demo-file --module=copy-demo-fileset
+    ng g c copy-data-virtualization-demo --module=copy-data-virtualization-demo
 
-    routing.module中默认匹配Demo组件
+    然后在routing module中默认匹配Demo组件
 
-    ![](figures/zh-cn_image_0000002445837025.png)
+    ![](figures/zh-cn_image_0000002412763970.png)
 
-3.  然后引入copy-file-service-routing.module.ts中
+    将这个module引入copy-virtualization-routing.module.ts中
 
-    ![](figures/zh-cn_image_0000002412077916.png)
+    ![](figures/zh-cn_image_0000002446083229.png)
 
     html中使用公用组件
 
-    ![](figures/zh-cn_image_0000002412237776.png)
+    ![](figures/zh-cn_image_0000002411774510.png)
 
     ts中定义header和resourceType
 
-    ![](figures/zh-cn_image_0000002445756953.png)
+    ![](figures/zh-cn_image_0000002446083505.png)
 
-4.  备份完成后就能在数据利用里看到副本
+    3. 备份完成后就能在数据利用里看到副本
 
-    ![](figures/zh-cn_image_0000002445837029.png)
+    ![](figures/zh-cn_image_0000002412604918.png)
 
-5.  在protection/host-app/demo-fileset中创建组件demo-fileset-restore，将其加入到restore.service.ts中
-
-    ![](figures/zh-cn_image_0000002412077920.png)
-
-    点击恢复功能可以看到DemoFilesetRestore已生效。
-
-    ![](figures/zh-cn_image_0000002412237780.png)
-
-6.  恢复组件中同样需要使用lv-form表单和实现restore函数，restore函数调用RestoreService.CreateRestoreTask就能下发恢复任务
-
-    ![](figures/zh-cn_image_0000002445756957.png)
-
-### 6.3.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002445756853"></a>
+### 6.3.2. 控制面插件Demo<a name="ZH-CN_TOPIC_0000002408926450"></a>
 
 1. 公共部分的修改
 
-新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增FILESET\_DEMO为例。
+新增文件集插件应用时，首先需要新增SubTypeEnum，这里以新增VirtualDemo为例。
 
-1.1 在src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
+1.1 在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/common/enums/resource\_enum.py文件中，classResourceSubTypeWithOrderEnum\(Enum\)类中新增以下代码:
 
 ```
-FILESET_DEMO = ("FilesetDemo", 999)
+VIRTUAL_DEMO = ("VirtualDemo", 985)
+VIRTUAL_DEMO_VM = ("VirtualDemoVm", 986)
 ```
 
 class ResourceSubTypeEnum\(str, Enum\)类中新增以下代码：
 
 ```
-FILESET_DEMO = "FilesetDemo"
+VIRTUAL_DEMO = "VirtualDemo"
+VIRTUAL_DEMO_VM = "VirtualDemoVm"
 ```
 
-1.2 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
+1.2 在/REST\_API/src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-common/src/main/java/openbackup/system/base/sdk/resource/model/ResourceSubTypeEnum.java文件中，publicenumResourceSubTypeEnum类中新增以下代码：
 
 ```
+/**
+* 虚拟化插件demo
+*/
+ VIRTUAL_DEMO(985,"VirtualDemo","VirtualDemo"),
  /**
-  * 文件集插件demo
-  */
- FILESET_DEMO(999,"FilesetDemo","FilesetDemo")
+ * 虚拟化插件demovm
+ */
+ VIRTUAL_DEMO_VM(986,"VirtualDemoVm","VirtualDemo"),
 ```
 
-1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/fileset\_protection\_ext\_param.py文件中修改support\_value
+1.3 新增高级保护参数，在/REST\_API/src/ProtectManager/component/PM\_Data\_Protection\_Service/src/app/protection/object/schemas/extends/params/ 新增文件 virtual\_demo\_ext\_param.py, 如下
 
-![](figures/zh-cn_image_0000002445837033.png)
+![](figures/zh-cn_image_0000002445841345.png)
 
 在src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-framework/pm-access-framework/pm-protection-access-framework/src/main/resources/config/application/agent-application.yaml新增以下类
 
-![](figures/zh-cn_image_0000002412077924.png)
+![](figures/zh-cn_image_0000002445842209.png)
 
-2. FILESET\_DEMO PM插件的实现
+2. VIRTUAL\_DEMO PM插件的实现
 
-文件集PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-file-protection-plugins/pm-demo-protection-plugin
+虚拟化PM插件demo的代码存放位置为src/ProtectManager/component/PM\_System\_Base\_Common\_Service/src/pm-plugins/pm-virtualdemo-protection-plugin
 
-文件集PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
+虚拟化PM插件demo的具体实现文件的位置为pm-demo-protection-plugin/src/main/java/openbackup/demo/protection/access/provider/
 
 如图：
 
-![](figures/zh-cn_image_0000002412237788.png)
+![](figures/zh-cn_image_0000002412084112.png)
 
 对于备份流程，需要创建以下几个文件，并对主要的函数进行实现
 
 ```
-DemoBackupInterceptorProvider.java
-DemoProvider.java
-DemoAgentProvider.java
-DemoCommonJobProvider.java
+VirtualdemoBackupProvider.java
+VirtualdemoEnvironmentProvider.java
+VirtualdemoResourceProvider.java
 ```
 
-DemoBackupInterceptorProvider.java
+VirtualdemoResourceProvider.java
 
-自定义资源提供者（ResourceProvider） 的实现类，用于在备份保护系统中管理“文件集Demo”类型的资源：
-
-```
-public BackupTask initialize(BackupTask backupTask) // 构造函数
-public boolean applicable(String subType) // 判断当前资源是否由本 Provider 处理
-```
-
-DemoProvider.java
-
-资源检查
+默认资源提供者（DefaultResourceProvider） 的实现类，用于在备份保护系统中管理“虚拟化Demo”类型的资源：
 
 ```
- public DemoProvider(ResourceService resourceService) // 构造函数
- public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
- public void beforeCreate(ProtectedResource resource) // 在创建资源前检查是否存在该资源
- public void beforeUpdate(ProtectedResource resource) // 在更新资源前检查是否存在该资源
- public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
+public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) // 清理未更新的资源参数
+public boolean supplyDependency(ProtectedResource resource) // 返回是否能提供依赖项
+public boolean applicable(ProtectedResource object) // 判断当前资源是否由本 Provider 处理
 ```
 
-DemoAgentProvider.java
-
-一个主机代理资源提供者（ResourceProvider） 的实现类
-
-```
-public boolean applicable(ProtectedResource resource) //判断当前资源是否由本 Provider 处理
-public boolean supplyDependency(ProtectedResource resource) //环境资源是否支持当前任务类型
-public void cleanUnmodifiableFieldsWhenUpdate(ProtectedResource resource) //配置资源参数
-```
-
-DemoCommonJobProvider.java
-
-在创建备份任务时，自动从资源里提取操作系统类型（OS Type），并注入到任务的扩展信息中，为后续流程做准备。
-
-```
- public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
- public void intercept(Job insertJob) //根据不同任务类型，在扩展信息中添加扩展操作系统
-```
-
-DemoEnvironmentProvider.java
+VirtualdemoEnvironmentProvider.java
 
 主要用于主机环境资源与资源接入\(demo中不涉及\)
 
 ```
 public List<ProtectedResource> scan(ProtectedEnvironment environment) //扫描当前主机所有资源
-public void register(ProtectedEnvironment environment) // demo中不需要实现
-public PageListResponse<ProtectedResource> browse(ProtectedEnvironment environment,BrowseEnvironmentResourceConditions environmentConditions) //资源列表（demo中不需要实现）
+public void register(ProtectedEnvironment environment) //对环境信息进行检查，该接口用于注册受保护环境，修改受保护环境时对环境信息进行验证
+public void validate(ProtectedEnvironment environment) //受保护环境健康状态检查
+public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
+```
+
+VirtualdemoBackupProvider.java
+
+在创建备份任务时，注入一些额外的信息到任务的扩展信息中，为后续流程做准备。
+
+```
+public boolean applicable(String subtype) //判断当前资源是否由本 Provider 处理
+public BackupTask initialize(BackupTask backupTask) //应用备份拦截器，对备份请求进行拦截，对备份参数信息修改或扩展 
 ```
 
 3. 编译构建
 
-对于新增PM插件FILESET\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
+对于新增PM插件VIRTUAL\_DEMO，需要修改以下工程构建文件（需要根据实际情况修改）
 
-3.1 在pm-demo-protection文件夹中新增pom.xml文件，可参考pm-obs-protection对新增的工程文件进行设置:
+3.1 在pm-virtualdemo-protection文件夹中新增pom.xml文件，可参考pm-cnware-protection对新增的工程文件进行设置:
 
 注意需要设置对应的 artifactId
 
 ```
-<artifactId>pm-demo-protection-plugin</artifactId>
+<artifactId>pm-virtualdemo-protection-plugin</artifactId>
 ```
 
-3.2 在pm-demo-protection同级的pom.xml文件中新增以下构建依赖:
+3.2 在pm-virtualdemo-protection同级的pom.xml文件中新增以下构建依赖:
 
 ```
 <modules>
-    <module>pm-obs-protection-plugin</module>
-    <module>pm-demo-protection-plugin</module>（新增）
+    <module>pm-storage-protection-plugin</module>
+    <module>pm-ora-vm-protection-plugin</module>
+    <module>pm-host-app-backup-plugin</module>
+    <module>pm-cloud-protection-plugin</module>
+    <module>pm-hadoop-plugins</module>
+    <module>pm-database-plugins</module>
+    <module>pm-kubernetes-protection-plugin</module>
+    <module>pm-fc-protection-plugin</module>
+    <module>pm-hcs-protection-plugin</module>
+    <module>pm-openstack-plugins</module>
+    <module>pm-k8s-csi-protection-plugin</module>
+    <module>pm-file-protection-plugins</module>
+    <module>pm-agentless-plugins</module>
+    <module>pm-cnware-protection-plugin</module>
+    <module>pm-aps-protection-plugin</module>
+    <module>pm-hyperv-protection-plugin</module>
+    <module>pm-dme-protection-plugin</module>
+    <module>pm-nutanix-protection-plugin</module>
+    <module>pm-virtualdemmo-protection-plugin</module>(新增）
 </modules>
 ```
 
-### 6.3.3. 虚拟化插件Demo<a name="ZH-CN_TOPIC_0000002445836929"></a>
+3.3 修改src\\ProtectManager\\component\\PM\_System\_Base\_Common\_Service\\src\\pm-main-server下的pom.xml，如下
 
-1. 在新增文件集插件应用时，首先需要新增备份和恢复需要使用的公共模块，这里以新增应用demo为例。
+```
+……
+<dependency>
+    <groupId>com.huawei.oceanprotect</groupId>
+    <artifactId>pm-cnware-protection-plugin</artifactId>
+</dependency>
+<dependency>
+    <groupId>com.huawei.oceanprotect</groupId>
+    <artifactId>pm-virtualdemo-protection-plugin</artifactId> （新增）
+    <version>${project.base.version}</version>
+</dependency>
+<dependency>
+    <groupId>com.huawei.oceanprotect</groupId>
+    <artifactId>pm-aps-protection-plugin</artifactId>
+</dependency>
+<dependency>
+……
+```
 
-公共模块代码的存放位置为:
+### 6.3.3. 虚拟化插件Demo<a name="ZH-CN_TOPIC_0000002408926498"></a>
 
-src/AppPlugins/file/src/common/demo
+1. 在新增虚拟化插件应用时，首先需要新增对应应用的引擎，这里以新增应用引擎demo\_engine为例。
 
-将新增demo的公共结构体放在DemoCommonStruct.h，将公共函数和流程的声明放在DemoCommonService.h，需要实现的函数放在DemoCommonService.cpp
+引擎代码存放位置为：
 
-![](figures/zh-cn_image_0000002445756961.png)
+src\\AppPlugins\\virtualization\\src\\protect\_engines
 
-参考5.1.2章节中的介绍，新增一款Demo应用时需要实现以下接口
+新增文件夹demo\_engine，类声明放在demo\_engine.h，对应实现在demo\_engine.cpp
 
-![](figures/zh-cn_image_0000002445837045.png)
+![](figures/zh-cn_image_0000002412469560.png)
 
->![](public_sys-resources/icon-note.gif) **说明：** 
->新增的类需要放在命名空间FilePlugin中，DemoComminService需要继承框架中的BasicJob。
->任务流程函数在这里声明为纯虚函数，在之后的backup和restore子类中进行实现。
+demo\_engine类继承自ProtectEngine类，参考5.3.2章节中的介绍，需要实现以下的接口：
 
-2. 实现Demo的备份流程
+![](figures/zh-cn_image_0000002412311556.png)
 
-![](figures/zh-cn_image_0000002412077928.png)
+![](figures/zh-cn_image_0000002412313504.png)
 
-在src/AppPlugins/file/src/file\_service目录下创建demo\_backup
+demo\_engine.cpp中，对涉及任务流程的接口进行了简单的实现，其余接口均提供了日志打印，例如：
 
-在DemoBackup类需要继承DemoCommonService类，同时对备份流程接口函数进行重写
+![](figures/zh-cn_image_0000002445912233.png)
 
-![](figures/zh-cn_image_0000002412237792.png)
+2. 在src\\AppPlugins\\virtualization\\src\\protect\_engines\\engine\_factory\\EngineFactory.cpp的工厂类中，添加对应生成demo\_engine的函数，如下：
 
-Demo中均实现了每个函数中日志的打印
+![](figures/zh-cn_image_0000002445953745.png)
 
-![](figures/zh-cn_image_0000002445756965.png) ![](figures/zh-cn_image_0000002445837057.png)
+![](figures/zh-cn_image_0000002412314972.png)
 
->![](public_sys-resources/icon-note.gif) **说明：** 
->每个函数退出之前需要对agent上报任务状态，否则agent收不到任务状态会导致agent和UBC认为任务未完成，不会下发下一个阶段的任务。
->同时在生成子任务的流程中需要生成一个子任务，否则子任务列表为空。在这种情况下，生成子任务函数后会agent会直接调用后置任务，不会调用执行子任务。
+3. 新增对应的卷操作类，这里以新增卷操作demo\_volume为例。
+
+卷操作代码存放位置为：
+
+src\\AppPlugins\\virtualization\\src\\volume\_handlers
+
+新增文件夹demo\_volume，类声明放在DemoVolumeHandler.h，对应实现在DemoVolumeHandler.cpp
+
+![](figures/zh-cn_image_0000002412476592.png)
+
+DemoVolumeHandler类继承自VolumeHandler类，参考5.3.2章节中的介绍，需要实现以下的接口：
+
+![](figures/zh-cn_image_0000002445956661.png)
+
+DemoVolumeHandler.cpp中，对涉及任务流程的接口进行了简单的实现，其余接口均提供了日志打印，例如：
+
+![](figures/zh-cn_image_0000002412478308.png)
+
+4. 编译构建
+
+4.1 在demo\_engine和demo\_volume文件夹下分别新增CMakeLists.txt并编写，例如：
+
+![](figures/zh-cn_image_0000002446052417.png)
+
+![](figures/zh-cn_image_0000002446052581.png)
+
+4.2 修改src\\AppPlugins\\virtualization\\src\\protect\_engines下的CMakeList.txt，如下
+
+```
+add_subdirectory(engine_factory)
+add_subdirectory(kubernetes)
+add_subdirectory(openstack)
+add_subdirectory(hcs)
+add_subdirectory(cnware)
+add_subdirectory(apsara_stack)
+add_subdirectory(nutanix)
+add_subdirectory(demo_engine) （新增）
+```
+
+4.3 修改src\\AppPlugins\\virtualization\\src\\volume\_handlers下的CMakeList.txt，如下
+
+```
+add_subdirectory(common)
+add_subdirectory(oceanstor)
+add_subdirectory(fusionstorage)
+add_subdirectory(cloud_volume)
+add_subdirectory(demo_volume)（新增）
+```
+
+4.4 修改src\\AppPlugins\\virtualization下的CMakeList.txt中的target\_link\_libraries，如下
+
+```
+target_link_libraries(virtualization_plugin
+    PRIVATE
+    security_cbb
+    com_obj
+    repo_factory_obj
+    virtualization_job_factory_obj
+    fs_handler_obj
+    io_schedulerobj
+    jobs_obj
+    engine_factory_obj
+    volume_common_obj
+    oceanstor_obj
+    cloud_volume_obj （新增）
+    volume_fusionstorage_obj
+    aio_datamoverobj
+    demo_volume_obj
+    thrift_client
+    thrift_interface
+    utils
+    rpc
+    kubernetes_engine
+    curl_http_util
+    hcs_engine
+    openstack_engine
+    cnware_engine
+    apsara_stack_engine
+    nutanix_engine
+    demo_engine （新增）
+    ……
+```
 
