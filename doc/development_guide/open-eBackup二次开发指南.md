@@ -53,7 +53,7 @@
 2.  控制面插件开发，新增应用备份时，需要在控制面新增插件，对界面参数的校验和控制逻辑的开发。
 3.  数据面插件开发，新增应用备份时，需要在Agent侧新增插件，实现备份、恢复业务逻辑。
 
-# 2. 界面开发指南（周杰）<a name="ZH-CN_TOPIC_0000002442445765"></a>
+# 2. 界面开发指南<a name="ZH-CN_TOPIC_0000002442445765"></a>
 
 
 
@@ -1285,7 +1285,7 @@ npm run open-build 执行打包
 执行编译时之前修改的angular.json需要还原
 ```
 
-# 3. 控制面开发指南（蔡润峰）<a name="ZH-CN_TOPIC_0000002442445745"></a>
+# 3. 控制面开发指南<a name="ZH-CN_TOPIC_0000002442445745"></a>
 
 
 
@@ -2149,7 +2149,7 @@ git config --global core.longpaths true
 
 去到新增应用下执行maven install，最后到pm-main-server下执行maven install 可得pm-main-server.jar
 
-# 4. Agent开发指南（和建凡）<a name="ZH-CN_TOPIC_0000002442325829"></a>
+# 4. Agent开发指南<a name="ZH-CN_TOPIC_0000002442325829"></a>
 
 备份客户端插件化框架层包含了Agent模块和基础插件框架模块
 
@@ -3244,7 +3244,7 @@ Visual studio
 
 
 
-## 5.1. 文件集（丁洋）<a name="ZH-CN_TOPIC_0000002442445737"></a>
+## 5.1. 文件集<a name="ZH-CN_TOPIC_0000002442445737"></a>
 
 
 
@@ -3586,7 +3586,7 @@ target_link_libraries(file_plugin
 )
 ```
 
-## 5.2. 数据库（赵震宇）<a name="ZH-CN_TOPIC_0000002408926486"></a>
+## 5.2. 数据库<a name="ZH-CN_TOPIC_0000002408926486"></a>
 
 数据库代码整体调用链如下图所示
 
@@ -4476,7 +4476,7 @@ python代码通过pycharm工具开发
 
 由于数据库使用python开发，不涉及编译流程。
 
-## 5.3. 虚拟化（范润州）<a name="ZH-CN_TOPIC_0000002442445773"></a>
+## 5.3. 虚拟化<a name="ZH-CN_TOPIC_0000002442445773"></a>
 
 
 
