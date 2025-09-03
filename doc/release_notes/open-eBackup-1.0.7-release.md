@@ -8,7 +8,7 @@ open-eBackup 1.0.7 Release版本，发布open-eBackup二次开发指导文档，
 
 ### 应用开源
 
-* **数据库**：15款数据库插件源码全面开源，包括Oracle、SQL Server、轻量化GaussDB、GaussDB（DWS）、GaussDB T、K8S、OceanBase、OpenGauss、GBase、DB2、Exchange、AntDB、ClickHouse、Redis、Exchange等。
+* **数据库**：15款数据库插件源码全面开源，包括Oracle、SQL Server、轻量化GaussDB、GaussDB（DWS）、GaussDB T、K8S、OceanBase、OpenGauss、GBase、DB2、MongoDB、AntDB、ClickHouse、Redis、Exchange等。
 * **文件**：新增NAS共享与OBS对象存储备份源码开源。
 * **应用**：新增Kubernetes CSI容器备份源码开源。
 * 对开源版本源码整改，持续优化软件基础功能。
@@ -16,7 +16,7 @@ open-eBackup 1.0.7 Release版本，发布open-eBackup二次开发指导文档，
 ### 支持二次开发
 
 * 发布open-eBackup二次开发指导文档，提供数据库、虚拟化及文件集等应用备份开发指南，涵盖前端界面、管控面、客户端及生态插件等组件开发。
-* 发布open-eBackup二次开发数据库、虚拟化及文件集应用备份demo开发指导与源码。
+* 发布open-eBackup二次开发数据库、虚拟化及文件集应用备份demo开发指导。
 
 ### 编译构建指导
 
