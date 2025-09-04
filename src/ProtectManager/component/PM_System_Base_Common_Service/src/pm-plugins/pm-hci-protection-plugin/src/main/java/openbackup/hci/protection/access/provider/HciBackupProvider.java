@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CNware 备份Provider
+ * Hci 备份Provider
  *
  */
 @Component
@@ -65,7 +65,7 @@ public class HciBackupProvider implements BackupInterceptorProvider {
      */
     @Override
     public BackupTask initialize(BackupTask backupTask) {
-        log.info("Start cnware backup, Backup taskId: {}", backupTask.getTaskId());
+        log.info("Start hci backup, Backup taskId: {}", backupTask.getTaskId());
 
         // 设置备份格式：0-快照格式（原生格式） 1-目录格式（非原生）
         setCopyFormat(backupTask);
@@ -81,7 +81,7 @@ public class HciBackupProvider implements BackupInterceptorProvider {
 
         // 填充生产存储剩余容量阈值
         fillAvailableCapacityThreshold(backupTask);
-        log.info("Cnware backup initialize finished, taskId: {}, backupType: {}, resourceId: {}.",
+        log.info("Hci backup initialize finished, taskId: {}, backupType: {}, resourceId: {}.",
             backupTask.getTaskId(), backupTask.getBackupType(), backupTask.getProtectObject().getUuid());
         return backupTask;
     }
@@ -149,6 +149,6 @@ public class HciBackupProvider implements BackupInterceptorProvider {
      */
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(subType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 }

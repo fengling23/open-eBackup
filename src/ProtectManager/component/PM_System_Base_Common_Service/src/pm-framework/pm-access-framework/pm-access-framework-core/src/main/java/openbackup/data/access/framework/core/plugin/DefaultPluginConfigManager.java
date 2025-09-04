@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.core.plugin;
 
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +65,7 @@ public class DefaultPluginConfigManager implements PluginConfigManager {
                 }
             }
         }
+        log.info("pluginConfigList:{}", JSON.toJSONString(pluginConfigList));
     }
 
     @Override
@@ -88,11 +90,11 @@ public class DefaultPluginConfigManager implements PluginConfigManager {
             String key = jsonNodeIterator.next();
             pluginConfig.getConfigMap().put(key, jsonNode.get(key));
         }
-
         pluginConfig.setType(
             Optional.ofNullable(jsonNode.get(PluginConfigConstants.TYPE)).map(JsonNode::textValue).orElse(null));
         pluginConfig.setSubType(
             Optional.ofNullable(jsonNode.get(PluginConfigConstants.SUB_TYPE)).map(JsonNode::textValue).orElse(null));
+        log.info("solveResource :{},configMap:{}", JSON.toJSONString(pluginConfig),JSON.toJSON(pluginConfig.getConfigMap()));
         return Optional.of(pluginConfig);
     }
 
@@ -104,6 +106,7 @@ public class DefaultPluginConfigManager implements PluginConfigManager {
             log.error("plugin config is not valid.");
             return false;
         }
+        log.info("plugin config is ok. Type:{},SubType:{}",pluginConfig.getType(),pluginConfig.getSubType());
         return true;
     }
 }

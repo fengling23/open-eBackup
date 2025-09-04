@@ -27,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * CNware工具类
+ * Hci工具类
  *
  */
 @Slf4j
@@ -44,8 +44,8 @@ public class HciUtil {
             Pattern pattern = Pattern.compile(HciConstant.DOMAIN_REGEX);
             Matcher matcher = pattern.matcher(endpoint);
             if (!matcher.matches() || endpoint.length() > HciConstant.HCI_DOMAINNAME_MAX_LENGTH) {
-                log.error("CNware check endpoint({}), param is invalid!", endpoint);
-                throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid CNware param endpoint.");
+                log.error("Hci check endpoint({}), param is invalid!", endpoint);
+                throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid Hci param endpoint.");
             }
         }
     }
@@ -58,8 +58,8 @@ public class HciUtil {
     public static void checkPort(int port) {
         int minPort = LegoNumberConstant.ZERO;
         if (port < minPort || port > HciConstant.MAX_PORT) {
-            log.error("CNware check port({}), param is invalid!", port);
-            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid CNware param port.");
+            log.error("Hci check port({}), param is invalid!", port);
+            throw new LegoCheckedException(CommonErrorCode.IP_PORT_ERROR, "Invalid Hci param port.");
         }
     }
 

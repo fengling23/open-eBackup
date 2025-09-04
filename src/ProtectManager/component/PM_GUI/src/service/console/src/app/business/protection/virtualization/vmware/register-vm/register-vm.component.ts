@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import {
   AbstractControl,
@@ -145,9 +145,7 @@ export class RegisterVmComponent implements OnInit {
     [ResourceType.NUTANIX]: this.i18n.get(
       'protection_register_nutanix_cert_tips_label'
     ),
-    [ResourceType.HCI]: this.i18n.get(
-      'protection_register_hci_cert_tips_label'
-    )
+    [ResourceType.HCI]: this.i18n.get('protection_register_hci_cert_tips_label')
   };
 
   @ViewChild('storageTypeTpl', { static: true }) storageTypeTpl: TemplateRef<
@@ -190,7 +188,10 @@ export class RegisterVmComponent implements OnInit {
 
   getProxyOptions() {
     if (
-      !includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
+      !includes(
+        [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+        this.resourceType
+      )
     ) {
       return;
     }
@@ -289,12 +290,12 @@ export class RegisterVmComponent implements OnInit {
       }
     }
 
-    let defaultCert = true
+    let defaultCert = true;
     if (includes([ResourceType.HCI], this.resourceType)) {
-        defaultCert = false
-    }else{
+      defaultCert = false;
+    } else {
       if (this.isModify) {
-        defaultCert = !isEmpty(this.treeSelection[0].cert_name)
+        defaultCert = !isEmpty(this.treeSelection[0].cert_name);
       }
     }
 
@@ -346,20 +347,12 @@ export class RegisterVmComponent implements OnInit {
         ],
         updateOn: 'change'
       }),
-      ak: new FormControl('',
-        {
-          validators: [
-            this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID.maxLength(64)
-          ],
-          updateOn: 'change'
-        }
-      ),
+      ak: new FormControl('', {
+        validators: [this.baseUtilService.VALID.maxLength(64)],
+        updateOn: 'change'
+      }),
       sk: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.maxLength(64)
-        ],
+        validators: [this.baseUtilService.VALID.maxLength(64)],
         updateOn: 'change'
       }),
       cert: new FormControl(defaultCert),
@@ -382,8 +375,21 @@ export class RegisterVmComponent implements OnInit {
       children: new FormControl([])
     });
 
+    if (includes([ResourceType.HCI], this.resourceType)) {
+      this.formGroup
+        .get('ak')
+        .setValidators([this.baseUtilService.VALID.required()]);
+
+      this.formGroup
+        .get('sk')
+        .setValidators([this.baseUtilService.VALID.required()]);
+    }
+
     if (
-      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
+      includes(
+        [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+        this.resourceType
+      )
     ) {
       this.formGroup
         .get('ip')
@@ -827,7 +833,10 @@ export class RegisterVmComponent implements OnInit {
   }
   getOriginInfo(startPage) {
     if (
-      includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
+      includes(
+        [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+        this.resourceType
+      )
     ) {
       return;
     }
@@ -973,6 +982,7 @@ export class RegisterVmComponent implements OnInit {
         this.formGroup.value.agents
       );
     }
+    const { ak, sk } = this.formGroup.value;
     return {
       name: this.formGroup.value.name,
       type: this.resourceType,
@@ -984,6 +994,8 @@ export class RegisterVmComponent implements OnInit {
         authKey: this.formGroup.value.userName,
         authPwd: this.formGroup.value.password,
         extendInfo: {
+          ka: ak ?? '',
+          ks: sk ?? '',
           enableCert: this.formGroup.value.cert ? '1' : '0',
           certification: !isEmpty(this.selectFcSiteFile)
             ? this.selectFcSiteFile
@@ -1020,7 +1032,10 @@ export class RegisterVmComponent implements OnInit {
   create(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       if (
-        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
+        includes(
+          [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+          this.resourceType
+        )
       ) {
         this.protectedEnvironmentApiService
           .RegisterProtectedEnviroment({
@@ -1061,7 +1076,10 @@ export class RegisterVmComponent implements OnInit {
   modify(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       if (
-        includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], this.resourceType)
+        includes(
+          [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+          this.resourceType
+        )
       ) {
         this.protectedEnvironmentApiService
           .UpdateProtectedEnvironment({

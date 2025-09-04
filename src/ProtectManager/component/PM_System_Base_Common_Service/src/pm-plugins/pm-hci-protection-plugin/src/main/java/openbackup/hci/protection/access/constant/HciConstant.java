@@ -147,7 +147,7 @@ public class HciConstant {
     /**
      * Hci Version
      */
-    public static final String PRODUCT_VERSION = "productVersion";
+    public static final String PRODUCT_VERSION = "version";
 
     /**
      * Agent 返回的成功错误码

@@ -433,7 +433,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
   }
 
   register(item?) {
-    console.log(item, 'item')
+
     this.drawModalService.create(
       assign(
         {},

@@ -33,7 +33,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * CNware类型服务
+ * Hci类型服务
  *
  */
 @Service
@@ -43,7 +43,7 @@ public class HciCommonServiceImpl implements HciCommonService {
     private final ResourceService resourceService;
 
     /**
-     * CnwareCommonServiceImpl
+     * HciCommonServiceImpl
      *
      * @param agentUnifiedService agentUnifiedService
      * @param resourceService resourceService
@@ -88,14 +88,15 @@ public class HciCommonServiceImpl implements HciCommonService {
     public void checkConnectivity(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList) {
         log.info("Start to check connectivity of environment: {}", environment.getUuid());
         AgentBaseDto response = null;
+        log.info("checkConnectivity environment subType:{}", environment.getSubType());
         for (ProtectedEnvironment agentEnv : agentEnvList) {
             response = agentUnifiedService.checkApplication(environment, agentEnv);
             if (!VerifyUtil.isEmpty(response) && HciConstant.SUCCESS.equals(response.getErrorCode())) {
-                log.info("CNware check success, uuid: {}, name: {}.", environment.getUuid(), environment.getName());
+                log.info("Hci check success, uuid: {}, name: {}.", environment.getUuid(), environment.getName());
                 return;
             }
         }
-        log.error("CNware check failed, uuid: {}, name: {}.", environment.getUuid(), environment.getName());
+        log.error("Hci check failed, uuid: {}, name: {}.", environment.getUuid(), environment.getName());
         if (VerifyUtil.isEmpty(response) || VerifyUtil.isEmpty(response.getErrorMessage())) {
             throw new LegoCheckedException(CommonErrorCode.AGENT_NETWORK_ERROR, "Agent is empty");
         }

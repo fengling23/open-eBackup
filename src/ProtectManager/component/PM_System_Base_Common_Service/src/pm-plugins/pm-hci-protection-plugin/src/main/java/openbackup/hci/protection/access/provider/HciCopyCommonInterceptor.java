@@ -23,7 +23,7 @@ import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.springframework.stereotype.Component;
 
 /**
- * CnwareCopyCommonInterceptor
+ * HciCopyCommonInterceptor
  *
  */
 @Slf4j
@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 public class HciCopyCommonInterceptor implements CopyCommonInterceptor {
     @Override
     public boolean applicable(String resourceSubType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(resourceSubType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(resourceSubType);
     }
 
     @Override

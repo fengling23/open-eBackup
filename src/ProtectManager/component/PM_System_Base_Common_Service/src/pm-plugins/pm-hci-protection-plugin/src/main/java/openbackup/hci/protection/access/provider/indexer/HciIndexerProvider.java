@@ -28,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * CnwareIndexerProvider CNware索引
+ * HciIndexerProvider HCI索引
  *
  */
 @Component
