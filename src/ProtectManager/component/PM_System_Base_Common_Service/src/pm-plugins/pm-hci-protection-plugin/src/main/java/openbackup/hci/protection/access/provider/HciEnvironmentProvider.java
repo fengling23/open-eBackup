@@ -132,6 +132,9 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     public void register(ProtectedEnvironment environment) {
 
         log.info("HCI Register start, uuid: {}, name: {},type:{},subType:{}", environment.getUuid(), environment.getName(),environment.getType(),environment.getSubType());
+
+        log.info("uuu:{}, ppp:{}", environment.getUsername(), environment.getPassword());
+
         // 校验同一受保护环境是否被重复注册
         checkEnvironmentRepeat(environment);
 
@@ -390,6 +393,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         resourceMap.put(environment.getUuid(), environment);
         for (ProtectedResource resource : resourceList) {
             resourceMap.put(resource.getUuid(), resource);
+           log.info("put Uuid:{},resourceName:{}",resource.getUuid(),resource.getName());
         }
         List<ProtectedResource> validResources = new ArrayList<>(resourceList.size());
         for (ProtectedResource resource : resourceList) {
@@ -399,8 +403,10 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
                 continue;
             }
             ProtectedResource parent = resourceMap.get(resource.getParentUuid());
+            log.info("getParentUuid :{},parentName{}",resource.getParentUuid(),parent.getName());
             String parentPath = Optional.ofNullable(parent.getPath()).orElse(parent.getName());
             resource.setPath(parentPath + File.separator + resource.getName());
+            log.info("current resource :{} path is:{}",resource.getName(),resource.getPath());
             validResources.add(resource);
         }
         return validResources;
@@ -455,29 +461,40 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         Endpoint endpoint = resourceScanParam.getEndpoint();
         ProtectedEnvironment environment = resourceScanParam.getEnvironment();
         log.info("Start to scan Hci environment, agentId:{}, envId:{}", endpoint.getId(), environment.getUuid());
+        //应客户端要求，必须有application
+        Application application= new Application();
+        application.setName(environment.getName());
+        application.setUuid(environment.getUuid());
+        application.setType(environment.getType());
+        application.setSubType(environment.getSubType());
+        application.setParentUuid(environment.getParentUuid());
+        application.setParentName(environment.getParentName());
+        application.setAuth(environment.getAuth());
+        application.setExtendInfo(environment.getExtendInfo());
+
+        List<Application> mockApplicationList = new ArrayList<>();
+        mockApplicationList.add(application);
+        boolean mockApplication=true;
 
         // 扫描HciHostPool资源
-        List<ProtectedResource> hciHostPoolResources = doScanResources(endpoint, Lists.newArrayList(),
+        List<ProtectedResource> hciHostPoolResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST_POOL, environment);
-
+        log.info("hciHostPoolResources:{}",JSON.toJSONString(hciHostPoolResources));
         // 扫描HciCluster资源
-        List<ProtectedResource> hciClusterResources = doScanResources(endpoint, Lists.newArrayList(),
+        List<ProtectedResource> hciClusterResources = doScanResources(endpoint, mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_CLUSTER, environment);
-
+        log.info("hciClusterResources:{}",JSON.toJSONString(hciClusterResources));
         // 扫描HciHost资源
-        List<ProtectedResource> hciHostResources = doScanResources(endpoint, Lists.newArrayList(),
+        List<ProtectedResource> hciHostResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST, environment);
-
+        log.info("hciHostResources:{}",JSON.toJSONString(hciHostResources));
         // 扫描HciVm资源
-        List<ProtectedResource> hciVmResources = doScanResources(endpoint, Lists.newArrayList(),
+        List<ProtectedResource> hciVmResources = doScanResources(endpoint, mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_VM, environment);
-
-        // 扫描虚拟机tag信息
-        List<ProtectedResource> hciTagResources = doScanResources(endpoint, Lists.newArrayList(),
-            HciConstant.RES_TYPE_TAG, environment);
-        addHciTagIntoVmResources(hciVmResources, hciTagResources);
+        log.info("hciVmResources:{}",JSON.toJSONString(hciVmResources));
 
         List<ProtectedResource> resources = Lists.newArrayList();
+
         resources.addAll(hciHostPoolResources);
         resources.addAll(hciClusterResources);
         resources.addAll(hciHostResources);
@@ -540,7 +557,8 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
 
     private List<ProtectedResource> doScanResources(Endpoint endpoint, List<Application> applications,
         String condition, ProtectedEnvironment env) {
-        log.info("Hci doScanResources start, environment id: {}", env.getUuid());
+        log.info("Hci doScanResources start,condition:{}, environment id: {}", condition, env.getUuid());
+        log.info("hci doScanResources uuu:{}, ppp:{}", env.getUsername(), env.getPassword());
         int page = HciConstant.ZERO;
         int size = HciConstant.PAGE_SIZE;
         ListResourceV2Req request = new ListResourceV2Req();
@@ -559,6 +577,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
             request.setPageNo(page);
             response = agentService.getDetailPageList(env.getSubType(), endpoint.getIp(), endpoint.getPort(), request);
             List<ProtectedResource> protectedResources = response.getRecords();
+            log.info("hci doScanResources condition:{},response:{}",condition,JSON.toJSONString(response));
             if (CollectionUtils.isEmpty(protectedResources)) {
                 break;
             }
@@ -577,7 +596,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
             .peek(resource -> resource.setRootUuid(env.getUuid()))
             .collect(Collectors.collectingAndThen(Collectors.toCollection(
                 () -> new TreeSet<>(Comparator.comparing(ResourceBase::getUuid))), Lists::newArrayList));
-        log.info("scan resources success, condition:{}, total:{}", condition, scanResources.size());
+        log.info("hci scan resources  condition:{} ,after distinct total:{}", condition, scanResources.size());
         return scanResources;
     }
 

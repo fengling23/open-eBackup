@@ -196,6 +196,7 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         ListResourceV2Rsp listResourceV2Rsp;
         try {
             listResourceV2Rsp = agentApi.listResourceDetailV2(uri, agentCommonParam.getAppType(), listResourceV2Req);
+            log.info("listResourceV2Rsp.resourceListDto:{}",Objects.isNull(listResourceV2Rsp.getResourceListDto())?"null":JSON.toJSONString(listResourceV2Rsp.getResourceListDto()));
         } catch (LegoUncheckedException | FeignException e) {
             log.error("Call agent api failed, uri: {}", uri, e);
             throw new LegoCheckedException(CommonErrorCode.AGENT_NETWORK_ERROR, "Agent network error");
@@ -481,8 +482,8 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         AgentBaseDto agentBaseDto = new AgentBaseDto();
         try {
             log.info("Begin to checkApplication, resource(UUID: {}, name: {}), agent(id: {}, name: {},"
-                    + "uri: {}, subType:{}).", resource.getUuid(), resource.getName(), agent.getUuid(), agent.getName(),
-                requestUri, resource.getSubType());
+                    + "uri: {}, subType:{}).requestUri:{}", resource.getUuid(), resource.getName(), agent.getUuid(), agent.getName(),
+                requestUri, resource.getSubType(),JSON.toJSONString(requestUri));
             agentBaseDto = (isRetry ? getAgentUnifiedRestApi(agent.getEndpoint())
                     : getNoRetryAgentUnifiedRestApi(agent.getEndpoint())).check(requestUri,
                 resource.getSubType(), checkAppReq);
