@@ -1,29 +1,21 @@
-import os
 import threading
 from time import sleep
 import time
-import json
 import os
-import uuid
-import datetime
-import hashlib
-from urllib.parse import urlparse
-from utils import Ec2Signer
+import json
 
-import requests
-from requests.packages import urllib3
-from requests import auth
-
-
+from common.common_models import SubJobModel
+from common.const import ParamConstant
 from common.exception.common_exception import ErrCodeException
-from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
+from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum, SysData
+from common.parse_parafile import get_env_variable
+from common.common import read_tmp_json_file
 
-from hci.common.scp_client import SCPAPIClient
-from hci.common.error_code import ErrorCode
-from hci.common.struct import SCP_AuthType, ScpAuthentication
+from hci.comm.error_code import ErrorCode
+from hci.comm.struct import SCP_AuthType, ScpAuthentication
 from hci.logger import log
-from hci.common.parse_param import parse_param_with_jsonschema
-from hci.common.utils import validate_auth_str, validate_ip_str, validate_port_str
+from hci.comm.parse_param import parse_param_with_jsonschema
+from hci.comm.utils import validate_auth_str, validate_ip_str, validate_port_str
 
 class HCISubType:
     """
@@ -32,6 +24,7 @@ class HCISubType:
     SUBTYPE_CLUSTER = "HCICluster"
     SUBTYPE_VM = "HCIVm"
     SUBTYPE_HOST = "HCIHost"
+    SUBTYPE_HCI = "HCI"
 
 class ResourceSCP:
     def __init__(self, pid, job_id, sub_id):
@@ -40,7 +33,14 @@ class ResourceSCP:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
+            file_name = "{}{}".format("param", pid)
+            file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+            json_data = read_tmp_json_file(file_path)
+            log.info(f"{file_path} content:")
+            log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+
             self._body_param = parse_param_with_jsonschema(self.pid)
+            log.info(f'Start create resource, pid: {self.pid}, para:{json.dumps(self._body_param, ensure_ascii=False, indent=2, sort_keys=False)}')
             self.job_param = self._body_param.get("job", {}).get("jobParam", {})
             if not self._body_param:
                 raise Exception(f"Failed to parse job param file is none")
@@ -87,21 +87,25 @@ class ResourceSCP:
         从参数中获取hci的云管理平台scp地址
         """
         log.info("Start get_auth_info!!!")
-        self._auth.user_name = self._body_param.get("appEnv").get("extendInfo").get("user")
+        self._auth.user_name = get_env_variable(f'application_auth_authKey_{self.pid}')
         if not validate_auth_str(self._auth.user_name):
             log.error(f"Validate user_name Failed! req_id:{self.pid}")
             return False
-        self._auth.password = self._body_param.get("appEnv").get("extendInfo").get("password")
+        self._auth.password = get_env_variable(f'application_auth_authPwd_{self.pid}')
         if not validate_auth_str(self._auth.password):
             log.error(f"Validate password Failed! req_id:{self.pid}")
             return False
 
-        self._auth.ak = self._body_param.get("appEnv").get("extendInfo").get("ak")
+        #a = get_env_variable(f'application_auth_authKey_{self.pid}')
+        #b = get_env_variable(f'application_auth_authPwd_{self.pid}')
+        #log.info(f'******Start create resource, pid: {self.pid}, ky: {a}, pd: {b}')
+
+        self._auth.ak = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ka", None)
         if not validate_auth_str(self._auth.ak):
             log.error(f"Validate ak Failed! req_id:{self.pid}")
             return False
 
-        self._auth.sk = self._body_param.get("appEnv").get("extendInfo").get("sk")
+        self._auth.sk = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ks", None)
         if not validate_auth_str(self._auth.sk):
             log.error(f"Validate sk Failed! req_id:{self.pid}")
             return False
@@ -114,7 +118,7 @@ class ResourceSCP:
         if not validate_port_str(self._auth.port):
             log.error(f"Validate port Failed! req_id:{self.pid}")
             return False
-        log.info("SUCCESS! get_auth_info")
+        log.info("get_auth_info succeed")
         return True
 
     def clean_auth_info(self):
@@ -165,8 +169,11 @@ class BackupResourceContext(object):
     """
     backup Resource,
     """
+    def __init__(self, client, server_id: str, resource_type: str = 'BACKUP') -> None:
+        from hci.comm.scp_client import SCPAPIClient
+        if not isinstance(client, SCPAPIClient):
+            raise TypeError("client must be an instance of SCPAPIClient")
 
-    def __init__(self, client: SCPAPIClient, server_id: str, resource_type: str = 'BACKUP') -> None:
         self._client = client
         self._server_id = server_id
         self._resource_type = resource_type
@@ -227,7 +234,10 @@ class SnapshotContext(object):
     snapshot resource context
     """
 
-    def __init__(self, client: SCPAPIClient, server_id: str) -> None:
+    def __init__(self, client, server_id: str) -> None:
+        from hci.comm.scp_client import SCPAPIClient
+        if not isinstance(client, SCPAPIClient):
+            raise TypeError("client must be an instance of SCPAPIClient")
         self._client = client
         self._server_id = server_id
         self._snap_id = None
