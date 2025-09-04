@@ -110,25 +110,23 @@ class SCPResourceAPI:
 
     @exter_attack
     def list_application_resource(req_id, job_id, sub_id, std_in):
-        log.info("Start action: list_application_resource!!!")
         scp_info = ResourceSCP(req_id, job_id, sub_id)
         scp_client = SCPAPIClient(req_id, scp_info)
         result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
-        start = scp_info.get_condition_start() - 1
-        page_size = scp_info.get_condition_pagesize()
+        page_no, page_size = scp_info.get_pages_info()
         resource_kind = scp_info.get_resource_type()
-        log.info(f"list resource with {resource_kind}")
         response_data = {}
         try:
+            log.info(f"start list resource with {resource_kind}")
             if resource_kind == HCISubType.SUBTYPE_HOSTPOOL:
-                az_list, total = scp_client.list_all_azs(start, page_size)
+                az_list, total = scp_client.list_all_azs(page_no, page_size)
                 response_data = ListResRespApi.build_hostpool_resp(az_list, 
                                                                    scp_info, 
                                                                    HCISubType.SUBTYPE_HCI, 
                                                                    resource_kind,
                                                                    total)
             elif resource_kind == HCISubType.SUBTYPE_HOST:
-                host_list, total = scp_client.list_all_hosts(start, page_size)
+                host_list, total = scp_client.list_all_hosts(page_no, page_size)
                 az_list, _ = scp_client.list_all_azs()
                 response_data = ListResRespApi.build_host_resp(az_list,
                                                                host_list,
@@ -137,7 +135,7 @@ class SCPResourceAPI:
                                                                resource_kind,
                                                                total)
             elif resource_kind == HCISubType.SUBTYPE_VM:
-                vm_list, total = scp_client.list_all_vms(start, page_size)
+                vm_list, total = scp_client.list_all_vms(page_no, page_size)
                 response_data = ListResRespApi.build_vm_resp(vm_list,
                                                              scp_info,
                                                              HCISubType.SUBTYPE_HCI,

@@ -70,12 +70,6 @@ class ResourceSCP:
             if id == az.get("id", None):
                 return az.get("name", None)
 
-    def get_condition_start(self):
-        return self._body_param.get("condition", {}).get("pageNo", 1)
-
-    def get_condition_pagesize(self):
-        return self._body_param.get("condition", {}).get("pageSize", 200)
-
     def get_mount_path(self, repo_type):
         repositories_json = self.job_param.get("repositories", [])
         for repository in repositories_json:
@@ -153,12 +147,11 @@ class ResourceSCP:
         获取分页信息，用于查询资源
         """
         log.debug(f"Start get_pages_info, req_id:{self.pid}")
-        condition = self._body_param.get("condition")
-        pages_no = condition.get("pageNo")
-        page_size = condition.get("pageSize")
-        page_start = pages_no * page_size
-        log.debug(f"Page_no:{pages_no}, page_size:{page_size}, page_start:{page_start}")
-        return page_start, page_size, pages_no
+        condition = self._body_param.get("condition", {})
+        pages_no = condition.get("pageNo", 1) - 1
+        page_size = condition.get("pageSize", 200)
+        log.debug(f"Page_no:{pages_no}, page_size:{page_size}")
+        return pages_no, page_size
 
     def get_sub_job(self):
         log.info("Step 5-1 start to gen_sub_job!")
