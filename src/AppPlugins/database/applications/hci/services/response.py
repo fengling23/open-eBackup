@@ -28,12 +28,13 @@ class ListResRespApi:
         for host_dict in host_list:
             cpu_type = host_dict.get("cpu", {}).get("type", "")
             ip = host_dict.get("ip", "")
-            details = f'{{"cpuArchitecture": "{cpu_type}", "ip": "{ip}", "isMaintain": "0", "remark": "", "status": "1"}}'
+            status = 1 if host_dict.get("status", None) == "running" else 2
+            details = f'{{"cpuArchitecture": "{cpu_type}", "ip": "{ip}", "isMaintain": "0", "remark": "", "status": "{status}"}}'
             result_object = {
                                 "extendInfo":{
                                     "details":details,
                                     "remark":"",
-                                    "status":"1"
+                                    "status":status
                                 },
                                 "inGroup":False,
                                 "name":host_dict.get("name", ""),
@@ -54,11 +55,13 @@ class ListResRespApi:
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
-            details = f'{{"ip":"{ip}","osType":"{os_type}","osVersion":"{os_name}","remark":"","status":"2"}}'
+            status = 1 if vm_dict.get("status", None) == "running" else 2
+            details = f'{{"ip":"{ip}","osType":"{os_type}","osVersion":"{os_name}","remark":"","status":"{status}"}}'
             result_object = {
                                 "extendInfo":{
                                     "details":details,
-                                    "remark":""
+                                    "remark":"",
+                                    "status": status
                                 },
                                 "inGroup":False,
                                 "name":vm_dict.get("name", ""),
