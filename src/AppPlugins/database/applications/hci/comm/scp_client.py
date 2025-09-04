@@ -55,7 +55,16 @@ class SCPAPIClient:
             response = requests.post(url, json=payload, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             data = response.json()
-            return data.get("data", {}).get("access", {}).get("token", {}).get("id")
+            token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
+            total = 0
+            while token is None and total < 5:
+                time.sleep(1)
+                response = requests.post(url, json=payload, verify=self.verify_ssl)
+                response.raise_for_status()  # Raise exception for HTTP errors
+                data = response.json()
+                token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
+                total = total + 1
+            return token
         except requests.exceptions.RequestException as e:
             log.error(f"get auth token API request failed: {e}")
             return None
@@ -93,15 +102,15 @@ class SCPAPIClient:
             log.error(f"query cluster API request failed: {e}")
             return None
 
-    def list_all_servers(self):
+    def list_all_vms(self, start, page_size):
         """
         Lists all servers from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/servers"
+        url = f"{self.base_url}/janus/20180725/servers?page_num={start}&page_size={page_size}"
         try:
             token = self.get_auth_token()
             if not token:
-                log.error("Failed to retrieve authentication token.")
+                log.error("Failed to get token.")
                 return None
             headers = {"Authorization": f"Token {token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
@@ -111,11 +120,11 @@ class SCPAPIClient:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
 
-    def list_all_hosts(self):
+    def list_all_hosts(self, start, page_size):
         """
         Lists all hosts from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/hosts"
+        url = f"{self.base_url}/janus/20180725/hosts?page_num={start}&page_size={page_size}"
         try:
             token = self.get_auth_token()
             if not token:
@@ -142,7 +151,28 @@ class SCPAPIClient:
             headers = {"Authorization": f"Token {token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
-            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+            return response.json().get("data", {}).get("data", None)
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None
+
+    def list_all_azs(self, start=0, page_size=0):
+        """
+        Lists all clusters from the Janus API.
+        """
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/azs"
+        else:
+            url = f"{self.base_url}/janus/20180725/azs?page_num={start}&page_size={page_size}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to retrieve authentication token.")
+                return None, 0
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", None), response.json().get("data", {}).get("total_size", None)
         except requests.exceptions.RequestException as e:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
