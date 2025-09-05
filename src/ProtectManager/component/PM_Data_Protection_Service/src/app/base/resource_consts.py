@@ -72,6 +72,7 @@ class ResourceConstant:
     OTHER_SUB_TYPE_LIST = [
         ResourceSubTypeEnum.NUTANIX_VM, ResourceSubTypeEnum.NUTANIX_HOST, ResourceSubTypeEnum.NUTANIX_CLUSTER,
         ResourceSubTypeEnum.CNWARE_VM, ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_CLUSTER,
+        ResourceSubTypeEnum.HCI_VM, ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_HOST_POOL,
         ResourceSubTypeEnum.NdmpBackupSet,
         ResourceSubTypeEnum.APSARA_STACK, ResourceSubTypeEnum.APSARA_STACK_ORGANIZATION,
         ResourceSubTypeEnum.APSARA_STACK_REGION, ResourceSubTypeEnum.APSARA_STACK_ZONE,
