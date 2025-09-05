@@ -21,7 +21,7 @@ class HCISubType:
     """
     HCI子任务涉及的类型
     """
-    SUBTYPE_CLUSTER = "HCICluster"
+    SUBTYPE_DISK = "HCIDisk"
     SUBTYPE_VM = "HCIVm"
     SUBTYPE_HOST = "HCIHost"
     SUBTYPE_HCI = "HCI"
@@ -49,7 +49,7 @@ class ResourceSCP:
             self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
             self._backup_type = None
-            self._sub_type = self.job_param.get("subType", HCISubType.SUBTYPE_CLUSTER)
+            self._sub_type = self.job_param.get("subType", HCISubType.SUBTYPE_HCI)
             self._auth.id = pid
             self.get_auth_info()
         except ErrCodeException as e:
@@ -58,6 +58,9 @@ class ResourceSCP:
 
     def get_resource_type(self):
         return self._body_param.get("condition", {}).get("conditions", {}).get("resourceType", None)
+
+    def get_vm_id(self):
+        return self._body_param.get("condition", {}).get("conditions", {}).get("uuid", None)
 
     def get_root_id(self):
         return self._body_param.get("appEnv", {}).get("id", None)
