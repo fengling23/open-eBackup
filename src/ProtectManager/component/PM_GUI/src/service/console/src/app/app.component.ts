@@ -1734,6 +1734,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   })
                 );
                 if (
+                  localCluster &&
                   !includes(
                     localCluster.clusterName,
                     `(${this.i18n.get('common_local_label')})`

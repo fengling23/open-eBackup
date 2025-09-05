@@ -4388,8 +4388,8 @@ export const DataMap = {
       value: 'HCI',
       label: 'common_hci_label'
     },
-    HCICluster: {
-      value: 'HCICluster',
+    HCIHostPool: {
+      value: 'HCIHostPool',
       label: 'common_cnware_cluster_label'
     },
     HCIHost: {
@@ -4399,6 +4399,10 @@ export const DataMap = {
     HCIVm: {
       value: 'HCIVm',
       label: 'common_hci_vm_label'
+    },
+    HCIDisk: {
+      value: 'HCIDisk',
+      label: 'common_disk_label'
     },
     cloudGroup: {
       value: 'CloudVmGroup',

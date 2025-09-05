@@ -994,8 +994,8 @@ export class RegisterVmComponent implements OnInit {
         authKey: this.formGroup.value.userName,
         authPwd: this.formGroup.value.password,
         extendInfo: {
-          ka: ak ?? '',
-          ks: sk ?? '',
+          ak: ak ?? '',
+          sk: sk ?? '',
           enableCert: this.formGroup.value.cert ? '1' : '0',
           certification: !isEmpty(this.selectFcSiteFile)
             ? this.selectFcSiteFile
