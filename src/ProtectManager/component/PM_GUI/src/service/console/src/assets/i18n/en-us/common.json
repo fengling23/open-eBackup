@@ -1618,6 +1618,7 @@
   "common_parameter_file_path_label": "Parameter File Path",
   "common_socket_file_path_label": "Socket File Path",
   "common_clusters_label": "Clusters",
+  "common_resource_pool_label": "Resource Pool",
   "common_database_single_label": "Database",
   "common_port_network_config_label": "Port and Network Configuration",
   "common_port_network_config_help_label": "Obtain the LLD configuration file template",

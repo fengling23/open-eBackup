@@ -1141,13 +1141,13 @@ export class AppUtilsService {
           slaId: ApplicationType.HCI,
           // 统计数量会用到
           key: [
-            DataMap.Resource_Type.HCICluster.value,
+            DataMap.Resource_Type.HCIHostPool.value,
             DataMap.Resource_Type.HCIHost.value,
             DataMap.Resource_Type.HCIVm.value
           ],
           // 资源集
           resourceSetKey: [
-            DataMap.Resource_Type.HCICluster.value,
+            DataMap.Resource_Type.HCIHostPool.value,
             DataMap.Resource_Type.HCIHost.value,
             DataMap.Resource_Type.HCIVm.value,
             ResourceSetType.RESOURCE_GROUP

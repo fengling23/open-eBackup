@@ -1617,6 +1617,7 @@
   "common_parameter_file_path_label": "参数文件路径",
   "common_socket_file_path_label": "Socket文件路径",
   "common_clusters_label": "集群",
+  "common_resource_pool_label": "资源池",
   "common_database_single_label": "数据库",
   "common_port_network_config_label": "端口及网络配置",
   "common_port_network_config_help_label": "获取LLD配置文件模板",
