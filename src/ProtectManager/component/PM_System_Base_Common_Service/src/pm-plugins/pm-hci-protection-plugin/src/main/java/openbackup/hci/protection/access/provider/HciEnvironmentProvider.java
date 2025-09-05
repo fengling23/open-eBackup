@@ -480,10 +480,6 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         List<ProtectedResource> hciHostPoolResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST_POOL, environment);
         log.info("hciHostPoolResources:{}",JSON.toJSONString(hciHostPoolResources));
-        // 扫描HciCluster资源
-        List<ProtectedResource> hciClusterResources = doScanResources(endpoint, mockApplication?mockApplicationList: Lists.newArrayList(),
-            HciConstant.RES_TYPE_HCI_CLUSTER, environment);
-        log.info("hciClusterResources:{}",JSON.toJSONString(hciClusterResources));
         // 扫描HciHost资源
         List<ProtectedResource> hciHostResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST, environment);
@@ -496,7 +492,6 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         List<ProtectedResource> resources = Lists.newArrayList();
 
         resources.addAll(hciHostPoolResources);
-        resources.addAll(hciClusterResources);
         resources.addAll(hciHostResources);
         resources.addAll(hciVmResources);
         resources = fillResourcePath(Lists.newArrayList(resources), environment);
@@ -601,20 +596,10 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     }
 
     private List<ProtectedResource> updateVmCountInClusterAndHost(List<ProtectedResource> resources) {
-        List<ProtectedResource> hciClusterResources = resources.stream().filter(
-            res -> HciConstant.RES_TYPE_HCI_CLUSTER.equals(res.getSubType())).collect(Collectors.toList());
+
         List<ProtectedResource> hciVmResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_VM.equals(res.getSubType())).collect(Collectors.toList());
-        for (ProtectedResource hciClusterResource : hciClusterResources) {
-            int vmNumnberInCluster = 0;
-            String path = hciClusterResource.getPath();
-            for (ProtectedResource hciVmResource : hciVmResources) {
-                if (hciVmResource.getPath().contains(path)) {
-                    vmNumnberInCluster++;
-                }
-            }
-            hciClusterResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInCluster));
-        }
+
         List<ProtectedResource> hciHostResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_HOST.equals(res.getSubType())).collect(Collectors.toList());
         for (ProtectedResource hciHostResource : hciHostResources) {
@@ -626,14 +611,28 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
                 }
             }
             hciHostResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInHost));
+            log.info("hciHostResource.extendInfo.VM_NUMBER:{}",vmNumnberInHost);
         }
         List<ProtectedResource> hciHostPoolResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_HOST_POOL.equals(res.getSubType())).collect(Collectors.toList());
+
+        for (ProtectedResource hciHostPoolResource : hciHostPoolResources) {
+            int vmNumnberInCluster = 0;
+            String path = hciHostPoolResource.getPath();
+            for (ProtectedResource hciVmResource : hciVmResources) {
+                if (hciVmResource.getPath().contains(path)) {
+                    vmNumnberInCluster++;
+                }
+            }
+            hciHostPoolResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInCluster));
+            log.info("hciHostPoolResource.extendInfo.VM_NUMBER:{}",vmNumnberInCluster);
+        }
         List<ProtectedResource> resourceList = new ArrayList<>();
+
         resourceList.addAll(hciHostPoolResources);
-        resourceList.addAll(hciClusterResources);
         resourceList.addAll(hciHostResources);
         resourceList.addAll(hciVmResources);
+        log.info("after updateVmCountInClusterAndHost:{}",JSON.toJSONString(resourceList));
         return resourceList;
     }
 }
