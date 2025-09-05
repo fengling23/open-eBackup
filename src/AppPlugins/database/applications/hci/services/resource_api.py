@@ -11,7 +11,8 @@ from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
-from hci.services.resource import ResourceSCP
+from hci.services.resource import ResourceSCP, HCISubType
+from hci.services.response import ListResRespApi
 from hci.logger import log
 
 class SCPResourceAPI:
@@ -106,89 +107,71 @@ class SCPResourceAPI:
         finally:
             scp_info.clean_auth_info()
 
+
     @exter_attack
     def list_application_resource(req_id, job_id, sub_id, std_in):
-        log.info("Start action: list_application_resource!!!")
         scp_info = ResourceSCP(req_id, job_id, sub_id)
-        scp_client = SCPAPIClient(req_id, scp_info) 
+        scp_client = SCPAPIClient(req_id, scp_info)
+        result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
+        page_no, page_size = scp_info.get_pages_info()
+        resource_kind = scp_info.get_resource_type()
+        response_data = {}
         try:
-            all_servers, total = scp_client.list_all_servers()
-            result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
-            body_err_code = ExecuteResultEnum.SUCCESS.value
-            err_code = ExecuteResultEnum.SUCCESS.value
-            err_msg = "list resource success!"
-            response_data = {}
-            if not all_servers or total == 0:
-                log.error(f"Failed to list all servers for req_id: {req_id}")
-                err_code = ExecuteResultEnum.ERROR.value
-                body_err_code = ExecuteResultEnum.ERROR.value
-                err_msg = "list server failed!"
+            log.info(f"start list resource with {resource_kind}")
+            if resource_kind == HCISubType.SUBTYPE_HOSTPOOL:
+                az_list, total = scp_client.list_all_azs(page_no, page_size)
+                response_data = ListResRespApi.build_hostpool_resp(az_list, 
+                                                                   scp_info, 
+                                                                   HCISubType.SUBTYPE_HCI, 
+                                                                   resource_kind,
+                                                                   total)
+            elif resource_kind == HCISubType.SUBTYPE_HOST:
+                host_list, total = scp_client.list_all_hosts(page_no, page_size)
+                az_list, _ = scp_client.list_all_azs()
+                response_data = ListResRespApi.build_host_resp(az_list,
+                                                               host_list,
+                                                               scp_info,
+                                                               HCISubType.SUBTYPE_HCI,
+                                                               resource_kind,
+                                                               total)
+            elif resource_kind == HCISubType.SUBTYPE_VM:
+                vm_list, total = scp_client.list_all_vms(page_no, page_size)
+                response_data = ListResRespApi.build_vm_resp(vm_list,
+                                                             scp_info,
+                                                             HCISubType.SUBTYPE_HCI,
+                                                             resource_kind,
+                                                             total)
+            else:
+                log.info("list resource with wrong subtype")
+                body_err_code = ErrorCode.OPERATION_FAILED
+                err_code = ErrorCode.OPERATION_FAILED
+                err_msg = "Action list source type wrong."
                 response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-                return
-
-            all_hosts, total = scp_client.list_all_hosts()
-            if not all_hosts or total == 0:
-                log.error(f"Failed to list all hosts for req_id: {req_id}")
-                err_code = ExecuteResultEnum.ERROR.value
-                body_err_code = ExecuteResultEnum.ERROR.value
-                err_msg = "list host failed!"
-                response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-                return
-
-            all_clusters, total = scp_client.list_all_clusters()
-            if not all_clusters or total == 0:
-                log.error(f"Failed to list all clusters for req_id: {req_id}")
-                err_code = ExecuteResultEnum.ERROR.value
-                body_err_code = ExecuteResultEnum.ERROR.value
-                err_msg = "list cluster failed!"
-                response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-                return
-
-            all_storages, total = scp_client.list_all_storages()
-            if not all_storages or total == 0:
-                log.error(f"Failed to list all storages for req_id: {req_id}")
-                err_code = ExecuteResultEnum.ERROR.value
-                body_err_code = ExecuteResultEnum.ERROR.value
-                err_msg = "list storage failed!"
-                response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-                return
-
-            response_data = {
-                "code": err_code,
-                "bodyErr": body_err_code,
-                "message": err_msg,
-                "data": {
-                    "hosts": all_hosts,#[page_start:limit],
-                    "servers": all_servers,#[page_start:limit],
-                    "clusters": all_clusters,#[page_start:limit]
-                    "storages": all_storages,#[page_start:limit]
-                }
-            }
-            log.info(f"Action list_application_resource completed req:{req_id}.")
+            log.info(f"Action list_application_resource completed req:{req_id}, response:{response_data}")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action check_application ErrCodeException failed.{err}")
+            log.error(f"Action list resource ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_application HTTPError failed."
+            err_msg = "Action list resource HTTPError failed."
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action check_application HTTPError failed.{err}")
+            log.error(f"Action list resource HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_application MaxRetryError failed."
+            err_msg = "Action list resource MaxRetryError failed."
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action check_application MaxRetryError failed.{err}")
+            log.error(f"Action list resource MaxRetryError failed.{err}")
         except Exception as e:
-            body_err_code = ErrorCode.UNKNOWN_ERROR
-            err_code = ErrorCode.UNKNOWN_ERROR
-            err_msg = f"Action check_application unknown error:{e}"
+            body_err_code = ErrorCode.SCP_API_FAILED
+            err_code = ErrorCode.SCP_API_FAILED
+            err_msg = f"Action list resource unknown error:{e}"
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action check_application unknown error:{e}")
+            log.error(f"Action list resource unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, response_data)
             scp_info.clean_auth_info()

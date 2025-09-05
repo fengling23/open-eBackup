@@ -25,6 +25,7 @@ class HCISubType:
     SUBTYPE_VM = "HCIVm"
     SUBTYPE_HOST = "HCIHost"
     SUBTYPE_HCI = "HCI"
+    SUBTYPE_HOSTPOOL = "HCIHostPool"
 
 class ResourceSCP:
     def __init__(self, pid, job_id, sub_id):
@@ -40,7 +41,6 @@ class ResourceSCP:
             log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
 
             self._body_param = parse_param_with_jsonschema(self.pid)
-            log.info(f'Start create resource, pid: {self.pid}, para:{json.dumps(self._body_param, ensure_ascii=False, indent=2, sort_keys=False)}')
             self.job_param = self._body_param.get("job", {}).get("jobParam", {})
             if not self._body_param:
                 raise Exception(f"Failed to parse job param file is none")
@@ -55,6 +55,20 @@ class ResourceSCP:
         except ErrCodeException as e:
             self.clean_auth_info()
             raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
+
+    def get_resource_type(self):
+        return self._body_param.get("condition", {}).get("conditions", {}).get("resourceType", None)
+
+    def get_root_id(self):
+        return self._body_param.get("appEnv", {}).get("id", None)
+
+    def get_root_name(self):
+        return self._body_param.get("appEnv", {}).get("name", None)
+
+    def az_id2name(self, id, az_list):
+        for az in az_list:
+            if id == az.get("id", None):
+                return az.get("name", None)
 
     def get_mount_path(self, repo_type):
         repositories_json = self.job_param.get("repositories", [])
@@ -87,25 +101,21 @@ class ResourceSCP:
         从参数中获取hci的云管理平台scp地址
         """
         log.info("Start get_auth_info!!!")
-        self._auth.user_name = get_env_variable(f'application_auth_authKey_{self.pid}')
+        self._auth.user_name = get_env_variable(f'appEnv_auth_authKey_{self.pid}')
         if not validate_auth_str(self._auth.user_name):
             log.error(f"Validate user_name Failed! req_id:{self.pid}")
             return False
-        self._auth.password = get_env_variable(f'application_auth_authPwd_{self.pid}')
+        self._auth.password = get_env_variable(f'appEnv_auth_authPwd_{self.pid}')
         if not validate_auth_str(self._auth.password):
             log.error(f"Validate password Failed! req_id:{self.pid}")
             return False
 
-        #a = get_env_variable(f'application_auth_authKey_{self.pid}')
-        #b = get_env_variable(f'application_auth_authPwd_{self.pid}')
-        #log.info(f'******Start create resource, pid: {self.pid}, ky: {a}, pd: {b}')
-
-        self._auth.ak = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ka", None)
+        self._auth.ak = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ak", None)
         if not validate_auth_str(self._auth.ak):
             log.error(f"Validate ak Failed! req_id:{self.pid}")
             return False
 
-        self._auth.sk = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ks", None)
+        self._auth.sk = get_env_variable(f'appEnv_auth_extendInfo_sk_{self.pid}')
         if not validate_auth_str(self._auth.sk):
             log.error(f"Validate sk Failed! req_id:{self.pid}")
             return False
@@ -137,16 +147,15 @@ class ResourceSCP:
         获取分页信息，用于查询资源
         """
         log.debug(f"Start get_pages_info, req_id:{self.pid}")
-        condition = self._body_param.get("condition")
-        pages_no = condition.get("pageNo")
-        page_size = condition.get("pageSize")
-        page_start = pages_no * page_size
-        log.debug(f"Page_no:{pages_no}, page_size:{page_size}, page_start:{page_start}")
-        return page_start, page_size, pages_no
+        condition = self._body_param.get("condition", {})
+        pages_no = condition.get("pageNo", 1) - 1
+        page_size = condition.get("pageSize", 200)
+        log.debug(f"Page_no:{pages_no}, page_size:{page_size}")
+        return pages_no, page_size
 
     def get_sub_job(self):
         log.info("Step 5-1 start to gen_sub_job!")
-        if self._sub_type == HCISubType.SUBTYPE_CLUSTER:
+        if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
                                   jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
