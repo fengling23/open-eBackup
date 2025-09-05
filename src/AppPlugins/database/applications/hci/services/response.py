@@ -1,5 +1,7 @@
+import json
 from hci.services.resource import ResourceSCP
 from common.const import ExecuteResultEnum
+
 
 class ListResRespApi:
     def build_hostpool_resp(az_list:list, scp_info:ResourceSCP, type:str, subtype:str, total):
@@ -74,4 +76,49 @@ class ListResRespApi:
                             }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
+        return response_data
+
+    def build_vminfo_resp(vm_info, scp_info:ResourceSCP, type:str, subtype:str):
+        resource_list = list()
+        storage_id = vm_info.get("storage_location", "None")
+        disk_list = vm_info.get("disks", [])
+        vm_status = 1 if vm_info.get("status", None) == "running" else 2
+        boot_disk = vm_info.get("advance_param", {}).get("boot_disk", None)
+        for disk_dict in disk_list:
+            disk_bus = "virtio" if disk_dict.get("use_virtio", 0) == 1 else None
+            dev_id =  disk_dict.get("id", None)
+            dev_file = disk_dict.get("storage_file", None)
+            size_mb = disk_dict.get("size_mb", 0)
+            size_byte = size_mb * 1024 * 1024
+            boot_order = 1 if boot_disk == dev_id else 2
+
+            details_dict = {
+                "bootOrder": boot_order,
+                "bus": disk_bus,
+                "dev": dev_id,
+                "name": disk_dict.get("id", "None"),
+                "preallocation": disk_dict.get("preallocate", "None"),
+                "size": size_byte,
+                "sourceFile": dev_file,
+                "status": vm_status,
+                "storage": disk_dict.get("storage_name", "None"),
+                "storageId": storage_id
+            }
+            result_object = {
+                                "extendInfo":{
+                                    "bus":disk_bus,
+                                    "details":json.dumps(details_dict),
+                                    "status":vm_status,
+                                    "storage":disk_dict.get("storage_name", "None"),
+                                    "storageId":storage_id
+                                },
+                                "name":disk_dict.get("id", "None"),
+                                "parentName":scp_info.get_root_name(),
+                                "parentId":scp_info.get_root_id(),
+                                "subType":subtype,
+                                "type":type,
+                                "uuid":disk_dict.get("id", "None")
+                            }
+            resource_list.append(result_object)
+        response_data = {"resourceList": resource_list, "total": len(disk_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data

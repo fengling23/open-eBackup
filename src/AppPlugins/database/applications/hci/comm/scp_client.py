@@ -111,7 +111,7 @@ class SCPAPIClient:
             token = self.get_auth_token()
             if not token:
                 log.error("Failed to get token.")
-                return None
+                return None, 0
             headers = {"Authorization": f"Token {token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
@@ -119,6 +119,24 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
+
+    def list_vm_info(self, vm_id):
+        """
+        Lists all servers from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
+        try:
+            token = self.get_auth_token()
+            if not token:
+                log.error("Failed to get token.")
+                return None
+            headers = {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {})
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all servers API request failed: {e}")
+            return None
 
     def list_all_hosts(self, page_no, page_size):
         """

@@ -141,6 +141,13 @@ class SCPResourceAPI:
                                                              HCISubType.SUBTYPE_HCI,
                                                              resource_kind,
                                                              total)
+            elif resource_kind == HCISubType.SUBTYPE_DISK:
+                vm_id = scp_info.get_vm_id()
+                vm_info = scp_client.list_vm_info(vm_id)
+                response_data = ListResRespApi.build_vminfo_resp(vm_info,
+                                                                 scp_info,
+                                                                 HCISubType.SUBTYPE_HCI,
+                                                                 resource_kind)
             else:
                 log.info("list resource with wrong subtype")
                 body_err_code = ErrorCode.OPERATION_FAILED
