@@ -12,6 +12,7 @@
 */
 package openbackup.access.framework.resource.controller;
 
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.dto.AgentResourceQueryParam;
 import openbackup.access.framework.resource.dto.DeliverTaskReq;
@@ -113,6 +114,7 @@ public class AgentResourceController {
             .map(resource -> BeanTools.copy(resource, Application::new))
             .collect(Collectors.toList());
         agentRequest.setApplications(applications);
+        log.info("agentRequest:{}", JSON.toJSONString(agentRequest));
         String appType =
             VerifyUtil.isEmpty(queryParam.getAppType()) ? protectedEnvironment.getSubType() : queryParam.getAppType();
         ProtectedEnvironment agentEnv = queryEnvironmentById(agentId);
