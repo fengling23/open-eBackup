@@ -3,9 +3,9 @@
   This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
   If a copy of the MPL was not distributed with this file, You can obtain one at
   http://mozilla.org/MPL/2.0/.
-  
+
   Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-  
+
   THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
   EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
   MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
@@ -18,10 +18,10 @@
         <td>
           <div style="width: 48px;height: 48px;">
             <i lv-icon="aui-icon-summary-host" *ngIf="
-                i === 0 && [resourceType.FusionComputeCNA.value, resourceType.cNwareHost.value, resourceType.nutanixHost.value, resourceType.hyperVHost.value].includes(sourceType)
+                i === 0 && [resourceType.FusionComputeCNA.value, resourceType.cNwareHost.value, resourceType.HCIHost.value,resourceType.nutanixHost.value, resourceType.hyperVHost.value].includes(sourceType)
               "></i>
             <i lv-icon="aui-sla-fc-cluster" *ngIf="
-                i === 0 && [resourceType.FusionComputeCluster.value, resourceType.cNwareCluster.value, resourceType.nutanixCluster.value].includes(sourceType)
+                i === 0 && [resourceType.FusionComputeCluster.value, resourceType.cNwareCluster.value, resourceType.HCIHostPool.value,resourceType.nutanixCluster.value].includes(sourceType)
               "></i>
             <i lv-icon="aui-icon-hcs-project" *ngIf="
                 i === 0 && (resourceType.Project.value === sourceType || resourceType.stackProject.value === sourceType || resourceType.ApsaraStack.value === sourceType)
@@ -50,7 +50,7 @@
                   ">
                   <aui-status [value]="item.content" type="Database_Resource_LinkStatus"></aui-status>
                 </ng-container>
-                <ng-container *ngIf="[resourceType.cNwareHost.value].includes(sourceType)">
+                <ng-container *ngIf="[resourceType.cNwareHost.value,resourceType.HCIHost.value].includes(sourceType)">
                   <aui-status [value]="item.content" type="cnwareLinkStatus"></aui-status>
                 </ng-container>
                 <ng-container *ngIf="sourceType === resourceType.hyperVHost.value">
