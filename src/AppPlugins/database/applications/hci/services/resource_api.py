@@ -107,7 +107,6 @@ class SCPResourceAPI:
         finally:
             scp_info.clean_auth_info()
 
-
     @exter_attack
     def list_application_resource(req_id, job_id, sub_id, std_in):
         scp_info = ResourceSCP(req_id, job_id, sub_id)
