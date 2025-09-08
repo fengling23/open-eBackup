@@ -4596,6 +4596,10 @@ export const DataMap = {
       value: ApplicationType.CNware,
       label: 'common_cnware_label'
     },
+    HCI: {
+      value: ApplicationType.HCI,
+      label: 'common_hci_label'
+    },
     nutanix: {
       value: ApplicationType.Nutanix,
       label: 'common_nutanix_label'

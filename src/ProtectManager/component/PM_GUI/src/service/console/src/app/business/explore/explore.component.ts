@@ -169,6 +169,7 @@ export class ExploreComponent implements OnInit {
             childrenLink: [
               RouterUrl.ExploreCopyDataVMware,
               RouterUrl.ExploreCopyDataCNware,
+              RouterUrl.ExploreCopyDataHCI,
               RouterUrl.ExploreCopyDataFusionCompute,
               RouterUrl.ExploreCopyDataHyperv
             ]
