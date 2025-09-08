@@ -4,18 +4,15 @@ import time
 import subprocess
 
 from common.common_models import QueryClusterResponse
-from requests.exceptions import RequestException
 from hci.comm.utils import encrypt_with_modulus
 from hci.logger import log
-import hci.services.resource
-from common.const import BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum
+from hci.comm.struct import ScpAuthentication, SCP_RetryTimes
 
 class SCPAPIClient:
-    def __init__(self, pid, scp_info: hci.services.resource.ResourceSCP):
+    def __init__(self, pid, auth_info: ScpAuthentication):
         self.pid = pid
-        self.scp_info = scp_info
-        self.base_url = f"https://{self.scp_info._auth.endpoint}:{self.scp_info._auth.port}"
-        # Disable SSL verification if server uses self-signed cert (not recommended for production)
+        self.auth_info = auth_info
+        self.base_url = f"https://{self.auth_info.endpoint}:{self.auth_info.port}"
         self.verify_ssl = False
         self._snapshot_dict = {}
 
@@ -43,11 +40,11 @@ class SCPAPIClient:
             if not public_key:
                 log.error("Failed to retrieve public key.")
                 return None
-            cipher_passwd = encrypt_with_modulus(self.scp_info._auth.password, public_key)
+            cipher_passwd = encrypt_with_modulus(self.auth_info.password, public_key)
             payload = {
                 "auth": {
                     "passwordCredentials": {
-                        "username": self.scp_info._auth.user_name,
+                        "username": self.auth_info.user_name,
                         "password": cipher_passwd
                     }
                 }
@@ -57,7 +54,7 @@ class SCPAPIClient:
             data = response.json()
             token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
             total = 0
-            while token is None and total < 5:
+            while token is None and total < SCP_RetryTimes.Value:
                 time.sleep(1)
                 response = requests.post(url, json=payload, verify=self.verify_ssl)
                 response.raise_for_status()  # Raise exception for HTTP errors

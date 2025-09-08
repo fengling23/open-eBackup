@@ -11,7 +11,8 @@ from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
-from hci.services.resource import ResourceSCP, HCISubType
+from hci.services.resource_para import ResourcePara
+from hci.comm.struct import HCISubType
 from hci.services.response import ListResRespApi
 from hci.logger import log
 
@@ -23,8 +24,9 @@ class SCPResourceAPI:
         功能描述: 检查HCI项目连通性
         """
         log.info("Start action: check_application!!!")
-        scp_info = ResourceSCP(req_id, job_id, sub_id)
-        scp_client = SCPAPIClient(req_id, scp_info) 
+        scp_info = ResourcePara(req_id, job_id, sub_id)
+        auth_info = scp_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info) 
         result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
 
         try:
@@ -32,8 +34,8 @@ class SCPResourceAPI:
             err_code = ExecuteResultEnum.SUCCESS.value
             err_msg = "Check connection success!"
             if not scp_client.get_public_key():
-                err_code = ExecuteResultEnum.ERROR.value
-                body_err_code = ExecuteResultEnum.ERROR.value
+                err_code = ExecuteResultEnum.INTERNAL_ERROR
+                body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "Check connection failed!"
                 return
             log.info(f"Action check_application completed req:{req_id}.")
@@ -53,8 +55,8 @@ class SCPResourceAPI:
             err_msg = "Action check_application MaxRetryError failed."
             log.error(f"Action check_application MaxRetryError failed.{err}")
         except Exception as e:
-            body_err_code = ErrorCode.UNKNOWN_ERROR
-            err_code = ErrorCode.UNKNOWN_ERROR
+            body_err_code = ErrorCode.OPERATION_FAILED
+            err_code = ErrorCode.OPERATION_FAILED
             err_msg = f"Action check_application unknown error:{e}"
             log.error(f"Action check_application unknown error:{e}")
         finally:
@@ -64,8 +66,9 @@ class SCPResourceAPI:
     @exter_attack
     def query_cluster(req_id, job_id, sub_id, std_in):
         log.info("Start action: query!!!")
-        scp_info = ResourceSCP(req_id, job_id, sub_id)
-        scp_client = SCPAPIClient(req_id, scp_info)
+        scp_info = ResourcePara(req_id, job_id, sub_id)
+        auth_info = scp_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
         try:
             cluster_response = scp_client.do_query_cluster()
             if cluster_response is None:
@@ -109,8 +112,9 @@ class SCPResourceAPI:
 
     @exter_attack
     def list_application_resource(req_id, job_id, sub_id, std_in):
-        scp_info = ResourceSCP(req_id, job_id, sub_id)
-        scp_client = SCPAPIClient(req_id, scp_info)
+        scp_info = ResourcePara(req_id, job_id, sub_id)
+        auth_info = scp_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
         result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
         page_no, page_size = scp_info.get_pages_info()
         resource_kind = scp_info.get_resource_type()
