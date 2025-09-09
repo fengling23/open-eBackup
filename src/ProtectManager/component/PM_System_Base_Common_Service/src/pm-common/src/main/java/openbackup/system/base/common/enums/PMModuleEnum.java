@@ -68,6 +68,14 @@ public enum PMModuleEnum {
         "CnwarePlugin_CNWARE_DOMAINNAME_MAX_LENGTH", "CnwarePlugin_CNWARE_MAX_COUNT")),
 
     /**
+     * SmartX插件
+     */
+    SMARTX_PLUGIN("SmartXPlugin", Arrays.asList("SmartXPlugin_CERT_MAX_BYTE_SIZE", "SmartXPlugin_CRL_MAX_BYTE_SIZE",
+            "SmartXPlugin_SMARTX_DOMAINNAME_MAX_LENGTH", "SmartXPlugin_SMARTX_MAX_COUNT")),
+
+
+
+    /**
      * FusionCompute插件
      */
     FUSION_COMPUTE("FusionComputePlugin",

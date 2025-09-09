@@ -35,6 +35,7 @@
         <module>pm-file-protection-plugins</module>
         <module>pm-agentless-plugins</module>
         <module>pm-cnware-protection-plugin</module>
+        <module>pm-smartx-protection-plugin</module>
         <module>pm-aps-protection-plugin</module>
         <module>pm-hyperv-protection-plugin</module>
         <module>pm-dme-protection-plugin</module>

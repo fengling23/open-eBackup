@@ -258,6 +258,10 @@
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
+            <artifactId>pm-smartx-protection-plugin</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-aps-protection-plugin</artifactId>
         </dependency>
         <dependency>

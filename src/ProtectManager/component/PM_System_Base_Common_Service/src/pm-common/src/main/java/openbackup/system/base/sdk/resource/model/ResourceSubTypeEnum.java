@@ -319,6 +319,48 @@ public enum ResourceSubTypeEnum {
      */
     CNWARE_STORAGE_POOL(180, "CNwareStoragePool", "CNware"),
 
+
+
+
+    /**
+     * SmartX环境主机，1.6.0新增SmartX备份
+     */
+    SMARTX(174, "SmartX", "SmartX"),
+
+    /**
+     * SmartX环境集群，1.6.0新增SmartX备份
+     */
+    SMARTX_CLUSTER(175, "SmartXCluster", "SmartX"),
+
+    /**
+     * SmartX环境主机，1.6.0新增CSmartX备份
+     */
+    SMARTX_HOST(176, "SmartXHost", "SmartX"),
+
+    /**
+     * SmartX环境主机池，1.6.0新增SmartX备份
+     */
+    SMARTX_HOST_POOL(177, "SmartXHostPool", "SmartX"),
+
+    /**
+     * SmartX环境虚拟机，1.6.0新增SmartX备份
+     */
+    SMARTX_VM(178, "SmartXVm", "SmartX"),
+
+    /**
+     * SmartX环境虚拟机磁盘，1.6.0新增SmartX备份
+     */
+    SMARTX_DISK(179, "SmartXDisk", "SmartX"),
+
+    /**
+     * SmartX环境存储池，1.6.0新增SmartX备份
+     */
+    SMARTX_STORAGE_POOL(180, "SmartXStoragePool", "SmartX"),
+
+
+
+
+
     /**
      * 阿里云ApsaraStack，1.6.0新增阿里云ApsaraStack备份
      */
