@@ -50,6 +50,7 @@ class ResourceTypeEnum(str, Enum):
     CLOUD_SERVER = "CloudServer"
     Agentless = "Agentless"
     CNWARE = "CNware"
+    SMARTX = "SmartX"
     NUTANIX = "Nutanix"
     ApsaraStack = "ApsaraStack"
     NDMP = "NDMP"
@@ -238,6 +239,12 @@ class ResourceSubTypeEnum(str, Enum):
     CNWARE_HOST_POOL = "CNwareHostPool"
     CNWARE_VM = "CNwareVm"
     CNWARE_DISK = "CNwareDisk"
+    SMARTX = "SmartX"
+    SMARTX_CLUSTER = "SmartXCluster"
+    SMARTX_HOST = "SmartXHost"
+    SMARTX_HOST_POOL = "SmartXHostPool"
+    SMARTX_VM = "SmartXVm"
+    SMARTX_DISK = "SmartXDisk"
     APSARA_STACK = "ApsaraStack"
     APSARA_STACK_ORGANIZATION = "APS-organization"
     APSARA_STACK_REGION = "APS-region"
@@ -458,6 +465,15 @@ class ResourceSubTypeWithOrderEnum(Enum):
     CNWARE_VM = ("CNwareVm", 178)
     CNWARE_DISK = ("CNwareDisk", 179)
     CNWARE_STORAGE_POOL = ("CNwareStoragePool", 180)
+
+    SMARTX = ("SmartX", 300)
+    SMARTX_CLUSTER = ("SmartXCluster", 301)
+    SMARTX_HOST = ("SmartXHost", 302)
+    SMARTX_HOST_POOL = ("SmartXHostPool", 303)
+    SMARTX_VM = ("SmartXVm", 304)
+    SMARTX_DISK = ("SmartXDisk", 305)
+    SMARTX_STORAGE_POOL = ("SmartXStoragePool", 306)
+
     APSARA_STACK = ("ApsaraStack", 181)
     APSARA_STACK_ORGANIZATION = ("APS-organization", 182)
     APSARA_STACK_RESOURCE_SET = ("APS-resourceSet", 183)
