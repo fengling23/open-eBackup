@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 public class HciCopyCommonInterceptor implements CopyCommonInterceptor {
     @Override
     public boolean applicable(String resourceSubType) {
+        log.info("HciCopyCommonInterceptor try to applicable, resourceSubType: {}", resourceSubType);
         return ResourceSubTypeEnum.HCI_VM.equalsSubType(resourceSubType);
     }
 

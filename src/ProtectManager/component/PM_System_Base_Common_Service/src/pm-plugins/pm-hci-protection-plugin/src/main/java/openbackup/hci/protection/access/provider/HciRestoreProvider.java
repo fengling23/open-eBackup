@@ -67,6 +67,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
 
     @Override
     public boolean applicable(String subType) {
+        log.info("try to applicable restore applicable, subType: {}", subType);
         return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
