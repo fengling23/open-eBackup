@@ -186,6 +186,7 @@ def create_cyber(
 def batch_create(
         user_info: dict = async_depend(_resolve_user_info),
         batch_create_req: BatchProtectionSubmitReq = Body(..., description="批量创建保护对象请求")):
+    log.info("djf日志为：\n%s", batch_create_req.json(ensure_ascii=False, indent=2))
     resource_ids = [str(resource.resource_id) for resource in batch_create_req.resources]
     BatchProtectionService.check_is_resource_group(resource_ids=resource_ids)
     BatchProtectionService.check_auth(user_info.get("domain-id"), batch_create_req.sla_id)

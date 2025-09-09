@@ -14,6 +14,7 @@ package openbackup.data.access.framework.agent;
 
 import static openbackup.system.base.common.constants.Constants.INTERNAL_AGENT_KEY;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.system.base.user.bo.UserDomainRelationBo;
 import com.huawei.oceanprotect.system.base.user.common.enums.ResourceSetScopeModuleEnum;
@@ -97,6 +98,7 @@ public class DefaultProtectAgentSelector implements ProtectAgentSelector {
 
     @Override
     public List<Endpoint> select(ProtectedResource protectedResource, Map<String, String> parameters) {
+        log.info("DefaultProtectAgentSelector select agent parameters:{}", Objects.isNull(parameters)?"":JSON.toJSONString(parameters));
         String agents = parameters.get(AgentKeyConstant.AGENTS_KEY);
         String userStr = parameters.get(AgentKeyConstant.USER_INFO);
         UserInnerResponse userInfo = JSONObject.cast(userStr, UserInnerResponse.class, false);

@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.agent;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.system.base.user.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -82,6 +83,7 @@ public class AgentSelectorManager implements SelectorManager {
             ProtectedResource resource, String jobType, Map<String, String> parameters) {
         AgentSelectParam agentSelectParam =
                 AgentSelectParam.builder().resource(resource).jobType(jobType).parameters(parameters).build();
+        log.info("selectAgentByResource agentSelectParam:{}", JSON.toJSONString(agentSelectParam));
         AgentSelector agentSelector =
                 providerManager.findProvider(AgentSelector.class, agentSelectParam, null);
         if (agentSelector == null && ResourceTypeEnum.DATABASE.getType().equals(resource.getType())) {
