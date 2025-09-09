@@ -52,10 +52,10 @@ class SCPAPIClient:
             response = requests.post(url, json=payload, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             data = response.json()
-            token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
+            token = data.get("data", {}).get("access", {}).get("token", {}).get("id", None)
             total = 0
             while token is None and total < SCP_RetryTimes.Value:
-                time.sleep(1)
+                time.sleep(5)
                 response = requests.post(url, json=payload, verify=self.verify_ssl)
                 response.raise_for_status()  # Raise exception for HTTP errors
                 data = response.json()
@@ -66,7 +66,7 @@ class SCPAPIClient:
             log.error(f"get auth token API request failed: {e}")
             return None
 
-    def do_query_cluster(self):
+    def do_query_cluster(self, api_token=None):
         """
         查询集群信息
         """
@@ -74,7 +74,7 @@ class SCPAPIClient:
         url = f"{self.base_url}/janus/20180725/platform"
 
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -99,13 +99,13 @@ class SCPAPIClient:
             log.error(f"query cluster API request failed: {e}")
             return None
 
-    def list_all_vms(self, page_no, page_size):
+    def list_all_vms(self, page_no, page_size, api_token=None):
         """
         Lists all servers from the Janus API.
         """
         url = f"{self.base_url}/janus/20180725/servers?page_num={page_no}&page_size={page_size}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to get token.")
                 return None, 0
@@ -117,13 +117,13 @@ class SCPAPIClient:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
 
-    def list_vm_info(self, vm_id):
+    def list_vm_info(self, vm_id, api_token=None):
         """
         Lists all servers from the Janus API.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to get token.")
                 return None
@@ -135,13 +135,13 @@ class SCPAPIClient:
             log.error(f"list all servers API request failed: {e}")
             return None
 
-    def list_all_hosts(self, page_no, page_size):
+    def list_all_hosts(self, page_no, page_size, api_token=None):
         """
         Lists all hosts from the Janus API.
         """
         url = f"{self.base_url}/janus/20180725/hosts?page_num={page_no}&page_size={page_size}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -153,7 +153,7 @@ class SCPAPIClient:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
 
-    def list_all_azs(self, page_no=0, page_size=0):
+    def list_all_azs(self, page_no=0, page_size=0, api_token=None):
         """
         Lists all clusters from the Janus API.
         """
@@ -162,7 +162,7 @@ class SCPAPIClient:
         else:
             url = f"{self.base_url}/janus/20180725/azs?page_num={page_no}&page_size={page_size}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None, 0
@@ -174,13 +174,13 @@ class SCPAPIClient:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
 
-    def list_all_storages(self):
+    def list_all_storages(self, api_token=None):
         """
         Queries the storage information from the Janus API.
         """
         url = f"{self.base_url}/janus/20180725/storages"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -192,17 +192,13 @@ class SCPAPIClient:
             log.error(f"query storage cluster API request failed: {e}")
             return None, 0
 
-    def query_task_status(self, task_id):
+    def query_task_status(self, task_id, api_token):
         """
         Queries the status of a task by its ID.
         """
         url = f"{self.base_url}/janus/20210725/tasks/{task_id}"
         try:
-            token = self.get_auth_token()
-            if not token:
-                log.error("Failed to retrieve authentication token.")
-                return None
-            headers = {"Authorization": f"Token {token}"}
+            headers = {"Authorization": f"Token {api_token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status"), response.json().get("data", {}).get("progress", 0)
@@ -210,13 +206,13 @@ class SCPAPIClient:
             log.error(f"create snapshot for vm API request failed: {e}")
             return "failure", 0
 
-    def create_snapshot_for_vm(self, vm_id, name, description):
+    def create_snapshot_for_vm(self, vm_id, name, description, api_token=None):
         """
         Creates a snapshot for the specified VM.
         """
         url = f"{self.base_url}/janus/20210725/servers/{vm_id}/snapshots"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -229,7 +225,7 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
-                status, progress = self.query_task_status(task_id)
+                status, progress = self.query_task_status(task_id, token)
                 if status == "finish" and progress == 100:
                     log.info(f"Snapshot for VM {vm_id} created successfully.")
                     break
@@ -245,13 +241,13 @@ class SCPAPIClient:
             log.error(f"create snapshot for vm API request failed: {e}")
             return None
 
-    def update_cbt(self, vm_id, cbt_status):
+    def update_cbt(self, vm_id, cbt_status, api_token=None):
         """
         Opens CBT for the specified VM.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return False
@@ -261,7 +257,7 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
-                status, progress = self.query_task_status(task_id)
+                status, progress = self.query_task_status(task_id, token)
                 if status == "finish" and progress == 100:
                     log.info(f"CBT for VM {vm_id} opened successfully.")
                     break
@@ -277,13 +273,13 @@ class SCPAPIClient:
             log.error(f"Failed to open CBT for VM {vm_id}: {e}")
             return False
 
-    def query_cbt_status(self, vm_id):
+    def query_cbt_status(self, vm_id, api_token=None):
         """
         Queries the CBT status for the specified VM.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -295,40 +291,53 @@ class SCPAPIClient:
             log.error(f"Failed to query CBT for VM {vm_id}: {e}")
             return None
 
-    def get_disk_list(self, snap_id, vm_id):
+    def get_disk_list(self, snap_id, vm_id, api_token=None):
         """
         Retrieves the list of disks for the specified snapshot and VM.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            token = self.get_auth_token()
-            if not token:
-                log.error("Failed to retrieve authentication token.")
-                return []
+            token = api_token if api_token is not None else self.get_auth_token()
+            if token is None:
+                log.error("get disk list retrieve authentication token.")
+                return None
             headers = {"Authorization": f"Token {token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
-            diskinfo_list = response.json().get("data", {}).get("hardware_option", {}).get("disks", [])
-            disk_list = [(disk.get("device_id"), disk.get("size_gb")) for disk in diskinfo_list if disk.get("device_id") is not None and disk.get("size_gb") is not None]
+            diskinfo_list = response.json().get("data", {}).get("vmconf", {}).get("hardware_option", {}).get("disks", [])
+            disk_list = []
+            for disk in diskinfo_list:
+                device_id = disk.get("device_id")
+                if device_id is None or device_id.strip() == "":
+                    continue
+                
+                size_gb_raw = disk.get("size_gb")
+                try:
+                    size_gb = int(str(size_gb_raw).strip())
+                except (ValueError, TypeError):
+                    continue
+                if size_gb <= 0:
+                    continue
+                disk_list.append((device_id, size_gb))
             return disk_list
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}: {e}")
+            log.error(f"get disk list failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}: {e}")
             return None
 
-    def get_vm_disk_size(self, vm_id, snap_id, disk_id):
+    def get_vm_disk_size(self, vm_id, snap_id, disk_id, api_token=None):
         """
         Retrieves the size of the specified disk for the given VM and snapshot.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
-                return []
+                return 0
             headers = {"Authorization": f"Token {token}"}
             response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
-            diskinfo_list = response.json().get("data", {}).get("hardware_option", {}).get("disks", [])
+            diskinfo_list = response.json().get("data", {}).get("vmconf", {}).get("hardware_option", {}).get("disks", [])
             for disk in diskinfo_list:
                 if disk.get("device_id") == disk_id:
                     return disk.get("size_gb", 0)
@@ -337,11 +346,11 @@ class SCPAPIClient:
             log.error(f"Failed to retrieve disk size for VM {vm_id}, snapshot {snap_id}, disk {disk_id}: {e}")
             return 0
 
-    def get_vm_disk_changed_areas(self, vm_id, disk_id, snap_id, checkpoint_id, offset):
+    def get_vm_disk_changed_areas(self, vm_id, disk_id, snap_id, checkpoint_id, offset, api_token=None):
         """
         Retrieves the changed disk areas for the specified VM.
         """
-        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/disks/{disk_id}/snapshots/{snap_id}/changed-areas"
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/changed-areas"
         params = {
             "disk_id": disk_id,
             "snapshot_id": snap_id,
@@ -349,7 +358,7 @@ class SCPAPIClient:
             "start_offset": offset
         }
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -361,48 +370,55 @@ class SCPAPIClient:
             log.error(f"Failed to retrieve changed disk areas for VM {vm_id}: {e}")
             return None
 
-    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0, api_token=None):
         """
         Backs up CBT information for the specified VM.
         """
-        get_disk_list = disk_list if disk_list else self.get_disk_list(snap_id, vm_id)
-        if not get_disk_list:
-            log.error(f"Failed to retrieve disk list for VM {vm_id} and snapshot {snap_id}.")
-            return None
+        get_disk_list = None
+        if disk_list is None:
+            log.info(f"get_snapshot_cbt disk_list not provided, auto-retrieving for VM {vm_id}, snapshot {snap_id}")
+            get_disk_list = self.get_disk_list(snap_id, vm_id, api_token)
+            if not get_disk_list:
+                log.error(f"Auto-retrieve disk list failed for VM {vm_id}, snapshot {snap_id} (self.get_disk_list returned None)")
+                return None
+        else:
+            get_disk_list = disk_list
+            log.info(f"Using provided disk_list for VM {vm_id}, snapshot {snap_id}: {get_disk_list}")
+        log.info(f"get snap cbt disk list {get_disk_list} for VM {vm_id} and snapshot {snap_id}.")
         vm_changed_areas = {}
         for disk_id, disk_size in get_disk_list:
             disk_byte_size = disk_size * 1024 * 1024 * 1024
             offset = 0
             disk_changed_areas = []
             while offset < disk_byte_size:
-                result = self.get_vm_disk_changed_areas(vm_id, disk_id, snap_id, last_checkpoint_id, offset)
+                result = self.get_vm_disk_changed_areas(vm_id, disk_id, snap_id, last_checkpoint_id, offset, api_token)
                 if result is None:
-                    log.error(f"Failed to retrieve changed areas for VM {vm_id}, disk {disk_id}, snapshot {snap_id}.")
+                    log.error(f"get_vm_disk_changed_areas failed to retrieve changed areas for VM {vm_id}, disk {disk_id}, snapshot {snap_id}.")
                     return None
                 offset += result['length']
                 disk_changed_areas.extend(result['changed_area'])
             vm_changed_areas[disk_id] = disk_changed_areas
         return vm_changed_areas
 
-    def query_backup_resource(self, resource_id):
+    def query_backup_resource(self, resource_id, api_token=None):
         """
         Queries the backup resource for the specified VM.
         """
         url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
             headers = {"Authorization": f"Token {token}"}
-            response = requests.post(url, headers=headers, verify=self.verify_ssl)
+            response = requests.get(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to query backup resource : {e}")
             return None
 
-    def update_backup_resource(self, resource_id):
+    def update_backup_resource(self, resource_id, api_token=None):
         """
         Updates the backup resource for the specified VM.
         """
@@ -411,7 +427,7 @@ class SCPAPIClient:
             "lock_time": 7200  # seconds
         }
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -423,7 +439,7 @@ class SCPAPIClient:
             log.error(f"Failed to update backup resource: {e}")
             return None
 
-    def create_backup_resource(self, vm_id, resource_type="backup"):
+    def create_backup_resource(self, vm_id, resource_type="backup", api_token=None):
         """
         Creates a backup resource for the specified VM.
         """
@@ -434,7 +450,7 @@ class SCPAPIClient:
             "lock_time": 7200 # seconds
         }
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -445,7 +461,19 @@ class SCPAPIClient:
             task_id = response.json().get("data", {}).get("task_id", None)
 
             while True:
-                status, ca_cert, remain_time = self.query_backup_resource(resource_id)
+                status, progress = self.query_task_status(task_id, token)
+                if status == "finish" and progress == 100:
+                    log.info(f"resource for VM {vm_id} create successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to delete snapshot for VM {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"Snapshot delete in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+
+            while True:
+                status, ca_cert, remain_time = self.query_backup_resource(resource_id, token)
                 if status == "running":
                     log.info(f"Backup resource for VM {vm_id} created successfully.")
                     break
@@ -461,13 +489,13 @@ class SCPAPIClient:
             log.error(f"Failed to create backup resource for VM {vm_id}: {e}")
             return None
 
-    def delete_backup_resource(self, resource_id):
+    def delete_backup_resource(self, resource_id, api_token=None):
         """
         Deletes the backup resource for the specified VM.
         """
         url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -486,12 +514,14 @@ class SCPAPIClient:
         """
         vm_id = backup_resource.get("vm_id")
         snap_id = backup_resource.get("snap_id")
-        cmd_arg = ["--host", self.scp_info._auth.endpoint, "--port", self.scp_info._auth.port, "--host_type", "SCP",
-                   "--auth_type", "AK/SK", "--access_key", self.scp_info._auth.ak,
-                   "--secret_key", self.scp_info._auth.sk, "--vmid", vm_id, "--snapid", snap_id, '--diskid', disk_id,
-                   '--backupfile', copy_path, '--changeareafile', cbt_file]
+        cmd_arg = ["--host", self.auth_info.endpoint, "--port", str(self.auth_info.port), "--host_type", "SCP",
+                   "--vmid", vm_id, "--snapid", snap_id, '--diskid', disk_id, '--backupfile', copy_path, '--changeareafile', cbt_file,
+                   "--auth_type", "AK/SK", "--access_key", self.auth_info.ak,"--secret_key", self.auth_info.sk]
 
-        cmd = ["sanfor_backup backup"] + cmd_arg
+        log.info(f'sanfor_backup backup cbt:{cbt_file}, copy path:{copy_path}!')
+        cmd = ["sanfor_backup", "backup"] + cmd_arg
+        log.info(f"Backup cmd: {cmd}")
+
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
@@ -504,7 +534,6 @@ class SCPAPIClient:
             return True
         except Exception as ex:
             os.remove(copy_path)
-            os.remove(cbt_file)
             log.error(f"Backup execution failed for VM {vm_id}, disk {disk_id}: {ex}")
             log.error(f"Backup command: {' '.join(cmd)}")
             log.error(f"Backup copy path: {copy_path}")
@@ -513,32 +542,44 @@ class SCPAPIClient:
             log.error(f"Error details: {ex}")
             return False
 
-    def delete_snapshot(self, vm_id, snap_id):
+    def delete_snapshot(self, vm_id, snap_id, api_token=None):
         """
         Deletes the specified snapshot for the given VM.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return False
             headers = {"Authorization": f"Token {token}"}
             response = requests.delete(url, headers=headers, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id, token)
+                if status == "finish" and progress == 100:
+                    log.info(f"Snapshot for VM {vm_id} delete successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to delete snapshot for VM {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"Snapshot delete in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
             log.info(f"Snapshot {snap_id} for VM {vm_id} deleted successfully.")
             return True
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to delete snapshot {snap_id} for VM {vm_id}: {e}")
             return False
 
-    def get_snapshot_info(self, vm_id, snap):
+    def get_snapshot_info(self, vm_id, snap, api_token=None):
         """
         Retrieves the boot disk for the specified snapshot of a VM.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap}"
         try:
-            token = self.get_auth_token()
+            token = api_token if api_token is not None else self.get_auth_token()
             if not token:
                 log.error("Failed to retrieve authentication token.")
                 return None
@@ -550,8 +591,8 @@ class SCPAPIClient:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}: {e}")
             return None
 
-    def get_snapshot_vmconf(self, vm_id, snap):
-        snap_info = self.get_snapshot_info(vm_id, snap)
+    def get_snapshot_vmconf(self, vm_id, snap, api_token=None):
+        snap_info = self.get_snapshot_info(vm_id, snap, api_token)
         if snap_info is None:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
             return None
@@ -561,11 +602,11 @@ class SCPAPIClient:
             return None
         return vm_conf
 
-    def get_snapshot_bootdisk(self, vm_id, snap):
+    def get_snapshot_bootdisk(self, vm_id, snap, api_token=None):
         """
         Retrieves the boot disk for the specified snapshot of a VM.
         """
-        snap_info = self.get_snapshot_info(vm_id, snap)
+        snap_info = self.get_snapshot_info(vm_id, snap, api_token)
         if snap_info is None:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
             return None
@@ -575,11 +616,11 @@ class SCPAPIClient:
             return None
         return boot_disk
 
-    def get_snapshot_checkpoint(self, vm_id, snap):
+    def get_snapshot_checkpoint(self, vm_id, snap, api_token=None):
         """
         Retrieves the checkpoint ID for the specified snapshot of a VM.
         """
-        snap_info = self.get_snapshot_info(vm_id, snap)
+        snap_info = self.get_snapshot_info(vm_id, snap, api_token)
         if snap_info is None:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
             return None
@@ -589,11 +630,11 @@ class SCPAPIClient:
             return None
         return checkpoint_id
 
-    def get_snapshot_time(self, vm_id, snap):
+    def get_snapshot_time(self, vm_id, snap, api_token=None):
         """
         Retrieves the checkpoint ID for the specified snapshot of a VM.
         """
-        snap_info = self.get_snapshot_info(vm_id, snap)
+        snap_info = self.get_snapshot_info(vm_id, snap, api_token)
         if snap_info is None:
             log.error(f"Failed to retrieve VM config for VM {vm_id} and snapshot {snap}.")
             return None

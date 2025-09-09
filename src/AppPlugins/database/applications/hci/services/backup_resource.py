@@ -33,7 +33,7 @@ class BackupResourceContext(object):
                         self._client.update_backup_resource(self._backupresource_id)
                 except Exception as e:
                     log.error(f"query or update {self._backupresource_id} error in monitor thread: {e}")
-                sleep(10)
+                sleep(5)
         self._monitor_running = True
         self._monitor = threading.Thread(target=update_backup_resource)
         self._monitor.start()
@@ -56,7 +56,7 @@ class BackupResourceContext(object):
         if self._monitor:
             log.info("stop backup resource monitor when context exit")
             self._monitor_running = False
-            self._monitor.join(timeout=10.0)
+            self._monitor.join(timeout=30.0)
             if self._monitor.is_alive():
                 log.warning(f"{self._backupresource_id}-{self._server_id} Monitor thread did not terminate within timeout")
         if self._backupresource_id:
@@ -71,22 +71,25 @@ class SnapshotContext(object):
     """
     snapshot resource context
     """
-    def __init__(self, client:SCPAPIClient, server_id: str) -> None:
+    def __init__(self, client:SCPAPIClient, server_id: str, token) -> None:
         self._client = client
         self._server_id = server_id
         self._snap_id = None
+        self._token = token
 
     def __enter__(self):
         snap_name = time.strftime("%Y-%m-%d %H-%M-%S", time.localtime())
         self._snap_id = self._client.create_snapshot_for_vm(
             self._server_id,
             f"Revault-backup-{snap_name}",
-            f"Revault-backup")
+            f"Revault-backup",
+            self._token)
         log.info(f"create snapshot {self._snap_id}")
         return self._snap_id
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self._snap_id:
-            self._client.delete_snapshot(self._server_id, self._snap_id)
-            log.info(f"delete snapshot {self._snap_id}")
+            result = self._client.delete_snapshot(self._server_id, self._snap_id)
+        
+            log.info(f"delete snapshot {self._snap_id} {result}")
 

@@ -10,8 +10,7 @@ from urllib3.exceptions import MaxRetryError
 
 from common.exception.common_exception import ErrCodeException
 
-from common.const import ParamConstant, DBLogLevel
-from common.const import ExecuteResultEnum, SubJobStatusEnum, SubJobPriorityEnum, RepositoryDataTypeEnum
+from common.const import ParamConstant, DBLogLevel, ExecuteResultEnum, SubJobStatusEnum, ReportDBLabel
 from common.util.exec_utils import exec_overwrite_file
 from common.common import exter_attack
 from common.common import output_result_file, report_job_details, output_execution_result
@@ -22,7 +21,7 @@ from hci.services.backup_para import BackupPara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
 from hci.comm.utils import read_param_file
-from hci.comm.struct import ActionResponse
+from hci.comm.struct import ActionResponse, Progress
 
 class BackupApi:
     def __init__(self):
@@ -105,11 +104,6 @@ class BackupApi:
         log.info(f'Step 4: execute backup prepare, jod id: {job_id}.')
         response = ActionResponse()
         output_result_file(req_id, response.dict(by_alias=True))
-        log_detail = LogDetail(logInfo="plugin_execute_prerequisit_task_success_label",
-                                logLevel=DBLogLevel.INFO.value)
-        sub_dict = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, progress=100, logDetail=[log_detail],
-                                 taskStatus=SubJobStatusEnum.COMPLETED.value)
-        report_job_details(req_id, sub_dict)
         log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
 
     @exter_attack
@@ -124,7 +118,7 @@ class BackupApi:
         """
         log.info(
             f'Start execute backup_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}.')
-        progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=100,
+        progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=Progress.PROGRESS_THIRTY,
                                  taskStatus=SubJobStatusEnum.COMPLETED.value)
         output_result_file(req_id, progress.dict(by_alias=True))
 
@@ -157,89 +151,112 @@ class BackupApi:
         vm_id = scp_info.get_backup_vmid()
         if vm_id is None:
             log.error(f"vm_id is None, please check the input param.")
-            return False
-        vm_backup_resource = {}
+            return ExecuteResultEnum.INTERNAL_ERROR
 
+        token = scp_client.get_auth_token()
+        if token is None:
+            log.error("backup failed to retrieve authentication token.")
+            return ExecuteResultEnum.INTERNAL_ERROR
+
+        backup_resource = {}
+        backup_result = True
+        backup_size = 0
         # enable cbt
-        if scp_client.query_cbt_status(vm_id) is False:
-            if scp_client.update_cbt(vm_id, "enable") is False:
+        if scp_client.query_cbt_status(vm_id, token) is False:
+            if scp_client.update_cbt(vm_id, "enable", token) is False:
                 log.error(f"Failed to open CBT for VM {vm_id}.")
-                return False
+                return ExecuteResultEnum.INTERNAL_ERROR
         log.info(f"CBT opened successfully for VM {vm_id}.")
 
         # create snapshot
-        disk_size_list = []
-        with SnapshotContext(scp_client, vm_id) as snap_id:
+        disk_size_list = None
+        with SnapshotContext(scp_client, vm_id, token) as snap_id:
             disk_list = scp_info.get_disk_list()
             if scp_info.is_all_disk == "False":        
                 for disk_id in disk_list:
-                    disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
+                    disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id, token)
                     disk_size_list.append((disk_id, disk_size))
-            else:
-                disk_size_list = None
 
             # get changed areas for vm
-            cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, last_checkpoint_id=scp_info.get_vm_checkpoint())
+            last_checkpoint_id=scp_info.get_vm_checkpoint()
+            cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, last_checkpoint_id, token)
             if cbt_dict is None:
                 log.error(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}.")
-                return False
+                return ExecuteResultEnum.INTERNAL_ERROR
             log.info(f"Changed areas for VM {vm_id} with snapshot {snap_id}: {cbt_dict}")
 
             # generate backup resource info
-            vm_backup_resource["vm_id"] = vm_id
-            vm_backup_resource["snap_id"] = snap_id
-            vm_backup_resource["changed_areas"] = cbt_dict
-            vm_backup_resource["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id)
-            vm_backup_resource["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
-            vm_backup_resource["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
-            vm_backup_resource["request_id"] = req_id
-            vm_backup_resource["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+            backup_resource["vm_id"] = vm_id
+            backup_resource["snap_id"] = snap_id
+            backup_resource["changed_areas"] = cbt_dict
+            backup_resource["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id, token)
+            backup_resource["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id, token)
+            backup_resource["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id, token)
+            backup_resource["request_id"] = req_id
+            backup_resource["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id, token)
+            backup_resource['cbt_file'] = {}
+            backup_resource['copy_path'] = {}
+            backup_resource['size_byte'] = {}
 
             # according to backup resource，generate cbt csv & raw disk copy path
-            for disk_id, vm_changed_areas in vm_backup_resource['changed_areas'].items():
-                changed_areas_path = os.path.join(scp_info.meta_path, f"{req_id}_cbt_{snap_id}_{vm_id}_{disk_id}.csv")
-                backup_copy_path = os.path.join(scp_info.data_path, f"{req_id}_disk_{snap_id}_{vm_id}_{disk_id}.raw")
-                with open(changed_areas_path, 'w', newline='') as csvfile:
-                    fieldnames = ['start', 'length']
-                    writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-                    for item in vm_changed_areas:
-                        writer.writerow(item)
-                size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
-                with open(backup_copy_path, "wb") as f:
-                    f.truncate(size_byte)
-                vm_backup_resource['cbt_file'][disk_id] = changed_areas_path
-                vm_backup_resource['copy_path'][disk_id] = backup_copy_path
-                vm_backup_resource['size_byte'][disk_id] = size_byte
+            log.info(f"data repo: {scp_info.data_path}, cach repo: {scp_info.cache_path}, meta repo: {scp_info.meta_path}")
+
+            for disk_id, vm_changed_areas in backup_resource['changed_areas'].items():
+                changed_areas_path = os.path.join(scp_info.cache_path, f"{vm_id}_{disk_id}.csv")
+                backup_copy_path = os.path.join(scp_info.data_path, f"{vm_id}_{disk_id}.raw")
+                try:
+                    with open(changed_areas_path, 'w', newline='') as csvfile:
+                        fieldnames = ['start', 'length']
+                        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                        for item in vm_changed_areas:
+                            writer.writerow(item)
+                    size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id, token) * 1024 * 1024 * 1024
+                    with open(backup_copy_path, "wb") as f:
+                        f.truncate(size_byte)
+                    backup_resource['cbt_file'][disk_id] = changed_areas_path
+                    backup_resource['copy_path'][disk_id] = backup_copy_path
+                    backup_resource['size_byte'][disk_id] = size_byte
+                except Exception as ex:
+                    log.error(f"Error details: {ex}")
+                    return ExecuteResultEnum.INTERNAL_ERROR
 
             # according to backup_resource generate scp backup_resource and execute backup for disk
-            with BackupResourceContext(scp_client, vm_backup_resource['vm_id'], "BACKUP") as ca_cert:
-                vm_backup_resource['ca_cert'] = ca_cert
-                vm_result = True
-                for disk_id, cbt_file in vm_backup_resource['cbt_file'].items():
-                    if vm_result is False:
-                        log.error(f"Skipping backup for VM {vm_backup_resource['vm_id']} disk {disk_id} due to previous failure.")
-                        os.remove(vm_backup_resource['copy_path'][disk_id])
-                        os.remove(cbt_file)
-                        continue
-                    disk_result = scp_client.execute_backup(vm_backup_resource, disk_id, cbt_file, vm_backup_resource['copy_path'][disk_id])
+            with BackupResourceContext(scp_client, backup_resource['vm_id'], "BACKUP") as ca_cert:
+                backup_resource['ca_cert'] = ca_cert
+                for disk_id, cbt_file in backup_resource['cbt_file'].items():
+                    if backup_result is False:
+                        log.error(f"Skipping backup for VM {backup_resource['vm_id']} disk {disk_id} due to previous failure.")
+                        os.remove(backup_resource['copy_path'][disk_id])
+                        break
+                    disk_result = scp_client.execute_backup(backup_resource, disk_id, backup_resource['copy_path'][disk_id], cbt_file)
+                    log.info(f"Backup completed 1 for VM {backup_resource['vm_id']} disk {disk_id}.")
                     if disk_result is False:
-                        vm_result = False
-                        log.error(f"Failed to backup VM {vm_backup_resource['vm_id']} disk {disk_id}.")
-                        continue
-                    log.info(f"Backup completed for VM {vm_backup_resource['vm_id']} disk {disk_id}.")
+                        backup_result = False
+                        log.error(f"Failed to backup VM {backup_resource['vm_id']} disk {disk_id}.")
+                        break
+                    backup_size += backup_resource['size_byte'][disk_id]
+                    log.info(f"Backup completed 2 for VM {backup_resource['vm_id']} disk {disk_id}.")
 
         #scp_client.update_cbt(vm_id, "disable")
-
-        if vm_result == False:
+        if backup_result == False:
             log.error(f"Backup failed for VM.")
-            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.ERROR,
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
                                                     message=f"Backup failed for VM.").dict(by_alias=True))
+            return ExecuteResultEnum.INTERNAL_ERROR
         else:
             log.info(f"Backup completed for VM.")
             copy_info_path = os.path.join(scp_info.cache_path, f"copy_info_{job_id}")
-            output_execution_result(copy_info_path, vm_backup_resource)
-            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS,
-                                                    message=f"Backup completed successfully.").dict(by_alias=True))
+            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_SUCCESS,
+                                   logInfoParam=[sub_job_id], logLevel=DBLogLevel.INFO)
+            progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_job_id,
+                                          progress=Progress.PROGRESS_FORTY,
+                                          logDetail=[log_detail],
+                                          dataSize=backup_size,
+                                          taskStatus=SubJobStatusEnum.COMPLETED.value)
+            report_job_details(req_id, progress_info)
+            output_execution_result(copy_info_path, backup_resource)
+            output_result_file(req_id, progress_info.dict(by_alias=True))
+            return ExecuteResultEnum.SUCCESS
 
     @exter_attack
     def backup_post_job(req_id, job_id, sub_job_id, std_in):
@@ -256,7 +273,7 @@ class BackupApi:
     @exter_attack
     def backup_post_job_progress(req_id, job_id, sub_id, std_in):
         progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=SubJobStatusEnum.COMPLETED.value,
-                                      logDetail=[], progress=100,
+                                      logDetail=[], progress=Progress.PROGRESS_THIRTY,
                                       dataSize=0, speed=0, extendInfo=None)
         output_result_file(req_id, progress_info.dict(by_alias=True))
         return ExecuteResultEnum.SUCCESS
@@ -319,7 +336,7 @@ class BackupApi:
             return False
         report_job_details(req_id, SubJobDetails(taskId=job_id,
                                                  subTaskId=sub_job_id,
-                                                 progress=0,
+                                                 progress=100,
                                                  logDetail=[],
                                                  taskStatus=SubJobStatusEnum.ABORTED.value))
         log.info(f"Succeed to abort backup job, job id: {job_id}.")

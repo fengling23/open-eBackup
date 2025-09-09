@@ -6,7 +6,7 @@ class SCP_AuthType(IntEnum):
     AKSK = 12
 
 class SCP_RetryTimes(IntEnum):
-    Value = 5
+    Value = 10
 
 class HCISubType:
     """
@@ -33,3 +33,11 @@ class ActionResponse(BaseModel):
     body_err: int = Field(None, description="错误码", alias='bodyErr')
     message: str = Field(default='', description="错误信息")
     body_err_params: list = Field(None, description="错误码具体参数", alias="bodyErrParams")
+
+class Progress:
+    """
+    进度上报常量，按照前置、备份中、后置三个阶段上报，规定可上报进度分别为30/40/30
+    """
+    PROGRESS_THIRTY = 30
+    PROGRESS_FORTY = 40
+    PROGRESS_ZERO = 0

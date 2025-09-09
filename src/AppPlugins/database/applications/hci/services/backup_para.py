@@ -69,7 +69,7 @@ class BackupPara:
                 return az.get("name", None)
 
     def get_mount_path(self, repo_type):
-        repositories_json = self.job_param.get("repositories", [])
+        repositories_json = self.job_body.get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
@@ -89,7 +89,7 @@ class BackupPara:
         return self.job_body.get("protectObject", {}).get("id", None)
 
     def get_vm_checkpoint(self):
-        return self.job_body.get("protectEnv", {}).get("extendInfo", {}).get("vm_checkpoint", None)
+        return self.job_body.get("protectObject", {}).get("extendInfo", {}).get("vm_checkpoint", 0)
 
     def get_backup_type(self):
         return self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)

@@ -57,7 +57,7 @@ class ListResRespApi:
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
-            status = 1 if vm_dict.get("status", None) == "running" else 2
+            status = 1 if vm_dict.get("status", None) in ("running", "agentless_backup") else 2
             details = f'{{"ip":"{ip}","osType":"{os_type}","osVersion":"{os_name}","remark":"","status":"{status}"}}'
             result_object = {
                                 "extendInfo":{
