@@ -41,7 +41,7 @@ class BackupPara:
             self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
             self._backup_type = self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
-            self._sub_type = self._body_param.get("job", {}).get("protectEnv", {}).get("subType", HCISubType.SUBTYPE_HCI)
+            self._sub_type = self._body_param.get("job", {}).get("protectObject", {}).get("subType", HCISubType.SUBTYPE_HCI)
             self._auth.id = pid
             self.set_auth_info()
         except ErrCodeException as e:
