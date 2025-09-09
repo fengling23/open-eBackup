@@ -1,10 +1,10 @@
 import json
-from hci.services.resource import ResourceSCP
+from hci.services.resource_para import ResourcePara
 from common.const import ExecuteResultEnum
 
 
 class ListResRespApi:
-    def build_hostpool_resp(az_list:list, scp_info:ResourceSCP, type:str, subtype:str, total):
+    def build_hostpool_resp(az_list:list, scp_info:ResourcePara, type:str, subtype:str, total):
         resource_list = list()
         for az_dict in az_list:
             result_object = {
@@ -25,7 +25,7 @@ class ListResRespApi:
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
     
-    def build_host_resp(az_list:list, host_list:list, scp_info:ResourceSCP, type:str, subtype:str, total):
+    def build_host_resp(az_list:list, host_list:list, scp_info:ResourcePara, type:str, subtype:str, total):
         resource_list = list()
         for host_dict in host_list:
             cpu_type = host_dict.get("cpu", {}).get("type", "")
@@ -51,7 +51,7 @@ class ListResRespApi:
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
 
-    def build_vm_resp(vm_list:list, scp_info:ResourceSCP, type:str, subtype:str, total):
+    def build_vm_resp(vm_list:list, scp_info:ResourcePara, type:str, subtype:str, total):
         resource_list = list()
         for vm_dict in vm_list:
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
@@ -78,7 +78,7 @@ class ListResRespApi:
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
 
-    def build_vminfo_resp(vm_info, scp_info:ResourceSCP, type:str, subtype:str):
+    def build_vminfo_resp(vm_info, scp_info:ResourcePara, type:str, subtype:str):
         resource_list = list()
         storage_id = vm_info.get("storage_location", "None")
         disk_list = vm_info.get("disks", [])
