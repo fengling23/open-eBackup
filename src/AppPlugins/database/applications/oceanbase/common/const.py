@@ -255,6 +255,7 @@ class OceanBaseSupportVersion(str, Enum):
     """
     VERSION_3_1_2 = "3.1.2" 没有安装包，暂时不支持
     """
+    VERSION_3_1_5 = "3.1.5"
     VERSION_3_2_4 = "3.2.4"
     VERSION_3_2_3 = "3.2.3"
     VERSION_3_2_2 = "3.2.2"
