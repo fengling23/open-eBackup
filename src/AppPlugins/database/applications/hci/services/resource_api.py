@@ -69,13 +69,8 @@ class SCPResourceAPI:
         scp_info = ResourcePara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
-        token = scp_client.get_auth_token()
-        if token is None:
-            log.error("backup failed to retrieve authentication token.")
-            return False
-
         try:
-            cluster_response = scp_client.do_query_cluster(token)
+            cluster_response = scp_client.do_query_cluster()
             if cluster_response is None:
                 result = ActionResult(code=ExecuteResultEnum.INTERNAL_ERROR,
                                       body_err=ErrorCode.AUTH_FAILED,

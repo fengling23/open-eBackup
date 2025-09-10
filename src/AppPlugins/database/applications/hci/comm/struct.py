@@ -27,6 +27,7 @@ class ScpAuthentication(BaseModel):
     endpoint: str = Field(None, description='endpoint')
     port: int = Field(0, description='port')
     id: str = Field(None, description='pid')
+    token: str = Field(None, description='token')
 
 class ActionResponse(BaseModel):
     code: int = Field(default=0, description="执行结果")
@@ -41,3 +42,6 @@ class Progress:
     PROGRESS_THIRTY = 30
     PROGRESS_FORTY = 40
     PROGRESS_ZERO = 0
+
+class ScpHttpErro:
+    HTTP_UNAUTH = 401

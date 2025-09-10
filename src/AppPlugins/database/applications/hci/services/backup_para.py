@@ -52,7 +52,13 @@ class BackupPara:
         return self._auth
 
     def is_all_disk(self):
-        return self.job_body.get("extendInfo", {}).get("all_disk", [])
+        return self.job_body.get("extendInfo", {}).get("all_disk", None)
+
+    def is_full_backup(self):
+        return self._backup_type == BackupTypeEnum.FULL_BACKUP
+    
+    def is_incr_backup(self):
+        return self._backup_type == BackupTypeEnum.INCRE_BACKUP
 
     def get_disk_list(self):
         return self.job_body.get("extendInfo", {}).get("disk_info", [])
@@ -88,8 +94,8 @@ class BackupPara:
     def get_backup_vmid(self):
         return self.job_body.get("protectObject", {}).get("id", None)
 
-    def get_vm_checkpoint(self):
-        return self.job_body.get("protectObject", {}).get("extendInfo", {}).get("vm_checkpoint", 0)
+    def get_presnap_change_id(self):
+        return self.job_body.get("protectObject", {}).get("extendInfo", {}).get("preSnapshotChgId", 0)
 
     def get_backup_type(self):
         return self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)

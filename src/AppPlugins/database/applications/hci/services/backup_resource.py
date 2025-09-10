@@ -11,7 +11,7 @@ class BackupResourceContext(object):
     """
     backup Resource,
     """
-    def __init__(self, client:SCPAPIClient, server_id: str, resource_type: str = 'BACKUP') -> None:
+    def __init__(self, client: SCPAPIClient, server_id: str, resource_type: str = 'BACKUP') -> None:
         self._client = client
         self._server_id = server_id
         self._resource_type = resource_type
@@ -47,49 +47,35 @@ class BackupResourceContext(object):
             return self._ca_cert
         except Exception as e:
             log.error(f"Failed to create backup resource: {e}")
-            # 发生异常时尝试清理
-            self.__exit__(type(e), e, None)
             raise
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         # delete backup resource
-        if self._monitor:
+        if self._monitor is not None:
             log.info("stop backup resource monitor when context exit")
             self._monitor_running = False
             self._monitor.join(timeout=30.0)
             if self._monitor.is_alive():
                 log.warning(f"{self._backupresource_id}-{self._server_id} Monitor thread did not terminate within timeout")
-        if self._backupresource_id:
-            try:
-                self._client.delete_backup_resource(self._backupresource_id)
-                log.info(f"delete backup resource {self._backupresource_id}")
-            except Exception as e:
-                log.error(f"Failed to delete backup resource: {e}")
-        return False  # Do not suppress exceptions    
+        if self._backupresource_id is not None:
+            self._client.delete_backup_resource(self._backupresource_id)
+        return False
 
 class SnapshotContext(object):
     """
     snapshot resource context
     """
-    def __init__(self, client:SCPAPIClient, server_id: str, token) -> None:
+    def __init__(self, client:SCPAPIClient, server_id: str) -> None:
         self._client = client
         self._server_id = server_id
         self._snap_id = None
-        self._token = token
 
     def __enter__(self):
         snap_name = time.strftime("%Y-%m-%d %H-%M-%S", time.localtime())
-        self._snap_id = self._client.create_snapshot_for_vm(
-            self._server_id,
-            f"Revault-backup-{snap_name}",
-            f"Revault-backup",
-            self._token)
-        log.info(f"create snapshot {self._snap_id}")
+        self._snap_id = self._client.create_snapshot_for_vm(self._server_id, f"Revault-backup-{snap_name}", f"Revault-backup")
         return self._snap_id
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if self._snap_id:
-            result = self._client.delete_snapshot(self._server_id, self._snap_id)
-        
-            log.info(f"delete snapshot {self._snap_id} {result}")
-
+        if self._snap_id is not None:
+            self._client.delete_snapshot(self._server_id, self._snap_id)
+        return False
