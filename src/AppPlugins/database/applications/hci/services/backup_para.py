@@ -37,7 +37,6 @@ class BackupPara:
                 raise Exception(f"Failed to parse job param file is none")
 
             self.cache_path = self.get_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
-            self.log_path = self.get_mount_path(RepositoryDataTypeEnum.LOG_REPOSITORY.value)
             self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
             self._backup_type = self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
@@ -93,9 +92,6 @@ class BackupPara:
 
     def get_backup_vmid(self):
         return self.job_body.get("protectObject", {}).get("id", None)
-
-    def get_presnap_change_id(self):
-        return self.job_body.get("protectObject", {}).get("extendInfo", {}).get("preSnapshotChgId", 0)
 
     def get_backup_type(self):
         return self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)

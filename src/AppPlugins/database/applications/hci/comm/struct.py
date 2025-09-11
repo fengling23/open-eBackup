@@ -42,6 +42,11 @@ class Progress:
     PROGRESS_THIRTY = 30
     PROGRESS_FORTY = 40
     PROGRESS_ZERO = 0
+    PROGRESS_HUNDRED = 100
 
 class ScpHttpErro:
     HTTP_UNAUTH = 401
+
+class BackupErrCode:
+    BACKUP_SUCCESS = 0
+    BACKUP_FAILED  = 1

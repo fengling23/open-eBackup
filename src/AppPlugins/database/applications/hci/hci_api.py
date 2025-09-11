@@ -35,6 +35,7 @@ fun = {
     'BackupPrerequisiteProgress': BackupApi.backup_prerequisite_progress,
     'BackupGenSubJob': BackupApi.backup_gen_sub_job,
     'Backup': BackupApi.backup,
+    "BackupProgress": BackupApi.query_backup_progress,
     "BackupPostJob": BackupApi.backup_post_job,
     'BackupPostJobProgress': BackupApi.backup_post_job_progress,
     "QueryBackupCopy": BackupApi.query_backup_copy,

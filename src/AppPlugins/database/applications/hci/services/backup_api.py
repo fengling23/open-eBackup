@@ -4,6 +4,7 @@ import os
 import json
 import pathlib
 import psutil
+from collections import Counter
 from pydantic import BaseModel, Field
 from requests.exceptions import HTTPError
 from urllib3.exceptions import MaxRetryError
@@ -21,7 +22,7 @@ from hci.services.backup_para import BackupPara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
 from hci.comm.utils import read_param_file
-from hci.comm.struct import ActionResponse, Progress
+from hci.comm.struct import ActionResponse, Progress, BackupErrCode
 
 class BackupApi:
     def __init__(self):
@@ -144,23 +145,122 @@ class BackupApi:
         sys.exit(0)
 
     @exter_attack
+    def get_file_json_info(copy_info_file):
+        try:
+            with open(copy_info_file, 'r') as file:
+                data = json.load(file)
+                return data
+        except FileNotFoundError:
+            log.info(f"not found '{copy_info_file}'")
+            return None
+        except json.JSONDecodeError:
+            log.info(f"json format error")
+            return None
+        except Exception as e:
+            log.info(f"failed parse file {str(e)}")
+            return None
+
+    def update_backup_progress(task_status, task_datasize, task_errcode, progress_path):
+        progress_dict = {}
+        progress_dict["status"] = task_status
+        progress_dict["size_mb"] = task_datasize / 1024
+        progress_dict["error_code"] = task_errcode
+        exec_overwrite_file(os.path.join(progress_path, "BackupProgress"), progress_dict)
+
+    @exter_attack
+    def is_backup_content_equal(copy_info_path, cur_disk_ids:list):
+        copy_info_last = BackupApi.get_file_json_info(copy_info_path)
+        last_disk_num = copy_info_last.get("disk_num", 0)
+        if last_disk_num == 0:
+            return False
+        last_disk_ids = copy_info_last.get("disks_id", [])
+        if len(last_disk_ids) == 0:
+            return False
+        if len(cur_disk_ids) != last_disk_num or Counter(cur_disk_ids) != Counter(last_disk_ids):
+            return False
+        else:
+            return True
+
+    @exter_attack
+    def query_backup_progress(req_id, job_id, sub_job_id, std_in):
+        """
+        查询备份进度
+        :return: boolean,True代表备份成功,False代表备份失败
+        """
+        backup_info = BackupPara(req_id, job_id, sub_job_id)
+        progress_file = os.path.join(backup_info.cache_path, "BackupProgress")
+        try:
+            progress_info = BackupApi.get_file_json_info(progress_file)
+        except Exception as ex:
+            log.error(f"Failed to read progress json file, job id: {job_id}. Exception info: {ex}.")
+            return False
+        log.info(f"Progress info: {progress_info}, job id: {job_id}.")
+        if progress_info is None:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=SubJobStatusEnum.INITIALIZING.value,
+                                   progress=Progress.PROGRESS_ZERO, logDetail=[log_detail], dataSize=0)
+            output_result_file(req_id, output.dict(by_alias=True))
+            return False
+
+        status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
+        data_size = progress_info.get("data_size", 0)
+        if status == SubJobStatusEnum.COMPLETED.value:
+            progress = Progress.PROGRESS_HUNDRED
+        else:
+            progress = Progress.PROGRESS_FORTY
+        progress_record = os.path.realpath(os.path.join(backup_info.cache_path, "BackupStart"))
+        if status == SubJobStatusEnum.FAILED.value:
+            error_code = progress_info.get("error_code", BackupErrCode.BACKUP_FAILED)
+            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED, logInfoParam=[sub_job_id],
+                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, logDetail=[log_detail])
+        elif not os.path.exists(progress_record):
+            pathlib.Path(progress_record).touch()
+            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_START_COPY, logInfoParam=[sub_job_id],
+                                   logLevel=DBLogLevel.INFO.value)
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, logDetail=[log_detail], dataSize=data_size)
+        else:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, dataSize=data_size)
+        output_result_file(req_id, output.dict(by_alias=True))
+        log.info(f"SubJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
+        return True
+
+    @exter_attack
     def backup(req_id, job_id, sub_job_id, std_in):
         backup_info = BackupPara(req_id, job_id, sub_job_id)
         auth_info = backup_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
         copy_info = {}
         backup_size = 0
+        change_id = 0
+        BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
         try:
             vm_id = backup_info.get_backup_vmid()
             if vm_id is None:
                 raise Exception(f"vm_id is None, please check the input param.")
-            copy_info_path = os.path.join(backup_info.data_path, f"copy_info_{vm_id}")
+            copy_info_path = os.path.join(backup_info.meta_path, f"copy_info_{vm_id}")
             if backup_info.is_full_backup():
-                last_chg_id = 0
+                change_id = 0
             elif backup_info.is_incr_backup():
-                raise Exception(f"not support incr backup {vm_id}.")
-                #last_back_info = 
-                #last_chg_id = backup_info.get_presnap_change_id()
+                cur_disk_ids = []
+                if backup_info.is_all_disk == "False":
+                    cur_disk_ids = backup_info.get_disk_list()
+                else:
+                    cur_vm_info = scp_client.list_vm_info(vm_id)
+                    cur_disk_list = cur_vm_info.get("disks", [])
+                    for disk in cur_disk_list:
+                        disk_id = disk.get("id")
+                        if disk_id is not None:
+                            cur_disk_ids.append(disk_id)
+                # disk num changed, changed 2 full backup
+                if BackupApi.is_backup_content_equal(copy_info_path, cur_disk_ids) is False:
+                    change_id = 0
+                else:
+                    change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
+                    if not change_id:
+                        raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
 
             # enable cbt
             if scp_client.query_cbt_status(vm_id) is False:
@@ -171,29 +271,41 @@ class BackupApi:
             # create snapshot
             disk_size_list = None
             with SnapshotContext(scp_client, vm_id) as snap_id:
-                disk_list = backup_info.get_disk_list()
                 if backup_info.is_all_disk == "False":
+                    disk_list = backup_info.get_disk_list()
                     for disk_id in disk_list:
                         disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
                         disk_size_list.append((disk_id, disk_size))
 
                 # get changed areas for vm
-                cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, last_chg_id)
-                if cbt_dict is None:
-                    raise Exception(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}.")
-                log.info(f"cbt success for VM {vm_id} with snapshot {snap_id}: {cbt_dict}")
+                cur_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
+                if cur_cbt_dict is None:
+                    raise Exception(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}, last change id {change_id}")
+                log.info(f"cbt success for VM {vm_id} with snapshot {snap_id}: {cur_cbt_dict}")
+
+                # save full cbt for restore vm
+                full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
+                if full_cbt_dict is None:
+                    raise Exception(f"Failed to retrieve full changed areas for VM {vm_id}, snapshot {snap_id}.")
+                for disk_id, vm_changed_areas in full_cbt_dict.items():
+                    full_changed_areas_path = os.path.join(backup_info.meta_path, f"restore_{vm_id}_{disk_id}.csv")
+                    with open(full_changed_areas_path, 'w', newline='') as csvfile:
+                        fieldnames = ['start', 'length']
+                        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                        for item in vm_changed_areas:
+                            writer.writerow(item)
 
                 # generate backup resource info
                 copy_info["vm_id"] = vm_id
                 copy_info["snap_id"] = snap_id
-                copy_info["changed_areas"] = cbt_dict
+                copy_info["changed_areas"] = cur_cbt_dict
                 copy_info["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id)
                 copy_info["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
                 copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
                 copy_info["request_id"] = req_id
                 copy_info["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
-                copy_info['disk_num'] = len(cbt_dict)
-                copy_info['disks_id'] = list(cbt_dict.keys())
+                copy_info['disk_num'] = len(cur_cbt_dict)
+                copy_info['disks_id'] = list(cur_cbt_dict.keys())
                 copy_info['cbt_file'] = {}
                 copy_info['copy_path'] = {}
                 copy_info['size_byte'] = {}
@@ -209,6 +321,8 @@ class BackupApi:
                         for item in vm_changed_areas:
                             writer.writerow(item)
                     size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
+                    if change_id == 0 and os.access(backup_copy_path, os.F_OK):
+                        os.remove(backup_copy_path)
                     with open(backup_copy_path, "wb") as f:
                         f.truncate(size_byte)
                     copy_info['cbt_file'][disk_id] = changed_areas_path
@@ -224,30 +338,14 @@ class BackupApi:
                             raise Exception(f"Failed to backup VM {copy_info['vm_id']} disk {disk_id}.")
                         backup_size += copy_info['size_byte'][disk_id]
                         log.info(f"Backup completed for VM {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
-
+                        BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             #scp_client.update_cbt(vm_id, "disable")
-            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_SUCCESS,
-                                   logInfoParam=[sub_job_id], logLevel=DBLogLevel.INFO)
-            progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_job_id,
-                                        progress=Progress.PROGRESS_FORTY,
-                                        logDetail=[log_detail],
-                                        dataSize = (backup_size / 1024),
-                                        taskStatus=SubJobStatusEnum.COMPLETED.value,
-                                        extend_info = copy_info)
-            report_job_details(req_id, progress_info)
+            BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)
-            output_result_file(req_id, progress_info.dict(by_alias=True))
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.error(f"Error details: {ex}")
-            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED,
-                                   logInfoParam=[sub_job_id], logLevel=DBLogLevel.ERROR)
-            report_job_details(req_id,
-                               SubJobDetails(taskId=job_id,
-                                             subTaskId=sub_job_id,
-                                             progress=0,
-                                             logDetail=[log_detail],
-                                             taskStatus=SubJobStatusEnum.FAILED.value))
+            BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_FAILED, backup_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 
     @exter_attack
