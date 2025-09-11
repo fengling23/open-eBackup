@@ -43,7 +43,7 @@ import java.util.List;
 @Slf4j
 public class HciFlrProvider extends AbstractVmFileLevelRestoreProvider implements RestoreProvider {
     private static final List<String> SUPPORTED_SUB_TYPE = ImmutableList.of(
-            ResourceSubTypeEnum.CNWARE_VM.getType()
+            ResourceSubTypeEnum.HCI_VM.getType()
     );
 
     /**
