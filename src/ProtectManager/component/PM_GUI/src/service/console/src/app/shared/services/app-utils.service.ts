@@ -1155,7 +1155,7 @@ export class AppUtilsService {
           hide: !includes(items, ApplicationType.HCI),
           label: this.i18n.get('common_hci_label'),
           prefix: 'H',
-          color: '#EA1E28',
+          color: '#A7CA70',
           protected_count: 0,
           count: 0,
           // 保护对应的URL
