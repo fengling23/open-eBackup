@@ -547,7 +547,6 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             resource_id = response.json().get("data", {}).get("resource_id", None)
             task_id = response.json().get("data", {}).get("task_id", None)
-
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
@@ -595,6 +594,18 @@ class SCPAPIClient:
                     return False
                 response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", None)
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f"delete resource {resource_id} successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed delete resource {resource_id} . Status: {status}")
+                    return None, None
+                else:
+                    log.info(f"delete resource {resource_id} . Progress: {progress}%")
+                    time.sleep(5)
             log.info(f"Backup resource {resource_id} deleted successfully.")
             return True
         except requests.exceptions.RequestException as e:

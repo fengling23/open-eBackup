@@ -240,11 +240,13 @@ class BackupApi:
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.error(f"Error details: {ex}")
+            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED,
+                                   logInfoParam=[sub_job_id], logLevel=DBLogLevel.ERROR)
             report_job_details(req_id,
                                SubJobDetails(taskId=job_id,
                                              subTaskId=sub_job_id,
                                              progress=0,
-                                             logDetail=[],
+                                             logDetail=[log_detail],
                                              taskStatus=SubJobStatusEnum.FAILED.value))
             return ExecuteResultEnum.INTERNAL_ERROR
 
