@@ -159,10 +159,6 @@ export const RESOURCE_CATALOGS = [
         show: true
       },
       {
-        catalogName: DataMap.Resource_Type.cNwareVm.value,
-        show: true
-      },
-      {
         catalogName: DataMap.Resource_Type.fusionOne.value,
         show: true
       },

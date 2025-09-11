@@ -200,7 +200,7 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
             hidden: false,
             hiddenFn: (node: any) => {
               return !includes(
-                [DataMap.Resource_Type.HCIVm.value],
+                [DataMap.Resource_Type.HCI.value],
                 node.subType
               );
             },
@@ -256,6 +256,10 @@ export class VirtualizationBaseComponent implements OnInit, OnDestroy {
             label: this.i18n.get('protection_vm_groups_label'),
             hidden: false,
             hiddenFn: (node: any) => {
+              console.log([DataMap.Resource_Type.cNwareVm.value], node.subType, !includes(
+                [DataMap.Resource_Type.cNware.value],
+                node.subType
+              ));
               return !includes(
                 [DataMap.Resource_Type.cNware.value],
                 node.subType
