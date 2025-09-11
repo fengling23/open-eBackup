@@ -14,7 +14,6 @@ RUN mkdir -p /repo_bak && cp -r /etc/yum.repos.d/ /repo_bak && rm -rf /etc/yum.r
 && echo "gpgcheck=0" >> /etc/yum.repos.d/CentOS-Base.repo \
 && echo "enable=1" >> /etc/yum.repos.d/CentOS-Base.repo \
 && yum clean all && yum makecache \
-
 && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
 && echo 'Asia/Shanghai' > /etc/timezone
 RUN echo "export LC_ALL=en_US.UTF-8 " >>/etc/profile  \

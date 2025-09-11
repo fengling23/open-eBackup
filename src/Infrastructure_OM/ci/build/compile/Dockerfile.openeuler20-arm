@@ -18,7 +18,6 @@ RUN mkdir -p /repo_bak && cp -r /etc/yum.repos.d/ /repo_bak && rm -rf /etc/yum.r
 && echo "gpgcheck=0" >> /etc/yum.repos.d/openEuler-Base.repo \
 && echo "enable=1" >> /etc/yum.repos.d/openEuler-Base.repo \
 && yum clean all && yum makecache \
-
 && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
 && echo 'Asia/Shanghai' > /etc/timezone
 RUN echo "export LC_ALL=en_US.UTF-8 " >>/etc/profile  \
@@ -32,7 +31,6 @@ RUN bash /systemtools/common/install.sh "systemtools"
 COPY /buildtools/common  /buildtools/common
 COPY /buildtools/scripts /buildtools/scripts
 RUN bash /buildtools/common/install.sh \
-
 && rm -rf /buildtools /systemtools \
 && echo "if [ -f /etc/profile ];then" >> /root/.bashrc \
 && echo "source /etc/profile" >>  /root/.bashrc \
