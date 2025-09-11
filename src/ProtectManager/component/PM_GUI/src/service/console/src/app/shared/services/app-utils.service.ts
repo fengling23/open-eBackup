@@ -1155,19 +1155,19 @@ export class AppUtilsService {
           hide: !includes(items, ApplicationType.HCI),
           label: this.i18n.get('common_hci_label'),
           prefix: 'H',
-          color: '#EA1E28',
+          color: '#A7CA70',
           protected_count: 0,
           count: 0,
           // 保护对应的URL
           protectionUrl: RouterUrl.ProtectionVirtualizationHCI,
           // 副本URL
-          copyUrl: RouterUrl.ExploreCopyDataCNware,
+          copyUrl: RouterUrl.ExploreCopyDataHCI,
           // 即时挂载URL
           // livemountUrl: RouterUrl.ExploreLiveMountApplicationCnware,
           // 已废弃
           antiUrl: RouterUrl.ExploreAntiApplicationCnware,
           // 已废弃
-          resType: ResourceType.CNWARE,
+          resType: ResourceType.HCI,
           // 资源集的大类
           resourceSetType: ResourceSetType.HCI,
           // 已废弃。为了不同的部署形态。

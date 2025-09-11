@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   Component,
   OnDestroy,
@@ -201,6 +201,11 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const NAME_CONFIG = {
+      CNware: ResourceType.CNWARE,
+      Nutanix: ResourceType.NUTANIX,
+      HCI: ResourceType.HCI
+    };
     this.isNutanix =
       this.rowCopy?.resource_type === DataMap.Resource_Type.nutanix.value;
     if (this.isNutanix) {
@@ -209,11 +214,14 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         'common_valid_maxlength_label',
         [80]
       );
-      this.networkHelpLabel = this.i18n.get(
-        'protection_cnware_restore_network_help_label',
-        [ResourceType.NUTANIX]
-      );
     }
+    this.networkHelpLabel = this.i18n.get(
+      'protection_cnware_restore_network_help_label',
+      [
+        NAME_CONFIG[this.rowCopy?.resource_type] ??
+          ResourceType[this.rowCopy?.resource_type]
+      ]
+    );
     this.initConfig();
     this.initForm();
     defer(() => this.getOriginalVmDisk());
@@ -224,7 +232,43 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     this.getOriginalPortGroupOptions();
     this.setSearchState();
   }
-
+  getSubType() {
+    if (this.isDiskRestore) {
+      switch (this.rowCopy.resource_type) {
+        case DataMap.Resource_Type.cNware.value:
+          return [
+            DataMap.Resource_Type.cNwareHostPool.value,
+            DataMap.Resource_Type.cNwareCluster.value,
+            DataMap.Resource_Type.cNwareHost.value,
+            DataMap.Resource_Type.cNwareVm.value
+          ];
+        case DataMap.Resource_Type.HCI.value:
+          return [
+            DataMap.Resource_Type.HCIHostPool.value,
+            DataMap.Resource_Type.HCIHost.value,
+            DataMap.Resource_Type.HCIVm.value
+          ];
+        default:
+          return [];
+      }
+    } else {
+      switch (this.rowCopy.resource_type) {
+        case DataMap.Resource_Type.cNware.value:
+          return [
+            DataMap.Resource_Type.cNwareHostPool.value,
+            DataMap.Resource_Type.cNwareCluster.value,
+            DataMap.Resource_Type.cNwareHost.value
+          ];
+        case DataMap.Resource_Type.HCI.value:
+          return [
+            DataMap.Resource_Type.HCIHostPool.value,
+            DataMap.Resource_Type.HCIHost.value
+          ];
+        default:
+          return [];
+      }
+    }
+  }
   // 由于搜索是输入框change触发，防止触发多次搜索。
   setSearchState() {
     this.searchTrigger$
@@ -236,18 +280,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
             pageNo: CommonConsts.PAGE_START,
             pageSize: CommonConsts.PAGE_SIZE_MAX,
             conditions: JSON.stringify({
-              subType: this.isDiskRestore
-                ? [
-                    DataMap.Resource_Type.cNwareHostPool.value,
-                    DataMap.Resource_Type.cNwareCluster.value,
-                    DataMap.Resource_Type.cNwareHost.value,
-                    DataMap.Resource_Type.cNwareVm.value
-                  ]
-                : [
-                    DataMap.Resource_Type.cNwareHostPool.value,
-                    DataMap.Resource_Type.cNwareCluster.value,
-                    DataMap.Resource_Type.cNwareHost.value
-                  ],
+              subType: this.getSubType(),
               name: [['~~'], searchKey]
             })
           });
@@ -263,18 +296,9 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           assign(item, {
             label: item.name,
             contentToggleIcon: this.getResourceIcon(item),
-            children:
-              (this.isDiskRestore &&
-                item.subType === DataMap.Resource_Type.cNwareVm.value) ||
-              item.subType === DataMap.Resource_Type.cNwareHost.value
-                ? null
-                : [],
-            disabled: this.isDiskRestore
-              ? item.subType !== DataMap.Resource_Type.cNwareVm.value
-              : item.subType !== DataMap.Resource_Type.cNwareHost.value,
-            isLeaf: this.isDiskRestore
-              ? item.subType === DataMap.Resource_Type.cNwareVm.value
-              : item.subType === DataMap.Resource_Type.cNwareHost.value,
+            children: this.getIsChildren(item),
+            disabled: this.getIsDisabled(item),
+            isLeaf: this.getIsLeaf(item),
             expanded: false
           });
         });
@@ -575,6 +599,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           this.clearTargetPortGroup();
         }
       }
+      // 原位置
       if (res === RestoreV2LocationType.ORIGIN) {
         this.formGroup.get('targetServer').clearValidators();
         this.formGroup.get('targetCluster').clearValidators();
@@ -598,6 +623,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
             .get('targetServer')
             .setValidators([this.baseUtilService.VALID.required()]);
         }
+
         if (this.isDiskRestore) {
           defer(() =>
             this.getNewTargetDisk(first(this.formGroup.value.targetServer))
@@ -1024,12 +1050,15 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     if (isEmpty(targetServer)) {
       return;
     }
+    const DISK_TYPE_CONFIG = {
+      CNware: DataMap.Resource_Type.cNwareDisk.value,
+      Nutanix: DataMap.Resource_Type.nutanixDisk.value,
+      HCI: DataMap.Resource_Type.HCIDisk.value,
+    }
     this.appUtilsService
       .getResourcesDetails(
         targetServer,
-        this.isNutanix
-          ? DataMap.Resource_Type.nutanixDisk.value
-          : DataMap.Resource_Type.cNwareDisk.value
+        DISK_TYPE_CONFIG[this.rowCopy?.resource_type]
       )
       .subscribe(recordsTemp => {
         this.batchRecoveryDiskTable(recordsTemp);
@@ -1081,15 +1110,18 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   getResourceIcon(node) {
     switch (node.subType) {
       case ResourceType.CNWARE:
+      case ResourceType.HCI:
         return node.linkStatus ===
           DataMap.resource_LinkStatus_Special.normal.value
           ? 'aui-icon-vCenter'
           : 'aui-icon-vCenter-offine';
       case DataMap.Resource_Type.cNwareHostPool.value:
+      case DataMap.Resource_Type.HCIHostPool.value:
         return 'aui-icon-host-pool';
       case DataMap.Resource_Type.cNwareCluster.value:
         return 'aui-icon-cluster';
       case DataMap.Resource_Type.cNwareHost.value:
+      case DataMap.Resource_Type.HCIHost.value:
         return 'aui-icon-host';
       default:
         return 'aui-sla-vm';
@@ -1117,19 +1149,10 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         each(resource, item => {
           assign(item, {
             label: item.name,
-            disabled: this.isDiskRestore
-              ? item.subType !== DataMap.Resource_Type.cNwareVm.value
-              : item.subType !== DataMap.Resource_Type.cNwareHost.value,
+            disabled: this.getIsDisabled(item),
             contentToggleIcon: this.getResourceIcon(item),
-            children:
-              (this.isDiskRestore &&
-                item.subType === DataMap.Resource_Type.cNwareVm.value) ||
-              item.subType === DataMap.Resource_Type.cNwareHost.value
-                ? null
-                : [],
-            isLeaf: this.isDiskRestore
-              ? item.subType === DataMap.Resource_Type.cNwareVm.value
-              : item.subType === DataMap.Resource_Type.cNwareHost.value,
+            children: this.getIsChildren(item),
+            isLeaf: this.getIsLeaf(item),
             expanded: false
           });
           if (event?.agentId) {
@@ -1145,6 +1168,72 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         }
       }
     );
+  }
+  // 获取是否禁用
+  getIsDisabled(item) {
+    if (this.isDiskRestore) {
+      return !includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      );
+    }
+    return !includes(
+      [
+        DataMap.Resource_Type.cNwareHost.value,
+        DataMap.Resource_Type.HCIHost.value
+      ],
+      item.subType
+    );
+  }
+  // 获取子节点
+  getIsChildren(item) {
+    if (
+      this.isDiskRestore &&
+      includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value
+        ],
+        item.subType
+      )
+    ) {
+      return null;
+    }
+    if (
+      includes(
+        [
+          DataMap.Resource_Type.cNwareHost.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      )
+    ) {
+      return null;
+    }
+    return [];
+  }
+  // 获取是否是叶子节点
+  getIsLeaf(item) {
+    if (this.isDiskRestore) {
+      return includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value
+        ],
+        item.subType
+      );
+    } else {
+      return includes(
+        [
+          DataMap.Resource_Type.cNwareHost.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      );
+    }
   }
 
   disableOkBtn() {

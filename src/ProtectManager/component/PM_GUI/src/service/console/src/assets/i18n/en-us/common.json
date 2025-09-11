@@ -1754,7 +1754,7 @@
   "common_cnware_cluster_label": "CNware cluster",
   "common_cnware_host_label": "CNware host",
   "common_cnware_vm_label": "CNware VM",
-  "common_hci_label": "HCI",
+  "common_hci_label": "Sangfor HCI",
   "common_hci_vm_label": "HCI VM",
   "common_status_pause_label": "Paused",
   "common_status_saved_label": "Saved",
