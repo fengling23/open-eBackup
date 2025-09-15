@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.backup.handler.v1;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
@@ -128,8 +129,9 @@ public class BackupTaskCompleteHandler implements TaskCompleteHandler {
     @Override
     public void onTaskCompleteSuccess(TaskCompleteMessageBo taskCompleteMessage) {
         String requestId = taskCompleteMessage.getJobRequestId();
-        log.info("request_id:{}, backup task complete, do backup success", requestId);
+        log.info("request_id:{}, backup task complete, do backup success。taskCompleteMessage:{}", requestId, JSON.toJSONString(taskCompleteMessage));
         RMap<String, String> context = redissonClient.getMap(requestId, StringCodec.INSTANCE);
+        log.info("context:{}", JSON.toJSONString(context));
         String jobId = context.get(ContextConstants.JOB_ID);
         int status = taskCompleteMessage.getJobStatus();
         DmcJobStatus jobStatus = DmcJobStatus.getByStatus(status);

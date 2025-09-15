@@ -12,17 +12,21 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.provider.DefaultResourceProvider;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 /**
  * Hci环境类ResourceProvider
  *
  */
 @Component
+@Slf4j
 public class HciOtherResourceProvider extends DefaultResourceProvider {
     @Override
     public boolean supplyDependency(ProtectedResource resource) {
@@ -31,6 +35,11 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
+        if (Objects.isNull(object)) {
+            log.info("HciOtherResourceProvider applicable object is null");
+            return false;
+        }
+        log.info("HciOtherResourceProvider applicable type:{} ", object.getSubType());
         return ResourceSubTypeEnum.HCI_CLUSTER.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_HOST.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_HOST_POOL.equalsSubType(object.getSubType())
