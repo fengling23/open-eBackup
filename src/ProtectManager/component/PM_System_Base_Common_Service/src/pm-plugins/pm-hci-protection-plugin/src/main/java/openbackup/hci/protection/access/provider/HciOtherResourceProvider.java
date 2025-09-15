@@ -35,7 +35,7 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
-        if(Objects.isNull(object)) {
+        if (Objects.isNull(object)) {
             log.info("HciOtherResourceProvider applicable object is null");
             return false;
         }
@@ -45,4 +45,5 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
                 || ResourceSubTypeEnum.HCI_HOST_POOL.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_DISK.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_STORAGE_POOL.equalsSubType(object.getSubType());
+    }
 }
