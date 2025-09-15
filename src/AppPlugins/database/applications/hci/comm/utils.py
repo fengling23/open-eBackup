@@ -4,10 +4,10 @@ import os
 import binascii
 
 from pydantic.types import UUID4
-
+from common.common_models import Copy
 from common.cleaner import clear
-from common.common import execute_cmd, check_path_legal
-from common.const import ParamConstant, CMDResult, SysData
+from common.common import execute_cmd, check_path_legal, exec_rpc_tool_cmd
+from common.const import ParamConstant, SysData, RpcToolInterface
 from common.util.exec_utils import exec_overwrite_file, exec_mkdir_cmd, exec_write_file_without_x_permission
 from hci.logger import log
 
@@ -147,3 +147,20 @@ def get_task_timeout(timeout: str, default_timeout=SCP_PENDING_TIMEOUT):
         log.exception(f"Parse time error, err is {e}.")
         task_timeout = 0
     return task_timeout if task_timeout > 0 else default_timeout
+
+def report_copy_info_by_rpc_tool(job_id, copy_info:dict, cache_path):
+    input_path = os.path.realpath(os.path.join(cache_path, f"copy_info_in_{job_id}"))
+    output_path = os.path.realpath(os.path.join(cache_path, f"copy_info_out_{job_id}"))
+    params = dict()
+    params["copy"] = copy_info
+    params["jobId"] = job_id
+    try:
+        exec_overwrite_file(input_path, params)
+        if not exec_rpc_tool_cmd(RpcToolInterface.REPORT_COPY_INFO, input_path, output_path):
+            err_msg = "Report backup copy information failed"
+            raise Exception(f"{ParamConstant.BIN_PATH}/rpctool.sh {err_msg}")
+    finally:
+        for tmp_path in (input_path, output_path):
+            if os.path.isfile(tmp_path):
+                log.info("Remove temp copy info file: %s.", tmp_path)
+                os.remove(tmp_path)

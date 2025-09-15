@@ -17,6 +17,8 @@ class HCISubType:
     SUBTYPE_HOST = "HCIHost"
     SUBTYPE_HCI = "HCI"
     SUBTYPE_HOSTPOOL = "HCIHostPool"
+    SUBTYPE_PORTGRP = "PortGroup"
+    SUBTYPE_STORAGEPOOL = "StoragePool"
 
 class ScpAuthentication(BaseModel):
     auth_type: SCP_AuthType
