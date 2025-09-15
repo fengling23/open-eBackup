@@ -74,7 +74,7 @@ public class ProviderManager {
                 return bean;
             }
         }
-        log.debug("Cannot find applicable provider.:{}", JSON.toJSONString(identification));
+        log.debug("Cannot find applicable provider.");
         if (exception != null) {
             throw exception;
         }

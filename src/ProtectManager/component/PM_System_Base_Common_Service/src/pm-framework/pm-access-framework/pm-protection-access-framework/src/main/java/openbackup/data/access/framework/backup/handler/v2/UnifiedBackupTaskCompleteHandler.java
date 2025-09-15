@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.backup.handler.v2;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
@@ -215,6 +216,7 @@ public class UnifiedBackupTaskCompleteHandler extends UnifiedTaskCompleteHandler
         copyInfo.setStorageUnitId(job.getStorageUnitId());
         copyInfo.setStorageUnitStatus(CopyStorageUnitStatus.ONLINE.getValue());
         UuidObject resp;
+        log.info("saveCopy,copyInfo:{}", JSON.toJSONString(copyInfo));
         if (isResumableBackup) {
             resp = copyRestApi.saveCopy(copyInfo, true);
         } else {
