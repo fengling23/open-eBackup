@@ -44,11 +44,14 @@ class ResourcePara:
     def get_resource_type(self):
         return self._body_param.get("condition", {}).get("conditions", {}).get("resourceType", None)
 
-    def get_vm_id(self):
+    def get_uuid(self):
         return self._body_param.get("condition", {}).get("conditions", {}).get("uuid", None)
 
     def get_root_id(self):
         return self._body_param.get("appEnv", {}).get("id", None)
+
+    def get_parent_id(self, index):
+        return self._body_param.get("applications", [])[index].get("parentId", None)
 
     def get_root_name(self):
         return self._body_param.get("appEnv", {}).get("name", None)

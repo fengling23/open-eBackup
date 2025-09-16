@@ -58,10 +58,16 @@ class ListResRespApi:
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
             status = 1 if vm_dict.get("status", None) in ("running", "agentless_backup") else 2
-            details = f'{{"ip":"{ip}","osType":"{os_type}","osVersion":"{os_name}","remark":"","status":"{status}"}}'
+            details_dict = {
+                "ip":ip,
+                "osType":os_type,
+                "osVersion":os_name,
+                "remark":"",
+                "status":status
+            }
             result_object = {
                                 "extendInfo":{
-                                    "details":details,
+                                    "details":json.dumps(details_dict),
                                     "remark":"",
                                     "status": status
                                 },
@@ -121,4 +127,81 @@ class ListResRespApi:
                             }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": len(disk_list), "errorCode": ExecuteResultEnum.SUCCESS}
+        return response_data
+
+    def build_storage_resp(scp_info:ResourcePara, az_list:list, storages_list:list, storages_tag_list:list, type:str, subtype:str):
+        resource_list = list()
+        for storage_info in storages_list:
+            storage_status = 1 if storage_info.get("status", None) == "normal" else 2
+            storage_id = storage_info.get("id", None)
+            storage_name = storage_info.get("name", None)
+            storage_type = storage_info.get("type", None)
+            storage_tag_id = storage_info.get("storage_tag_id", "")
+            
+            for tag_info in storages_tag_list:
+                if tag_info.get("id", None) == storage_tag_id:
+                    tag_name = tag_info.get("name", "")
+                    break
+
+            details_dict = {
+                "capacity": storage_info.get("total_mb", 0),
+                "available": storage_status,
+                "storageSanId": storage_id,
+                "storageSanName": storage_name,
+                "storageType": storage_type,
+                "storageResourceName": scp_info.az_id2name(storage_info.get("az_id", ""), az_list),
+                "type": 0,
+                "useType": 0,
+                "status": storage_status,
+                "storagesTagName": tag_name,
+                "storageTagId":storage_tag_id
+            }
+            result_object = {
+                                "extendInfo":{
+                                    "status": storage_status,
+                                    "details":json.dumps(details_dict)
+                                },
+                                "name":storage_name,
+                                "parentName":scp_info.get_root_name(),
+                                "parentId":scp_info.get_root_id(),
+                                "subType":subtype,
+                                "type":type,
+                                "uuid":storage_id
+                            }
+            resource_list.append(result_object)
+        response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}
+        return response_data
+
+    def build_portgrp_resp(scp_info:ResourcePara, az_id:str, az_list:list, bvswitch_list:list, type:str, subtype:str):
+        resource_list = list()
+        for bvswitch_info in bvswitch_list:
+            phy_if = bvswitch_info.get("phy_if", [])
+            vlan_grp = bvswitch_info.get("vlan_group", [])
+            bvswitch_id = bvswitch_info.get("id", "")
+            bvswitch_name = bvswitch_info.get("name", "")
+            bvswitch_status = 1 if bvswitch_info.get("enable", 1) == 1 else 2
+            details_dict = {
+                "phyIf": phy_if,
+                "vlanGroup": vlan_grp,
+                "bvswitchId": bvswitch_id,
+                "bvswitchName": bvswitch_name,
+                "portNum": len(vlan_grp)
+            }
+
+            extend_info = {
+                "details":json.dumps(details_dict),
+                "status": bvswitch_status
+            }
+
+            result_object = {
+                                "extendInfo": extend_info,
+                                "name":bvswitch_name,
+                                "parentName":scp_info.az_id2name(az_id, az_list),
+                                "parentId":az_id,
+                                "subType":subtype,
+                                "type":type,
+                                "uuid":bvswitch_id
+                            }
+            resource_list.append(result_object)
+        response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data

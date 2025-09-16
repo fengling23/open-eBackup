@@ -21,7 +21,7 @@ from hci.comm.error_code import ErrorCode
 from hci.services.backup_para import BackupPara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
-from hci.comm.utils import read_param_file
+from hci.comm.utils import read_param_file, report_copy_info_by_rpc_tool
 from hci.comm.struct import ActionResponse, Progress, BackupErrCode
 
 class BackupApi:
@@ -202,12 +202,16 @@ class BackupApi:
             return False
 
         status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
+        progress_success = os.path.realpath(os.path.join(backup_info.cache_path, "BackupSuccess"))
         data_size = progress_info.get("data_size", 0)
         if status == SubJobStatusEnum.COMPLETED.value:
             progress = Progress.PROGRESS_HUNDRED
+            if not os.path.exists(progress_success):
+                pathlib.Path(progress_success).touch()
         else:
             progress = Progress.PROGRESS_FORTY
         progress_record = os.path.realpath(os.path.join(backup_info.cache_path, "BackupStart"))
+        
         if status == SubJobStatusEnum.FAILED.value:
             error_code = progress_info.get("error_code", BackupErrCode.BACKUP_FAILED)
             log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED, logInfoParam=[sub_job_id],
@@ -340,8 +344,9 @@ class BackupApi:
                         log.info(f"Backup completed for VM {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             #scp_client.update_cbt(vm_id, "disable")
-            BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)
+            BackupApi.report_copy_info(backup_info)
+            BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.error(f"Error details: {ex}")
@@ -352,13 +357,22 @@ class BackupApi:
     def backup_post_job(req_id, job_id, sub_job_id, std_in):
         log.info(
             f'Step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
-        scp_info = BackupPara(req_id, job_id, sub_job_id)
         try:
+            backup_info = BackupPara(req_id, job_id, sub_job_id)
             output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
             log.info(f"Step 7: execute backup_post_job interface success")
             return ExecuteResultEnum.SUCCESS
         finally:
-            scp_info.clean_auth_info()
+            backup_info.clean_auth_info()
+
+    @exter_attack
+    def report_copy_info(backup_info:BackupPara):
+        vm_id = backup_info.get_backup_vmid()
+        copy_file = os.path.realpath(os.path.join(backup_info.meta_path, f"copy_info_{vm_id}"))
+        copy_info = BackupApi.get_file_json_info(copy_file)
+        log.info(f"copy_info type: {type(copy_info)}")
+        copy_report = backup_info.build_copy_info(copy_info["backup_time"], copy_info)
+        report_copy_info_by_rpc_tool(backup_info.job_id, copy_report, backup_info.cache_path)
 
     @exter_attack
     def backup_post_job_progress(req_id, job_id, sub_id, std_in):

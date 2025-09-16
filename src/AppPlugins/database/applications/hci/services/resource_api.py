@@ -145,43 +145,64 @@ class SCPResourceAPI:
                                                              resource_kind,
                                                              total)
             elif resource_kind == HCISubType.SUBTYPE_DISK:
-                vm_id = scp_info.get_vm_id()
+                vm_id = scp_info.get_uuid()
                 vm_info = scp_client.list_vm_info(vm_id)
                 response_data = ListResRespApi.build_vminfo_resp(vm_info,
                                                                  scp_info,
                                                                  HCISubType.SUBTYPE_HCI,
                                                                  resource_kind)
+            elif resource_kind == HCISubType.SUBTYPE_STORAGEPOOL:
+                storage_info, _ = scp_client.list_all_storage(page_no, page_size)
+                az_list, _ = scp_client.list_all_azs()
+                az_id = scp_info.get_parent_id(0)
+                storage_tag_info = scp_client.list_all_storage_tags(az_id)
+                response_data = ListResRespApi.build_storage_resp(scp_info,
+                                                                  az_list,
+                                                                storage_info,
+                                                                storage_tag_info,
+                                                                HCISubType.SUBTYPE_HCI,
+                                                                resource_kind)
+            elif resource_kind == HCISubType.SUBTYPE_PORTGRP:
+                bvswitch_info, _ = scp_client.list_all_bvswitch(page_no, page_size)
+                az_list, _ = scp_client.list_all_azs()
+                az_id = scp_info.get_parent_id(0)
+                response_data = ListResRespApi.build_portgrp_resp(scp_info, 
+                                                                  az_id,
+                                                                  az_list,
+                                                                  bvswitch_info,
+                                                                  HCISubType.SUBTYPE_HCI,
+                                                                  resource_kind)
             else:
                 log.info("list resource with wrong subtype")
                 body_err_code = ErrorCode.OPERATION_FAILED
                 err_code = ErrorCode.OPERATION_FAILED
                 err_msg = "Action list source type wrong."
                 response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.info(f"Action list_application_resource completed req:{req_id}, response:{response_data}")
+            log.info(f"list_application_resource completed req:{req_id}, response:{response_data}")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action list resource ErrCodeException failed.{err}")
+            log.exception(f"Action list resource ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_msg = "Action list resource HTTPError failed."
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action list resource HTTPError failed.{err}")
+            log.exception(f"Action list resource HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_msg = "Action list resource MaxRetryError failed."
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action list resource MaxRetryError failed.{err}")
+            log.exception(f"Action list resource MaxRetryError failed.{err}")
         except Exception as e:
             body_err_code = ErrorCode.SCP_API_FAILED
             err_code = ErrorCode.SCP_API_FAILED
             err_msg = f"Action list resource unknown error:{e}"
             response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.error(f"Action list resource unknown error:{e}")
+            log.exception(f"Action list resource unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, response_data)
             scp_info.clean_auth_info()

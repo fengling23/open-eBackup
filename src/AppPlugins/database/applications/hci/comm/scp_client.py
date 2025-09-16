@@ -201,11 +201,11 @@ class SCPAPIClient:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
 
-    def list_all_storages(self):
+    def list_all_storage(self, page_no=0, page_size=0):
         """
         Queries the storage information from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/storages"
+        url = f"{self.base_url}/janus/20180725/storages?page_num={page_no}&page_size={page_size}"
         try:
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
@@ -220,6 +220,53 @@ class SCPAPIClient:
                 response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
 
             response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None, 0
+
+    def list_all_storage_tags(self, az_id):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/storages/tags?az_id={az_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return None
+                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()
+            return response.json().get("data", [])
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None
+
+    def list_all_bvswitch(self, page_no=0, page_size=0):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/classic-bvswitches?page_num={page_no}&page_size={page_size}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return None
+                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response.raise_for_status()
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
@@ -606,7 +653,6 @@ class SCPAPIClient:
                 else:
                     log.info(f"delete resource {resource_id} . Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"Backup resource {resource_id} deleted successfully.")
             return True
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to delete backup resource {resource_id}: {e}")
