@@ -1461,6 +1461,9 @@ def get_resource_type(resource_type):
         ResourceSubTypeEnum.CNWARE.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_HOST.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.HCI.value: ResourceSubTypeEnum.HCI_VM.value,
+        ResourceSubTypeEnum.HCI_HOST.value: ResourceSubTypeEnum.HCI_HOST.value,
+        ResourceSubTypeEnum.HCI_HOST_POOL.value: ResourceSubTypeEnum.HCI_HOST_POOL.value,
         ResourceSubTypeEnum.APSARA_STACK_ZONE.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_INSTANCE.value: ResourceSubTypeEnum.APSARA_STACK.value,
@@ -1680,6 +1683,8 @@ def get_misc_mapping():
         ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value: [ResourceSubTypeEnum.OPENSTACK_PROJECT.value],
         ResourceSubTypeEnum.CNWARE_VM.value: [ResourceSubTypeEnum.CNWARE.value, ResourceSubTypeEnum.CNWARE_HOST.value,
                                               ResourceSubTypeEnum.CNWARE_CLUSTER.value],
+        ResourceSubTypeEnum.HCI_VM.value: [ResourceSubTypeEnum.HCI.value, ResourceSubTypeEnum.HCI_HOST.value,
+                                              ResourceSubTypeEnum.HCI_HOST_POOL.value],
         ResourceSubTypeEnum.NUTANIX_VM.value: [ResourceSubTypeEnum.NUTANIX.value,
                                                ResourceSubTypeEnum.NUTANIX_HOST.value,
                                                ResourceSubTypeEnum.NUTANIX_CLUSTER.value],
@@ -2797,6 +2802,7 @@ class BatchProtectionService:
                                      ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
                                      ResourceSubTypeEnum.HYPER_V_VM.value,
                                      ResourceSubTypeEnum.CNWARE_VM.value,
+                                     ResourceSubTypeEnum.HCI_VM.value,
                                      ResourceSubTypeEnum.NUTANIX_VM.value
                                      ]:
                 sync_sub_resource_add(session, resource.dict())

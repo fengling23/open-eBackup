@@ -37,7 +37,7 @@ class AntiRansomwareCopyConstant:
     # 支持防勒索检测的资源类型
     SUPPORT_ANTI_RESOURCE_TYPE_LIST = [
         ResourceSubTypeEnum.FusionCompute.value, ResourceSubTypeEnum.NasFileSystem.value,
-        ResourceSubTypeEnum.NasShare.value, ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.NasShare.value, ResourceSubTypeEnum.CNWARE_VM.value,ResourceSubTypeEnum.HCI_VM.value,
         ResourceSubTypeEnum.NUTANIX_VM.value, ResourceSubTypeEnum.HYPER_V_VM.value,
         ResourceSubTypeEnum.Fileset.value, ResourceSubTypeEnum.VirtualMachine.value,
         ResourceSubTypeEnum.HCSCloudHost.value, ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
