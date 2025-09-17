@@ -80,6 +80,7 @@ def get_restore_auth_operation(restore_req: RestoreRequestSchema):
     summary="内部接口创建恢复",
 )
 def create_restore_internal(restore_req_string_schema: RestoreRequestStringSchema = Body(..., description="恢复请求体")):
+    log.info(f"restore_req_string: {restore_req_string_schema.restore_req_string}")
     restore_req = RestoreRequestSchema.parse_obj(json.loads(restore_req_string_schema.restore_req_string))
     return service.submit_restore_job(restore_req, restore_req_string_schema.user_id)
 

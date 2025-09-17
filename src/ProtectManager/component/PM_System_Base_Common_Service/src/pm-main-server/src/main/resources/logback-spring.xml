@@ -97,6 +97,8 @@
     <logger name="com.huawei.oceanprotect.repository.restapi" level="INFO"/>
     <logger name="com.huawei.oceanprotect.system.base.cluster.remote.original.dorado" level="INFO"/>
     <logger name="openbackup.system.base.sdk.storage.DoradoStorageService" level="INFO"/>
+    <logger name="openbackup.system.base.sdk.alarm.i18n.impl" level="INFO"/>
+
 
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
