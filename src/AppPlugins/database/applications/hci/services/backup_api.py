@@ -262,6 +262,14 @@ class BackupApi:
                     change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
                     if not change_id:
                         raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
+            log.info(f"backup : checkpoint id :{change_id}")
+
+            disk_size_list = None
+            if backup_info.is_all_disk == "False":
+                disk_list = backup_info.get_disk_list()
+                for disk_id in disk_list:
+                    disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
+                    disk_size_list.append((disk_id, disk_size))
 
             # enable cbt
             if scp_client.query_cbt_status(vm_id) is False:
@@ -270,68 +278,67 @@ class BackupApi:
             log.info(f"cbt enable successfully for VM {vm_id}.")
 
             # create snapshot
-            disk_size_list = None
             with SnapshotContext(scp_client, vm_id) as snap_id:
-                if backup_info.is_all_disk == "False":
-                    disk_list = backup_info.get_disk_list()
-                    for disk_id in disk_list:
-                        disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
-                        disk_size_list.append((disk_id, disk_size))
+                with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
+                    # get changed areas for vm
+                    increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
+                    if increase_cbt_dict is None:
+                        raise Exception(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}, last change id {change_id}")
 
-                # get changed areas for vm
-                cur_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
-                if cur_cbt_dict is None:
-                    raise Exception(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}, last change id {change_id}")
-                log.info(f"cbt success for VM {vm_id} with snapshot {snap_id}: {cur_cbt_dict}")
+                    log.info(f"cbt success for VM {vm_id} with snapshot {snap_id} checkpoint {change_id} cbt : {increase_cbt_dict}")
 
-                # save full cbt for restore vm
-                full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
-                if full_cbt_dict is None:
-                    raise Exception(f"Failed to retrieve full changed areas for VM {vm_id}, snapshot {snap_id}.")
-                for disk_id, vm_changed_areas in full_cbt_dict.items():
-                    full_changed_areas_path = os.path.join(backup_info.meta_path, f"restore_{vm_id}_{disk_id}.csv")
-                    with open(full_changed_areas_path, 'w', newline='') as csvfile:
-                        fieldnames = ['start', 'length']
-                        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-                        for item in vm_changed_areas:
-                            writer.writerow(item)
+                    # save full cbt for restore vm
+                    full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
+                    if full_cbt_dict is None:
+                        raise Exception(f"Failed to retrieve full changed areas for VM {vm_id}, snapshot {snap_id}.")
+                    for disk_id, full_vm_changed_areas in full_cbt_dict.items():
+                        full_changed_areas_path = os.path.join(backup_info.meta_path, f"restore_{vm_id}_{disk_id}.csv")
+                        if os.path.exists(full_changed_areas_path):
+                            os.remove(full_changed_areas_path)
+                        with open(full_changed_areas_path, 'w', newline='') as csvfile:
+                            fieldnames = ['start', 'length']
+                            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                            for item in full_vm_changed_areas:
+                                writer.writerow(item)
+                    log.info(f"full-cbt success save for VM {vm_id} with snapshot {snap_id} cbt : {full_cbt_dict}")
 
-                # generate backup resource info
-                copy_info["vm_id"] = vm_id
-                copy_info["snap_id"] = snap_id
-                copy_info["changed_areas"] = cur_cbt_dict
-                copy_info["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id)
-                copy_info["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
-                copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
-                copy_info["request_id"] = req_id
-                copy_info["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
-                copy_info['disk_num'] = len(cur_cbt_dict)
-                copy_info['disks_id'] = list(cur_cbt_dict.keys())
-                copy_info['cbt_file'] = {}
-                copy_info['copy_path'] = {}
-                copy_info['size_byte'] = {}
-                log.info(f"data repo: {backup_info.data_path}, cach repo: {backup_info.cache_path}, meta repo: {backup_info.meta_path}")
+                    # generate backup resource info
+                    copy_info["vm_id"] = vm_id
+                    copy_info["snap_id"] = snap_id
+                    copy_info["changed_areas"] = increase_cbt_dict
+                    copy_info["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id)
+                    copy_info["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
+                    copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
+                    copy_info["request_id"] = req_id
+                    copy_info["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+                    copy_info['disk_num'] = len(increase_cbt_dict)
+                    copy_info['disks_id'] = list(increase_cbt_dict.keys())
+                    copy_info['cbt_file'] = {}
+                    copy_info['copy_path'] = {}
+                    copy_info['size_byte'] = {}
+                    log.info(f"copy_info: {copy_info}, data repo: {backup_info.data_path}, cach repo: {backup_info.cache_path}, meta repo: {backup_info.meta_path}")
 
-                # according to backup resource，generate cbt csv & raw disk copy path
-                for disk_id, vm_changed_areas in copy_info['changed_areas'].items():
-                    changed_areas_path = os.path.join(backup_info.cache_path, f"{vm_id}_{disk_id}.csv")
-                    backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
-                    with open(changed_areas_path, 'w', newline='') as csvfile:
-                        fieldnames = ['start', 'length']
-                        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-                        for item in vm_changed_areas:
-                            writer.writerow(item)
-                    size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
-                    if change_id == 0 and os.access(backup_copy_path, os.F_OK):
-                        os.remove(backup_copy_path)
-                    with open(backup_copy_path, "wb") as f:
-                        f.truncate(size_byte)
-                    copy_info['cbt_file'][disk_id] = changed_areas_path
-                    copy_info['copy_path'][disk_id] = backup_copy_path
-                    copy_info['size_byte'][disk_id] = size_byte
+                    # according to backup resource，generate cbt csv & raw disk copy path
+                    for disk_id, vm_changed_areas in copy_info['changed_areas'].items():
+                        changed_areas_path = os.path.join(backup_info.cache_path, f"{vm_id}_{disk_id}.csv")
+                        backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
+                        if os.path.exists(changed_areas_path):
+                            os.remove(changed_areas_path)
+                        with open(changed_areas_path, 'w', newline='') as csvfile:
+                            fieldnames = ['start', 'length']
+                            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                            for item in vm_changed_areas:
+                                writer.writerow(item)
+                        size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
+                        if change_id == 0 and os.access(backup_copy_path, os.F_OK):
+                            os.remove(backup_copy_path)
+                            with open(backup_copy_path, "wb") as f:
+                                f.truncate(size_byte)
+                            log.info(f"transfer to full backup, remove copies before")
+                        copy_info['cbt_file'][disk_id] = changed_areas_path
+                        copy_info['copy_path'][disk_id] = backup_copy_path
+                        copy_info['size_byte'][disk_id] = size_byte
 
-                # according to copy_info generate scp copy_info and execute backup for disk
-                with BackupResourceContext(scp_client, copy_info['vm_id'], "BACKUP") as ca_cert:
                     copy_info['ca_cert'] = ca_cert
                     for disk_id, cbt_file in copy_info['cbt_file'].items():
                         disk_result = scp_client.execute_backup(copy_info, disk_id, copy_info['copy_path'][disk_id], cbt_file)

@@ -705,9 +705,9 @@ class SCPAPIClient:
                    "--vmid", vm_id, '--diskid', disk_id, '--backupfile', copy_path, '--changeareafile', cbt_file,
                    "--auth_type", "AK/SK", "--access_key", self._auth_info.ak,"--secret_key", self._auth_info.sk]
 
-        log.info(f'sanfor_backup backup cbt:{cbt_file}, copy path:{copy_path}!')
+        log.info(f'sanfor_backup recover cbt:{cbt_file}, copy path:{copy_path}!')
         cmd = ["sanfor_backup", "recover"] + cmd_arg
-        log.info(f"Backup cmd: {cmd}")
+        log.info(f"restore cmd: {cmd}")
 
         try:
             result = subprocess.run(cmd, capture_output=True)
@@ -910,7 +910,7 @@ class SCPAPIClient:
                 if not self._auth_info.token:
                     log.error("Failed to get token.")
                     return False
-                response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+                response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
 
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
@@ -930,3 +930,63 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to delete vm {vm_id}: {e}")
             return False
+
+    def power_on_vm(self, vm_id):
+        """
+        power on the given VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/start"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" vm {vm_id} power on successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to power on vm {vm_id} . Status: {status}")
+                    return None
+                else:
+                    log.info(f"power on in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {vm_id} power on successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to power on vm {vm_id}: {e}")
+            return False
+    
+    def get_max_free_storage_id(self, storage_tag_id):
+        """
+        According to the storage tag ID, return the ID of the storage with the largest free space.
+        """
+        max_size = 0
+        cur_size = 0
+        result_id = 0
+        try:
+            storage_infos, _ = self.list_all_storage()
+            if storage_infos is None:
+                return None
+            for storage_info in storage_infos:
+                if storage_info["storage_tag_id"] == storage_tag_id:
+                    cur_size = storage_info["total_mb"] - storage_info["used_mb"]
+                    if cur_size >= max_size:
+                        max_size = cur_size
+                        result_id = storage_info["id"]
+            return result_id
+        except Exception as e:
+            log.exception(f"Failed to get storage id by tag {storage_tag_id}: {e}")
+            return None

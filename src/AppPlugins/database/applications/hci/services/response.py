@@ -164,8 +164,8 @@ class ListResRespApi:
                                     "details":json.dumps(details_dict)
                                 },
                                 "name":storage_name,
-                                "parentName":scp_info.get_root_name(),
-                                "parentId":scp_info.get_root_id(),
+                                "parentName": scp_info.az_id2name(storage_info.get("az_id", ""), az_list),
+                                "parentId": storage_info.get("az_id", ""),
                                 "subType":subtype,
                                 "type":type,
                                 "uuid":storage_id

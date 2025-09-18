@@ -24,12 +24,11 @@ class RestorePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            file_name = "{}{}".format("param", pid)
-            file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
-            json_data = read_tmp_json_file(file_path)
-
-            log.info(f"{file_path} content:")
-            log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+            #file_name = "{}{}".format("param", pid)
+            #file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+            #json_data = read_tmp_json_file(file_path)
+            #log.info(f"{file_path} content:")
+            #log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
 
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
@@ -90,10 +89,31 @@ class RestorePara:
             return True
         return False
 
-    def is_active_vm(self):
+    def is_active_netadapter(self):
+        if self.job_body.get("extendInfo", {}).get("openInterface", "false") == "true":
+            return True
+        return False
+
+    def power_on_vm(self):
         if self.job_body.get("extendInfo", {}).get("powerState", "0") == "1":
             return True
         return False
+
+    def get_target_az_id(self):
+        az_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("azId", None)
+        return az_id
+
+    def get_target_host_id(self):
+        host_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("hostId", None)
+        return host_id
+
+    def get_target_datastore_id(self):
+        datastore_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("storageId", None)
+        return datastore_id
+
+    def get_target_storagetag_id(self):
+        datastore_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("storageTagId", None)
+        return datastore_id
 
     def get_restore_type(self):
         restore_type = self.job_param.get("restoreType", 1)
