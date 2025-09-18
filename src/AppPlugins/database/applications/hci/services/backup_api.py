@@ -197,17 +197,14 @@ class BackupApi:
         log.info(f"Progress info: {progress_info}, job id: {job_id}.")
         if progress_info is None:
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=SubJobStatusEnum.INITIALIZING.value,
-                                   progress=Progress.PROGRESS_ZERO, logDetail=[log_detail], dataSize=0)
+                                   progress=Progress.PROGRESS_ZERO, logDetail=[], dataSize=0)
             output_result_file(req_id, output.dict(by_alias=True))
             return False
 
         status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
-        progress_success = os.path.realpath(os.path.join(backup_info.cache_path, "BackupSuccess"))
         data_size = progress_info.get("data_size", 0)
         if status == SubJobStatusEnum.COMPLETED.value:
             progress = Progress.PROGRESS_HUNDRED
-            if not os.path.exists(progress_success):
-                pathlib.Path(progress_success).touch()
         else:
             progress = Progress.PROGRESS_FORTY
         progress_record = os.path.realpath(os.path.join(backup_info.cache_path, "BackupStart"))
@@ -345,11 +342,11 @@ class BackupApi:
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             #scp_client.update_cbt(vm_id, "disable")
             exec_overwrite_file(copy_info_path, copy_info)
-            BackupApi.report_copy_info(backup_info)
+            #BackupApi.report_copy_info(backup_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
-            log.error(f"Error details: {ex}")
+            log.exception(f"Error details: {ex}")
             BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_FAILED, backup_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 

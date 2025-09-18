@@ -63,6 +63,8 @@ class ListResRespApi:
                 "osType":os_type,
                 "osVersion":os_name,
                 "remark":"",
+                "interfaceList":vm_dict.get("networks", []),
+                "diskList":vm_dict.get("disks", []),
                 "status":status
             }
             result_object = {

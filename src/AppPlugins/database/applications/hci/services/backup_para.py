@@ -177,7 +177,7 @@ class BackupPara:
         timestamp_seconds = dt_utc.timestamp()
         return timestamp_seconds
 
-    def build_copy_repositories(self):
+    def build_copy_repositories(self, disk_info):
         """构建副本持久仓信息"""
         repo_type = RepositoryDataTypeEnum.DATA_REPOSITORY.value
         copy_repo_info = self.get_repo_info(repo_type)
@@ -188,7 +188,7 @@ class BackupPara:
                 isLocal=copy_repo_info.get("isLocal"), protocol="NFS",
                 remotePath=remote_path, remoteHost=copy_repo_info.get("remoteHost"),
                 extendInfo={
-                    "diskInfo": self.get_disk_list()
+                    "diskInfo": disk_info
                 }).dict(by_alias=True)
         ]
         return repo_models
@@ -196,13 +196,11 @@ class BackupPara:
     def build_copy_info(self, back_time, bak_info:dict):
         copy_info = Copy()
         copy_info.timestamp = self.build_date_time(back_time)
-        copy_info.repositories = self.build_copy_repositories()
         size_dict = bak_info["size_byte"]
+        copy_info.repositories = self.build_copy_repositories(list(size_dict.keys()))
+        copy_info.protect_sub_objects = list(size_dict.keys())
         copy_info.extend_info = {
-            "vm_id": bak_info["vm_id"],
-            "disks" : list(size_dict.keys()),
-            "size": list(size_dict.values()),
+            "backup_index_id": bak_info["vm_id"],
             "backup_time" : bak_info["backup_time"],
-            "chg_id" : bak_info["checkpoint_id"]
         }
         return copy_info.__dict__

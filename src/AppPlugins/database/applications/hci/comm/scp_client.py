@@ -2,6 +2,7 @@ import os
 import requests
 import time
 import subprocess
+import json
 
 from common.common_models import QueryClusterResponse
 from hci.comm.utils import encrypt_with_modulus
@@ -38,7 +39,7 @@ class SCPAPIClient:
         try:
             public_key = self.get_public_key()
             if not public_key:
-                log.error("Failed to retrieve public key.")
+                log.error("failed to retrieve public key.")
                 return None
             cipher_passwd = encrypt_with_modulus(self._auth_info.password, public_key)
             payload = {
@@ -63,7 +64,7 @@ class SCPAPIClient:
                 total = total + 1
             return token
         except requests.exceptions.RequestException as e:
-            log.error(f"get auth token API request failed: {e}")
+            log.exception(f"get auth token request failed: {e}")
             return None
 
     def do_query_cluster(self):
@@ -205,7 +206,11 @@ class SCPAPIClient:
         """
         Queries the storage information from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/storages?page_num={page_no}&page_size={page_size}"
+        url = None
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/storages"
+        else:
+            url = f"{self.base_url}/janus/20180725/storages?page_num={page_no}&page_size={page_size}"
         try:
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
@@ -692,6 +697,38 @@ class SCPAPIClient:
             log.error(f"Error details: {ex}")
             return False
 
+    def execute_restore(self, vm_id:str, disk_id:str, copy_path:str, cbt_file:str):
+        """
+        Executes the backup operation for the specified backup resource.
+        """
+        cmd_arg = ["--host", self._auth_info.endpoint, "--port", str(self._auth_info.port), "--host_type", "SCP",
+                   "--vmid", vm_id, '--diskid', disk_id, '--backupfile', copy_path, '--changeareafile', cbt_file,
+                   "--auth_type", "AK/SK", "--access_key", self._auth_info.ak,"--secret_key", self._auth_info.sk]
+
+        log.info(f'sanfor_backup backup cbt:{cbt_file}, copy path:{copy_path}!')
+        cmd = ["sanfor_backup", "recover"] + cmd_arg
+        log.info(f"Backup cmd: {cmd}")
+
+        try:
+            result = subprocess.run(cmd, capture_output=True)
+            if result.returncode != 0:
+                log.error('sanfor_backup restore failed!')
+                log.error('sanfor_backup stdout:',
+                          result.stdout.decode('utf-8'))
+                log.error('sanfor_backup stderr:',
+                          result.stderr.decode('utf-8'))
+                raise Exception("sanfor_backup restore failed!")
+            return True
+        except Exception as ex:
+            os.remove(copy_path)
+            log.error(f"restore execution failed for VM {vm_id}, disk {disk_id}: {ex}")
+            log.error(f"Failed restore command: {' '.join(cmd)}")
+            log.error(f"Failed restore copy path: {copy_path}")
+            log.error(f"Failed restore CBT file: {cbt_file}")
+            log.error(f"Failed restore vm: {vm_id}, disk {disk_id}")
+            log.error(f"Error details: {ex}")
+            return False
+
     def delete_snapshot(self, vm_id, snap_id):
         """
         Deletes the specified snapshot for the given VM.
@@ -805,3 +842,91 @@ class SCPAPIClient:
             log.error(f"No checkpoint ID found in VM config for VM {vm_id} and snapshot {snap}.")
             return None
         return time
+
+    def get_storage_az(self, storage_id):
+        """
+        Retrieves the checkpoint ID for the specified snapshot of a VM.
+        """
+        storage_infos, _ = self.list_all_storage()
+        if storage_infos is None:
+            log.error(f"Failed to get storage info.")
+            return None
+        for storage_info in storage_infos:
+            if storage_info["id"] == storage_id:
+                return storage_info["az_id"]
+        return None
+
+    def create_vm_with_config(self, vmconf):
+        url = f"{self.base_url}/janus/20180725/servers/config"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            response = requests.post(url, headers=get_header(self._auth_info.token), json=vmconf, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return None
+                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            vm_id = response.json().get("data", {}).get("uuid", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f"create vm {vm_id} successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to create vm {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"create vm in progress for vm {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            return vm_id
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to retrieve vm config for vm {vm_id} : {e}")
+            return None
+
+    def delete_vm(self, vm_id):
+        """
+        Deletes the specified snapshot for the given VM.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            payload = {
+                "force": 1
+            }
+
+            response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f"Snapshot for VM {vm_id} delete successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to delete snapshot for VM {vm_id}. Status: {status}")
+                    return None
+                else:
+                    log.info(f"Snapshot delete in progress for VM {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {vm_id} deleted successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to delete vm {vm_id}: {e}")
+            return False
