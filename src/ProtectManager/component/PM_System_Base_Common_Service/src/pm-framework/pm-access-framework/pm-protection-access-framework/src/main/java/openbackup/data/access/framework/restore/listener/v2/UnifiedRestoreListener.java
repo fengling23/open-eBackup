@@ -50,8 +50,8 @@ public class UnifiedRestoreListener {
             containerFactory = "batchFactory")
     public void restoreStart(String message, Acknowledgment acknowledgment) {
         final RestoreTask restoreTask = JSONObject.toBean(message, RestoreTask.class);
+        log.info("restoreStart v2:{}", JSON.toJSONString(restoreTask));
         taskManager.start(restoreTask);
         acknowledgment.acknowledge();
-        log.info("restoreStart v2:{}", JSON.toJSONString(restoreTask));
     }
 }

@@ -12,6 +12,7 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import com.alibaba.fastjson.JSON;
 import openbackup.hci.protection.access.constant.HciConstant;
 import openbackup.data.access.framework.core.common.util.RestoreUtil;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
@@ -93,6 +94,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         fillRestoreTargetLocation(task);
 
         log.info("End hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Restore task: {}", JSON.toJSONString(task));
         return task;
     }
 
@@ -116,6 +118,10 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             .map(advanceParams -> advanceParams.get(HciConstant.POWER_STATE))
             .orElse(HciConstant.POWER_ON);
         TaskResource protectObject = task.getTargetObject();
+        if(protectObject.getSubType().equalsIgnoreCase(HciConstant.RES_TYPE_HCI_HOST)){
+            protectObject.setSubType(HciConstant.RES_TYPE_HCI_VM);
+            log.info("restore reset hci host  to vm:{}", protectObject.getSubType());
+        }
         Map<String, String> proExtendInfo = Optional.ofNullable(protectObject.getExtendInfo()).orElse(new HashMap<>());
         proExtendInfo.put(HciConstant.POWER_STATE, powerState);
     }

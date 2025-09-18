@@ -557,12 +557,15 @@ public class RestoreTaskManager {
         // 恢复请求填充业务
         RestoreTask restoreTask = task.deepClone();
         if (!jobService.isJobPresent(restoreTask.getRequestId())) {
+            log.info("!isJobPresent return.");
             return;
         }
+        log.info("start fillRestoreRepository");
         // 填充恢复存储库信息
         fillRestoreRepository(restoreTask);
         // 填充agent信息和各个插件业务参数信息
         final Copy copy = this.restoreTaskService.queryCopyDetail(restoreTask.getCopyId());
+        log.info("copy in db:{}", JSON.toJSONString(copy));
         fillRestoreTask(restoreTask.decryptRestoreTask(), copy);
         if (!deployTypeService.isHyperDetectDeployType() && !deployTypeService.isCyberEngine()
             && CollectionUtils.isEmpty(restoreTask.getAgents())) {
@@ -604,6 +607,7 @@ public class RestoreTaskManager {
         log.info("begin to send restore task({}) to dme.", restoreTask.getRequestId());
         restoreTaskService.startTask(restoreTask);
         log.info("send restore task({}) to dme successfully.", restoreTask.getRequestId());
+        log.info("send restore task  to dme detail :{}", JSON.toJSONString(restoreTask));
         jobService.updateJob(task.getRequestId(), JobUpdateUtil.getDeliverReq());
 
         postHandleStartTask(restoreTask);
