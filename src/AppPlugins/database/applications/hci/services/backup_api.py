@@ -367,7 +367,6 @@ class BackupApi:
                         backup_size += copy_info['size_byte'][disk_id]
                         log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
-            scp_client.update_cbt(vm_id, "disable")
             exec_overwrite_file(copy_info_path, copy_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
