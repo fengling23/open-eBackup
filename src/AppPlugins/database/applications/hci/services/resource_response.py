@@ -58,8 +58,8 @@ class ListResRespApi:
             if vm_type != "vm" and vm_type != "derive":
                 continue
 
-            type = vm_dict.get("type", "None")
-            if type != "hci":
+            cluster_type = vm_dict.get("type", "None")
+            if cluster_type != "hci":
                 continue
 
             status = vm_dict.get("status", "None")
