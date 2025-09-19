@@ -52,3 +52,7 @@ class ScpHttpErro:
 class BackupErrCode:
     BACKUP_SUCCESS = 0
     BACKUP_FAILED  = 1
+
+class RestoreErrCode:
+    RESTORE_SUCCESS = 0
+    RESTORE_FAILED  = 1

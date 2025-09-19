@@ -13,7 +13,7 @@ from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
 from hci.services.resource_para import ResourcePara
 from hci.comm.struct import HCISubType
-from hci.services.response import ListResRespApi
+from hci.services.resource_response import ListResRespApi
 from hci.logger import log
 
 class SCPResourceAPI:
@@ -23,7 +23,6 @@ class SCPResourceAPI:
         """
         功能描述: 检查HCI项目连通性
         """
-        log.info("Start action: check_application!!!")
         scp_info = ResourcePara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info) 
@@ -32,40 +31,40 @@ class SCPResourceAPI:
         try:
             body_err_code = ExecuteResultEnum.SUCCESS.value
             err_code = ExecuteResultEnum.SUCCESS.value
-            err_msg = "Check connection success!"
+            err_msg = "check connection success!"
             if not scp_client.get_public_key():
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "Check connection failed!"
                 return
-            log.info(f"Action check_application completed req:{req_id}.")
+            log.info(f" check connection completed req:{req_id}.")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
-            log.error(f"Action check_application ErrCodeException failed.{err}")
+            log.error(f" check connection ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_application HTTPError failed."
-            log.error(f"Action check_application HTTPError failed.{err}")
+            err_msg = " check connection HTTPError failed."
+            log.error(f" check connection HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_application MaxRetryError failed."
-            log.error(f"Action check_application MaxRetryError failed.{err}")
+            err_msg = " check connection MaxRetryError failed."
+            log.error(f" check connection MaxRetryError failed.{err}")
         except Exception as e:
             body_err_code = ErrorCode.OPERATION_FAILED
             err_code = ErrorCode.OPERATION_FAILED
-            err_msg = f"Action check_application unknown error:{e}"
-            log.error(f"Action check_application unknown error:{e}")
+            err_msg = f" check connection unknown error:{e}"
+            log.error(f" check connection unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
             scp_info.clean_auth_info()
 
     @exter_attack
     def query_cluster(req_id, job_id, sub_id, std_in):
-        log.info("Start action: query!!!")
+        log.info("start action: query!!!")
         scp_info = ResourcePara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
@@ -78,10 +77,6 @@ class SCPResourceAPI:
                 output_result_file(req_id, result)
             else:
                 output_result_file(req_id, cluster_response.dict(by_alias=True))
-                output_file_name = "{}{}".format("result", req_id)
-                json_data = read_tmp_json_file(os.path.join(ParamConstant.RESULT_PATH, output_file_name))
-                log.info(f"{output_file_name} content:")
-                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
                 return
         except ErrCodeException as err:
             err_dict = json.loads(err.error_message)
@@ -178,7 +173,6 @@ class SCPResourceAPI:
                 err_code = ErrorCode.OPERATION_FAILED
                 err_msg = "Action list source type wrong."
                 response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
-            log.info(f"list_application_resource completed req:{req_id}, response:{response_data}")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code

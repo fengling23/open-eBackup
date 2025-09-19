@@ -18,6 +18,7 @@ from common.process_handle import process_handle
 from hci.logger import log
 from hci.services.resource_api import SCPResourceAPI
 from hci.services.backup_api import BackupApi
+from hci.services.restore_api import RestoreApi
 
 '''
 功能映射字典
@@ -40,6 +41,16 @@ fun = {
     'BackupPostJobProgress': BackupApi.backup_post_job_progress,
     "QueryBackupCopy": BackupApi.query_backup_copy,
     "AbortJob": BackupApi.abort_job,
+    'AllowRestoreInLocalNode': RestoreApi.allow_restore_in_local_node,
+    'AllowRestoreSubJobInLocalNode': RestoreApi.allow_restore_in_local_node,
+    'RestorePrerequisite': RestoreApi.restore_prerequisite,
+    'RestorePrerequisiteProgress': RestoreApi.restore_prerequisite_progress,
+    'RestoreGenSubJob': RestoreApi.restore_gen_sub_job,
+    'Restore': RestoreApi.restore,
+    'RestoreProgress': RestoreApi.query_restore_progress,
+    'RestorePostJob': RestoreApi.restore_post_job,
+    'RestorePostJobProgress': RestoreApi.restore_post_job_progress
+
 }
 
 # hci Plugin API 入口

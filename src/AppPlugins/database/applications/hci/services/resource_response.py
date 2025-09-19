@@ -1,7 +1,7 @@
 import json
-from hci.services.resource_para import ResourcePara
 from common.const import ExecuteResultEnum
-
+from hci.services.resource_para import ResourcePara
+from hci.logger import log
 
 class ListResRespApi:
     def build_hostpool_resp(az_list:list, scp_info:ResourcePara, type:str, subtype:str, total):
@@ -54,6 +54,18 @@ class ListResRespApi:
     def build_vm_resp(vm_list:list, scp_info:ResourcePara, type:str, subtype:str, total):
         resource_list = list()
         for vm_dict in vm_list:
+            vm_type = vm_dict.get("vmtype", "None")
+            if vm_type != "vm" and vm_type != "derive":
+                continue
+
+            cluster_type = vm_dict.get("type", "None")
+            if cluster_type != "hci":
+                continue
+
+            status = vm_dict.get("status", "None")
+            if status == "paused_io_error":
+                continue
+
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
@@ -63,6 +75,8 @@ class ListResRespApi:
                 "osType":os_type,
                 "osVersion":os_name,
                 "remark":"",
+                "interfaceList":vm_dict.get("networks", []),
+                "diskList":vm_dict.get("disks", []),
                 "status":status
             }
             result_object = {
@@ -162,8 +176,8 @@ class ListResRespApi:
                                     "details":json.dumps(details_dict)
                                 },
                                 "name":storage_name,
-                                "parentName":scp_info.get_root_name(),
-                                "parentId":scp_info.get_root_id(),
+                                "parentName": scp_info.az_id2name(storage_info.get("az_id", ""), az_list),
+                                "parentId": storage_info.get("az_id", ""),
                                 "subType":subtype,
                                 "type":type,
                                 "uuid":storage_id

@@ -162,5 +162,26 @@ def report_copy_info_by_rpc_tool(job_id, copy_info:dict, cache_path):
     finally:
         for tmp_path in (input_path, output_path):
             if os.path.isfile(tmp_path):
-                log.info("Remove temp copy info file: %s.", tmp_path)
+                log.info("remove temp copy info file: %s.", tmp_path)
                 os.remove(tmp_path)
+
+def trim_object(obj):
+    if type(obj) is dict:
+        for key in list(obj):
+            # filter invalid values: None/{}/[]
+            if obj[key]:
+                obj[key] = trim_object(obj[key])
+            if type(obj[key]) is not bool and not obj[key]:
+                del obj[key]
+        return obj
+    elif type(obj) is list:
+        new_obj = []
+        for item in obj:
+            # filter invalid values: None/{}/[]
+            if item:
+                item = trim_object(item)
+            if type(item) is bool or item:
+                new_obj.append(trim_object(item))
+        return new_obj
+    else:
+        return obj
