@@ -122,6 +122,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             protectObject.setSubType(HciConstant.RES_TYPE_HCI_VM);
             log.info("restore reset hci host  to vm:{}", protectObject.getSubType());
         }
+        task.getTargetEnv().getExtendInfo().put("deployType","1");
         Map<String, String> proExtendInfo = Optional.ofNullable(protectObject.getExtendInfo()).orElse(new HashMap<>());
         proExtendInfo.put(HciConstant.POWER_STATE, powerState);
     }
@@ -173,4 +174,9 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         copyRansomwareService.checkCopyOperationValid(task.getCopyId(),
                 RestoreUtil.getRestoreOperation(task.getRestoreType(), task.getTargetLocation()));
     }
+    @Override
+    public void afterSendTask(RestoreTask task) {
+        log.info("afterSendTask, taskId: {}", task.getTaskId());
+    }
+
 }

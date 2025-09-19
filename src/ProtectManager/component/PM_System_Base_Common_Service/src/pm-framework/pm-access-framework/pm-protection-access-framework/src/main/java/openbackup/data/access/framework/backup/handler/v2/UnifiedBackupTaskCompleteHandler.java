@@ -269,9 +269,10 @@ public class UnifiedBackupTaskCompleteHandler extends UnifiedTaskCompleteHandler
         if (deployTypeService.isHyperDetectDeployType() || deployTypeService.isCyberEngine()) {
             return copyRestApi.queryCopyByID(requestId);
         }
+        log.info("buildCopy context:{}", JSON.toJSONString(context));
 
         DmeCopyInfo dmeCopyInfo = unifiedRestApi.getCopyInfo(requestId);
-
+        log.info("buildCopy dmeCopyInfo:{}", JSON.toJSONString(dmeCopyInfo));
         Map<String, Object> properties = buildProperties(context, dmeCopyInfo);
 
         CopyInfoBo copyInfoBo = buildCopyInfoBo(requestId, context, dmeCopyInfo, properties);
