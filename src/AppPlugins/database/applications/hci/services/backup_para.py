@@ -24,12 +24,6 @@ class BackupPara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            #file_name = "{}{}".format("param", pid)
-            #file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
-            #json_data = read_tmp_json_file(file_path)
-            #log.info(f"{file_path} content:")
-            #log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
-
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})
@@ -91,7 +85,7 @@ class BackupPara:
         return ""
 
     def check_backup_job_type(self):
-        log.info(f'Start execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
+        log.info(f'execute check_backup_job_type, pid: {self.pid}, job_id:{self.job_id}')
         self._backup_type = self.job_param.get("backupType", BackupTypeEnum.FULL_BACKUP)
         if self._backup_type and (self._backup_type == BackupTypeEnum.FULL_BACKUP or self._backup_type == BackupTypeEnum.INCRE_BACKUP):
             return True
@@ -108,7 +102,6 @@ class BackupPara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        log.info("Start set_auth_info!!!")
         self._auth.user_name = get_env_variable(f'job_protectEnv_auth_authKey_{self.pid}')
         if not validate_auth_str(self._auth.user_name):
             log.error(f"Validate user_name Failed! req_id:{self.pid}")
@@ -130,34 +123,33 @@ class BackupPara:
 
         self._auth.endpoint = self.job_body.get("protectEnv").get("endpoint", None)
         if not validate_ip_str(self._auth.endpoint):
-            log.error(f"Validate ip Failed! req_id:{self.pid}")
+            log.error(f"validate ip Failed! req_id:{self.pid}")
             return False
         self._auth.port = self.job_body.get("protectEnv").get("port")
         if not validate_port_str(self._auth.port):
-            log.error(f"Validate port Failed! req_id:{self.pid}")
+            log.error(f"validate port Failed! req_id:{self.pid}")
             return False
-        log.info("set_auth_info succeed")
+        log.info("set login info succeed")
         return True
 
     def clean_auth_info(self):
         """
         清理认证信息
         """
-        log.info("Start clean_auth_info!!!")
         self._auth.user_name = None
         self._auth.password = None
         self._auth.ak = None
         self._auth.sk = None
-        log.info("SUCCESS! clean_auth_info")
+        log.info("clean login info completed")
 
     def get_sub_job(self):
-        log.info("Step 5-1 start to gen_sub_job!")
+        log.info("step 5-1 start to gen_sub_job!")
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
-            log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
+            log.debug(f"generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
                                   jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
-            log.debug(f"Sub job:{sub_job}")
+            log.debug(f"sub job:{sub_job}")
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_VM:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,

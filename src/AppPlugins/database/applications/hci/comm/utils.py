@@ -162,7 +162,7 @@ def report_copy_info_by_rpc_tool(job_id, copy_info:dict, cache_path):
     finally:
         for tmp_path in (input_path, output_path):
             if os.path.isfile(tmp_path):
-                log.info("Remove temp copy info file: %s.", tmp_path)
+                log.info("remove temp copy info file: %s.", tmp_path)
                 os.remove(tmp_path)
 
 def trim_object(obj):

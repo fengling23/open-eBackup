@@ -24,12 +24,6 @@ class RestorePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            #file_name = "{}{}".format("param", pid)
-            #file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
-            #json_data = read_tmp_json_file(file_path)
-            #log.info(f"{file_path} content:")
-            #log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
-
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})
@@ -89,31 +83,38 @@ class RestorePara:
             return True
         return False
 
-    def is_active_netadapter(self):
-        if self.job_body.get("extendInfo", {}).get("openInterface", "false") == "true":
-            return True
-        return False
-
-    def power_on_vm(self):
+    def is_power_on_vm(self):
         if self.job_body.get("extendInfo", {}).get("powerState", "0") == "1":
             return True
         return False
 
     def get_target_az_id(self):
-        az_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("azId", None)
-        return az_id
+        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
+        if storage_detail is None:
+            return None
+        storage_detail_dict = json.loads(storage_detail)
+        return storage_detail_dict["azId"]
 
     def get_target_host_id(self):
-        host_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("hostId", None)
-        return host_id
+        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
+        if storage_detail is None:
+            return None
+        storage_detail_dict = json.loads(storage_detail)
+        return storage_detail_dict["hostId"]
 
     def get_target_datastore_id(self):
-        datastore_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("storageId", None)
-        return datastore_id
+        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
+        if storage_detail is None:
+            return None
+        storage_detail_dict = json.loads(storage_detail)
+        return storage_detail_dict["storageId"]
 
     def get_target_storagetag_id(self):
-        datastore_id = self.job_body.get("extendInfo", {}).get("locationInfo", {}).get("storageTagId", None)
-        return datastore_id
+        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
+        if storage_detail is None:
+            return None
+        storage_detail_dict = json.loads(storage_detail)
+        return storage_detail_dict["storageTagId"]
 
     def get_restore_type(self):
         restore_type = self.job_param.get("restoreType", 1)
@@ -151,7 +152,6 @@ class RestorePara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        log.info("Start set_auth_info!!!")
         self._auth.user_name = get_env_variable(f'job_targetEnv_auth_authKey_{self.pid}')
         if not validate_auth_str(self._auth.user_name):
             log.error(f"Validate user_name Failed! req_id:{self.pid}")
@@ -179,7 +179,7 @@ class RestorePara:
         if not validate_port_str(self._auth.port):
             log.error(f"Validate port Failed! req_id:{self.pid}")
             return False
-        log.info("set_auth_info succeed")
+        log.info("set login info succeed")
         return True
 
     def clean_auth_info(self):
@@ -193,7 +193,7 @@ class RestorePara:
         log.info(" clean login info succeed.")
 
     def get_sub_job(self):
-        log.info("Step 5-1 start to gen_sub_job!")
+        log.info("start to gen_sub_job!")
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,

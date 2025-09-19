@@ -33,7 +33,6 @@ class RestoreApi:
         """
         功能描述: 检查HCI项目连通性
         """
-        log.info("start action: check_connect_status!!!")
         scp_info = RestorePara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info) 
@@ -48,27 +47,27 @@ class RestoreApi:
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "Check connection failed!"
                 return
-            log.info(f"Action check_connect_status completed req:{req_id}.")
+            log.info(f"check connect status completed req:{req_id}.")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
-            log.error(f"Action check_connect_status ErrCodeException failed.{err}")
+            log.error(f"check connect status ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_connect_status HTTPError failed."
-            log.error(f"Action check_connect_status HTTPError failed.{err}")
+            err_msg = "check connect status HTTPError failed."
+            log.error(f"check connect status HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_connect_status MaxRetryError failed."
-            log.error(f"Action check_connect_status MaxRetryError failed.{err}")
+            err_msg = " check connect status MaxRetryError failed."
+            log.error(f" check connect status MaxRetryError failed.{err}")
         except Exception as e:
             body_err_code = ErrorCode.OPERATION_FAILED
             err_code = ErrorCode.OPERATION_FAILED
-            err_msg = f"Action check_connect_status unknown error:{e}"
-            log.error(f"Action check_connect_status unknown error:{e}")
+            err_msg = f" check connect status unknown error:{e}"
+            log.error(f" check connect status unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
             scp_info.clean_auth_info()
@@ -76,7 +75,7 @@ class RestoreApi:
     @exter_attack
     def allow_restore_in_local_node(req_id, job_id, sub_job_id, std_in):
         log.info(
-            f'Step 1: execute allow_restore_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+            f'start execute allow_restore_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         RestoreApi.check_connect_status(req_id, job_id, sub_job_id, std_in)
 
     def gen_new_location(Restore_info:RestorePara, scp_client:SCPAPIClient):
@@ -96,7 +95,7 @@ class RestoreApi:
 
     @exter_attack
     def restore_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'Step 2: execute resotre prepare, jod id: {job_id}.')
+        log.info(f'start execute resotre prepare, jod id: {job_id}.')
         response = ActionResponse()
         output_result_file(req_id, response.dict(by_alias=True))
         log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
@@ -112,7 +111,7 @@ class RestoreApi:
         返回值：
         """
         log.info(
-            f'Start execute restore_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}.')
+            f'start execute restore_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}.')
         progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=Progress.PROGRESS_THIRTY,
                                  taskStatus=SubJobStatusEnum.COMPLETED.value)
         output_result_file(req_id, progress.dict(by_alias=True))
@@ -169,7 +168,7 @@ class RestoreApi:
         except Exception as ex:
             log.error(f"Failed to read progress json file, job id: {job_id}. Exception info: {ex}.")
             return False
-        log.info(f"Progress info: {progress_info}, job id: {job_id}.")
+        log.info(f"progress info: {progress_info}, job id: {job_id}.")
         if progress_info is None:
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=SubJobStatusEnum.INITIALIZING.value,
                                    progress=Progress.PROGRESS_ZERO, dataSize=0)
@@ -200,7 +199,7 @@ class RestoreApi:
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
                                    progress=progress, dataSize=data_size)
         output_result_file(req_id, output.dict(by_alias=True))
-        log.info(f"SubJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
+        log.info(f"subJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
         return True
 
     def gen_vm_create_param_original_location(copy_info: str, new_vm_name: str, new_net_adapts: list, scp_client:SCPAPIClient):
@@ -292,16 +291,15 @@ class RestoreApi:
             full_cbt_list = Restore_info.get_full_cbt_files()
             log.info(f"copy info: {copy_info}, full cbt: {full_cbt_list}.")
 
-            new_vm_id = None
             create_param = {}
             if Restore_info.is_recover_original_location() is True:
                 create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
-                log.info(f"create_param: {json.dumps(create_param)}.")
             else:
-                #new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
-                #create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
-                raise Exception(f"current version is not support to recover to new location.")
-            
+                new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+                #raise Exception(f"current version is not support to recover to new location.")
+            log.info(f"recover with vm config : {create_param}.")
+
             new_vm_id = scp_client.create_vm_with_config(create_param)
             if new_vm_id is None:
                 raise Exception(f"create new vm {new_vm_name} failed.")
@@ -322,7 +320,7 @@ class RestoreApi:
                     log.info(f"restore completed for vm {new_vm_id} disk {disk_id} cur_datasize: {restore_size}.")
                     RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
 
-            if Restore_info.power_on_vm() is True:
+            if Restore_info.is_power_on_vm() is True:
                 scp_client.power_on_vm(new_vm_id)
             RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
             return ExecuteResultEnum.SUCCESS

@@ -20,12 +20,6 @@ class ResourcePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            #file_name = "{}{}".format("param", pid)
-            #file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
-            #json_data = read_tmp_json_file(file_path)
-            #log.info(f"{file_path} content:")
-            #log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
-
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_param = self._body_param.get("job", {}).get("jobParam", {})
             if not self._body_param:
@@ -65,7 +59,6 @@ class ResourcePara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        log.info("Start set_auth_info!!!")
         self._auth.user_name = get_env_variable(f'appEnv_auth_authKey_{self.pid}')
         if not validate_auth_str(self._auth.user_name):
             log.error(f"Validate user_name Failed! req_id:{self.pid}")
@@ -93,19 +86,18 @@ class ResourcePara:
         if not validate_port_str(self._auth.port):
             log.error(f"Validate port Failed! req_id:{self.pid}")
             return False
-        log.info("set_auth_info succeed")
+        log.info("set login info succeed")
         return True
 
     def clean_auth_info(self):
         """
         清理认证信息
         """
-        log.info("Start clean_auth_info!!!")
         self._auth.user_name = None
         self._auth.password = None
         self._auth.ak = None
         self._auth.sk = None
-        log.info("SUCCESS! clean_auth_info")
+        log.info("clean login info completed")
 
     def get_pages_info(self):
         """

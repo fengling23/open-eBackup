@@ -43,10 +43,10 @@ class BackupResourceContext(object):
             self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
                 self._server_id, self._resource_type)
             self.create_monitor()
-            log.info(f"Created backup resource {self._backupresource_id}")
+            log.info(f"created backup resource {self._backupresource_id}")
             return self._ca_cert
         except Exception as e:
-            log.error(f"Failed to create backup resource: {e}")
+            log.error(f"failed to create backup resource: {e}")
             raise
 
     def __exit__(self, exc_type, exc_val, exc_tb):

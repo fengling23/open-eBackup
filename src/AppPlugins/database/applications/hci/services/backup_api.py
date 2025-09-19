@@ -32,7 +32,6 @@ class BackupApi:
         """
         功能描述: 检查HCI项目连通性
         """
-        log.info("start action: check_connect_status!!!")
         scp_info = BackupPara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info) 
@@ -41,33 +40,33 @@ class BackupApi:
         try:
             body_err_code = ExecuteResultEnum.SUCCESS.value
             err_code = ExecuteResultEnum.SUCCESS.value
-            err_msg = "Check connection success!"
+            err_msg = "check connection success!"
             if not scp_client.get_public_key():
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
-                err_msg = "Check connection failed!"
+                err_msg = "check connection failed!"
                 return
-            log.info(f"Action check_connect_status completed req:{req_id}.")
+            log.info(f"check connection completed req:{req_id}.")
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
-            log.error(f"Action check_connect_status ErrCodeException failed.{err}")
+            log.error(f"check connection ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_connect_status HTTPError failed."
-            log.error(f"Action check_connect_status HTTPError failed.{err}")
+            err_msg = "check connection HTTPError failed."
+            log.error(f"check connection HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action check_connect_status MaxRetryError failed."
-            log.error(f"Action check_connect_status MaxRetryError failed.{err}")
+            err_msg = "check connection MaxRetryError failed."
+            log.error(f"check connection MaxRetryError failed.{err}")
         except Exception as e:
             body_err_code = ErrorCode.OPERATION_FAILED
             err_code = ErrorCode.OPERATION_FAILED
-            err_msg = f"Action check_connect_status unknown error:{e}"
-            log.error(f"Action check_connect_status unknown error:{e}")
+            err_msg = f"check connection unknown error:{e}"
+            log.error(f"check connection unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
             scp_info.clean_auth_info()
@@ -90,22 +89,20 @@ class BackupApi:
                                                         message=ErrorCode.PARAM_FAILED.value).dict(by_alias=True))
             else:
                 output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
-                log.info(f"Step 2: execute check_backup_job_type interface success")
+                log.info(f"step 2: execute check_backup_job_type interface success")
         finally:
             scp_info.clean_auth_info()
 
     def query_job_permission(req_id, job_id, sub_job_id, std_in):
         log.info(
-            f'Step 3: execute query_job_permission, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+            f'step 3: execute query_job_permission, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
-        log.info(f"Step 3: execute query_job_permission interface success")
 
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'Step 4: execute backup prepare, jod id: {job_id}.')
+        log.info(f'step 4: execute backup prepare, jod id: {job_id}.')
         response = ActionResponse()
         output_result_file(req_id, response.dict(by_alias=True))
-        log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
 
     @exter_attack
     def backup_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -166,6 +163,23 @@ class BackupApi:
         progress_dict["size_mb"] = task_datasize / 1024
         progress_dict["error_code"] = task_errcode
         exec_overwrite_file(os.path.join(progress_path, "BackupProgress"), progress_dict)
+
+    def turbo_mode_status(scp_client:SCPAPIClient, vm_id, snap_id):
+        snap_info = scp_client.get_snapshot_info(vm_id, snap_id)
+        if snap_info is None:
+            log.error(f"failed get snap info for vm {vm_id} and snapshot {snap_id}.")
+            return None
+        turbo_enable = snap_info.get("vmconf",{}).get("advanced_option", {}).get("turbo_mode_enabled", False)
+        if turbo_enable is True:
+            return True
+        return False
+
+    def have_internal_qcow2(scp_client:SCPAPIClient, vm_id):
+        snap_list = scp_client.get_snapshot_list(vm_id)
+        for snap in snap_list:
+            if snap["type"] == "qcow2":
+                return True
+        return False
 
     @exter_attack
     def is_backup_content_equal(copy_info_path, cur_disk_ids:list):
@@ -242,6 +256,11 @@ class BackupApi:
             if vm_id is None:
                 raise Exception(f"vm_id is None, please check the input param.")
             copy_info_path = os.path.join(backup_info.meta_path, f"copy_info_{vm_id}")
+            cur_vm_info = scp_client.list_vm_info(vm_id)
+            vm_status = cur_vm_info.get("status", None)
+            if vm_status is None or vm_status == "paused_io_error":
+                raise Exception(f"vm:{vm_id} status paused_io_error, not support backup.")
+
             if backup_info.is_full_backup():
                 change_id = 0
             elif backup_info.is_incr_backup():
@@ -249,7 +268,7 @@ class BackupApi:
                 if backup_info.is_all_disk == "False":
                     cur_disk_ids = backup_info.get_disk_list()
                 else:
-                    cur_vm_info = scp_client.list_vm_info(vm_id)
+                    
                     cur_disk_list = cur_vm_info.get("disks", [])
                     for disk in cur_disk_list:
                         disk_id = disk.get("id")
@@ -274,23 +293,26 @@ class BackupApi:
             # enable cbt
             if scp_client.query_cbt_status(vm_id) is False:
                 if scp_client.update_cbt(vm_id, "enable") is False:
-                    raise Exception(f"Failed to open CBT for VM {vm_id}.")
-            log.info(f"cbt enable successfully for VM {vm_id}.")
+                    raise Exception(f"failed to open cbt for vm {vm_id}.")
+            log.info(f"cbt enable successfully for vm {vm_id}.")
+
+            if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
+                raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
 
             # create snapshot
             with SnapshotContext(scp_client, vm_id) as snap_id:
+                if BackupApi.turbo_mode_status(scp_client, vm_id, snap_id) is True:
+                    raise Exception(f"the vm: {vm_id} not support backup, because of enable turbo(spdk) mode.")
                 with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
                     # get changed areas for vm
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
-                        raise Exception(f"Failed to retrieve changed areas for VM {vm_id}, snapshot {snap_id}, last change id {change_id}")
-
-                    log.info(f"cbt success for VM {vm_id} with snapshot {snap_id} checkpoint {change_id} cbt : {increase_cbt_dict}")
-
+                        raise Exception(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}")
+                    log.info(f"cbt success get for vm {vm_id} with snapshot {snap_id} checkpoint {change_id}")
                     # save full cbt for restore vm
                     full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
                     if full_cbt_dict is None:
-                        raise Exception(f"Failed to retrieve full changed areas for VM {vm_id}, snapshot {snap_id}.")
+                        raise Exception(f"failed to retrieve full changed areas for vm {vm_id}, snapshot {snap_id}.")
                     for disk_id, full_vm_changed_areas in full_cbt_dict.items():
                         full_changed_areas_path = os.path.join(backup_info.meta_path, f"restore_{vm_id}_{disk_id}.csv")
                         if os.path.exists(full_changed_areas_path):
@@ -300,8 +322,6 @@ class BackupApi:
                             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
                             for item in full_vm_changed_areas:
                                 writer.writerow(item)
-                    log.info(f"full-cbt success save for VM {vm_id} with snapshot {snap_id} cbt : {full_cbt_dict}")
-
                     # generate backup resource info
                     copy_info["vm_id"] = vm_id
                     copy_info["snap_id"] = snap_id
@@ -343,13 +363,12 @@ class BackupApi:
                     for disk_id, cbt_file in copy_info['cbt_file'].items():
                         disk_result = scp_client.execute_backup(copy_info, disk_id, copy_info['copy_path'][disk_id], cbt_file)
                         if disk_result is False:
-                            raise Exception(f"Failed to backup VM {copy_info['vm_id']} disk {disk_id}.")
+                            raise Exception(f"Failed to backup vm {copy_info['vm_id']} disk {disk_id}.")
                         backup_size += copy_info['size_byte'][disk_id]
-                        log.info(f"Backup completed for VM {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
+                        log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
-            #scp_client.update_cbt(vm_id, "disable")
+            scp_client.update_cbt(vm_id, "disable")
             exec_overwrite_file(copy_info_path, copy_info)
-            #BackupApi.report_copy_info(backup_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
@@ -360,11 +379,10 @@ class BackupApi:
     @exter_attack
     def backup_post_job(req_id, job_id, sub_job_id, std_in):
         log.info(
-            f'Step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+            f'step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             backup_info = BackupPara(req_id, job_id, sub_job_id)
             output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
-            log.info(f"Step 7: execute backup_post_job interface success")
             return ExecuteResultEnum.SUCCESS
         finally:
             backup_info.clean_auth_info()
@@ -396,7 +414,7 @@ class BackupApi:
     @exter_attack
     def abort_job(req_id, job_id, sub_job_id, std_in):
         """
-        终止备份任务
+        终止任务
         :return: boolean，True代表终止成功，False代表终止失败
         """
         scp_info = BackupPara(req_id, job_id, sub_job_id)
