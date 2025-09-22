@@ -337,6 +337,8 @@ class BackupApi:
                     copy_info['cbt_file'] = {}
                     copy_info['copy_path'] = {}
                     copy_info['size_byte'] = {}
+                    copy_info['disk_data_size'] = {}
+
                     log.info(f"copy_info: {copy_info}, data repo: {backup_info.data_path}, cach repo: {backup_info.cache_path}, meta repo: {backup_info.meta_path}")
 
                     # according to backup resource，generate cbt csv & raw disk copy path
