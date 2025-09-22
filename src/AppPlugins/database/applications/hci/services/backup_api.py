@@ -322,6 +322,7 @@ class BackupApi:
                             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
                             for item in full_vm_changed_areas:
                                 writer.writerow(item)
+
                     # generate backup resource info
                     copy_info["vm_id"] = vm_id
                     copy_info["snap_id"] = snap_id
@@ -344,11 +345,13 @@ class BackupApi:
                         backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
                         if os.path.exists(changed_areas_path):
                             os.remove(changed_areas_path)
+                        disk_data_size = 0
                         with open(changed_areas_path, 'w', newline='') as csvfile:
                             fieldnames = ['start', 'length']
                             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
                             for item in vm_changed_areas:
                                 writer.writerow(item)
+                                disk_data_size += int(item['length'])
                         size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
                         if change_id == 0 and os.access(backup_copy_path, os.F_OK):
                             os.remove(backup_copy_path)
@@ -358,13 +361,14 @@ class BackupApi:
                         copy_info['cbt_file'][disk_id] = changed_areas_path
                         copy_info['copy_path'][disk_id] = backup_copy_path
                         copy_info['size_byte'][disk_id] = size_byte
+                        copy_info['disk_data_size'][disk_id] = disk_data_size
 
                     copy_info['ca_cert'] = ca_cert
                     for disk_id, cbt_file in copy_info['cbt_file'].items():
                         disk_result = scp_client.execute_backup(copy_info, disk_id, copy_info['copy_path'][disk_id], cbt_file)
                         if disk_result is False:
                             raise Exception(f"Failed to backup vm {copy_info['vm_id']} disk {disk_id}.")
-                        backup_size += copy_info['size_byte'][disk_id]
+                        backup_size += copy_info['disk_data_size'][disk_id]
                         log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)

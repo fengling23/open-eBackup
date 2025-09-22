@@ -261,6 +261,14 @@ class RestoreApi:
                 return disk["size_gb"]
         return 0
 
+    def get_disk_data_size_from_copy(copy_info: str, disk_id):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        disk_data_size = copy.deepcopy(copy_info_content["disk_data_size"])
+        for id_, data_size in disk_data_size.items():
+            if id_ == disk_id:
+                return data_size
+        return 0
+
     def get_diskid_from_cbt(cbt_file):
         file_name = Path(cbt_file).name
         name_without_suffix = file_name.split(".")[0]
@@ -309,14 +317,14 @@ class RestoreApi:
                 for cbt_file in full_cbt_list:
                     disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
                     copy_file = Restore_info.get_copy_file(copy_vm_id, disk_id)
-                    disk_size_bytes = RestoreApi.get_disk_size_from_copy(copy_info, disk_id) * 1024 * 1024 * 1024
-                    if disk_size_bytes == 0:
-                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}.")
+                    data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
+                    if data_size_bytes == 0:
+                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
                     # exec restore disk
                     disk_result = scp_client.execute_restore(new_vm_id, disk_id, copy_file, cbt_file)
                     if disk_result is False:
-                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}.")
-                    restore_size += disk_size_bytes
+                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, exec restore cmd failed.")
+                    restore_size += data_size_bytes
                     log.info(f"restore completed for vm {new_vm_id} disk {disk_id} cur_datasize: {restore_size}.")
                     RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
 
