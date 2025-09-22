@@ -1166,8 +1166,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     const storageOptions = this.originalDatastoreOptions
       .filter(value => {
         const details = JSON.parse(value.extendInfo?.details || '{}');
-        //  判断是否可用
-        const isAvailable = details.available === 1;
+        //  判断是否可用 && 不是nfs
+        const isAvailable = details.available === 1 && details.storageType !== 'nfs';
         if (!isAvailable) return false;
         if (selectedRes?.subType === DataMap.Resource_Type.HCIHostPool.value) {
           return value.parentUuid === selectedRes.uuid;
