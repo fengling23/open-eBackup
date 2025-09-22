@@ -16,7 +16,7 @@ from hci.comm.struct import HCISubType
 from hci.services.resource_response import ListResRespApi
 from hci.logger import log
 
-class SCPResourceAPI:
+class ResourceAPI:
 
     @exter_attack
     def check_application(req_id, job_id, sub_id, std_in):

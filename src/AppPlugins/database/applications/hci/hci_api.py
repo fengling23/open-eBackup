@@ -16,7 +16,7 @@ import signal
 
 from common.process_handle import process_handle
 from hci.logger import log
-from hci.services.resource_api import SCPResourceAPI
+from hci.services.resource_api import ResourceAPI
 from hci.services.backup_api import BackupApi
 from hci.services.restore_api import RestoreApi
 
@@ -24,10 +24,9 @@ from hci.services.restore_api import RestoreApi
 功能映射字典
 '''
 fun = {
-    'CheckApplication': SCPResourceAPI.check_application,
-    'ListApplicationResourceV2': SCPResourceAPI.list_application_resource,
-    'QueryCluster': SCPResourceAPI.query_cluster,
-
+    'CheckApplication': ResourceAPI.check_application,
+    'ListApplicationResourceV2': ResourceAPI.list_application_resource,
+    'QueryCluster': ResourceAPI.query_cluster,
     'AllowBackupInLocalNode': BackupApi.allow_backup_in_local_node,
     'AllowBackupSubJobInLocalNode': BackupApi.allow_backup_in_local_node,
     'CheckBackupJobType': BackupApi.check_backup_job_type,
