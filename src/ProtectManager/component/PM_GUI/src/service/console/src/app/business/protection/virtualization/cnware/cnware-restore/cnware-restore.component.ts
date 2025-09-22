@@ -902,7 +902,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           });
           this.targetPortGroupOptions = [
             {
-              label: this.i18n.get('protection_hci_vSwitch_label'),
+              label: this.i18n.get('protection_hci_v_switch_label'),
               isLeaf: false,
               disabled: true,
               expanded: true,
