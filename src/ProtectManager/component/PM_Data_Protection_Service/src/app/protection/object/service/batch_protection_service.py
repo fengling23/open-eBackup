@@ -142,7 +142,7 @@ def always_not_filter_resources(resource_list):
             or resource.get("sub_type") == ResourceSubTypeEnum.FUSION_ONE_COMPUTE) \
                 and resource.get("type") == ResourceTypeEnum.Host.value:
             not_filter_resources.append(resource)
-        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.NUTANIX_HOST]:
+        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.SMARTX_HOST,ResourceSubTypeEnum.NUTANIX_HOST]:
             not_filter_resources.append(resource)
     return not_filter_resources
 
@@ -616,7 +616,8 @@ def is_need_protect_children_resource(resource_type, resource_sub_type) -> bool:
                              ResourceSubTypeEnum.KubernetesNamespace, ResourceSubTypeEnum.HCSProject,
                              ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.APSARA_STACK_ZONE,
                              ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET, ResourceSubTypeEnum.CNWARE_CLUSTER,
-                             ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_HOST_POOL,
+                             ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_HOST_POOL,ResourceSubTypeEnum.SMARTX_CLUSTER,
+                             ResourceSubTypeEnum.SMARTX_HOST, ResourceSubTypeEnum.SMARTX_HOST_POOL,
                              ResourceSubTypeEnum.NUTANIX_CLUSTER, ResourceSubTypeEnum.NUTANIX_HOST,
                              ResourceSubTypeEnum.HYPER_V_HOST]:
         return True
@@ -716,6 +717,8 @@ def get_protect_obj_by_resource_type(session, projected_object_list: List[Protec
                                                                   ResourceSubTypeEnum.OPENSTACK_PROJECT,
                                                                   ResourceSubTypeEnum.CNWARE_CLUSTER,
                                                                   ResourceSubTypeEnum.CNWARE_HOST,
+                                                                  ResourceSubTypeEnum.SMARTX_CLUSTER,
+                                                                  ResourceSubTypeEnum.SMARTX_HOST,
                                                                   ResourceSubTypeEnum.NUTANIX_CLUSTER,
                                                                   ResourceSubTypeEnum.NUTANIX_HOST,
                                                                   ResourceSubTypeEnum.HYPER_V_HOST,
@@ -1455,7 +1458,10 @@ def get_resource_type(resource_type):
         ResourceSubTypeEnum.NUTANIX_CLUSTER.value: ResourceSubTypeEnum.NUTANIX_VM.value,
         ResourceSubTypeEnum.CNWARE.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_HOST.value: ResourceSubTypeEnum.CNWARE_VM.value,
-        ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.SMARTX_VM.value,
+        ResourceSubTypeEnum.SMARTX.value: ResourceSubTypeEnum.CNWARE.value,
+        ResourceSubTypeEnum.SMARTX_HOST.value: ResourceSubTypeEnum.SMARTX_HOST.value,
+        ResourceSubTypeEnum.SMARTX_CLUSTER.value: ResourceSubTypeEnum.SMARTX_CLUSTER.value,
         ResourceSubTypeEnum.APSARA_STACK_ZONE.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_INSTANCE.value: ResourceSubTypeEnum.APSARA_STACK.value,
@@ -1675,6 +1681,8 @@ def get_misc_mapping():
         ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value: [ResourceSubTypeEnum.OPENSTACK_PROJECT.value],
         ResourceSubTypeEnum.CNWARE_VM.value: [ResourceSubTypeEnum.CNWARE.value, ResourceSubTypeEnum.CNWARE_HOST.value,
                                               ResourceSubTypeEnum.CNWARE_CLUSTER.value],
+        ResourceSubTypeEnum.SMARTX_VM.value: [ResourceSubTypeEnum.SMARTX.value, ResourceSubTypeEnum.SMARTX_HOST.value,
+                                              ResourceSubTypeEnum.SMARTX_CLUSTER.value],
         ResourceSubTypeEnum.NUTANIX_VM.value: [ResourceSubTypeEnum.NUTANIX.value,
                                                ResourceSubTypeEnum.NUTANIX_HOST.value,
                                                ResourceSubTypeEnum.NUTANIX_CLUSTER.value],
@@ -2792,6 +2800,7 @@ class BatchProtectionService:
                                      ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
                                      ResourceSubTypeEnum.HYPER_V_VM.value,
                                      ResourceSubTypeEnum.CNWARE_VM.value,
+                                     ResourceSubTypeEnum.SMARTX_VM.value,
                                      ResourceSubTypeEnum.NUTANIX_VM.value
                                      ]:
                 sync_sub_resource_add(session, resource.dict())
