@@ -4406,11 +4406,11 @@ export const DataMap = {
     },
     HCIHostPool: {
       value: 'HCIHostPool',
-      label: 'common_cnware_cluster_label'
+      label: 'common_hci_host_pool_label'
     },
     HCIHost: {
       value: 'HCIHost',
-      label: 'common_cnware_host_label'
+      label: 'common_hci_host_label'
     },
     HCIVm: {
       value: 'HCIVm',
