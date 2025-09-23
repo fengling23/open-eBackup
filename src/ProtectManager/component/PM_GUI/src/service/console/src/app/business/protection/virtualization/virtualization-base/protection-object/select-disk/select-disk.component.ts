@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit } from '@angular/core';
 import { ModalRef } from '@iux/live';
 import {
@@ -42,6 +42,7 @@ import {
 })
 export class SelectDiskComponent implements OnInit {
   data;
+  resourceSubType;
   diskType = 'VIRTIO';
   disksInfo = [];
   unitconst = CAPACITY_UNIT;
@@ -78,7 +79,17 @@ export class SelectDiskComponent implements OnInit {
   }
 
   initDiskInfo() {
-    each(['VIRTIO', 'IDE', 'SCSI', 'SATA', 'USB'], type => {
+    const config = {
+      [DataMap.Resource_Type.cNwareVm.value]: [
+        'VIRTIO',
+        'IDE',
+        'SCSI',
+        'SATA',
+        'USB'
+      ],
+      [DataMap.Resource_Type.HCIVm.value]: ['VIRTIO', 'IDE']
+    };
+    each(config[this.resourceSubType], type => {
       this.disksInfo.push({
         type,
         activeIndex: 'total',
@@ -116,6 +127,10 @@ export class SelectDiskComponent implements OnInit {
   }
 
   getDisk(agentsId, recordsTemp?: any[], startPage?: number) {
+    const config = {
+      [DataMap.Resource_Type.cNwareVm.value]: DataMap.Resource_Type.cNwareDisk.value,
+      [DataMap.Resource_Type.HCIVm.value]: DataMap.Resource_Type.HCIDisk.value,
+    };
     const params = {
       agentId: agentsId,
       envId: this.data.rootUuid || this.data.root_uuid,
@@ -123,7 +138,7 @@ export class SelectDiskComponent implements OnInit {
       pageNo: startPage || CommonConsts.PAGE_START_EXTRA,
       pageSize: CommonConsts.PAGE_SIZE_MAX,
       conditions: JSON.stringify({
-        resourceType: DataMap.Resource_Type.cNwareDisk.value,
+        resourceType: config[this.resourceSubType],
         uuid: this.data.uuid
       })
     };
