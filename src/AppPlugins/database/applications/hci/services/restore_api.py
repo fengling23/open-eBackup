@@ -151,7 +151,7 @@ class RestoreApi:
     def update_restore_progress(task_status, task_datasize, task_errcode, progress_path):
         progress_dict = {}
         progress_dict["status"] = task_status
-        progress_dict["size_mb"] = task_datasize / 1024
+        progress_dict["data_size"] = task_datasize / 1024
         progress_dict["error_code"] = task_errcode
         exec_overwrite_file(os.path.join(progress_path, "RestoreProgress"), progress_dict)
 
