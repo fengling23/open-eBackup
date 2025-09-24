@@ -28,7 +28,7 @@ class BackupApi:
     def __init__(self):
         pass
 
-    def check_connect_status(req_id, job_id, sub_id, std_in):
+    def is_condition_satisfied(req_id, job_id, sub_id, std_in):
         """
         功能描述: 检查HCI项目连通性
         """
@@ -40,13 +40,21 @@ class BackupApi:
         try:
             body_err_code = ExecuteResultEnum.SUCCESS.value
             err_code = ExecuteResultEnum.SUCCESS.value
-            err_msg = "check connection success!"
+            err_msg = "check condition success!"
             if not scp_client.get_public_key():
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "check connection failed!"
                 return
-            log.info(f"check connection completed req:{req_id}.")
+            log.info(f"scp status: connected req:{req_id}.")
+
+            if scp_client.check_sanfor_backup_exists() is False:
+                err_code = ExecuteResultEnum.INTERNAL_ERROR
+                body_err_code = ExecuteResultEnum.INTERNAL_ERROR
+                err_msg = "not found sanfor backup vddk"
+                return
+            log.info(f"sanfor backup status: installed req:{req_id}.")
+
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
@@ -75,7 +83,7 @@ class BackupApi:
     def allow_backup_in_local_node(req_id, job_id, sub_job_id, std_in):
         log.info(
             f'Step 1: execute allow_backup_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
-        BackupApi.check_connect_status(req_id, job_id, sub_job_id, std_in)
+        BackupApi.is_condition_satisfied(req_id, job_id, sub_job_id, std_in)
 
     @exter_attack
     def check_backup_job_type(req_id, job_id, sub_job_id, std_in):

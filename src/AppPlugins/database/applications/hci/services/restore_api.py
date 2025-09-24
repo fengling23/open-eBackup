@@ -29,9 +29,9 @@ class RestoreApi:
     def __init__(self):
         pass
 
-    def check_connect_status(req_id, job_id, sub_id, std_in):
+    def is_condition_satisfied(req_id, job_id, sub_id, std_in):
         """
-        功能描述: 检查HCI项目连通性
+        功能描述: 检查HCI是否满足执行条件
         """
         scp_info = RestorePara(req_id, job_id, sub_id)
         auth_info = scp_info.get_auth_info()
@@ -41,33 +41,41 @@ class RestoreApi:
         try:
             body_err_code = ExecuteResultEnum.SUCCESS.value
             err_code = ExecuteResultEnum.SUCCESS.value
-            err_msg = "Check connection success!"
+            err_msg = "check condition success!"
             if not scp_client.get_public_key():
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
-                err_msg = "Check connection failed!"
+                err_msg = "check connection failed!"
                 return
-            log.info(f"check connect status completed req:{req_id}.")
+            log.info(f"scp status: connected req:{req_id}.")
+
+            if scp_client.check_sanfor_backup_exists() is False:
+                err_code = ExecuteResultEnum.INTERNAL_ERROR
+                body_err_code = ExecuteResultEnum.INTERNAL_ERROR
+                err_msg = "not found sanfor backup vddk"
+                return
+            log.info(f"sanfor backup status: installed req:{req_id}.")
+
         except ErrCodeException as err:
             body_err_code = err.error_code
             err_code = err.error_code
             err_msg = err.error_message
-            log.error(f"check connect status ErrCodeException failed.{err}")
+            log.error(f"check connection ErrCodeException failed.{err}")
         except HTTPError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "check connect status HTTPError failed."
-            log.error(f"check connect status HTTPError failed.{err}")
+            err_msg = "check connection HTTPError failed."
+            log.error(f"check connection HTTPError failed.{err}")
         except MaxRetryError as err:
             body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
             err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = " check connect status MaxRetryError failed."
-            log.error(f" check connect status MaxRetryError failed.{err}")
+            err_msg = "check connection MaxRetryError failed."
+            log.error(f"check connection MaxRetryError failed.{err}")
         except Exception as e:
             body_err_code = ErrorCode.OPERATION_FAILED
             err_code = ErrorCode.OPERATION_FAILED
-            err_msg = f" check connect status unknown error:{e}"
-            log.error(f" check connect status unknown error:{e}")
+            err_msg = f"check connection unknown error:{e}"
+            log.error(f"check connection unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
             scp_info.clean_auth_info()
@@ -76,7 +84,7 @@ class RestoreApi:
     def allow_restore_in_local_node(req_id, job_id, sub_job_id, std_in):
         log.info(
             f'start execute allow_restore_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
-        RestoreApi.check_connect_status(req_id, job_id, sub_job_id, std_in)
+        RestoreApi.is_condition_satisfied(req_id, job_id, sub_job_id, std_in)
 
     def gen_new_location(Restore_info:RestorePara, scp_client:SCPAPIClient):
         location_info=dict()

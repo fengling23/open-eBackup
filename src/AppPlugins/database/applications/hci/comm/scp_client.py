@@ -31,6 +31,23 @@ class SCPAPIClient:
             log.error(f"get public key API request failed: {e}")
             return None
 
+    def check_sanfor_backup_exists(self):
+        """
+        get backup cmd path.
+        """
+        cmd = ["which", "sanfor_backup"]
+        try:
+            result = subprocess.run(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True
+            )
+            return result.returncode == 0
+        except Exception as e:
+            log.error(f"sanfor backup found err: {e}")
+            return False
+
     def get_auth_token(self):
         """
         Fetches the authentication token from the Janus API.
