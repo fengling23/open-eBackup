@@ -143,7 +143,7 @@
     </lv-form-control>
   </lv-form-item>
   <!-- cnware过滤虚拟机 -->
-  <ng-container *ngIf="includes([ResourceType.CNWARE, ResourceType.HCI], resourceType)">
+  <ng-container *ngIf="includes([ResourceType.CNWARE], resourceType)">
     <lv-form-item>
       <lv-form-label>
         {{'protection_vm_filter_label' | i18n}}

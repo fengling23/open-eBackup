@@ -2650,6 +2650,22 @@ export const DataMap = {
       value: 'CNwareVm',
       label: 'common_cnware_vm_label'
     },
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_env_label'
+    },
+    HCIHostPool: {
+      value: 'HCIHostPool',
+      label: 'common_hci_host_pool_label'
+    },
+    HCIHost: {
+      value: 'HCIHost',
+      label: 'common_hci_host_label'
+    },
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
+    },
     FusionComputePlatform: {
       value: 'Platform__and__FusionCompute',
       label: 'common_fc_platform_label'
