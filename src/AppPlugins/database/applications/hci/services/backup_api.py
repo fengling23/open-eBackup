@@ -45,6 +45,7 @@ class BackupApi:
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "check connection failed!"
+                log.error(f"scp status: disconnected req:{req_id}.")
                 return
             log.info(f"scp status: connected req:{req_id}.")
 
@@ -52,6 +53,7 @@ class BackupApi:
                 err_code = ExecuteResultEnum.INTERNAL_ERROR
                 body_err_code = ExecuteResultEnum.INTERNAL_ERROR
                 err_msg = "not found sanfor backup vddk"
+                log.error(f"sanfor backup status: not installed req:{req_id}.")
                 return
             log.info(f"sanfor backup status: installed req:{req_id}.")
 
