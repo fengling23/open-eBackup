@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.restore.service;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
 import com.huawei.oceanprotect.exercise.service.ExerciseQueryService;
@@ -262,6 +263,7 @@ public class RestoreTaskManager {
      * @return jobId 任务id
      */
     public String init(CreateRestoreTaskRequest request) {
+        log.info("Start to init restore task, CreateRestoreTaskRequest:{}", JSON.toJSONString(request));
         checkTapeStatus(request);
         checkSubObjectSize(request.getSubObjects());
         // 初始化恢复上下文
@@ -282,11 +284,13 @@ public class RestoreTaskManager {
             log.info("Copy:{} is not tape generated, skip!", request.getCopyId());
             return;
         }
+        log.info("queryCopyByID:{},Copy:{}",request.getCopyId(),  JSON.toJSONString(copy));
         DmeResponse<JSONObject> jsonObjectDmeResponse = dmeTapeRestApi.queryTapeStatus(request.getCopyId());
         JSONObject data = jsonObjectDmeResponse.getData();
         if (VerifyUtil.isEmpty(data)) {
             return;
         }
+        log.info("jsonObjectDmeResponse.data:{}", JSON.toJSONString(data));
         JSONObject remoteLocation = Optional.ofNullable(data.getJSONObject("RemoteLocation"))
             .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST));
         JSONArray medias = Optional.ofNullable(remoteLocation.getJSONArray("Medias"))
@@ -553,12 +557,15 @@ public class RestoreTaskManager {
         // 恢复请求填充业务
         RestoreTask restoreTask = task.deepClone();
         if (!jobService.isJobPresent(restoreTask.getRequestId())) {
+            log.info("!isJobPresent return.");
             return;
         }
+        log.info("start fillRestoreRepository");
         // 填充恢复存储库信息
         fillRestoreRepository(restoreTask);
         // 填充agent信息和各个插件业务参数信息
         final Copy copy = this.restoreTaskService.queryCopyDetail(restoreTask.getCopyId());
+        log.info("copy in db:{}", JSON.toJSONString(copy));
         fillRestoreTask(restoreTask.decryptRestoreTask(), copy);
         if (!deployTypeService.isHyperDetectDeployType() && !deployTypeService.isCyberEngine()
             && CollectionUtils.isEmpty(restoreTask.getAgents())) {
@@ -600,6 +607,7 @@ public class RestoreTaskManager {
         log.info("begin to send restore task({}) to dme.", restoreTask.getRequestId());
         restoreTaskService.startTask(restoreTask);
         log.info("send restore task({}) to dme successfully.", restoreTask.getRequestId());
+        log.info("send restore task  to dme detail :{}", JSON.toJSONString(restoreTask));
         jobService.updateJob(task.getRequestId(), JobUpdateUtil.getDeliverReq());
 
         postHandleStartTask(restoreTask);

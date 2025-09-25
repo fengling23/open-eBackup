@@ -96,6 +96,9 @@ agent-application:
         - appLabel: CNware
           appValue: CNware,CNwareHostPool,CNwareCluster,CNwareHost,CNwareVm,CNwareDisk
           pluginName: VirtualizationPlugin
+        - appLabel: HCI
+          appValue: HCI,HCIHostPool,HCICluster,HCIHost,HCIVm,HCIDisk
+          pluginName: VirtualizationPlugin
         - appLabel: Nutanix
           appValue: Nutanix,NutanixCluster,NutanixHost,NutanixVm,NutanixDisk
           pluginName: VirtualizationPlugin

@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.backup.listener.v1;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.functionswitch.template.service.FunctionSwitchService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.user.service.UserInternalService;
@@ -153,6 +154,7 @@ public class ProtectionBackupListener {
             backupObject.getBackupType(), backupObject.getRequestId());
 
         backupPreCheck(job);
+        log.info("backupObject:{}", JSON.toJSONString(backupObject));
         // 资源子类型在是当前已经支持资源子类型，则走老框架的处理流程
         if (isOldCopyBackup(resourceSubType, backupObject.getBackupType())) {
             BackupProvider protectionProvider = providerManager.findProvider(BackupProvider.class, resourceSubType);

@@ -364,6 +364,7 @@ export const allAppType = {
   virtualCloudApp: [
     ApplicationType.Vmware,
     ApplicationType.CNware,
+    ApplicationType.HCI,
     ApplicationType.Nutanix,
     ApplicationType.FusionCompute,
     ApplicationType.FusionOne,
@@ -489,6 +490,10 @@ export const VM_ICONS = [
   {
     id: ApplicationType.CNware,
     label: 'common_cnware_label'
+  },
+  {
+    id: ApplicationType.HCI,
+    label: 'common_hci_label'
   },
   {
     id: ApplicationType.Nutanix,

@@ -12,6 +12,7 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import com.alibaba.fastjson.JSON;
 import openbackup.hci.protection.access.constant.HciConstant;
 import openbackup.data.access.framework.core.common.util.RestoreUtil;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
@@ -41,7 +42,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 功能描述: Cnware恢复拦截器
+ * 功能描述: Hci恢复拦截器
  *
  */
 @Slf4j
@@ -67,14 +68,15 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
 
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(subType);
+        log.info("try to applicable restore applicable, subType: {}", subType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
         String taskId = task.getTaskId();
         String targetId = task.getTargetObject().getUuid();
-        log.info("Start cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Start hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
 
         // 填充环境扩展信息
         fillEnvironmentExtendInfo(task);
@@ -91,7 +93,8 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         // 填充恢复目标位置
         fillRestoreTargetLocation(task);
 
-        log.info("End cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("End hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Restore task: {}", JSON.toJSONString(task));
         return task;
     }
 
@@ -107,7 +110,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             default:
                 task.setRestoreMode(RestoreModeEnum.LOCAL_RESTORE.getMode());
         }
-        log.info("Build CnWare copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
+        log.info("Build Hci copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
     }
 
     private void fillTargetExtendInfo(RestoreTask task) {
@@ -115,6 +118,11 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             .map(advanceParams -> advanceParams.get(HciConstant.POWER_STATE))
             .orElse(HciConstant.POWER_ON);
         TaskResource protectObject = task.getTargetObject();
+        if(protectObject.getSubType().equalsIgnoreCase(HciConstant.RES_TYPE_HCI_HOST)){
+            protectObject.setSubType(HciConstant.RES_TYPE_HCI_VM);
+            log.info("restore reset hci host  to vm:{}", protectObject.getSubType());
+        }
+        task.getTargetEnv().getExtendInfo().put("deployType","1");
         Map<String, String> proExtendInfo = Optional.ofNullable(protectObject.getExtendInfo()).orElse(new HashMap<>());
         proExtendInfo.put(HciConstant.POWER_STATE, powerState);
     }
@@ -166,4 +174,9 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         copyRansomwareService.checkCopyOperationValid(task.getCopyId(),
                 RestoreUtil.getRestoreOperation(task.getRestoreType(), task.getTargetLocation()));
     }
+    @Override
+    public void afterSendTask(RestoreTask task) {
+        log.info("afterSendTask, taskId: {}", task.getTaskId());
+    }
+
 }

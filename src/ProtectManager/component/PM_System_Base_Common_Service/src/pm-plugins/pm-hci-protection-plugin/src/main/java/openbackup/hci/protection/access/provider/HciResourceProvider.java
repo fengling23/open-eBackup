@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 /**
- * CNware AlwaysOnProvider
+ * Hci AlwaysOnProvider
  *
  */
 @Component
@@ -52,6 +52,11 @@ public class HciResourceProvider extends DefaultResourceProvider {
      */
     @Override
     public boolean applicable(ProtectedResource object) {
-        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.CNWARE_VM.getType());
+        if(Objects.nonNull(object)){
+            log.info("HciResourceProvider applicable:{}",object.getSubType());
+        }else{
+            log.error("HciResourceProvider applicable object is null");
+        }
+        return Objects.nonNull(object) && Objects.equals(object.getSubType(), ResourceSubTypeEnum.HCI_VM.getType());
     }
 }

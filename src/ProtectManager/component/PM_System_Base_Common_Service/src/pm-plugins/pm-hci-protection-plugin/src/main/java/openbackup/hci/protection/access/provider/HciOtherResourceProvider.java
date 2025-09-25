@@ -12,17 +12,21 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.provider.DefaultResourceProvider;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 /**
- * Cnware环境类ResourceProvider
+ * Hci环境类ResourceProvider
  *
  */
 @Component
+@Slf4j
 public class HciOtherResourceProvider extends DefaultResourceProvider {
     @Override
     public boolean supplyDependency(ProtectedResource resource) {
@@ -31,10 +35,15 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
-        return ResourceSubTypeEnum.CNWARE_CLUSTER.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_HOST.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_HOST_POOL.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_DISK.equalsSubType(object.getSubType())
-                || ResourceSubTypeEnum.CNWARE_STORAGE_POOL.equalsSubType(object.getSubType());
+        if (Objects.isNull(object)) {
+            log.info("HciOtherResourceProvider applicable object is null");
+            return false;
+        }
+        log.info("HciOtherResourceProvider applicable type:{} ", object.getSubType());
+        return ResourceSubTypeEnum.HCI_CLUSTER.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_HOST.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_HOST_POOL.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_DISK.equalsSubType(object.getSubType())
+                || ResourceSubTypeEnum.HCI_STORAGE_POOL.equalsSubType(object.getSubType());
     }
 }

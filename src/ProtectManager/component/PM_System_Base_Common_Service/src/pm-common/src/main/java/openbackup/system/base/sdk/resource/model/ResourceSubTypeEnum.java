@@ -320,6 +320,16 @@ public enum ResourceSubTypeEnum {
     CNWARE_STORAGE_POOL(180, "CNwareStoragePool", "CNware"),
 
     /**
+     * HCI
+     */
+    HCI(1174, "HCI", "HCI"),
+    HCI_CLUSTER(1175, "HCICluster", "HCI"),
+    HCI_HOST(1176, "HCIHost", "HCI"),
+    HCI_HOST_POOL(1177, "HCIHostPool", "HCI"),
+    HCI_VM(1178, "HCIVm", "HCI"),
+    HCI_DISK(1179, "HCIDisk", "HCI"),
+    HCI_STORAGE_POOL(1180, "HCIStoragePool", "HCI"),
+    /**
      * 阿里云ApsaraStack，1.6.0新增阿里云ApsaraStack备份
      */
     APSARA_STACK(181, "ApsaraStack", "ApsaraStack"),

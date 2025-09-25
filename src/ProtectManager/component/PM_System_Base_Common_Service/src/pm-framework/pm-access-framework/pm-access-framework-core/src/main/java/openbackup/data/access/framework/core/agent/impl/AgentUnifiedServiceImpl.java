@@ -195,6 +195,7 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         // 2. 请求并转换为PageListResponse返回体
         ListResourceV2Rsp listResourceV2Rsp;
         try {
+            log.info("listResourceV2Req param:{}",JSON.toJSONString(listResourceV2Req));
             listResourceV2Rsp = agentApi.listResourceDetailV2(uri, agentCommonParam.getAppType(), listResourceV2Req);
         } catch (LegoUncheckedException | FeignException e) {
             log.error("Call agent api failed, uri: {}", uri, e);
@@ -481,8 +482,8 @@ public class AgentUnifiedServiceImpl implements AgentUnifiedService, Initializin
         AgentBaseDto agentBaseDto = new AgentBaseDto();
         try {
             log.info("Begin to checkApplication, resource(UUID: {}, name: {}), agent(id: {}, name: {},"
-                    + "uri: {}, subType:{}).", resource.getUuid(), resource.getName(), agent.getUuid(), agent.getName(),
-                requestUri, resource.getSubType());
+                    + "uri: {}, subType:{}).requestUri:{}", resource.getUuid(), resource.getName(), agent.getUuid(), agent.getName(),
+                requestUri, resource.getSubType(),JSON.toJSONString(requestUri));
             agentBaseDto = (isRetry ? getAgentUnifiedRestApi(agent.getEndpoint())
                     : getNoRetryAgentUnifiedRestApi(agent.getEndpoint())).check(requestUri,
                 resource.getSubType(), checkAppReq);

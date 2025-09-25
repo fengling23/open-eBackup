@@ -1,0 +1,370 @@
+import csv
+import sys
+import os
+import json
+import copy
+import psutil
+from collections import Counter
+from pydantic import BaseModel, Field
+from requests.exceptions import HTTPError
+from urllib3.exceptions import MaxRetryError
+from pathlib import Path
+
+from common.exception.common_exception import ErrCodeException
+
+from common.const import ParamConstant, DBLogLevel, ExecuteResultEnum, SubJobStatusEnum, ReportDBLabel
+from common.util.exec_utils import exec_overwrite_file
+from common.common import exter_attack
+from common.common import output_result_file, report_job_details, output_execution_result
+from common.common_models import ActionResult, SubJobDetails, LogDetail
+from hci.comm.scp_client import SCPAPIClient
+from hci.comm.error_code import ErrorCode
+from hci.services.restore_para import RestorePara
+from hci.services.backup_resource import BackupResourceContext, SnapshotContext
+from hci.logger import log
+from hci.comm.utils import trim_object
+from hci.comm.struct import ActionResponse, Progress, RestoreErrCode
+
+class RestoreApi:
+    def __init__(self):
+        pass
+
+    def is_condition_satisfied(req_id, job_id, sub_id, std_in):
+        """
+        功能描述: 检查HCI是否满足执行条件
+        """
+        scp_info = RestorePara(req_id, job_id, sub_id)
+        auth_info = scp_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info) 
+        result_path = os.path.join(ParamConstant.RESULT_PATH, f"result{req_id}")
+
+        try:
+            body_err_code = ExecuteResultEnum.SUCCESS.value
+            err_code = ExecuteResultEnum.SUCCESS.value
+            err_msg = "check condition success!"
+            if not scp_client.get_public_key():
+                err_code = ExecuteResultEnum.INTERNAL_ERROR
+                body_err_code = ExecuteResultEnum.INTERNAL_ERROR
+                err_msg = "check connection failed!"
+                log.error(f"scp status: disconnected req:{req_id}.")
+                return
+            log.info(f"scp status: connected req:{req_id}.")
+
+            if scp_client.check_sanfor_backup_exists() is False:
+                err_code = ExecuteResultEnum.INTERNAL_ERROR
+                body_err_code = ExecuteResultEnum.INTERNAL_ERROR
+                err_msg = "not found sanfor backup vddk"
+                log.error(f"sanfor backup status: not installed req:{req_id}.")
+                return
+            log.info(f"sanfor backup status: installed req:{req_id}.")
+
+        except ErrCodeException as err:
+            body_err_code = err.error_code
+            err_code = err.error_code
+            err_msg = err.error_message
+            log.error(f"check connection ErrCodeException failed.{err}")
+        except HTTPError as err:
+            body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
+            err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
+            err_msg = "check connection HTTPError failed."
+            log.error(f"check connection HTTPError failed.{err}")
+        except MaxRetryError as err:
+            body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
+            err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
+            err_msg = "check connection MaxRetryError failed."
+            log.error(f"check connection MaxRetryError failed.{err}")
+        except Exception as e:
+            body_err_code = ErrorCode.OPERATION_FAILED
+            err_code = ErrorCode.OPERATION_FAILED
+            err_msg = f"check connection unknown error:{e}"
+            log.error(f"check connection unknown error:{e}")
+        finally:
+            exec_overwrite_file(result_path, {"code": err_code, "bodyErr": body_err_code, "message": err_msg})
+            scp_info.clean_auth_info()
+
+    @exter_attack
+    def allow_restore_in_local_node(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'start execute allow_restore_in_local_node, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        RestoreApi.is_condition_satisfied(req_id, job_id, sub_job_id, std_in)
+
+    def gen_new_location(Restore_info:RestorePara, scp_client:SCPAPIClient):
+        location_info=dict()
+        location_info['az_id'] = Restore_info.get_target_az_id()
+        location_info['host_id'] = Restore_info.get_target_host_id()
+
+        target_datastore_id = Restore_info.get_target_datastore_id()
+        if target_datastore_id is not None:
+            location_info['datastore_id'] = target_datastore_id
+        else:
+            target_datatag_id = Restore_info.get_target_storagetag_id()
+            if target_datatag_id is None:
+                return None
+            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id)
+        return location_info
+
+    @exter_attack
+    def restore_prerequisite(req_id, job_id, sub_job_id, std_in):
+        log.info(f'start execute resotre prepare, jod id: {job_id}.')
+        response = ActionResponse()
+        output_result_file(req_id, response.dict(by_alias=True))
+        log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
+
+    @exter_attack
+    def restore_prerequisite_progress(req_id, job_id, sub_id, std_in):
+        """
+        功能描述：恢复前置任务进度上报
+        参数：
+        @req_id: 请求ID
+        @job_id: 主任务任务ID
+        @sub_id: 子任务ID
+        返回值：
+        """
+        log.info(
+            f'start execute restore_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}.')
+        progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=Progress.PROGRESS_THIRTY,
+                                 taskStatus=SubJobStatusEnum.COMPLETED.value)
+        output_result_file(req_id, progress.dict(by_alias=True))
+
+    @exter_attack
+    def restore_gen_sub_job(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'execute restore_gen_sub_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        sub_job_array = []
+        scp_info = RestorePara(req_id, job_id, sub_job_id)
+        try:
+            
+            sub_job = scp_info.get_sub_job()
+            sub_job_array.append(sub_job)
+            log.debug(f"Sub_job arrary!:{sub_job_array}")
+            output_result_file(req_id, sub_job_array)
+            log.info(f"execute restore_gen_sub_job interface success")
+        finally:
+            scp_info.clean_auth_info()
+
+    @exter_attack
+    def get_file_json_info(file):
+        try:
+            with open(file, 'r') as file:
+                data = json.load(file)
+                return data
+        except FileNotFoundError:
+            log.info(f"not found '{file}'")
+            return None
+        except json.JSONDecodeError:
+            log.info(f"json format error")
+            return None
+        except Exception as e:
+            log.info(f"failed parse file {str(e)}")
+            return None
+
+    def update_restore_progress(task_status, task_datasize, task_errcode, progress_path):
+        progress_dict = {}
+        progress_dict["status"] = task_status
+        progress_dict["data_size"] = task_datasize / 1024
+        progress_dict["error_code"] = task_errcode
+        exec_overwrite_file(os.path.join(progress_path, "RestoreProgress"), progress_dict)
+
+    @exter_attack
+    def query_restore_progress(req_id, job_id, sub_job_id, std_in):
+        """
+        查询备份进度
+        :return: boolean,True代表恢复成功,False代表恢复失败
+        """
+        restore_info = RestorePara(req_id, job_id, sub_job_id)
+        progress_file = os.path.join(restore_info.cache_path, "RestoreProgress")
+        try:
+            progress_info = RestoreApi.get_file_json_info(progress_file)
+        except Exception as ex:
+            log.error(f"Failed to read progress json file, job id: {job_id}. Exception info: {ex}.")
+            return False
+        log.info(f"progress info: {progress_info}, job id: {job_id}.")
+        if progress_info is None:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=SubJobStatusEnum.INITIALIZING.value,
+                                   progress=Progress.PROGRESS_ZERO, dataSize=0)
+            output_result_file(req_id, output.dict(by_alias=True))
+            return False
+
+        status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
+        data_size = progress_info.get("data_size", 0)
+        if status == SubJobStatusEnum.COMPLETED.value:
+            progress = Progress.PROGRESS_HUNDRED
+        else:
+            progress = Progress.PROGRESS_FORTY
+        progress_init = os.path.realpath(os.path.join(restore_info.cache_path, "RestoreStart"))
+        
+        if status == SubJobStatusEnum.FAILED.value:
+            error_code = progress_info.get("error_code", RestoreErrCode.RESTORE_FAILED)
+            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_FAILED, logInfoParam=[sub_job_id],
+                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, logDetail=[log_detail])
+        elif not os.path.exists(progress_init):
+            Path(progress_init).touch()
+            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_START_COPY, logInfoParam=[sub_job_id],
+                                   logLevel=DBLogLevel.INFO.value)
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, logDetail=[log_detail], dataSize=data_size)
+        else:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
+                                   progress=progress, dataSize=data_size)
+        output_result_file(req_id, output.dict(by_alias=True))
+        log.info(f"subJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
+        return True
+
+    def gen_vm_create_param_original_location(copy_info: str, new_vm_name: str, new_net_adapts: list, scp_client:SCPAPIClient):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        create_conf = copy.deepcopy(copy_info_content["vm_conf"])
+        create_conf["name"] = new_vm_name
+        trim_object(create_conf)
+        create_conf['az_id'] = scp_client.get_storage_az(create_conf["datastore_id"])
+        hardware_option = create_conf.get('hardware_option', {})
+        disks = hardware_option.get('disks', [])
+        for disk in disks:
+            disk['format_type'] = 'OFF'
+            disk.pop('disk_type', None)
+
+        net_adapts = hardware_option.get('network_adapters', [])
+        for net_adapt in net_adapts:
+            for new_adapt in new_net_adapts:
+                if net_adapt["vif_id"] == new_adapt["vif_id"]:
+                    net_adapt["port_id"] = new_adapt["port_id"]
+                    net_adapt["device_id"] = new_adapt["device_id"]
+                    net_adapt["connected"] = new_adapt["connected"]
+                    net_adapt.pop('mac_address', None)
+                    break
+        return create_conf
+
+    def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        create_conf = copy.deepcopy(copy_info_content["vm_conf"])
+        create_conf["name"] = new_vm_name
+        trim_object(create_conf)
+        create_conf['az_id'] = location_info["az_id"]
+        if location_info["host_id"] is not None:
+            create_conf['host_id'] = location_info["host_id"]
+        create_conf['datastore_id'] = location_info["datastore_id"]
+        hardware_option = create_conf.get('hardware_option', {})
+        disks = hardware_option.get('disks', [])
+        for disk in disks:
+            disk['format_type'] = 'OFF'
+            disk.pop('disk_type', None)
+
+        net_adapts = hardware_option.get('network_adapters', [])
+        for net_adapt in net_adapts:
+            for new_adapt in new_net_adapts:
+                if net_adapt["vif_id"] == new_adapt["vif_id"]:
+                    net_adapt["port_id"] = new_adapt["port_id"]
+                    net_adapt["device_id"] = new_adapt["device_id"]
+                    net_adapt["connected"] = new_adapt["connected"]
+                    net_adapt.pop('mac_address', None)
+                    break
+        return create_conf
+
+    def get_disk_size_from_copy(copy_info: str, disk_id):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        create_conf = copy.deepcopy(copy_info_content["vm_conf"])
+        hardware_option = create_conf.get('hardware_option', {})
+        disks = hardware_option.get('disks', [])
+        for disk in disks:
+            if disk["device_id"] == disk_id:
+                return disk["size_gb"]
+        return 0
+
+    def get_disk_data_size_from_copy(copy_info: str, disk_id):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        disk_data_size = copy.deepcopy(copy_info_content["disk_data_size"])
+        for id_, data_size in disk_data_size.items():
+            if id_ == disk_id:
+                return data_size
+        return 0
+
+    def get_diskid_from_cbt(cbt_file):
+        file_name = Path(cbt_file).name
+        name_without_suffix = file_name.split(".")[0]
+        return name_without_suffix.split("_")[-1]
+
+    @exter_attack
+    def restore(req_id, job_id, sub_job_id, std_in):
+        Restore_info = RestorePara(req_id, job_id, sub_job_id)
+        auth_info = Restore_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
+        restore_size = 0
+        RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+        try:
+            new_vm_name = Restore_info.get_new_vm_name()
+            if new_vm_name is None:
+                raise Exception(f"vm name is None, please check the input param.")
+
+            copy_vm_id = Restore_info.get_copy_vm_id()
+            if copy_vm_id is None:
+                raise Exception(f"vm id is None, please check the input param.")
+
+            net_adapts_config = Restore_info.get_net_adapts_config()
+            if net_adapts_config is None:
+                raise Exception(f"net adapt is None, please check the input param.")
+
+            #get backup meta file
+            copy_info = Restore_info.get_copy_info_files()
+            full_cbt_list = Restore_info.get_full_cbt_files()
+            log.info(f"copy info: {copy_info}, full cbt: {full_cbt_list}.")
+
+            create_param = {}
+            if Restore_info.is_recover_original_location() is True:
+                create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
+            else:
+                new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+                #raise Exception(f"current version is not support to recover to new location.")
+            log.info(f"recover with vm config : {create_param}.")
+
+            new_vm_id = scp_client.create_vm_with_config(create_param)
+            if new_vm_id is None:
+                raise Exception(f"create new vm {new_vm_name} failed.")
+            log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
+
+            with BackupResourceContext(scp_client, new_vm_id, 'RESTORE'):
+                for cbt_file in full_cbt_list:
+                    disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
+                    copy_file = Restore_info.get_copy_file(copy_vm_id, disk_id)
+                    data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
+                    if data_size_bytes == 0:
+                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
+                    # exec restore disk
+                    disk_result = scp_client.execute_restore(new_vm_id, disk_id, copy_file, cbt_file)
+                    if disk_result is False:
+                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, exec restore cmd failed.")
+                    restore_size += data_size_bytes
+                    log.info(f"restore completed for vm {new_vm_id} disk {disk_id} cur_datasize: {restore_size}.")
+                    RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+
+            if Restore_info.is_power_on_vm() is True:
+                scp_client.power_on_vm(new_vm_id)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+            return ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            if new_vm_id is not None:
+                scp_client.delete_vm(new_vm_id)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            return ExecuteResultEnum.INTERNAL_ERROR
+
+    @exter_attack
+    def restore_post_job(req_id, job_id, sub_job_id, std_in):
+        log.info(
+            f'execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        try:
+            restore_info = RestorePara(req_id, job_id, sub_job_id)
+            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
+            log.info(f"execute backup_post_job success")
+            return ExecuteResultEnum.SUCCESS
+        finally:
+            restore_info.clean_auth_info()
+
+    @exter_attack
+    def restore_post_job_progress(req_id, job_id, sub_id, std_in):
+        progress_info = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=SubJobStatusEnum.COMPLETED.value,
+                                      logDetail=[], progress=Progress.PROGRESS_THIRTY,
+                                      dataSize=0, speed=0, extendInfo=None)
+        output_result_file(req_id, progress_info.dict(by_alias=True))
+        return ExecuteResultEnum.SUCCESS

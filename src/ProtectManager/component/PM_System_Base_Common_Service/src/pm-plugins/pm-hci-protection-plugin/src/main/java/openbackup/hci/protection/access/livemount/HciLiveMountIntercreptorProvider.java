@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 功能描述 Cnware 即时挂载provider
+ * 功能描述 Hci 即时挂载provider
  *
  */
 @Slf4j
@@ -49,10 +49,10 @@ public class HciLiveMountIntercreptorProvider implements LiveMountInterceptorPro
      * 构造器注入
      *
      * @param copyRestApi copyRestApi
-     * @param cnwareCommonService cnwareCommonService
+     * @param hciCommonService hciCommonService
      */
-    public HciLiveMountIntercreptorProvider(HciCommonService cnwareCommonService, CopyRestApi copyRestApi) {
-        this.hciCommonService = cnwareCommonService;
+    public HciLiveMountIntercreptorProvider(HciCommonService hciCommonService, CopyRestApi copyRestApi) {
+        this.hciCommonService = hciCommonService;
         this.copyRestApi = copyRestApi;
     }
 
@@ -85,7 +85,7 @@ public class HciLiveMountIntercreptorProvider implements LiveMountInterceptorPro
         for (StorageRepository repository : repositories) {
             repository.getExtendInfo().put("fileSystemShareInfo", fileSystemShareInfoList.get(0));
         }
-        log.info("CNware live mount check success with repository, requestId is {}", task.getRequestId());
+        log.info("HCI live mount check success with repository, requestId is {}", task.getRequestId());
     }
 
     @Override

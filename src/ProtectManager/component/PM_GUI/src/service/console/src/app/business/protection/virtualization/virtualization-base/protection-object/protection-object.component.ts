@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   AfterViewInit,
   Component,
@@ -121,8 +121,16 @@ export class ProtectionObjectComponent implements OnInit, AfterViewInit {
       return JSON.parse(disk_info);
     }
     if (isArray(disk_info)) {
-      // CNWare传的是JSON串
-      if (this.resourceSubType === DataMap.Resource_Type.cNwareVm.value) {
+      // CNWare HCI 传的是JSON串
+      if (
+        includes(
+          [
+            DataMap.Resource_Type.cNwareVm.value,
+            DataMap.Resource_Type.HCIVm.value
+          ],
+          this.resourceSubType
+        )
+      ) {
         return map(disk_info, JSON.parse);
       }
       return disk_info;
@@ -202,7 +210,9 @@ export class ProtectionObjectComponent implements OnInit, AfterViewInit {
         DataMap.Resource_Type.hyperVHost.value,
         DataMap.Resource_Type.nutanixHost.value,
         DataMap.Resource_Type.nutanixCluster.value,
-        DataMap.Resource_Type.nutanixVm.value
+        DataMap.Resource_Type.nutanixVm.value,
+        DataMap.Resource_Type.HCIHostPool.value,
+        DataMap.Resource_Type.HCIHost.value
       ],
       this.resourceSubType
     );
@@ -387,7 +397,7 @@ export class ProtectionObjectComponent implements OnInit, AfterViewInit {
         lvWidth: this.getAddDiskComponentWidth(),
         lvHeader: this.i18n.get('common_fc_select_disk_label'),
         lvContent: this.getAddDiskComponent(),
-        lvComponentParams: { data },
+        lvComponentParams: { data, resourceSubType: this.resourceSubType },
         lvOkDisabled: false,
         lvOk: modal => {
           const content = modal.getContentComponent();

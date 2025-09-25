@@ -72,14 +72,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -543,12 +536,12 @@ public class ProjectedObjectServiceImpl implements ProjectedObjectService {
             JsonNode parameters = policy.getExtParameters();
             boolean autoRetry = false;
             if (!VerifyUtil.isEmpty(parameters)) {
-                autoRetry = parameters.get("auto_retry").booleanValue();
+                autoRetry = Objects.isNull(parameters.get("auto_retry"))?autoRetry:parameters.get("auto_retry").booleanValue();
                 params.set("auto_retry", autoRetry);
             }
             if (autoRetry) {
-                params.set("auto_retry_times", parameters.get("auto_retry_times"));
-                params.set("auto_retry_wait_minutes", parameters.get("auto_retry_wait_minutes"));
+                params.set("auto_retry_times", Objects.isNull(parameters.get("auto_retry_times"))?"0":parameters.get("auto_retry_times").intValue());
+                params.set("auto_retry_wait_minutes",  Objects.isNull(parameters.get("auto_retry_wait_minutes"))?"0":parameters.get("auto_retry_wait_minutes"));
             }
             return params;
         }

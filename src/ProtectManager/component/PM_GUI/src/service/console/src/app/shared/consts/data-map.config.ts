@@ -2650,6 +2650,22 @@ export const DataMap = {
       value: 'CNwareVm',
       label: 'common_cnware_vm_label'
     },
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_env_label'
+    },
+    HCIHostPool: {
+      value: 'HCIHostPool',
+      label: 'common_hci_host_pool_label'
+    },
+    HCIHost: {
+      value: 'HCIHost',
+      label: 'common_hci_host_label'
+    },
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
+    },
     FusionComputePlatform: {
       value: 'Platform__and__FusionCompute',
       label: 'common_fc_platform_label'
@@ -4388,8 +4404,8 @@ export const DataMap = {
       value: 'HCI',
       label: 'common_hci_label'
     },
-    HCICluster: {
-      value: 'HCICluster',
+    HCIHostPool: {
+      value: 'HCIHostPool',
       label: 'common_cnware_cluster_label'
     },
     HCIHost: {
@@ -4399,6 +4415,10 @@ export const DataMap = {
     HCIVm: {
       value: 'HCIVm',
       label: 'common_hci_vm_label'
+    },
+    HCIDisk: {
+      value: 'HCIDisk',
+      label: 'common_disk_label'
     },
     cloudGroup: {
       value: 'CloudVmGroup',
@@ -4591,6 +4611,10 @@ export const DataMap = {
     cnware: {
       value: ApplicationType.CNware,
       label: 'common_cnware_label'
+    },
+    HCI: {
+      value: ApplicationType.HCI,
+      label: 'common_hci_label'
     },
     nutanix: {
       value: ApplicationType.Nutanix,

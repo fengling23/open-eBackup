@@ -504,6 +504,27 @@ export class RestoreService {
               : MODAL_COMMON.largeWidth + 75
         });
         break;
+      case DataMap.Resource_Type.HCIVm.value:
+        assign(modalExtParams, {
+          lvContent: CnwareRestoreComponent,
+          lvWidth:
+            option.copyData.diskRestore ||
+            option.restoreType === RestoreType.InstanceRestore
+              ? MODAL_COMMON.largeWidth + 300
+              : MODAL_COMMON.largeWidth + 100,
+          lvHeader: option.copyData.diskRestore
+            ? this.i18n.get('common_disk_restore_label')
+            : option.restoreType === RestoreType.InstanceRestore
+            ? this.i18n.get('common_live_restore_job_label')
+            : this.i18n.get('common_restore_label')
+        });
+        assign(option, {
+          restoreType:
+            option.restoreType === RestoreType.InstanceRestore
+              ? RestoreV2Type.InstanceRestore
+              : RestoreV2Type.CommonRestore
+        });
+        break;
       case DataMap.Resource_Type.cNwareVm.value:
         assign(modalExtParams, {
           lvContent: CnwareRestoreComponent,
