@@ -79,7 +79,8 @@ public class HciBackupProvider implements BackupInterceptorProvider {
         // 设置速率统计方式
         fillSpeedStatisticsType(backupTask);
 
-        backupTask.getProtectEnv().getExtendInfo().put("deployType", "1");
+        //backupTask.getProtectEnv().getExtendInfo().put("deployType", "1");
+        backupTask.getProtectEnv().getExtendInfo().put(HciConstant.DEPLOY_TYPE, HciConstant.SINGLE);
         // 填充生产存储剩余容量阈值
         fillAvailableCapacityThreshold(backupTask);
         log.info("Hci backup initialize finished, taskId: {}, backupType: {}, resourceId: {}.",
