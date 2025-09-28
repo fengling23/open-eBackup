@@ -73,13 +73,13 @@ class ListResRespApi:
                 "remark":"",
                 "interfaceList":vm_dict.get("networks", []),
                 "diskList":vm_dict.get("disks", []),
-                "status":status
+                "status":str(status)
             }
             result_object = {
                                 "extendInfo":{
                                     "details":json.dumps(details_dict),
                                     "remark":"",
-                                    "status": status
+                                    "status": str(status)
                                 },
                                 "inGroup":False,
                                 "name":vm_dict.get("name", ""),
@@ -116,7 +116,7 @@ class ListResRespApi:
                 "preallocation": disk_dict.get("preallocate", "None"),
                 "size": size_byte,
                 "sourceFile": dev_file,
-                "status": vm_status,
+                "status": str(vm_status),
                 "storage": disk_dict.get("storage_name", "None"),
                 "storageId": storage_id
             }
@@ -124,7 +124,7 @@ class ListResRespApi:
                                 "extendInfo":{
                                     "bus":disk_bus,
                                     "details":json.dumps(details_dict),
-                                    "status":vm_status,
+                                    "status":str(vm_status),
                                     "storage":disk_dict.get("storage_name", "None"),
                                     "storageId":storage_id
                                 },
