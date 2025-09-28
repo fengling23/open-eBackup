@@ -62,14 +62,20 @@ class ListResRespApi:
             if cluster_type != "hci":
                 continue
 
-            status = vm_dict.get("status", "None")
-            if status == "paused_io_error":
-                continue
-
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
-            status = 1 if vm_dict.get("status", None) in ("running", "agentless_backup") else 2
+
+            status = 1
+            if vm_dict.get("status", None) in ("running", "agentless_backup"):
+                status = 1
+            elif vm_dict.get("status", None) == "stopped":
+                status = 2
+            elif vm_dict.get("status", None) == "paused_io_error":
+                status = 0
+            else:
+                status = 2
+
             details_dict = {
                 "ip":ip,
                 "osType":os_type,
@@ -77,13 +83,13 @@ class ListResRespApi:
                 "remark":"",
                 "interfaceList":vm_dict.get("networks", []),
                 "diskList":vm_dict.get("disks", []),
-                "status":status
+                "status":str(status)
             }
             result_object = {
                                 "extendInfo":{
                                     "details":json.dumps(details_dict),
                                     "remark":"",
-                                    "status": status
+                                    "status": str(status)
                                 },
                                 "inGroup":False,
                                 "name":vm_dict.get("name", ""),
@@ -120,7 +126,7 @@ class ListResRespApi:
                 "preallocation": disk_dict.get("preallocate", "None"),
                 "size": size_byte,
                 "sourceFile": dev_file,
-                "status": vm_status,
+                "status": str(vm_status),
                 "storage": disk_dict.get("storage_name", "None"),
                 "storageId": storage_id
             }
@@ -128,7 +134,7 @@ class ListResRespApi:
                                 "extendInfo":{
                                     "bus":disk_bus,
                                     "details":json.dumps(details_dict),
-                                    "status":vm_status,
+                                    "status":str(vm_status),
                                     "storage":disk_dict.get("storage_name", "None"),
                                     "storageId":storage_id
                                 },
