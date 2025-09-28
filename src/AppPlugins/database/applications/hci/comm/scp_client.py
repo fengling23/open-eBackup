@@ -68,14 +68,14 @@ class SCPAPIClient:
                 }
             }
             response = requests.post(url, json=payload, verify=self.verify_ssl)
-            response.raise_for_status()  # Raise exception for HTTP errors
+            response.raise_for_status()
             data = response.json()
             token = data.get("data", {}).get("access", {}).get("token", {}).get("id", None)
             total = 0
             while token is None and total < SCP_RetryTimes.Value:
                 time.sleep(5)
                 response = requests.post(url, json=payload, verify=self.verify_ssl)
-                response.raise_for_status()  # Raise exception for HTTP errors
+                response.raise_for_status()
                 data = response.json()
                 token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
                 total = total + 1

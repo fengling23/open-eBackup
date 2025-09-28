@@ -62,10 +62,6 @@ class ListResRespApi:
             if cluster_type != "hci":
                 continue
 
-            status = vm_dict.get("status", "None")
-            if status == "paused_io_error":
-                continue
-
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
