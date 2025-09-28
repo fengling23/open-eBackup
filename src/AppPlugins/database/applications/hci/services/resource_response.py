@@ -65,7 +65,17 @@ class ListResRespApi:
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
-            status = 1 if vm_dict.get("status", None) in ("running", "agentless_backup") else 2
+
+            status = 1
+            if vm_dict.get("status", None) in ("running", "agentless_backup"):
+                status = 1
+            elif vm_dict.get("status", None) == "stopped":
+                status = 2
+            elif vm_dict.get("status", None) == "paused_io_error":
+                status = 0
+            else:
+                status = 2
+
             details_dict = {
                 "ip":ip,
                 "osType":os_type,
