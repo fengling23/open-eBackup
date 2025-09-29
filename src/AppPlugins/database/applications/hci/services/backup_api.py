@@ -159,13 +159,13 @@ class BackupApi:
                 return data
         except FileNotFoundError:
             log.info(f"not found '{copy_info_file}'")
-            return None
+            return {}
         except json.JSONDecodeError:
             log.info(f"json format error")
-            return None
+            return {}
         except Exception as e:
             log.info(f"failed parse file {str(e)}")
-            return None
+            return {}
 
     def update_backup_progress(task_status, task_datasize, task_errcode, progress_path):
         progress_dict = {}
@@ -300,10 +300,16 @@ class BackupApi:
                     disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
                     disk_size_list.append((disk_id, disk_size))
 
-            # enable cbt
-            if scp_client.query_cbt_status(vm_id) is False:
+            # enable cbt, cbt unavailable need reset or cbt disable unexpectly in incr-backup, then change to full-backup
+            cbt_status, is_reset = scp_client.query_cbt_status(vm_id)
+            if cbt_status is False:
                 if scp_client.update_cbt(vm_id, "enable") is False:
                     raise Exception(f"failed to open cbt for vm {vm_id}.")
+                change_id = 0
+            if is_reset is True:
+                change_id = 0
+                log.info(f"cbt reset for vm {vm_id}.")
+
             log.info(f"cbt enable successfully for vm {vm_id}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:

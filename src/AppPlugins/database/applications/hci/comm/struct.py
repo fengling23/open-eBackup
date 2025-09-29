@@ -48,6 +48,7 @@ class Progress:
 
 class ScpHttpErro:
     HTTP_UNAUTH = 401
+    HTTP_UNAVAILABLE = 500
 
 class BackupErrCode:
     BACKUP_SUCCESS = 0
