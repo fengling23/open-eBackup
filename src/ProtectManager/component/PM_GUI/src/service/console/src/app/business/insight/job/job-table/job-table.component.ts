@@ -1768,6 +1768,7 @@ export class JobTableComponent implements OnInit, AfterViewInit {
             DataMap.Resource_Type.openStackCloudServer.value,
             DataMap.Resource_Type.tdsqlInstance.value,
             DataMap.Resource_Type.cNwareVm.value,
+            DataMap.Resource_Type.HCIVm.value,
             DataMap.Resource_Type.nutanixVm.value,
             DataMap.Resource_Type.hyperVVm.value,
             DataMap.Resource_Type.kubernetesDatasetCommon.value,

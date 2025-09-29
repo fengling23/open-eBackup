@@ -9248,6 +9248,16 @@ export const DataMap = {
       label: 'USB'
     }
   },
+  HCIDiskType: {
+    virtio: {
+      value: 'virtio',
+      label: 'VIRTIO'
+    },
+    ide: {
+      value: 'ide',
+      label: 'IDE'
+    },
+  },
   nutanixDiskType: {
     scsi: {
       value: 'scsi',
