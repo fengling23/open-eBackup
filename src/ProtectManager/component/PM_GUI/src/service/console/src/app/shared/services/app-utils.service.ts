@@ -1666,7 +1666,6 @@ export class AppUtilsService {
     each(resource, (value, key) => {
       resource[key] = filter(value, (item: any) => !item.hide);
     });
-    console.log(items, 'items', ApplicationType.HCI)
     return resource;
   }
 

@@ -929,6 +929,16 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         return metaData?.portGroupId;
       }
     }
+
+    // TODO hci原位置恢复，默认选中原vlan
+    if (
+      this.rowCopy?.resource_type === DataMap.Resource_Type.HCI.value &&
+      this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN
+    ) {
+      // console.log(item, 'item')
+      // const data = find(this.targetPortGroupOptions, { id: item?.port_id})
+      // console.log(data, 'data')
+    }
     return '';
   }
 
@@ -1167,7 +1177,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       .filter(value => {
         const details = JSON.parse(value.extendInfo?.details || '{}');
         //  判断是否可用 && 不是nfs
-        const isAvailable = details.available === 1 && details.storageType !== 'nfs';
+        const isAvailable =
+          details.available === 1 && details.storageType !== 'nfs';
         if (!isAvailable) return false;
         if (selectedRes?.subType === DataMap.Resource_Type.HCIHostPool.value) {
           return value.parentUuid === selectedRes.uuid;
@@ -1369,6 +1380,14 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         item.subType
       );
     }
+  }
+
+  // 获取端口组名称
+  getPortGroupName(recoveryPortItem) {
+    if (!recoveryPortItem) {
+      return '';
+    }
+    return `${recoveryPortItem?.parent?.parent?.label}/${recoveryPortItem?.parent?.label}/${recoveryPortItem?.label}`;
   }
 
   disableOkBtn() {

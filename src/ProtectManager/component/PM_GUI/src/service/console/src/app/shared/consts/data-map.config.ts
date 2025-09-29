@@ -4406,11 +4406,11 @@ export const DataMap = {
     },
     HCIHostPool: {
       value: 'HCIHostPool',
-      label: 'common_cnware_cluster_label'
+      label: 'common_hci_host_pool_label'
     },
     HCIHost: {
       value: 'HCIHost',
-      label: 'common_cnware_host_label'
+      label: 'common_hci_host_label'
     },
     HCIVm: {
       value: 'HCIVm',
@@ -9247,6 +9247,16 @@ export const DataMap = {
       value: 'usb',
       label: 'USB'
     }
+  },
+  HCIDiskType: {
+    virtio: {
+      value: 'virtio',
+      label: 'VIRTIO'
+    },
+    ide: {
+      value: 'ide',
+      label: 'IDE'
+    },
   },
   nutanixDiskType: {
     scsi: {
