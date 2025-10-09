@@ -44,6 +44,7 @@ namespace {
         { 3, "Error" }
     };
     const int VM_NAME_LIMIT = 80;
+	std::vector<std::string> g_supportedVersionList {};
     const std::string NEW_VM_INFO_FILE = VirtPlugin::VIRT_PLUGIN_CACHE_ROOT + "new_vm.info";
     const std::string NUTANIX_POWERSTATE_MIGRATING = "MIGRATING";
     const std::string RESTRICTED_CHARACTERS =  "^(?!.*[*,'\"\\[\\]?]).*$";
@@ -133,6 +134,29 @@ void NutanixProtectEngine::ListApplicationResourceV2(ResourceResultByPage& page,
     }
     return;
 }
+
+bool NutanixProtectEngine::CheckNutanixVersion()
+{
+    INFOLOG("Enter Nutanix CheckNutanixVersion");
+    if (g_supportedVersionList.empty()) {
+        std::string supportVersion = Module::ConfigReader::getString("NutanixConfig", "SupportVersion");
+        INFOLOG("supportVersion %s", supportVersion.c_str());
+        if (supportVersion.empty()) {
+            ERRLOG("Read support version from config failed.");
+            //return false;
+        }
+        boost::split(g_supportedVersionList, supportVersion, boost::is_any_of(","));
+    }
+        // 以已支持版本开头的后续子版本同样通过检查
+   auto it = std::find(g_supportedVersionList.begin(), g_supportedVersionList.end(), m_version);
+    if (it != g_supportedVersionList.end()) {
+          INFOLOG("Nutanix version %s is supported.", m_version.c_str());
+          return true;
+    } 
+    ERRLOG("Not supported Nutanix version, %s", m_version.c_str());
+  //  return false;
+}
+
 
 bool NutanixProtectEngine::InitRestoreJobPara(std::shared_ptr<ThriftDataBase> &jobInfo)
 {
@@ -824,6 +848,10 @@ int32_t NutanixProtectEngine::CheckProtectEnvConn(
     if (ConnectToEnv(env) != SUCCESS) {
         ERRLOG("Failed to check protect environment.");
         return FAILED;
+    }
+	 if (!CheckNutanixVersion()) {
+        ERRLOG("Check protect environment version failed.");
+        //return FAILED;
     }
     return SUCCESS;
 }
@@ -1646,6 +1674,7 @@ void NutanixProtectEngine::DiscoverAppCluster(ApplicationEnvironment& returnEnv,
 
     Json::Value body;
     body["productVersion"] = clusterList.entities[0].version;
+	m_version = clusterList.entities[0].version;
     Json::FastWriter writer;
     returnEnv.__set_extendInfo(writer.write(body));
 

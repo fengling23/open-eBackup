@@ -126,6 +126,7 @@ public:
     int32_t RestoreVolMetadata(VolMatchPairInfo &volPairs, const VMInfo &vmInfo) override;
 
 protected:
+	bool CheckNutanixVersion();
     void SetAppEnv(const ApplicationEnvironment &appEnv);
     void SetCommonInfo(NutanixRequest &req);
     bool InitJobPara();
@@ -180,6 +181,7 @@ protected:
     std::vector<ApplicationResource> m_subObjects;
     bool m_machineMetaCached { false };
     VMInfo m_vmInfo;
+	 std::string m_version;
 
 private:
     RestoreLevel m_restoreLevel = RestoreLevel::RESTORE_TYPE_UNKNOW;
