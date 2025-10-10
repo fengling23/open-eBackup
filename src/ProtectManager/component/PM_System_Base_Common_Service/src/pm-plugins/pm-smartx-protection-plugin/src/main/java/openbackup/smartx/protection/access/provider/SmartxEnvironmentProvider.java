@@ -468,11 +468,6 @@ public class SmartxEnvironmentProvider implements EnvironmentProvider {
         List<ProtectedResource> smartxVmResources = doScanResources(endpoint, Lists.newArrayList(),
             SmartxConstant.RES_TYPE_SMARTX_VM, environment);
 
-        // 扫描虚拟机tag信息
-        List<ProtectedResource> smartxTagResources = doScanResources(endpoint, Lists.newArrayList(),
-            SmartxConstant.RES_TYPE_TAG, environment);
-        addSmartxTagIntoVmResources(smartxVmResources, smartxTagResources);
-
         List<ProtectedResource> resources = Lists.newArrayList();
         resources.addAll(smartxHostPoolResources);
         resources.addAll(smartxClusterResources);
