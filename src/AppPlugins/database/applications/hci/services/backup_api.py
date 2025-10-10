@@ -420,7 +420,6 @@ class BackupApi:
         vm_id = backup_info.get_backup_vmid()
         copy_file = os.path.realpath(os.path.join(backup_info.meta_path, f"copy_info_{vm_id}"))
         copy_info = BackupApi.get_file_json_info(copy_file)
-        log.info(f"copy_info type: {type(copy_info)}")
         copy_report = backup_info.build_copy_info(copy_info)
         report_copy_info_by_rpc_tool(backup_info.job_id, copy_report)
 
