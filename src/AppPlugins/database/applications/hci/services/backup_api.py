@@ -284,9 +284,10 @@ class BackupApi:
                         disk_id = disk.get("id")
                         if disk_id is not None:
                             cur_disk_ids.append(disk_id)
-                # disk num changed, changed 2 full backup
+                # disk num changed, changed to full backup
                 if BackupApi.is_backup_content_equal(copy_info_path, cur_disk_ids) is False:
                     change_id = 0
+                    backup_info.change_full_backup()
                 else:
                     change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
                     if not change_id:
@@ -395,6 +396,7 @@ class BackupApi:
                         log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)
+            BackupApi.report_copy_info(backup_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
@@ -419,8 +421,8 @@ class BackupApi:
         copy_file = os.path.realpath(os.path.join(backup_info.meta_path, f"copy_info_{vm_id}"))
         copy_info = BackupApi.get_file_json_info(copy_file)
         log.info(f"copy_info type: {type(copy_info)}")
-        copy_report = backup_info.build_copy_info(copy_info["backup_time"], copy_info)
-        report_copy_info_by_rpc_tool(backup_info.job_id, copy_report, backup_info.cache_path)
+        copy_report = backup_info.build_copy_info(copy_info)
+        report_copy_info_by_rpc_tool(backup_info.job_id, copy_report)
 
     @exter_attack
     def backup_post_job_progress(req_id, job_id, sub_id, std_in):

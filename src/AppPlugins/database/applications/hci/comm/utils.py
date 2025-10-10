@@ -2,12 +2,13 @@ import json
 import math
 import os
 import binascii
+import uuid
 
 from pydantic.types import UUID4
 from common.common_models import Copy
 from common.cleaner import clear
-from common.common import execute_cmd, check_path_legal, exec_rpc_tool_cmd
-from common.const import ParamConstant, SysData, RpcToolInterface
+from common.common import execute_cmd, check_path_legal
+from common.const import ParamConstant, SysData, RpcToolInterface, CMDResult
 from common.util.exec_utils import exec_overwrite_file, exec_mkdir_cmd, exec_write_file_without_x_permission
 from hci.logger import log
 
@@ -148,22 +149,65 @@ def get_task_timeout(timeout: str, default_timeout=SCP_PENDING_TIMEOUT):
         task_timeout = 0
     return task_timeout if task_timeout > 0 else default_timeout
 
-def report_copy_info_by_rpc_tool(job_id, copy_info:dict, cache_path):
-    input_path = os.path.realpath(os.path.join(cache_path, f"copy_info_in_{job_id}"))
-    output_path = os.path.realpath(os.path.join(cache_path, f"copy_info_out_{job_id}"))
-    params = dict()
-    params["copy"] = copy_info
-    params["jobId"] = job_id
+def write_tmp_file(context, file_path):
+    path_white_list = [ParamConstant.PARAM_FILE_PATH, ParamConstant.RESULT_PATH]
+    for single_path in path_white_list:
+        if check_path_legal(file_path, single_path):
+            exec_overwrite_file(file_path, context)
+            return
+            # 传进来的path不在/tmp/目录下不合法
+    raise Exception(f"File not legal")
+
+def read_json_file(file_path):
+    if not os.path.isfile(file_path):
+        raise Exception(f"File not exist")
     try:
-        exec_overwrite_file(input_path, params)
-        if not exec_rpc_tool_cmd(RpcToolInterface.REPORT_COPY_INFO, input_path, output_path):
-            err_msg = "Report backup copy information failed"
-            raise Exception(f"{ParamConstant.BIN_PATH}/rpctool.sh {err_msg}")
-    finally:
-        for tmp_path in (input_path, output_path):
-            if os.path.isfile(tmp_path):
-                log.info("remove temp copy info file: %s.", tmp_path)
-                os.remove(tmp_path)
+        with open(file_path, "r", encoding='UTF-8') as file_obj:
+            json_dict = json.loads(file_obj.read())
+    except Exception as exception:
+        raise Exception("parse param file failed") from exception
+    return json_dict
+
+def exec_rc_tool_cmd(cmd, in_param, unique_id):
+    """
+    执行rc_tool命令
+    @@param cmd: 需要执行的命令
+    @@param in_param: 需要写入输入文件的命令参数
+    @@param unique_id: 输入输出文件唯一标识
+    @@return result:bool 命令执行结果
+    @@return output:string 命令输出
+    """
+    random_id = str(uuid.uuid4())
+    input_file_path = os.path.join(ParamConstant.PARAM_FILE_PATH,
+                                   ParamConstant.INPUT_FILE_PREFFIX + unique_id + random_id)
+    output_file_path = os.path.join(ParamConstant.RESULT_PATH,
+                                    ParamConstant.OUTPUT_FILE_PREFFIX + unique_id + random_id)
+    try:
+        write_tmp_file(in_param, input_file_path)
+    except Exception as exception_str:
+        log.error(f"Write param file exception. {exception_str}")
+        if os.path.exists(input_file_path):
+            os.remove(input_file_path)
+        return False, ""
+    cmd = f"{os.path.join(ParamConstant.BIN_PATH, 'rpctool.sh')} {cmd} {input_file_path} {output_file_path}"
+    ret, out, err = execute_cmd(cmd)
+    if os.path.exists(input_file_path):
+        os.remove(input_file_path)
+    if ret != CMDResult.SUCCESS:
+        log.error(f"An error occur in execute cmd. ret:{ret}. out: {out} err:{err}")
+        return False, ""
+    output = read_json_file(output_file_path)
+    if os.path.exists(output_file_path):
+        os.remove(output_file_path)
+    if not output:
+        log.error(f"Output is null.")
+        return False, ""
+    return True, output
+
+def report_copy_info_by_rpc_tool(job_id, copy_info:dict):
+    if not exec_rc_tool_cmd(RpcToolInterface.REPORT_COPY_INFO, copy_info, job_id):
+        err_msg = "Report backup copy information failed"
+        raise Exception(f"{ParamConstant.BIN_PATH}/rpctool.sh {err_msg}")
 
 def trim_object(obj):
     if type(obj) is dict:
