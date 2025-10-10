@@ -916,8 +916,28 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         this.disableOkBtn();
       });
   }
+  // 查找树中符合条件的节点
+  findNode(tree, predicate) {
+    if (!Array.isArray(tree) || tree.length === 0) return null;
 
-  getDefaultPortGroup(item): string {
+    for (const node of tree) {
+      if (predicate(node)) return node;
+
+      if (node.children?.length) {
+        const _data = node.children.map(v => {
+          return {
+            ...v,
+            parent: node
+          };
+        });
+        const found = this.findNode(_data, predicate);
+        if (found) return found;
+      }
+    }
+
+    return null;
+  }
+  getDefaultPortGroup(item): string | any[] {
     // cnware原位置恢复，默认选中原端口
     if (
       this.rowCopy?.resource_type === DataMap.Resource_Type.cNware.value &&
@@ -930,14 +950,18 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       }
     }
 
-    // TODO hci原位置恢复，默认选中原vlan
+    // hci原位置恢复，默认选中原vlan
     if (
       this.rowCopy?.resource_type === DataMap.Resource_Type.HCI.value &&
       this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN
     ) {
-      // console.log(item, 'item')
-      // const data = find(this.targetPortGroupOptions, { id: item?.port_id})
-      // console.log(data, 'data')
+      const data = this.findNode(
+        this.targetPortGroupOptions,
+        node => {
+          return node.id === item?.port_id;
+        }
+      );
+      return data ? [data] : [];
     }
     return '';
   }
@@ -1178,7 +1202,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         const details = JSON.parse(value.extendInfo?.details || '{}');
         //  判断是否可用 && 不是nfs
         const isAvailable =
-          details.available === 1 && details.storageType !== 'nfs';
+          details.status === 1 && details.storageType !== 'nfs';
         if (!isAvailable) return false;
         if (selectedRes?.subType === DataMap.Resource_Type.HCIHostPool.value) {
           return value.parentUuid === selectedRes.uuid;
