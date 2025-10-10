@@ -163,9 +163,10 @@ class ListResRespApi:
                     tag_name = tag_info.get("name", "")
                     break
 
+            available_mb = storage_info.get("total_mb", 0) - storage_info.get("used_mb", 0)
             details_dict = {
                 "capacity": storage_info.get("total_mb", 0),
-                "available": storage_status,
+                "available": available_mb,
                 "storageSanId": storage_id,
                 "storageSanName": storage_name,
                 "storageType": storage_type,
