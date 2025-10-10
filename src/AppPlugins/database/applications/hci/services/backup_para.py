@@ -191,10 +191,8 @@ class BackupPara:
         size_dict = bak_info.get("size_byte", {})  
         data_rep_rsp = self.build_copy_repositories(size_dict)
         copy_info = Copy(id=str(self.copy_id),
-                         name=f'hci-{self.job_id}',
                          format=self._backup_type,
-                         extendInfo=data_rep_rsp,
-                         protectSubObjects=list(size_dict.keys()))
+                         extendInfo=data_rep_rsp)
         report_copy_info = ReportCopyInfoModel(jobId=str(self.job_id),
                                                copy=copy_info.dict(by_alias=True))
         return report_copy_info.dict(by_alias=True)

@@ -271,28 +271,32 @@ class BackupApi:
             if vm_status is None or vm_status == "paused_io_error":
                 raise Exception(f"vm:{vm_id} status paused_io_error, not support backup.")
 
+            backup_decr = "None"
             if backup_info.is_full_backup():
                 change_id = 0
+                backup_decr = "full-backup"
             elif backup_info.is_incr_backup():
                 cur_disk_ids = []
                 if backup_info.is_all_disk == "False":
                     cur_disk_ids = backup_info.get_disk_list()
                 else:
-                    
                     cur_disk_list = cur_vm_info.get("disks", [])
                     for disk in cur_disk_list:
                         disk_id = disk.get("id")
                         if disk_id is not None:
                             cur_disk_ids.append(disk_id)
+                    
                 # disk num changed, changed to full backup
                 if BackupApi.is_backup_content_equal(copy_info_path, cur_disk_ids) is False:
                     change_id = 0
                     backup_info.change_full_backup()
+                    backup_decr = "full-backup"
                 else:
+                    backup_decr = "incr-backup"
                     change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
                     if not change_id:
                         raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
-            log.info(f"backup : checkpoint id :{change_id}")
+            log.info(f"backup type : {backup_decr}, checkpoint id :{change_id}")
 
             disk_size_list = None
             if backup_info.is_all_disk == "False":
