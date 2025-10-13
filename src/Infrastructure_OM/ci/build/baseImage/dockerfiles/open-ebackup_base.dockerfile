@@ -8,7 +8,7 @@ ENV COMMON_INIT_VERSION product_version
 
 WORKDIR /usr/local
 
-# COPY openeuler.repo /etc/yum.repos.d/
+COPY openeuler.repo /etc/yum.repos.d/
 COPY kmcv3.h /usr/include/
 COPY sudoers /etc/
 COPY --chown=99:99 kmcdecrypt /usr/bin/
@@ -29,6 +29,7 @@ RUN cp /opt/FileClient/lib/libkmcv3.so /usr/lib64/  \
 ADD common-init-${COMMON_INIT_VERSION}.tar.gz /usr/local/
 
 RUN sed -i '/update/,$d' /etc/yum.repos.d/openEuler.repo
+RUN dnf clean all && dnf makecache
 RUN dnf install -y python3-pip python39 openssl libatomic net-tools libuser shadow-utils openssh expect sudo iptables vim kmod libatomic dnsmasq nfs-utils iputils iproute xorg-x11-fonts-* fontconfig\
     && chown -R root:root /usr/local/common-init \
     && dnf clean all \
