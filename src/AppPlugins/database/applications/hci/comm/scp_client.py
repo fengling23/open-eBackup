@@ -68,14 +68,14 @@ class SCPAPIClient:
                 }
             }
             response = requests.post(url, json=payload, verify=self.verify_ssl)
-            response.raise_for_status()  # Raise exception for HTTP errors
+            response.raise_for_status()
             data = response.json()
             token = data.get("data", {}).get("access", {}).get("token", {}).get("id", None)
             total = 0
             while token is None and total < SCP_RetryTimes.Value:
                 time.sleep(5)
                 response = requests.post(url, json=payload, verify=self.verify_ssl)
-                response.raise_for_status()  # Raise exception for HTTP errors
+                response.raise_for_status()
                 data = response.json()
                 token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
                 total = total + 1
@@ -397,6 +397,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
         try:
+            is_reset = False
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
             def get_header(token):
@@ -408,11 +409,17 @@ class SCPAPIClient:
                     log.error("Failed to get token.")
                     return False
                 response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            response.raise_for_status()  # Raise exception for HTTP errors
-            return response.json().get("data", {}).get("is_enabled", False)
+
+            if response.status_code == ScpHttpErro.HTTP_UNAVAILABLE:
+                if self.update_cbt(vm_id, "reset") is True:
+                    is_reset = True
+                    response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()
+            return response.json().get("data", {}).get("is_enabled", False), is_reset
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to query cbt for vm {vm_id}: {e}")
-            return None
+            return None, False
 
     def get_disk_list(self, snap_id, vm_id):
         """

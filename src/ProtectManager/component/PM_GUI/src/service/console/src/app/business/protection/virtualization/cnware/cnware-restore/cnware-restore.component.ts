@@ -916,8 +916,28 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         this.disableOkBtn();
       });
   }
+  // 查找树中符合条件的节点
+  findNode(tree, predicate) {
+    if (!Array.isArray(tree) || tree.length === 0) return null;
 
-  getDefaultPortGroup(item): string {
+    for (const node of tree) {
+      if (predicate(node)) return node;
+
+      if (node.children?.length) {
+        const _data = node.children.map(v => {
+          return {
+            ...v,
+            parent: node
+          };
+        });
+        const found = this.findNode(_data, predicate);
+        if (found) return found;
+      }
+    }
+
+    return null;
+  }
+  getDefaultPortGroup(item): string | any[] {
     // cnware原位置恢复，默认选中原端口
     if (
       this.rowCopy?.resource_type === DataMap.Resource_Type.cNware.value &&
@@ -928,6 +948,20 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       if (find(this.targetPortGroupOptions, { uuid: metaData?.portGroupId })) {
         return metaData?.portGroupId;
       }
+    }
+
+    // hci原位置恢复，默认选中原vlan
+    if (
+      this.rowCopy?.resource_type === DataMap.Resource_Type.HCI.value &&
+      this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN
+    ) {
+      const data = this.findNode(
+        this.targetPortGroupOptions,
+        node => {
+          return node.id === item?.port_id;
+        }
+      );
+      return data ? [data] : [];
     }
     return '';
   }
@@ -1167,7 +1201,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       .filter(value => {
         const details = JSON.parse(value.extendInfo?.details || '{}');
         //  判断是否可用 && 不是nfs
-        const isAvailable = details.available === 1 && details.storageType !== 'nfs';
+        const isAvailable =
+          details.status === 1 && details.storageType !== 'nfs';
         if (!isAvailable) return false;
         if (selectedRes?.subType === DataMap.Resource_Type.HCIHostPool.value) {
           return value.parentUuid === selectedRes.uuid;
@@ -1369,6 +1404,14 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         item.subType
       );
     }
+  }
+
+  // 获取端口组名称
+  getPortGroupName(recoveryPortItem) {
+    if (!recoveryPortItem) {
+      return '';
+    }
+    return `${recoveryPortItem?.parent?.parent?.label}/${recoveryPortItem?.parent?.label}/${recoveryPortItem?.label}`;
   }
 
   disableOkBtn() {

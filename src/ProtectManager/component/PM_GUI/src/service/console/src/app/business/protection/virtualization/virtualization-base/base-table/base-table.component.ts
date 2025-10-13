@@ -1278,7 +1278,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
           DataMap.Resource_Type.cNwareHost.value,
           DataMap.Resource_Type.cNwareHostPool.value,
           DataMap.Resource_Type.nutanixCluster.value,
-          DataMap.Resource_Type.nutanixHost.value
+          DataMap.Resource_Type.nutanixHost.value,
+          DataMap.Resource_Type.HCIHostPool.value,
+          DataMap.Resource_Type.HCIHost.value
         ],
         this.treeSelection?.subType
       ) &&

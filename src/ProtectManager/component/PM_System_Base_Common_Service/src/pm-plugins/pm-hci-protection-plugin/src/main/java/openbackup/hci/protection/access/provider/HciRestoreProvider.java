@@ -122,7 +122,8 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             protectObject.setSubType(HciConstant.RES_TYPE_HCI_VM);
             log.info("restore reset hci host  to vm:{}", protectObject.getSubType());
         }
-        task.getTargetEnv().getExtendInfo().put("deployType","1");
+        //task.getTargetEnv().getExtendInfo().put("deployType","1");
+        task.getTargetEnv().getExtendInfo().put(HciConstant.DEPLOY_TYPE, HciConstant.SINGLE);
         Map<String, String> proExtendInfo = Optional.ofNullable(protectObject.getExtendInfo()).orElse(new HashMap<>());
         proExtendInfo.put(HciConstant.POWER_STATE, powerState);
     }

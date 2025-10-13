@@ -159,13 +159,13 @@ class BackupApi:
                 return data
         except FileNotFoundError:
             log.info(f"not found '{copy_info_file}'")
-            return None
+            return {}
         except json.JSONDecodeError:
             log.info(f"json format error")
-            return None
+            return {}
         except Exception as e:
             log.info(f"failed parse file {str(e)}")
-            return None
+            return {}
 
     def update_backup_progress(task_status, task_datasize, task_errcode, progress_path):
         progress_dict = {}
@@ -271,27 +271,32 @@ class BackupApi:
             if vm_status is None or vm_status == "paused_io_error":
                 raise Exception(f"vm:{vm_id} status paused_io_error, not support backup.")
 
+            backup_decr = "None"
             if backup_info.is_full_backup():
                 change_id = 0
+                backup_decr = "full-backup"
             elif backup_info.is_incr_backup():
                 cur_disk_ids = []
                 if backup_info.is_all_disk == "False":
                     cur_disk_ids = backup_info.get_disk_list()
                 else:
-                    
                     cur_disk_list = cur_vm_info.get("disks", [])
                     for disk in cur_disk_list:
                         disk_id = disk.get("id")
                         if disk_id is not None:
                             cur_disk_ids.append(disk_id)
-                # disk num changed, changed 2 full backup
+                    
+                # disk num changed, changed to full backup
                 if BackupApi.is_backup_content_equal(copy_info_path, cur_disk_ids) is False:
                     change_id = 0
+                    backup_info.change_full_backup()
+                    backup_decr = "full-backup"
                 else:
+                    backup_decr = "incr-backup"
                     change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
                     if not change_id:
                         raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
-            log.info(f"backup : checkpoint id :{change_id}")
+            log.info(f"backup type : {backup_decr}, checkpoint id :{change_id}")
 
             disk_size_list = None
             if backup_info.is_all_disk == "False":
@@ -300,11 +305,13 @@ class BackupApi:
                     disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
                     disk_size_list.append((disk_id, disk_size))
 
-            # enable cbt
-            if scp_client.query_cbt_status(vm_id) is False:
+            # enable cbt, cbt unavailable need reset or cbt disable unexpectly in incr-backup, then change to full-backup
+            cbt_status, is_reset = scp_client.query_cbt_status(vm_id)
+            if cbt_status is False or is_reset is True:
                 if scp_client.update_cbt(vm_id, "enable") is False:
                     raise Exception(f"failed to open cbt for vm {vm_id}.")
-            log.info(f"cbt enable successfully for vm {vm_id}.")
+                change_id = 0
+            log.info(f"cbt enable successfully for vm {vm_id}, cbt old status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
@@ -393,6 +400,7 @@ class BackupApi:
                         log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)
+            BackupApi.report_copy_info(backup_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
@@ -416,9 +424,8 @@ class BackupApi:
         vm_id = backup_info.get_backup_vmid()
         copy_file = os.path.realpath(os.path.join(backup_info.meta_path, f"copy_info_{vm_id}"))
         copy_info = BackupApi.get_file_json_info(copy_file)
-        log.info(f"copy_info type: {type(copy_info)}")
-        copy_report = backup_info.build_copy_info(copy_info["backup_time"], copy_info)
-        report_copy_info_by_rpc_tool(backup_info.job_id, copy_report, backup_info.cache_path)
+        copy_report = backup_info.build_copy_info(copy_info)
+        report_copy_info_by_rpc_tool(backup_info.job_id, copy_report)
 
     @exter_attack
     def backup_post_job_progress(req_id, job_id, sub_id, std_in):

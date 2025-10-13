@@ -5,7 +5,7 @@ import os
 import json
 
 from datetime import datetime, timezone
-from common.common_models import SubJobModel, Copy, CopyInfoRepModel
+from common.common_models import SubJobModel, Copy, CopyInfoRepModel, ReportCopyInfoModel
 from common.exception.common_exception import ErrCodeException
 from common.const import ParamConstant, BackupTypeEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, SubJobTypeEnum, SubJobPriorityEnum, RepoProtocalType
 from common.parse_parafile import get_env_variable
@@ -30,6 +30,7 @@ class BackupPara:
             if not self.job_param:
                 raise Exception(f"Failed to parse job param file is none")
 
+            self.copy_id = self.job_body.get("copy", [])[0].get("id", "")
             self.cache_path = self.get_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
             self.data_path = self.get_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
@@ -50,6 +51,9 @@ class BackupPara:
     def is_full_backup(self):
         return self._backup_type == BackupTypeEnum.FULL_BACKUP
     
+    def change_full_backup(self):
+        self._backup_type = BackupTypeEnum.FULL_BACKUP
+
     def is_incr_backup(self):
         return self._backup_type == BackupTypeEnum.INCRE_BACKUP
 
@@ -169,30 +173,26 @@ class BackupPara:
         timestamp_seconds = dt_utc.timestamp()
         return timestamp_seconds
 
-    def build_copy_repositories(self, disk_info):
+    def build_copy_repositories(self, disk_dict):
         """构建副本持久仓信息"""
         repo_type = RepositoryDataTypeEnum.DATA_REPOSITORY.value
         copy_repo_info = self.get_repo_info(repo_type)
         remote_path = copy_repo_info.get("remotePath")
-        repo_models = [
-            CopyInfoRepModel(
-                id=copy_repo_info.get('id'), repositoryType=copy_repo_info.get("repositoryType"),
+        repo_models = CopyInfoRepModel(
+                id=self.copy_id, repositoryType=copy_repo_info.get("repositoryType"),
                 isLocal=copy_repo_info.get("isLocal"), protocol="NFS",
                 remotePath=remote_path, remoteHost=copy_repo_info.get("remoteHost"),
                 extendInfo={
-                    "diskInfo": disk_info
+                    "diskInfo": disk_dict
                 }).dict(by_alias=True)
-        ]
         return repo_models
 
-    def build_copy_info(self, back_time, bak_info:dict):
-        copy_info = Copy()
-        copy_info.timestamp = self.build_date_time(back_time)
-        size_dict = bak_info["size_byte"]
-        copy_info.repositories = self.build_copy_repositories(list(size_dict.keys()))
-        copy_info.protect_sub_objects = list(size_dict.keys())
-        copy_info.extend_info = {
-            "backup_index_id": bak_info["vm_id"],
-            "backup_time" : bak_info["backup_time"],
-        }
-        return copy_info.__dict__
+    def build_copy_info(self, bak_info:dict):
+        size_dict = bak_info.get("size_byte", {})  
+        data_rep_rsp = self.build_copy_repositories(size_dict)
+        copy_info = Copy(id=str(self.copy_id),
+                         format=self._backup_type,
+                         extendInfo=data_rep_rsp)
+        report_copy_info = ReportCopyInfoModel(jobId=str(self.job_id),
+                                               copy=copy_info.dict(by_alias=True))
+        return report_copy_info.dict(by_alias=True)

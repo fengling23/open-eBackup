@@ -338,8 +338,8 @@
               <th>
                 {{ 'protection_hci_storage_performance_label_label' | i18n }}
               </th>
-              <th>{{ 'protection_hci_cluster_label' | i18n }}</th>
-              <th>{{ 'protection_total_storage_capacity_label' | i18n }}</th>
+              <th>{{ 'protection_hci_resource_pool_label' | i18n }}</th>
+              <th>{{ 'protection_hci_total_storage_capacity_label' | i18n }}</th>
               <th>{{ 'protection_hci_available_space_label' | i18n }}</th>
             </tr>
           </thead>
@@ -375,13 +375,13 @@
               <td>
                 <span lv-overflow>{{
                   item?.details?.capacity
-                    | capacityCalculateLabel: '1.1-3':unitconst.BYTE:false
+                    | capacityCalculateLabel: '1.1-3':unitconst.MB:false
                 }}</span>
               </td>
               <td>
                 <span lv-overflow>{{
                   item?.details?.available
-                    | capacityCalculateLabel: '1.1-3':unitconst.BYTE:false
+                    | capacityCalculateLabel: '1.1-3':unitconst.MB:false
                 }}</span>
               </td>
             </tr>
@@ -661,15 +661,15 @@
       lvTreeShowLine
       (lvFilterChange)="filterChange($event)"
       (ngModelChange)="portGroupChange()"
-      lvValueKey="key"
       lvShowClear
       lvShowFilter
       lvFilterKey="label"
       lvFilterMode="contains"
+      lvTreeCompareWith="key"
     >
-      <!-- <lv-treeselect-trigger> -->
-      <!-- <span>{{ item.recoveryPortGroup[0].name }}</span> -->
-      <!-- </lv-treeselect-trigger> -->
+      <lv-treeselect-trigger>
+        <span>{{ getPortGroupName(item.recoveryPortGroup?.[0]) }}</span>
+      </lv-treeselect-trigger>
     </lv-tree-select>
   </ng-container>
   <ng-template #otherPortGroupTpl>
