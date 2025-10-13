@@ -28,11 +28,12 @@ RUN cp /opt/FileClient/lib/libkmcv3.so /usr/lib64/  \
     && echo "Defaults    env_keep += \"FILECLIENT_CONF_PATH FILECLIENT_LOG_PATH\"" >> /etc/sudoers
 ADD common-init-${COMMON_INIT_VERSION}.tar.gz /usr/local/
 
-RUN sed -i '/update/,$d' /etc/yum.repos.d/openEuler.repo
+#RUN sed -i '/update/,$d' /etc/yum.repos.d/openEuler.repo
+RUN mv /etc/yum.repos.d/openEuler.repo /etc/yum.repos.d/openEuler.repo.bak
 RUN dnf clean all && dnf makecache
 RUN dnf install -y python3-pip python39 openssl libatomic net-tools libuser shadow-utils openssh expect sudo iptables vim kmod libatomic dnsmasq nfs-utils iputils iproute xorg-x11-fonts-* fontconfig\
     && chown -R root:root /usr/local/common-init \
-    && dnf clean all \
+    #&& dnf clean all \
     && chmod -R 555 "/usr/bin/restclient" \
     && ln -s /usr/bin/python3 /usr/bin/python
 
