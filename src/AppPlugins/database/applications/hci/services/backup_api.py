@@ -360,8 +360,6 @@ class BackupApi:
                     copy_info['copy_path'] = {}
                     copy_info['size_byte'] = {}
 
-                    log.info(f"copy_info: {copy_info}, data repo: {backup_info.data_path}, cach repo: {backup_info.cache_path}, meta repo: {backup_info.meta_path}")
-
                     cur_backup_size = {}
                     cur_backup_size["disk_data_size"] = {}
 
