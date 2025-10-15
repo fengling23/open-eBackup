@@ -400,7 +400,7 @@ class BackupApi:
                         log.info(f"backup completed for vm {copy_info['vm_id']} disk {disk_id} cur_datasize: {backup_size}.")
                         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             exec_overwrite_file(copy_info_path, copy_info)
-            BackupApi.report_copy_info(backup_info)
+            BackupApi.report_copy_info(backup_info, copy_info)
             BackupApi.update_backup_progress(SubJobStatusEnum.COMPLETED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
@@ -420,10 +420,7 @@ class BackupApi:
             backup_info.clean_auth_info()
 
     @exter_attack
-    def report_copy_info(backup_info:BackupPara):
-        vm_id = backup_info.get_backup_vmid()
-        copy_file = os.path.realpath(os.path.join(backup_info.meta_path, f"copy_info_{vm_id}"))
-        copy_info = BackupApi.get_file_json_info(copy_file)
+    def report_copy_info(backup_info:BackupPara, copy_info:dict):
         copy_report = backup_info.build_copy_info(copy_info)
         report_copy_info_by_rpc_tool(backup_info.job_id, copy_report)
 
