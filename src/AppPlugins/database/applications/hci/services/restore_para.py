@@ -55,8 +55,8 @@ class RestorePara:
         restore_volume_infos = list()
         for restore_volume in restore_volume_list:
             restore_volume = {}
-            target_volume = json.loads(restore_volume.get("extendInfo", {}).get("targetVolume", {}))
-            source_volume = json.loads(restore_volume.get("extendInfo", {}).get("sourceVolume", {}))
+            target_volume = restore_volume.get("extendInfo", {}).get("targetVolume", {})
+            source_volume = restore_volume.get("extendInfo", {}).get("sourceVolume", {})
             restore_volume["targetDisk"] = target_volume["name"]
             restore_volume["sourceDisk"] = source_volume["name"]
             restore_volume["targetDiskSize"] = source_volume["size_mb"]
