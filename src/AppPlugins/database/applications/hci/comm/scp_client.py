@@ -1028,3 +1028,64 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to get snaplist for vm {vm_id}: {e}")
             return None
+
+    def add_vm_disk(self, vm_id, new_disks:list):
+        """
+        power on the given vm.
+        """
+        url = f"{self.base_url}rous{vm_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            old_disks_list = vm_info.get("disks", [])
+            new_disk_list = [
+                {k: v for k, v in disk.items() if k != "storage_name"}
+                for disk in old_disks_list
+            ]
+
+            for new_disk in new_disks:
+                new_disk_conf = {
+                    "preallocate": "off",
+                    "is_old_disk": 0,
+                    "size_mb": new_disk["size_mb"],
+                    "use_virtio": 1,
+                    "type": "new_disk",
+                    "id": new_disk["id"]
+                }
+                new_disk_list.append(new_disk_conf)
+
+            payload = {
+                "disks":new_disk_list
+            }
+            response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" vm {vm_id} update disk conf successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to update disk conf vm {vm_id} . Status: {status}")
+                    return None
+                else:
+                    log.info(f"update disk conf in progress for vm {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {vm_id} update disk conf successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return False

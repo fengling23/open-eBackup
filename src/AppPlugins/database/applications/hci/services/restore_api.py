@@ -284,9 +284,11 @@ class RestoreApi:
         name_without_suffix = file_name.split(".")[0]
         return name_without_suffix.split("_")[-1]
 
-    @exter_attack
     def restore(req_id, job_id, sub_job_id, std_in):
         Restore_info = RestorePara(req_id, job_id, sub_job_id)
+        RestoreApi.restore_vm(req_id, job_id, sub_job_id, Restore_info)
+
+    def restore_vm(req_id, job_id, sub_job_id, Restore_info:RestorePara):
         auth_info = Restore_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
         restore_size = 0
