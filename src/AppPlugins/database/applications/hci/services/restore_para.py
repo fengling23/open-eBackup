@@ -12,7 +12,7 @@ from common.parse_parafile import get_env_variable
 from common.common import read_tmp_json_file
 
 from hci.comm.error_code import ErrorCode
-from hci.comm.struct import SCP_AuthType, ScpAuthentication, HCISubType
+from hci.comm.struct import SCP_AuthType, ScpAuthentication, HCISubType, RestoreJobType
 from hci.logger import log
 from hci.comm.parse_param import parse_param_with_jsonschema
 from hci.comm.utils import validate_auth_str, validate_ip_str, validate_port_str
@@ -50,12 +50,35 @@ class RestorePara:
         copy_info_files = [ str(file.absolute()) for file in path.glob("copy_info_*") if file.is_file()]
         return copy_info_files[0]
 
+    def get_restore_volume_infos(self):
+        restore_volume_list = self.job_body.get("restoreSubObjects", [])
+        restore_volume_infos = list()
+        for restore_volume in restore_volume_list:
+            restore_volume = {}
+            target_volume = json.loads(restore_volume.get("extendInfo", {}).get("targetVolume", {}))
+            source_volume = json.loads(restore_volume.get("extendInfo", {}).get("sourceVolume", {}))
+            restore_volume["targetDisk"] = target_volume["name"]
+            restore_volume["sourceDisk"] = source_volume["name"]
+            restore_volume["targetDiskSize"] = source_volume["size_mb"]
+            restore_volume["sourceDiskSize"] = source_volume["size_mb"]
+            restore_volume_infos.append(restore_volume)
+        return restore_volume_infos
+
     def get_full_cbt_files(self):
         path = Path(self.meta_path)
         if not path.exists() or not path.is_dir():
             return []
         full_cbt = [ str(file.absolute()) for file in path.glob("restore_*") if file.is_file()]
         return full_cbt
+
+    def get_full_cbt_file(self, vm_id, disk_id):
+        path = Path(self.meta_path)
+        file_pattern = f"restore_{vm_id}_{disk_id}"
+
+        for file in path.glob(file_pattern):
+            if file.is_file():
+                return str(file.absolute())
+        return None
 
     def get_copy_file(self, vm_id, disk_id):
         copy_file_name = f"{vm_id}_{disk_id}.raw"
@@ -117,7 +140,7 @@ class RestorePara:
         return storage_detail_dict["storageTagId"]
 
     def get_restore_type(self):
-        restore_type = self.job_param.get("restoreType", 1)
+        restore_type = self.job_param.get("restoreType", RestoreJobType.NORMAL_RESTORE)
         return restore_type
 
     def get_new_vm_name(self):
@@ -125,6 +148,9 @@ class RestorePara:
 
     def get_copy_vm_id(self):
         return self.job_body.get("copies", {})[0].get("protectObject", {}).get("id", None)
+
+    def get_target_vm_id(self):
+        return self.job_body.get("targetObject", {}).get("id", None)
 
     def is_recover_original_location(self):
         if self.job_body.get("extendInfo", {}).get("targetLocation", "original") == "original":

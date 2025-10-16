@@ -23,7 +23,7 @@ from hci.services.restore_para import RestorePara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
 from hci.comm.utils import trim_object
-from hci.comm.struct import ActionResponse, Progress, RestoreErrCode
+from hci.comm.struct import ActionResponse, Progress, RestoreErrCode, RestoreJobType
 
 class RestoreApi:
     def __init__(self):
@@ -286,7 +286,67 @@ class RestoreApi:
 
     def restore(req_id, job_id, sub_job_id, std_in):
         Restore_info = RestorePara(req_id, job_id, sub_job_id)
-        RestoreApi.restore_vm(req_id, job_id, sub_job_id, Restore_info)
+        if Restore_info.get_restore_type() == RestoreJobType.NORMAL_RESTORE:
+            RestoreApi.restore_vm(req_id, job_id, sub_job_id, Restore_info)
+        elif Restore_info.get_restore_type() == RestoreJobType.INSTANT_RESTORE:
+            pass
+        elif Restore_info.get_restore_type() == RestoreJobType.FINE_GRAINED_RESTORE:
+            RestoreApi.restore_disk(req_id, job_id, sub_job_id, Restore_info)
+
+    def restore_disk(req_id, job_id, sub_job_id, Restore_info:RestorePara):
+        auth_info = Restore_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
+        restore_size = 0
+        RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+        try:
+            target_vm_id = Restore_info.get_target_vm_id()
+            if target_vm_id is None:
+                raise Exception(f"vm id is None, please check the input param.")
+
+            copy_vm_id = Restore_info.get_copy_vm_id()
+            if copy_vm_id is None:
+                raise Exception(f"vm id is None, please check the input param.")
+
+
+            if scp_client.get_vm_power_status(target_vm_id) != "stopped" and scp_client.get_vm_power_status(target_vm_id) != "stoping":
+                if scp_client.power_off_vm(target_vm_id) is False:
+                    raise Exception(f"Failed to power off vm {target_vm_id} , can not restore, please power off vm manually")
+
+            # 获取磁盘列表
+            restore_volume_list = Restore_info.get_restore_volume_infos()
+            if scp_client.add_vm_disk(target_vm_id, restore_volume_list) is False:
+                raise Exception(f"update vm {target_vm_id} disk conf failed. diks info : {restore_volume_list}") 
+
+            #get backup meta file
+            copy_info = Restore_info.get_copy_info_files()
+            log.info(f"copy info: {copy_info}.")
+
+            with BackupResourceContext(scp_client, target_vm_id, 'RESTORE'):
+                for restore_volume in restore_volume_list:
+                    source_disk_id = restore_volume["sourceDisk"]
+                    target_disk_id = restore_volume["targetDisk"]
+                    disk_size = restore_volume["sourceDiskSize"]
+                    copy_file = Restore_info.get_copy_file(copy_vm_id, source_disk_id)
+                    cbt_file = Restore_info.get_full_cbt_file(copy_vm_id, source_disk_id)
+                    data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, source_disk_id)
+                    if data_size_bytes == 0:
+                        raise Exception(f"Failed to resotore vm {target_vm_id} disk {target_disk_id}, data size is zero.")
+                    # exec restore disk
+                    disk_result = scp_client.execute_restore(target_vm_id, target_disk_id, copy_file, cbt_file)
+                    if disk_result is False:
+                        raise Exception(f"Failed to resotore vm {target_vm_id} disk {target_disk_id}, exec restore cmd failed.")
+                    restore_size += data_size_bytes
+                    log.info(f"restore completed for vm {target_vm_id} disk {target_disk_id} cur_datasize: {restore_size}.")
+                    RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+
+            if Restore_info.is_power_on_vm() is True:
+                scp_client.power_on_vm(target_vm_id)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+            return ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            return ExecuteResultEnum.INTERNAL_ERROR
 
     def restore_vm(req_id, job_id, sub_job_id, Restore_info:RestorePara):
         auth_info = Restore_info.get_auth_info()

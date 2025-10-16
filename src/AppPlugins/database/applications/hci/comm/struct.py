@@ -57,3 +57,11 @@ class BackupErrCode:
 class RestoreErrCode:
     RESTORE_SUCCESS = 0
     RESTORE_FAILED  = 1
+
+class RestoreJobType:
+    """
+    恢复任务类型
+    """
+    NORMAL_RESTORE = 1
+    INSTANT_RESTORE = 2
+    FINE_GRAINED_RESTORE = 3
