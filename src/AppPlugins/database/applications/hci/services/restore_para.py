@@ -54,14 +54,15 @@ class RestorePara:
         restore_volume_list = self.job_body.get("restoreSubObjects", [])
         restore_volume_infos = list()
         for restore_volume in restore_volume_list:
-            restore_volume = {}
-            target_volume = restore_volume.get("extendInfo", {}).get("targetVolume", {})
-            source_volume = restore_volume.get("extendInfo", {}).get("sourceVolume", {})
-            restore_volume["targetDisk"] = target_volume["name"]
-            restore_volume["sourceDisk"] = source_volume["name"]
-            restore_volume["targetDiskSize"] = source_volume["size_mb"]
-            restore_volume["sourceDiskSize"] = source_volume["size_mb"]
-            restore_volume_infos.append(restore_volume)
+            restore_volume_result = {}
+            target_volume = json.loads(restore_volume.get("extendInfo", {}).get("targetVolume", {}))
+            source_volume = json.loads(restore_volume.get("extendInfo", {}).get("sourceVolume", {}))
+            log.info(f"target: {target_volume}, source: {source_volume}")
+            restore_volume_result["targetDisk"] = target_volume["name"]
+            restore_volume_result["sourceDisk"] = source_volume["name"]
+            restore_volume_result["targetDiskSize"] = source_volume["size_mb"]
+            restore_volume_result["sourceDiskSize"] = source_volume["size_mb"]
+            restore_volume_infos.append(restore_volume_result)
         return restore_volume_infos
 
     def get_full_cbt_files(self):
@@ -73,7 +74,9 @@ class RestorePara:
 
     def get_full_cbt_file(self, vm_id, disk_id):
         path = Path(self.meta_path)
-        file_pattern = f"restore_{vm_id}_{disk_id}"
+        if not path.exists() or not path.is_dir():
+            return []
+        file_pattern = f"restore_{vm_id}_{disk_id}.csv"
 
         for file in path.glob(file_pattern):
             if file.is_file():

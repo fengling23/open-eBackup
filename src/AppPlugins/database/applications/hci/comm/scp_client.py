@@ -1134,6 +1134,7 @@ class SCPAPIClient:
             payload = {
                 "disks":new_disk_list
             }
+            log.info(f"add new disk conf : {payload}")
             response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
             if response.status_code == ScpHttpErro.HTTP_UNAUTH:
                 self._auth_info.token = self.get_auth_token()
