@@ -1788,6 +1788,7 @@
   "protection_recovery_exist_disk_label": "Existing",
   "protection_recovery_new_disk_label": "New",
   "protection_recovery_new_disk_placeholder_label": "Enter a disk name",
+  "protection_recovery_select_new_disk_placeholder_label": "Select a disk name",
   "protection_recovery_new_disk_type_placeholder_label": "Select a disk type",
   "protection_directory_label": "Installation Directory",
   "protection_directory_warn_tips_label": "The directory permissions are excessive {0} and the directory may be modified by other users. Are you sure you want to continue the installation?",

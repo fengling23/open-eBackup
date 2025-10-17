@@ -119,6 +119,8 @@ import { LocalFileSystemRestoreModule } from 'app/business/protection/storage/lo
 import { ObjectRestoreComponent } from 'app/business/protection/storage/object/object-service/object-restore/object-restore.component';
 import { CnwareRestoreComponent } from 'app/business/protection/virtualization/cnware/cnware-restore/cnware-restore.component';
 import { CnwareRestoreModule } from 'app/business/protection/virtualization/cnware/cnware-restore/cnware-restore.module';
+import { HCIRestoreComponent } from 'app/business/protection/virtualization/hci/hci-restore/hci-restore.component';
+import { HCIRestoreModule } from 'app/business/protection/virtualization/hci/hci-restore/hci-restore.module';
 import { FusionComputeDiskRestoreComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/copy-data/fusion-compute-disk-restore/fusion-compute-disk-restore.component';
 import { FusionComputeDiskRestoreModule } from 'app/business/protection/virtualization/fusion-compute/fusion-list/copy-data/fusion-compute-disk-restore/fusion-compute-disk-restore.module';
 import { FusionComputeFileRestoreComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/copy-data/fusion-compute-file-restore/fusion-compute-file-restore.component';
@@ -506,7 +508,7 @@ export class RestoreService {
         break;
       case DataMap.Resource_Type.HCIVm.value:
         assign(modalExtParams, {
-          lvContent: CnwareRestoreComponent,
+          lvContent: HCIRestoreComponent,
           lvWidth:
             option.copyData.diskRestore ||
             option.restoreType === RestoreType.InstanceRestore
@@ -1921,6 +1923,7 @@ export class RestoreService {
     CommonModule,
     VmRestoreModule,
     CnwareRestoreModule,
+    HCIRestoreModule,
     FileRestoreModule,
     DiskRestoreModule,
     OracleRestoreModule,
