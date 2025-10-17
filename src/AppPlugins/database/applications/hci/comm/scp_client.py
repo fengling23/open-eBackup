@@ -3,6 +3,7 @@ import requests
 import time
 import subprocess
 import json
+import copy
 
 from common.common_models import QueryClusterResponse
 from hci.comm.utils import encrypt_with_modulus
@@ -983,7 +984,48 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to power on vm {vm_id}: {e}")
             return False
-    
+
+    def power_off_vm(self, vm_id):
+        """
+        power off the given vm.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}/stop"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            payload = {
+                "force": 1
+            }
+            response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" vm {vm_id} power off successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to power off vm {vm_id} . Status: {status}")
+                    return None
+                else:
+                    log.info(f"power off in progress for vm {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {vm_id} power off successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to power off vm {vm_id}: {e}")
+            return False
+
     def get_max_free_storage_id(self, storage_tag_id):
         """
         According to the storage tag ID, return the ID of the storage with the largest free space.
@@ -1028,3 +1070,112 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to get snaplist for vm {vm_id}: {e}")
             return None
+
+    def get_vm_power_status(self, vm_id):
+        """
+        query vm power status.
+        """
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+
+            power_status = vm_info.get("status", None)
+            if power_status is None:
+                return None
+            return power_status
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return None
+
+    def update_vm_disk(self, vm_id, disks:list):
+        """
+        add vm disk.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
+        try:
+            if not disks:
+                log.info(f" disks conf is none , no need update vm {vm_id} disk conf.")
+                return True
+
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            payload = {
+                "disks":disks
+            }
+            log.info(f"update new disk conf : {payload}")
+            response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" vm {vm_id} update disk conf successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to update disk conf vm {vm_id} . Status: {status}")
+                    return False
+                else:
+                    log.info(f"update disk conf in progress for vm {vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {vm_id} update disk conf successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return False
+
+    def add_vm_disk(self, vm_id, old_disks:list, new_disks:list):
+        """
+        add vm disk.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            existing_ids = {disk["id"] for disk in old_disks}
+            whole_disks = copy.deepcopy(old_disks) if old_disks is not None else []
+            new_disk_num = 0
+            for new_disk in new_disks:
+                new_disk_id = new_disk["targetDisk"]
+                if new_disk_id not in existing_ids:
+                    new_disk_conf = {
+                        "preallocate": "off",
+                        "is_old_disk": 0,
+                        "size_mb": new_disk["targetDiskSize"],
+                        "use_virtio": 1,
+                        "type": "new_disk",
+                        "id": new_disk_id
+                    }
+                    whole_disks.append(new_disk_conf)
+                    existing_ids.add(new_disk_id)
+                    new_disk_num += 1
+
+            if new_disk_num == 0:
+                log.info(f"no disk need add, origin disk : {old_disks}")
+                return True, new_disk_num
+
+            result = self.update_vm_disk(vm_id, whole_disks)
+            if result is False:
+                return False, 0
+            return True, new_disk_num
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return False, 0
