@@ -297,6 +297,9 @@ class RestoreApi:
         auth_info = Restore_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
         restore_size = 0
+        add_disk_result = False
+        add_disk_num = 0
+        old_disk_list = None
         RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
         try:
             target_vm_id = Restore_info.get_target_vm_id()
@@ -307,25 +310,30 @@ class RestoreApi:
             if copy_vm_id is None:
                 raise Exception(f"vm id is None, please check the input param.")
 
-
             if scp_client.get_vm_power_status(target_vm_id) != "stopped" and scp_client.get_vm_power_status(target_vm_id) != "stoping":
                 if scp_client.power_off_vm(target_vm_id) is False:
                     raise Exception(f"Failed to power off vm {target_vm_id} , can not restore, please power off vm manually")
 
-            # 获取磁盘列表
+            # get volume list
             restore_volume_list = Restore_info.get_restore_volume_infos()
-            if scp_client.add_vm_disk(target_vm_id, restore_volume_list) is False:
+            vm_info = scp_client.list_vm_info(target_vm_id)
+            if not vm_info:
+                raise Exception(f"Failed to get vm {target_vm_id} info , restore failed")
+            old_disks = vm_info.get("disks", [])
+            old_disk_list = [
+                {k: v for k, v in disk.items() if k != "storage_name"}
+                for disk in old_disks
+            ]
+            add_disk_result, add_disk_num = scp_client.add_vm_disk(target_vm_id, old_disk_list, restore_volume_list)
+            if add_disk_result is False:
                 raise Exception(f"update vm {target_vm_id} disk conf failed. diks info : {restore_volume_list}") 
 
             #get backup meta file
             copy_info = Restore_info.get_copy_info_files()
-            log.info(f"copy info: {copy_info}.")
-
             with BackupResourceContext(scp_client, target_vm_id, 'RESTORE'):
                 for restore_volume in restore_volume_list:
                     source_disk_id = restore_volume["sourceDisk"]
                     target_disk_id = restore_volume["targetDisk"]
-                    disk_size = restore_volume["sourceDiskSize"]
                     copy_file = Restore_info.get_copy_file(copy_vm_id, source_disk_id)
                     cbt_file = Restore_info.get_full_cbt_file(copy_vm_id, source_disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, source_disk_id)
@@ -345,6 +353,9 @@ class RestoreApi:
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.exception(f"Error details: {ex}")
+            # restore to old disk list
+            if add_disk_num != 0:
+                scp_client.update_vm_disk(target_vm_id, old_disk_list) 
             RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 

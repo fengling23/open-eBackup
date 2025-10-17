@@ -3,6 +3,7 @@ import requests
 import time
 import subprocess
 import json
+import copy
 
 from common.common_models import QueryClusterResponse
 from hci.comm.utils import encrypt_with_modulus
@@ -1092,49 +1093,25 @@ class SCPAPIClient:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return None
 
-    def add_vm_disk(self, vm_id, new_disks:list):
+    def update_vm_disk(self, vm_id, disks:list):
         """
         add vm disk.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
+            if not disks:
+                log.info(f" disks conf is none , no need update vm {vm_id} disk conf.")
+                return True
+
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
             def get_header(token):
                 return {"Authorization": f"Token {token}"}
 
-            vm_info = self.list_vm_info(vm_id)
-            if not vm_info:
-                return None
-            old_disks_list = vm_info.get("disks", [])
-            new_disk_list = [
-                {k: v for k, v in disk.items() if k != "storage_name"}
-                for disk in old_disks_list
-            ]
-
-            existing_ids = {disk["id"] for disk in new_disk_list}
-            for new_disk in new_disks:
-                new_disk_id = new_disk["targetDisk"]
-                if new_disk_id not in existing_ids:
-                    new_disk_conf = {
-                        "preallocate": "off",
-                        "is_old_disk": 0,
-                        "size_mb": new_disk["targetDiskSize"],
-                        "use_virtio": 1,
-                        "type": "new_disk",
-                        "id": new_disk_id
-                    }
-                    new_disk_list.append(new_disk_conf)
-                    existing_ids.add(new_disk_id)
-
-            if len(new_disk_list) == len(old_disks_list):
-                log.info(f"no disk need add, origin disk : {old_disks_list}")
-                return True
-
             payload = {
-                "disks":new_disk_list
+                "disks":disks
             }
-            log.info(f"add new disk conf : {payload}")
+            log.info(f"update new disk conf : {payload}")
             response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
             if response.status_code == ScpHttpErro.HTTP_UNAUTH:
                 self._auth_info.token = self.get_auth_token()
@@ -1152,7 +1129,7 @@ class SCPAPIClient:
                     break
                 elif status == "failure":
                     log.error(f"Failed to update disk conf vm {vm_id} . Status: {status}")
-                    return None
+                    return False
                 else:
                     log.info(f"update disk conf in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
@@ -1161,3 +1138,44 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False
+
+    def add_vm_disk(self, vm_id, old_disks:list, new_disks:list):
+        """
+        add vm disk.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            existing_ids = {disk["id"] for disk in old_disks}
+            whole_disks = copy.deepcopy(old_disks) if old_disks is not None else []
+            new_disk_num = 0
+            for new_disk in new_disks:
+                new_disk_id = new_disk["targetDisk"]
+                if new_disk_id not in existing_ids:
+                    new_disk_conf = {
+                        "preallocate": "off",
+                        "is_old_disk": 0,
+                        "size_mb": new_disk["targetDiskSize"],
+                        "use_virtio": 1,
+                        "type": "new_disk",
+                        "id": new_disk_id
+                    }
+                    whole_disks.append(new_disk_conf)
+                    existing_ids.add(new_disk_id)
+                    new_disk_num += 1
+
+            if new_disk_num == 0:
+                log.info(f"no disk need add, origin disk : {old_disks}")
+                return True, new_disk_num
+
+            result = self.update_vm_disk(vm_id, whole_disks)
+            if result is False:
+                return False, 0
+            return True, new_disk_num
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return False, 0
