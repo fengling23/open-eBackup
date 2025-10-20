@@ -385,7 +385,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       table: {
         async: false,
         columns: [...cols],
-        compareWith: 'uuid',
+        compareWith: 'device_id',
         colDisplayControl: false,
         rows: {
           selectionMode: 'multiple',
@@ -401,7 +401,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           const canceledDisk = differenceBy(
             this.recoveryDiskTableData?.data,
             selection,
-            'uuid'
+            'device_id'
           );
           this.cacheSelectedDisk = reject(this.cacheSelectedDisk, item =>
             includes(map(canceledDisk, 'recoveryDisk'), item)
@@ -695,7 +695,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       });
 
     this.formGroup.get('targetServer').valueChanges.subscribe(res => {
-      if (isEmpty(res) || this.isNutanix) {
+      if (isEmpty(res)) {
         return;
       }
       defer(() => {
@@ -958,7 +958,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
     let needRestoreDisks =
       properties.extendInfo?.vm_conf.hardware_option.disks || [];
-    console.log(needRestoreDisks, 'needRestoreDisks');
+    // console.log(needRestoreDisks, 'needRestoreDisks');
     each(needRestoreDisks, item => {
       if (this.isDiskRestore) {
         assign(item, {
@@ -1063,72 +1063,23 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         this.getEnvironment(recordsTemp, startPage);
       });
   }
-  getNutanixClusterOps() {
-    const extParams = {
-      conditions: JSON.stringify({
-        subType: DataMap.Resource_Type.nutanixCluster.value
-      })
-    };
-
-    this.appUtilsService.getResourceByRecursion(
-      extParams,
-      params => this.protectedResourceApiService.ListResources(params),
-      resource => {
-        const arr = [];
-        each(resource, item => {
-          arr.push({
-            ...item,
-            label: item.name,
-            value: item.uuid,
-            key: item.uuid,
-            isLeaf: true
-          });
-        });
-        this.nutaniClusterOptions = arr;
-      }
-    );
-  }
-
-  getNutanixHostOps(cluster) {
-    const extParams = {
-      conditions: JSON.stringify({
-        parentUuid: cluster,
-        subType: DataMap.Resource_Type.nutanixHost.value
-      })
-    };
-
-    this.appUtilsService.getResourceByRecursion(
-      extParams,
-      params => this.protectedResourceApiService.ListResources(params),
-      resource => {
-        const arr = [];
-        each(resource, item => {
-          arr.push({
-            ...item,
-            label: item.name,
-            value: item.uuid,
-            key: item.uuid,
-            isLeaf: true
-          });
-        });
-        this.nutaniHostOptions = arr;
-      }
-    );
-  }
 
   fiterDisk(value, item) {
     // item recoveryDiskTableData.data 原始磁盘
     // value targetDisksOptions 目标磁盘
     console.log(value, item, 'value, item');
-    // 获取系统盘
+    // 获取原始磁盘是否为系统盘
     const properties = JSON.parse(this.rowCopy.properties);
     const bios = properties.extendInfo?.vm_conf.hardware_option.bios || {};
+
+    // 获取目标磁盘是否是系统盘
+    const details = JSON.parse(value?.extendInfo?.details || '{}');
 
     // 数据盘不能恢复到系统盘
     if (bios.boot_disk !== item.device_id) {
       return (
         !includes(this.cacheSelectedDisk, value.device_id) &&
-        value.label !== bios.boot_disk &&
+        details.bootOrder !== "1" &&
         +value.size >= +item.size_gb * 1024 * 1024 * 1024
       );
     }
@@ -1187,6 +1138,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       this.originTargetDiskNameOptions,
       ({ value }) => {
         const properties = JSON.parse(this.rowCopy.properties);
+        // 目前取的是副本上的cdrom。文档上写的是固定 ide2
         const cdroms =
           properties.extendInfo?.vm_conf.hardware_option.cdroms || [];
         // 过滤 cdroms中的磁盘; 过滤虚拟机中已使用的磁盘;
@@ -1264,7 +1216,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           });
         });
         console.log(datastores, 'datastores');
-        if (isOriginal && !this.isDiskRestore && !this.isNutanix) {
+        if (isOriginal && !this.isDiskRestore) {
           this.originalDatastoreOptions = datastores;
           return;
         }
@@ -1282,18 +1234,13 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
   getResourceIcon(node) {
     switch (node.subType) {
-      case ResourceType.CNWARE:
       case ResourceType.HCI:
         return node.linkStatus ===
           DataMap.resource_LinkStatus_Special.normal.value
           ? 'aui-icon-vCenter'
           : 'aui-icon-vCenter-offine';
-      case DataMap.Resource_Type.cNwareHostPool.value:
       case DataMap.Resource_Type.HCIHostPool.value:
         return 'aui-icon-host-pool';
-      case DataMap.Resource_Type.cNwareCluster.value:
-        return 'aui-icon-cluster';
-      case DataMap.Resource_Type.cNwareHost.value:
       case DataMap.Resource_Type.HCIHost.value:
         return 'aui-icon-host';
       default:
@@ -1387,26 +1334,15 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
   disableOkBtn() {
     if (this.isDiskRestore) {
-      console.log(
+      this.valid$.next(
         this.formGroup.valid &&
           !isEmpty(this.recoveryDiskTableData?.data) &&
           every(this.recoveryDiskTableData?.data, item => {
             return item.recoveryDiskType === this.NEW_DISK
               ? !isEmpty(item.targetDiskName)
               : !isEmpty(item.recoveryDisk);
-          }),
-        111
+          })
       );
-      // this.valid$.next(
-      //   this.formGroup.valid &&
-      //     !isEmpty(this.recoveryDiskTableData?.data) &&
-      //     every(this.recoveryDiskTableData?.data, item => {
-      //       return item.recoveryDiskType === this.NEW_DISK
-      //         ? !isEmpty(item.targetDiskName)
-      //         : !isEmpty(item.recoveryDisk);
-      //     })
-      // );
-      this.valid$.next(true)
     } else {
       const validPortGroup =
         !isEmpty(this.networkTableData?.data) &&
@@ -1446,21 +1382,21 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
   // 设置磁盘数据存储选项
   setDiskDatastoreOptions() {
-    console.log(this.targetDatastoreOptions, '1111');
+    console.log(
+      this.targetDatastoreOptions,
+      this.recoveryDiskTableData?.data,
+      '1111'
+    );
     each(this.recoveryDiskTableData?.data, item => {
-      if (this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN) {
-        const resourceProperties = JSON.parse(
-          this.resourceProperties?.extendInfo?.details
-        );
-        const storageId = resourceProperties?.diskList[0]?.storage_id;
-        const storage = find(this.targetDatastoreOptions, { value: storageId });
-        console.log(storage, 'storage');
-        if (storage) {
-          assign(item, {
-            recoveryDatastore: storage
-          });
-        }
+      const details = JSON.parse(this.resourceProperties?.extendInfo?.details);
+      const storageId = details?.diskList[0]?.storage_id;
+      const storage = find(this.targetDatastoreOptions, { value: storageId });
+      if (storage) {
+        assign(item, {
+          recoveryDatastore: storage
+        });
       }
+      // }
       // const datastoreOptions = cloneDeep(this.targetDatastoreOptions);
       // each(datastoreOptions, datastore => {
       //   if (
@@ -1478,13 +1414,11 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       // item.datastoreOptions = datastoreOptions;
     });
   }
-
+  targetDiskNameChange() {
+    this.disableOkBtn();
+  }
   // 剩余数据存储容量计算
   datastoreChange(item?) {
-    if (this.isNutanix) {
-      this.disableOkBtn();
-      return;
-    }
     this.cacheSelectedDatastore = reject(
       map(this.recoveryDiskTableData?.data, 'recoveryDatastore'),
       item => isEmpty(item)
@@ -1558,14 +1492,20 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       map(this.recoveryDiskTableData?.data, 'recoveryDisk'),
       item => isEmpty(item)
     );
-    console.log(this.recoveryDiskTableData?.data, this.targetDisksOptions, disk, '2this.recoveryDiskTableData?.data')
+    console.log(
+      this.recoveryDiskTableData?.data,
+      this.targetDisksOptions,
+      disk,
+      '2this.recoveryDiskTableData?.data'
+    );
     each(this.recoveryDiskTableData?.data, item => {
       if (item.device_id === disk.device_id) {
         return;
       }
       item.diskOptions = filter(
         this.targetDisksOptions,
-        value => value.label === item.recoveryDisk || this.fiterDisk(value, item)
+        value =>
+          value.label === item.recoveryDisk || this.fiterDisk(value, item)
       );
     });
     this.disableOkBtn();
@@ -1670,7 +1610,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             isNewDisk: 'true'
           };
         }
-        console.log(sourceVolume,targetVolume, 'sourceVolume');
+        console.log(sourceVolume, targetVolume, 'sourceVolume');
         return JSON.stringify({
           uuid: item.device_id,
           name: item.name,
@@ -1808,7 +1748,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         })
       })
       .subscribe((res: any) => {
-        debugger;
         if (first(res.records)) {
           const onlineAgents = res.records[0]?.dependencies?.agents;
           const agentId = onlineAgents[0].uuid;
@@ -1825,7 +1764,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       pageNo: CommonConsts.PAGE_START_EXTRA,
       pageSize: CommonConsts.PAGE_SIZE_MAX,
       conditions: JSON.stringify({
-        resourceType: DataMap.Resource_Type.cNwareVm.value,
+        resourceType: DataMap.Resource_Type.HCIVm.value,
         uuid: vm.uuid // 虚拟机ID
       })
     };
@@ -1837,7 +1776,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
   getBootOptionsTip(rowData?) {
     const event = isArray(rowData) ? first(rowData) : rowData;
-    if (event?.subType === DataMap.Resource_Type.cNwareVm.value) {
+    if (event?.subType === DataMap.Resource_Type.HCIVm.value) {
       const details = JSON.parse(get(event, 'extendInfo.details', '{}'));
       getBootTypeWarnTipByType(this, details?.bootType, this.rowCopyBootType);
     } else {
@@ -1977,33 +1916,33 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       const params = this.getParams();
 
       console.log(params, 'params');
-      // if (
-      //   this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN &&
-      //   !this.checkOriginalDatastore()
-      // ) {
-      //   this.messageService.error(
-      //     this.i18n.get('protection_original_capacity_insufficient_label'),
-      //     {
-      //       lvMessageKey: 'error_key_cnware',
-      //       lvShowCloseButton: true
-      //     }
-      //   );
-      //   observer.error(null);
-      //   observer.complete();
-      //   return;
-      // }
-      // this.restoreV2Service
-      //   .CreateRestoreTask({ CreateRestoreTaskRequestBody: params })
-      //   .subscribe({
-      //     next: () => {
-      //       observer.next();
-      //       observer.complete();
-      //     },
-      //     error: err => {
-      //       observer.error(err);
-      //       observer.complete();
-      //     }
-      //   });
+      if (
+        this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN &&
+        !this.checkOriginalDatastore()
+      ) {
+        this.messageService.error(
+          this.i18n.get('protection_original_capacity_insufficient_label'),
+          {
+            lvMessageKey: 'error_key_cnware',
+            lvShowCloseButton: true
+          }
+        );
+        observer.error(null);
+        observer.complete();
+        return;
+      }
+      this.restoreV2Service
+        .CreateRestoreTask({ CreateRestoreTaskRequestBody: params })
+        .subscribe({
+          next: () => {
+            observer.next();
+            observer.complete();
+          },
+          error: err => {
+            observer.error(err);
+            observer.complete();
+          }
+        });
     });
   }
 }

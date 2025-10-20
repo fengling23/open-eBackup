@@ -97,7 +97,6 @@
     <ng-container
       *ngIf="
         [
-          dataMap.Resource_Type.cNware.value,
           dataMap.Resource_Type.HCI.value
         ].includes(rowCopy.resource_type)
       "
@@ -532,7 +531,7 @@
         [lvOptions]="targetDiskNameOptions"
         [(ngModel)]="item.targetDiskName"
         lvValueKey="value"
-        (ngModelChange)="diskDomainChange()"
+        (ngModelChange)="targetDiskNameChange()"
         lvPlaceholder="{{
           'protection_recovery_new_disk_placeholder_label' | i18n
         }}"
@@ -547,17 +546,20 @@
           lv-icon="lv-icon-status-failed"
         ></i>
       </div>
-      <span lv-overflow>{{ item?.recoveryDatastore?.label }}</span>
-      <span class="aui-text-desc">
-        {{
-          'protection_remain_capacity_label'
-            | i18n
-              : [
-                  item?.recoveryDatastore?.showCapacity
-                    | capacityCalculateLabel: '1.1-3':unitconst.MB:false
-                ]
-        }}
-      </span>
+      <div>
+        <span lv-overflow>{{ item?.recoveryDatastore?.label }}</span>
+        <span class="aui-text-desc" *ngIf="item?.recoveryDatastore?.label">
+          {{
+            'protection_remain_capacity_label'
+              | i18n
+                : [
+                    item?.recoveryDatastore?.showCapacity
+                      | capacityCalculateLabel: '1.1-3':unitconst.MB:false
+                  ]
+          }}
+        </span>
+      </div>
+
       <!-- <lv-select
         [lvOptions]="item.datastoreOptions"
         [(ngModel)]="item.recoveryDatastore"

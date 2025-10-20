@@ -1172,6 +1172,7 @@ export class RestoreService {
                 content.formGroup.updateValueAndValidity();
                 break;
               case DataMap.Resource_Type.cNwareVm.value:
+              case DataMap.Resource_Type.HCIVm.value:
               case DataMap.Resource_Type.nutanixVm.value:
               case DataMap.Resource_Type.lightCloudGaussdbInstance.value:
                 content.valid$?.subscribe(res => {
@@ -1682,6 +1683,7 @@ export class RestoreService {
         DataMap.Resource_Type.APSCloudServer.value,
         DataMap.Resource_Type.cNwareVm.value,
         DataMap.Resource_Type.hyperVVm.value,
+        DataMap.Resource_Type.HCIVm.value,
         DataMap.Resource_Type.nutanixVm.value
       ],
       option.childResType
