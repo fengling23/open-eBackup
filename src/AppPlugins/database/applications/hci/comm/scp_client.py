@@ -1231,7 +1231,6 @@ class SCPAPIClient:
             log.error(f"Failed to get storage {storage_name}: {e}")
             return None
 
-
     def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, az_id:str):
         """
         add nfs storage.
