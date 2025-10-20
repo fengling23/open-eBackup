@@ -1266,20 +1266,63 @@ class SCPAPIClient:
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f" cluster {az_id} hosts {host_ids} add nfs successfully.")
+                    log.info(f" cluster {az_id} add nfs successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to add nfs cluster {az_id} hosts {host_ids}. Status: {status}")
+                    log.error(f"Failed to add nfs cluster {az_id}. Status: {status}")
                     return False
                 else:
-                    log.info(f"add nfs in progress for cluster {az_id} hosts {host_ids}. Progress: {progress}%")
+                    log.info(f"add nfs in progress for cluster {az_id}. Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"cluster {az_id} hosts {host_ids} add nfs successfully.")
+            log.info(f"cluster {az_id} add nfs successfully.")
             return True
         except requests.exceptions.RequestException as e:
-            log.error(f"failed to add nfs cluster {az_id} hosts {host_ids}: {e}")
+            log.error(f"failed to add nfs cluster {az_id}: {e}")
             return False
  
+    def del_nfs_storage(self, storage_id:str, az_id:str):
+        """
+        add nfs storage.
+        """
+        url = f"{self.base_url}/janus/20180725/storages/{storage_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            payload = {
+                "cluster_id": az_id,
+                "is_enforced": True
+            }
+            log.info(f"add new nfs storage : {payload}")
+            response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" cluster {az_id} delete  nfs {storage_id} successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to delete nfs {storage_id} cluster {az_id} . Status: {status}")
+                    return False
+                else:
+                    log.info(f"delete nfs {storage_id} in progress for cluster {az_id} . Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"cluster {az_id} delete nfs {storage_id} successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to delete nfs {storage_id} cluster {az_id} : {e}")
+            return False
+
     def rebase_backing_file(self, new_vm_id:str, disks_list:list):
         """
         rebase disk file.

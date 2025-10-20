@@ -328,7 +328,7 @@ class RestoreApi:
                 raise Exception(f" new vm {new_vm_name} az not config , restore instant failed.")
 
             new_vm_id = scp_client.create_vm_with_config(create_param)
-            if new_vm_id is None:
+            if not new_vm_id:
                 raise Exception(f"create new vm {new_vm_name} failed.")
             log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
 
@@ -375,13 +375,17 @@ class RestoreApi:
                 if result != "1":
                     break
             RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
-            return ExecuteResultEnum.SUCCESS
+            restore_result =  ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.exception(f"Error details: {ex}")
-            if new_vm_id is not None:
+            if new_vm_id:
                 scp_client.delete_vm(new_vm_id)
             RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, 0, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
-            return ExecuteResultEnum.INTERNAL_ERROR
+            restore_result = ExecuteResultEnum.INTERNAL_ERROR
+        finally:
+            if storage_id:
+                scp_client.del_nfs_storage(storage_id, az_id)
+            return restore_result
 
     def restore_disk(req_id, job_id, sub_job_id, Restore_info:RestorePara):
         auth_info = Restore_info.get_auth_info()
