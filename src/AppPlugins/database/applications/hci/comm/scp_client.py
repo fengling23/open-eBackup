@@ -1093,6 +1093,29 @@ class SCPAPIClient:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return None
 
+    def get_instant_vm(self, vm_id):
+        """
+        query vm instant status.
+        """
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+
+            instant_status = vm_info.get("instant_vm", "")
+            if not instant_status:
+                return None
+            return instant_status
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to get instant status vm {vm_id}: {e}")
+            return None
+
+
     def update_vm_disk(self, vm_id, disks:list):
         """
         add vm disk.
@@ -1179,3 +1202,165 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False, 0
+
+    def get_storage_id(self, storage_name, az_id):
+        """
+        get storage id with name , az 
+        """
+        url = f"{self.base_url}/janus/20180725/storages"
+        params = {
+            "az_id": az_id,
+            "status": "normal",
+            "name": storage_name
+        }
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=get_header(self._auth_info.token), params=params, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return None
+                response = requests.get(url, headers=get_header(self._auth_info.token), params=params, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            return response.json().get("data", {}).get("data", [])[0].get("id", None)
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to get storage {storage_name}: {e}")
+            return None
+
+
+    def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, az_id:str):
+        """
+        add nfs storage.
+        """
+        url = f"{self.base_url}/janus/20180725/storages/attachnfs"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            payload = {
+                "cluster_id": az_id,
+                "nfs_datastore": {
+                        "name": nfs_name,
+                        "server": {
+                        "ip_address": storage_ip,
+                        "export_path": export_path
+                    }
+                }
+            }
+            log.info(f"add new nfs storage : {payload}")
+            response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" cluster {az_id} hosts {host_ids} add nfs successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to add nfs cluster {az_id} hosts {host_ids}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"add nfs in progress for cluster {az_id} hosts {host_ids}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"cluster {az_id} hosts {host_ids} add nfs successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to add nfs cluster {az_id} hosts {host_ids}: {e}")
+            return False
+ 
+    def rebase_backing_file(self, new_vm_id:str, disks_list:list):
+        """
+        rebase disk file.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{new_vm_id}/rebase-backing-file"
+        try:
+            if not disks_list:
+                log.info(f" disks is none , no need rebase.")
+                return False
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            payload = {
+                "disks":disks_list
+            }
+            log.info(f"rebase disk info : {payload}")
+            response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to rebase vm {new_vm_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"rebase in progress for vm {new_vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {new_vm_id} rebase successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to rebase vm {new_vm_id} : {e}")
+            return False
+
+    def merge_backup_data(self, new_vm_id:str):
+        """
+        merge disk file.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{new_vm_id}/merge-backup-data"
+        try:
+            if not new_vm_id:
+                log.info(f" new_vm_id is none , no need merge.")
+                return False
+
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+
+            response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return False
+                response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to merge vm {new_vm_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"merge in progress for vm {new_vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {new_vm_id} merge successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to merge vm {new_vm_id} : {e}")
+            return False

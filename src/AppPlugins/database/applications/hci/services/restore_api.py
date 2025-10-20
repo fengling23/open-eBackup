@@ -289,9 +289,99 @@ class RestoreApi:
         if Restore_info.get_restore_type() == RestoreJobType.NORMAL_RESTORE:
             RestoreApi.restore_vm(req_id, job_id, sub_job_id, Restore_info)
         elif Restore_info.get_restore_type() == RestoreJobType.INSTANT_RESTORE:
-            pass
+            RestoreApi.restore_instant(req_id, job_id, sub_job_id, Restore_info)
         elif Restore_info.get_restore_type() == RestoreJobType.FINE_GRAINED_RESTORE:
             RestoreApi.restore_disk(req_id, job_id, sub_job_id, Restore_info)
+
+    def restore_instant(req_id, job_id, sub_job_id, Restore_info:RestorePara):
+        RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, 0, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+        auth_info = Restore_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
+        try:
+            # create new_vm with vm config
+            new_vm_name = Restore_info.get_new_vm_name()
+            if new_vm_name is None:
+                raise Exception(f"vm name is None, please check the input param.")
+
+            copy_vm_id = Restore_info.get_copy_vm_id()
+            if copy_vm_id is None:
+                raise Exception(f"vm id is None, please check the input param.")
+
+            net_adapts_config = Restore_info.get_net_adapts_config()
+            if net_adapts_config is None:
+                raise Exception(f"net adapt is None, please check the input param.")
+
+            # get backup meta file
+            copy_info = Restore_info.get_copy_info_files()
+            log.info(f"copy info: {copy_info}")
+
+            create_param = {}
+            if Restore_info.is_recover_original_location() is True:
+                create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
+            else:
+                new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+            log.info(f"recover with vm config : {create_param}.")
+
+            az_id = create_param.get("az_id", None)
+            if not az_id:
+                raise Exception(f" new vm {new_vm_name} az not config , restore instant failed.")
+
+            new_vm_id = scp_client.create_vm_with_config(create_param)
+            if new_vm_id is None:
+                raise Exception(f"create new vm {new_vm_name} failed.")
+            log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
+
+            #attach nfs
+            instant_path = Restore_info.data_remote_path
+            instant_host = Restore_info.data_remote_host
+            storage_name = "nfs-" + Restore_info.data_remote_name
+            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path, az_id)
+            if result is not True:
+                raise Exception(f"add nfs storage:{instant_host}:{instant_path} failed, restore instant failed.")
+
+            storage_id = scp_client.get_storage_id(storage_name, az_id)
+            if not storage_id:
+                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path}, restore instant failed.") 
+
+            # change new vm disk base file
+            full_cbt_list = Restore_info.get_full_cbt_files()
+            disks_list = list()
+            for cbt_file in full_cbt_list:
+                disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
+                copy_file = f"{copy_vm_id}_{disk_id}.raw"
+                data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
+                if data_size_bytes == 0:
+                    raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
+                disk = dict()
+                disk["disk_id"] = disk_id
+                disk["datastore_id"] = storage_id
+                disk["path"] = copy_file
+                disks_list.append(disk)
+                restore_size += data_size_bytes
+                log.info(f"generate disk info for instant restore vm {new_vm_id} disk {disk_id} cur_datasize: {restore_size}.")
+            result = scp_client.rebase_backing_file(new_vm_id, disks_list)
+            if result is False:
+                raise Exception(f"Failed to rebase vm {new_vm_id} disk {disks_list}.")
+
+            result = scp_client.merge_backup_data(new_vm_id)
+            if result is False:
+                raise Exception(f"Failed to merge vm {new_vm_id} data.")
+
+            if Restore_info.is_power_on_vm() is True:
+                scp_client.power_on_vm(new_vm_id)
+            while True:
+                result = scp_client.get_instant_vm(new_vm_id)
+                if result != "1":
+                    break
+            RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+            return ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            if new_vm_id is not None:
+                scp_client.delete_vm(new_vm_id)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, 0, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            return ExecuteResultEnum.INTERNAL_ERROR
 
     def restore_disk(req_id, job_id, sub_job_id, Restore_info:RestorePara):
         auth_info = Restore_info.get_auth_info()
