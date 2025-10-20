@@ -2650,6 +2650,22 @@ export const DataMap = {
       value: 'CNwareVm',
       label: 'common_cnware_vm_label'
     },
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_env_label'
+    },
+    HCIHostPool: {
+      value: 'HCIHostPool',
+      label: 'common_hci_host_pool_label'
+    },
+    HCIHost: {
+      value: 'HCIHost',
+      label: 'common_hci_host_label'
+    },
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
+    },
     FusionComputePlatform: {
       value: 'Platform__and__FusionCompute',
       label: 'common_fc_platform_label'
@@ -2939,6 +2955,7 @@ export const DataMap = {
       label: 'protection_saponoracle_database_label'
     }
   },
+  // 告警/全局搜索
   globalResourceType: {
     AntDBInstance: {
       value: 'AntDBInstance',
@@ -3614,6 +3631,7 @@ export const DataMap = {
       color: ColorConsts.OFFLINE
     }
   },
+  // 整个应用的基础类型
   Resource_Type: {
     APSRegion: {
       value: 'APS-region',
@@ -4382,6 +4400,26 @@ export const DataMap = {
       value: 'CNwareDisk',
       label: 'common_disk_label'
     },
+    HCI: {
+      value: 'HCI',
+      label: 'common_hci_label'
+    },
+    HCIHostPool: {
+      value: 'HCIHostPool',
+      label: 'common_hci_host_pool_label'
+    },
+    HCIHost: {
+      value: 'HCIHost',
+      label: 'common_hci_host_label'
+    },
+    HCIVm: {
+      value: 'HCIVm',
+      label: 'common_hci_vm_label'
+    },
+    HCIDisk: {
+      value: 'HCIDisk',
+      label: 'common_disk_label'
+    },
     cloudGroup: {
       value: 'CloudVmGroup',
       label: 'common_cnware_vm_label'
@@ -4536,6 +4574,7 @@ export const DataMap = {
       label: 'protection_shuffing_label'
     }
   },
+  // 已废弃，可能要改
   Application_Type: {
     LocalLun: {
       value: ApplicationType.LocalLun,
@@ -4572,6 +4611,10 @@ export const DataMap = {
     cnware: {
       value: ApplicationType.CNware,
       label: 'common_cnware_label'
+    },
+    HCI: {
+      value: ApplicationType.HCI,
+      label: 'common_hci_label'
     },
     nutanix: {
       value: ApplicationType.Nutanix,
@@ -9204,6 +9247,16 @@ export const DataMap = {
       value: 'usb',
       label: 'USB'
     }
+  },
+  HCIDiskType: {
+    virtio: {
+      value: 'virtio',
+      label: 'VIRTIO'
+    },
+    ide: {
+      value: 'ide',
+      label: 'IDE'
+    },
   },
   nutanixDiskType: {
     scsi: {

@@ -56,6 +56,7 @@ class ResourceTypeEnum(str, Enum):
     NDMP = "NDMP"
     ObjectStorage = "ObjectStorage"
     Virtualization = "Virtualization"
+    HCI = "HCI"
     StorageEquipment = "StorageEquipment"
 
 
@@ -239,6 +240,12 @@ class ResourceSubTypeEnum(str, Enum):
     CNWARE_HOST_POOL = "CNwareHostPool"
     CNWARE_VM = "CNwareVm"
     CNWARE_DISK = "CNwareDisk"
+    HCI = "HCI"
+    HCI_CLUSTER = "HCICluster"
+    HCI_HOST = "HCIHost"
+    HCI_HOST_POOL = "HCIHostPool"
+    HCI_VM = "HCIVm"
+    HCI_DISK = "HCIDisk"
     SMARTX = "SmartX"
     SMARTX_CLUSTER = "SmartXCluster"
     SMARTX_HOST = "SmartXHost"
@@ -465,6 +472,15 @@ class ResourceSubTypeWithOrderEnum(Enum):
     CNWARE_VM = ("CNwareVm", 178)
     CNWARE_DISK = ("CNwareDisk", 179)
     CNWARE_STORAGE_POOL = ("CNwareStoragePool", 180)
+    # like CNWARE
+    HCI = ("HCI", 1174)
+    HCI_CLUSTER = ("HCICluster", 1175)
+    HCI_HOST = ("HCIHost", 1176)
+    HCI_HOST_POOL = ("HCIHostPool", 1177)
+    HCI_VM = ("HCIVm", 1178)
+    HCI_DISK = ("HCIDisk", 1179)
+    HCI_STORAGE_POOL = ("HCIStoragePool", 1180)
+
 
     SMARTX = ("SmartX", 300)
     SMARTX_CLUSTER = ("SmartXCluster", 301)

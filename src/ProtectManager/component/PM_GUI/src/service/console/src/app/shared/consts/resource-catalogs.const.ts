@@ -13,6 +13,8 @@
 import { CatalogName } from './common.const';
 import { DataMap } from './data-map.config';
 
+// 显隐
+
 export const RESOURCE_CATALOGS = [
   {
     catalog_name: CatalogName.HostApps,
@@ -163,7 +165,12 @@ export const RESOURCE_CATALOGS = [
       {
         catalogName: DataMap.Resource_Type.nutanixVm.value,
         show: true
-      }
+      },
+      {
+        catalogName: DataMap.Resource_Type.HCIVm.value,
+        show: true
+      },
+
     ]
   },
   {

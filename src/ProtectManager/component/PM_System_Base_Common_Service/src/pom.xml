@@ -231,6 +231,11 @@
             </dependency>
             <dependency>
                 <groupId>com.huawei.oceanprotect</groupId>
+                <artifactId>pm-hci-protection-plugin</artifactId>
+                <version>${project.base.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.huawei.oceanprotect</groupId>
                 <artifactId>pm-smartx-protection-plugin</artifactId>
                 <version>${project.base.version}</version>
             </dependency>
@@ -625,49 +630,6 @@
         </pluginManagement>
 
         <plugins>
-            <plugin>
-                <groupId>com.huawei.devtest</groupId>
-                <artifactId>devtestcov-maven-plugin</artifactId>
-                <version>2.0.2-SNAPSHOT</version>
-                <configuration>
-                    <forkCount>6</forkCount>
-                    <reuseForks>true</reuseForks>
-                    <parallel>classes</parallel>
-                    <useUnlimitedThreads>true</useUnlimitedThreads>
-                    <argLine>-Xmx1024m</argLine>
-                    <autoOpenReport>false</autoOpenReport>
-                    <excludeStats>
-                        <item>com.huawei.oceanprotect.sla.sdk.*</item>
-                        <item>com.huawei.oceanprotect.data.protection.access.provider.sdk.*</item>
-                        <item>com.huawei.oceanprotect.job.sdk.*</item>
-                        <item>com.huawei.oceanprotect.system.sdk.*</item>
-                        <item>com.huawei.oceanprotect.**.dto.*</item>
-                        <item>com.huawei.oceanprotect.**.bo.*</item>
-                        <item>com.huawei.oceanprotect.**.entity.*</item>
-                        <item>com.huawei.oceanprotect.**.typehandler.*</item>
-                        <item>com.huawei.oceanprotect.**.po.*</item>
-                        <item>com.huawei.oceanprotect.**.model.*</item>
-                        <item>com.huawei.oceanprotect.**.request.*</item>
-                        <item>com.huawei.oceanprotect.**.response.*</item>
-                        <item>com.huawei.oceanprotect.**.req.*</item>
-                        <item>com.huawei.oceanprotect.**.resp.*</item>
-                        <item>com.huawei.oceanprotect.**.beans.*</item>
-                        <item>com.huawei.oceanprotect.**.bean.*</item>
-                        <item>com.huawei.oceanprotect.system.base.sdk.devicemanager.*</item>
-                        <item>com.huawei.oceanprotect.**.bo.*</item>
-                        <item>com.huawei.oceanprotect.**.common.*</item>
-                        <item>com.huawei.oceanprotect.**.config.*</item>
-                        <item>com.huawei.oceanprotect.**.configuration.*</item>
-                        <item>com.huawei.oceanprotect.**.request.*</item>
-                        <item>com.huawei.oceanprotect.**.response.*</item>
-                        <item>com.huawei.oceanprotect.**.constants.*</item>
-                        <item>com.huawei.oceanprotect.**.constant.*</item>
-                        <item>com.huawei.oceanprotect.**.dao.*</item>
-                        <item>com.huawei.cms.verify.bc.*</item>
-                    </excludeStats>
-                    <!-- <serviceName>Your service name</serviceName> -->
-                </configuration>
-            </plugin>
         </plugins>
     </build>
 </project>

@@ -46,6 +46,7 @@ ENCRYPT_RESOURCE_SUBTYPE_SET = {
     ResourceSubTypeEnum.HCSCloudHost.value,
     ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
     ResourceSubTypeEnum.CNWARE_VM.value,
+    ResourceSubTypeEnum.HCI_VM.value,
     ResourceSubTypeEnum.SMARTX_VM.value,
     ResourceSubTypeEnum.NUTANIX_VM.value,
     ResourceSubTypeEnum.HYPER_V_VM.value,
@@ -179,6 +180,7 @@ def restore_prepare(request: EsEvent, **_):
     non_vmware_virtualization_list = [
         ResourceSubTypeEnum.NUTANIX_VM.value,
         ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.HCI_VM.value,
         ResourceSubTypeEnum.SMARTX_VM.value,
         ResourceSubTypeEnum.HYPER_V_VM.value,
         ResourceSubTypeEnum.FusionCompute.value,

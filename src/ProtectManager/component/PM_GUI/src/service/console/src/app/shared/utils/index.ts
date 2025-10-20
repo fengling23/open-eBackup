@@ -816,6 +816,7 @@ export function filterGeneratedBy(item, resourceType) {
       intersection(
         [
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.nutanixVm.value
         ],
         resourceType
@@ -1556,6 +1557,7 @@ export function hiddenHcsUserFileLevelRestore(data, isHcsUser) {
         DataMap.Resource_Type.HCSCloudHost.value,
         DataMap.Resource_Type.openStackCloudServer.value,
         DataMap.Resource_Type.cNwareVm.value,
+        DataMap.Resource_Type.HCIVm.value,
         DataMap.Resource_Type.nutanixVm.value,
         DataMap.Resource_Type.APSCloudServer.value,
         DataMap.Resource_Type.hyperVVm.value
@@ -1773,6 +1775,7 @@ export function disableValidCopyBtn(data, properties) {
         DataMap.Resource_Type.openStackCloudServer.value,
         DataMap.Resource_Type.APSCloudServer.value,
         DataMap.Resource_Type.cNwareVm.value,
+        DataMap.Resource_Type.HCIVm.value,
         DataMap.Resource_Type.nutanixVm.value
       ],
       data.resource_sub_type

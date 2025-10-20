@@ -52,6 +52,7 @@ class SubTypeMapper:
                           ResourceSubTypeEnum.APSARA_STACK_DISK,
                           ResourceSubTypeEnum.EXCHANGE_GROUP, ResourceSubTypeEnum.CNWARE_VM,
                           ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE,
+                          ResourceSubTypeEnum.HCI_VM,ResourceSubTypeEnum.HCI_HOST,ResourceSubTypeEnum.HCI,
                          ResourceSubTypeEnum.SMARTX_VM, ResourceSubTypeEnum.SMARTX_HOST, ResourceSubTypeEnum.SMARTX,
                           ResourceSubTypeEnum.NUTANIX_VM, ResourceSubTypeEnum.NUTANIX_HOST,
                           ResourceSubTypeEnum.NUTANIX,

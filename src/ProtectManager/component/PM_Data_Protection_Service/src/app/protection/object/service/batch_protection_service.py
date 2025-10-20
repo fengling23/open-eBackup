@@ -135,6 +135,8 @@ def tag_filter_by_rule(value: str, filters: List[ResourceFilter]):
 
 
 def always_not_filter_resources(resource_list):
+
+    log.info("djf always_not_filter_resources")
     # CNware, Nutanix, FusionCompute, Fusion One在对集群添加保护时需要对集群下的主机同步添加保护
     not_filter_resources = []
     for resource in resource_list:
@@ -142,7 +144,7 @@ def always_not_filter_resources(resource_list):
             or resource.get("sub_type") == ResourceSubTypeEnum.FUSION_ONE_COMPUTE) \
                 and resource.get("type") == ResourceTypeEnum.Host.value:
             not_filter_resources.append(resource)
-        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.SMARTX_HOST,ResourceSubTypeEnum.NUTANIX_HOST]:
+        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST,ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.SMARTX_HOST,ResourceSubTypeEnum.NUTANIX_HOST]:
             not_filter_resources.append(resource)
     return not_filter_resources
 
@@ -158,6 +160,7 @@ def filter_resources(resource_list, extended_parameters):
     :return id_list_after_tag_filter: 过滤后的资源uuid列表
     :return:
     """
+    log.info("djf filter_resources")
     not_filter_resources = always_not_filter_resources(resource_list)
     not_filter_resource_ids = list(item.get("uuid") for item in not_filter_resources)
     resource_list_ids = list(item.get("uuid") for item in resource_list)
@@ -228,6 +231,7 @@ def tag_filter_resources(not_filter_resource_ids, resource_tag_filters):
     :param resource_tag_filters: 资源tag过滤器
     :return not_filter_resource_ids: tag过滤后的资源uuid列表
     """
+    log.info("djf tag_filter_resources")
     if resource_tag_filters is None or len(resource_tag_filters) <= 0:
         return not_filter_resource_ids
     resource_ids_after_tag_filter = []
@@ -310,6 +314,7 @@ def covert_to_vm_ext_parameters(disk_filters: List[ResourceFilter], vm_resource,
     :param ext_parameters: 容器保护的高级参数
     :return:
     """
+    log.info("djf covert_to_vm_ext_parameters")
     disks = ResourceClient.query_vm_disk(vm_resource.get("uuid"))
     if disks is None or len(disks) <= 0:
         return None
@@ -616,7 +621,10 @@ def is_need_protect_children_resource(resource_type, resource_sub_type) -> bool:
                              ResourceSubTypeEnum.KubernetesNamespace, ResourceSubTypeEnum.HCSProject,
                              ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.APSARA_STACK_ZONE,
                              ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET, ResourceSubTypeEnum.CNWARE_CLUSTER,
-                             ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_HOST_POOL,ResourceSubTypeEnum.SMARTX_CLUSTER,
+                             ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_HOST_POOL,
+                             ResourceSubTypeEnum.HCI_CLUSTER,
+                             ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_HOST_POOL,
+                             ResourceSubTypeEnum.SMARTX_CLUSTER,
                              ResourceSubTypeEnum.SMARTX_HOST, ResourceSubTypeEnum.SMARTX_HOST_POOL,
                              ResourceSubTypeEnum.NUTANIX_CLUSTER, ResourceSubTypeEnum.NUTANIX_HOST,
                              ResourceSubTypeEnum.HYPER_V_HOST]:
@@ -1458,7 +1466,10 @@ def get_resource_type(resource_type):
         ResourceSubTypeEnum.NUTANIX_CLUSTER.value: ResourceSubTypeEnum.NUTANIX_VM.value,
         ResourceSubTypeEnum.CNWARE.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_HOST.value: ResourceSubTypeEnum.CNWARE_VM.value,
-        ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.SMARTX_VM.value,
+        ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.HCI.value: ResourceSubTypeEnum.HCI_VM.value,
+        ResourceSubTypeEnum.HCI_HOST.value: ResourceSubTypeEnum.HCI_HOST.value,
+        ResourceSubTypeEnum.HCI_HOST_POOL.value: ResourceSubTypeEnum.HCI_HOST_POOL.value,
         ResourceSubTypeEnum.SMARTX.value: ResourceSubTypeEnum.CNWARE.value,
         ResourceSubTypeEnum.SMARTX_HOST.value: ResourceSubTypeEnum.SMARTX_HOST.value,
         ResourceSubTypeEnum.SMARTX_CLUSTER.value: ResourceSubTypeEnum.SMARTX_CLUSTER.value,
@@ -1680,9 +1691,11 @@ def get_misc_mapping():
                                                    ResourceSubTypeEnum.HostSystem.value],
         ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value: [ResourceSubTypeEnum.OPENSTACK_PROJECT.value],
         ResourceSubTypeEnum.CNWARE_VM.value: [ResourceSubTypeEnum.CNWARE.value, ResourceSubTypeEnum.CNWARE_HOST.value,
-                                              ResourceSubTypeEnum.CNWARE_CLUSTER.value],
+
+        ResourceSubTypeEnum.HCI_VM.value: [ResourceSubTypeEnum.HCI.value, ResourceSubTypeEnum.HCI_HOST.value,
+                                              ResourceSubTypeEnum.HCI_HOST_POOL.value],
         ResourceSubTypeEnum.SMARTX_VM.value: [ResourceSubTypeEnum.SMARTX.value, ResourceSubTypeEnum.SMARTX_HOST.value,
-                                              ResourceSubTypeEnum.SMARTX_CLUSTER.value],
+                                          ResourceSubTypeEnum.SMARTX_CLUSTER.value],
         ResourceSubTypeEnum.NUTANIX_VM.value: [ResourceSubTypeEnum.NUTANIX.value,
                                                ResourceSubTypeEnum.NUTANIX_HOST.value,
                                                ResourceSubTypeEnum.NUTANIX_CLUSTER.value],
@@ -2800,6 +2813,7 @@ class BatchProtectionService:
                                      ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
                                      ResourceSubTypeEnum.HYPER_V_VM.value,
                                      ResourceSubTypeEnum.CNWARE_VM.value,
+                                     ResourceSubTypeEnum.HCI_VM.value,
                                      ResourceSubTypeEnum.SMARTX_VM.value,
                                      ResourceSubTypeEnum.NUTANIX_VM.value
                                      ]:

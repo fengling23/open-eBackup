@@ -94,7 +94,7 @@ public class RestoreListener {
             log.info("Restore msg is null");
             return;
         }
-
+        log.info("restore v1:{}", msg);
         Map map = JSONObject.parseObject(msg, Map.class);
         String requestId = String.valueOf(map.get("request_id"));
         RMap<String, String> rMap = redissonClient.getMap(requestId, StringCodec.INSTANCE);

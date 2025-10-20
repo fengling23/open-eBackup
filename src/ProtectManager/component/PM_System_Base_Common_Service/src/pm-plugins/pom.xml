@@ -40,6 +40,7 @@
         <module>pm-hyperv-protection-plugin</module>
         <module>pm-dme-protection-plugin</module>
         <module>pm-nutanix-protection-plugin</module>
+        <module>pm-hci-protection-plugin</module>
     </modules>
 
     <artifactId>pm-plugins</artifactId>

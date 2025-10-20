@@ -1,3 +1,11 @@
+!.gitkeepsimsun.ttf
+.idea
+*.iml
+*/target
+*/target/*
+*.log
+/logs
+node_modules
 !.gitkeep
 src/Windows_Compile/
 src/EXT_Pkg

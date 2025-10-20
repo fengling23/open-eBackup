@@ -44,7 +44,6 @@ SENSITIVE_WORDS = ["%pass%", "%pwd%", "%key%", "%crypto%", "%session%", "%token%
                     "%user_info%", "%verfiycode%", "%rand%", "%safe%", "%PKCS1%", "%base64%", "%AES128%", "%AES256%",
                     "%RSA%", "%SHA1%", "%SHA256%", "%SHA384%", "%SHA521%", "%algorithm%", "@mk", "@sk", "@iv"]
 
-
 def find_first_sens_word_index(key: str, sensitive_word_list: list):
     """
     判断key是否为敏感词
@@ -170,44 +169,50 @@ class SingletonType(type):
 
 
 class Logger(metaclass=SingletonType):
-    logger = logging.getLogger()
-    filename = None
+    _loggers = {}  # 日志实例池
+    _formatter = None  # 类级别的 formatter
 
     def __init__(self):
         self.formatter_str = "[%(asctime)s][%(levelname)s][%(message)s][%(funcName)s][0x%(process)x][0x%(thread)x]" \
                              "[%(name)s][%(filename)s][%(lineno)s]"
         if not os.path.isdir(PATH):
             os.makedirs(PATH)
-        self.formatter = CrlfFormatter(self.formatter_str)
-        self.logger.setLevel(logging.INFO)
+        if Logger._formatter is None:
+            Logger._formatter = CrlfFormatter(self.formatter_str)
 
     @classmethod
-    def set_level(cls, log_level):
-        cls.logger.setLevel(log_level)
+    def set_level(cls, log_level, filename=None):
+        logger = cls._get_or_create_logger(filename or "database_plugin.log")
+        logger.setLevel(log_level)
 
     def get_logger(self, filename=None):
-        if self.filename:
-            return self.logger
-        if not self.filename and filename:
-            self.filename = filename
-        else:
-            self.filename = "database_plugin.log"
-        # if not use default log name, only can set once other name
-        update_log_level()
-        self.set_filename()
-        return self.logger
+        filename = filename or "database_plugin.log"
+        return self._get_or_create_logger(filename)
 
-    def set_filename(self):
-        filename = os.path.join(PATH, self.filename)
+    @classmethod
+    def _get_or_create_logger(cls, filename):
+        if filename in cls._loggers:
+            return cls._loggers[filename]
+        logger = logging.getLogger(filename)
+        logger.setLevel(logging.INFO)
+        log_path = os.path.join(PATH, filename)
         flags = os.O_WRONLY | os.O_CREAT
         modes = stat.S_IWUSR | stat.S_IRUSR
-        if not os.path.exists(filename):
-            os.fdopen(os.open(filename, flags, modes), 'w')
-        os.lchown(filename, 0, 0)
-        log_filename = os.path.realpath(filename)
+        if not os.path.exists(log_path):
+            os.fdopen(os.open(log_path, flags, modes), 'w')
+        os.lchown(log_path, 0, 0)
+        log_filename = os.path.realpath(log_path)
         file_handler = ChangeOwnerRotatingFileHandler(filename=log_filename, maxBytes=10 * 1024 * 1024,
-                                                       backupCount=10)
+                                                     backupCount=10)
         file_handler.rotate = rotator
         file_handler.namer = namer
-        file_handler.setFormatter(self.formatter)
-        self.logger.addHandler(file_handler)
+        # 使用类级别的 formatter
+        if cls._formatter is None:
+            # 如果还没有初始化，先创建一个实例来初始化 formatter
+            cls()
+        file_handler.setFormatter(cls._formatter)
+        # 避免重复添加 handler
+        if not any(isinstance(h, ChangeOwnerRotatingFileHandler) and h.baseFilename == log_filename for h in logger.handlers):
+            logger.addHandler(file_handler)
+        cls._loggers[filename] = logger
+        return logger

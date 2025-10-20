@@ -87,7 +87,14 @@ class ParamMgr:
         for repository in repositories:
             if repository['repositoryType'] == repository_type:
                 log.info(f"Extend info is {repository['extendInfo']}")
-                return Repositories(logical_ip_list=repository['extendInfo']["storageLogicalIps"],
+                extend_info = repository.get('extendInfo', {})
+                if 'storageLogicalIps' in extend_info:
+                    logical_ip_list = extend_info['storageLogicalIps']
+                else:
+                    log.error(f"Failed to retrieve IPs from storageLogicalIps")
+                    raise Exception("Failed to retrieve IPs from storageLogicalIps")
+
+                return Repositories(logical_ip_list=logical_ip_list,
                                     remote_path=repository["remotePath"],
                                     local_path=repository["path"][0])
         log.error(f"Not found repository {repository_type}")

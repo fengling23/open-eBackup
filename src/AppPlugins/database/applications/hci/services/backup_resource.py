@@ -1,0 +1,81 @@
+import threading
+from time import sleep
+import time
+import os
+import json
+
+from hci.comm.scp_client import SCPAPIClient
+from hci.logger import log
+
+class BackupResourceContext(object):
+    """
+    backup Resource,
+    """
+    def __init__(self, client: SCPAPIClient, server_id: str, resource_type: str = 'BACKUP') -> None:
+        self._client = client
+        self._server_id = server_id
+        self._resource_type = resource_type
+        self._backupresource_id = None
+        self._monitor = None
+        self._monitor_running = False
+        self._ca_cert = None
+
+    def create_monitor(self):
+        # create monitor thread to update backup resource
+        def update_backup_resource():
+            while self._monitor_running:
+                try:
+                    status, ca_cert, remain_time = self._client.query_backup_resource(self._backupresource_id)
+                    if remain_time is None:
+                        log.error("remain_time attribute does not exist")
+                        continue  # 继续监控而不是崩溃
+                    if remain_time < 60:
+                        self._client.update_backup_resource(self._backupresource_id)
+                except Exception as e:
+                    log.error(f"query or update {self._backupresource_id} error in monitor thread: {e}")
+                sleep(5)
+        self._monitor_running = True
+        self._monitor = threading.Thread(target=update_backup_resource)
+        self._monitor.start()
+
+    def __enter__(self):
+        try:
+            self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
+                self._server_id, self._resource_type)
+            self.create_monitor()
+            log.info(f"created backup resource {self._backupresource_id}")
+            return self._ca_cert
+        except Exception as e:
+            log.error(f"failed to create backup resource: {e}")
+            raise
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        # delete backup resource
+        if self._monitor is not None:
+            log.info("stop backup resource monitor when context exit")
+            self._monitor_running = False
+            self._monitor.join(timeout=30.0)
+            if self._monitor.is_alive():
+                log.warning(f"{self._backupresource_id}-{self._server_id} Monitor thread did not terminate within timeout")
+        if self._backupresource_id is not None:
+            self._client.delete_backup_resource(self._backupresource_id)
+        return False
+
+class SnapshotContext(object):
+    """
+    snapshot resource context
+    """
+    def __init__(self, client:SCPAPIClient, server_id: str) -> None:
+        self._client = client
+        self._server_id = server_id
+        self._snap_id = None
+
+    def __enter__(self):
+        snap_name = time.strftime("%Y-%m-%d %H-%M-%S", time.localtime())
+        self._snap_id = self._client.create_snapshot_for_vm(self._server_id, f"Revault-backup-{snap_name}", f"Revault-backup")
+        return self._snap_id
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self._snap_id is not None:
+            self._client.delete_snapshot(self._server_id, self._snap_id)
+        return False

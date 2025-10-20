@@ -14,6 +14,7 @@
 #include <vector>
 #include <unordered_set>
 #include "log/Log.h"
+#include <stdio.h>
 #include "common/Path.h"
 #include "common/Macros.h"
 #include "common/Structs.h"
@@ -301,7 +302,7 @@ void InitApsaraStackCfg()
 void InitCNwareCfg()
 {
     Module::ConfigReaderImpl::instance()->putStringConfigInfo("CNwareConfig", "SupportVersion",
-        "8.2.2,8.2.3,9.2,9.3");
+        "8.2.2,8.2.3,9.2,9.3,9.4");
     Module::ConfigReaderImpl::instance()->putIntConfigInfo("CNwareConfig", "CpuLimit",
         MIN_RATE, MAX_RATE, DEFAULT_CPU_USAGE_RATE_LIMIT);
     Module::ConfigReaderImpl::instance()->putIntConfigInfo("CNwareConfig", "MemoryLimit",
@@ -350,6 +351,14 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API void CheckApplication(ActionResult& returnValue,
         {"ApplicationEnvironment", appEnvJv},
         {"Application", applicationJv}
     };
+
+    Json::StyledWriter styledWriter;
+    std::string jsonStr = styledWriter.write(appEnvJv);
+    INFOLOG("CheckApplication param appEnv : %s", jsonStr.c_str());
+
+    jsonStr = styledWriter.write(applicationJv);
+    INFOLOG("CheckApplication param application : %s", jsonStr.c_str());
+
     if (!ParamCheck(params, returnValue)) {
         return;
     }
@@ -387,10 +396,16 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API void ListApplicationResourceV2(ResourceResultByP
 {
     Json::Value requestJv;
     StructToJson(request, requestJv);
+
+    Json::StyledWriter styledWriter;
+    std::string jsonStr = styledWriter.write(requestJv);
+    INFOLOG("ListApplicationResourceV2 param: %s", jsonStr.c_str());
+    printf("ListApplicationResourceV2 param: %s", jsonStr.c_str());
+
 #ifndef WIN32
     ParamCheck("ListResourceRequest", requestJv);
 #endif
-    std:string appType = request.appEnv.subType;
+    std::string appType = request.appEnv.subType;
     std::shared_ptr<ProtectEngine> protectEngine = EngineFactory::CreateProtectEngineWithoutTask(appType);
     if (protectEngine.get() == nullptr) {
         return;

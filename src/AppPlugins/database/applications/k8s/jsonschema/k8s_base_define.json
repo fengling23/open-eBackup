@@ -331,6 +331,23 @@
           "new"
         ]
       },
+      "rewriteHostPathOnCrossNs": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "0",
+          "1"
+        ]
+      },
+      "hostPathNewBaseDir": {
+        "type": "string",
+        "anyOf": [
+          { "pattern": "^(?!.*\\.\\.)([A-z]:(\\\\([^\\\\/:*?\"<>|\\n]{1,2048}))+\\\\$)$|([A-z]:\\\\$)" },
+          { "pattern": "^(?!.*\\.\\.)(^(/[^/|;&$><`\\\\!+ \\\\[^\\\\]]{1,2048})+$)$|^/$" },
+          { "pattern": "^$" }
+        ]
+      },
       "restoreMode": {
         "type": "string",
         "pattern": "^[a-zA-Z_0-9-]{0,64}$"
