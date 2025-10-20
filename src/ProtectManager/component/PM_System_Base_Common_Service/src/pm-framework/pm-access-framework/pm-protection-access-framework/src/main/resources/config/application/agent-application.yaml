@@ -99,6 +99,9 @@ agent-application:
         - appLabel: HCI
           appValue: HCI,HCIHostPool,HCICluster,HCIHost,HCIVm,HCIDisk
           pluginName: VirtualizationPlugin
+        - appLabel: SmartX
+          appValue: SmartX,SmartXHostPool,SmartXCluster,SmartXHost,SmartXVm,SmartXDisk
+          pluginName: VirtualizationPlugin
         - appLabel: Nutanix
           appValue: Nutanix,NutanixCluster,NutanixHost,NutanixVm,NutanixDisk
           pluginName: VirtualizationPlugin
