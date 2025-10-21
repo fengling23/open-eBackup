@@ -229,3 +229,35 @@ def trim_object(obj):
         return new_obj
     else:
         return obj
+
+def exec_rpc_tool_cmd(api_name, in_path, out_path):
+    rpc_tool_path = os.path.realpath(os.path.join(ParamConstant.BIN_PATH, 'rpctool.sh'))
+    rpc_tool_cmd = f"{rpc_tool_path} {api_name} {in_path} {out_path}"
+    log.info(f"Start executing rpc tool command: {rpc_tool_cmd}.")
+    return_code, out, err = execute_cmd(rpc_tool_cmd)
+    if return_code != CMDResult.SUCCESS.value:
+        log.error(f"Execute rpc tool command failed, return code: {return_code}, "
+                        f"out: {out}, err: {err}.")
+        return False
+    log.info(f"Execute rpc tool command success.")
+    return True
+
+def ubc_add_whitelist(job_id, ip_list_str, cache_repo_path):
+    log.info("Begin to send msg to ubc.")
+    tmp_id = uuid.uuid4()
+    input_path = os.path.realpath(os.path.join(cache_repo_path,
+                                                f"ip_list_input{job_id}_P{tmp_id}"))
+    output_path = os.path.realpath(os.path.join(cache_repo_path,
+                                                f"ip_list_output{job_id}_P{tmp_id}"))
+    params = dict()
+    params["jobId"] = job_id
+    params["ipListStr"] = ip_list_str
+    try:
+        exec_overwrite_file(input_path, params)
+        if not exec_rpc_tool_cmd(RpcToolInterface.ADD_IP_WHITE_LIST, input_path, output_path):
+            raise Exception("Send msg to ubc add whitelist failed.")
+    finally:
+        for tmp_path in (input_path, output_path):
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+    return

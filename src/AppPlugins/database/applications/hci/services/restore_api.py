@@ -22,7 +22,7 @@ from hci.comm.error_code import ErrorCode
 from hci.services.restore_para import RestorePara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
-from hci.comm.utils import trim_object
+from hci.comm.utils import trim_object, ubc_add_whitelist
 from hci.comm.struct import ActionResponse, Progress, RestoreErrCode, RestoreJobType
 
 class RestoreApi:
@@ -105,10 +105,11 @@ class RestoreApi:
 
     @exter_attack
     def restore_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'start execute resotre prepare, jod id: {job_id}.')
-        response = ActionResponse()
-        output_result_file(req_id, response.dict(by_alias=True))
-        log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
+        try:
+            log.info(f'start execute resotre prepare, jod id: {job_id}.')
+            log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
+        except Exception as e:
+            log.exception(f"pre-restore found err: {e}") 
 
     @exter_attack
     def restore_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -298,6 +299,10 @@ class RestoreApi:
         auth_info = Restore_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
         try:
+            # add ip whitelist
+            ips = scp_client.list_hosts_ips()
+            ubc_add_whitelist(job_id, ips, Restore_info.cache_path)
+
             # create new_vm with vm config
             new_vm_name = Restore_info.get_new_vm_name()
             if new_vm_name is None:

@@ -168,11 +168,14 @@ class SCPAPIClient:
             log.error(f"list all servers API request failed: {e}")
             return None
 
-    def list_all_hosts(self, page_no, page_size):
+    def list_all_hosts(self, page_no=0, page_size=0):
         """
         Lists all hosts from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/hosts?page_num={page_no}&page_size={page_size}"
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/hosts"
+        else:
+            url = f"{self.base_url}/janus/20180725/hosts?page_num={page_no}&page_size={page_size}"
         try:
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
@@ -1406,3 +1409,19 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to merge vm {new_vm_id} : {e}")
             return False
+
+    def list_hosts_ips(self, page_no, page_size):
+        """
+        Lists all hosts from the Janus API.
+        """
+        try:
+            hosts_list, total = self.list_all_hosts()
+            ips_list = list()
+            for host in hosts_list:
+                ip = host.get("ip", None)
+                if not ip:
+                    ips_list.append(ip)
+            return ips_list
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None
