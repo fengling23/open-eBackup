@@ -349,7 +349,7 @@ class RestoreApi:
             disks_list = list()
             for cbt_file in full_cbt_list:
                 disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
-                copy_file = f"{copy_vm_id}_{disk_id}.raw"
+                copy_file = f"{disk_id}.raw"
                 data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                 if data_size_bytes == 0:
                     raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
@@ -428,7 +428,7 @@ class RestoreApi:
                 for restore_volume in restore_volume_list:
                     source_disk_id = restore_volume["sourceDisk"]
                     target_disk_id = restore_volume["targetDisk"]
-                    copy_file = Restore_info.get_copy_file(copy_vm_id, source_disk_id)
+                    copy_file = Restore_info.get_copy_file(source_disk_id)
                     cbt_file = Restore_info.get_full_cbt_file(copy_vm_id, source_disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, source_disk_id)
                     if data_size_bytes == 0:
@@ -493,7 +493,7 @@ class RestoreApi:
             with BackupResourceContext(scp_client, new_vm_id, 'RESTORE'):
                 for cbt_file in full_cbt_list:
                     disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
-                    copy_file = Restore_info.get_copy_file(copy_vm_id, disk_id)
+                    copy_file = Restore_info.get_copy_file(disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                     if data_size_bytes == 0:
                         raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")

@@ -86,8 +86,8 @@ class RestorePara:
                 return str(file.absolute())
         return None
 
-    def get_copy_file(self, vm_id, disk_id):
-        copy_file_name = f"{vm_id}_{disk_id}.raw"
+    def get_copy_file(self, disk_id):
+        copy_file_name = f"{disk_id}.raw"
         path = Path(self.data_path)/copy_file_name
         if path.exists() and path.is_file():
             return str(path.absolute())

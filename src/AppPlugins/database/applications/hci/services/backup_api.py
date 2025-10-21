@@ -366,7 +366,7 @@ class BackupApi:
                     # according to backup resource，generate cbt csv & raw disk copy path
                     for disk_id, vm_changed_areas in copy_info['changed_areas'].items():
                         changed_areas_path = os.path.join(backup_info.cache_path, f"{vm_id}_{disk_id}.csv")
-                        backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
+                        backup_copy_path = os.path.join(backup_info.data_path, f"{disk_id}.raw")
                         if os.path.exists(changed_areas_path):
                             os.remove(changed_areas_path)
                         cur_disk_data_size = 0
