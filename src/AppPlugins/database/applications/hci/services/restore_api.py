@@ -343,12 +343,12 @@ class RestoreApi:
             instant_path_tuple = split_directory(Restore_info.data_remote_path)
             instant_host = Restore_info.data_remote_host
             storage_name = "nfs-" + Restore_info.data_remote_name
-            cluster_ids = scp_client.list_all_cluster_ids(az_id)
-            for cluster_id in cluster_ids:
-                result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
-                if result is not True:
-                    raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
-
+            cluster_id = scp_client.get_cluster_id(az_id)
+            if not cluster_id:
+                raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
+            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+            if result is not True:
+                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
             storage_id = scp_client.get_storage_id(storage_name, az_id)
             if not storage_id:
                 raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
@@ -394,7 +394,7 @@ class RestoreApi:
             restore_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             if storage_id:
-                scp_client.del_nfs_storage(storage_id, az_id)
+                scp_client.del_nfs_storage(storage_id, cluster_id)
             return restore_result
 
     def restore_disk(req_id, job_id, sub_job_id, Restore_info:RestorePara):

@@ -1426,7 +1426,7 @@ class SCPAPIClient:
             log.error(f"list all hosts API request failed: {e}")
             return None
 
-    def list_all_cluster_ids(self, az_id:str):
+    def get_cluster_id(self, az_id:str):
         """
         Queries the storage information from the Janus API.
         """
@@ -1445,16 +1445,13 @@ class SCPAPIClient:
                 response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
 
             response.raise_for_status()  # Raise exception for HTTP errors
-            clusters_list = response.json().get("data", {}).get("data", [])
-            clusters_ids = list()
-            if not clusters_list:
+            cluster = response.json().get("data", {}).get("data", [])[0]
+            if not cluster:
                 return None
-            for cluster in clusters_list:
-                id = cluster.get("id", None)
-                if not id:
-                    continue
-                clusters_ids.append(id)
-            return clusters_ids
+            id = cluster.get("id", None)
+            if not id:
+                return None
+            return id
         except requests.exceptions.RequestException as e:
             log.error(f"query cluster id API request failed: {e}")
             return None
