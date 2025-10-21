@@ -342,11 +342,12 @@ class RestoreApi:
             #attach nfs
             instant_path_tuple = split_directory(Restore_info.data_remote_path)
             instant_host = Restore_info.data_remote_host
-
             storage_name = "nfs-" + Restore_info.data_remote_name
-            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], az_id)
-            if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+            cluster_ids = scp_client.list_all_cluster_ids(az_id)
+            for cluster_id in cluster_ids:
+                result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+                if result is not True:
+                    raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
 
             storage_id = scp_client.get_storage_id(storage_name, az_id)
             if not storage_id:

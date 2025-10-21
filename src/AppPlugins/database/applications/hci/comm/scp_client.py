@@ -1234,7 +1234,7 @@ class SCPAPIClient:
             log.error(f"Failed to get storage {storage_name}: {e}")
             return None
 
-    def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, az_id:str):
+    def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, cluster_id:str):
         """
         add nfs storage.
         """
@@ -1246,7 +1246,7 @@ class SCPAPIClient:
                 return {"Authorization": f"Token {token}"}
 
             payload = {
-                "cluster_id": az_id,
+                "cluster_id": cluster_id,
                 "nfs_datastore": {
                         "name": nfs_name,
                         "server": {
@@ -1269,18 +1269,18 @@ class SCPAPIClient:
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f" cluster {az_id} add nfs successfully.")
+                    log.info(f" cluster {cluster_id} add nfs successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to add nfs cluster {az_id}. Status: {status}")
+                    log.error(f"Failed to add nfs cluster {cluster_id}. Status: {status}")
                     return False
                 else:
-                    log.info(f"add nfs in progress for cluster {az_id}. Progress: {progress}%")
+                    log.info(f"add nfs in progress for cluster {cluster_id}. Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"cluster {az_id} add nfs successfully.")
+            log.info(f"cluster {cluster_id} add nfs successfully.")
             return True
         except requests.exceptions.RequestException as e:
-            log.error(f"failed to add nfs cluster {az_id}: {e}")
+            log.error(f"failed to add nfs cluster {cluster_id}: {e}")
             return False
  
     def del_nfs_storage(self, storage_id:str, az_id:str):
@@ -1424,4 +1424,37 @@ class SCPAPIClient:
             return ips_list
         except requests.exceptions.RequestException as e:
             log.error(f"list all hosts API request failed: {e}")
+            return None
+
+    def list_all_cluster_ids(self, az_id:str):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20190725/clusters?az_id={az_id}"
+        try:
+            if not self._auth_info.token:
+                self._auth_info.token = self.get_auth_token()
+            def get_header(token):
+                return {"Authorization": f"Token {token}"}
+            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
+                self._auth_info.token = self.get_auth_token()
+                if not self._auth_info.token:
+                    log.error("Failed to get token.")
+                    return None
+                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
+            response.raise_for_status()  # Raise exception for HTTP errors
+            clusters_list = response.json().get("data", {}).get("data", [])
+            clusters_ids = list()
+            if not clusters_list:
+                return None
+            for cluster in clusters_list:
+                id = cluster.get("id", None)
+                if not id:
+                    continue
+                clusters_ids.append(id)
+            return clusters_ids
+        except requests.exceptions.RequestException as e:
+            log.error(f"query cluster id API request failed: {e}")
             return None

@@ -277,7 +277,7 @@ def split_directory(path):
     if first_sep_idx == -1:
         return (normalized_path, "")
     
-    first_part = normalized_path[:first_sep_idx + 1]
+    first_part = normalized_path[:first_sep_idx]
     remaining_part = normalized_path[first_sep_idx + 1:]
     
     return (first_part, remaining_part)
