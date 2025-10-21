@@ -300,6 +300,7 @@ class RestoreApi:
         scp_client = SCPAPIClient(req_id, auth_info)
         new_vm_id = None
         storage_id = None
+        restore_size = 0
         try:
             # add ip whitelist
             #ips = scp_client.list_hosts_ips()
