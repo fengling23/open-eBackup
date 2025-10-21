@@ -455,19 +455,19 @@ public class SmartxEnvironmentProvider implements EnvironmentProvider {
         // 扫描SmartxHostPool资源
         List<ProtectedResource> smartxHostPoolResources = doScanResources(endpoint, Lists.newArrayList(),
             SmartxConstant.RES_TYPE_SMARTX_HOST_POOL, environment);
-
+        log.info("smartxHostPoolResources:{}",JSON.toJSONString(smartxHostPoolResources));
         // 扫描SmartXCluster资源
         List<ProtectedResource> smartxClusterResources = doScanResources(endpoint, Lists.newArrayList(),
             SmartxConstant.RES_TYPE_SMARTX_CLUSTER, environment);
-
+        log.info("smartxClusterResources:{}",JSON.toJSONString(smartxClusterResources));
         // 扫描SmartXHost资源
         List<ProtectedResource> smartxHostResources = doScanResources(endpoint, Lists.newArrayList(),
             SmartxConstant.RES_TYPE_SMARTX_HOST, environment);
-
+        log.info("smartxHostResources:{}",JSON.toJSONString(smartxHostResources));
         // 扫描SmartXVm资源
         List<ProtectedResource> smartxVmResources = doScanResources(endpoint, Lists.newArrayList(),
             SmartxConstant.RES_TYPE_SMARTX_VM, environment);
-
+        log.info("smartxVmResources:{}",JSON.toJSONString(smartxVmResources));
         List<ProtectedResource> resources = Lists.newArrayList();
         resources.addAll(smartxHostPoolResources);
         resources.addAll(smartxClusterResources);
