@@ -1206,14 +1206,12 @@ class SCPAPIClient:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False, 0
 
-    def get_storage_id(self, storage_name, az_id):
+    def get_storage_id(self, storage_name):
         """
-        get storage id with name , az 
+        get storage id with name
         """
         url = f"{self.base_url}/janus/20180725/storages"
         params = {
-            "az_id": az_id,
-            "status": "normal",
             "name": storage_name
         }
         try:
