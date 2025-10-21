@@ -22,7 +22,7 @@ from hci.comm.error_code import ErrorCode
 from hci.services.restore_para import RestorePara
 from hci.services.backup_resource import BackupResourceContext, SnapshotContext
 from hci.logger import log
-from hci.comm.utils import trim_object, ubc_add_whitelist
+from hci.comm.utils import trim_object, split_directory
 from hci.comm.struct import ActionResponse, Progress, RestoreErrCode, RestoreJobType
 
 class RestoreApi:
@@ -298,10 +298,12 @@ class RestoreApi:
         RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, 0, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
         auth_info = Restore_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
+        new_vm_id = None
+        storage_id = None
         try:
             # add ip whitelist
-            ips = scp_client.list_hosts_ips()
-            ubc_add_whitelist(job_id, ips, Restore_info.cache_path)
+            #ips = scp_client.list_hosts_ips()
+            #ubc_add_whitelist(job_id, ips, Restore_info.cache_path)
 
             # create new_vm with vm config
             new_vm_name = Restore_info.get_new_vm_name()
@@ -338,23 +340,24 @@ class RestoreApi:
             log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
 
             #attach nfs
-            instant_path = Restore_info.data_remote_path
+            instant_path_tuple = split_directory(Restore_info.data_remote_path)
             instant_host = Restore_info.data_remote_host
+
             storage_name = "nfs-" + Restore_info.data_remote_name
-            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path, az_id)
+            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], az_id)
             if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path} failed, restore instant failed.")
+                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
 
             storage_id = scp_client.get_storage_id(storage_name, az_id)
             if not storage_id:
-                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path}, restore instant failed.") 
+                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
 
             # change new vm disk base file
             full_cbt_list = Restore_info.get_full_cbt_files()
             disks_list = list()
             for cbt_file in full_cbt_list:
                 disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
-                copy_file = f"{disk_id}.raw"
+                copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
                 data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                 if data_size_bytes == 0:
                     log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))

@@ -261,3 +261,23 @@ def ubc_add_whitelist(job_id, ip_list_str, cache_repo_path):
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
     return
+
+import os
+
+def split_directory(path):
+    normalized_path = os.path.normpath(path)
+    sep = '/' 
+    
+    if normalized_path == sep:
+        return (normalized_path, "")
+    
+    start_idx = 1 if normalized_path.startswith(sep) else 0
+    first_sep_idx = normalized_path.find(sep, start_idx)  
+    
+    if first_sep_idx == -1:
+        return (normalized_path, "")
+    
+    first_part = normalized_path[:first_sep_idx + 1]
+    remaining_part = normalized_path[first_sep_idx + 1:]
+    
+    return (first_part, remaining_part)
