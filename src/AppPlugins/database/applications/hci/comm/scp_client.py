@@ -1410,7 +1410,7 @@ class SCPAPIClient:
             log.error(f"failed to merge vm {new_vm_id} : {e}")
             return False
 
-    def list_hosts_ips(self, page_no, page_size):
+    def list_hosts_ips(self):
         """
         Lists all hosts from the Janus API.
         """
