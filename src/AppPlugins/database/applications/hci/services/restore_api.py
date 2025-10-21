@@ -3,6 +3,7 @@ import sys
 import os
 import json
 import copy
+import time
 import psutil
 from collections import Counter
 from pydantic import BaseModel, Field
@@ -351,7 +352,14 @@ class RestoreApi:
             if result is not True:
                 raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
 
+            try_times = 10
             storage_id = scp_client.get_storage_id(storage_name)
+            while not storage_id:
+                time.sleep(5)
+                storage_id = scp_client.get_storage_id(storage_name)
+                retry_times -= 1
+                if retry_times == 0:
+                    break
             if not storage_id:
                 raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
 

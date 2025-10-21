@@ -1227,6 +1227,9 @@ class SCPAPIClient:
                     return None
                 response = requests.get(url, headers=get_header(self._auth_info.token), params=params, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
+            storage = response.json().get("data", {}).get("data", [])
+            if not storage:
+                return None
             return response.json().get("data", {}).get("data", [])[0].get("id", None)
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to get storage {storage_name}: {e}")
