@@ -352,7 +352,8 @@ class RestoreApi:
                 copy_file = f"{disk_id}.raw"
                 data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                 if data_size_bytes == 0:
-                    raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
+                    log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
+                    continue
                 disk = dict()
                 disk["disk_id"] = disk_id
                 disk["datastore_id"] = storage_id
@@ -432,7 +433,8 @@ class RestoreApi:
                     cbt_file = Restore_info.get_full_cbt_file(copy_vm_id, source_disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, source_disk_id)
                     if data_size_bytes == 0:
-                        raise Exception(f"Failed to resotore vm {target_vm_id} disk {target_disk_id}, data size is zero.")
+                        log.info((f"vm {target_vm_id} disk {target_disk_id} data size is zero, no need restore."))
+                        continue
                     # exec restore disk
                     disk_result = scp_client.execute_restore(target_vm_id, target_disk_id, copy_file, cbt_file)
                     if disk_result is False:
@@ -496,7 +498,8 @@ class RestoreApi:
                     copy_file = Restore_info.get_copy_file(disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                     if data_size_bytes == 0:
-                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
+                        log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
+                        continue
                     # exec restore disk
                     disk_result = scp_client.execute_restore(new_vm_id, disk_id, copy_file, cbt_file)
                     if disk_result is False:
