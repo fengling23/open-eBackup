@@ -324,8 +324,17 @@ class BackupApi:
                     # get changed areas for vm
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
-                        raise Exception(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}")
+                        if change_id != 0:
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            change_id = 0
+                            increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            if increase_cbt_dict is None:
+                                raise Exception(f"change to full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
+                        else:
+                            raise Exception(f"full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
                     log.info(f"cbt success get for vm {vm_id} with snapshot {snap_id} checkpoint {change_id}")
+
                     # save full cbt for restore vm
                     full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
                     if full_cbt_dict is None:
