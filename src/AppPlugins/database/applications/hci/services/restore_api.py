@@ -108,7 +108,7 @@ class RestoreApi:
     def restore_prerequisite(req_id, job_id, sub_job_id, std_in):
         try:
             log.info(f'start execute resotre prepare, jod id: {job_id}.')
-            log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
+            log.info(f"execute restore_prerequisite interface success,job_id:{job_id}")
         except Exception as e:
             log.exception(f"pre-restore found err: {e}") 
 
@@ -135,12 +135,14 @@ class RestoreApi:
         sub_job_array = []
         scp_info = RestorePara(req_id, job_id, sub_job_id)
         try:
-            
             sub_job = scp_info.get_sub_job()
             sub_job_array.append(sub_job)
-            log.debug(f"Sub_job arrary!:{sub_job_array}")
+            log.info(f"Sub_job arrary!:{sub_job_array}")
             output_result_file(req_id, sub_job_array)
+            output_result_file(job_id, sub_job_array)
             log.info(f"execute restore_gen_sub_job interface success")
+        except Exception as e:
+            log.info(f"failed restore gen sub job {str(e)}")
         finally:
             scp_info.clean_auth_info()
 
@@ -542,11 +544,11 @@ class RestoreApi:
     @exter_attack
     def restore_post_job(req_id, job_id, sub_job_id, std_in):
         log.info(
-            f'execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+            f'execute restore_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             restore_info = RestorePara(req_id, job_id, sub_job_id)
             output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
-            log.info(f"execute backup_post_job success")
+            log.info(f"execute restore_post_job success")
             return ExecuteResultEnum.SUCCESS
         finally:
             restore_info.clean_auth_info()
