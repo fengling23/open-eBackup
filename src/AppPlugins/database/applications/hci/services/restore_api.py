@@ -352,14 +352,14 @@ class RestoreApi:
             if result is not True:
                 raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
 
-            try_times = 10
+            try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)
             while not storage_id:
                 time.sleep(5)
-                log.info(f"get storage {storage_name} storage id none.")
+                try_times += 1
+                log.info(f"get storage {storage_name} storage id none, start retry {try_times}.")
                 storage_id = scp_client.get_storage_id(storage_name)
-                try_times -= 1
-                if try_times == 0:
+                if try_times == 10:
                     break
             if not storage_id:
                 raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
