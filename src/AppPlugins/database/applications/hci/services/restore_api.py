@@ -3,6 +3,7 @@ import sys
 import os
 import json
 import copy
+import time
 import psutil
 from collections import Counter
 from pydantic import BaseModel, Field
@@ -20,9 +21,9 @@ from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
 from hci.services.restore_para import RestorePara
-from hci.services.backup_resource import BackupResourceContext, SnapshotContext
+from hci.services.backup_resource import BackupResourceContext
 from hci.logger import log
-from hci.comm.utils import trim_object
+from hci.comm.utils import trim_object, split_directory
 from hci.comm.struct import ActionResponse, Progress, RestoreErrCode, RestoreJobType
 
 class RestoreApi:
@@ -105,10 +106,11 @@ class RestoreApi:
 
     @exter_attack
     def restore_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'start execute resotre prepare, jod id: {job_id}.')
-        response = ActionResponse()
-        output_result_file(req_id, response.dict(by_alias=True))
-        log.info(f"execute backup_prerequisite interface success,job_id:{job_id}")
+        try:
+            log.info(f'start execute resotre prepare, jod id: {job_id}.')
+            log.info(f"execute restore_prerequisite interface success,job_id:{job_id}")
+        except Exception as e:
+            log.exception(f"pre-restore found err: {e}") 
 
     @exter_attack
     def restore_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -133,12 +135,14 @@ class RestoreApi:
         sub_job_array = []
         scp_info = RestorePara(req_id, job_id, sub_job_id)
         try:
-            
             sub_job = scp_info.get_sub_job()
             sub_job_array.append(sub_job)
-            log.debug(f"Sub_job arrary!:{sub_job_array}")
+            log.info(f"Sub_job arrary!:{sub_job_array}")
             output_result_file(req_id, sub_job_array)
+            output_result_file(job_id, sub_job_array)
             log.info(f"execute restore_gen_sub_job interface success")
+        except Exception as e:
+            log.info(f"failed restore gen sub job {str(e)}")
         finally:
             scp_info.clean_auth_info()
 
@@ -289,9 +293,122 @@ class RestoreApi:
         if Restore_info.get_restore_type() == RestoreJobType.NORMAL_RESTORE:
             RestoreApi.restore_vm(req_id, job_id, sub_job_id, Restore_info)
         elif Restore_info.get_restore_type() == RestoreJobType.INSTANT_RESTORE:
-            pass
+            RestoreApi.restore_instant(req_id, job_id, sub_job_id, Restore_info)
         elif Restore_info.get_restore_type() == RestoreJobType.FINE_GRAINED_RESTORE:
             RestoreApi.restore_disk(req_id, job_id, sub_job_id, Restore_info)
+
+    def restore_instant(req_id, job_id, sub_job_id, Restore_info:RestorePara):
+        RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, 0, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+        auth_info = Restore_info.get_auth_info()
+        scp_client = SCPAPIClient(req_id, auth_info)
+        new_vm_id = None
+        storage_id = None
+        restore_size = 0
+        try:
+            # add ip whitelist
+            #ips = scp_client.list_hosts_ips()
+            #ubc_add_whitelist(job_id, ips, Restore_info.cache_path)
+
+            # create new_vm with vm config
+            new_vm_name = Restore_info.get_new_vm_name()
+            if new_vm_name is None:
+                raise Exception(f"vm name is None, please check the input param.")
+
+            copy_vm_id = Restore_info.get_copy_vm_id()
+            if copy_vm_id is None:
+                raise Exception(f"vm id is None, please check the input param.")
+
+            net_adapts_config = Restore_info.get_net_adapts_config()
+            if net_adapts_config is None:
+                raise Exception(f"net adapt is None, please check the input param.")
+
+            # get backup meta file
+            copy_info = Restore_info.get_copy_info_files()
+            log.info(f"copy info: {copy_info}")
+
+            create_param = {}
+            if Restore_info.is_recover_original_location() is True:
+                create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
+            else:
+                new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+            log.info(f"recover with vm config : {create_param}.")
+
+            az_id = create_param.get("az_id", None)
+            if not az_id:
+                raise Exception(f" new vm {new_vm_name} az not config , restore instant failed.")
+
+            new_vm_id = scp_client.create_vm_with_config(create_param)
+            if not new_vm_id:
+                raise Exception(f"create new vm {new_vm_name} failed.")
+            log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
+
+            #attach nfs
+            instant_path_tuple = split_directory(Restore_info.data_remote_path)
+            instant_host = Restore_info.data_remote_host
+            storage_name = "nfs-" + Restore_info.data_remote_name
+            cluster_id = scp_client.get_cluster_id(az_id)
+            if not cluster_id:
+                raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
+            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+            if result is not True:
+                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+
+            try_times = 0
+            storage_id = scp_client.get_storage_id(storage_name)
+            while not storage_id:
+                time.sleep(5)
+                try_times += 1
+                log.info(f"get storage {storage_name} storage id none, start retry {try_times}.")
+                storage_id = scp_client.get_storage_id(storage_name)
+                if try_times == 10:
+                    break
+            if not storage_id:
+                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
+
+            # change new vm disk base file
+            full_cbt_list = Restore_info.get_full_cbt_files()
+            disks_list = list()
+            for cbt_file in full_cbt_list:
+                disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
+                copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
+                data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
+                if data_size_bytes == 0:
+                    log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
+                    continue
+                disk = dict()
+                disk["disk_id"] = disk_id
+                disk["datastore_id"] = storage_id
+                disk["path"] = copy_file
+                disks_list.append(disk)
+                restore_size += data_size_bytes
+                log.info(f"generate disk info for instant restore vm {new_vm_id} disk {disk_id} cur_datasize: {restore_size}.")
+            result = scp_client.rebase_backing_file(new_vm_id, disks_list)
+            if result is False:
+                raise Exception(f"Failed to rebase vm {new_vm_id} disk {disks_list}.")
+
+            result = scp_client.merge_backup_data(new_vm_id)
+            if result is False:
+                raise Exception(f"Failed to merge vm {new_vm_id} data.")
+
+            if Restore_info.is_power_on_vm() is True:
+                scp_client.power_on_vm(new_vm_id)
+            while True:
+                result = scp_client.get_instant_vm(new_vm_id)
+                if result != "1":
+                    break
+            RestoreApi.update_restore_progress(SubJobStatusEnum.COMPLETED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
+            restore_result =  ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            if new_vm_id:
+                scp_client.delete_vm(new_vm_id)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, 0, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            restore_result = ExecuteResultEnum.INTERNAL_ERROR
+        finally:
+            if storage_id:
+                scp_client.del_nfs_storage(storage_id, cluster_id)
+            return restore_result
 
     def restore_disk(req_id, job_id, sub_job_id, Restore_info:RestorePara):
         auth_info = Restore_info.get_auth_info()
@@ -334,11 +451,12 @@ class RestoreApi:
                 for restore_volume in restore_volume_list:
                     source_disk_id = restore_volume["sourceDisk"]
                     target_disk_id = restore_volume["targetDisk"]
-                    copy_file = Restore_info.get_copy_file(copy_vm_id, source_disk_id)
+                    copy_file = Restore_info.get_copy_file(source_disk_id)
                     cbt_file = Restore_info.get_full_cbt_file(copy_vm_id, source_disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, source_disk_id)
                     if data_size_bytes == 0:
-                        raise Exception(f"Failed to resotore vm {target_vm_id} disk {target_disk_id}, data size is zero.")
+                        log.info((f"vm {target_vm_id} disk {target_disk_id} data size is zero, no need restore."))
+                        continue
                     # exec restore disk
                     disk_result = scp_client.execute_restore(target_vm_id, target_disk_id, copy_file, cbt_file)
                     if disk_result is False:
@@ -399,10 +517,11 @@ class RestoreApi:
             with BackupResourceContext(scp_client, new_vm_id, 'RESTORE'):
                 for cbt_file in full_cbt_list:
                     disk_id = RestoreApi.get_diskid_from_cbt(cbt_file)
-                    copy_file = Restore_info.get_copy_file(copy_vm_id, disk_id)
+                    copy_file = Restore_info.get_copy_file(disk_id)
                     data_size_bytes = RestoreApi.get_disk_data_size_from_copy(copy_info, disk_id)
                     if data_size_bytes == 0:
-                        raise Exception(f"Failed to resotore vm {new_vm_id} disk {disk_id}, data size is zero.")
+                        log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
+                        continue
                     # exec restore disk
                     disk_result = scp_client.execute_restore(new_vm_id, disk_id, copy_file, cbt_file)
                     if disk_result is False:
@@ -425,11 +544,11 @@ class RestoreApi:
     @exter_attack
     def restore_post_job(req_id, job_id, sub_job_id, std_in):
         log.info(
-            f'execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+            f'execute restore_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             restore_info = RestorePara(req_id, job_id, sub_job_id)
             output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
-            log.info(f"execute backup_post_job success")
+            log.info(f"execute restore_post_job success")
             return ExecuteResultEnum.SUCCESS
         finally:
             restore_info.clean_auth_info()

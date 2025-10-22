@@ -12,7 +12,7 @@ from common.parse_parafile import get_env_variable
 from common.common import read_tmp_json_file
 
 from hci.comm.error_code import ErrorCode
-from hci.comm.struct import SCP_AuthType, ScpAuthentication, HCISubType, RestoreJobType
+from hci.comm.struct import SCP_AuthType, ScpAuthentication, HCISubType, RestoreJobType, RemoteProtocol
 from hci.logger import log
 from hci.comm.parse_param import parse_param_with_jsonschema
 from hci.comm.utils import validate_auth_str, validate_ip_str, validate_port_str
@@ -33,6 +33,9 @@ class RestorePara:
             self.cache_path = self.get_copy_mount_path(RepositoryDataTypeEnum.CACHE_REPOSITORY.value)
             self.data_path = self.get_copy_mount_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self.meta_path = self.get_copy_mount_path(RepositoryDataTypeEnum.META_REPOSITORY.value)
+            self.data_remote_path = self.get_copy_remote_path(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
+            self.data_remote_host = self.get_copy_remote_host(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
+            self.data_remote_name = self.get_copy_remote_name(RepositoryDataTypeEnum.DATA_REPOSITORY.value)
             self._sub_type = self.job_body.get("targetObject", {}).get("subType", HCISubType.SUBTYPE_VM)
             self._auth.id = pid
             self.set_auth_info()
@@ -83,8 +86,8 @@ class RestorePara:
                 return str(file.absolute())
         return None
 
-    def get_copy_file(self, vm_id, disk_id):
-        copy_file_name = f"{vm_id}_{disk_id}.raw"
+    def get_copy_file(self, disk_id):
+        copy_file_name = f"{disk_id}.raw"
         path = Path(self.data_path)/copy_file_name
         if path.exists() and path.is_file():
             return str(path.absolute())
@@ -119,28 +122,28 @@ class RestorePara:
         if storage_detail is None:
             return None
         storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict["azId"]
+        return storage_detail_dict.get("azId", None)
 
     def get_target_host_id(self):
         storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
         if storage_detail is None:
             return None
         storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict["hostId"]
+        return storage_detail_dict.get("hostId", None)
 
     def get_target_datastore_id(self):
         storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
         if storage_detail is None:
             return None
         storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict["storageId"]
+        return storage_detail_dict.get("storageId", None)
 
     def get_target_storagetag_id(self):
         storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
         if storage_detail is None:
             return None
         storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict["storageTagId"]
+        return storage_detail_dict.get("storageTagId", None)
 
     def get_restore_type(self):
         restore_type = self.job_param.get("restoreType", RestoreJobType.NORMAL_RESTORE)
@@ -167,6 +170,35 @@ class RestorePara:
             if str(repository_type) == str(repo_type):
                 path = repository.get("path", [""])[0]
                 return path
+        return ""
+
+    def get_copy_remote_path(self, repo_type):
+        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        for repository in repositories_json:
+            repository_type = repository.get("repositoryType", "")
+            if str(repository_type) == str(repo_type):
+                path = repository.get("remotePath", "")
+                return path
+        return ""
+
+    def get_copy_remote_name(self, repo_type):
+        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        for repository in repositories_json:
+            repository_type = repository.get("repositoryType", "")
+            if str(repository_type) == str(repo_type):
+                name = repository.get("remoteName", "")
+                return name
+        return ""
+
+    def get_copy_remote_host(self, repo_type):
+        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        for repository in repositories_json:
+            repository_type = repository.get("repositoryType", "")
+            if str(repository_type) == str(repo_type):
+                remote_hosts = repository.get("remoteHost", [])
+                for remote_host in remote_hosts:
+                    if remote_host.get("supportProtocol", "") == RemoteProtocol.PROTOCAL_NFS_CIFS:
+                        return remote_host.get("ip", "")
         return ""
 
     def get_repo_info(self, repo_type):

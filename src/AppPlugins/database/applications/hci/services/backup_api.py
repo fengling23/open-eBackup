@@ -324,8 +324,17 @@ class BackupApi:
                     # get changed areas for vm
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
-                        raise Exception(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}")
+                        if change_id != 0:
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            change_id = 0
+                            increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            if increase_cbt_dict is None:
+                                raise Exception(f"change to full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
+                        else:
+                            raise Exception(f"full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
                     log.info(f"cbt success get for vm {vm_id} with snapshot {snap_id} checkpoint {change_id}")
+
                     # save full cbt for restore vm
                     full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
                     if full_cbt_dict is None:
@@ -366,7 +375,7 @@ class BackupApi:
                     # according to backup resource，generate cbt csv & raw disk copy path
                     for disk_id, vm_changed_areas in copy_info['changed_areas'].items():
                         changed_areas_path = os.path.join(backup_info.cache_path, f"{vm_id}_{disk_id}.csv")
-                        backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
+                        backup_copy_path = os.path.join(backup_info.data_path, f"{disk_id}.raw")
                         if os.path.exists(changed_areas_path):
                             os.remove(changed_areas_path)
                         cur_disk_data_size = 0

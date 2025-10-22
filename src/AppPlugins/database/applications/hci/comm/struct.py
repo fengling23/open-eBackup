@@ -5,6 +5,9 @@ class SCP_AuthType(IntEnum):
     PASSWD = 10
     AKSK = 12
 
+class RemoteProtocol:
+    PROTOCAL_NFS_CIFS = 3
+
 class SCP_RetryTimes(IntEnum):
     Value = 10
 
