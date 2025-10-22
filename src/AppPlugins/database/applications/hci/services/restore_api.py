@@ -21,7 +21,7 @@ from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
 from hci.services.restore_para import RestorePara
-from hci.services.backup_resource import BackupResourceContext, SnapshotContext
+from hci.services.backup_resource import BackupResourceContext
 from hci.logger import log
 from hci.comm.utils import trim_object, split_directory
 from hci.comm.struct import ActionResponse, Progress, RestoreErrCode, RestoreJobType
