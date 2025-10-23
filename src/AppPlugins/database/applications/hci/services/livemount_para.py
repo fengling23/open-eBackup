@@ -122,7 +122,7 @@ class LivemountPara:
         return False
 
     def is_power_on_vm(self):
-        if self.job_body.get("extendInfo", {}).get("powerState", "0") == "1":
+        if self.job_body.get("extendInfo", {}).get("config", {}).get("power_on", True) is True:
             return True
         return False
 
