@@ -65,7 +65,7 @@ class HciProtectionPlugin(ProtectionPlugin):
 
     def query_sub_resources(self, resource_info):
         sub_type_list = []
-        if resource_info.sub_type == ResourceSubTypeEnum.HCI_CLUSTER:
+        if resource_info.sub_type == ResourceSubTypeEnum.HCI_HOST_POOL:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM, ResourceSubTypeEnum.HCI_HOST]
         if resource_info.sub_type == ResourceSubTypeEnum.HCI_HOST:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM]
@@ -74,7 +74,7 @@ class HciProtectionPlugin(ProtectionPlugin):
 
     def query_sub_resources_by_obj(self, obj):
         sub_type_list = []
-        if obj.sub_type == ResourceSubTypeEnum.HCI_CLUSTER:
+        if obj.sub_type == ResourceSubTypeEnum.HCI_HOST_POOL:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM, ResourceSubTypeEnum.HCI_HOST]
         if obj.sub_type == ResourceSubTypeEnum.HCI_HOST:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM]
