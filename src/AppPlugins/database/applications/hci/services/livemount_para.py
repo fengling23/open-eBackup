@@ -156,13 +156,10 @@ class LivemountPara:
         return restore_type
 
     def get_new_vm_name(self):
-        return self.job_body.get("extendInfo", {}).get("vmName", None)
+        return self.job_body.get("extendInfo", {}).get("name", None)
 
     def get_copy_vm_id(self):
-        return self.job_body.get("copies", {})[0].get("protectObject", {}).get("id", None)
-
-    def get_target_vm_id(self):
-        return self.job_body.get("targetObject", {}).get("id", None)
+        return self.job_body.get("copy", {})[0].get("protectObject", {}).get("id", None)
 
     def is_recover_original_location(self):
         if self.job_body.get("extendInfo", {}).get("targetLocation", "original") == "original":
