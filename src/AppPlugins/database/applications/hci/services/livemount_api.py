@@ -299,10 +299,6 @@ class LivemountApi:
         storage_id = None
         livemount_size = 0
         try:
-            # add ip whitelist
-            #ips = scp_client.list_hosts_ips()
-            #ubc_add_whitelist(job_id, ips, Livemount_info.cache_path)
-
             # create new_vm with vm config
             new_vm_name = Livemount_info.get_new_vm_name()
             if new_vm_name is None:
@@ -389,7 +385,7 @@ class LivemountApi:
             log.exception(f"Error details: {ex}")
             if new_vm_id:
                 scp_client.delete_vm(new_vm_id)
-            #LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, Livemount_info.cache_path)
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, Livemount_info.cache_path)
             livemount_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             return livemount_result
