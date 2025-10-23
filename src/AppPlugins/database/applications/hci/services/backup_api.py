@@ -13,7 +13,7 @@ from common.exception.common_exception import ErrCodeException
 
 from common.const import ParamConstant, DBLogLevel, ExecuteResultEnum, SubJobStatusEnum, ReportDBLabel
 from common.util.exec_utils import exec_overwrite_file
-from common.common import exter_attack
+from common.common import exter_attack, read_tmp_json_file
 from common.common import output_result_file, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
@@ -106,6 +106,11 @@ class BackupApi:
     def query_job_permission(req_id, job_id, sub_job_id, std_in):
         log.info(
             f'step 3: execute query_job_permission, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
+        file_name = "{}{}".format("param", req_id) 
+        file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name) 
+        json_data = read_tmp_json_file(file_path)
+        log.info(f"{file_path} livemount content:")
+        log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
         output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
 
     @exter_attack
