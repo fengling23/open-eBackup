@@ -547,7 +547,6 @@ class RestoreApi:
             f'execute restore_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             restore_info = RestorePara(req_id, job_id, sub_job_id)
-            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
             log.info(f"execute restore_post_job success")
             return ExecuteResultEnum.SUCCESS
         finally:
