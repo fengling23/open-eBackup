@@ -19,6 +19,7 @@ from hci.logger import log
 from hci.services.resource_api import ResourceAPI
 from hci.services.backup_api import BackupApi
 from hci.services.restore_api import RestoreApi
+from hci.services.livemount_api import LivemountApi
 
 '''
 功能映射字典
@@ -48,8 +49,11 @@ fun = {
     'Restore': RestoreApi.restore,
     'RestoreProgress': RestoreApi.query_restore_progress,
     'RestorePostJob': RestoreApi.restore_post_job,
-    'RestorePostJobProgress': RestoreApi.restore_post_job_progress
-
+    'RestorePostJobProgress': RestoreApi.restore_post_job_progress,
+    'LiveMount':LivemountApi.livemount,
+    'LivemountProgress':LivemountApi.query_livemount_progress,
+    'CancelLivemount':LivemountApi.cancle_livemount,
+    'CancleLivemountProgress':LivemountApi.query_livemount_progress
 }
 
 # hci Plugin API 入口

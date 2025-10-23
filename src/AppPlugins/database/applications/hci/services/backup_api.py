@@ -110,9 +110,7 @@ class BackupApi:
 
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'step 4: execute backup prepare, jod id: {job_id}.')
-        response = ActionResponse()
-        output_result_file(req_id, response.dict(by_alias=True))
+        log.info(f'step 4: execute backup prepare completed, jod id: {job_id}.')
 
     @exter_attack
     def backup_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -421,7 +419,6 @@ class BackupApi:
             f'step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             backup_info = BackupPara(req_id, job_id, sub_job_id)
-            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
             return ExecuteResultEnum.SUCCESS
         finally:
             backup_info.clean_auth_info()

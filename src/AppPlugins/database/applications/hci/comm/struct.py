@@ -60,6 +60,9 @@ class BackupErrCode:
 class RestoreErrCode:
     RESTORE_SUCCESS = 0
     RESTORE_FAILED  = 1
+class LivemountErrCode:
+    LIVEMOUNT_SUCCESS = 0
+    LIVEMOUNT_FAILED  = 1
 
 class RestoreJobType:
     """
