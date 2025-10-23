@@ -52,6 +52,9 @@ class LivemountPara:
     def get_auth_info(self):
         return self._auth
 
+    def get_copy_id(self):
+        return self.job_body.get("copy", {})[0].get("id", None)
+
     def get_copy_info_files(self):
         path = Path(self.meta_path)
         if not path.exists() or not path.is_dir():

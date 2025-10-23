@@ -340,7 +340,7 @@ class LivemountApi:
             #attach nfs
             instant_path_tuple = split_directory(Livemount_info.data_remote_path)
             instant_host = Livemount_info.data_remote_host
-            storage_name = "nfs-" + Livemount_info.data_remote_name
+            storage_name = "nfs-" + Livemount_info.get_copy_id()
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
                 raise Exception(f"get az {az_id} cluster id failed, livemount failed.")
