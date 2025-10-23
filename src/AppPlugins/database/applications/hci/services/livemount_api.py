@@ -388,7 +388,7 @@ class LivemountApi:
             log.exception(f"Error details: {ex}")
             if new_vm_id:
                 scp_client.delete_vm(new_vm_id)
-            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, Livemount_info.cache_path)
+            #LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, Livemount_info.cache_path)
             livemount_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             return livemount_result

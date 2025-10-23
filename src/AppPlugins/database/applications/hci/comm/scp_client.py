@@ -912,7 +912,7 @@ class SCPAPIClient:
 
     def delete_vm(self, vm_id):
         """
-        Deletes the specified snapshot for the given vm.
+        Deletes the specified vm.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
@@ -936,13 +936,13 @@ class SCPAPIClient:
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f"snapshot for vm {vm_id} delete successfully.")
+                    log.info(f"vm {vm_id} delete successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to delete snapshot for vm {vm_id}. Status: {status}")
+                    log.error(f"Failed to delete vm {vm_id}. Status: {status}")
                     return None
                 else:
-                    log.info(f"snapshot delete in progress for vm {vm_id}. Progress: {progress}%")
+                    log.info(f"delete in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             log.info(f"vm {vm_id} deleted successfully.")
             return True
