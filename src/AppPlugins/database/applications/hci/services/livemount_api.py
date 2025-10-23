@@ -330,7 +330,7 @@ class LivemountApi:
 
             az_id = create_param.get("az_id", None)
             if not az_id:
-                raise Exception(f" new vm {new_vm_name} az not config , restore instant failed.")
+                raise Exception(f" new vm {new_vm_name} az not config , livemount failed.")
 
             new_vm_id = scp_client.create_vm_with_config(create_param)
             if not new_vm_id:
@@ -343,10 +343,10 @@ class LivemountApi:
             storage_name = "nfs-" + Livemount_info.data_remote_name
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
-                raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
+                raise Exception(f"get az {az_id} cluster id failed, livemount failed.")
             result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
             if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, livemount failed.")
 
             try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)
@@ -358,7 +358,7 @@ class LivemountApi:
                 if try_times == 10:
                     break
             if not storage_id:
-                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
+                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, livemount failed.") 
 
             # change new vm disk base file
             full_cbt_list = Livemount_info.get_full_cbt_files()
@@ -376,7 +376,7 @@ class LivemountApi:
                 disk["path"] = copy_file
                 disks_list.append(disk)
                 livemount_size += data_size_bytes
-                log.info(f"generate disk info for instant restore vm {new_vm_id} disk {disk_id} cur_datasize: {livemount_size}.")
+                log.info(f"generate disk info for livemount vm {new_vm_id} disk {disk_id} cur_datasize: {livemount_size}.")
             result = scp_client.rebase_backing_file(new_vm_id, disks_list)
             if result is False:
                 raise Exception(f"Failed to rebase vm {new_vm_id} disk {disks_list}.")
