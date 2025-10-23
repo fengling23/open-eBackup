@@ -170,7 +170,7 @@ class LivemountPara:
         return False
  
     def get_copy_mount_path(self, repo_type):
-        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        repositories_json = self.job_body.get("copy", {})[0].get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
@@ -179,7 +179,7 @@ class LivemountPara:
         return ""
 
     def get_copy_remote_path(self, repo_type):
-        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        repositories_json = self.job_body.get("copy", {})[0].get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
@@ -188,7 +188,7 @@ class LivemountPara:
         return ""
 
     def get_copy_remote_name(self, repo_type):
-        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        repositories_json = self.job_body.get("copy", {})[0].get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
@@ -197,7 +197,7 @@ class LivemountPara:
         return ""
 
     def get_copy_remote_host(self, repo_type):
-        repositories_json = self.job_body.get("copies", {})[0].get("repositories", [])
+        repositories_json = self.job_body.get("copy", {})[0].get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
             if str(repository_type) == str(repo_type):
