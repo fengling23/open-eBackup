@@ -26,6 +26,10 @@ import { LiveMountOptionsModule as FilesetLiveMountOptionsModule } from '../file
 import { LiveMountSummaryModule as FilesetLiveMountSummaryModule } from '../fileset/live-mount-summary/live-mount-summary.module';
 import { LiveMountOptionsModule as CnwareLiveMountOptionsModule } from '../cnware/live-mount-options/live-mount-options.module';
 import { LiveMountSummaryModule as CnwareLiveMountSummaryModule } from '../cnware/live-mount-summary/live-mount-summary.module';
+import { LiveMountOptionsModule as HCILiveMountOptionsModule } from '../hci/live-mount-options/live-mount-options.module';
+import { LiveMountSummaryModule as HCILiveMountSummaryModule } from '../hci/live-mount-summary/live-mount-summary.module';
+
+
 
 @NgModule({
   declarations: [LiveMountCreateComponent],
@@ -43,7 +47,9 @@ import { LiveMountSummaryModule as CnwareLiveMountSummaryModule } from '../cnwar
     FilesetLiveMountOptionsModule,
     FilesetLiveMountSummaryModule,
     CnwareLiveMountOptionsModule,
-    CnwareLiveMountSummaryModule
+    CnwareLiveMountSummaryModule,
+    HCILiveMountOptionsModule,
+    HCILiveMountSummaryModule
   ],
   exports: [LiveMountCreateComponent]
 })

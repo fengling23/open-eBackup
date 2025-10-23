@@ -95,11 +95,7 @@
       <span>{{ bootOptionsWarnTip }}</span>
     </lv-alert>
     <ng-container
-      *ngIf="
-        [
-          dataMap.Resource_Type.HCI.value
-        ].includes(rowCopy.resource_type)
-      "
+      *ngIf="[dataMap.Resource_Type.HCI.value].includes(rowCopy.resource_type)"
     >
       <lv-form-item>
         <lv-form-label lvRequired>
@@ -485,22 +481,6 @@
   </lv-group>
 </ng-template>
 
-<ng-template #datastoreTpl let-item>
-  <lv-select
-    class="type-select"
-    [lvOptions]="item.datastoreOptions"
-    [(ngModel)]="item.recoveryDatastore"
-    (ngModelChange)="datastoreChange(item)"
-    lvValueKey="value"
-    lvShowClear
-    lvShowFilter
-    lvFilterKey="label"
-    lvFilterMode="contains"
-    [lvContentTemplate]="poolContentTpl"
-  >
-  </lv-select>
-</ng-template>
-
 <!-- 类型 -->
 <ng-template #recoveryTypeTpl let-item>
   <lv-select
@@ -516,19 +496,9 @@
 <ng-template #targetDiskTpl let-item>
   <ng-container *ngIf="item.recoveryDiskType === NEW_DISK; else elseTemplate">
     <lv-group [lvColumns]="['auto', '16px', '260px']" lvRowGutter="4px">
-      <!-- <input
-        lv-input
-        type="text"
-        [(ngModel)]="item.targetDiskName"
-        placeholder="{{
-          'protection_recovery_new_disk_placeholder_label' | i18n
-        }}"
-        (ngModelChange)="diskNameChange($event, item)"
-        [ngClass]="{ 'error-status': item.nameInvalid }"
-      /> -->
       <lv-select
         class="disk-domain-select"
-        [lvOptions]="targetDiskNameOptions"
+        [lvOptions]="item.targetDiskNameOptions"
         [(ngModel)]="item.targetDiskName"
         lvValueKey="value"
         (ngModelChange)="targetDiskNameChange()"
@@ -559,20 +529,6 @@
           }}
         </span>
       </div>
-
-      <!-- <lv-select
-        [lvOptions]="item.datastoreOptions"
-        [(ngModel)]="item.recoveryDatastore"
-        lvValueKey="value"
-        (ngModelChange)="datastoreChange()"
-        lvPlaceholder="{{ 'protection_select_datastore_label' | i18n }}"
-        [lvContentTemplate]="poolContentTpl"
-        lvShowClear
-        lvShowFilter
-        lvFilterKey="label"
-        lvFilterMode="contains"
-      >
-      </lv-select> -->
     </lv-group>
   </ng-container>
   <ng-template #elseTemplate>
@@ -598,28 +554,11 @@
 </ng-template>
 
 <ng-template #networkNameTpl let-item>
-  <ng-container
-    *ngIf="
-      rowCopy?.resource_type === dataMap.Resource_Type.HCI.value;
-      else otherPortNameTpl
-    "
-  >
     <span lv-overflow>{{ item.vif_id }}</span>
-  </ng-container>
-  <ng-template #otherPortNameTpl>
-    <span lv-overflow>{{
-      item.parentName ? item.name + ' (' + item.parentName + ')' : item.name
-    }}</span>
-  </ng-template>
 </ng-template>
 
 <ng-template #portGroupTpl let-item>
-  <ng-container
-    *ngIf="
-      rowCopy?.resource_type === dataMap.Resource_Type.HCI.value;
-      else otherPortGroupTpl
-    "
-  >
+  <ng-container>
     <lv-tree-select
       [lvTreeData]="item.portGroupOptions"
       [(ngModel)]="item.recoveryPortGroup"
@@ -638,20 +577,6 @@
       </lv-treeselect-trigger>
     </lv-tree-select>
   </ng-container>
-  <ng-template #otherPortGroupTpl>
-    <lv-select
-      class="type-select"
-      [lvOptions]="item.portGroupOptions"
-      [(ngModel)]="item.recoveryPortGroup"
-      (ngModelChange)="portGroupChange()"
-      lvValueKey="uuid"
-      lvShowClear
-      lvShowFilter
-      lvFilterKey="label"
-      lvFilterMode="contains"
-    >
-    </lv-select>
-  </ng-template>
 </ng-template>
 
 <ng-template #targetIpHeaderTpl>
