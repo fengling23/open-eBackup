@@ -334,7 +334,6 @@ class LivemountApi:
             log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
 
             #attach nfs
-            instant_path_tuple = split_directory(Livemount_info.data_remote_path)
             instant_host = Livemount_info.data_remote_host
             storage_name = "nfs-" + Livemount_info.get_copy_id()
             cluster_id = scp_client.get_cluster_id(az_id)
@@ -361,12 +360,8 @@ class LivemountApi:
             disks_list = list()
             for cbt_file in full_cbt_list:
                 disk_id = LivemountApi.get_diskid_from_cbt(cbt_file)
-                #copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
                 copy_file = f"{disk_id}.raw"
                 data_size_bytes = LivemountApi.get_disk_data_size_from_copy(copy_info, disk_id)
-                if data_size_bytes == 0:
-                    log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
-                    continue
                 disk = dict()
                 disk["disk_id"] = disk_id
                 disk["datastore_id"] = storage_id
