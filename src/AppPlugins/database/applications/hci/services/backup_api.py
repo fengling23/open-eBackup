@@ -13,7 +13,7 @@ from common.exception.common_exception import ErrCodeException
 
 from common.const import ParamConstant, DBLogLevel, ExecuteResultEnum, SubJobStatusEnum, ReportDBLabel
 from common.util.exec_utils import exec_overwrite_file
-from common.common import exter_attack
+from common.common import exter_attack, read_tmp_json_file
 from common.common import output_result_file, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient

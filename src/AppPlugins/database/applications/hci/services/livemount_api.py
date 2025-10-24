@@ -299,10 +299,6 @@ class LivemountApi:
         storage_id = None
         livemount_size = 0
         try:
-            # add ip whitelist
-            #ips = scp_client.list_hosts_ips()
-            #ubc_add_whitelist(job_id, ips, Livemount_info.cache_path)
-
             # create new_vm with vm config
             new_vm_name = Livemount_info.get_new_vm_name()
             if new_vm_name is None:
@@ -330,7 +326,7 @@ class LivemountApi:
 
             az_id = create_param.get("az_id", None)
             if not az_id:
-                raise Exception(f" new vm {new_vm_name} az not config , restore instant failed.")
+                raise Exception(f" new vm {new_vm_name} az not config , livemount failed.")
 
             new_vm_id = scp_client.create_vm_with_config(create_param)
             if not new_vm_id:
@@ -340,13 +336,13 @@ class LivemountApi:
             #attach nfs
             instant_path_tuple = split_directory(Livemount_info.data_remote_path)
             instant_host = Livemount_info.data_remote_host
-            storage_name = "nfs-" + Livemount_info.data_remote_name
+            storage_name = "nfs-" + Livemount_info.get_copy_id()
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
-                raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
-            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+                raise Exception(f"get az {az_id} cluster id failed, livemount failed.")
+            result = scp_client.add_nfs_storage(storage_name, instant_host, Livemount_info.data_remote_path, cluster_id)
             if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+                raise Exception(f"add nfs storage:{instant_host}:{Livemount_info.data_remote_path} failed, livemount failed.")
 
             try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)
@@ -358,14 +354,15 @@ class LivemountApi:
                 if try_times == 10:
                     break
             if not storage_id:
-                raise Exception(f"can not get nfs storage id:{instant_host}:{instant_path_tuple}, restore instant failed.") 
+                raise Exception(f"can not get nfs storage id:{instant_host}:{Livemount_info.data_remote_path}, livemount failed.") 
 
             # change new vm disk base file
             full_cbt_list = Livemount_info.get_full_cbt_files()
             disks_list = list()
             for cbt_file in full_cbt_list:
                 disk_id = LivemountApi.get_diskid_from_cbt(cbt_file)
-                copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
+                #copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
+                copy_file = f"{disk_id}.raw"
                 data_size_bytes = LivemountApi.get_disk_data_size_from_copy(copy_info, disk_id)
                 if data_size_bytes == 0:
                     log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
@@ -376,7 +373,7 @@ class LivemountApi:
                 disk["path"] = copy_file
                 disks_list.append(disk)
                 livemount_size += data_size_bytes
-                log.info(f"generate disk info for instant restore vm {new_vm_id} disk {disk_id} cur_datasize: {livemount_size}.")
+                log.info(f"generate disk info for livemount vm {new_vm_id} disk {disk_id} cur_datasize: {livemount_size}.")
             result = scp_client.rebase_backing_file(new_vm_id, disks_list)
             if result is False:
                 raise Exception(f"Failed to rebase vm {new_vm_id} disk {disks_list}.")
@@ -410,4 +407,4 @@ class LivemountApi:
 
     def cancle_livemount(req_id, job_id, sub_job_id, std_in):
         Livemount_info = LivemountPara(req_id, job_id, sub_job_id)
-        LivemountApi.update_livemount_progress(SubJobStatusEnum.COMPLETED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
+        LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
