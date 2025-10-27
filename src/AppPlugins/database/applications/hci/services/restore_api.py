@@ -227,6 +227,7 @@ class RestoreApi:
         for disk in disks:
             disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
+            log.info(f"config disk {disk["device_id"]} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
         for net_adapt in net_adapts:
@@ -236,7 +237,7 @@ class RestoreApi:
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
-                    break
+                    log.info(f"config net-adapter {new_adapt["vif_id"]} completed")
         return create_conf
 
     def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict):
@@ -253,6 +254,7 @@ class RestoreApi:
         for disk in disks:
             disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
+            log.info(f"config disk {disk["device_id"]} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
         for net_adapt in net_adapts:
@@ -262,7 +264,7 @@ class RestoreApi:
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
-                    break
+                    log.info(f"config net-adapter {new_adapt["vif_id"]} completed")
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
@@ -547,6 +549,7 @@ class RestoreApi:
             f'execute restore_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             restore_info = RestorePara(req_id, job_id, sub_job_id)
+
             log.info(f"execute restore_post_job success")
             return ExecuteResultEnum.SUCCESS
         finally:
