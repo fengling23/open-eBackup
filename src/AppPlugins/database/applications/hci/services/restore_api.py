@@ -254,7 +254,7 @@ class RestoreApi:
         for disk in disks:
             disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
-            log.info(f"config disk {disk["device_id"]} completed")
+            log.info(f"config disk {disk} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
         for net_adapt in net_adapts:
@@ -264,7 +264,7 @@ class RestoreApi:
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
-                    log.info(f"config net-adapter {new_adapt["vif_id"]} completed")
+                    log.info(f"config net-adapter {new_adapt} completed")
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
