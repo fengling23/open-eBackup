@@ -408,7 +408,7 @@ class LivemountApi:
                 raise Exception(f"get login info failed.")
 
             scp_client = SCPAPIClient(req_id, auth_info)
-            LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             #shutdown vm
             vm_name = livemount_info.get_new_vm_name()
             vm_id = scp_client.get_vm_id(vm_name)
@@ -418,7 +418,6 @@ class LivemountApi:
             result = scp_client.power_off_vm(vm_id)
             if result is False:
                 raise Exception(f"power off vm {vm_name} {vm_id} failed.")
-
 
             result = scp_client.delete_vm(vm_id)
             if result is False:
