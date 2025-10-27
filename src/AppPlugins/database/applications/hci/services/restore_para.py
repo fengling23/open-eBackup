@@ -99,6 +99,7 @@ class RestorePara:
         result = {}
         interfaces = self.job_body.get("extendInfo", {}).get("bridgeInterface", None)
         interfaces_detail = json.loads(interfaces)
+        log.info(f"restore interfaces_detail: {interfaces_detail}")
         for interface in interfaces_detail["detail"]:
             result["vif_id"] = interface["portGroup"]["vif_id"]
             result["port_id"] = interface["portGroup"]["portId"]

@@ -257,6 +257,7 @@ class RestoreApi:
             log.info(f"config disk {disk} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
+        log.info(f"config new net-adapter {new_net_adapts} ")
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
