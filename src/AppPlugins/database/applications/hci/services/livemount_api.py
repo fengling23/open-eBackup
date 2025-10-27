@@ -402,4 +402,7 @@ class LivemountApi:
 
     def cancle_livemount(req_id, job_id, sub_job_id, std_in):
         Livemount_info = LivemountPara(req_id, job_id, sub_job_id)
+        #shutdown vm
+        #delete vm
+        #delete nfs storage
         LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
