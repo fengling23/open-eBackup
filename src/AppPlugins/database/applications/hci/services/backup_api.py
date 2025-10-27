@@ -384,8 +384,9 @@ class BackupApi:
                                 writer.writerow(item)
                                 cur_disk_data_size += int(item['length'])
                         size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
-                        if change_id == 0 and os.access(backup_copy_path, os.F_OK):
-                            os.remove(backup_copy_path)
+                        if change_id == 0:
+                            if os.path.exists(backup_copy_path):
+                                os.remove(backup_copy_path)
                             with open(backup_copy_path, "wb") as f:
                                 f.truncate(size_byte)
                         copy_info['cbt_file'][disk_id] = changed_areas_path
