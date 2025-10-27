@@ -21,6 +21,7 @@ from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
 from hci.services.livemount_para import LivemountPara
+from hci.services.cancel_livemount_para import CancelLivemountPara
 from hci.logger import log
 from hci.comm.utils import trim_object, split_directory
 from hci.comm.struct import Progress, LivemountErrCode
@@ -402,7 +403,7 @@ class LivemountApi:
 
     def cancle_livemount(req_id, job_id, sub_job_id, std_in):
         try:
-            livemount_info = LivemountPara(req_id, job_id, sub_job_id)
+            livemount_info = CancelLivemountPara(req_id, job_id, sub_job_id)
             auth_info = livemount_info.get_auth_info()
             if not auth_info:
                 raise Exception(f"get login info failed.")
@@ -410,7 +411,7 @@ class LivemountApi:
             scp_client = SCPAPIClient(req_id, auth_info)
             LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             #shutdown vm
-            vm_name = livemount_info.get_new_vm_name()
+            vm_name = livemount_info.get_livemount_vm_name()
             vm_id = scp_client.get_vm_id(vm_name)
             if vm_id == None:
                 raise Exception(f"get vm {vm_name} failed.")
@@ -450,8 +451,3 @@ class LivemountApi:
             livemount_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             return livemount_result
-
-
-        #shutdown vm
-        #delete vm
-        #delete nfs storage
