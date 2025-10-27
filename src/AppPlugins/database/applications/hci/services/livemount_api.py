@@ -199,13 +199,13 @@ class LivemountApi:
         
         if status == SubJobStatusEnum.FAILED.value:
             error_code = progress_info.get("error_code", LivemountErrCode.LIVEMOUNT_FAILED)
-            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_FAILED, logInfoParam=[sub_job_id],
+            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_FALIED, logInfoParam=[sub_job_id],
                                    logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
                                    progress=progress, logDetail=[log_detail])
         elif not os.path.exists(progress_init):
             Path(progress_init).touch()
-            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_START_COPY, logInfoParam=[sub_job_id],
+            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_RUNNING, logInfoParam=[sub_job_id],
                                    logLevel=DBLogLevel.INFO.value)
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
                                    progress=progress, logDetail=[log_detail], dataSize=data_size)
