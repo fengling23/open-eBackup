@@ -702,7 +702,7 @@ class SCPAPIClient:
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
-                log.error('sanfor_backup backup failed!')
+                log.error(f'sanfor_backup backup error: {result.returncode}!')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
