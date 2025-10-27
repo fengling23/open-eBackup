@@ -47,7 +47,7 @@ class LivemountPara:
             self.set_auth_info()
         except ErrCodeException as e:
             self.clean_auth_info()
-            raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
+            raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci live mount param init error!") from e
 
     def get_auth_info(self):
         return self._auth

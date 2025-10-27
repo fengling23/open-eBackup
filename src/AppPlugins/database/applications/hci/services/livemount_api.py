@@ -404,6 +404,9 @@ class LivemountApi:
         try:
             livemount_info = LivemountPara(req_id, job_id, sub_job_id)
             auth_info = livemount_info.get_auth_info()
+            if not auth_info:
+                raise Exception(f"get login info failed.")
+
             scp_client = SCPAPIClient(req_id, auth_info)
             LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
             #shutdown vm
