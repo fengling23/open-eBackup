@@ -387,6 +387,7 @@ class BackupApi:
                         if change_id == 0:
                             if os.path.exists(backup_copy_path):
                                 os.remove(backup_copy_path)
+                                log.info(f"change to full-backup, remove copy before")
                             with open(backup_copy_path, "wb") as f:
                                 f.truncate(size_byte)
                         copy_info['cbt_file'][disk_id] = changed_areas_path
