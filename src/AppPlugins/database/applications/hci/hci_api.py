@@ -52,7 +52,7 @@ fun = {
     'RestorePostJobProgress': RestoreApi.restore_post_job_progress,
     'LiveMount':LivemountApi.livemount,
     'LivemountProgress':LivemountApi.query_livemount_progress,
-    'CancelLivemount':LivemountApi.cancle_livemount,
+    'CancelLiveMount':LivemountApi.cancle_livemount,
     'CancleLivemountProgress':LivemountApi.query_livemount_progress
 }
 

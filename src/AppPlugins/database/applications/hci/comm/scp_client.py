@@ -710,7 +710,7 @@ class SCPAPIClient:
                 raise Exception("sanfor_backup backup failed!")
             return True
         except Exception as ex:
-            os.remove(copy_path)
+            #os.remove(copy_path)
             log.error(f"Backup execution failed for vm {vm_id}, disk {disk_id}: {ex}")
             log.error(f"Backup command: {' '.join(cmd)}")
             log.error(f"Backup copy path: {copy_path}")
