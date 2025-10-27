@@ -133,6 +133,12 @@ class LivemountPara:
         storage_detail_dict = json.loads(storage_detail)
         return storage_detail_dict.get("azId", None)
 
+    def get_cancel_livemount_az_id(self):
+        az_id = self.job_body.get("targetObject", {}).get("parentId", None)
+        if az_id is None:
+            return None
+        return az_id
+
     def get_target_host_id(self):
         storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
         if storage_detail is None:

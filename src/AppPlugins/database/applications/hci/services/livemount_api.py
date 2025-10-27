@@ -401,8 +401,55 @@ class LivemountApi:
         return ExecuteResultEnum.SUCCESS
 
     def cancle_livemount(req_id, job_id, sub_job_id, std_in):
-        Livemount_info = LivemountPara(req_id, job_id, sub_job_id)
+        livemount_info = LivemountPara(req_id, job_id, sub_job_id)
+        scp_client = SCPAPIClient(livemount_info.get_auth_info())
+        LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
+
+        try:
+            #shutdown vm
+            vm_name = livemount_info.get_new_vm_name()
+            vm_id = scp_client.get_vm_id(vm_name)
+            if vm_id == None:
+                raise Exception(f"get vm {vm_name} failed.")
+
+            result = scp_client.power_off_vm(vm_id)
+            if result is False:
+                raise Exception(f"power off vm {vm_name} {vm_id} failed.")
+
+
+            result = scp_client.delete_vm(vm_id)
+            if result is False:
+                raise Exception(f"delete vm {vm_name} {vm_id} failed.")
+
+            #delete nfs storage
+            copy_id = livemount_info.get_copy_id()
+            if not copy_id:
+                raise Exception(f"copy {copy_id} is error, check param.")
+            nfs_name = "nfs-" + copy_id
+            az_id = livemount_info.get_cancel_livemount_az_id()
+            if not az_id:
+                raise Exception(f"az {az_id} is error, check param.")
+            cluster_id = scp_client.get_cluster_id(az_id)
+            if not cluster_id:
+                raise Exception(f" {az_id} trans to cluster id is error, check param.")
+
+            storage_id = scp_client.get_storage_id(nfs_name)
+            if not storage_id:
+                raise Exception(f" {nfs_name} trans to storage id is error, check param.")
+
+            result = scp_client.del_nfs_storage(storage_id, cluster_id)
+            if result is False:
+                raise Exception(f"delete nfs {nfs_name} {storage_id} in cluster {cluster_id} failed.")
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.COMPLETED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
+            livemount_result =  ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, livemount_info.cache_path)
+            livemount_result = ExecuteResultEnum.INTERNAL_ERROR
+        finally:
+            return livemount_result
+
+
         #shutdown vm
         #delete vm
         #delete nfs storage
-        LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
