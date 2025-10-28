@@ -424,16 +424,16 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           this.recoveryDiskTableData = {
             data:
               size(selection) > size(this.recoveryDiskTableData?.data)
-                ? selection.map((item) => {
+                ? selection.map(item => {
                     // 勾选新增磁盘，目标磁盘名称默认与源磁盘名称相同
                     if (!oldTargetDiskNames.includes(item.device_id)) {
                       return {
                         ...item,
                         targetDiskName: undefined,
-                        recoveryDiskType:this.EXIST_DISK
+                        recoveryDiskType: this.EXIST_DISK
                       };
-                    }else{
-                      return item
+                    } else {
+                      return item;
                     }
                   })
                 : selection,
@@ -685,7 +685,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       this.rowCopy?.resource_status === DataMap.Resource_Status.notExist.value;
     const properties = JSON.parse(this.rowCopy.properties);
     this.properties = properties;
-    this.rowCopyBootType = get(properties, 'bootType', null);
+    this.rowCopyBootType =
+      properties?.extendInfo?.vm_conf?.hardware_option?.bios.bios_type || null;
     this.verifyStatus = properties?.verifyStatus;
 
     this.formGroup = this.fb.group({
@@ -775,15 +776,19 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             }))
           });
         });
-        this.targetPortGroupOptions = [
-          {
-            label: this.i18n.get('protection_hci_v_switch_label'),
-            isLeaf: false,
-            disabled: true,
-            expanded: true,
-            children: dvswitch
-          }
-        ];
+        if (dvswitch?.length) {
+          this.targetPortGroupOptions = [
+            {
+              label: this.i18n.get('protection_hci_v_switch_label'),
+              isLeaf: false,
+              disabled: true,
+              expanded: true,
+              children: dvswitch
+            }
+          ];
+        } else {
+          this.targetPortGroupOptions = [];
+        }
         this.cachePortGroupOptions = [];
         this.setPortGroupOptions();
         this.disableOkBtn();
@@ -1029,7 +1034,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
   // 过滤可用的磁盘名称
   getOriginalDiskName() {
-    console.log(this.targetDisksOptions, 'targetDisksOptions')
+    console.log(this.targetDisksOptions, 'targetDisksOptions');
     this.targetDiskNameOptions = filter(
       this.originTargetDiskNameOptions,
       ({ value }) => {
@@ -1040,22 +1045,22 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         // 过滤 cdroms中的磁盘; 过滤虚拟机中已使用的磁盘;
         // TODO 已有磁盘处理
         let bool = true;
-        if(this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN){
+        if (this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN) {
           bool = !includes(
             this.targetDisksOptions.map(item => item.name),
             value
-          )
-        }else{
+          );
+        } else {
           bool = !includes(
             this.targetDisksOptions.map(item => item.name),
             value
-          )
+          );
         }
         return (
           !includes(
             cdroms.map(item => item.id),
             value
-          ) &&bool
+          ) && bool
         );
       }
     );
@@ -1202,7 +1207,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     return !includes(
       [
         DataMap.Resource_Type.HCIHost.value,
-        DataMap.Resource_Type.HCIHostPool.value
       ],
       item.subType
     );

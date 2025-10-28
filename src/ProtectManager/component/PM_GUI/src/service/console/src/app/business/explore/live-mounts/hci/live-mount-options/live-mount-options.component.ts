@@ -238,7 +238,9 @@ export class LiveMountOptionsComponent implements OnInit {
             assign(item, {
               label: item.name,
               disabled: !includes(
-                [DataMap.Resource_Type.HCIHost.value, DataMap.Resource_Type.HCIHostPool.value],
+                [
+                  DataMap.Resource_Type.HCIHost.value,
+                ],
                 item.subType
               ),
               contentToggleIcon: this.getResourceIcon(item),
@@ -460,35 +462,15 @@ export class LiveMountOptionsComponent implements OnInit {
   }
   getDefaultPortGroup(item): string | any[] {
     console.log(this.selectResource, 'this.selectResource');
-    // 从resource_properties获取原vlanid
-    const details = JSON.parse(
-      this.selectResource?.extendInfo?.details || '{}'
-    );
-    const interfaceList = details?.interfaceList || [];
     // hci原位置恢复，默认选中原vlan
     if (this.formGroup.value.target_location === MountTargetLocation.Original) {
       const data = this.findNode(this.targetPortGroupOptions, node => {
-        console.log(item, interfaceList, 'item, interfaceList');
-        const interfaceItem = find(interfaceList, {
-          vif_id: item.vif_id
-        });
-        if (!interfaceItem?.port_id) {
-          return '';
-        }
-        return node?.id && node.id === interfaceItem?.port_id;
+        return node?.id && node.id === item?.port_id;
       });
       return data ? [data] : [];
     }
     return '';
   }
-
-  // setDefaultPortGroup() {
-  //   if (!isEmpty(this.networkTableData?.data)) {
-  //     each(this.networkTableData?.data, item => {
-  //       item.recoveryPortGroup = this.getDefaultPortGroup(item);
-  //     });
-  //   }
-  // }
 
   setPortGroupOptions() {
     if (!isEmpty(this.networkTableData?.data)) {
@@ -541,23 +523,20 @@ export class LiveMountOptionsComponent implements OnInit {
             }))
           });
         });
-        this.targetPortGroupOptions = [
-          {
-            label: this.i18n.get('protection_hci_v_switch_label'),
-            isLeaf: false,
-            disabled: true,
-            expanded: true,
-            children: dvswitch
-          }
-        ];
-        // this.targetPortGroupOptions = map(recordsTemp, item => {
-        //   return assign(item, {
-        //     label: item.parentName
-        //       ? `${item.name} (${item.parentName})`
-        //       : item.name,
-        //     isLeaf: true
-        //   });
-        // });
+        if (dvswitch?.length) {
+          this.targetPortGroupOptions = [
+            {
+              label: this.i18n.get('protection_hci_v_switch_label'),
+              isLeaf: false,
+              disabled: true,
+              expanded: true,
+              children: dvswitch
+            }
+          ];
+        } else {
+          this.targetPortGroupOptions = [];
+        }
+
         this.setPortGroupOptions();
         this.emitFormValid();
       });
@@ -778,9 +757,7 @@ export class LiveMountOptionsComponent implements OnInit {
         //     portGroup: details
         //   };
         // }),
-
       }),
-      // TODO delete
       targetLocation: this.formGroup.value.target_location
     });
 
