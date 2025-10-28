@@ -111,7 +111,7 @@ class ListResRespApi:
         vm_status = 1 if vm_info.get("status", None) == "running" else 2
         boot_disk = vm_info.get("advance_param", {}).get("boot_disk", None)
         for disk_dict in disk_list:
-            disk_bus = "virtio" if disk_dict.get("use_virtio", 0) == 1 else None
+            disk_bus = "virtio" if disk_dict.get("use_virtio", 0) == 1 else "ide"
             dev_id =  disk_dict.get("id", None)
             dev_file = disk_dict.get("storage_file", None)
             size_mb = disk_dict.get("size_mb", 0)
