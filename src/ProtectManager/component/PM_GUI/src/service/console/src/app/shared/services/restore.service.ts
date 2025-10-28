@@ -510,8 +510,7 @@ export class RestoreService {
         assign(modalExtParams, {
           lvContent: HCIRestoreComponent,
           lvWidth:
-            option.copyData.diskRestore ||
-            option.restoreType === RestoreType.InstanceRestore
+            option.copyData.diskRestore
               ? MODAL_COMMON.largeWidth + 300
               : MODAL_COMMON.largeWidth + 100,
           lvHeader: option.copyData.diskRestore

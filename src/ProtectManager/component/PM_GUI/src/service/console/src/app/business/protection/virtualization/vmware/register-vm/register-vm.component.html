@@ -37,12 +37,6 @@
       <input lv-input type="text" formControlName="ip" />
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item *ngIf="includes([ResourceType.HCI], resourceType)">
-    <lv-form-label>{{ 'common_extend_str_label' | i18n }}</lv-form-label>
-    <lv-form-control [lvErrorTip]="nameErrorTip">
-      <input lv-input type="text" formControlName="extendStr" />
-    </lv-form-control>
-  </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>{{ 'common_port_label' | i18n }}</lv-form-label>
     <lv-form-control [lvErrorTip]="portErrorTip">

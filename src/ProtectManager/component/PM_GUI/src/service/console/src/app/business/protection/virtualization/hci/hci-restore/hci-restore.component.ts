@@ -100,7 +100,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   networkTableConfig: TableConfig;
   networkTableData: TableData;
   irDiskTableConfig: TableConfig;
-  irDiffDiskTableConfig: TableConfig;
   storageTableConfig: TableConfig;
   selection: [];
   CopyDataVerifyStatus = DataMap.HCSCopyDataVerifyStatus;
@@ -399,44 +398,72 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             'device_id'
           );
 
-          console.log(canceledDisk, 'canceledDisk');
           this.cacheSelectedDisk = reject(this.cacheSelectedDisk, item =>
             includes(map(canceledDisk, 'recoveryDisk'), item)
           );
 
-          // this.cacheSelectedDiskName = reject(this.cacheSelectedDiskName, item =>
-          //   includes(map(canceledDisk, 'recoveryDisk'), item)
-          // );
+          this.cacheSelectedDiskName = reject(
+            this.cacheSelectedDiskName,
+            item => includes(map(canceledDisk, 'targetDiskName'), item)
+          );
 
+          // 操作前以选中的的目标磁盘
+          const oldTargetDiskNames = map(
+            this.recoveryDiskTableData?.data,
+            'device_id'
+          );
+          console.log(
+            size(selection),
+            size(this.recoveryDiskTableData?.data),
+            selection,
+            this.recoveryDiskTableData?.data,
+            this.targetDiskNameOptions,
+            this.cacheSelectedDiskName,
+            'this.recoveryDiskTableData.data111'
+          );
           this.recoveryDiskTableData = {
-            data: selection,
+            data:
+              size(selection) > size(this.recoveryDiskTableData?.data)
+                ? selection.map((item) => {
+                    // 勾选新增磁盘，目标磁盘名称默认与源磁盘名称相同
+                    if (!oldTargetDiskNames.includes(item.device_id)) {
+                      return {
+                        ...item,
+                        targetDiskName: undefined,
+                        recoveryDiskType:this.EXIST_DISK
+                      };
+                    }else{
+                      return item
+                    }
+                  })
+                : selection,
             total: size(selection)
           };
 
-          if (!isEmpty(this.targetDisksOptions)) {
-            console.log(
-              this.recoveryDiskTableData.data,
-              this.targetDisksOptions,
-              'this.recoveryDiskTableData.data'
-            );
-            each(this.recoveryDiskTableData.data, item => {
-              assign(item, {
-                diskOptions: filter(this.targetDisksOptions, value => {
-                  console.log(
-                    value.device_id,
-                    item.recoveryDisk,
-                    this.fiterDisk(value, item),
-                    'value, item'
-                  );
-                  return this.fiterDisk(value, item);
-                })
-              });
+          each(this.recoveryDiskTableData.data, item => {
+            assign(item, {
+              diskOptions: isEmpty(this.targetDisksOptions)
+                ? null
+                : filter(this.targetDisksOptions, value => {
+                    return this.fiterDisk(value, item);
+                  }),
+              targetDiskNameOptions: filter(
+                cloneDeep(this.targetDiskNameOptions),
+                value => {
+                  return this.filterDiskName(value, item);
+                }
+              )
             });
-          }
+          });
           if (this.isDiskRestore) {
             this.setDiskDatastoreOptions();
           }
           this.disableOkBtn();
+
+          console.log(
+            this.recoveryDiskTableData.data,
+            'this.recoveryDiskTableData.data222'
+          );
         }
       },
       pagination: {
@@ -509,67 +536,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       }
     };
     if (this.restoreType === RestoreV2Type.InstanceRestore) {
-      this.irDiskTableConfig = {
-        table: {
-          async: false,
-          columns: [
-            ...cols,
-            {
-              key: 'preallocation',
-              name: this.i18n.get('protection_original_preallocation_label'),
-              cellRender: this.originalPreallocation
-            },
-            {
-              key: 'recoveryPreallocation',
-              name: this.i18n.get('protection_target_preallocation_label'),
-              cellRender: this.preallocationTpl
-            }
-          ],
-          compareWith: 'uuid',
-          colDisplayControl: false
-        },
-        pagination: {
-          mode: 'simple',
-          showPageSizeOptions: false,
-          winTablePagination: true,
-          showTotal: true,
-          pageSize: CommonConsts.PAGE_SIZE_SMALL
-        }
-      };
-      this.irDiffDiskTableConfig = {
-        table: {
-          async: false,
-          columns: [
-            ...cols,
-            {
-              key: 'recoveryPool',
-              width: 360,
-              name: this.i18n.get('protection_target_storage_pool_label'),
-              cellRender: this.datastoreTpl
-            },
-            {
-              key: 'preallocation',
-              name: this.i18n.get('protection_original_preallocation_label'),
-              cellRender: this.originalPreallocation
-            },
-            {
-              key: 'recoveryPreallocation',
-              name: this.i18n.get('protection_target_preallocation_label'),
-              cellRender: this.preallocationTpl
-            }
-          ],
-          compareWith: 'uuid',
-          colDisplayControl: false
-        },
-        pagination: {
-          mode: 'simple',
-          showPageSizeOptions: false,
-          winTablePagination: true,
-          showTotal: true,
-          pageSize: CommonConsts.PAGE_SIZE_SMALL
-        }
-      };
-
       this.storageTableConfig = {
         table: {
           async: false,
@@ -655,19 +621,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             this.getPortGroupOptions(first(this.formGroup.value.targetServer))
           );
         }
-        if (
-          this.restoreType === RestoreV2Type.InstanceRestore &&
-          this.formGroup.value.targetPool === StorageLocation.Same
-        ) {
-          this.formGroup
-            .get('targetRecoveryPool')
-            .setValidators([this.baseUtilService.VALID.required()]);
-        } else {
-          this.formGroup.get('targetRecoveryPool').clearValidators();
-        }
       }
       this.formGroup.get('targetServer').updateValueAndValidity();
-      this.formGroup.get('targetRecoveryPool').updateValueAndValidity();
     });
 
     this.formGroup
@@ -708,31 +663,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             this.getPortGroupOptions(selectedRes);
           }
         }
-      });
-    });
-
-    this.formGroup.get('targetPool').valueChanges.subscribe(res => {
-      if (res === StorageLocation.Same) {
-        this.formGroup
-          .get('targetRecoveryPool')
-          .setValidators([this.baseUtilService.VALID.required()]);
-      } else {
-        this.formGroup.get('targetRecoveryPool').clearValidators();
-      }
-      this.formGroup.get('targetRecoveryPool').updateValueAndValidity();
-      this.resetDiskTablePreallocation();
-    });
-
-    // 切换存储池，置备类型重新选择
-    this.formGroup
-      .get('targetRecoveryPool')
-      .valueChanges.subscribe(() => this.resetDiskTablePreallocation());
-  }
-
-  resetDiskTablePreallocation() {
-    each(this.recoveryDiskTableData?.data, item => {
-      assign(item, {
-        recoveryPreallocation: ''
       });
     });
   }
@@ -811,10 +741,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
 
   getOriginalPortGroupOptions() {
-    if (
-      (this.restoreToNewLocationOnly && !this.isNutanix) ||
-      this.isDiskRestore
-    ) {
+    if (this.restoreToNewLocationOnly || this.isDiskRestore) {
       return;
     }
     this.getPortGroupOptions({
@@ -884,22 +811,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     return null;
   }
   getDefaultPortGroup(item): string | any[] {
-    // 从resource_properties获取原vlanid
-    const details = JSON.parse(
-      this.resourceProperties?.extendInfo?.details || '{}'
-    );
-    const interfaceList = details?.interfaceList || [];
     // hci原位置恢复，默认选中原vlan
     if (this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN) {
       const data = this.findNode(this.targetPortGroupOptions, node => {
-        console.log(item, interfaceList, 'item, interfaceList');
-        const interfaceItem = find(interfaceList, {
-          vif_id: item.vif_id
-        });
-        if (!interfaceItem?.port_id) {
-          return '';
-        }
-        return node?.id && node.id === interfaceItem?.port_id;
+        return node?.id && node.id === item?.port_id;
       });
       return data ? [data] : [];
     }
@@ -952,7 +867,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
 
   getOriginalTargetDisk(isOriginal = true) {
-    if (this.restoreToNewLocationOnly && !this.isNutanix) {
+    if (this.restoreToNewLocationOnly) {
       return;
     }
     if (this.isDiskRestore) {
@@ -1034,7 +949,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   fiterDisk(value, item) {
     // item recoveryDiskTableData.data 原始磁盘
     // value targetDisksOptions 目标磁盘
-    console.log(value, item, 'value, item');
     // 获取原始磁盘是否为系统盘
     const properties = JSON.parse(this.rowCopy.properties);
     const bios = properties.extendInfo?.vm_conf.hardware_option.bios || {};
@@ -1056,7 +970,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       +value.size >= +item.size_gb * 1024 * 1024 * 1024
     );
   }
-
+  // 批量获取目标磁盘
   batchRecoveryDiskTable(recordsTemp) {
     each(recordsTemp, item => {
       assign(item, JSON.parse(item.extendInfo?.details));
@@ -1082,7 +996,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           targetDiskNameOptions: filter(
             cloneDeep(this.targetDiskNameOptions),
             val => {
-              return this.filterDiskName(val);
+              return this.filterDiskName(val, item);
             }
           )
         });
@@ -1106,12 +1020,16 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       });
   }
   // 将其他已经选中的磁盘过滤掉
-  filterDiskName(value) {
-    console.log(value, 'valuefilterDiskName');
-    return !includes(this.cacheSelectedDiskName, value.device_id);
+  filterDiskName(value, item) {
+    console.log(value, item, 'value, item');
+    return (
+      !includes(this.cacheSelectedDiskName, value.label) ||
+      value.label === item.targetDiskName
+    );
   }
   // 过滤可用的磁盘名称
   getOriginalDiskName() {
+    console.log(this.targetDisksOptions, 'targetDisksOptions')
     this.targetDiskNameOptions = filter(
       this.originTargetDiskNameOptions,
       ({ value }) => {
@@ -1120,20 +1038,29 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         const cdroms =
           properties.extendInfo?.vm_conf.hardware_option.cdroms || [];
         // 过滤 cdroms中的磁盘; 过滤虚拟机中已使用的磁盘;
-
-        //  TODO 是否要过滤已选择的盘
+        // TODO 已有磁盘处理
+        let bool = true;
+        if(this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN){
+          bool = !includes(
+            this.targetDisksOptions.map(item => item.name),
+            value
+          )
+        }else{
+          bool = !includes(
+            this.targetDisksOptions.map(item => item.name),
+            value
+          )
+        }
         return (
           !includes(
             cdroms.map(item => item.id),
             value
-          ) &&
-          !includes(
-            this.targetDisksOptions.map(item => item.name),
-            value
-          )
+          ) &&bool
         );
       }
     );
+
+    console.log(this.targetDiskNameOptions, '11this.targetDiskNameOptions');
   }
   // 过滤hostPool下的存储和存储性能标签
   filterDataStore(selectedRes) {
@@ -1311,6 +1238,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
 
   disableOkBtn() {
+    const validStorage = this.formGroup.value.isUseStoragePerformanceLabel
+      ? !!this.formGroup.value.storageTagId
+      : this.lvRadioTable?.getRenderSelection()[0]?.details?.storageSanId;
+
     if (this.isDiskRestore) {
       this.valid$.next(
         this.formGroup.valid &&
@@ -1332,30 +1263,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       if (this.restoreType === RestoreV2Type.InstanceRestore) {
         this.valid$.next(
           this.formGroup.value.restoreTo === RestoreV2LocationType.NEW
-            ? this.formGroup.valid &&
-                !isEmpty(this.recoveryDiskTableData?.data) &&
-                every(this.recoveryDiskTableData?.data, item =>
-                  this.formGroup.value.targetPool === StorageLocation.Same
-                    ? !isEmpty(item.recoveryPreallocation)
-                    : !isEmpty(item.recoveryPreallocation) &&
-                      !isEmpty(item.recoveryDatastore)
-                ) &&
-                validPortGroup
+            ? this.formGroup.valid && validStorage && validPortGroup
             : this.formGroup.valid && validPortGroup
         );
       } else {
-        console.log(
-          this.networkTableData?.data,
-          !isEmpty(this.recoveryDiskTableData?.data),
-          every(
-            this.recoveryDiskTableData?.data,
-            item => !isEmpty(item.recoveryDatastore)
-          )
-        );
-
-        const validStorage = this.formGroup.value.isUseStoragePerformanceLabel
-          ? !!this.formGroup.value.storageTagId
-          : this.lvRadioTable.getRenderSelection()[0]?.details?.storageSanId;
         this.valid$.next(
           this.formGroup.value.restoreTo === RestoreV2LocationType.NEW
             ? this.formGroup.valid && validPortGroup && validStorage
@@ -1399,9 +1310,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       // item.datastoreOptions = datastoreOptions;
     });
   }
-  targetDiskNameChange() {
-    this.disableOkBtn();
-  }
+
   // 剩余数据存储容量计算
   datastoreChange(item?) {
     this.cacheSelectedDatastore = reject(
@@ -1471,7 +1380,31 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.validDiskName(name, disk);
     this.disableOkBtn();
   }
+  targetDiskNameChange(_, disk) {
+    this.cacheSelectedDiskName = reject(
+      map(this.recoveryDiskTableData?.data, 'targetDiskName'),
+      item => isEmpty(item)
+    );
 
+    console.log(
+      this.recoveryDiskTableData?.data,
+      disk,
+      this.cacheSelectedDiskName,
+      'this.recoveryDiskTableData?.data'
+    );
+    each(this.recoveryDiskTableData?.data, item => {
+      if (item.device_id === disk.device_id) {
+        return;
+      }
+      item.targetDiskNameOptions = filter(
+        this.targetDiskNameOptions,
+        value =>
+          value.label === item.targetDiskName ||
+          this.filterDiskName(value, item)
+      );
+    });
+    this.disableOkBtn();
+  }
   diskChange(_, disk) {
     this.cacheSelectedDisk = reject(
       map(this.recoveryDiskTableData?.data, 'recoveryDisk'),
@@ -1643,12 +1576,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         const targetDatastore =
           this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN
             ? item.datastore
-            : this.isNutanix
-            ? {
-                name: newDatastore?.name,
-                moRef: newDatastore?.uuid,
-                details: newDatastore?.extendInfo?.details
-              }
             : {
                 name: newDatastore?.name,
                 poolId: newDatastore?.uuid,
@@ -1805,8 +1732,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         restoreLevel: this.getRestoreLevel(),
         // 只处理即时恢复
         actualRestoreType: this.isDiskRestore
-        ? RestoreV2Type.FileRestore
-        : this.restoreType,
+          ? RestoreV2Type.FileRestore
+          : this.restoreType,
         powerState: this.formGroup.value.restoreAutoPowerOn ? '1' : '0',
         copyVerify: this.formGroup.value.copyVerify ? 'true' : 'false',
         restoreLocation: this.getRestoreLocation(),
@@ -1840,7 +1767,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       'this.networkTableData?.data'
     );
     let detailInfo = map(this.networkTableData?.data, item => {
-      console.log(item, 'item');
       const targetPortGroup = item.recoveryPortGroup[0];
       const details = JSON.parse(
         targetPortGroup.parent.extendInfo?.details || '{}'

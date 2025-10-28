@@ -109,9 +109,7 @@
             lvPlaceholder="{{
               (isDiskRestore
                 ? 'common_select_vm_label'
-                : isHCI
-                ? 'protection_hci_select_compute_resource_label'
-                : 'protection_select_host_placeholder_label'
+                : 'protection_hci_select_compute_resource_label'
               ) | i18n
             }}"
             formControlName="targetServer"
@@ -132,77 +130,7 @@
       </lv-form-item>
     </ng-container>
 
-    <ng-container *ngIf="restoreType === restoreV2Type.InstanceRestore">
-      <lv-form-item>
-        <lv-form-label lvRequired>
-          {{ 'protection_target_storage_pool_label' | i18n }}
-          <i
-            lv-icon="aui-icon-help"
-            lv-tooltip="{{ 'protection_target_pool_help_label' | i18n }}"
-            lvTooltipPosition="rightTop"
-            class="configform-constraint"
-            lvColorState="true"
-          ></i>
-        </lv-form-label>
-        <lv-form-control>
-          <lv-radio-group formControlName="targetPool">
-            <lv-group [lvGutter]="'20px'" class="mgt-8" lvDirection="vertical">
-              <lv-radio [lvValue]="storageLocation.Same">
-                {{ 'protection_same_storage_pool_label' | i18n }}
-              </lv-radio>
-              <lv-radio [lvValue]="storageLocation.Different">
-                {{ 'protection_different_storage_pool_label' | i18n }}
-              </lv-radio>
-            </lv-group>
-          </lv-radio-group>
-        </lv-form-control>
-      </lv-form-item>
-      <lv-form-item *ngIf="formGroup.value.targetPool === storageLocation.Same">
-        <!-- 选择存储池 -->
-        <lv-form-label lvRequired>{{
-          'protection_select_storage_pool_label' | i18n
-        }}</lv-form-label>
-        <lv-form-control>
-          <lv-select
-            [lvOptions]="targetDatastoreOptions"
-            lvValueKey="value"
-            formControlName="targetRecoveryPool"
-            [lvContentTemplate]="poolContentTpl"
-            lvShowClear
-            lvShowFilter
-            lvFilterKey="label"
-            lvFilterMode="contains"
-          >
-          </lv-select>
-        </lv-form-control>
-      </lv-form-item>
-    </ng-container>
   </ng-container>
-  <div
-    class="instance-restore-table"
-    *ngIf="
-      formGroup.value.restoreTo === restoreLocationType.NEW &&
-      restoreType === restoreV2Type.InstanceRestore
-    "
-  >
-    <ng-container
-      *ngIf="
-        formGroup.value.targetPool === storageLocation.Same;
-        else elseIrTableTemplate
-      "
-    >
-      <lv-pro-table
-        [data]="recoveryDiskTableData"
-        [config]="irDiskTableConfig"
-      ></lv-pro-table>
-    </ng-container>
-    <ng-template #elseIrTableTemplate>
-      <lv-pro-table
-        [data]="recoveryDiskTableData"
-        [config]="irDiffDiskTableConfig"
-      ></lv-pro-table>
-    </ng-template>
-  </div>
   <ng-container *ngIf="isDiskRestore">
     <lv-form-item>
       <!-- 虚拟机磁盘文件 -->
@@ -501,7 +429,7 @@
         [lvOptions]="item.targetDiskNameOptions"
         [(ngModel)]="item.targetDiskName"
         lvValueKey="value"
-        (ngModelChange)="targetDiskNameChange()"
+        (ngModelChange)="targetDiskNameChange($event, item)"
         lvPlaceholder="{{
           'protection_recovery_new_disk_placeholder_label' | i18n
         }}"

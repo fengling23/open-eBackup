@@ -11,11 +11,11 @@
   MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
   -->
 
-<div *ngIf="!i18n.isEn && !isHidden">
+<!-- <div *ngIf="!i18n.isEn && !isHidden">
   <lv-alert lvType="warning" lvClosable="false">
     {{ 'common_cnware_restore_or_livemount_tip_label' | i18n }}
   </lv-alert>
-</div>
+</div> -->
 
 <lv-form
   [formGroup]="formGroup"
@@ -81,24 +81,30 @@
         {{ 'protection_computer_location_label' | i18n }}
       </lv-form-label>
       <lv-form-control>
-        <div>{{ 'protection_computer_location_cluster_label' | i18n }}</div>
         <lv-tree-select
           [lvTreeData]="serverTreeData"
           lvTreeSelectionMode="single"
+          lvPlaceholder="{{
+            'protection_hci_select_compute_resource_label' | i18n
+          }}"
           formControlName="computerLocation"
           lvShowClear
           lvTreeShowLine
           lvTreeShowContentIcon
           (lvExpandedChange)="expandedChange($event)"
+          (lvFilterChange)="filterChange($event)"
+          lvShowFilter
+          lvFilterKey="label"
+          lvFilterMode="contains"
         >
           <lv-treeselect-trigger>
-            <span>{{ formGroup.value.computerLocation[0]?.path | nil }}</span>
+            <span>{{ formGroup.value.computerLocation[0]?.path }}</span>
           </lv-treeselect-trigger>
         </lv-tree-select>
       </lv-form-control>
     </lv-form-item>
   </ng-container>
-  <lv-form-item>
+  <!-- <lv-form-item>
     <lv-form-label>{{ 'common_target_cpu_label' | i18n }}</lv-form-label>
     <lv-form-control>
       <lv-radio-group formControlName="targetCPU">
@@ -112,8 +118,8 @@
         </lv-group>
       </lv-radio-group>
     </lv-form-control>
-  </lv-form-item>
-  <ng-container *ngIf="formGroup.value.targetCPU === targetCPU.SpecifyConfig">
+  </lv-form-item> -->
+  <!-- <ng-container *ngIf="formGroup.value.targetCPU === targetCPU.SpecifyConfig">
     <lv-form-item>
       <lv-form-label></lv-form-label>
       <lv-form-control>
@@ -156,8 +162,8 @@
         </lv-group>
       </lv-form-control>
     </lv-form-item>
-  </ng-container>
-  <lv-form-item>
+  </ng-container> -->
+  <!-- <lv-form-item>
     <lv-form-label>{{ 'explore_target_memory_label' | i18n }}</lv-form-label>
     <lv-form-control>
       <lv-radio-group formControlName="targetMemory">
@@ -171,8 +177,8 @@
         </lv-group>
       </lv-radio-group>
     </lv-form-control>
-  </lv-form-item>
-  <ng-container
+  </lv-form-item> -->
+  <!-- <ng-container
     *ngIf="formGroup.value.targetMemory === targetMemory.SpecifyConfig"
   >
     <lv-form-item>
@@ -194,7 +200,7 @@
         </lv-group>
       </lv-form-control>
     </lv-form-item>
-  </ng-container>
+  </ng-container> -->
   <lv-form-item>
     <lv-form-label>
       {{ 'protection_clients_label' | i18n }}

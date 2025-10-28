@@ -238,7 +238,7 @@ export class LiveMountOptionsComponent implements OnInit {
             assign(item, {
               label: item.name,
               disabled: !includes(
-                [DataMap.Resource_Type.HCIHost.value],
+                [DataMap.Resource_Type.HCIHost.value, DataMap.Resource_Type.HCIHostPool.value],
                 item.subType
               ),
               contentToggleIcon: this.getResourceIcon(item),
@@ -279,8 +279,8 @@ export class LiveMountOptionsComponent implements OnInit {
         ]
       }),
       computerLocation: new FormControl([]),
-      targetCPU: new FormControl(TargetCPU.OriginalConfig),
-      targetMemory: new FormControl(TargetCPU.OriginalConfig),
+      // targetCPU: new FormControl(TargetCPU.OriginalConfig),
+      // targetMemory: new FormControl(TargetCPU.OriginalConfig),
       proxyHost: new FormControl([]),
       power_on: new FormControl(true),
       openInterface: new FormControl(false)
@@ -308,8 +308,8 @@ export class LiveMountOptionsComponent implements OnInit {
       this.getPortGroupOptions(first(res));
     });
 
-    this.listenTargetCPU();
-    this.listenTargetMemory();
+    // this.listenTargetCPU();
+    // this.listenTargetMemory();
 
     this.formGroup.statusChanges.subscribe(() => {
       this.emitFormValid();
@@ -437,18 +437,47 @@ export class LiveMountOptionsComponent implements OnInit {
       }
     });
   }
+  // 查找树中符合条件的节点
+  findNode(tree, predicate) {
+    if (!Array.isArray(tree) || tree.length === 0) return null;
 
-  getDefaultPortGroup(item): string {
-    // cnware原位置挂载，默认选中原端口
-    if (
-      this.formGroup.value.target_location ===
-        this.mountTargetLocation.Original &&
-      isJson(item.metaData)
-    ) {
-      const metaData = JSON.parse(item.metaData);
-      if (find(this.targetPortGroupOptions, { uuid: metaData?.portGroupId })) {
-        return metaData?.portGroupId;
+    for (const node of tree) {
+      if (predicate(node)) return node;
+
+      if (node?.children?.length) {
+        const _data = node?.children?.map(v => {
+          return {
+            ...v,
+            parent: node
+          };
+        });
+        const found = this.findNode(_data, predicate);
+        if (found) return found;
       }
+    }
+
+    return null;
+  }
+  getDefaultPortGroup(item): string | any[] {
+    console.log(this.selectResource, 'this.selectResource');
+    // 从resource_properties获取原vlanid
+    const details = JSON.parse(
+      this.selectResource?.extendInfo?.details || '{}'
+    );
+    const interfaceList = details?.interfaceList || [];
+    // hci原位置恢复，默认选中原vlan
+    if (this.formGroup.value.target_location === MountTargetLocation.Original) {
+      const data = this.findNode(this.targetPortGroupOptions, node => {
+        console.log(item, interfaceList, 'item, interfaceList');
+        const interfaceItem = find(interfaceList, {
+          vif_id: item.vif_id
+        });
+        if (!interfaceItem?.port_id) {
+          return '';
+        }
+        return node?.id && node.id === interfaceItem?.port_id;
+      });
+      return data ? [data] : [];
     }
     return '';
   }
@@ -551,6 +580,7 @@ export class LiveMountOptionsComponent implements OnInit {
 
   initData() {
     this.selectCopy = this.componentData.selectionCopy;
+    console.log(this.selectCopy, 'this.selectCopy');
     try {
       this.selectResource = JSON.parse(
         this.componentData?.selectionResource?.resource_properties
@@ -707,6 +737,19 @@ export class LiveMountOptionsComponent implements OnInit {
       }
       performance[k] = v;
     });
+
+    let detailInfo = map(this.networkTableData?.data, item => {
+      const targetPortGroup = item.recoveryPortGroup[0];
+      const details = JSON.parse(
+        targetPortGroup.parent.extendInfo?.details || '{}'
+      );
+      assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+      return {
+        bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),
+        portGroup: details
+      };
+    });
+
     assign(parameters, {
       performance,
       config: {
@@ -717,71 +760,75 @@ export class LiveMountOptionsComponent implements OnInit {
         ? this.formGroup.value.proxyHost.join(';')
         : '',
       bridgeInterface: JSON.stringify({
-        detail: map(this.networkTableData?.data, item => {
-          const targetPortGroup = find(this.targetPortGroupOptions, {
-            uuid: item.recoveryPortGroup
-          });
-          const details = JSON.parse(
-            targetPortGroup.extendInfo?.details || '{}'
-          );
-          assign(details, { id: item.recoveryPortGroup });
-          return {
-            bridge: omit(item, [
-              'parent',
-              'portGroupOptions',
-              'recoveryPortGroup'
-            ]),
-            portGroup: details
-          };
-        })
-      })
+        detail: detailInfo
+        // detail: map(this.networkTableData?.data, item => {
+        //   const targetPortGroup = find(this.targetPortGroupOptions, {
+        //     uuid: item.recoveryPortGroup
+        //   });
+        //   const details = JSON.parse(
+        //     targetPortGroup.extendInfo?.details || '{}'
+        //   );
+        //   assign(details, { id: item.recoveryPortGroup });
+        //   return {
+        //     bridge: omit(item, [
+        //       'parent',
+        //       'portGroupOptions',
+        //       'recoveryPortGroup'
+        //     ]),
+        //     portGroup: details
+        //   };
+        // }),
+
+      }),
+      // TODO delete
+      targetLocation: this.formGroup.value.target_location
     });
 
     assign(parameters, {
       openInterface: this.formGroup.value.openInterface ? 'true' : 'false'
     });
 
-    const cpu = {} as any;
-    if (this.formGroup.value.targetCPU === TargetCPU.SpecifyConfig) {
-      if (this.formGroup.value.num_virtual_sockets) {
-        assign(cpu, {
-          num_virtual_sockets: this.formGroup.value.num_virtual_sockets
-        });
-      }
-      if (this.formGroup.value.num_cores_per_virtual) {
-        assign(cpu, {
-          num_cores_per_virtual: this.formGroup.value.num_cores_per_virtual
-        });
-      }
-      assign(cpu, {
-        use_original: false
-      });
-    } else {
-      assign(cpu, {
-        use_original: true
-      });
-      delete cpu.num_virtual_sockets;
-      delete cpu.num_cores_per_virtual;
-    }
-    assign(parameters.config, { cpu });
+    // const cpu = {} as any;
+    // if (this.formGroup.value.targetCPU === TargetCPU.SpecifyConfig) {
+    //   if (this.formGroup.value.num_virtual_sockets) {
+    //     assign(cpu, {
+    //       num_virtual_sockets: this.formGroup.value.num_virtual_sockets
+    //     });
+    //   }
+    //   if (this.formGroup.value.num_cores_per_virtual) {
+    //     assign(cpu, {
+    //       num_cores_per_virtual: this.formGroup.value.num_cores_per_virtual
+    //     });
+    //   }
+    //   assign(cpu, {
+    //     use_original: false
+    //   });
+    // } else {
+    //   assign(cpu, {
+    //     use_original: true
+    //   });
+    //   delete cpu.num_virtual_sockets;
+    //   delete cpu.num_cores_per_virtual;
+    // }
+    // assign(parameters.config, { cpu });
 
-    const memory = {} as any;
-    if (this.formGroup.value.targetMemory === TargetMemory.SpecifyConfig) {
-      if (this.formGroup.value.memory_size) {
-        assign(memory, {
-          memory_size: this.formGroup.value.memory_size
-        });
-      }
-      assign(memory, {
-        use_original: false
-      });
-    } else {
-      assign(memory, {
-        use_original: true
-      });
-      delete memory.memory_size;
-    }
-    assign(parameters.config, { memory });
+    // const memory = {} as any;
+    // if (this.formGroup.value.targetMemory === TargetMemory.SpecifyConfig) {
+    //   if (this.formGroup.value.memory_size) {
+    //     assign(memory, {
+    //       memory_size: this.formGroup.value.memory_size
+    //     });
+    //   }
+    //   assign(memory, {
+    //     use_original: false
+    //   });
+    // } else {
+    //   assign(memory, {
+    //     use_original: true
+    //   });
+    //   delete memory.memory_size;
+    // }
+    // assign(parameters.config, { memory });
 
     assign(requestParams, { parameters });
     return assign(this.componentData, {
