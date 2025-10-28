@@ -14,6 +14,8 @@ import { CommonModule } from '@angular/common';
 import { Injectable, NgModule } from '@angular/core';
 import { LiveMountOptionsComponent as CnwareLiveMountOptionsComponent } from 'app/business/explore/live-mounts/cnware/live-mount-options/live-mount-options.component';
 import { LiveMountOptionsModule as CnwareLiveMountOptionsModule } from 'app/business/explore/live-mounts/cnware/live-mount-options/live-mount-options.module';
+import { LiveMountOptionsComponent as HCILiveMountOptionsComponent } from 'app/business/explore/live-mounts/hci/live-mount-options/live-mount-options.component';
+import { LiveMountOptionsModule as HCILiveMountOptionsModule } from 'app/business/explore/live-mounts/hci/live-mount-options/live-mount-options.module';
 import { LiveMountOptionsComponent as FilesetLiveMountOptionsComponent } from 'app/business/explore/live-mounts/fileset/live-mount-options/live-mount-options.component';
 import { LiveMountOptionsModule as FilesetLiveMountOptionsModule } from 'app/business/explore/live-mounts/fileset/live-mount-options/live-mount-options.module';
 import { LiveMountOptionsComponent as NasSharedLiveMountOptionsComponent } from 'app/business/explore/live-mounts/nas-shared/live-mount-options/live-mount-options.component';
@@ -62,6 +64,7 @@ export class ManualMountService {
 
   create(param: Params, drillCb?) {
     this.getLiveMountParams(param.item).subscribe(liveMountParams => {
+      console.log(liveMountParams, 'liveMountParams')
       const liveMountComponent = this.getLiveMountComponent(param.item);
       this.drawModalService.create({
         ...MODAL_COMMON.generateDrawerOptions(),
@@ -240,7 +243,8 @@ export class ManualMountService {
       includes(
         [
           DataMap.Resource_Type.virtualMachine.value,
-          DataMap.Resource_Type.cNwareVm.value
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
         ],
         item.resource_sub_type
       )
@@ -250,7 +254,7 @@ export class ManualMountService {
     const modalIns = modal.getInstance();
     if (
       includes(
-        [DataMap.Resource_Type.cNwareVm.value],
+        [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
         item.resource_sub_type
       ) ||
       (includes([DataMap.Resource_Type.volume.value], item.resource_sub_type) &&
@@ -268,6 +272,7 @@ export class ManualMountService {
   }
 
   getLiveMountParams(item): Observable<any> {
+    console.log(item, '2222item')
     return new Observable<any>((observer: Observer<any>) => {
       let params: any = {};
       const resourceProperties = JSON.parse(item.resource_properties) as any;
@@ -325,6 +330,8 @@ export class ManualMountService {
             }
           });
         }
+
+        console.log(item, 'params')
         observer.next(params);
         observer.complete();
       }
@@ -365,7 +372,8 @@ export class ManualMountService {
             DataMap.Resource_Type.NASShare.value,
             DataMap.Resource_Type.fileset.value,
             DataMap.Resource_Type.volume.value,
-            DataMap.Resource_Type.cNwareVm.value
+            DataMap.Resource_Type.cNwareVm.value,
+            DataMap.Resource_Type.HCIVm.value
           ],
           item.resource_sub_type
         )
@@ -390,6 +398,7 @@ export class ManualMountService {
   }
 
   getLiveMountComponent(item) {
+    console.log(item, 'item')
     let component;
     if (
       includes(
@@ -431,6 +440,10 @@ export class ManualMountService {
       includes([DataMap.Resource_Type.cNwareVm.value], item.resource_sub_type)
     ) {
       component = CnwareLiveMountOptionsComponent;
+    }else if (
+      includes([DataMap.Resource_Type.HCIVm.value], item.resource_sub_type)
+    ){
+      component = HCILiveMountOptionsComponent;
     }
     return component;
   }
@@ -443,7 +456,8 @@ export class ManualMountService {
     VMwareLiveMountOptionsModule,
     FilesetLiveMountOptionsModule,
     NasSharedLiveMountOptionsModule,
-    CnwareLiveMountOptionsModule
+    CnwareLiveMountOptionsModule,
+    HCILiveMountOptionsModule
   ],
   providers: [ManualMountService]
 })
