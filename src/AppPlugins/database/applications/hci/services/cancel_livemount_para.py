@@ -172,17 +172,17 @@ class CancelLivemountPara:
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_cluster", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_VM:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_vm", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_vm", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_HOST:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_host", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_host", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))
