@@ -237,7 +237,7 @@ class RestoreApi:
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
-                    log.info(f"config net-adapter {net_adapt} completed")
+                    break
         return create_conf
 
     def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict):
@@ -265,7 +265,7 @@ class RestoreApi:
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
-                    log.info(f"config net-adapter {new_adapt} completed")
+                    break
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
