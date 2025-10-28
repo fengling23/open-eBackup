@@ -2264,7 +2264,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             DataMap.Resource_Type.kubernetesNamespaceCommon.value,
             DataMap.Resource_Type.kubernetesDatasetCommon.value,
             DataMap.Resource_Type.cNwareVm.value,
-            // DataMap.Resource_Type.HCIVm.value,
+            DataMap.Resource_Type.HCIVm.value,
             DataMap.Resource_Type.APSCloudServer.value,
             DataMap.Resource_Type.hyperVVm.value,
             DataMap.Resource_Type.hyperVHost.value
@@ -2569,6 +2569,8 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
               DataMap.Resource_Type.ObjectSet.value,
               DataMap.Resource_Type.APSCloudServer.value,
               DataMap.Resource_Type.cNwareVm.value,
+              // 索引未开源，涉及到DEE
+              // DataMap.Resource_Type.HCIVm.value,
               DataMap.Resource_Type.hyperVVm.value,
               DataMap.Resource_Type.ndmp.value,
               DataMap.Resource_Type.virtualMachine.value,
@@ -2635,6 +2637,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
               DataMap.Resource_Type.fusionOne.value,
               DataMap.Resource_Type.hyperVVm.value,
               DataMap.Resource_Type.cNwareVm.value,
+              DataMap.Resource_Type.HCIVm.value,
             ],
             data.resource_sub_type
           ) &&
@@ -2760,7 +2763,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           !(
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
               data.resource_sub_type
             ) &&
               data.status === DataMap.copydata_validStatus.invalid.value)
@@ -2835,7 +2838,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           this.appUtilsService.isDistributed ||
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
               data.resource_sub_type
             )) ||
           (includes(
@@ -2898,7 +2901,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           this.restoreService.restore({
             childResType: data.resource_sub_type,
             isMessageBox: includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
               data.resource_sub_type
             ),
             copyData: data,
@@ -3011,6 +3014,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
                 DataMap.Resource_Type.volume.value,
                 DataMap.Resource_Type.tdsqlInstance.value,
                 DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.HCIVm.value,
               ],
               data.resource_sub_type
             )) ||

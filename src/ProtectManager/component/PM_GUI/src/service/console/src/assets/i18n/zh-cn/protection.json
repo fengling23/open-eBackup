@@ -1788,6 +1788,7 @@
   "protection_recovery_exist_disk_label": "已有磁盘",
   "protection_recovery_new_disk_label": "新建磁盘",
   "protection_recovery_new_disk_placeholder_label": "请输入磁盘名称",
+  "protection_recovery_select_new_disk_placeholder_label": "请选择磁盘名称",
   "protection_recovery_new_disk_type_placeholder_label": "请选择磁盘类型",
   "protection_directory_label": "安装目录",
   "protection_directory_warn_tips_label": "目录权限过高{0}，有被其它用户更改风险，是否选择继续安装。",
