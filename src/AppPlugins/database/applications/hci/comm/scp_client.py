@@ -384,18 +384,18 @@ class SCPAPIClient:
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f"cbt for vm {vm_id} opened successfully.")
+                    log.info(f"cbt for vm {vm_id} reset successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to open cbt for vm {vm_id}. Status: {status}")
+                    log.error(f"Failed to reset cbt for vm {vm_id}. Status: {status}")
                     return False
                 else:
-                    log.info(f"cbt opening in progress for vm {vm_id}. Progress: {progress}%")
+                    log.info(f"cbt reset in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"cbt opened successfully for vm {vm_id}.")
+            log.info(f"cbt reset successfully for vm {vm_id}.")
             return True
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to open cbt for vm {vm_id}: {e}")
+            log.error(f"Failed to reset cbt for vm {vm_id}: {e}")
             return False
 
     def query_cbt_status(self, vm_id):
@@ -421,6 +421,7 @@ class SCPAPIClient:
                 if self.update_cbt(vm_id, "reset") is True:
                     is_reset = True
                     response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+
 
             response.raise_for_status()
             return response.json().get("data", {}).get("is_enabled", False), is_reset
