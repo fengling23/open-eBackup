@@ -96,10 +96,10 @@ class RestorePara:
 
     def get_net_adapts_config(self):
         result_list = []
-        result = {}
         interfaces = self.job_body.get("extendInfo", {}).get("bridgeInterface", None)
         interfaces_detail = json.loads(interfaces)
         for interface in interfaces_detail["detail"]:
+            result = dict()
             result["vif_id"] = interface["portGroup"]["vif_id"]
             result["port_id"] = interface["portGroup"]["portId"]
             result["device_id"] = interface["portGroup"]["bvswitchId"]

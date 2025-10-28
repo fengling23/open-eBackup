@@ -47,7 +47,7 @@ class LivemountPara:
             self.set_auth_info()
         except ErrCodeException as e:
             self.clean_auth_info()
-            raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci ResourceParam init error!") from e
+            raise ErrCodeException(ErrorCode.OPERATION_FAILED, message="hci live mount param init error!") from e
 
     def get_auth_info(self):
         return self._auth
@@ -105,10 +105,10 @@ class LivemountPara:
 
     def get_net_adapts_config(self):
         result_list = []
-        result = {}
         interfaces = self.job_body.get("extendInfo", {}).get("bridgeInterface", None)
         interfaces_detail = json.loads(interfaces)
         for interface in interfaces_detail["detail"]:
+            result = dict()
             result["vif_id"] = interface["portGroup"]["vif_id"]
             result["port_id"] = interface["portGroup"]["portId"]
             result["device_id"] = interface["portGroup"]["bvswitchId"]
@@ -132,6 +132,12 @@ class LivemountPara:
             return None
         storage_detail_dict = json.loads(storage_detail)
         return storage_detail_dict.get("azId", None)
+
+    def get_cancel_livemount_az_id(self):
+        az_id = self.job_body.get("targetObject", {}).get("parentId", None)
+        if az_id is None:
+            return None
+        return az_id
 
     def get_target_host_id(self):
         storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)

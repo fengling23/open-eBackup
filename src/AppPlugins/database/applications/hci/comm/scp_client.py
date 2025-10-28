@@ -121,11 +121,14 @@ class SCPAPIClient:
             log.error(f"query cluster api request failed: {e}")
             return None
 
-    def list_all_vms(self, page_no, page_size):
+    def list_all_vms(self, page_no=0, page_size=0):
         """
         Lists all servers from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/servers?page_num={page_no}&page_size={page_size}"
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/servers"
+        else:
+            url = f"{self.base_url}/janus/20180725/servers?page_num={page_no}&page_size={page_size}"
         try:
             if not self._auth_info.token:
                 self._auth_info.token = self.get_auth_token()
@@ -702,7 +705,7 @@ class SCPAPIClient:
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
-                log.error('sanfor_backup backup failed!')
+                log.error(f'sanfor_backup backup error: {result.returncode}!')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
@@ -733,7 +736,7 @@ class SCPAPIClient:
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
-                log.error('sanfor_backup restore failed!')
+                log.error(f'sanfor_backup restore failed, err: {result.returncode}')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
@@ -1455,4 +1458,19 @@ class SCPAPIClient:
             return id
         except requests.exceptions.RequestException as e:
             log.error(f"query cluster id API request failed: {e}")
+            return None
+
+    def get_vm_id(self, vm_name):
+        """
+        Lists all servers from the Janus API.
+        """
+        vm_list, total = self.list_all_vms()
+        try:
+            for vm_info in vm_list:
+                name = vm_info.get("name", None)
+                if name == vm_name:
+                    return vm_info.get("id", None)
+            return None
+        except requests.exceptions.RequestException as e:
+            log.error(f"get vm id request failed: {e}")
             return None

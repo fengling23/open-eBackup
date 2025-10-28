@@ -227,6 +227,7 @@ class RestoreApi:
         for disk in disks:
             disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
+            log.info(f"config disk {disk} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
         for net_adapt in net_adapts:
@@ -253,8 +254,10 @@ class RestoreApi:
         for disk in disks:
             disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
+            log.info(f"config disk {disk} completed")
 
         net_adapts = hardware_option.get('network_adapters', [])
+        log.info(f"config new net-adapter {new_net_adapts} ")
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
@@ -547,6 +550,7 @@ class RestoreApi:
             f'execute restore_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             restore_info = RestorePara(req_id, job_id, sub_job_id)
+
             log.info(f"execute restore_post_job success")
             return ExecuteResultEnum.SUCCESS
         finally:

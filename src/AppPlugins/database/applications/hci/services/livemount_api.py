@@ -21,6 +21,7 @@ from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
 from hci.comm.error_code import ErrorCode
 from hci.services.livemount_para import LivemountPara
+from hci.services.cancel_livemount_para import CancelLivemountPara
 from hci.logger import log
 from hci.comm.utils import trim_object, split_directory
 from hci.comm.struct import Progress, LivemountErrCode
@@ -198,13 +199,13 @@ class LivemountApi:
         
         if status == SubJobStatusEnum.FAILED.value:
             error_code = progress_info.get("error_code", LivemountErrCode.LIVEMOUNT_FAILED)
-            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_FAILED, logInfoParam=[sub_job_id],
+            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_FALIED, logInfoParam=[sub_job_id],
                                    logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
                                    progress=progress, logDetail=[log_detail])
         elif not os.path.exists(progress_init):
             Path(progress_init).touch()
-            log_detail = LogDetail(logInfo=ReportDBLabel.RESTORE_SUB_START_COPY, logInfoParam=[sub_job_id],
+            log_detail = LogDetail(logInfo=ReportDBLabel.SUB_JOB_RUNNING, logInfoParam=[sub_job_id],
                                    logLevel=DBLogLevel.INFO.value)
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
                                    progress=progress, logDetail=[log_detail], dataSize=data_size)
@@ -334,7 +335,6 @@ class LivemountApi:
             log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
 
             #attach nfs
-            instant_path_tuple = split_directory(Livemount_info.data_remote_path)
             instant_host = Livemount_info.data_remote_host
             storage_name = "nfs-" + Livemount_info.get_copy_id()
             cluster_id = scp_client.get_cluster_id(az_id)
@@ -361,12 +361,8 @@ class LivemountApi:
             disks_list = list()
             for cbt_file in full_cbt_list:
                 disk_id = LivemountApi.get_diskid_from_cbt(cbt_file)
-                #copy_file = f"{instant_path_tuple[1]}/{disk_id}.raw"
                 copy_file = f"{disk_id}.raw"
                 data_size_bytes = LivemountApi.get_disk_data_size_from_copy(copy_info, disk_id)
-                if data_size_bytes == 0:
-                    log.info((f"vm {new_vm_name} disk {disk_id} data size is zero, no need restore."))
-                    continue
                 disk = dict()
                 disk["disk_id"] = disk_id
                 disk["datastore_id"] = storage_id
@@ -406,5 +402,52 @@ class LivemountApi:
         return ExecuteResultEnum.SUCCESS
 
     def cancle_livemount(req_id, job_id, sub_job_id, std_in):
-        Livemount_info = LivemountPara(req_id, job_id, sub_job_id)
-        LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
+        try:
+            livemount_info = CancelLivemountPara(req_id, job_id, sub_job_id)
+            auth_info = livemount_info.get_auth_info()
+            if not auth_info:
+                raise Exception(f"get login info failed.")
+
+            scp_client = SCPAPIClient(req_id, auth_info)
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
+            #shutdown vm
+            vm_name = livemount_info.get_livemount_vm_name()
+            vm_id = scp_client.get_vm_id(vm_name)
+            if vm_id == None:
+                raise Exception(f"get vm {vm_name} failed.")
+
+            result = scp_client.power_off_vm(vm_id)
+            if result is False:
+                raise Exception(f"power off vm {vm_name} {vm_id} failed.")
+
+            result = scp_client.delete_vm(vm_id)
+            if result is False:
+                raise Exception(f"delete vm {vm_name} {vm_id} failed.")
+
+            #delete nfs storage
+            copy_id = livemount_info.get_copy_id()
+            if not copy_id:
+                raise Exception(f"copy {copy_id} is error, check param.")
+            nfs_name = "nfs-" + copy_id
+            az_id = livemount_info.get_cancel_livemount_az_id()
+            if not az_id:
+                raise Exception(f"az {az_id} is error, check param.")
+            cluster_id = scp_client.get_cluster_id(az_id)
+            if not cluster_id:
+                raise Exception(f" {az_id} trans to cluster id is error, check param.")
+
+            storage_id = scp_client.get_storage_id(nfs_name)
+            if not storage_id:
+                raise Exception(f" {nfs_name} trans to storage id is error, check param.")
+
+            result = scp_client.del_nfs_storage(storage_id, cluster_id)
+            if result is False:
+                raise Exception(f"delete nfs {nfs_name} {storage_id} in cluster {cluster_id} failed.")
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.COMPLETED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
+            livemount_result =  ExecuteResultEnum.SUCCESS
+        except Exception as ex:
+            log.exception(f"Error details: {ex}")
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, livemount_info.cache_path)
+            livemount_result = ExecuteResultEnum.INTERNAL_ERROR
+        finally:
+            return livemount_result
