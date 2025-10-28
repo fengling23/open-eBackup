@@ -24,6 +24,14 @@ class BackupPara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
+
+            if os.path.exists("/opt/DataBackup/debug"):
+                file_name = "{}{}".format("param", pid)
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})

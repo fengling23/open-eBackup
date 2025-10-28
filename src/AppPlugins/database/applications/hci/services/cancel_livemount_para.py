@@ -24,11 +24,12 @@ class CancelLivemountPara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            file_name = "{}{}".format("param", pid) 
-            file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name) 
-            json_data = read_tmp_json_file(file_path)
-            log.info(f"{file_path} livemount content:")
-            log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+            if os.path.exists("/opt/DataBackup/debug"):
+                file_name = "{}{}".format("param", pid) 
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name) 
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
 
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
@@ -63,7 +64,7 @@ class CancelLivemountPara:
         copy_info_files = [ str(file.absolute()) for file in path.glob("copy_info_*") if file.is_file()]
         return copy_info_files[0]
 
-    def get_cancel_livemount_az_id(self):
+    def get_livemount_az_id(self):
         az_id = self.job_body.get("targetObject", {}).get("parentId", None)
         if az_id is None:
             return None

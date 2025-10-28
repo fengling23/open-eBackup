@@ -1474,3 +1474,25 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"get vm id request failed: {e}")
             return None
+
+    def get_max_free_storage_with_az(self, az_id):
+        """
+        According to the storage tag ID, return the ID of the storage with the largest free space.
+        """
+        max_size = 0
+        cur_size = 0
+        result_id = 0
+        try:
+            storage_infos, _ = self.list_all_storage()
+            if storage_infos is None:
+                return None
+            for storage_info in storage_infos:
+                if storage_info["az_id"] == az_id:
+                    cur_size = storage_info["total_mb"] - storage_info["used_mb"]
+                    if cur_size >= max_size:
+                        max_size = cur_size
+                        result_id = storage_info["id"]
+            return result_id
+        except Exception as e:
+            log.exception(f"Failed to get storage id by az {az_id}: {e}")
+            return None
