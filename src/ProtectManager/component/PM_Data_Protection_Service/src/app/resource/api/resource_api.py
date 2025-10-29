@@ -135,7 +135,7 @@ def verify_resource_ownership(user_id: str = Query(..., description="用户ID"),
 @right_control(roles={RoleEnum.ROLE_SYS_ADMIN, RoleEnum.ROLE_DP_ADMIN, RoleEnum.ROLE_AUDITOR})
 def summary_protection_resource(sub_type: List[str] = Query(None, description="资源子类型列表"),
                                 token=Header(..., alias="X-Auth-Token", title="X-Auth-Token", description="访问令牌")):
-    LOGGER.debug("djf Getting resource protection summary.")
+    #LOGGER.debug("djf Getting resource protection summary.")
     return resource_service.summary_protection_resource(sub_type, token)
 
 

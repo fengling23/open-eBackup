@@ -880,8 +880,9 @@ def check_action_and_small_file(policy_list, ext_parameters):
 
 def has_children_need_backup(resource_type, resource_sub_type) -> bool:
     # 子资源是否需要备份，这个列表列举虚拟机第一层父资源和第二层父资源
+    log.info("Checking children backup need - type: %s, sub_type: %s", resource_type, resource_sub_type)
     if resource_sub_type in [ResourceSubTypeEnum.ClusterComputeResource, ResourceSubTypeEnum.HostSystem,
-                             ResourceSubTypeEnum.CNWARE_CLUSTER, ResourceSubTypeEnum.CNWARE_HOST,
+                             ResourceSubTypeEnum.CNWARE_CLUSTER, ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.HCI_HOST,
                              ResourceSubTypeEnum.NUTANIX_CLUSTER, ResourceSubTypeEnum.NUTANIX_HOST,
                              ResourceSubTypeEnum.APSARA_STACK_ZONE, ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET,
                              ResourceSubTypeEnum.KubernetesNamespace, ResourceSubTypeEnum.HCSProject,
@@ -896,7 +897,7 @@ def has_children_need_backup(resource_type, resource_sub_type) -> bool:
 def check_is_need_build_task(resource_type, resource_sub_type):
     # 自身是否需要创建任务调度，这个列表只列举虚拟机第一层父资源。
     if resource_sub_type in [ResourceSubTypeEnum.KubernetesNamespace, ResourceSubTypeEnum.HCSProject,
-                             ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.CNWARE_HOST,
+                             ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.CNWARE_HOST,ResourceSubTypeEnum.HCI_HOST,
                              ResourceSubTypeEnum.APSARA_STACK_ZONE, ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET,
                              ResourceSubTypeEnum.NUTANIX_HOST, ResourceSubTypeEnum.HYPER_V_HOST]:
         return False

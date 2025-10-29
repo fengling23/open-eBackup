@@ -42,7 +42,7 @@ from app.common.enums.job_enum import JobStatus, JobLogLevel
 from app.common.enums.resource_enum import ProtectionStatusEnum
 from app.common.event_messages.Resource.resource import ResourceAddedRequest, ResourceDeletedRequest
 from app.common.logger import get_logger
-
+import json
 log = get_logger(__name__)
 
 
@@ -129,6 +129,7 @@ def db_restore_reate_resource(request, **params):
 @exter_attack
 @resource_client.topic_handler(RESOURCE_PROTECTION_SCHEDULE)
 def protect_resource(request, **params):
+    log.info("catch kafka msg,Params: %s", json.dumps(params, default=str, indent=2))
     request_id = request.request_id
     if not job_center_client.query_is_job_present(request_id):
         return
