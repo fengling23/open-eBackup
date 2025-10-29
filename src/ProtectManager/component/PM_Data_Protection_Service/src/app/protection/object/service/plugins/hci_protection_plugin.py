@@ -22,7 +22,7 @@ from app.common import logger
 
 log = logger.get_logger(__name__)
 SERVICES = [
-    ResourceSubTypeEnum.HCI, ResourceSubTypeEnum.HCI_CLUSTER,
+    ResourceSubTypeEnum.HCI, ResourceSubTypeEnum.HCI_HOST_POOL,
     ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_VM
 ]
 

@@ -725,6 +725,7 @@ def get_protect_obj_by_resource_type(session, projected_object_list: List[Protec
                                                                   ResourceSubTypeEnum.OPENSTACK_PROJECT,
                                                                   ResourceSubTypeEnum.CNWARE_CLUSTER,
                                                                   ResourceSubTypeEnum.CNWARE_HOST,
+                                                                  ResourceSubTypeEnum.HCI_HOST_POOL,
                                                                   ResourceSubTypeEnum.HCI_HOST,
                                                                   ResourceSubTypeEnum.NUTANIX_CLUSTER,
                                                                   ResourceSubTypeEnum.NUTANIX_HOST,
