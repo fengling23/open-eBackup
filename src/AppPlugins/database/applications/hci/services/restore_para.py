@@ -24,6 +24,13 @@ class RestorePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
+            if os.path.exists("/opt/DataBackup/debug"):
+                file_name = "{}{}".format("param", pid)
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})
@@ -258,17 +265,17 @@ class RestorePara:
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_cluster", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_VM:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_vm", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_vm", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_HOST:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_host", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_host", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))

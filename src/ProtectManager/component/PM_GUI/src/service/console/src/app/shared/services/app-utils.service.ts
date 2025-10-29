@@ -1163,7 +1163,7 @@ export class AppUtilsService {
           // 副本URL
           copyUrl: RouterUrl.ExploreCopyDataHCI,
           // 即时挂载URL
-          // livemountUrl: RouterUrl.ExploreLiveMountApplicationCnware,
+          livemountUrl: RouterUrl.ExploreLiveMountApplicationHCI,
           // 已废弃
           antiUrl: RouterUrl.ExploreAntiApplicationCnware,
           // 已废弃

@@ -2031,6 +2031,5 @@
   "common_vm_storage_label": "Storage-layer transmission mode",
   "common_vm_storage_client_label": "In storage-layer transmission mode, the client can be deployed on:",
   "common_delete_sanpshot_label": "Delete Snapshot",
-  "common_delete_sanpshot_help_label": "This function is disabled by default. After a Huawei Cloud Stack cloud server is backed up, the system will retain the snapshot on the production storage. You can enable this function to prevent the snapshot from occupying capacity on the production storage. After this function is enabled, the system will delete the snapshot from the production storage upon backup completion, and all subsequent forever incremental (synthetic full) backups will be converted into full backups.",
-  "common_extend_str_label": "Extend str"
+  "common_delete_sanpshot_help_label": "This function is disabled by default. After a Huawei Cloud Stack cloud server is backed up, the system will retain the snapshot on the production storage. You can enable this function to prevent the snapshot from occupying capacity on the production storage. After this function is enabled, the system will delete the snapshot from the production storage upon backup completion, and all subsequent forever incremental (synthetic full) backups will be converted into full backups."
 }

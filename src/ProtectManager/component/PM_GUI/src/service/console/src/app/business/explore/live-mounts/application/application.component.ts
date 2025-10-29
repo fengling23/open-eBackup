@@ -26,7 +26,7 @@ export class ApplicationComponent implements OnInit {
       includes(['oralce', 'mysql', 'tdsql'], app.id)
     ),
     ...filter(this.appUtilsService.getApplicationConfig().virtualization, app =>
-      includes(['vmware', 'cnware'], app.id)
+      includes(['vmware', 'cnware', 'HCI'], app.id)
     ),
     ...filter(this.appUtilsService.getApplicationConfig().fileService, app =>
       includes(

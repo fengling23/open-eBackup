@@ -66,6 +66,9 @@ class ListResRespApi:
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
 
+            tag_list = vm_dict.get("tags", [])
+            description = vm_dict.get("description", "")
+
             status = 1
             if vm_dict.get("status", None) in ("running", "agentless_backup"):
                 status = 1
@@ -83,7 +86,9 @@ class ListResRespApi:
                 "remark":"",
                 "interfaceList":vm_dict.get("networks", []),
                 "diskList":vm_dict.get("disks", []),
-                "status":str(status)
+                "status":str(status),
+                "tags": tag_list,
+                "description":description
             }
             result_object = {
                                 "extendInfo":{
@@ -111,7 +116,7 @@ class ListResRespApi:
         vm_status = 1 if vm_info.get("status", None) == "running" else 2
         boot_disk = vm_info.get("advance_param", {}).get("boot_disk", None)
         for disk_dict in disk_list:
-            disk_bus = "virtio" if disk_dict.get("use_virtio", 0) == 1 else None
+            disk_bus = "virtio" if disk_dict.get("use_virtio", 0) == 1 else "ide"
             dev_id =  disk_dict.get("id", None)
             dev_file = disk_dict.get("storage_file", None)
             size_mb = disk_dict.get("size_mb", 0)

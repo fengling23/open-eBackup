@@ -24,11 +24,12 @@ class LivemountPara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            file_name = "{}{}".format("param", pid) 
-            file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name) 
-            json_data = read_tmp_json_file(file_path)
-            log.info(f"{file_path} livemount content:")
-            log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+            if os.path.exists("/opt/DataBackup/debug"):
+                file_name = "{}{}".format("param", pid) 
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name) 
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
 
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
@@ -126,43 +127,17 @@ class LivemountPara:
             return True
         return False
 
-    def get_target_az_id(self):
-        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
-        if storage_detail is None:
-            return None
-        storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict.get("azId", None)
-
-    def get_cancel_livemount_az_id(self):
+    def get_livemount_az_id(self):
         az_id = self.job_body.get("targetObject", {}).get("parentId", None)
         if az_id is None:
             return None
         return az_id
 
-    def get_target_host_id(self):
-        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
-        if storage_detail is None:
+    def get_livemount_host_id(self):
+        host_id = self.job_body.get("targetObject", {}).get("id", None)
+        if host_id is None:
             return None
-        storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict.get("hostId", None)
-
-    def get_target_datastore_id(self):
-        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
-        if storage_detail is None:
-            return None
-        storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict.get("storageId", None)
-
-    def get_target_storagetag_id(self):
-        storage_detail = self.job_body.get("extendInfo", {}).get("storageDetail", None)
-        if storage_detail is None:
-            return None
-        storage_detail_dict = json.loads(storage_detail)
-        return storage_detail_dict.get("storageTagId", None)
-
-    def get_restore_type(self):
-        restore_type = self.job_param.get("restoreType", RestoreJobType.NORMAL_RESTORE)
-        return restore_type
+        return host_id
 
     def get_new_vm_name(self):
         return self.job_body.get("extendInfo", {}).get("name", None)
@@ -270,17 +245,17 @@ class LivemountPara:
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"Generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_cluster", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_VM:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_vm", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_vm", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_HOST:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_host", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_host", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))

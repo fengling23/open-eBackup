@@ -70,6 +70,12 @@ const routes: Routes = [
         canActivateChild: [RedirectGuard]
       },
       {
+        path: 'hci',
+        loadChildren: () =>
+          import('../hci/hci.module').then(mod => mod.HCIModule),
+        canActivateChild: [RedirectGuard]
+      },
+      {
         path: 'dorado-file-system',
         loadChildren: () =>
           import('../dorado-file-system/dorado-file-system.module').then(

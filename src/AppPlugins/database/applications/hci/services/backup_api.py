@@ -305,11 +305,17 @@ class BackupApi:
 
             # enable cbt, cbt unavailable need reset or cbt disable unexpectly in incr-backup, then change to full-backup
             cbt_status, is_reset = scp_client.query_cbt_status(vm_id)
-            if cbt_status is False or is_reset is True:
+            if cbt_status is False:
                 if scp_client.update_cbt(vm_id, "enable") is False:
                     raise Exception(f"failed to open cbt for vm {vm_id}.")
                 change_id = 0
-            log.info(f"cbt enable successfully for vm {vm_id}, cbt old status: {cbt_status} cbt reset {is_reset}.")
+                backup_decr = "full-backup"
+                log.info(f"last cbt is disable, for vm {vm_id}, trans to full-backup.")
+            if is_reset is True:
+                change_id = 0
+                backup_decr = "full-backup"
+                log.info(f"cbt reset for vm {vm_id}, trans to full-backup.")
+            log.info(f"cbt enable successfully for vm {vm_id}, cbt status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")

@@ -91,17 +91,9 @@ class LivemountApi:
 
     def gen_new_location(Livemount_info:LivemountPara, scp_client:SCPAPIClient):
         location_info=dict()
-        location_info['az_id'] = Livemount_info.get_target_az_id()
-        location_info['host_id'] = Livemount_info.get_target_host_id()
-
-        target_datastore_id = Livemount_info.get_target_datastore_id()
-        if target_datastore_id is not None:
-            location_info['datastore_id'] = target_datastore_id
-        else:
-            target_datatag_id = Livemount_info.get_target_storagetag_id()
-            if target_datatag_id is None:
-                return None
-            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id)
+        location_info['az_id'] = Livemount_info.get_livemount_az_id()
+        location_info['host_id'] = Livemount_info.get_livemount_host_id()
+        location_info['datastore_id'] = scp_client.get_max_free_storage_with_az(Livemount_info.get_livemount_az_id())
         return location_info
 
     @exter_attack
@@ -247,6 +239,8 @@ class LivemountApi:
         create_conf['az_id'] = location_info["az_id"]
         if location_info["host_id"] is not None:
             create_conf['host_id'] = location_info["host_id"]
+        else:
+            create_conf.pop('host_id', None)
         create_conf['datastore_id'] = location_info["datastore_id"]
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
@@ -429,7 +423,7 @@ class LivemountApi:
             if not copy_id:
                 raise Exception(f"copy {copy_id} is error, check param.")
             nfs_name = "nfs-" + copy_id
-            az_id = livemount_info.get_cancel_livemount_az_id()
+            az_id = livemount_info.get_livemount_az_id()
             if not az_id:
                 raise Exception(f"az {az_id} is error, check param.")
             cluster_id = scp_client.get_cluster_id(az_id)
