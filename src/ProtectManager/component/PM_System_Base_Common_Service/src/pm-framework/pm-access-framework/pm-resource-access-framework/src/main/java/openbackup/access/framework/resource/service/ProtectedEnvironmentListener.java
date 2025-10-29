@@ -474,9 +474,10 @@ public class ProtectedEnvironmentListener implements InitializingBean {
             log.debug("ResourceThreadPool is too busy, do not trigger environment health check this time!");
             return;
         }
-
+        log.info("triggerEnvironmentHealthCheck start....");
         List<String> items;
         int pageNum = 0;
+        long totalCount = 0;
         // 触发所有环境的健康检查，分页触发，每页最多500条
         do {
             Pagination<JSONObject> pagination =
@@ -490,9 +491,11 @@ public class ProtectedEnvironmentListener implements InitializingBean {
             for (String item : items) {
                 messageTemplate.send(ENVIRONMENT_HEALTH_CHECK, new JSONObject().set(ENV_ID, item));
             }
+            totalCount += items.size();
             // 翻页
             pageNum++;
         } while (items.size() == ENVIRONMENT_HEALTH_CHECK_PAGE_SIZE);
+        log.info("triggerEnvironmentHealthCheck end,total:{}....",totalCount);
     }
 
     /**
@@ -505,7 +508,7 @@ public class ProtectedEnvironmentListener implements InitializingBean {
     @MessageListener(topics = ENVIRONMENT_HEALTH_CHECK, groupId = MessageDrivenSchedule.MESSAGE_DRIVEN_SCHEDULE_GROUP)
     public void handleEnvironmentHealthCheck(String message, Acknowledgment acknowledgment) {
         String envId = JSONObject.fromObject(message).getString(ENV_ID);
-        log.info("kafka consumer environment health check, envId:{}", envId);
+        log.info("kafka consumer environment health check, envId:{},message:{}", envId,message);
         ResourceThreadPoolTool.getPool().execute(() -> doEnvironmentHealthCheck(envId));
     }
 
@@ -527,6 +530,7 @@ public class ProtectedEnvironmentListener implements InitializingBean {
             LinkStatusEnum currentNodeLinkStatus = getEnvironmentLinkStatus(environment, provider);
             handleHealthCheckResult(environment, currentNodeLinkStatus, currentClusterEsn);
             triggerHealthCheckAlarm(envId, currentNodeLinkStatus, currentClusterEsn);
+            log.info("success doEnvironmentHealthCheck,envId:{},currentNodeLinkStatus:{}",envId,currentNodeLinkStatus.getStatus());
         } catch (DataProtectionAccessException e) {
             log.error("check environment({}) health failed", envId, ExceptionUtil.getErrorMessage(e));
             handleHealthCheckResult(environment, LinkStatusEnum.OFFLINE, currentClusterEsn);
