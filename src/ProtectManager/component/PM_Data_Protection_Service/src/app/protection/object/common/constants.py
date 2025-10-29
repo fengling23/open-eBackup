@@ -190,7 +190,7 @@ class LocalDiskSupportSubType(object):
         ResourceSubTypeEnum.CNWARE_HOST_POOL.value, ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_DISK.value,
         ResourceSubTypeEnum.HCI.value,
-        ResourceSubTypeEnum.HCI_CLUSTER.value, ResourceSubTypeEnum.HCI_HOST.value,
+        ResourceSubTypeEnum.HCI_HOST.value,
         ResourceSubTypeEnum.HCI_HOST_POOL.value, ResourceSubTypeEnum.HCI_VM.value,
         ResourceSubTypeEnum.HCI_DISK.value,
         ResourceSubTypeEnum.NUTANIX.value,

@@ -1041,7 +1041,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         cellRender: this.cnwareTagTpl
       },
       mark: {
-        key: 'remark',
+        key: includes([DataMap.Resource_Type.HCIVm.value], this.subType)
+          ? 'description'
+          : 'remark',
         name: includes(
           [
             DataMap.Resource_Type.cNwareVm.value,
@@ -1357,12 +1359,22 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         assign(item, JSON.parse(item.extendInfo?.details));
         break;
       }
-      case DataMap.Resource_Type.cNwareVm.value:
-      case DataMap.Resource_Type.HCIVm.value: {
+      case DataMap.Resource_Type.cNwareVm.value:{
         assign(item, JSON.parse(item.extendInfo?.details));
         const tags = isJson(item.extendInfo?.tags)
           ? JSON.parse(item.extendInfo?.tags)
           : [];
+        const { allTags, showTagList, tagNumList } = this.getCnwareTag(tags);
+        assign(item, {
+          allTags,
+          showTagList,
+          tagNumList
+        });
+        break;
+      }
+      case DataMap.Resource_Type.HCIVm.value: {
+        assign(item, JSON.parse(item.extendInfo?.details));
+        const tags = item.tags.map(v => v.name);
         const { allTags, showTagList, tagNumList } = this.getCnwareTag(tags);
         assign(item, {
           allTags,
