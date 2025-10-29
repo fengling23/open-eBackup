@@ -1199,7 +1199,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["az_id"] == az_id:
+                if storage_info["az_id"] == az_id and storage_info["status"] == "normal" and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size

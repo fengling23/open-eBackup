@@ -296,13 +296,6 @@ class BackupApi:
                         raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
             log.info(f"backup type : {backup_decr}, checkpoint id :{change_id}")
 
-            disk_size_list = None
-            if backup_info.is_all_disk == "False":
-                disk_list = backup_info.get_disk_list()
-                for disk_id in disk_list:
-                    disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
-                    disk_size_list.append((disk_id, disk_size))
-
             # enable cbt, cbt unavailable need reset or cbt disable unexpectly in incr-backup, then change to full-backup
             cbt_status, is_reset = scp_client.query_cbt_status(vm_id)
             if cbt_status is False:
@@ -325,6 +318,15 @@ class BackupApi:
                 if BackupApi.turbo_mode_status(scp_client, vm_id, snap_id) is True:
                     raise Exception(f"the vm: {vm_id} not support backup, because of enable turbo(spdk) mode.")
                 with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
+
+                    # get disk size list
+                    disk_size_list = None
+                    if backup_info.is_all_disk == "False":
+                        disk_list = backup_info.get_disk_list()
+                        for disk_id in disk_list:
+                            disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
+                            disk_size_list.append((disk_id, disk_size))
+
                     # get changed areas for vm
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
