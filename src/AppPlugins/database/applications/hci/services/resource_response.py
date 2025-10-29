@@ -66,6 +66,9 @@ class ListResRespApi:
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
 
+            tag_list = vm_dict.get("tags", [])
+            description = vm_dict.get("description", "")
+
             status = 1
             if vm_dict.get("status", None) in ("running", "agentless_backup"):
                 status = 1
@@ -83,7 +86,9 @@ class ListResRespApi:
                 "remark":"",
                 "interfaceList":vm_dict.get("networks", []),
                 "diskList":vm_dict.get("disks", []),
-                "status":str(status)
+                "status":str(status),
+                "tags": tag_list,
+                "description":description
             }
             result_object = {
                                 "extendInfo":{
