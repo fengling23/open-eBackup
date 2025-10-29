@@ -324,6 +324,8 @@ class BackupApi:
                     disk_size_list = []
                     if backup_info.is_all_disk() == "False":
                         disk_list = backup_info.get_disk_list()
+                        if not disk_list:
+                            raise Exception(f"disk backup not get disk list.")
                         for disk_id in disk_list:
                             disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
                             disk_size_list.append((disk_id, disk_size))
