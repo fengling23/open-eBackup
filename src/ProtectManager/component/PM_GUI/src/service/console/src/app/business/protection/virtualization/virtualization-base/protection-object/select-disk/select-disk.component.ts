@@ -47,7 +47,7 @@ export class SelectDiskComponent implements OnInit {
   disksInfo = [];
   unitconst = CAPACITY_UNIT;
   sizeOptions = CommonConsts.PAGE_SIZE_OPTIONS;
-
+  lvCompareWith = 'uuid';
   columns = [
     {
       key: 'showName',
@@ -74,6 +74,12 @@ export class SelectDiskComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.lvCompareWith = includes(
+      [DataMap.Resource_Type.HCIVm.value],
+      this.resourceSubType
+    )
+      ? 'name'
+      : 'uuid';
     this.initDiskInfo();
     this.getResourceDetail();
   }
@@ -128,8 +134,9 @@ export class SelectDiskComponent implements OnInit {
 
   getDisk(agentsId, recordsTemp?: any[], startPage?: number) {
     const config = {
-      [DataMap.Resource_Type.cNwareVm.value]: DataMap.Resource_Type.cNwareDisk.value,
-      [DataMap.Resource_Type.HCIVm.value]: DataMap.Resource_Type.HCIDisk.value,
+      [DataMap.Resource_Type.cNwareVm.value]:
+        DataMap.Resource_Type.cNwareDisk.value,
+      [DataMap.Resource_Type.HCIVm.value]: DataMap.Resource_Type.HCIDisk.value
     };
     const params = {
       agentId: agentsId,
@@ -197,7 +204,18 @@ export class SelectDiskComponent implements OnInit {
     const disks = [];
     each(this.disksInfo, item => {
       each(item?.selection, v => {
-        disks.push(pick(v, ['uuid', 'name']));
+        const disk = pick(v, ['uuid', 'name']);
+        disks.push(
+          JSON.stringify({
+            ...disk,
+            uuid: includes(
+              [DataMap.Resource_Type.HCIVm.value],
+              this.resourceSubType
+            )
+              ? disk.name
+              : disk.uuid
+          })
+        );
       });
     });
     return disks;

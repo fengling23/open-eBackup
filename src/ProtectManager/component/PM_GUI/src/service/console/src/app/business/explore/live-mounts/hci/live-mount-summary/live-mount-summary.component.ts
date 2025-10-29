@@ -106,12 +106,12 @@ export class LiveMountSummaryComponent implements OnInit {
           name: parameters.name,
           power_on: parameters.config?.power_on || true,
           target_location: parameters?.target_location,
-          targetCPU: parameters?.config?.cpu?.use_original
-            ? TargetCPU.OriginalConfig
-            : TargetCPU.SpecifyConfig,
-          targetMemory: parameters?.config.memory.use_original
-            ? TargetMemory?.OriginalConfig
-            : TargetMemory?.SpecifyConfig,
+          // targetCPU: parameters?.config?.cpu?.use_original
+          //   ? TargetCPU.OriginalConfig
+          //   : TargetCPU.SpecifyConfig,
+          // targetMemory: parameters?.config.memory.use_original
+          //   ? TargetMemory?.OriginalConfig
+          //   : TargetMemory?.SpecifyConfig,
           num_virtual_sockets: parameters.config?.cpu?.num_virtual_sockets,
           num_cores_per_virtual: parameters.config?.cpu?.num_cores_per_virtual,
           memory_size: parameters.config?.memory?.memory_size || '',
@@ -305,16 +305,16 @@ export class LiveMountSummaryComponent implements OnInit {
             ? this.componentData.selectionMount?.computerLocation[0]?.path
             : this.componentData.liveMountData?.target_resource_path
         },
-        {
-          key: 'targetCPU',
-          label: this.i18n.get('common_target_cpu_label'),
-          value: ''
-        },
-        {
-          key: 'targetMemory',
-          label: this.i18n.get('explore_target_memory_label'),
-          value: ''
-        },
+        // {
+        //   key: 'targetCPU',
+        //   label: this.i18n.get('common_target_cpu_label'),
+        //   value: ''
+        // },
+        // {
+        //   key: 'targetMemory',
+        //   label: this.i18n.get('explore_target_memory_label'),
+        //   value: ''
+        // },
         {
           key: 'powerOn',
           label: this.i18n.get('protection_mount_auto_power_on_label'),

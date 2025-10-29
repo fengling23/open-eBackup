@@ -136,6 +136,10 @@ export class JobStrategyComponent implements OnInit {
         resourceType = ResourceType.VM;
         childResourceType = [DataMap.Resource_Type.cNwareVm.value];
         break;
+      case ApplicationType.HCI:
+        resourceType = ResourceType.VM;
+        childResourceType = [DataMap.Resource_Type.HCIVm.value];
+        break;
       case ApplicationType.Oracle:
         resourceType = ResourceType.DATABASE;
         childResourceType = [DataMap.Resource_Type.oracle.value];
