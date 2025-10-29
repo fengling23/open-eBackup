@@ -66,7 +66,13 @@ class BackupPara:
         return self._backup_type == BackupTypeEnum.INCRE_BACKUP
 
     def get_disk_list(self):
-        return self.job_body.get("extendInfo", {}).get("disk_info", [])
+        disk_list = self.job_body.get("extendInfo", {}).get("disk_info", [])
+        disk_result = []
+        for disk_obj in disk_list:
+            disk_id = disk_obj["name"]
+            if disk_id:
+                disk_result.append(disk_id)
+        return disk_result
 
     def get_root_id(self):
         return self._body_param.get("protectEnv", {}).get("id", None)
