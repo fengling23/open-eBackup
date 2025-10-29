@@ -411,7 +411,7 @@ def convert_resource_to_summary_schema(resources: List):
                 "is_protected_list": []
             }
         sub_resources_dict.get(temp_sub_type).get('is_protected_list').append(res[2])
-    log.debug("Get sub resources success.")
+    #log.debug("Get sub resources success.")
     sub_resources_details = []
     for sub_type in sub_type_list:
         sub_resource_dict = sub_resources_dict.get(sub_type, {})
@@ -425,7 +425,7 @@ def convert_resource_to_summary_schema(resources: List):
                                     resource_type=resource_type,
                                     protected_count=protected_count,
                                     unprotected_count=unprotected_count))
-    log.debug("Get sub type success.")
+    #log.debug("Get sub type success.")
     return ResourceProtectionSummary(summary=sub_resources_details)
 
 
@@ -554,7 +554,7 @@ def summary_protection_resource(sub_types: List[str], token):
             resources.extend(get_redis_resource_protection_info(session, req_redis_sub_type_list, filters))
             req_clickhouse_sub_type_list = list(set(sub_types).intersection(clickhouse_sub_type_list))
             resources.extend(get_clickhouse_resource_protection_info(session, req_clickhouse_sub_type_list, filters))
-        log.debug("djf Get resources success.")
+        #log.debug("djf Get resources success.")
     return convert_resource_to_summary_schema(resources)
 
 
