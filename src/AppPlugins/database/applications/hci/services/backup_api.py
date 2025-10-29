@@ -4,6 +4,7 @@ import os
 import json
 import pathlib
 import psutil
+import copy
 from collections import Counter
 from pydantic import BaseModel, Field
 from requests.exceptions import HTTPError
@@ -275,7 +276,7 @@ class BackupApi:
                 backup_decr = "full-backup"
             elif backup_info.is_incr_backup():
                 cur_disk_ids = []
-                if backup_info.is_all_disk == "False":
+                if backup_info.is_all_disk() == "False":
                     cur_disk_ids = backup_info.get_disk_list()
                 else:
                     cur_disk_list = cur_vm_info.get("disks", [])
@@ -320,8 +321,8 @@ class BackupApi:
                 with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
 
                     # get disk size list
-                    disk_size_list = None
-                    if backup_info.is_all_disk == "False":
+                    disk_size_list = []
+                    if backup_info.is_all_disk() == "False":
                         disk_list = backup_info.get_disk_list()
                         for disk_id in disk_list:
                             disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
@@ -368,7 +369,11 @@ class BackupApi:
                     copy_info["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
                     copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
                     copy_info["request_id"] = req_id
-                    copy_info["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+                    vm_original_conf = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+                    if backup_info.is_all_disk() == "False":
+                        copy_info["vm_conf"] = BackupApi.generate_new_disk_vmconf(vm_original_conf, disk_size_list)
+                    else:
+                        copy_info["vm_conf"] = vm_original_conf
                     copy_info['disk_num'] = len(increase_cbt_dict)
                     copy_info['disks_id'] = list(increase_cbt_dict.keys())
                     copy_info['cbt_file'] = {}
@@ -508,3 +513,14 @@ class BackupApi:
                                                  taskStatus=SubJobStatusEnum.ABORTED.value))
         log.info(f"Succeed to abort backup job, job id: {job_id}.")
         return True
+    
+    def generate_new_disk_vmconf(vm_original_conf, backup_disk_list):
+        vm_conf = copy.deepcopy(vm_original_conf)
+        disk_conf_list = vm_conf.get("hardware_option", {}).get("disks", [])
+        backup_disk_ids = {disk_id for disk_id, _ in backup_disk_list}
+        filtered_disks = [
+            disk_conf for disk_conf in disk_conf_list
+            if disk_conf.get("device_id", "") in backup_disk_ids
+        ]
+        vm_conf["hardware_option"]["disks"] = filtered_disks
+        return vm_conf

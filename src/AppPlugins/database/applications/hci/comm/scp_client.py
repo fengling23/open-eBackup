@@ -450,12 +450,12 @@ class SCPAPIClient:
             log.error(f"Failed to retrieve changed disk areas for vm {vm_id}: {e}")
             return None
 
-    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list, last_checkpoint_id=0):
         """
         Backs up cbt information for the specified vm.
         """
         get_disk_list = None
-        if disk_list is None:
+        if not disk_list:
             log.info(f" disk info not provided, auto-retrieving for vm {vm_id}, snapshot {snap_id}")
             get_disk_list = self.get_disk_list(snap_id, vm_id)
             if not get_disk_list:
