@@ -445,7 +445,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
               diskOptions: isEmpty(this.targetDisksOptions)
                 ? null
                 : filter(this.targetDisksOptions, value => {
-                    return this.fiterDisk(value, item);
+                    return this.filterDisk(value, item);
                   }),
               targetDiskNameOptions: filter(
                 cloneDeep(this.targetDiskNameOptions),
@@ -951,7 +951,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       });
   }
 
-  fiterDisk(value, item) {
+  filterDisk(value, item) {
     // item recoveryDiskTableData.data 原始磁盘
     // value targetDisksOptions 目标磁盘
     // 获取原始磁盘是否为系统盘
@@ -969,7 +969,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         +value.size >= +item.size_gb * 1024 * 1024 * 1024
       );
     }
-    // 系统盘可以恢复到数据盘和系统盘 TODO 确认
+    // 系统盘可以恢复到数据盘和系统盘
+    console.log(this.cacheSelectedDisk, 'cacheSelectedDisk')
     return (
       !includes(this.cacheSelectedDisk, value.device_id) &&
       +value.size >= +item.size_gb * 1024 * 1024 * 1024
@@ -996,7 +997,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         item.recoveryDisk = '';
         assign(item, {
           diskOptions: filter(cloneDeep(this.targetDisksOptions), val => {
-            return this.fiterDisk(val, item);
+            return this.filterDisk(val, item);
           }),
           targetDiskNameOptions: filter(
             cloneDeep(this.targetDiskNameOptions),
@@ -1026,7 +1027,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
   // 将其他已经选中的磁盘过滤掉
   filterDiskName(value, item) {
-    console.log(value, item, 'value, item');
     return (
       !includes(this.cacheSelectedDiskName, value.label) ||
       value.label === item.targetDiskName
@@ -1427,7 +1427,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       item.diskOptions = filter(
         this.targetDisksOptions,
         value =>
-          value.label === item.recoveryDisk || this.fiterDisk(value, item)
+          value.label === item.recoveryDisk || this.filterDisk(value, item)
       );
     });
     this.disableOkBtn();
