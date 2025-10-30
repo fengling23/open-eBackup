@@ -113,6 +113,10 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             data = response.json()
             return data.get("data", {}).get("public_key")
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get public key: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"get public key API request failed: {e}")
             return None
@@ -166,6 +170,10 @@ class SCPAPIClient:
                 token = data.get("data", {}).get("access", {}).get("token", {}).get("id")
                 total = total + 1
             return token
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get auth token: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.exception(f"get auth token request failed: {e}")
             return None
@@ -191,6 +199,10 @@ class SCPAPIClient:
             query_response.extend_info.update({"version": scp_version})
             log.info(f"query cluster succeed! Version={scp_version}, req_id={self.pid}")
             return query_response
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when query cluster: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"query cluster api request failed: {e}")
             return None
@@ -207,6 +219,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all vms: {e}. Response: {error_details}")
+            return None, 0
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None, 0
@@ -220,6 +236,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list vm {vm_id}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None
@@ -236,6 +256,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all host: {e}. Response: {error_details}")
+            return None, 0
         except requests.exceptions.RequestException as e:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
@@ -252,6 +276,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", None), response.json().get("data", {}).get("total_size", None)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all az: {e}. Response: {error_details}")
+            return None, 0
         except requests.exceptions.RequestException as e:
             log.error(f"list all hosts API request failed: {e}")
             return None, 0
@@ -269,6 +297,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all storage: {e}. Response: {error_details}")
+            return None, 0
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
             return None, 0
@@ -282,6 +314,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", [])
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all tag: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
             return None
@@ -295,6 +331,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all bvswitch: {e}. Response: {error_details}")
+            return None, 0
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
             return None, 0
@@ -308,6 +348,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status"), response.json().get("data", {}).get("progress", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when query task {task_id}: {e}. Response: {error_details}")
+            return "failure", 0
         except requests.exceptions.RequestException as e:
             log.error(f"create snapshot for vm API request failed: {e}")
             return "failure", 0
@@ -337,6 +381,10 @@ class SCPAPIClient:
                     log.info(f"Snapshot creation in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             return response.json().get("data", {}).get("resource_id", {})
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when create vm {vm_id} snapshot {name}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"create snapshot for vm API request failed: {e}")
             return None
@@ -354,16 +402,20 @@ class SCPAPIClient:
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f"cbt for vm {vm_id} reset successfully.")
+                    log.info(f"cbt for vm {vm_id} update {cbt_status} successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to reset cbt for vm {vm_id}. Status: {status}")
+                    log.error(f"Failed to update cbt {cbt_status} for vm {vm_id}. Status: {status}")
                     return False
                 else:
-                    log.info(f"cbt reset in progress for vm {vm_id}. Progress: {progress}%")
+                    log.info(f"update cbt {cbt_status} in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"cbt reset successfully for vm {vm_id}.")
+            log.info(f"cbt update {cbt_status} successfully for vm {vm_id}.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when update vm {vm_id} cbt {cbt_status}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to reset cbt for vm {vm_id}: {e}")
             return False
@@ -382,6 +434,10 @@ class SCPAPIClient:
                     response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("is_enabled", False), is_reset
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when query vm {vm_id} cbt status: {e}. Response: {error_details}")
+            return None, False
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to query cbt for vm {vm_id}: {e}")
             return None, False
@@ -409,6 +465,10 @@ class SCPAPIClient:
                     continue
                 disk_list.append((device_id, size_gb))
             return disk_list
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get vm {vm_id} snap {snap_id} disk list: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"get disk list failed to retrieve disk list for vm {vm_id} and snapshot {snap_id}: {e}")
             return None
@@ -425,6 +485,10 @@ class SCPAPIClient:
             for disk in diskinfo_list:
                 if disk.get("device_id") == disk_id:
                     return disk.get("size_gb", 0)
+            return 0
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get vm {vm_id} snap {snap_id} disk {disk_id} disk size: {e}. Response: {error_details}")
             return 0
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve disk size for vm {vm_id}, snapshot {snap_id}, disk {disk_id}: {e}")
@@ -445,6 +509,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, params=params, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get vm {vm_id} disk {disk_id} snap {snap_id} checkpoint {checkpoint_id} cbt: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve changed disk areas for vm {vm_id}: {e}")
             return None
@@ -487,6 +555,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get backupresource {resource_id}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to query backup resource : {e}")
             return None
@@ -503,6 +575,10 @@ class SCPAPIClient:
             response = requests.put(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=data, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json()
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when update resource {resource_id}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to update backup resource: {e}")
             return None
@@ -546,7 +622,10 @@ class SCPAPIClient:
                     log.info(f"backup resource creation in progress for vm {vm_id}")
                     time.sleep(5)
             return resource_id, ca_cert
-
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when create backup resource for vm {vm_id}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to create backup resource for vm {vm_id}: {e}")
             return None
@@ -572,6 +651,10 @@ class SCPAPIClient:
                     log.info(f"delete resource {resource_id} . Progress: {progress}%")
                     time.sleep(5)
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when delete backup resource {resource_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to delete backup resource {resource_id}: {e}")
             return False
@@ -661,6 +744,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"snapshot {snap_id} for vm {vm_id} deleted successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when delete vm {vm_id} snapshot {snap_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to delete snapshot {snap_id} for vm {vm_id}: {e}")
             return False
@@ -674,6 +761,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get vm {vm_id} snap {snap} info: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve vm config for vm {vm_id} and snapshot {snap}: {e}")
             return None
@@ -763,6 +854,10 @@ class SCPAPIClient:
                     log.info(f"create vm in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             return vm_id
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when create vm with config {vmconf}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve vm config for vm {vm_id} : {e}")
             return None
@@ -786,12 +881,16 @@ class SCPAPIClient:
                     break
                 elif status == "failure":
                     log.error(f"Failed to delete vm {vm_id}. Status: {status}")
-                    return None
+                    return False
                 else:
                     log.info(f"delete in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             log.info(f"vm {vm_id} deleted successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when delete vm {vm_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to delete vm {vm_id}: {e}")
             return False
@@ -812,12 +911,16 @@ class SCPAPIClient:
                     break
                 elif status == "failure":
                     log.error(f"Failed to power on vm {vm_id} . Status: {status}")
-                    return None
+                    return False
                 else:
                     log.info(f"power on in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             log.info(f"vm {vm_id} power on successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get power on vm {vm_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to power on vm {vm_id}: {e}")
             return False
@@ -841,12 +944,16 @@ class SCPAPIClient:
                     break
                 elif status == "failure":
                     log.error(f"Failed to power off vm {vm_id} . Status: {status}")
-                    return None
+                    return False
                 else:
                     log.info(f"power off in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             log.info(f"vm {vm_id} power off successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when power off vm {vm_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to power off vm {vm_id}: {e}")
             return False
@@ -882,6 +989,10 @@ class SCPAPIClient:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("data", [])
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get vm {vm_id} snapshot list token: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"failed to get snaplist for vm {vm_id}: {e}")
             return None
@@ -894,12 +1005,11 @@ class SCPAPIClient:
             vm_info = self.list_vm_info(vm_id)
             if not vm_info:
                 return None
-
             power_status = vm_info.get("status", None)
             if power_status is None:
                 return None
             return power_status
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return None
 
@@ -915,7 +1025,7 @@ class SCPAPIClient:
             if not instant_status:
                 return None
             return instant_status
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             log.error(f"failed to get instant status vm {vm_id}: {e}")
             return None
 
@@ -948,6 +1058,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"vm {vm_id} update disk conf successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when update vm {vm_id} disks {disks}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False
@@ -956,7 +1070,6 @@ class SCPAPIClient:
         """
         add vm disk.
         """
-        url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
             existing_ids = {disk["id"] for disk in old_disks}
             whole_disks = copy.deepcopy(old_disks) if old_disks is not None else []
@@ -984,7 +1097,7 @@ class SCPAPIClient:
             if result is False:
                 return False, 0
             return True, new_disk_num
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False, 0
 
@@ -1003,6 +1116,10 @@ class SCPAPIClient:
             if not storage:
                 return None
             return response.json().get("data", {}).get("data", [])[0].get("id", None)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get storage {storage_name}: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to get storage {storage_name}: {e}")
             return None
@@ -1040,6 +1157,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"cluster {cluster_id} add nfs successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when add storage {nfs_name}:{storage_ip} {export_path} in cluster {cluster_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to add nfs cluster {cluster_id}: {e}")
             return False
@@ -1071,6 +1192,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"cluster {az_id} delete nfs {storage_id} successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when deleting nfs {storage_id}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to delete nfs {storage_id} cluster {az_id} : {e}")
             return False
@@ -1103,6 +1228,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"vm {new_vm_id} rebase successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when rebase vm {new_vm_id} {disks_list}: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to rebase vm {new_vm_id} : {e}")
             return False
@@ -1131,6 +1260,10 @@ class SCPAPIClient:
                     time.sleep(5)
             log.info(f"vm {new_vm_id} merge successfully.")
             return True
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when merge vm {new_vm_id} backup data: {e}. Response: {error_details}")
+            return False
         except requests.exceptions.RequestException as e:
             log.error(f"failed to merge vm {new_vm_id} : {e}")
             return False
@@ -1147,7 +1280,7 @@ class SCPAPIClient:
                 if not ip:
                     ips_list.append(ip)
             return ips_list
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             log.error(f"list all hosts API request failed: {e}")
             return None
 
@@ -1166,6 +1299,10 @@ class SCPAPIClient:
             if not id:
                 return None
             return id
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get az {az_id} cluster id: {e}. Response: {error_details}")
+            return None
         except requests.exceptions.RequestException as e:
             log.error(f"query cluster id API request failed: {e}")
             return None
@@ -1181,7 +1318,7 @@ class SCPAPIClient:
                 if name == vm_name:
                     return vm_info.get("id", None)
             return None
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             log.error(f"get vm id request failed: {e}")
             return None
 
