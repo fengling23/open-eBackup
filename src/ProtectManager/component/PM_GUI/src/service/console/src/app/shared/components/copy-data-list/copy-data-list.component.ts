@@ -1885,7 +1885,7 @@ export class CopyDataListComponent
               DataMap.Resource_Type.fusionOne.value,
               DataMap.Resource_Type.KubernetesStatefulset.value,
               DataMap.Resource_Type.cNwareVm.value,
-              DataMap.Resource_Type.HCIVm.value,
+              // DataMap.Resource_Type.HCIVm.value,
               DataMap.Resource_Type.APSCloudServer.value,
               DataMap.Resource_Type.hyperVVm.value,
               DataMap.Resource_Type.nutanixVm.value
