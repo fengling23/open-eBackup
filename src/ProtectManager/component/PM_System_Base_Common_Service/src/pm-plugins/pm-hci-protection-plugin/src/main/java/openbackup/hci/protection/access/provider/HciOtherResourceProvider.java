@@ -39,7 +39,7 @@ public class HciOtherResourceProvider extends DefaultResourceProvider {
             log.info("HciOtherResourceProvider applicable object is null");
             return false;
         }
-        log.info("HciOtherResourceProvider applicable type:{} ", object.getSubType());
+        //log.info("HciOtherResourceProvider applicable type:{} ", object.getSubType());
         return ResourceSubTypeEnum.HCI_CLUSTER.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_HOST.equalsSubType(object.getSubType())
                 || ResourceSubTypeEnum.HCI_HOST_POOL.equalsSubType(object.getSubType())

@@ -51,10 +51,10 @@ public class HciEnvironmentResourceProvider extends DefaultResourceProvider {
     @Override
     public boolean applicable(ProtectedResource object) {
         if(Objects.nonNull(object)){
-            log.info("HciEnvironmentResourceProvider applicable:{}",object.getSubType());
+            return ResourceSubTypeEnum.HCI.equalsSubType(object.getSubType());
         }else{
             log.error("HciEnvironmentResourceProvider applicable object is null");
+            return false;
         }
-        return ResourceSubTypeEnum.CNWARE.equalsSubType(object.getSubType());
     }
 }

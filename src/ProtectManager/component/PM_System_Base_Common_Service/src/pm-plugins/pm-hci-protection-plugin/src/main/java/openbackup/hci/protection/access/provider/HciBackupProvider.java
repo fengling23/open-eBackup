@@ -151,7 +151,7 @@ public class HciBackupProvider implements BackupInterceptorProvider {
      */
     @Override
     public boolean applicable(String subType) {
-        log.info("try to applicable backup applicable, subType: {}", subType);
+        //log.info("try to applicable backup applicable, subType: {}", subType);
         return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 }
