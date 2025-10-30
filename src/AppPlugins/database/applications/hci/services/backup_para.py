@@ -34,6 +34,7 @@ class BackupPara:
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})
+            self.cap_threshold = int(self.job_body.get("extendInfo", {}).get("available_capacity_threshold", "20"))
             if not self.job_param:
                 raise Exception(f"Failed to parse job param file is none")
 

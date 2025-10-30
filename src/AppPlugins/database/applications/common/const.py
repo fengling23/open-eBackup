@@ -263,6 +263,8 @@ class ReportDBLabel:
     BACKUP_SUB_JOB_SUCCESS = "plugin_backup_subjob_success_label"
     # 执行业务子任务
     SUB_JOB_RUNNING = "fc_plugin_excute_subjob_label"
+    # 备份任务相关存储池异常
+    BACKUP_STORAGE_ABNORMAL = "virtual_plugin_cnware_storage_status_unnormal_label"
 
 
 class EnumPathType(int, Enum):

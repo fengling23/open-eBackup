@@ -5,6 +5,7 @@ import json
 import pathlib
 import psutil
 import copy
+import platform
 from collections import Counter
 from pydantic import BaseModel, Field
 from requests.exceptions import HTTPError
@@ -111,7 +112,33 @@ class BackupApi:
 
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'step 4: execute backup prepare completed, jod id: {job_id}.')
+        log.info(f'step 4: start execute backup prepare, jod id: {job_id}.')
+        try:
+            if platform.system().lower() == "windows":
+                progress_path = ParamConstant.WINDOWS_RESULT_PATH
+            else:
+                progress_path = ParamConstant.RESULT_PATH
+            BackupApi.update_backup_preprogress(SubJobStatusEnum.RUNNING.value, BackupErrCode.BACKUP_SUCCESS, 0, progress_path, job_id)
+
+            backup_info = BackupPara(req_id, job_id, sub_job_id)
+            storage_threshold = backup_info.cap_threshold
+            vm_id = backup_info.get_backup_vmid()
+            if vm_id is None:
+                raise Exception(f"vm_id is None, please check the input param.") 
+            auth_info = backup_info.get_auth_info()
+            scp_client = SCPAPIClient(req_id, auth_info)
+
+            #compute cur storage
+            storage_id, storage_name = scp_client.get_vm_storage_id(vm_id)
+            if not storage_id:
+                raise Exception(f"vm_id {storage_id} get sotrage failed, please check the input param.") 
+            result = scp_client.is_storage_available_capacity(storage_id, storage_threshold)
+            if result is False:
+                raise Exception(f"storage_id {storage_id} get available capacity failed, please check the input param.")
+            BackupApi.update_backup_preprogress(SubJobStatusEnum.COMPLETED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, progress_path, job_id)
+        except Exception as e:
+                BackupApi.update_backup_preprogress(SubJobStatusEnum.FAILED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, progress_path, job_id)
+
 
     @exter_attack
     def backup_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -125,9 +152,44 @@ class BackupApi:
         """
         log.info(
             f'Start execute backup_prerequisite_job_progress, req_id: {req_id}, job_id: {job_id},  sub_id: {sub_id}.')
-        progress = SubJobDetails(taskId=job_id, subTaskId=sub_id, progress=Progress.PROGRESS_THIRTY,
-                                 taskStatus=SubJobStatusEnum.COMPLETED.value)
-        output_result_file(req_id, progress.dict(by_alias=True))
+        
+        if platform.system().lower() == "windows":
+            progress_path = ParamConstant.WINDOWS_RESULT_PATH
+        else:
+            progress_path = ParamConstant.RESULT_PATH
+        file_name = "BackupPreProgress" + job_id
+        progress_file = os.path.join(progress_path, file_name)
+
+        try:
+            progress_info = BackupApi.get_file_json_info(progress_file)
+        except Exception as ex:
+            log.error(f"Failed to read progress json file, job id: {job_id}. Exception info: {ex}.")
+            return False
+        log.info(f"Progress info: {progress_info}, job id: {job_id}.")
+        if progress_info is None:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=SubJobStatusEnum.INITIALIZING.value,
+                                   progress=Progress.PROGRESS_ZERO, logDetail=[], dataSize=0)
+            output_result_file(req_id, output.dict(by_alias=True))
+            return False
+
+        status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
+        storage_id = progress_info.get("storage_id", 0)
+        if status == SubJobStatusEnum.COMPLETED.value:
+            progress = Progress.PROGRESS_HUNDRED
+        else:
+            progress = Progress.PROGRESS_THIRTY
+
+        if status == SubJobStatusEnum.FAILED.value:
+            error_code = progress_info.get("error_code", BackupErrCode.BACKUP_FAILED_STORAGE)
+            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_STORAGE_ABNORMAL, logInfoParam=[storage_id],
+                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=status,
+                                   progress=progress, logDetail=[log_detail])
+        else:
+            output = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=status,
+                                   progress=progress)
+        output_result_file(req_id, output.dict(by_alias=True))
+        log.info(f"SubJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
 
     @exter_attack
     def backup_gen_sub_job(req_id, job_id, sub_job_id, std_in):
@@ -526,3 +588,11 @@ class BackupApi:
         ]
         vm_conf["hardware_option"]["disks"] = filtered_disks
         return vm_conf
+
+    def update_backup_preprogress(task_status, task_errcode, storage_id, progress_path, pid):
+        progress_dict = {}
+        progress_dict["status"] = task_status
+        progress_dict["error_code"] = task_errcode
+        progress_dict["storage_id"] = storage_id
+        file_name = "BackupPreProgress" + pid
+        exec_overwrite_file(os.path.join(progress_path, file_name), progress_dict)

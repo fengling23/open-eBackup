@@ -1124,6 +1124,29 @@ class SCPAPIClient:
             log.error(f"Failed to get storage {storage_name}: {e}")
             return None
 
+    def get_storage_info(self, storage_id):
+        """
+        get storage info with id
+        """
+        url = f"{self.base_url}/janus/20180725/storages"
+        params = {
+            "id": storage_id
+        }
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, params=params, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            storage = response.json().get("data", {}).get("data", [])
+            if not storage:
+                return None
+            return response.json().get("data", {}).get("data", [])[0]
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when get storage {storage_id}: {e}. Response: {error_details}")
+            return None
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to get storage {storage_id}: {e}")
+            return None
+
     def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, cluster_id:str):
         """
         add nfs storage.
@@ -1343,3 +1366,32 @@ class SCPAPIClient:
         except Exception as e:
             log.exception(f"Failed to get storage id by az {az_id}: {e}")
             return None
+
+    def get_vm_storage_id(self, vm_id):
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            storage_id = vm_info.get("storage_location", None)
+            storage_name = vm_info.get("storage_name", None)
+            if not storage_id:
+                return None, None
+            return storage_id, storage_name
+        except Exception as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return None, None
+
+    def is_storage_available_capacity(self, storage_id, threshold):
+        try:
+            storage_info = self.get_storage_info(storage_id)
+            if not storage_info:
+                return None
+            tot_mb = storage_info.get("total_mb", 0)
+            ava_cap_mb = storage_info.get("total_mb", 0) - storage_info.get("used_mb", 0)
+            thres_hold_mb = threshold * tot_mb / 100
+            if ava_cap_mb > thres_hold_mb:
+                return True
+            return False
+        except Exception as e:
+            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            return False
