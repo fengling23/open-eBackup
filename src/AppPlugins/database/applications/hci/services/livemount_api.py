@@ -408,15 +408,16 @@ class LivemountApi:
             vm_name = livemount_info.get_livemount_vm_name()
             vm_id = scp_client.get_vm_id(vm_name)
             if vm_id == None:
-                raise Exception(f"get vm {vm_name} failed.")
-
-            result = scp_client.power_off_vm(vm_id)
-            if result is False:
-                raise Exception(f"power off vm {vm_name} {vm_id} failed.")
-
-            result = scp_client.delete_vm(vm_id)
-            if result is False:
-                raise Exception(f"delete vm {vm_name} {vm_id} failed.")
+                log.info(f"vm {vm_name} not found, just delete nfs storage")
+            else:
+                if scp_client.get_vm_power_status(vm_id) != "stopped" and scp_client.get_vm_power_status(vm_id) != "stoping":
+                    result = scp_client.power_off_vm(vm_id)
+                    if result is False:
+                        raise Exception(f"power off vm {vm_name} {vm_id} failed.")
+                result = scp_client.delete_vm(vm_id)
+                if result is False:
+                    raise Exception(f"delete vm {vm_name} {vm_id} failed.")
+                log.info(f"delete vm {vm_name} {vm_id} success")
 
             #delete nfs storage
             copy_id = livemount_info.get_copy_id()

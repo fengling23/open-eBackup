@@ -32,7 +32,6 @@ class ScpAuthentication(BaseModel):
     endpoint: str = Field(None, description='endpoint')
     port: int = Field(0, description='port')
     id: str = Field(None, description='pid')
-    token: str = Field(None, description='token')
 
 class ActionResponse(BaseModel):
     code: int = Field(default=0, description="执行结果")

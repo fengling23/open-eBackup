@@ -94,7 +94,6 @@ class SCPAPIClient:
         self._auth_info = auth_info
         self.base_url = f"https://{self._auth_info.endpoint}:{self._auth_info.port}"
         self.verify_ssl = False
-        #self._auth_info.token = self.get_auth_token()
         self._request_headers = {"Content-Type": "application/json"}
         self._cookies = {"aCMPAuthToken": uuid.uuid4().hex}
         self.ec2_auth = EC2RequestAuth(
@@ -1047,7 +1046,7 @@ class SCPAPIClient:
  
     def del_nfs_storage(self, storage_id:str, az_id:str):
         """
-        add nfs storage.
+        del nfs storage.
         """
         url = f"{self.base_url}/janus/20180725/storages/{storage_id}"
         try:
@@ -1055,7 +1054,7 @@ class SCPAPIClient:
                 "cluster_id": az_id,
                 "is_enforced": True
             }
-            log.info(f"add new nfs storage : {payload}")
+            log.info(f"del new nfs storage : {payload}")
             response = requests.delete(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
