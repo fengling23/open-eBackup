@@ -489,6 +489,7 @@ export function filterBackupType(item, resourceType, i18n) {
         [
           DataMap.Resource_Type.virtualMachine.value,
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.APSCloudServer.value,
           DataMap.Resource_Type.APSResourceSet.value,
           DataMap.Resource_Type.APSZone.value,
@@ -1039,7 +1040,7 @@ export function filterJobType(item, resourceType) {
       ],
       item.value
     );
-  } else if (includes([DataMap.Resource_Type.cNwareVm.value], resourceType)) {
+  } else if (includes([DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value], resourceType)) {
     return includes(
       [
         DataMap.Job_type.resource_protection.value,
@@ -1292,7 +1293,6 @@ export function filterJobType(item, resourceType) {
       item.value
     );
   }
-
   return item;
 }
 
@@ -2071,7 +2071,7 @@ export function getCopyStatusFilterOptions(
   // 支持即时挂载和副本校验
   if (
     !!size(
-      intersection(childResourceType, [DataMap.Resource_Type.cNwareVm.value])
+      intersection(childResourceType, [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value])
     )
   ) {
     return filter(copyStatusOptions, item =>
