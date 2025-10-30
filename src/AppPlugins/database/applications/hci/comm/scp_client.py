@@ -450,12 +450,12 @@ class SCPAPIClient:
             log.error(f"Failed to retrieve changed disk areas for vm {vm_id}: {e}")
             return None
 
-    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list, last_checkpoint_id=0):
         """
         Backs up cbt information for the specified vm.
         """
         get_disk_list = None
-        if disk_list is None:
+        if not disk_list:
             log.info(f" disk info not provided, auto-retrieving for vm {vm_id}, snapshot {snap_id}")
             get_disk_list = self.get_disk_list(snap_id, vm_id)
             if not get_disk_list:
@@ -864,7 +864,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["storage_tag_id"] == storage_tag_id:
+                if storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size
@@ -1199,7 +1199,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["az_id"] == az_id and storage_info["status"] == "normal" and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
+                if storage_info["az_id"] == az_id and storage_info["status"] in ["normal", "ok"] and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size

@@ -1968,8 +1968,7 @@ export class ProtectService {
           let disk_info = [];
           if (!enableSelectAll && !isEmpty(disks)) {
             disk_info = disks;
-            // TODO
-            if (params.subType === DataMap.Resource_Type.cNwareVm.value) {
+            if (includes([DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value], params.subType)) {
               disk_info = map(disks, JSON.stringify);
             }
           }
