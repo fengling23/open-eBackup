@@ -20,7 +20,7 @@ class ResourcePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
-            if os.path.exists("/opt/DataBackup/debug"):
+            if os.path.exists("/opt/DataBackup/debug_resource"):
                 file_name = "{}{}".format("param", pid)
                 file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
                 json_data = read_tmp_json_file(file_path)
