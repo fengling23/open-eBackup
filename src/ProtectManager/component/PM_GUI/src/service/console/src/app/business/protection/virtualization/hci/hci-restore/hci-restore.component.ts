@@ -425,7 +425,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
             data:
               size(selection) > size(this.recoveryDiskTableData?.data)
                 ? selection.map(item => {
-                    // 勾选新增磁盘，目标磁盘名称默认与源磁盘名称相同
+                    // 勾选新增磁盘
                     if (!oldTargetDiskNames.includes(item.device_id)) {
                       return {
                         ...item,
@@ -952,27 +952,26 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   }
 
   filterDisk(value, item) {
-    // item recoveryDiskTableData.data 原始磁盘
-    // value targetDisksOptions 目标磁盘
+    // item recoveryDiskTableData.data 原始磁盘  device_id
+    // value targetDisksOptions 目标磁盘 name/label
     // 获取原始磁盘是否为系统盘
     const properties = JSON.parse(this.rowCopy.properties);
     const bios = properties.extendInfo?.vm_conf.hardware_option.bios || {};
 
     // 获取目标磁盘是否是系统盘
     const details = JSON.parse(value?.extendInfo?.details || '{}');
-
+    // 系统盘可以恢复到数据盘和系统盘
     // 数据盘不能恢复到系统盘
     if (bios.boot_disk !== item.device_id) {
       return (
-        !includes(this.cacheSelectedDisk, value.device_id) &&
+        !includes(this.cacheSelectedDisk, value.label) &&
         details.bootOrder !== '1' &&
         +value.size >= +item.size_gb * 1024 * 1024 * 1024
       );
     }
-    // 系统盘可以恢复到数据盘和系统盘
-    console.log(this.cacheSelectedDisk, 'cacheSelectedDisk')
+
     return (
-      !includes(this.cacheSelectedDisk, value.device_id) &&
+      !includes(this.cacheSelectedDisk, value.label) &&
       +value.size >= +item.size_gb * 1024 * 1024 * 1024
     );
   }
@@ -992,9 +991,34 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.getOriginalDiskName();
 
     this.cacheSelectedDisk = [];
+
     if (!isEmpty(this.recoveryDiskTableData?.data)) {
+      let index = 0;
+
+      // 清空选中
       each(this.recoveryDiskTableData?.data, item => {
         item.recoveryDisk = '';
+        item.targetDiskName = '';
+      });
+
+      // 设置新建磁盘时，默认为第一个可选的磁盘名称
+      each(this.recoveryDiskTableData?.data, item => {
+        if (item.recoveryDiskType === this.NEW_DISK) {
+          assign(item, {
+            targetDiskName: this.targetDiskNameOptions[index].label
+          });
+          index++;
+        }
+      });
+
+      // 设置已缓存新建磁盘
+      this.cacheSelectedDiskName = reject(
+        map(this.recoveryDiskTableData?.data, 'targetDiskName'),
+        item => isEmpty(item)
+      );
+
+      // 设置已有磁盘和新建磁盘的下拉数据
+      each(this.recoveryDiskTableData?.data, item => {
         assign(item, {
           diskOptions: filter(cloneDeep(this.targetDisksOptions), val => {
             return this.filterDisk(val, item);
@@ -1204,12 +1228,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     if (this.isDiskRestore) {
       return !includes([DataMap.Resource_Type.HCIVm.value], item.subType);
     }
-    return !includes(
-      [
-        DataMap.Resource_Type.HCIHost.value,
-      ],
-      item.subType
-    );
+    return !includes([DataMap.Resource_Type.HCIHost.value], item.subType);
   }
   // 获取子节点
   getIsChildren(item) {
@@ -1348,7 +1367,41 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.disableOkBtn();
   }
 
-  diskTypeChange(_, disk) {
+  diskTypeChange(type, disk) {
+    // 切换到新建磁盘
+    if (type === this.NEW_DISK) {
+      // 设置新磁盘时，默认为第一个可选的磁盘名称
+      each(this.recoveryDiskTableData?.data, item => {
+        if (!item.targetDiskName && item?.targetDiskNameOptions?.length) {
+          const backDisk = item.targetDiskNameOptions[0]?.label;
+          if (item.device_id === disk.device_id) {
+            item.targetDiskName = backDisk;
+          }
+        }
+      });
+      // 切换到已有磁盘
+    } else {
+      each(this.recoveryDiskTableData?.data, item => {
+        // 释放已选择的磁盘名称
+        if (item.device_id === disk.device_id) {
+          item.targetDiskName = '';
+        }
+      });
+    }
+
+    this.cacheSelectedDiskName = reject(
+      map(this.recoveryDiskTableData?.data, 'targetDiskName'),
+      item => isEmpty(item)
+    );
+
+    each(this.recoveryDiskTableData?.data, item => {
+      item.targetDiskNameOptions = filter(
+        cloneDeep(this.targetDiskNameOptions),
+        value => {
+          return this.filterDiskName(value, item);
+        }
+      );
+    });
     this.disableOkBtn();
   }
 
@@ -1424,11 +1477,11 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       if (item.device_id === disk.device_id) {
         return;
       }
-      item.diskOptions = filter(
-        this.targetDisksOptions,
-        value =>
+      item.diskOptions = filter(this.targetDisksOptions, value => {
+        return (
           value.label === item.recoveryDisk || this.filterDisk(value, item)
-      );
+        );
+      });
     });
     this.disableOkBtn();
   }

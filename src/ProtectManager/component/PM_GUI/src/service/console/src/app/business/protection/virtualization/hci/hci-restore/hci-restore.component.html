@@ -421,8 +421,10 @@
   </lv-select>
 </ng-template>
 
+<!-- 目标磁盘 -->
 <ng-template #targetDiskTpl let-item>
   <ng-container *ngIf="item.recoveryDiskType === NEW_DISK; else elseTemplate">
+    <!-- 新建磁盘 -->
     <lv-group [lvColumns]="['auto', '16px', '260px']" lvRowGutter="4px">
       <lv-select
         class="disk-domain-select"
@@ -460,6 +462,7 @@
     </lv-group>
   </ng-container>
   <ng-template #elseTemplate>
+    <!-- 已有磁盘 -->
     <lv-select
       class="type-select"
       [lvOptions]="item.diskOptions"

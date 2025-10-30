@@ -348,11 +348,11 @@ export class RegisterVmComponent implements OnInit {
         updateOn: 'change'
       }),
       ak: new FormControl('', {
-        validators: [this.baseUtilService.VALID.maxLength(64)],
+        validators: [this.baseUtilService.VALID.maxLength(32)],
         updateOn: 'change'
       }),
       sk: new FormControl('', {
-        validators: [this.baseUtilService.VALID.maxLength(64)],
+        validators: [this.baseUtilService.VALID.maxLength(32)],
         updateOn: 'change'
       }),
       cert: new FormControl(defaultCert),
