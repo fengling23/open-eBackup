@@ -205,17 +205,15 @@ export class SelectDiskComponent implements OnInit {
     each(this.disksInfo, item => {
       each(item?.selection, v => {
         const disk = pick(v, ['uuid', 'name']);
-        disks.push(
-          JSON.stringify({
-            ...disk,
-            uuid: includes(
-              [DataMap.Resource_Type.HCIVm.value],
-              this.resourceSubType
-            )
-              ? disk.name
-              : disk.uuid
-          })
-        );
+        disks.push({
+          ...disk,
+          uuid: includes(
+            [DataMap.Resource_Type.HCIVm.value],
+            this.resourceSubType
+          )
+            ? disk.name
+            : disk.uuid
+        });
       });
     });
     return disks;
