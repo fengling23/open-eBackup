@@ -920,7 +920,6 @@ class SCPAPIClient:
             log.error(f"failed to get instant status vm {vm_id}: {e}")
             return None
 
-
     def update_vm_disk(self, vm_id, disks:list):
         """
         add vm disk.

@@ -290,6 +290,7 @@ class BackupApi:
                     change_id = 0
                     backup_info.change_full_backup()
                     backup_decr = "full-backup"
+                    log.info(f"last backup content is diff from cur backup content, for vm {vm_id}, change to full-backup.")
                 else:
                     backup_decr = "incr-backup"
                     change_id = BackupApi.get_file_json_info(copy_info_path).get("checkpoint_id", None)
@@ -304,11 +305,11 @@ class BackupApi:
                     raise Exception(f"failed to open cbt for vm {vm_id}.")
                 change_id = 0
                 backup_decr = "full-backup"
-                log.info(f"last cbt is disable, for vm {vm_id}, trans to full-backup.")
+                log.info(f"last cbt is disable, for vm {vm_id}, change to full-backup.")
             if is_reset is True:
                 change_id = 0
                 backup_decr = "full-backup"
-                log.info(f"cbt reset for vm {vm_id}, trans to full-backup.")
+                log.info(f"cbt reset for vm {vm_id}, change to full-backup.")
             log.info(f"cbt enable successfully for vm {vm_id}, cbt status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
@@ -334,10 +335,9 @@ class BackupApi:
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
                         if change_id != 0:
-                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            log.info(f"retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
                             change_id = 0
                             increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
-                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
                             if increase_cbt_dict is None:
                                 raise Exception(f"change to full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
                         else:
