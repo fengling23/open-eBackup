@@ -426,6 +426,13 @@ class RestoreApi:
             if target_vm_id is None:
                 raise Exception(f"vm id is None, please check the input param.")
 
+            cur_vm_info = scp_client.list_vm_info(target_vm_id)
+            vm_status = cur_vm_info.get("status", None)
+            abandon_list = ["lost", "clone", "backup", "recovery", "run_backup", "deleting", "snapshotting", "creating", 
+                            "migrate", "deriving","tpl_updating", "tpl_moving", "tpl_syncing", "paused_io_error", "overdue"]
+            if vm_status is None or vm_status in abandon_list:
+                raise Exception(f"vm:{target_vm_id} status {vm_status}, not support restore disk.")
+
             copy_vm_id = Restore_info.get_copy_vm_id()
             if copy_vm_id is None:
                 raise Exception(f"vm id is None, please check the input param.")

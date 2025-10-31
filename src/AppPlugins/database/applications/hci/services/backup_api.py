@@ -329,8 +329,10 @@ class BackupApi:
             copy_info_path = os.path.join(backup_info.meta_path, f"copy_info_{vm_id}")
             cur_vm_info = scp_client.list_vm_info(vm_id)
             vm_status = cur_vm_info.get("status", None)
-            if vm_status is None or vm_status == "paused_io_error":
-                raise Exception(f"vm:{vm_id} status paused_io_error, not support backup.")
+            abandon_list = ["lost", "clone", "backup", "recovery", "run_backup", "deleting", "snapshotting", "creating", 
+                            "migrate", "deriving","tpl_updating", "tpl_moving", "tpl_syncing", "paused_io_error", "overdue"]
+            if vm_status is None or vm_status in abandon_list:
+                raise Exception(f"vm:{vm_id} status {vm_status}, not support backup.")
 
             backup_decr = "None"
             if backup_info.is_full_backup():
