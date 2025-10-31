@@ -379,6 +379,16 @@ class BackupApi:
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
 
+            if change_id == 0:
+                if os.path.exists(copy_info_path):
+                    copy_info_last = BackupApi.get_file_json_info(copy_info_path)
+                    last_disk_ids = copy_info_last.get("disks_id", [])
+                    for disk_id in last_disk_ids:
+                        last_backup_copy_path = os.path.join(backup_info.data_path, f"{disk_id}.raw")
+                        if os.path.exists(last_backup_copy_path):
+                            os.remove(last_backup_copy_path)
+                            log.info(f"backup type is full-backup, remove disk {disk_id} copy before")
+
             # create snapshot
             with SnapshotContext(scp_client, vm_id) as snap_id:
                 if BackupApi.turbo_mode_status(scp_client, vm_id, snap_id) is True:
@@ -466,7 +476,7 @@ class BackupApi:
                         if change_id == 0:
                             if os.path.exists(backup_copy_path):
                                 os.remove(backup_copy_path)
-                                log.info(f"change to full-backup, remove copy before")
+                                log.info(f"change to full-backup, remove disk {disk_id} copy before ")
                             with open(backup_copy_path, "wb") as f:
                                 f.truncate(size_byte)
                         copy_info['cbt_file'][disk_id] = changed_areas_path
