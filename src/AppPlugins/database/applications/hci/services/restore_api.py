@@ -420,6 +420,7 @@ class RestoreApi:
         add_disk_result = False
         add_disk_num = 0
         old_disk_list = None
+        task_failed_err = RestoreErrCode.RESTORE_FAILED
         RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
         try:
             target_vm_id = Restore_info.get_target_vm_id()
@@ -431,6 +432,7 @@ class RestoreApi:
             abandon_list = ["lost", "clone", "backup", "recovery", "run_backup", "deleting", "snapshotting", "creating", 
                             "migrate", "deriving","tpl_updating", "tpl_moving", "tpl_syncing", "paused_io_error", "overdue"]
             if vm_status is None or vm_status in abandon_list:
+                task_failed_err = RestoreErrCode.RESTORE_VM_STATUS_ERR
                 raise Exception(f"vm:{target_vm_id} status {vm_status}, not support restore disk.")
 
             copy_vm_id = Restore_info.get_copy_vm_id()
@@ -484,7 +486,7 @@ class RestoreApi:
             # restore to old disk list
             if add_disk_num != 0:
                 scp_client.update_vm_disk(target_vm_id, old_disk_list) 
-            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, task_failed_err, Restore_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 
     def restore_vm(req_id, job_id, sub_job_id, Restore_info:RestorePara):
