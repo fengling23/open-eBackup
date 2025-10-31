@@ -265,6 +265,8 @@ class ReportDBLabel:
     SUB_JOB_RUNNING = "fc_plugin_excute_subjob_label"
     # 备份任务相关存储池异常
     BACKUP_STORAGE_ABNORMAL = "virtual_plugin_cnware_storage_status_unnormal_label"
+    # 存储池使用超过阈值
+    BACKUP_STORAGE_EXCEED_LIMIT = "virtual_plugin_cnware_storage_usage_limit_label"
 
 
 class EnumPathType(int, Enum):

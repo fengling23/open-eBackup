@@ -139,8 +139,7 @@ class RestoreApi:
             sub_job_array.append(sub_job)
             log.info(f"Sub_job arrary!:{sub_job_array}")
             output_result_file(req_id, sub_job_array)
-            output_result_file(job_id, sub_job_array)
-            log.info(f"execute restore_gen_sub_job interface success")
+            log.info(f"execute restore gen sub job interface success")
         except Exception as e:
             log.info(f"failed restore gen sub job {str(e)}")
         finally:

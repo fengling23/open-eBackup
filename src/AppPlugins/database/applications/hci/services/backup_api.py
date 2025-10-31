@@ -118,10 +118,10 @@ class BackupApi:
                 progress_path = ParamConstant.WINDOWS_RESULT_PATH
             else:
                 progress_path = ParamConstant.RESULT_PATH
-            BackupApi.update_backup_preprogress(SubJobStatusEnum.RUNNING.value, BackupErrCode.BACKUP_SUCCESS, 0, progress_path, job_id)
-
             backup_info = BackupPara(req_id, job_id, sub_job_id)
             storage_threshold = backup_info.cap_threshold
+            BackupApi.update_backup_preprogress(SubJobStatusEnum.RUNNING.value, BackupErrCode.BACKUP_SUCCESS, 0, storage_threshold, progress_path, job_id)
+
             vm_id = backup_info.get_backup_vmid()
             if vm_id is None:
                 raise Exception(f"vm_id is None, please check the input param.") 
@@ -135,9 +135,9 @@ class BackupApi:
             result = scp_client.is_storage_available_capacity(storage_id, storage_threshold)
             if result is False:
                 raise Exception(f"storage_id {storage_id} get available capacity failed, please check the input param.")
-            BackupApi.update_backup_preprogress(SubJobStatusEnum.COMPLETED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, progress_path, job_id)
+            BackupApi.update_backup_preprogress(SubJobStatusEnum.COMPLETED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, storage_threshold, progress_path, job_id)
         except Exception as e:
-                BackupApi.update_backup_preprogress(SubJobStatusEnum.FAILED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, progress_path, job_id)
+                BackupApi.update_backup_preprogress(SubJobStatusEnum.FAILED.value, BackupErrCode.BACKUP_SUCCESS, storage_name, storage_threshold, progress_path, job_id)
 
 
     @exter_attack
@@ -174,6 +174,7 @@ class BackupApi:
 
         status = progress_info.get("status", SubJobStatusEnum.RUNNING.value)
         storage_id = progress_info.get("storage_id", 0)
+        storage_threshold = progress_info.get("storage_threshold", 0)
         if status == SubJobStatusEnum.COMPLETED.value:
             progress = Progress.PROGRESS_HUNDRED
         else:
@@ -183,11 +184,16 @@ class BackupApi:
             error_code = progress_info.get("error_code", BackupErrCode.BACKUP_FAILED_STORAGE)
             log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_STORAGE_ABNORMAL, logInfoParam=[storage_id],
                                    logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+            log_detail_threshold = LogDetail(logInfo=ReportDBLabel.BACKUP_STORAGE_EXCEED_LIMIT, logInfoParam=[storage_id, str(storage_threshold)],
+                                   logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
             output = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=status,
-                                   progress=progress, logDetail=[log_detail])
+                                   progress=progress, logDetail=[log_detail_threshold, log_detail])
+            os.remove(progress_file)
         else:
             output = SubJobDetails(taskId=job_id, subTaskId=sub_id, taskStatus=status,
                                    progress=progress)
+            if status == SubJobStatusEnum.COMPLETED.value:
+                os.remove(progress_file)
         output_result_file(req_id, output.dict(by_alias=True))
         log.info(f"SubJobDetails: {output.dict(by_alias=True)}, job id: {job_id}.")
 
@@ -601,10 +607,11 @@ class BackupApi:
         vm_conf["hardware_option"]["disks"] = filtered_disks
         return vm_conf
 
-    def update_backup_preprogress(task_status, task_errcode, storage_id, progress_path, pid):
+    def update_backup_preprogress(task_status, task_errcode, storage_id, storage_threshold, progress_path, pid):
         progress_dict = {}
         progress_dict["status"] = task_status
         progress_dict["error_code"] = task_errcode
         progress_dict["storage_id"] = storage_id
+        progress_dict["storage_threshold"] = storage_threshold
         file_name = "BackupPreProgress" + pid
         exec_overwrite_file(os.path.join(progress_path, file_name), progress_dict)
