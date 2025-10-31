@@ -434,6 +434,10 @@ class RestoreApi:
                 task_failed_err = RestoreErrCode.RESTORE_VM_STATUS_ERR
                 raise Exception(f"vm:{target_vm_id} status {vm_status}, not support restore disk.")
 
+            result = scp_client.get_instant_vm(target_vm_id)
+            if result != "1":
+                raise Exception(f"vm:{target_vm_id} is instant vm, not support restore disk.")
+
             copy_vm_id = Restore_info.get_copy_vm_id()
             if copy_vm_id is None:
                 raise Exception(f"vm id is None, please check the input param.")

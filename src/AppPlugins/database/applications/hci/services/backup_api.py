@@ -340,6 +340,10 @@ class BackupApi:
             if vm_status is None or vm_status in abandon_list:
                 raise Exception(f"vm:{vm_id} status {vm_status}, not support backup.")
 
+            result = scp_client.get_instant_vm(vm_id)
+            if result != "1":
+                raise Exception(f"vm:{vm_id} is instant vm, not support backup.")
+
             backup_decr = "None"
             if backup_info.is_full_backup():
                 change_id = 0
