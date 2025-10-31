@@ -126,7 +126,7 @@ export class FilterPipe implements PipeTransform {
     );
   }
 }
-
+// 数据利用-虚拟化-副本
 @Component({
   selector: 'aui-copy-list',
   templateUrl: './copy-list.component.html',
@@ -2637,7 +2637,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
               DataMap.Resource_Type.fusionOne.value,
               DataMap.Resource_Type.hyperVVm.value,
               DataMap.Resource_Type.cNwareVm.value,
-              DataMap.Resource_Type.HCIVm.value,
+              DataMap.Resource_Type.HCIVm.value
             ],
             data.resource_sub_type
           ) &&
@@ -2763,7 +2763,10 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           !(
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ) &&
               data.status === DataMap.copydata_validStatus.invalid.value)
@@ -2838,7 +2841,10 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           this.appUtilsService.isDistributed ||
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             )) ||
           (includes(
@@ -2901,7 +2907,10 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           this.restoreService.restore({
             childResType: data.resource_sub_type,
             isMessageBox: includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ),
             copyData: data,
@@ -3014,7 +3023,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
                 DataMap.Resource_Type.volume.value,
                 DataMap.Resource_Type.tdsqlInstance.value,
                 DataMap.Resource_Type.cNwareVm.value,
-                DataMap.Resource_Type.HCIVm.value,
+                DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
             )) ||
@@ -3248,7 +3257,8 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             data.generated_by ===
               DataMap.CopyData_generatedType.download.value) ||
           data.generated_by ===
-            DataMap.CopyData_generatedType.tapeArchival.value,
+            DataMap.CopyData_generatedType.tapeArchival.value ||
+          [DataMap.Resource_Type.HCIVm.value].includes(data.resource_sub_type),
         onClick: () => {
           this.modifyRetentionPolicy(data);
         }

@@ -2216,7 +2216,7 @@ export function isHideWorm(data, i18n) {
       ],
       data.generated_by
     ) ||
-    includes([DataMap.Resource_Type.commonShare.value], data.resource_sub_type)
+    includes([DataMap.Resource_Type.commonShare.value, DataMap.Resource_Type.HCIVm.value], data.resource_sub_type)
   );
 }
 
