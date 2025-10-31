@@ -341,7 +341,7 @@ class BackupApi:
                 raise Exception(f"vm:{vm_id} status {vm_status}, not support backup.")
 
             result = scp_client.get_instant_vm(vm_id)
-            if result != "1":
+            if result == "1":
                 raise Exception(f"vm:{vm_id} is instant vm, not support backup.")
 
             backup_decr = "None"
