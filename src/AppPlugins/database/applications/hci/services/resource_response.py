@@ -62,6 +62,7 @@ class ListResRespApi:
             if cluster_type != "hci":
                 continue
 
+            encrypt_status = vm_dict.get("encrypted", 0)
             ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
@@ -88,7 +89,8 @@ class ListResRespApi:
                 "diskList":vm_dict.get("disks", []),
                 "status":str(status),
                 "tags": tag_list,
-                "description":description
+                "description":description,
+                "encrypted": encrypt_status
             }
             result_object = {
                                 "extendInfo":{
