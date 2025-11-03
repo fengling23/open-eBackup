@@ -1029,6 +1029,22 @@ class SCPAPIClient:
             log.error(f"failed to get instant status vm {vm_id}: {e}")
             return None
 
+    def get_vm_encrypted(self, vm_id):
+        """
+        query vm instant status.
+        """
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            encrypt_status = vm_info.get("encrypted", 0)
+            if encrypt_status == 0:
+                return False
+            return True
+        except Exception as e:
+            log.error(f"failed to get encrypted status vm {vm_id}: {e}")
+            return None
+
     def update_vm_disk(self, vm_id, disks:list):
         """
         add vm disk.

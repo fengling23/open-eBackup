@@ -344,6 +344,10 @@ class BackupApi:
             if result == "1":
                 raise Exception(f"vm:{vm_id} is instant vm, not support backup.")
 
+            encrypt_status = scp_client.get_vm_encrypted(vm_id)
+            if encrypt_status is None:
+                raise Exception(f"vm:{vm_id} encrypted status get failed, not support backup.")
+
             backup_decr = "None"
             if backup_info.is_full_backup():
                 change_id = 0
@@ -384,7 +388,7 @@ class BackupApi:
                 change_id = 0
                 backup_decr = "full-backup"
                 log.info(f"cbt reset for vm {vm_id}, change to full-backup.")
-            log.info(f"cbt enable successfully for vm {vm_id}, cbt status: {cbt_status} cbt reset {is_reset}.")
+            log.info(f"cbt enable successfully for vm {vm_id}, cbt last status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
@@ -449,6 +453,7 @@ class BackupApi:
 
                     # generate backup resource info
                     copy_info["vm_id"] = vm_id
+                    copy_info["encrypt_status"] = encrypt_status
                     copy_info["snap_id"] = snap_id
                     copy_info["changed_areas"] = increase_cbt_dict
                     copy_info["backup_time"] = scp_client.get_snapshot_time(vm_id, snap_id)
@@ -460,6 +465,7 @@ class BackupApi:
                         copy_info["vm_conf"] = BackupApi.generate_new_disk_vmconf(vm_original_conf, disk_size_list)
                     else:
                         copy_info["vm_conf"] = vm_original_conf
+                    copy_info["az_id"]  = scp_client.get_storage_az(copy_info["vm_conf"]["datastore_id"])
                     copy_info['disk_num'] = len(increase_cbt_dict)
                     copy_info['disks_id'] = list(increase_cbt_dict.keys())
                     copy_info['cbt_file'] = {}
@@ -510,7 +516,7 @@ class BackupApi:
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.exception(f"Error details: {ex}")
-            BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_FAILED, backup_info.cache_path)
+            BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 
     @exter_attack

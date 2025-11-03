@@ -327,6 +327,9 @@ class RestoreApi:
             # get backup meta file
             copy_info = Restore_info.get_copy_info_files()
             log.info(f"copy info: {copy_info}")
+            copy_info_content = RestoreApi.get_file_json_info(copy_info)
+            if copy_info_content.get("encrypt_status", False) is True:
+                raise Exception(f"copy of vm {copy_vm_id} not support recover to new vm and new cluster.")
 
             create_param = {}
             if Restore_info.is_recover_original_location() is True:
@@ -405,7 +408,7 @@ class RestoreApi:
             log.exception(f"Error details: {ex}")
             if new_vm_id:
                 scp_client.delete_vm(new_vm_id)
-            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, 0, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, 0, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
             restore_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             if storage_id:
@@ -425,6 +428,21 @@ class RestoreApi:
             target_vm_id = Restore_info.get_target_vm_id()
             if target_vm_id is None:
                 raise Exception(f"vm id is None, please check the input param.")
+
+            target_storage_id, _ = scp_client.get_vm_storage_id(target_vm_id)
+            if not target_storage_id:
+                raise Exception(f"storage info of vm {target_vm_id} is None, please check the input param.")
+
+            target_az_id = scp_client.get_storage_az(target_storage_id)
+            if not target_az_id:
+                raise Exception(f"az info of vm {target_vm_id} data storage {target_storage_id} is None, please check the input param.")
+
+            copy_info = Restore_info.get_copy_info_files()
+            copy_info_content = RestoreApi.get_file_json_info(copy_info)
+            if copy_info_content.get("encrypt_status", False) is True:
+                if target_vm_id != copy_info_content.get("vm_id", 0) or copy_info_content.get("az_id", 0) != target_az_id:
+                    log.error(f"copy vm{copy_info_content.get('vm_id', 0)}, target vm {target_vm_id}, copy az {copy_info_content.get('az_id', 0)}, target az {target_az_id}")
+                    raise Exception(f"copy of vm {target_vm_id} not support recover to new vm and new cluster.")
 
             cur_vm_info = scp_client.list_vm_info(target_vm_id)
             vm_status = cur_vm_info.get("status", None)
@@ -461,7 +479,7 @@ class RestoreApi:
                 raise Exception(f"update vm {target_vm_id} disk conf failed. diks info : {restore_volume_list}") 
 
             #get backup meta file
-            copy_info = Restore_info.get_copy_info_files()
+            
             with BackupResourceContext(scp_client, target_vm_id, 'RESTORE'):
                 for restore_volume in restore_volume_list:
                     source_disk_id = restore_volume["sourceDisk"]
@@ -496,6 +514,7 @@ class RestoreApi:
         auth_info = Restore_info.get_auth_info()
         scp_client = SCPAPIClient(req_id, auth_info)
         restore_size = 0
+        new_vm_id = None
         RestoreApi.update_restore_progress(SubJobStatusEnum.RUNNING.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
         try:
             new_vm_name = Restore_info.get_new_vm_name()
@@ -514,6 +533,9 @@ class RestoreApi:
             copy_info = Restore_info.get_copy_info_files()
             full_cbt_list = Restore_info.get_full_cbt_files()
             log.info(f"copy info: {copy_info}, full cbt: {full_cbt_list}.")
+            copy_info_content = RestoreApi.get_file_json_info(copy_info)
+            if copy_info_content.get("encrypt_status", False) is True:
+                raise Exception(f"copy of vm {copy_vm_id} not support recover to new vm and new cluster.")
 
             create_param = {}
             if Restore_info.is_recover_original_location() is True:
@@ -521,7 +543,6 @@ class RestoreApi:
             else:
                 new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
                 create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
-                #raise Exception(f"current version is not support to recover to new location.")
             log.info(f"recover with vm config : {create_param}.")
 
             new_vm_id = scp_client.create_vm_with_config(create_param)
@@ -553,7 +574,7 @@ class RestoreApi:
             log.exception(f"Error details: {ex}")
             if new_vm_id is not None:
                 scp_client.delete_vm(new_vm_id)
-            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_FAILED, Restore_info.cache_path)
+            RestoreApi.update_restore_progress(SubJobStatusEnum.FAILED.value, restore_size, RestoreErrCode.RESTORE_SUCCESS, Restore_info.cache_path)
             return ExecuteResultEnum.INTERNAL_ERROR
 
     @exter_attack

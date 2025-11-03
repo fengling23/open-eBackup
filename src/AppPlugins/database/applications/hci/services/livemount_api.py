@@ -309,6 +309,9 @@ class LivemountApi:
             # get backup meta file
             copy_info = Livemount_info.get_copy_info_files()
             log.info(f"copy info: {copy_info}")
+            copy_info_content = LivemountApi.get_file_json_info(copy_info)
+            if copy_info_content.get("encrypt_status", False) is True:
+                raise Exception(f"copy of vm {copy_vm_id} not support livemount to new vm and new cluster.")
 
             create_param = {}
             if Livemount_info.is_recover_original_location() is True:
@@ -374,7 +377,7 @@ class LivemountApi:
             log.exception(f"Error details: {ex}")
             if new_vm_id:
                 scp_client.delete_vm(new_vm_id)
-            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, Livemount_info.cache_path)
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, Livemount_info.cache_path)
             livemount_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             return livemount_result
@@ -441,7 +444,7 @@ class LivemountApi:
             livemount_result =  ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.exception(f"Error details: {ex}")
-            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_FAILED, livemount_info.cache_path)
+            LivemountApi.update_livemount_progress(SubJobStatusEnum.FAILED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             livemount_result = ExecuteResultEnum.INTERNAL_ERROR
         finally:
             return livemount_result
