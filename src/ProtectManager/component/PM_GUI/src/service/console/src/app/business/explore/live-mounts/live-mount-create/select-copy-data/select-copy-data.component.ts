@@ -55,6 +55,7 @@ import {
   providers: [DatePipe]
 })
 export class SelectCopyDataComponent implements OnInit {
+  dataMap = DataMap;
   policyName;
   copyLocation;
   copyName;

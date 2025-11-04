@@ -2353,7 +2353,10 @@ export class CopyDataListComponent
           !(
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ) &&
               data.status === DataMap.copydata_validStatus.invalid.value)
@@ -2428,7 +2431,10 @@ export class CopyDataListComponent
           this.appUtilsService.isDistributed ||
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             )) ||
           (includes(
@@ -2491,7 +2497,10 @@ export class CopyDataListComponent
           this.restoreService.restore({
             childResType: data.resource_sub_type,
             isMessageBox: includes(
-              [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ),
             copyData: data,
@@ -2837,7 +2846,8 @@ export class CopyDataListComponent
             DataMap.CopyData_generatedType.download.value ===
               data.generated_by) ||
           data.generated_by ===
-            DataMap.CopyData_generatedType.tapeArchival.value,
+            DataMap.CopyData_generatedType.tapeArchival.value ||
+          [DataMap.Resource_Type.HCIVm.value].includes(this.resType),
         onClick: () => this.modifyRetention(data)
       },
       {
