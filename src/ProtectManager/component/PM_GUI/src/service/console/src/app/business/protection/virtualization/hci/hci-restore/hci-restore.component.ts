@@ -17,7 +17,13 @@ import {
   TemplateRef,
   ViewChild
 } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ValidatorFn,
+  AbstractControl
+} from '@angular/forms';
 import { MessageService, OptionItem, DatatableComponent } from '@iux/live';
 import {
   AppService,
@@ -166,6 +172,12 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     ...this.baseUtilService.requiredErrorTip,
     invalidName: this.i18n.get('common_bongding_port_name_tips_label'),
     invalidMaxLength: this.i18n.get('common_valid_maxlength_label', [128])
+  };
+  targetServerErrorTip = {
+    ...this.baseUtilService.requiredErrorTip,
+    osTypeErrorTip: this.i18n.get(
+      'protection_hci_restore_ostype_help_label'
+    )
   };
   networkHelpLabel = this.i18n.get(
     'protection_cnware_restore_network_help_label',
@@ -592,6 +604,32 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.disableOkBtn();
   }
 
+  // 磁盘恢复时，新位置的目标虚拟机的操作系统不能与原位置的目标虚拟机的操作系统不同
+  validTargetServer(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      // 获取副本中property中原位置的操作系统类型（内核名称 'linux' | 'windows'）
+      const originOsType = this.properties?.extendInfo?.vm_conf.os_option?.kernel_name
+        ?.toLowerCase()
+        .charAt(0);
+
+      const targetServer = this.formGroup.value.targetServer;
+
+      if (targetServer.length) {
+        // 获取目标虚拟机的操作系统类型 'l2664'
+        const firstServer = first(targetServer);
+
+        const details = JSON.parse(
+          (firstServer as any)?.extendInfo?.details || '{}'
+        );
+        const targetOsType = details?.osType?.toLowerCase().charAt(0);
+        if (originOsType !== targetOsType) {
+          return { osTypeErrorTip: { value: control.value } };
+        }
+      }
+      return null;
+    };
+  }
+
   listenForm() {
     this.formGroup.get('restoreTo').valueChanges.subscribe(res => {
       if (this.isDiskRestore) {
@@ -613,10 +651,19 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           .setValidators([this.baseUtilService.VALID.required()]);
 
         if (this.isDiskRestore) {
+          this.formGroup
+            .get('targetServer')
+            .setValidators([
+              this.baseUtilService.VALID.required(),
+              this.validTargetServer()
+            ]);
           defer(() =>
             this.getNewTargetDisk(first(this.formGroup.value.targetServer))
           );
         } else {
+          this.formGroup
+            .get('targetServer')
+            .setValidators([this.baseUtilService.VALID.required()]);
           defer(() =>
             this.getPortGroupOptions(first(this.formGroup.value.targetServer))
           );
