@@ -410,7 +410,7 @@ class LivemountApi:
             vm_name = livemount_info.get_livemount_vm_name()
             vm_id = scp_client.get_vm_id(vm_name)
             if vm_id == None:
-                log.info(f"vm {vm_name} not found, just delete nfs storage")
+                log.info(f"vm {vm_name} not found, no need delete vm")
             else:
                 if scp_client.get_vm_power_status(vm_id) != "stopped" and scp_client.get_vm_power_status(vm_id) != "stoping":
                     result = scp_client.power_off_vm(vm_id)
@@ -434,12 +434,12 @@ class LivemountApi:
                 raise Exception(f" {az_id} trans to cluster id is error, check param.")
 
             storage_id = scp_client.get_storage_id(nfs_name)
-            if not storage_id:
-                raise Exception(f" {nfs_name} trans to storage id is error, check param.")
-
-            result = scp_client.del_nfs_storage(storage_id, cluster_id)
-            if result is False:
-                raise Exception(f"delete nfs {nfs_name} {storage_id} in cluster {cluster_id} failed.")
+            if storage_id:
+                result = scp_client.del_nfs_storage(storage_id, cluster_id)
+                if result is False:
+                    raise Exception(f"delete nfs {nfs_name} {storage_id} in cluster {cluster_id} failed.")
+            else:
+                log.info(f"storage nfs_name not found, no need del storage")
             LivemountApi.update_livemount_progress(SubJobStatusEnum.COMPLETED.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             livemount_result =  ExecuteResultEnum.SUCCESS
         except Exception as ex:

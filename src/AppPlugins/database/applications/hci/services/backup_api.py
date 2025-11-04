@@ -605,7 +605,7 @@ class BackupApi:
                                                  taskStatus=SubJobStatusEnum.ABORTED.value))
         log.info(f"Succeed to abort backup job, job id: {job_id}.")
         return True
-    
+
     def generate_new_disk_vmconf(vm_original_conf, backup_disk_list):
         vm_conf = copy.deepcopy(vm_original_conf)
         disk_conf_list = vm_conf.get("hardware_option", {}).get("disks", [])
