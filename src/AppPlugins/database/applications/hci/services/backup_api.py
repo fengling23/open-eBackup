@@ -4,6 +4,7 @@ import os
 import json
 import pathlib
 import psutil
+import copy
 from collections import Counter
 from pydantic import BaseModel, Field
 from requests.exceptions import HTTPError
@@ -13,7 +14,7 @@ from common.exception.common_exception import ErrCodeException
 
 from common.const import ParamConstant, DBLogLevel, ExecuteResultEnum, SubJobStatusEnum, ReportDBLabel
 from common.util.exec_utils import exec_overwrite_file
-from common.common import exter_attack
+from common.common import exter_attack, read_tmp_json_file
 from common.common import output_result_file, report_job_details, output_execution_result
 from common.common_models import ActionResult, SubJobDetails, LogDetail
 from hci.comm.scp_client import SCPAPIClient
@@ -110,9 +111,7 @@ class BackupApi:
 
     @exter_attack
     def backup_prerequisite(req_id, job_id, sub_job_id, std_in):
-        log.info(f'step 4: execute backup prepare, jod id: {job_id}.')
-        response = ActionResponse()
-        output_result_file(req_id, response.dict(by_alias=True))
+        log.info(f'step 4: execute backup prepare completed, jod id: {job_id}.')
 
     @exter_attack
     def backup_prerequisite_progress(req_id, job_id, sub_id, std_in):
@@ -277,7 +276,7 @@ class BackupApi:
                 backup_decr = "full-backup"
             elif backup_info.is_incr_backup():
                 cur_disk_ids = []
-                if backup_info.is_all_disk == "False":
+                if backup_info.is_all_disk() == "False":
                     cur_disk_ids = backup_info.get_disk_list()
                 else:
                     cur_disk_list = cur_vm_info.get("disks", [])
@@ -298,20 +297,19 @@ class BackupApi:
                         raise Exception(f"get vm:{vm_id} pre-snapshot change id failed.")
             log.info(f"backup type : {backup_decr}, checkpoint id :{change_id}")
 
-            disk_size_list = None
-            if backup_info.is_all_disk == "False":
-                disk_list = backup_info.get_disk_list()
-                for disk_id in disk_list:
-                    disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
-                    disk_size_list.append((disk_id, disk_size))
-
             # enable cbt, cbt unavailable need reset or cbt disable unexpectly in incr-backup, then change to full-backup
             cbt_status, is_reset = scp_client.query_cbt_status(vm_id)
-            if cbt_status is False or is_reset is True:
+            if cbt_status is False:
                 if scp_client.update_cbt(vm_id, "enable") is False:
                     raise Exception(f"failed to open cbt for vm {vm_id}.")
                 change_id = 0
-            log.info(f"cbt enable successfully for vm {vm_id}, cbt old status: {cbt_status} cbt reset {is_reset}.")
+                backup_decr = "full-backup"
+                log.info(f"last cbt is disable, for vm {vm_id}, trans to full-backup.")
+            if is_reset is True:
+                change_id = 0
+                backup_decr = "full-backup"
+                log.info(f"cbt reset for vm {vm_id}, trans to full-backup.")
+            log.info(f"cbt enable successfully for vm {vm_id}, cbt status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
@@ -321,11 +319,31 @@ class BackupApi:
                 if BackupApi.turbo_mode_status(scp_client, vm_id, snap_id) is True:
                     raise Exception(f"the vm: {vm_id} not support backup, because of enable turbo(spdk) mode.")
                 with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
+
+                    # get disk size list
+                    disk_size_list = []
+                    if backup_info.is_all_disk() == "False":
+                        disk_list = backup_info.get_disk_list()
+                        if not disk_list:
+                            raise Exception(f"disk backup not get disk list.")
+                        for disk_id in disk_list:
+                            disk_size = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id)
+                            disk_size_list.append((disk_id, disk_size))
+
                     # get changed areas for vm
                     increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
                     if increase_cbt_dict is None:
-                        raise Exception(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}")
+                        if change_id != 0:
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            change_id = 0
+                            increase_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, change_id)
+                            log.error(f"failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}, last change id {change_id}, change to full-backup")
+                            if increase_cbt_dict is None:
+                                raise Exception(f"change to full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
+                        else:
+                            raise Exception(f"full-backup, failed to retrieve changed areas for vm {vm_id}, snapshot {snap_id}")
                     log.info(f"cbt success get for vm {vm_id} with snapshot {snap_id} checkpoint {change_id}")
+
                     # save full cbt for restore vm
                     full_cbt_dict = scp_client.get_snapshot_cbt(snap_id, vm_id, disk_size_list, 0)
                     if full_cbt_dict is None:
@@ -353,7 +371,11 @@ class BackupApi:
                     copy_info["boot_disk"] = scp_client.get_snapshot_bootdisk(vm_id, snap_id)
                     copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
                     copy_info["request_id"] = req_id
-                    copy_info["vm_conf"] = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+                    vm_original_conf = scp_client.get_snapshot_vmconf(vm_id, snap_id)
+                    if backup_info.is_all_disk() == "False":
+                        copy_info["vm_conf"] = BackupApi.generate_new_disk_vmconf(vm_original_conf, disk_size_list)
+                    else:
+                        copy_info["vm_conf"] = vm_original_conf
                     copy_info['disk_num'] = len(increase_cbt_dict)
                     copy_info['disks_id'] = list(increase_cbt_dict.keys())
                     copy_info['cbt_file'] = {}
@@ -366,7 +388,7 @@ class BackupApi:
                     # according to backup resource，generate cbt csv & raw disk copy path
                     for disk_id, vm_changed_areas in copy_info['changed_areas'].items():
                         changed_areas_path = os.path.join(backup_info.cache_path, f"{vm_id}_{disk_id}.csv")
-                        backup_copy_path = os.path.join(backup_info.data_path, f"{vm_id}_{disk_id}.raw")
+                        backup_copy_path = os.path.join(backup_info.data_path, f"{disk_id}.raw")
                         if os.path.exists(changed_areas_path):
                             os.remove(changed_areas_path)
                         cur_disk_data_size = 0
@@ -377,11 +399,12 @@ class BackupApi:
                                 writer.writerow(item)
                                 cur_disk_data_size += int(item['length'])
                         size_byte = scp_client.get_vm_disk_size(vm_id, snap_id, disk_id) * 1024 * 1024 * 1024
-                        if change_id == 0 and os.access(backup_copy_path, os.F_OK):
-                            os.remove(backup_copy_path)
+                        if change_id == 0:
+                            if os.path.exists(backup_copy_path):
+                                os.remove(backup_copy_path)
+                                log.info(f"change to full-backup, remove copy before")
                             with open(backup_copy_path, "wb") as f:
                                 f.truncate(size_byte)
-                            log.info(f"change to full backup, remove copies before")
                         copy_info['cbt_file'][disk_id] = changed_areas_path
                         copy_info['copy_path'][disk_id] = backup_copy_path
                         copy_info['size_byte'][disk_id] = size_byte
@@ -412,7 +435,6 @@ class BackupApi:
             f'step 7: execute backup_post_job, req_id: {req_id}, job_id: {job_id}, sub_job_id: {sub_job_id}')
         try:
             backup_info = BackupPara(req_id, job_id, sub_job_id)
-            output_result_file(req_id, ActionResult(code=ExecuteResultEnum.SUCCESS).dict(by_alias=True))
             return ExecuteResultEnum.SUCCESS
         finally:
             backup_info.clean_auth_info()
@@ -493,3 +515,14 @@ class BackupApi:
                                                  taskStatus=SubJobStatusEnum.ABORTED.value))
         log.info(f"Succeed to abort backup job, job id: {job_id}.")
         return True
+    
+    def generate_new_disk_vmconf(vm_original_conf, backup_disk_list):
+        vm_conf = copy.deepcopy(vm_original_conf)
+        disk_conf_list = vm_conf.get("hardware_option", {}).get("disks", [])
+        backup_disk_ids = {disk_id for disk_id, _ in backup_disk_list}
+        filtered_disks = [
+            disk_conf for disk_conf in disk_conf_list
+            if disk_conf.get("device_id", "") in backup_disk_ids
+        ]
+        vm_conf["hardware_option"]["disks"] = filtered_disks
+        return vm_conf

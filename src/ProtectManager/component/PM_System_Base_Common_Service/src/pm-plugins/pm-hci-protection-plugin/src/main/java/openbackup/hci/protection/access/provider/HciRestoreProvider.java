@@ -13,6 +13,8 @@
 package openbackup.hci.protection.access.provider;
 
 import com.alibaba.fastjson.JSON;
+import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
+import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.hci.protection.access.constant.HciConstant;
 import openbackup.data.access.framework.core.common.util.RestoreUtil;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
@@ -24,6 +26,8 @@ import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
@@ -51,7 +55,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
     private final CopyRestApi copyRestApi;
 
     private CopyRansomwareService copyRansomwareService;
-
+    private  AgentUnifiedService agentUnifiedService;
     /**
      * 构造器注入
      *
@@ -65,10 +69,13 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
     public void setCopyRansomwareService(CopyRansomwareService copyRansomwareService) {
         this.copyRansomwareService = copyRansomwareService;
     }
-
+    @Autowired
+    public void setAgentUnifiedService(AgentUnifiedService agentUnifiedService) {
+        this.agentUnifiedService = agentUnifiedService;
+    }
     @Override
     public boolean applicable(String subType) {
-        log.info("try to applicable restore applicable, subType: {}", subType);
+        //log.info("try to applicable restore applicable, subType: {}", subType);
         return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
@@ -144,8 +151,27 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         envExtendInfo.put(HciConstant.IS_DELETE_ORIGINAL_VM, "false");
 
         protectEnv.setExtendInfo(envExtendInfo);
+        supplyNodes(task);
     }
-
+    private static TaskEnvironment toTaskEnvironment(HostDto hostDto) {
+        String extendInfo = hostDto.getExtendInfo();
+        hostDto.setExtendInfo(null);
+        TaskEnvironment environment = JsonUtil.read(JsonUtil.json(hostDto), TaskEnvironment.class);
+        if (!VerifyUtil.isEmpty(extendInfo)) {
+            Map<String, String> extendInfoObj = (Map<String, String>) JsonUtil.read(extendInfo, Map.class);
+            environment.setExtendInfo(extendInfoObj);
+        }
+        return environment;
+    }
+    public void supplyNodes(RestoreTask restoreTask) {
+        log.info("restoreTask.getAgents():{}", JSON.toJSONString(restoreTask.getAgents()));
+        List<TaskEnvironment> hostList = restoreTask.getAgents()
+                .stream()
+                .map(agent -> agentUnifiedService.getHost(agent.getIp(), agent.getPort()))
+                .map(HciRestoreProvider::toTaskEnvironment)
+                .collect(Collectors.toList());
+        restoreTask.getTargetEnv().setNodes(hostList);
+    }
     private void fillSubObjects(RestoreTask task) {
         Optional.ofNullable(task.getSubObjects())
             .ifPresent(taskResources -> {

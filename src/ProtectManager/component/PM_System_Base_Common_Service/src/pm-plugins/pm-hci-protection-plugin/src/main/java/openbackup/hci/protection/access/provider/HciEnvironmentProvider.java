@@ -118,7 +118,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
      */
     @Override
     public boolean applicable(String subType) {
-        log.info("HciEnvironmentProvider try to applicable, subType: {}", subType);
+        //log.info("HciEnvironmentProvider try to applicable, subType: {}", subType);
         return ResourceSubTypeEnum.HCI.equalsSubType(subType);
     }
 

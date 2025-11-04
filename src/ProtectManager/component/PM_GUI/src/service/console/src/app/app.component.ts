@@ -994,6 +994,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                     RouterUrl.ExploreLiveMountApplicationTdsql,
                     RouterUrl.ExploreLiveMountApplicationVmware,
                     RouterUrl.ExploreLiveMountApplicationCnware,
+                    RouterUrl.ExploreLiveMountApplicationHCI,
                     RouterUrl.ExploreLiveMountApplicationFileSystem,
                     RouterUrl.ExploreLiveMountApplicationNasshare
                   ]

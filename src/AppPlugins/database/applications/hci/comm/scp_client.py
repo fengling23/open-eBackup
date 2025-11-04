@@ -4,11 +4,89 @@ import time
 import subprocess
 import json
 import copy
+import datetime
+from requests import auth
+import hashlib
+import uuid
+from urllib.parse import urlparse
 
 from common.common_models import QueryClusterResponse
 from hci.comm.utils import encrypt_with_modulus
 from hci.logger import log
 from hci.comm.struct import ScpAuthentication, SCP_RetryTimes, ScpHttpErro
+from hci.comm.ec_signer import Ec2Signer
+
+
+class EC2RequestAuth(auth.AuthBase):
+
+    def __init__(self, access_key, secret_key, region, service):
+        self.access_key = access_key
+        self.secret_key = secret_key
+        self.region = region
+        self.service = service
+
+    def __call__(self, r, *args, **kwargs):
+        ec2_headers = self.get_ec2_request_headers_handler(r)
+        r.headers.update(ec2_headers)
+        return r
+
+    def get_ec2_request_headers_handler(self, r):
+        return self.get_ec2_request_headers(r=r,
+                                            access_key=self.access_key,
+                                            secret_key=self.secret_key)
+
+    def get_ec2_request_headers(self, r, access_key, secret_key):
+        """EC2 Sign Headers
+        :param r: request
+        :param access_key: AK
+        :param secret_key: SK
+        :return: EC2 sign header, e.g
+        {
+            'Authorization': 'AWS4-HMAC-SHA256 Credential={AK}/20210105/cn-south-1/sdk/aws4_request, '
+                             'SignedHeaders=path;x-amz-date, '
+                             'Signature=fff5b016763f84b5feb10d84296da4251b919c2e10e703a79dfea2a1fe1f151d',
+            'x-amz-date': '20210105T112300Z'
+        }
+        """
+        signer = Ec2Signer(secret_key)
+        algorithm = 'AWS4-HMAC-SHA256'
+        t = datetime.datetime.utcnow()
+        amzdate = t.strftime('%Y%m%dT%H%M%SZ')
+        datestamp = t.strftime('%Y%m%d')
+        headers = r.headers.copy()
+        # Note：now do not support signing with host
+        signed_headers = 'cookie;x-amz-date'
+        credential_scope = '/'.join([
+            datestamp, self.region, self.service, 'aws4_request'
+        ])
+        authorization_header = '{} Credential={}/{}, SignedHeaders={}'.format(
+            algorithm, access_key, credential_scope, signed_headers)
+        headers.update({
+            'Authorization': authorization_header,
+            'X-Amz-Date': amzdate
+        })
+        _, host, path, _, _, _ = urlparse(r.url)
+        body = r.body or ''
+        if isinstance(body, str):
+            body_bytes = body.encode('utf-8')
+        else:
+            body_bytes = body
+
+        body_hash = hashlib.sha256(body_bytes).hexdigest()
+        credentials = {
+            'params': {},
+            'verb': r.method,
+            'host': host,
+            'path': path,
+            'headers': headers,
+            'body_hash': body_hash
+        }
+        signature = signer.generate(credentials)
+        authorization_header += ', Signature=%s' % signature
+        headers.update({
+            'Authorization': authorization_header
+        })
+        return headers
 
 class SCPAPIClient:
     def __init__(self, pid, auth_info: ScpAuthentication):
@@ -16,7 +94,15 @@ class SCPAPIClient:
         self._auth_info = auth_info
         self.base_url = f"https://{self._auth_info.endpoint}:{self._auth_info.port}"
         self.verify_ssl = False
-        self._auth_info.token = self.get_auth_token()
+        #self._auth_info.token = self.get_auth_token()
+        self._request_headers = {"Content-Type": "application/json"}
+        self._cookies = {"aCMPAuthToken": uuid.uuid4().hex}
+        self.ec2_auth = EC2RequestAuth(
+            access_key=auth_info.ak,
+            secret_key=auth_info.sk,
+            region='',
+            service=''
+        )
 
     def get_public_key(self):
         """
@@ -91,18 +177,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/platform"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             query_response = QueryClusterResponse()
             query_response.uuid = response.json().get("data", {}).get("region_info", {}).get("region_uuid", None)
@@ -121,23 +196,16 @@ class SCPAPIClient:
             log.error(f"query cluster api request failed: {e}")
             return None
 
-    def list_all_vms(self, page_no, page_size):
+    def list_all_vms(self, page_no=0, page_size=0):
         """
         Lists all servers from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/servers?page_num={page_no}&page_size={page_size}"
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/servers"
+        else:
+            url = f"{self.base_url}/janus/20180725/servers?page_num={page_no}&page_size={page_size}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None, 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
         except requests.exceptions.RequestException as e:
@@ -150,42 +218,23 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
         except requests.exceptions.RequestException as e:
             log.error(f"list all servers API request failed: {e}")
             return None
 
-    def list_all_hosts(self, page_no, page_size):
+    def list_all_hosts(self, page_no=0, page_size=0):
         """
         Lists all hosts from the Janus API.
         """
-        url = f"{self.base_url}/janus/20180725/hosts?page_num={page_no}&page_size={page_size}"
+        if page_size == 0:
+            url = f"{self.base_url}/janus/20180725/hosts"
+        else:
+            url = f"{self.base_url}/janus/20180725/hosts?page_num={page_no}&page_size={page_size}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None, 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
         except requests.exceptions.RequestException as e:
@@ -201,17 +250,7 @@ class SCPAPIClient:
         else:
             url = f"{self.base_url}/janus/20180725/azs?page_num={page_no}&page_size={page_size}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None, 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", None), response.json().get("data", {}).get("total_size", None)
         except requests.exceptions.RequestException as e:
@@ -228,18 +267,7 @@ class SCPAPIClient:
         else:
             url = f"{self.base_url}/janus/20180725/storages?page_num={page_no}&page_size={page_size}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None, 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
         except requests.exceptions.RequestException as e:
@@ -252,18 +280,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/storages/tags?az_id={az_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", [])
         except requests.exceptions.RequestException as e:
@@ -276,17 +293,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/classic-bvswitches?page_num={page_no}&page_size={page_size}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
         except requests.exceptions.RequestException as e:
@@ -299,17 +306,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20210725/tasks/{task_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return "failure", 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status"), response.json().get("data", {}).get("progress", 0)
         except requests.exceptions.RequestException as e:
@@ -322,21 +319,11 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20210725/servers/{vm_id}/snapshots"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
             payload = {
                 "name": name, 
                 "description": description
             }
-            response = requests.post(url, json=payload, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.post(url, json=payload, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.post(url, json=payload, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
@@ -361,35 +348,25 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
             payload = {"action": cbt_status}
-            response = requests.put(url, json=payload, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.put(url, json=payload, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.put(url, json=payload, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f"cbt for vm {vm_id} opened successfully.")
+                    log.info(f"cbt for vm {vm_id} reset successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to open cbt for vm {vm_id}. Status: {status}")
+                    log.error(f"Failed to reset cbt for vm {vm_id}. Status: {status}")
                     return False
                 else:
-                    log.info(f"cbt opening in progress for vm {vm_id}. Progress: {progress}%")
+                    log.info(f"cbt reset in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
-            log.info(f"cbt opened successfully for vm {vm_id}.")
+            log.info(f"cbt reset successfully for vm {vm_id}.")
             return True
         except requests.exceptions.RequestException as e:
-            log.error(f"Failed to open cbt for vm {vm_id}: {e}")
+            log.error(f"Failed to reset cbt for vm {vm_id}: {e}")
             return False
 
     def query_cbt_status(self, vm_id):
@@ -399,23 +376,11 @@ class SCPAPIClient:
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/cbt/status"
         try:
             is_reset = False
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             if response.status_code == ScpHttpErro.HTTP_UNAVAILABLE:
                 if self.update_cbt(vm_id, "reset") is True:
                     is_reset = True
-                    response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+                    response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("is_enabled", False), is_reset
         except requests.exceptions.RequestException as e:
@@ -428,17 +393,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             diskinfo_list = response.json().get("data", {}).get("vmconf", {}).get("hardware_option", {}).get("disks", [])
             disk_list = []
@@ -465,17 +420,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return 0
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             diskinfo_list = response.json().get("data", {}).get("vmconf", {}).get("hardware_option", {}).get("disks", [])
             for disk in diskinfo_list:
@@ -498,29 +443,19 @@ class SCPAPIClient:
             "start_offset": offset
         }
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), params=params, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), params=params, verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, params=params, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to retrieve changed disk areas for vm {vm_id}: {e}")
             return None
 
-    def get_snapshot_cbt(self, snap_id, vm_id, disk_list=None, last_checkpoint_id=0):
+    def get_snapshot_cbt(self, snap_id, vm_id, disk_list, last_checkpoint_id=0):
         """
         Backs up cbt information for the specified vm.
         """
         get_disk_list = None
-        if disk_list is None:
+        if not disk_list:
             log.info(f" disk info not provided, auto-retrieving for vm {vm_id}, snapshot {snap_id}")
             get_disk_list = self.get_disk_list(snap_id, vm_id)
             if not get_disk_list:
@@ -550,18 +485,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
         except requests.exceptions.RequestException as e:
@@ -577,17 +501,7 @@ class SCPAPIClient:
             "lock_time": 7200  # seconds
         }
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.put(url, headers=get_header(self._auth_info.token), json=data, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.put(url, headers=get_header(self._auth_info.token), json=data, verify=self.verify_ssl)
+            response = requests.put(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=data, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json()
         except requests.exceptions.RequestException as e:
@@ -605,18 +519,7 @@ class SCPAPIClient:
             "lock_time": 7200 # seconds
         }
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.post(url, headers=get_header(self._auth_info.token), json=data, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None, None
-                response = requests.post(url, headers=get_header(self._auth_info.token), json=data, verify=self.verify_ssl)
-
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=data, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             resource_id = response.json().get("data", {}).get("resource_id", None)
             task_id = response.json().get("data", {}).get("task_id", None)
@@ -655,17 +558,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.delete(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", None)
             while True:
@@ -699,7 +592,7 @@ class SCPAPIClient:
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
-                log.error('sanfor_backup backup failed!')
+                log.error(f'sanfor_backup backup error: {result.returncode}!')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
@@ -730,7 +623,7 @@ class SCPAPIClient:
         try:
             result = subprocess.run(cmd, capture_output=True)
             if result.returncode != 0:
-                log.error('sanfor_backup restore failed!')
+                log.error(f'sanfor_backup restore failed, err: {result.returncode}')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
@@ -753,18 +646,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.delete(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.delete(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
@@ -790,18 +672,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/snapshots/{snap}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             return response.json().get("data", {})
         except requests.exceptions.RequestException as e:
@@ -877,17 +748,7 @@ class SCPAPIClient:
     def create_vm_with_config(self, vmconf):
         url = f"{self.base_url}/janus/20180725/servers/config"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.post(url, headers=get_header(self._auth_info.token), json=vmconf, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=vmconf, verify=self.verify_ssl)
             response.raise_for_status()
             task_id = response.json().get("data", {}).get("task_id", {})
             vm_id = response.json().get("data", {}).get("uuid", {})
@@ -909,37 +770,26 @@ class SCPAPIClient:
 
     def delete_vm(self, vm_id):
         """
-        Deletes the specified snapshot for the given vm.
+        Deletes the specified vm.
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
             payload = {
                 "force": 1
             }
-            response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.delete(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-
+            response = requests.delete(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
             response.raise_for_status()
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
-                    log.info(f"snapshot for vm {vm_id} delete successfully.")
+                    log.info(f"vm {vm_id} delete successfully.")
                     break
                 elif status == "failure":
-                    log.error(f"Failed to delete snapshot for vm {vm_id}. Status: {status}")
+                    log.error(f"Failed to delete vm {vm_id}. Status: {status}")
                     return None
                 else:
-                    log.info(f"snapshot delete in progress for vm {vm_id}. Progress: {progress}%")
+                    log.info(f"delete in progress for vm {vm_id}. Progress: {progress}%")
                     time.sleep(5)
             log.info(f"vm {vm_id} deleted successfully.")
             return True
@@ -953,19 +803,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/start"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-
-            response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.post(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
@@ -991,22 +829,10 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}/stop"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-
             payload = {
                 "force": 1
             }
-            response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.post(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
@@ -1038,7 +864,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["storage_tag_id"] == storage_tag_id:
+                if storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size
@@ -1054,17 +880,7 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20190725/servers/{vm_id}/snapshots"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-            response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("failed to get token.")
-                    return None
-                response = requests.get(url, headers=get_header(self._auth_info.token), verify=self.verify_ssl)
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()
             return response.json().get("data", {}).get("data", [])
         except requests.exceptions.RequestException as e:
@@ -1076,11 +892,6 @@ class SCPAPIClient:
         query vm power status.
         """
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-
             vm_info = self.list_vm_info(vm_id)
             if not vm_info:
                 return None
@@ -1093,6 +904,23 @@ class SCPAPIClient:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return None
 
+    def get_instant_vm(self, vm_id):
+        """
+        query vm instant status.
+        """
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            instant_status = vm_info.get("instant_vm", "")
+            if not instant_status:
+                return None
+            return instant_status
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to get instant status vm {vm_id}: {e}")
+            return None
+
+
     def update_vm_disk(self, vm_id, disks:list):
         """
         add vm disk.
@@ -1102,24 +930,11 @@ class SCPAPIClient:
             if not disks:
                 log.info(f" disks conf is none , no need update vm {vm_id} disk conf.")
                 return True
-
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-
             payload = {
                 "disks":disks
             }
             log.info(f"update new disk conf : {payload}")
-            response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-            if response.status_code == ScpHttpErro.HTTP_UNAUTH:
-                self._auth_info.token = self.get_auth_token()
-                if not self._auth_info.token:
-                    log.error("Failed to get token.")
-                    return False
-                response = requests.put(url, headers=get_header(self._auth_info.token), json=payload, verify=self.verify_ssl)
-
+            response = requests.put(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
             task_id = response.json().get("data", {}).get("task_id", {})
             while True:
@@ -1145,11 +960,6 @@ class SCPAPIClient:
         """
         url = f"{self.base_url}/janus/20180725/servers/{vm_id}"
         try:
-            if not self._auth_info.token:
-                self._auth_info.token = self.get_auth_token()
-            def get_header(token):
-                return {"Authorization": f"Token {token}"}
-
             existing_ids = {disk["id"] for disk in old_disks}
             whole_disks = copy.deepcopy(old_disks) if old_disks is not None else []
             new_disk_num = 0
@@ -1179,3 +989,222 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"failed to update disk conf vm {vm_id}: {e}")
             return False, 0
+
+    def get_storage_id(self, storage_name):
+        """
+        get storage id with name
+        """
+        url = f"{self.base_url}/janus/20180725/storages"
+        params = {
+            "name": storage_name
+        }
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, params=params, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            storage = response.json().get("data", {}).get("data", [])
+            if not storage:
+                return None
+            return response.json().get("data", {}).get("data", [])[0].get("id", None)
+        except requests.exceptions.RequestException as e:
+            log.error(f"Failed to get storage {storage_name}: {e}")
+            return None
+
+    def add_nfs_storage(self, nfs_name, storage_ip:str, export_path:str, cluster_id:str):
+        """
+        add nfs storage.
+        """
+        url = f"{self.base_url}/janus/20180725/storages/attachnfs"
+        try:
+            payload = {
+                "cluster_id": cluster_id,
+                "nfs_datastore": {
+                        "name": nfs_name,
+                        "server": {
+                        "ip_address": storage_ip,
+                        "export_path": export_path
+                    }
+                }
+            }
+            log.info(f"add new nfs storage : {payload}")
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" cluster {cluster_id} add nfs successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to add nfs cluster {cluster_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"add nfs in progress for cluster {cluster_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"cluster {cluster_id} add nfs successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to add nfs cluster {cluster_id}: {e}")
+            return False
+ 
+    def del_nfs_storage(self, storage_id:str, az_id:str):
+        """
+        add nfs storage.
+        """
+        url = f"{self.base_url}/janus/20180725/storages/{storage_id}"
+        try:
+            payload = {
+                "cluster_id": az_id,
+                "is_enforced": True
+            }
+            log.info(f"add new nfs storage : {payload}")
+            response = requests.delete(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    log.info(f" cluster {az_id} delete  nfs {storage_id} successfully.")
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to delete nfs {storage_id} cluster {az_id} . Status: {status}")
+                    return False
+                else:
+                    log.info(f"delete nfs {storage_id} in progress for cluster {az_id} . Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"cluster {az_id} delete nfs {storage_id} successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to delete nfs {storage_id} cluster {az_id} : {e}")
+            return False
+
+    def rebase_backing_file(self, new_vm_id:str, disks_list:list):
+        """
+        rebase disk file.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{new_vm_id}/rebase-backing-file"
+        try:
+            if not disks_list:
+                log.info(f" disks is none , no need rebase.")
+                return False
+            payload = {
+                "disks":disks_list
+            }
+            log.info(f"rebase disk info : {payload}")
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, json=payload, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to rebase vm {new_vm_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"rebase in progress for vm {new_vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {new_vm_id} rebase successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to rebase vm {new_vm_id} : {e}")
+            return False
+
+    def merge_backup_data(self, new_vm_id:str):
+        """
+        merge disk file.
+        """
+        url = f"{self.base_url}/janus/20180725/servers/{new_vm_id}/merge-backup-data"
+        try:
+            if not new_vm_id:
+                log.info(f" new_vm_id is none , no need merge.")
+                return False
+            response = requests.post(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            task_id = response.json().get("data", {}).get("task_id", {})
+            while True:
+                status, progress = self.query_task_status(task_id)
+                if status == "finish" and progress == 100:
+                    break
+                elif status == "failure":
+                    log.error(f"Failed to merge vm {new_vm_id}. Status: {status}")
+                    return False
+                else:
+                    log.info(f"merge in progress for vm {new_vm_id}. Progress: {progress}%")
+                    time.sleep(5)
+            log.info(f"vm {new_vm_id} merge successfully.")
+            return True
+        except requests.exceptions.RequestException as e:
+            log.error(f"failed to merge vm {new_vm_id} : {e}")
+            return False
+
+    def list_hosts_ips(self):
+        """
+        Lists all hosts from the Janus API.
+        """
+        try:
+            hosts_list, total = self.list_all_hosts()
+            ips_list = list()
+            for host in hosts_list:
+                ip = host.get("ip", None)
+                if not ip:
+                    ips_list.append(ip)
+            return ips_list
+        except requests.exceptions.RequestException as e:
+            log.error(f"list all hosts API request failed: {e}")
+            return None
+
+    def get_cluster_id(self, az_id:str):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20190725/clusters?az_id={az_id}"
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            cluster = response.json().get("data", {}).get("data", [])[0]
+            if not cluster:
+                return None
+            id = cluster.get("id", None)
+            if not id:
+                return None
+            return id
+        except requests.exceptions.RequestException as e:
+            log.error(f"query cluster id API request failed: {e}")
+            return None
+
+    def get_vm_id(self, vm_name):
+        """
+        Lists all servers from the Janus API.
+        """
+        vm_list, total = self.list_all_vms()
+        try:
+            for vm_info in vm_list:
+                name = vm_info.get("name", None)
+                if name == vm_name:
+                    return vm_info.get("id", None)
+            return None
+        except requests.exceptions.RequestException as e:
+            log.error(f"get vm id request failed: {e}")
+            return None
+
+    def get_max_free_storage_with_az(self, az_id):
+        """
+        According to the storage tag ID, return the ID of the storage with the largest free space.
+        """
+        max_size = 0
+        cur_size = 0
+        result_id = 0
+        try:
+            storage_infos, _ = self.list_all_storage()
+            if storage_infos is None:
+                return None
+            for storage_info in storage_infos:
+                if storage_info["az_id"] == az_id and storage_info["status"] in ["normal", "ok"] and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
+                    cur_size = storage_info["total_mb"] - storage_info["used_mb"]
+                    if cur_size >= max_size:
+                        max_size = cur_size
+                        result_id = storage_info["id"]
+            return result_id
+        except Exception as e:
+            log.exception(f"Failed to get storage id by az {az_id}: {e}")
+            return None
