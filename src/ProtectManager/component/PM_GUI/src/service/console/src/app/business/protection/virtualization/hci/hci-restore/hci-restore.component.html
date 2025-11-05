@@ -102,7 +102,7 @@
           <!-- 目标位置 -->
           {{ 'protection_volume_restore_target_label' | i18n }}
         </lv-form-label>
-        <lv-form-control>
+        <lv-form-control [lvErrorTip]="targetServerErrorTip">
           <lv-tree-select
             [lvTreeData]="serverTreeData"
             lvTreeSelectionMode="single"

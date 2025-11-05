@@ -88,6 +88,7 @@ import { UpdateCopyDataComponent } from './update-copy-data/update-copy-data.com
   providers: [DatePipe]
 })
 export class LiveMountsListComponent implements OnInit, OnDestroy {
+  dataMap = DataMap;
   targetResourceName;
   targetResourcePath;
   targetResourceIp;
@@ -1120,7 +1121,9 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
             DataMap.LiveMount_Activation_Status.disabled.value
         ),
         label: this.i18n.get('common_active_label'),
-        hidden: this.resourceType === ResourceType.Storage,
+        hidden:
+          this.resourceType === ResourceType.Storage ||
+          includes([DataMap.Resource_Type.HCIVm.value], item.resource_sub_type),
         permission: OperateItems.ActivateLiveMount,
         onClick: () => this.active(item)
       },
@@ -1138,7 +1141,9 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
             DataMap.LiveMount_Activation_Status.activated.value
         ),
         label: this.i18n.get('common_disable_label'),
-        hidden: this.resourceType === ResourceType.Storage,
+        hidden:
+          this.resourceType === ResourceType.Storage ||
+          includes([DataMap.Resource_Type.HCIVm.value], item.resource_sub_type),
         permission: OperateItems.DisableLiveMount,
         onClick: () => this.disable(item)
       },
