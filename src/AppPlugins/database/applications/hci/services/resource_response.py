@@ -8,19 +8,19 @@ class ListResRespApi:
         resource_list = list()
         for az_dict in az_list:
             result_object = {
-                                "extendInfo":{
-                                    "details":"{\"remark\":\"\"}",
-                                    "remark":""
-                                },
-                                "inGroup":False,
-                                "name":az_dict.get("name", ""),
-                                "parentName":scp_info.get_root_name(),
-                                "parentId":scp_info.get_root_id(),
-                                "rootUuid":scp_info.get_root_id(),
-                                "subType":subtype,
-                                "type":type,
-                                "id":az_dict.get("id", "")
-                            }
+                "extendInfo":{
+                    "details":"{\"remark\":\"\"}",
+                    "remark":""
+                },
+                "inGroup":False,
+                "name":az_dict.get("name", ""),
+                "parentName":scp_info.get_root_name(),
+                "parentId":scp_info.get_root_id(),
+                "rootUuid":scp_info.get_root_id(),
+                "subType":subtype,
+                "type":type,
+                "id":az_dict.get("id", "")
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
@@ -33,20 +33,20 @@ class ListResRespApi:
             status = 1 if host_dict.get("status", None) == "running" else 2
             details = f'{{"cpuArchitecture": "{cpu_type}", "ip": "{ip}", "isMaintain": "0", "remark": "", "status": "{status}"}}'
             result_object = {
-                                "extendInfo":{
-                                    "details":details,
-                                    "remark":"",
-                                    "status":status
-                                },
-                                "inGroup":False,
-                                "name":host_dict.get("name", ""),
-                                "parentName":scp_info.az_id2name(host_dict.get("az_id", ""), az_list),
-                                "parentId":host_dict.get("az_id", ""),
-                                "rootUuid":scp_info.get_root_id(),
-                                "subType":subtype,
-                                "type":type,
-                                "id":host_dict.get("id", "")
-                            }
+                "extendInfo":{
+                    "details":details,
+                    "remark":"",
+                    "status":status
+                },
+                "inGroup":False,
+                "name":host_dict.get("name", ""),
+                "parentName":scp_info.az_id2name(host_dict.get("az_id", ""), az_list),
+                "parentId":host_dict.get("az_id", ""),
+                "rootUuid":scp_info.get_root_id(),
+                "subType":subtype,
+                "type":type,
+                "id":host_dict.get("id", "")
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
@@ -93,20 +93,20 @@ class ListResRespApi:
                 "encrypted": encrypt_status
             }
             result_object = {
-                                "extendInfo":{
-                                    "details":json.dumps(details_dict),
-                                    "remark":"",
-                                    "status": str(status)
-                                },
-                                "inGroup":False,
-                                "name":vm_dict.get("name", ""),
-                                "parentName":vm_dict.get("host_name", ""),
-                                "parentId":vm_dict.get("host_id", ""),
-                                "rootUuid":scp_info.get_root_id(),
-                                "subType":subtype,
-                                "type":type,
-                                "id":vm_dict.get("id", "")
-                            }
+                "extendInfo":{
+                    "details":json.dumps(details_dict),
+                    "remark":"",
+                    "status": str(status)
+                },
+                "inGroup":False,
+                "name":vm_dict.get("name", ""),
+                "parentName":vm_dict.get("host_name", ""),
+                "parentId":vm_dict.get("host_id", ""),
+                "rootUuid":scp_info.get_root_id(),
+                "subType":subtype,
+                "type":type,
+                "id":vm_dict.get("id", "")
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": total, "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
@@ -138,20 +138,20 @@ class ListResRespApi:
                 "storageId": storage_id
             }
             result_object = {
-                                "extendInfo":{
-                                    "bus":disk_bus,
-                                    "details":json.dumps(details_dict),
-                                    "status":str(vm_status),
-                                    "storage":disk_dict.get("storage_name", "None"),
-                                    "storageId":storage_id
-                                },
-                                "name":disk_dict.get("id", "None"),
-                                "parentName":scp_info.get_root_name(),
-                                "parentId":scp_info.get_root_id(),
-                                "subType":subtype,
-                                "type":type,
-                                "uuid":disk_dict.get("id", "None")
-                            }
+                "extendInfo":{
+                    "bus":disk_bus,
+                    "details":json.dumps(details_dict),
+                    "status":str(vm_status),
+                    "storage":disk_dict.get("storage_name", "None"),
+                    "storageId":storage_id
+                },
+                "name":disk_dict.get("id", "None"),
+                "parentName":scp_info.get_root_name(),
+                "parentId":scp_info.get_root_id(),
+                "subType":subtype,
+                "type":type,
+                "uuid":disk_dict.get("id", "None")
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": len(disk_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
@@ -185,17 +185,17 @@ class ListResRespApi:
                 "storageTagId":storage_tag_id
             }
             result_object = {
-                                "extendInfo":{
-                                    "status": storage_status,
-                                    "details":json.dumps(details_dict)
-                                },
-                                "name":storage_name,
-                                "parentName": scp_info.az_id2name(storage_info.get("az_id", ""), az_list),
-                                "parentId": storage_info.get("az_id", ""),
-                                "subType":subtype,
-                                "type":type,
-                                "uuid":storage_id
-                            }
+                "extendInfo":{
+                    "status": storage_status,
+                    "details":json.dumps(details_dict)
+                },
+                "name":storage_name,
+                "parentName": scp_info.az_id2name(storage_info.get("az_id", ""), az_list),
+                "parentId": storage_info.get("az_id", ""),
+                "subType":subtype,
+                "type":type,
+                "uuid":storage_id
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
@@ -222,14 +222,14 @@ class ListResRespApi:
             }
 
             result_object = {
-                                "extendInfo": extend_info,
-                                "name":bvswitch_name,
-                                "parentName":scp_info.az_id2name(az_id, az_list),
-                                "parentId":az_id,
-                                "subType":subtype,
-                                "type":type,
-                                "uuid":bvswitch_id
-                            }
+                "extendInfo": extend_info,
+                "name":bvswitch_name,
+                "parentName":scp_info.az_id2name(az_id, az_list),
+                "parentId":az_id,
+                "subType":subtype,
+                "type":type,
+                "uuid":bvswitch_id
+            }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
