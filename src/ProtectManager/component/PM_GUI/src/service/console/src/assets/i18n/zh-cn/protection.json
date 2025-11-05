@@ -2187,6 +2187,7 @@
   "protection_add_to_cluster_label": "添加到集群",
   "protection_cnware_restore_network_help_label": "该选项用于设置恢复后的虚拟机网卡的连接状态。默认不启用，所有虚拟机网卡都处于未启用状态，虚拟机恢复后，需要登录{0}管理界面设置虚拟机网卡连接；启用后，可能导致新虚拟机网络与原虚拟机网络冲突，请恢复虚拟机后，检查新虚拟机网络。",
   "protection_cnware_mount_network_help_label": "该选项用于设置挂载后的虚拟机网卡的连接状态。默认不启用，所有虚拟机网卡都处于未启用状态，虚拟机挂载后，需要登录CNware管理界面设置虚拟机网卡连接；启用后，可能导致新虚拟机网络与原虚拟机网络冲突，请挂载虚拟机后，检查新虚拟机网络。",
+  "protection_hci_mount_network_help_label": "该选项用于设置挂载后的虚拟机网卡的连接状态。默认不启用，所有虚拟机网卡都处于未启用状态，虚拟机挂载后，需要登录HCI管理界面设置虚拟机网卡连接；启用后，可能导致新虚拟机网络与原虚拟机网络冲突，请挂载虚拟机后，检查新虚拟机网络。",
   "protection_vmware_capacity_threshold_label": "生产存储剩余容量阈值",
   "protection_storage_usage_capacity_threshold_label": "生产存储使用容量阈值",
   "protection_vmware_capacity_threshold_tip_label": "此参数会用于在备份前，检查待备份虚拟机所在生产存储的剩余容量百分比是否高于指定阈值。",

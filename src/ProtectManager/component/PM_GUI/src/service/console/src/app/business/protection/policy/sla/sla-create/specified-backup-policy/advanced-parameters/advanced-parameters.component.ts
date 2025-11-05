@@ -512,7 +512,7 @@ export class AdvancedParametersComponent implements OnInit, OnChanges {
         [
           ApplicationType.DB2,
           ApplicationType.CNware,
-          ApplicationType.HCI,
+          // ApplicationType.HCI,
           ApplicationType.FusionCompute,
           ApplicationType.FusionOne,
           ApplicationType.KubernetesStatefulSet,
