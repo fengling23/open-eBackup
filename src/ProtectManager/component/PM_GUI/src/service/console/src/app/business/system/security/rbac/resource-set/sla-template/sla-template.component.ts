@@ -157,6 +157,7 @@ export class SlaTemplateComponent implements OnInit {
           ApplicationType.GaussDBDWS,
           ApplicationType.Vmware,
           ApplicationType.CNware,
+          ApplicationType.HCI,
           ApplicationType.HDFS,
           ApplicationType.Hive,
           ApplicationType.HBase,
