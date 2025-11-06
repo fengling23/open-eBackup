@@ -612,9 +612,9 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         ?.toLowerCase()
         .charAt(0);
 
-      const targetServer = this.formGroup.value.targetServer;
-
-      if (targetServer.length) {
+      // 获取最新选中的目标虚拟机
+      const targetServer = control.value;
+      if (targetServer?.length) {
         // 获取目标虚拟机的操作系统类型 'l2664'
         const firstServer = first(targetServer);
 
