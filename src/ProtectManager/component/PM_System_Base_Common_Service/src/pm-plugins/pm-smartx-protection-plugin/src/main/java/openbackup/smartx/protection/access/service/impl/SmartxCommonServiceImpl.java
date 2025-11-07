@@ -12,20 +12,20 @@
 */
 package openbackup.smartx.protection.access.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
+import openbackup.data.protection.access.provider.sdk.resource.*;
 import openbackup.smartx.protection.access.constant.SmartxConstant;
 import openbackup.smartx.protection.access.service.SmartxCommonService;
 import openbackup.smartx.protection.access.util.SmartxUtil;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AgentBaseDto;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
-import openbackup.data.protection.access.provider.sdk.resource.ActionResult;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
-import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JsonUtil;
 
@@ -148,13 +148,23 @@ public class SmartxCommonServiceImpl implements SmartxCommonService {
     }
     @Override
     public String getHostCluster(String resUUID){
-        List<ProtectedResource> hostList=resourceMap.get(resUUID);
-        if (hostList == null || hostList.isEmpty()) {
-            return "";
-        }
-
-        String result=buildHostPortsString(hostList);
-        log.info("getHostCluster:{}",result);
-        return result;
+        String conditions="\n" +
+                "{\"subType\":[\"SmartXHost\"],\"rootUuid\":\""+resUUID+"\"}";
+        Map<String, Object> map = JSONObject.fromObject(conditions).toMap(Object.class);
+        log.info("conditions:{}", JSON.toJSONString(conditions));
+        ResourceQueryParams context = new ResourceQueryParams();
+        context.setPage(Math.max(0, 0));
+        context.setSize(Math.max(Math.min(10, 200), 0));
+        context.setConditions(map);
+        context.setShouldQueryDependency(false);
+        context.setShouldQueryAgents(false);
+        String isDesesitizationKey = "isDesesitization";
+        context.setDesesitization(Boolean.parseBoolean(map.getOrDefault(isDesesitizationKey, "false").toString()));
+        map.remove(isDesesitizationKey);
+        PageListResponse<ProtectedResource> response = resourceService.query(context);
+        response.getRecords().forEach(resourceService::desensitize);
+        response.getRecords().forEach(resourceService::appendGroupInfo);
+        log.info("getHostCluster,response:{}",response.getRecords().size());
+       return  buildHostPortsString(response.getRecords());
     }
 }
