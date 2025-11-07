@@ -14,6 +14,7 @@ package openbackup.access.framework.resource.service;
 
 import static openbackup.access.framework.resource.util.ResourceUtil.convertStorageType;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +32,6 @@ import openbackup.data.protection.access.provider.sdk.resource.TenantInfo;
 import openbackup.system.base.common.constants.LegoNumberConstant;
 import openbackup.system.base.common.scurity.TokenVerificationService;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
@@ -100,7 +100,7 @@ public class CyberEngineResourceServiceImpl implements CyberEngineResourceServic
     private ResourceService resourceService;
 
     @Autowired
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Autowired
     private TokenVerificationService tokenVerificationService;
@@ -344,7 +344,7 @@ public class CyberEngineResourceServiceImpl implements CyberEngineResourceServic
      * @return 返回loggingVo
      */
     public ProtectedResourceLoggingVo getBasicResourceInfoById(String copyId) {
-        String resourceId = copyRestApi.queryCopyByID(copyId).getResourceId();
+        String resourceId = copyEntityService.queryCopyByID(copyId).getResourceId();
         // 切面order问题loggingAspect优先于operationLogAspect，token_bo没有设置
         RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
         if (requestAttributes instanceof ServletRequestAttributes) {

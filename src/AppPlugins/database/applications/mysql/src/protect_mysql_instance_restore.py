@@ -30,7 +30,8 @@ from mysql.src.protect_mysql_base import RestoreType
 from mysql.src.protect_mysql_restore_base import MysqlRestoreBase
 from mysql.src.protect_mysql_restore_common import MysqlRestoreCommon, G_NEED_PERPARE_MYSQL_TYPE
 from mysql.src.protect_mysql_undo_service import MysqlUndoService
-from mysql.src.utils.common_func import find_conf_dir_from_cnf, get_conf_by_key
+from mysql.src.service.backup.backup_func import exec_xtrabackup_cmd
+from mysql.src.utils.common_func import get_conf_by_key
 from mysql.src.utils.mysql_job_param_util import MysqlJobParamUtil
 from mysql.src.utils.mysql_service_info_utils import MysqlServiceInfoUtil
 from mysql.src.utils.mysql_utils import MysqlUtils
@@ -128,14 +129,14 @@ class MysqlInstanceRestore(MysqlRestoreBase):
             # mysql 5.7 8.0需要再恢复前执行prepare做一次未提交事务的回滚
             prepare_param = cmd_format("--prepare {} --parallel={} --target-dir={}",
                                        self._restore_comm.get_force_recover_str(), channel_number, copy_path)
-            ret, output = self.exec_xtrabackup_cmd(prepare_param, tool_name)
+            ret, output = exec_xtrabackup_cmd(prepare_param, tool_name, self.library_path)
             if not ret:
                 log.warn(f"Exec prepare cmd failed. output:{output} pid:{self._p_id} jobId:{self._job_id}")
         restore_cmd_param = cmd_format(" {} --parallel={} --datadir={} --copy-back --target-dir={}",
                                        self._restore_comm.get_force_recover_str(), channel_number,
                                        mysql_data_dir, copy_path)
         restore_cmd_param_undo = self.init_restore_cmd_param_undo(restore_cmd_param)
-        ret, output = self.exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name)
+        ret, output = exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name, self.library_path)
         if not ret:
             log.error(f"Exec mnt restore cmd failed. {self.get_log_comm()}")
             return False
@@ -150,14 +151,14 @@ class MysqlInstanceRestore(MysqlRestoreBase):
         log.info(f"Start prepare. {self.get_log_comm()}")
         prepare_param = cmd_format("--prepare {} --parallel={} --target-dir={}",
                                    self._restore_comm.get_force_recover_str(), channel_number, old_data_dir)
-        ret, output = self.exec_xtrabackup_cmd(prepare_param, tool_name)
+        ret, output = exec_xtrabackup_cmd(prepare_param, tool_name, self.library_path)
         if not ret:
             log.warn(f"Exec prepare cmd failed. output:{output} pid:{self._p_id} jobId:{self._job_id}")
         restore_cmd_param = cmd_format(" {} --parallel={} --datadir={} --move-back --target-dir={}",
                                        self._restore_comm.get_force_recover_str(), channel_number,
                                        mysql_data_dir, old_data_dir)
         restore_cmd_param_undo = self.init_restore_cmd_param_undo(restore_cmd_param)
-        ret, output = self.exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name)
+        ret, output = exec_xtrabackup_cmd(restore_cmd_param_undo, tool_name, self.library_path)
         if not ret:
             log.error(f"Exec copy back restore cmd failed. {self.get_log_comm()}")
             return False

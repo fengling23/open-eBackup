@@ -83,20 +83,7 @@ export class AdvancedParameterComponent implements OnInit, OnDestroy {
   valid$ = new Subject<boolean>();
   isModified = false;
   disableSmallFile = false;
-  exterAgent = includes(
-    [
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.e6000.value,
-      DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openDecouple.value,
-      DataMap.Deploy_Type.openX6000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  exterAgent = this.appUtilsService.exterAgent;
   isX3000 = this.appUtilsService.isX3000;
   hostOptions = [];
   isAgentExternal = false;

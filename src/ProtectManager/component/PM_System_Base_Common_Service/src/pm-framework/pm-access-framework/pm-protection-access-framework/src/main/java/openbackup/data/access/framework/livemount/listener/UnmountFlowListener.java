@@ -14,11 +14,15 @@ package openbackup.data.access.framework.livemount.listener;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.livemount.TopicConstants;
+import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
 import openbackup.data.access.framework.livemount.controller.livemount.model.LiveMountStatus;
 import openbackup.data.access.framework.livemount.entity.LiveMountPolicyEntity;
 import openbackup.system.base.common.constants.DateFormatConstant;
+import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.model.livemount.LiveMountEntity;
+import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.StringUtil;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.kafka.MessageObject;
 import openbackup.system.base.kafka.annotations.MessageContext;
@@ -29,12 +33,14 @@ import openbackup.system.base.sdk.job.model.JobLogBo;
 import openbackup.system.base.sdk.job.model.JobLogLevelEnum;
 import openbackup.system.base.sdk.job.model.JobStatusEnum;
 import openbackup.system.base.security.exterattack.ExterAttack;
+import openbackup.system.base.util.OpServiceUtil;
 
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.Optional;
 
 /**
  * Unmount Flow Listener
@@ -61,16 +67,40 @@ public class UnmountFlowListener extends AbstractFlowListener {
     public void requestLiveMountUnmount(String data, Acknowledgment acknowledgment) {
         JSONObject json = JSONObject.fromObject(data);
         LiveMountEntity liveMountEntity = getLiveMountEntity(json);
+        if (OpServiceUtil.isHcsService()) {
+            deleteCifsUser(liveMountEntity);
+        }
         liveMountService.checkTargetEnvironmentStatus(liveMountEntity);
         liveMountService.updateLiveMountStatus(liveMountEntity, LiveMountStatus.UNMOUNTING);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        if (copyRestApi.queryCopyByID(mountedCopyId, false) != null) {
+        if (copyEntityService.queryCopyByID(mountedCopyId, false) != null) {
             messageTemplate.send(TopicConstants.LIVE_MOUNT_UNMOUNT_ACTION, data);
         } else {
             updateJobStatus(json, JobStatusEnum.RUNNING);
             messageTemplate.send(TopicConstants.LIVE_MOUNT_UNMOUNT_COMPLETE,
                 json.set(JOB_STATUS, JobStatusEnum.SUCCESS.name()));
         }
+    }
+
+    private void deleteCifsUser(LiveMountEntity liveMountEntity) {
+        JSONObject parameter = JSONObject.fromObject(liveMountEntity.getParameters());
+        String cifsUserEnc = parameter.getString(LiveMountConstants.CIFS_USER_HCS);
+        Optional.ofNullable(cifsUserEnc).ifPresent(str -> {
+            String cifsUserStr = encryptorUtil.getDecryptPwd(str);
+            JSONObject cifsUser = JSONObject.fromObject(cifsUserStr);
+            String userName = cifsUser.getString(LiveMountConstants.CIFS_USER_HCS_NAME);
+            try {
+                liveMountService.deleteHcsCifsUser(userName, LiveMountConstants.DEFAULT_VSTORE_ID, null);
+            } catch (LegoCheckedException e) {
+                if (e.getErrorCode() != LiveMountConstants.CIFS_USER_NOT_EXIST_CODE) {
+                    log.error("Delete user:{} failed.", userName, ExceptionUtil.getErrorMessage(e));
+                    throw new LegoCheckedException(e.getErrorCode(), "Delete hcs cifs user failed.");
+                }
+                log.info("Delete user:{} success.", cifsUser.getString(LiveMountConstants.CIFS_USER_HCS_NAME));
+            } finally {
+                StringUtil.clean(cifsUser.getString(LiveMountConstants.CIFS_USER_HCS_PASS));
+            }
+        });
     }
 
     /**
@@ -90,7 +120,7 @@ public class UnmountFlowListener extends AbstractFlowListener {
         updateJobStatus(json, JobStatusEnum.RUNNING);
         LiveMountEntity liveMountEntity = getLiveMountEntity(json);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
+        Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
         updateCopyStatus(mountedCopy, CopyStatus.UNMOUNTING);
         JSONObject param = json.pick(REQUEST_ID, JOB_ID, LIVE_MOUNT, RESERVE_COPY, FORCE_DELETE);
         param.set(RESERVE_APP, false);
@@ -140,9 +170,9 @@ public class UnmountFlowListener extends AbstractFlowListener {
     private boolean isNeedDeleteCloneCopy(JSONObject json, LiveMountEntity liveMountEntity, String mountedCopyId,
         Long nowTimestamp) {
         boolean isDeleteCloneCopy;
-        if (copyRestApi.queryCopyByID(mountedCopyId, false) != null) {
+        if (copyEntityService.queryCopyByID(mountedCopyId, false) != null) {
             boolean isReserveCopy = json.getBoolean(RESERVE_COPY);
-            Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
+            Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
             LiveMountPolicyEntity policy = getLiveMountPolicy(liveMountEntity);
             updateCopyStatus(mountedCopy, CopyStatus.NORMAL, true, String.valueOf(nowTimestamp),
                 new SimpleDateFormat(DateFormatConstant.DATE_TIME_WITH_MILLIS).format(nowTimestamp));

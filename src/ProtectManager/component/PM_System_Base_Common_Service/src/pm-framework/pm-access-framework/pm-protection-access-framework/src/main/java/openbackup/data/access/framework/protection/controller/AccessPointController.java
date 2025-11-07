@@ -16,6 +16,7 @@ import static com.huawei.oceanprotect.sla.common.constants.ExtParamsConstants.TI
 import static openbackup.data.access.framework.core.common.constants.TopicConstants.REPLICATION_COMPLETED_TOPIC;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.sla.sdk.enums.ReplicationMode;
 import com.huawei.oceanprotect.sla.sdk.enums.TargetTypeEnum;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
@@ -199,6 +200,9 @@ public class AccessPointController {
     @Autowired
     private RepCommonService repCommonService;
 
+    @Autowired
+    private CopyEntityService copyEntityService;
+
     /**
      * 生成恢复任务 接口：/v1/internal/restore-task/action/create 方法：Post
      *
@@ -210,7 +214,7 @@ public class AccessPointController {
     @PostMapping("/v1/internal/restore-task/action/create")
     @ResponseBody
     public String createRestoreTask(@RequestBody RestoreRequestDto restoreRequestDto) throws JsonProcessingException {
-        Copy copy = copyRestApi.queryCopyByID(restoreRequestDto.getCopyId(), false);
+        Copy copy = copyEntityService.queryCopyByID(restoreRequestDto.getCopyId(), false);
         RestoreObject restoreObject = new RestoreObject();
         restoreObject.setCopyId(restoreRequestDto.getCopyId());
         restoreObject.setObjectType(restoreRequestDto.getObjectType());
@@ -218,9 +222,7 @@ public class AccessPointController {
         if (copy != null) {
             restoreObject.setCopyGeneratedBy(copy.getGeneratedBy());
         } else {
-            copy = new Copy();
-            copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-            restoreObject.setCopyGeneratedBy(copy.getGeneratedBy());
+            restoreObject.setCopyGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
         }
         RestoreRequest restoreRequest = new RestoreRequest();
         BeanUtils.copyProperties(restoreRequestDto, restoreRequest, "filters");
@@ -604,7 +606,7 @@ public class AccessPointController {
         JsonNode timeZoneInfo = policy.getExtParameters().get(TIME_ZONE);
         TimeZone timeZone = TimeZone.getDefault();
         if (timeZoneInfo != null) {
-            timeZone = TimeZone.getTimeZone(String.valueOf(timeZoneInfo));
+            timeZone = TimeZone.getTimeZone(timeZoneInfo.asText());
         }
         Calendar generateDate = Calendar.getInstance();
         generateDate.setTimeZone(timeZone);

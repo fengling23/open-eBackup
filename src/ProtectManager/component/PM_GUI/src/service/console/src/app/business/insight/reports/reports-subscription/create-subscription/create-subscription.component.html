@@ -23,6 +23,8 @@
     <lv-form-item>
         <lv-form-label lvRequired>
             {{ 'insight_report_type_label' | i18n }}
+            <i lv-icon="aui-icon-help" lv-tooltip="{{ 'insight_report_subscription_type_help_label' | i18n }}"
+                class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
         <lv-form-control>
             <lv-select lvShowCheckAll lvMode="multiple" [lvOptions]="reportTypeOptions" formControlName="type"

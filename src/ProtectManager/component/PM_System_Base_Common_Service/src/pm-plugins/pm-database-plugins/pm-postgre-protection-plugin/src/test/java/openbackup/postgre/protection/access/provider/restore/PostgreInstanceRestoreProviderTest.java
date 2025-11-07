@@ -14,6 +14,8 @@ package openbackup.postgre.protection.access.provider.restore;
 
 import static org.mockito.ArgumentMatchers.anyString;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.core.common.enums.v2.RestoreTypeEnum;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -29,7 +31,6 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.postgre.protection.access.common.PostgreConstants;
 import openbackup.postgre.protection.access.service.PostgreInstanceService;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -59,10 +60,10 @@ public class PostgreInstanceRestoreProviderTest {
 
     private final AgentUnifiedService agentUnifiedService = PowerMockito.mock(AgentUnifiedService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final PostgreInstanceRestoreProvider provider = new PostgreInstanceRestoreProvider(postgreInstanceService,
-        environmentService, agentUnifiedService, copyRestApi);
+        environmentService, agentUnifiedService, copyEntityService);
 
     private RestoreTask mockRestoreTask(String subType, RestoreLocationEnum restoreLocation) {
         RestoreTask task = new RestoreTask();
@@ -166,7 +167,7 @@ public class PostgreInstanceRestoreProviderTest {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
         copy.setResourceProperties("{\"version\":\"9.4.0\", \"extendInfo\": {\"osUsername\": \"postgres\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         ProtectedEnvironment clusterEnv = mockClusterEnvironment();
         PowerMockito.when(environmentService.getEnvironmentById(anyString())).thenReturn(clusterEnv);
         ProtectedResource clusterInst = mockClusterInstResource();
@@ -265,7 +266,7 @@ public class PostgreInstanceRestoreProviderTest {
         RestoreTask task = mockRestoreTaskForCheckSupportRestore();
         Copy copy = new Copy();
         copy.setResourceProperties("{\"version\":\"9.4.0\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         ProtectedResource protectedResource = new ProtectedResource();
         protectedResource.setVersion("13.7");
         PowerMockito.when(postgreInstanceService.getResourceById(anyString())).thenReturn(protectedResource);
@@ -282,7 +283,7 @@ public class PostgreInstanceRestoreProviderTest {
         RestoreTask task = mockRestoreTaskForCheckSupportRestore();
         Copy copy = new Copy();
         copy.setResourceProperties("{\"version\":\"9.2.0\", \"extendInfo\": {\"osUsername\": \"postgres\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         ProtectedResource protectedResource = new ProtectedResource();
         protectedResource.setVersion("9.2.7");
         protectedResource.setExtendInfoByKey(PostgreConstants.DB_OS_USER_KEY, "root");
@@ -300,7 +301,7 @@ public class PostgreInstanceRestoreProviderTest {
         RestoreTask task = mockRestoreTaskForCheckSupportRestore();
         Copy copy = new Copy();
         copy.setResourceProperties("{\"version\":\"9.2.7\", \"extendInfo\": {\"osUsername\": \"postgres\"}}");
-        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         ProtectedResource protectedResource = new ProtectedResource();
         protectedResource.setVersion("9.2.7");
         protectedResource.setExtendInfoByKey(PostgreConstants.DB_OS_USER_KEY, "postgres");

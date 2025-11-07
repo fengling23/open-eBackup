@@ -206,6 +206,8 @@
   "insight_job_slaname_label": "SLA Name",
   "insight_performance_backup_restore_label": "Backup/Restoration",
   "insight_storage_space_tip_label": "If you want to create a storage space report, ensure that the performance monitoring function has been enabled for the corresponding node on the <span class='aui-link'><a class='special-link-performance'>Performance</a></span> page.",
+  "insight_backup_job_tip_label": "A maximum of 10,000 job records can be exported for this report type.",
+  "insight_report_subscription_type_help_label": "A maximum of 10,000 job records can be exported for Protection job report, Restoration job report, or Restoration drill job report.",
   "insight_stop_job_gaussdb_warning_label": "Please stop this task in the {0} production environment. If the production environment backup task is not stopped after stop this task, it may cause the next backup and restore failure.",
   "insight_multiple_ip_addresses_label": "Use commas (,) to separate multiple IP addresses.",
   "insight_decouple_performance_no_data_tip_label": "You can view performance monitoring data only when the OceanProtect is used as backup storage.<br>Currently, performance monitoring is not enabled for the device. To enable this function, log in to DeviceManager of the backup storage device, enable Monitoring Status, and select Retain historical monitoring data.",

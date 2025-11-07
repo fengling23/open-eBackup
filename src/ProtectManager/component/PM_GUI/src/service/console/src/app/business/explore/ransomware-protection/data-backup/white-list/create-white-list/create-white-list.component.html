@@ -24,6 +24,7 @@
         <lv-form-label lvRequired>
             {{formGroup.value.type | textMap:'dataBackupWhitelistType'}}
             <i lv-icon="aui-icon-help"
+                *ngIf="dataMapService.getValueConfig('dataBackupWhitelistType',formGroup.value.type)?.tip"
                 lv-tooltip="{{(dataMapService.getValueConfig('dataBackupWhitelistType',formGroup.value.type)?.tip) | i18n}}"
                 class="configform-constraint" lvColorState='true'></i>
         </lv-form-label>

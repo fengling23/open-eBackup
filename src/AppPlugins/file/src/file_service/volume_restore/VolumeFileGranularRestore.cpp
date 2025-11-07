@@ -790,10 +790,15 @@ void VolumeFileGranularRestore::FillRestoreConfig(BackupParams& backupParams)
     backupParams.commonParams.writeExtendAttribute = false;
     backupParams.srcEngine = BackupIOEngine::WIN32_IO;
     backupParams.dstEngine = BackupIOEngine::WIN32_IO;
+    Win32BackupAdvanceParams win32BackupAdvanceParams;
+    win32BackupAdvanceParams.excludeMeta =
+        Module::ConfigReader::getString("FilePluginConfig", "WIN_BACKUP_EXCLUSE_META_ERROR");
+    backupParams.dstAdvParams = make_shared<Win32BackupAdvanceParams>(win32BackupAdvanceParams);
 #else
     backupParams.commonParams.writeExtendAttribute = true;
     backupParams.srcEngine = BackupIOEngine::POSIX;
     backupParams.dstEngine = BackupIOEngine::POSIX;
+    backupParams.dstAdvParams = make_shared<HostBackupAdvanceParams>();
     std::dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.srcAdvParams)->threadNum =
         Module::ConfigReader::getInt("FilePluginConfig", "HostReaderThreadNum");
     std::dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.srcAdvParams)->maxMemory =
@@ -801,6 +806,7 @@ void VolumeFileGranularRestore::FillRestoreConfig(BackupParams& backupParams)
     std::dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.dstAdvParams)->threadNum =
         Module::ConfigReader::getInt("FilePluginConfig", "HostWriterThreadNum");
 #endif
+    std::dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = m_restoreInfo.dstRootPath;
     backupParams.commonParams.backupDataFormat = BackupDataFormat::NATIVE;
     backupParams.commonParams.maxBufferCnt = NUMBER10;
     backupParams.commonParams.maxBufferSize = NUMBER10 * NUMBER1024; // 10kb

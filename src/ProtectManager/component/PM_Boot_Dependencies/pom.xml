@@ -41,6 +41,7 @@
         <pagehelper.springboot.pdmcode>0583061979</pagehelper.springboot.pdmcode>
         <zookeeper.version>3.8.1</zookeeper.version>
         <zookeeper.pdmcode>0583188212</zookeeper.pdmcode>
+        <kafka.version>3.9.1</kafka.version>
         <curator.version>5.3.0</curator.version>
         <curator.pdmcode>0583061867</curator.pdmcode>
         <jjwt.version>0.12.5</jjwt.version>
@@ -58,6 +59,8 @@
         <snmp4j.pdmcode>05859519</snmp4j.pdmcode>
         <httpclient5.version>5.2.1</httpclient5.version>
         <httpclient5.pdmcode>0583142213</httpclient5.pdmcode>
+        <httpcore5.version>5.2</httpcore5.version>
+        <httpcore.pdmcore>0583085071</httpcore.pdmcore>
         <gson.version>2.10.1</gson.version>
         <gson.pdmcode>0583166343</gson.pdmcode>
         <fastjson.version>1.2.83</fastjson.version>
@@ -110,7 +113,7 @@
         <jgit.version>5.13.1.202206130422-r</jgit.version>
 
         <!-- 被动依赖主动指定版本 -->
-        <tomcat.version>9.0.97</tomcat.version>
+        <tomcat.version>9.0.105</tomcat.version>
         <tomcat.pdmcode>0583588627</tomcat.pdmcode>
         <log4j.version>2.23.1</log4j.version>
         <log4j.pdmcode>0583536774</log4j.pdmcode>
@@ -401,6 +404,16 @@
                 <version>${httpclient5.version}</version>
             </dependency>
             <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5</artifactId>
+                <version>${httpcore5.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5-h2</artifactId>
+                <version>${httpcore5.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
                 <version>${fastjson.version}</version>
@@ -465,6 +478,11 @@
                 <groupId>org.apache.zookeeper</groupId>
                 <artifactId>zookeeper-jute</artifactId>
                 <version>${zookeeper.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.kafka</groupId>
+                <artifactId>kafka-clients</artifactId>
+                <version>${kafka.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.curator</groupId>
@@ -711,7 +729,7 @@
             </dependency>
         </dependencies>
 
-    <!-- 构建插件 -->
+        <!-- 构建插件 -->
     </dependencyManagement>
     <build>
         <pluginManagement>

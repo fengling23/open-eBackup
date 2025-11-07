@@ -45,9 +45,12 @@ import { AdvancedParameterComponent as FilesetAdvancedParameterComponent } from 
 import { AdvancedParameterModule as FilesetAdvancedParameterModule } from 'app/business/protection/host-app/fileset/advanced-parameter/advanced-parameter.module';
 import { SelectFilesetListComponent } from 'app/business/protection/host-app/fileset/select-fileset-list/select-fileset-list.component';
 import { SelectFilesetListModule } from 'app/business/protection/host-app/fileset/select-fileset-list/select-fileset-list.module';
+import { AdvancedParameterComponent as dwsAdvancedParameterComponent } from 'app/business/protection/host-app/gaussdb-dws/instance-database/advanced-parameter/advanced-parameter.component';
+import { AdvancedParameterModule as dwsAdvancedParameterModule } from 'app/business/protection/host-app/gaussdb-dws/instance-database/advanced-parameter/advanced-parameter.module';
 import { SelectInstanceDatabaseComponent as GaussDBDWSSelectDatabaseComponent } from 'app/business/protection/host-app/gaussdb-dws/instance-database/select-instance-database/select-instance-database.component';
 import { SelectGaussdbTListComponent } from 'app/business/protection/host-app/gaussdb-t/select-guassdb-t-list/select-guassdb-t-list.component';
 import { SelectGaussdbTListModule } from 'app/business/protection/host-app/gaussdb-t/select-guassdb-t-list/select-guassdb-t-list.module';
+import { AdvancedParameterComponent as GaussDBInstanceAdvancedParameterComponent } from 'app/business/protection/host-app/light-cloud-gaussdb/advanced-parameter/advanced-parameter.component';
 import { ProtectionAdvanceComponent } from 'app/business/protection/host-app/mongodb/protection-advance/protection-advance.component';
 import { ProtectionAdvanceModule } from 'app/business/protection/host-app/mongodb/protection-advance/protection-advance.module';
 import { SelectInstanceDatabaseComponent } from 'app/business/protection/host-app/mysql/instance-database/select-instance-database/select-instance-database.component';
@@ -70,6 +73,8 @@ import { SelectNasSharedListComponent } from 'app/business/protection/storage/na
 import { SelectNasSharedListModule } from 'app/business/protection/storage/nas-shared/select-nas-shared-list/select-nas-shared-list.module';
 import { ObjectAdvancedParameterComponent } from 'app/business/protection/storage/object/object-service/object-advanced-parameter/object-advanced-parameter.component';
 import { ObjectAdvancedParameterModule } from 'app/business/protection/storage/object/object-service/object-advanced-parameter/object-advanced-parameter.module';
+import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
+import { StorageAdvancedModule } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.module';
 import { FusionAdvancedParameterComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/fusion-advanced-parameter/fusion-advanced-parameter.component';
 import { SelectDatabaseListComponent as FusionSelectDatabaseListComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/select-database-list/select-database-list.component';
 import { AdvancedParamComponent } from 'app/business/protection/virtualization/kubernetes-container/advanced-param/advanced-param.component';
@@ -85,16 +90,13 @@ import { AdvancedModule as VmAdvancedModule } from 'app/business/protection/virt
 import { SelectObjectsComponent as VmSelectObjectsComponent } from 'app/business/protection/virtualization/vmware/vm/select-objects/select-objects.component';
 import { SelectObjectsModule as VmSelectObjectsModule } from 'app/business/protection/virtualization/vmware/vm/select-objects/select-objects.module';
 import { ProtectResourceCategory } from 'app/shared';
+import { AdvancedParameterComponent as TidbAdvancedParameterComponent } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.component';
+import { AdvancedParameterModule as TidbAdvancedParameterModule } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.module';
 import { SelectSlaComponent } from '../components/protect/select-sla/select-sla.component';
 import { SelectSlaModule } from '../components/protect/select-sla/select-sla.module';
 import { ReplicaAdvancedParameterComponent } from '../components/replica-advanced-parameter/replica-advanced-parameter.component';
 import { ReplicaAdvancedParameterModule } from '../components/replica-advanced-parameter/replica-advanced-parameter.module';
-import { AdvancedParameterComponent as GaussDBInstanceAdvancedParameterComponent } from 'app/business/protection/host-app/light-cloud-gaussdb/advanced-parameter/advanced-parameter.component';
 import { DataMap } from './data-map.config';
-import { AdvancedParameterComponent as TidbAdvancedParameterComponent } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.component';
-import { AdvancedParameterModule as TidbAdvancedParameterModule } from '../../business/protection/host-app/tidb/advanced-parameter/advanced-parameter.module';
-import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
-import { StorageAdvancedModule } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.module';
 
 const modules = [
   SelectSlaModule,
@@ -133,7 +135,8 @@ const modules = [
   ReplicaAdvancedParameterModule,
   TDSQLDistributedAdvancedParameterModule,
   TidbAdvancedParameterModule,
-  StorageAdvancedModule
+  StorageAdvancedModule,
+  dwsAdvancedParameterModule
 ];
 
 const BASIC_CONFIG = [
@@ -641,7 +644,10 @@ export const PROTECTION_CONFIG: any = {
       {
         component: GaussDBDWSSelectDatabaseComponent
       },
-      ...BASIC_CONFIG
+      ...BASIC_CONFIG,
+      {
+        component: dwsAdvancedParameterComponent
+      }
     ]
   },
   [ProtectResourceCategory.SQLServer]: {

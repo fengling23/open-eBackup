@@ -22,6 +22,7 @@ import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.sla.sdk.enums.BackupStorageTypeEnum;
 import com.huawei.oceanprotect.system.base.user.service.UserService;
+import com.huawei.oceanprotect.system.sdk.dto.SystemSwitchDto;
 import com.huawei.oceanprotect.system.sdk.enums.SwitchNameEnum;
 import com.huawei.oceanprotect.system.sdk.enums.SwitchStatusEnum;
 import com.huawei.oceanprotect.system.sdk.service.SystemSwitchInternalService;
@@ -402,9 +403,11 @@ public class BackupServiceImpl implements IBackupService {
             // 添加LanFree配置
             setLanFreeConfig(task, backupObject.getSla());
             commonAgentService.supplyAgentCommonInfo(task.getAgents());
-
+            // 适配n-1 过滤agent，保证下发agent都是同一版本
+            List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
+            task.setAgents(endpointList);
             URI uri = domainService.getUrlByAgents(AgentApiUtil.getAgentIds(task.getAgents()));
-            log.info("backup uri:{}, task id:{}", JSONObject.stringify(uri), task.getRequestId());
+            log.info("backup uri: {}, task id: {}", JSONObject.stringify(uri), task.getRequestId());
             opServiceHelper.injectVpcInfo(task);
             List<Integer> repoTypeList = Optional.ofNullable(task.getRepositories())
                 .map(repos -> repos.stream().map(BaseStorageRepository::getType).collect(Collectors.toList()))
@@ -523,9 +526,12 @@ public class BackupServiceImpl implements IBackupService {
 
         // 设置受保护的环境
         String envId = backupObject.getProtectedObject().getEnvUuid();
-        ProtectedEnvironment env = protectedEnvironmentService.getEnvironmentById(envId);
+        Optional<ProtectedEnvironment> env = protectedEnvironmentService.getBasicEnvironmentById(envId);
+        if (!env.isPresent()) {
+            throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "Protected environment does not exist!");
+        }
         TaskEnvironment taskEnvironment = new TaskEnvironment();
-        BeanUtils.copyProperties(env, taskEnvironment);
+        BeanUtils.copyProperties(env.get(), taskEnvironment);
         request.setProtectEnv(taskEnvironment);
 
         // 设置脚本，Qos、高级备份参数， 数据布局
@@ -800,7 +806,7 @@ public class BackupServiceImpl implements IBackupService {
         script.setPreScript(ext.getString(PredefineBackupParameters.PRE_SCRIPT.getKey()));
         script.setPostScript(ext.getString(PredefineBackupParameters.POST_SCRIPT.getKey()));
         script.setFailPostScript(ext.getString(PredefineBackupParameters.FAILED_SCRIPT.getKey()));
-        log.info("Backup scripts is : {}", JSONObject.fromObject(script));
+        log.info("Backup scripts is: {}", JSONObject.fromObject(script));
         return script;
     }
 
@@ -869,19 +875,21 @@ public class BackupServiceImpl implements IBackupService {
         dataLayout.setSrcEncryption(
                 getBooleanValueFromExtParameters(policy,
                     PredefineBackupParameters.ENCRYPTION, false));
-        dataLayout.setDstDeduption(
-                getBooleanValueFromExtParameters(policy,
-                    PredefineBackupParameters.DEDUPLICATION, true));
+        SystemSwitchDto systemSwitchDto = systemSwitchInternalService.
+                queryByName(SwitchNameEnum.DST_DEDUPLICATION_SWITCH);
+        boolean dstDedupSwitch = systemSwitchDto.getStatus().isOpen();
+        dataLayout.setDstDeduption(dstDedupSwitch && getBooleanValueFromExtParameters(policy,
+                PredefineBackupParameters.DEDUPLICATION, true));
         dataLayout.setSrcDeduption(
                 getBooleanValueFromExtParameters(policy,
-                    PredefineBackupParameters.SOURCE_DEDUPLICATION, false));
+                        PredefineBackupParameters.SOURCE_DEDUPLICATION, false));
         dataLayout.setDstCompression(
             getBooleanValueFromExtParameters(policy,
                 PredefineBackupParameters.ENABLE_DEDUPTION_COMPRESSION, true));
         // 设置备份链路加密
         dataLayout.setLinkEncryption(getSwitchByName(SwitchNameEnum.BACKUP_LINK_ENCRYPTION));
         String dataLayoutStr = getDataLayoutStr(dataLayout);
-        log.info("DataLayout is : {}", dataLayoutStr);
+        log.info("DataLayout is: {}", dataLayoutStr);
         return dataLayout;
     }
 

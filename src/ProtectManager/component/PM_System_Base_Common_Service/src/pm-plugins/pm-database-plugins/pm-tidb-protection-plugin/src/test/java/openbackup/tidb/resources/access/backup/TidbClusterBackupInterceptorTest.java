@@ -80,25 +80,25 @@ public class TidbClusterBackupInterceptorTest {
     }
 
     @Test
-    public void checkConnention_success() {
+    public void checkConnection_success() {
         BackupTask backupTask = new BackupTask();
         backupTask.setBackupType(DatabaseConstants.LOG_BACKUP_TYPE);
         TaskResource protectObject = new TaskResource();
         protectObject.setVersion("6.2.0");
         backupTask.setProtectObject(protectObject);
-        tidbClusterBackupInterceptor.checkConnention(backupTask);
+        tidbClusterBackupInterceptor.checkConnection(backupTask);
         Assert.assertTrue(true);
     }
 
     @Test
-    public void checkConnention_error() {
+    public void checkConnection_error() {
         BackupTask backupTask = new BackupTask();
         backupTask.setBackupType(DatabaseConstants.LOG_BACKUP_TYPE);
         TaskResource protectObject = new TaskResource();
         protectObject.setVersion("5.2.0");
         protectObject.setExtendInfo(ImmutableMap.of(DatabaseConstants.VERSION, "5.2.0"));
         backupTask.setProtectObject(protectObject);
-        Assert.assertThrows(LegoCheckedException.class, () -> tidbClusterBackupInterceptor.checkConnention(backupTask));
+        Assert.assertThrows(LegoCheckedException.class, () -> tidbClusterBackupInterceptor.checkConnection(backupTask));
     }
 
     @Test

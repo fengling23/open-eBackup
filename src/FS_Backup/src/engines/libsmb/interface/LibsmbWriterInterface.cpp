@@ -400,7 +400,7 @@ void HandleSmbWriteStatusSuccess(SmbWriterCommonData *cbData)
     }
     ++(cbData->fileHandle.m_file->m_blockStats.m_writeRespCnt);
     cbData->blockBufferMap->Delete(cbData->fileHandle.m_file->m_fileName, cbData->fileHandle);
-    if (cbData->fileHandle.m_file->m_blockStats.m_writeRespCnt == cbData->fileHandle.m_file->m_blockStats.m_totalCnt) {
+    if (cbData->fileHandle.m_file->m_blockStats.m_writeRespCnt >= cbData->fileHandle.m_file->m_blockStats.m_totalCnt) {
         DBGLOG("All blocks writed for %s", cbData->fileHandle.m_file->m_fileName.c_str());
         cbData->fileHandle.m_file->SetDstState(FileDescState::WRITED);
         auto newCbData = new(nothrow) SmbWriterCommonData(*cbData);
@@ -472,8 +472,10 @@ void HandleSmbWriteStatusRetry(int status, SmbWriterCommonData *cbData)
             cbData->blockBufferMap->Add(cbData->fileHandle.m_file->m_fileName, cbData->fileHandle);
         }
         cbData->fileHandle.m_retryCnt = 0;  // 重置重试次数，直到所有数据写成功
+        cbData->timer->Insert(cbData->fileHandle, 0);  // 设置立即写后面的数据
+    } else {
+        SmbEnqueueToTimer(cbData->timer, cbData->fileHandle);
     }
-    SmbEnqueueToTimer(cbData->timer, cbData->fileHandle);
     cbData->pktStats->Increment(PKT_TYPE::WRITE, PKT_COUNTER::FAILED, 1, PKT_ERROR::RETRIABLE_ERR);
 
     if ((status == -ENETRESET || status == -EBADF) && cbData->fileHandle.m_file->dstIOHandle.smbFh != nullptr) {

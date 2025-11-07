@@ -37,11 +37,13 @@ import openbackup.system.base.common.utils.json.JSONObjectCovert;
 import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.data.protection.access.provider.sdk.retry.JobRetryConstant;
 import openbackup.data.protection.access.provider.sdk.retry.JobRetryEnum;
+import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyStatus;
 import openbackup.system.base.sdk.copy.model.CopyStatusUpdateParam;
 import openbackup.system.base.sdk.job.model.JobStatusEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
+import openbackup.system.base.sdk.job.model.JobTypePriorityEnum;
 import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
 import openbackup.system.base.sdk.job.model.request.JobMessage;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
@@ -281,6 +283,9 @@ public abstract class RestoreTaskHelper {
         data.set(JobRetryConstant.TASK_GUI_REQUEST, JsonUtil.json(context.getTaskRequest()));
         data.set(JobRetryConstant.TASK_TYPE, JobRetryEnum.JobRetryTaskTypeEnum.RESTORE_V2.getType());
         jobRequest.setData(data);
+        jobRequest.setPriority(VerifyUtil.isEmpty(request.getPriority())
+                ? JobTypePriorityEnum.RESTORE.getValue()
+                : request.getPriority());
         return jobRequest;
     }
 

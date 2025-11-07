@@ -31,6 +31,7 @@ const int32_t NUTANIX_MAX_TIME_OUT = 720000; // 防呆设置最大200小时超�
 const uint32_t RETRY_COUNT = 10;
 const uint64_t GB_IN_BYTES = 1073741824;
 constexpr auto MODULE = "NutanixVolumeHandler";
+const int32_t NUM_2 = 2; //保留2位小数
 
 }
 
@@ -185,19 +186,14 @@ int32_t NutanixVolumeHandler::DoAttachVolumeToHostInner()
 {
     AttachDiskRequest req(m_serverId);
     SetCommonInfo(req);
+    ApplicationLabelType labelParam;
     if (m_isBackup) {
-        std::string agentIp;
-        if (GetAgentIp(agentIp) != SUCCESS) {
-            WARNLOG("run cmd to get agent ip failed");
-        }
-        std::string volSize = std::to_string(double(m_volInfo.m_volSizeInBytes) / GB_IN_BYTES);
-        ApplicationLabelType labelParam(NUTANIX_REPORT_LABEL_START_BACKUP,
-        std::vector<std::string>{agentIp, m_volInfo.m_uuid, volSize});
-        ReportJobDetail(labelParam);
+        labelParam.label = NUTANIX_REPORT_LABEL_START_BACKUP;
         VmDisk vol;
         SetAttachSnapshot(vol, m_newCreateVmDisk);
         req.SetSnapshotCloneVmDisk(vol);
     } else {
+        labelParam.label = NUTANIX_REPORT_LABEL_START_RESTORE;
         if (!GetTargetBusIndex()) {
             ERRLOG("GetTargetBusIndex failed : %s", m_taskId.c_str());
             return FAILED;
@@ -206,6 +202,15 @@ int32_t NutanixVolumeHandler::DoAttachVolumeToHostInner()
         SetNewCreateVmDiskInfo(newCreateVmDisk);
         req.SetNewCreateVmDisk(newCreateVmDisk, m_serverId);
     }
+    std::string agentIp;
+    if (GetAgentIp(agentIp) != SUCCESS) {
+        WARNLOG("run cmd to get agent ip failed");
+    }
+    std::stringstream ss;
+    ss << std::fixed << std::setprecision(NUM_2) << double(m_volInfo.m_volSizeInBytes) / GB_IN_BYTES;
+    std::string volSize = ss.str();
+    labelParam.params = std::vector<std::string>{agentIp, m_volInfo.m_name, volSize};
+    ReportJobDetail(labelParam);
     std::shared_ptr<NutanixResponse<struct TaskMsg>> response =
         m_nutanixClient->ExecuteAPI<NutanixResponse<struct TaskMsg>, AttachDiskRequest>(req);
     if (response == nullptr || !CheckTaskStatus(response->GetResult().taskId)) {

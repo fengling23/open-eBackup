@@ -14,11 +14,11 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import {
   BaseUtilService,
-  CommonConsts,
+  compareVersion,
   DataMap,
   I18NService
 } from 'app/shared';
-import { assign, isArray, isEmpty, trim } from 'lodash';
+import { isUndefined } from 'lodash';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -39,6 +39,8 @@ export class AdvancedParameterComponent implements OnInit {
   scriptPlaceholder;
   scriptTooltip;
   osType;
+  isCluster = false;
+  isSupportedVersion = false;
 
   constructor(
     private fb: FormBuilder,
@@ -47,116 +49,46 @@ export class AdvancedParameterComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.getOsType();
     this.initForm();
-  }
-
-  getOsType() {
-    if (isArray(this.resourceData)) {
-      this.osType = this.resourceData[0].environment_os_type;
-    } else {
-      this.osType = this.resourceData.environment_os_type;
-    }
-    this.scriptPlaceholder = this.i18n.get(
-      this.osType === DataMap.Os_Type.windows.value
-        ? 'common_script_windows_placeholder_label'
-        : 'common_script_linux_placeholder_label'
-    );
-    this.scriptTooltip = this.i18n.get(
-      this.osType === DataMap.Os_Type.windows.value
-        ? 'common_script_windows_help_label'
-        : 'common_script_oracle_linux_help_label'
-    );
+    this.updateData();
   }
 
   initForm() {
     this.formGroup = this.fb.group({
-      pre_script: new FormControl(
-        !isEmpty(this.resourceData.ext_parameters)
-          ? this.resourceData.ext_parameters.pre_script
-          : '',
-        {
-          validators: [
-            this.baseUtilService.VALID.maxLength(8192),
-            this.osType === DataMap.Os_Type.windows.value
-              ? this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.windowsScript,
-                  false
-                )
-              : this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.linuxScript,
-                  false
-                )
-          ],
-          updateOn: 'change'
-        }
-      ),
-      post_script: new FormControl(
-        !isEmpty(this.resourceData.ext_parameters)
-          ? this.resourceData.ext_parameters.post_script
-          : '',
-        {
-          validators: [
-            this.baseUtilService.VALID.maxLength(8192),
-            this.osType === DataMap.Os_Type.windows.value
-              ? this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.windowsScript,
-                  false
-                )
-              : this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.linuxScript,
-                  false
-                )
-          ],
-          updateOn: 'change'
-        }
-      ),
-      failed_script: new FormControl(
-        !isEmpty(this.resourceData.ext_parameters)
-          ? this.resourceData.ext_parameters.failed_script
-          : '',
-        {
-          validators: [
-            this.baseUtilService.VALID.maxLength(8192),
-            this.osType === DataMap.Os_Type.windows.value
-              ? this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.windowsScript,
-                  false
-                )
-              : this.baseUtilService.VALID.name(
-                  CommonConsts.REGEX.linuxScript,
-                  false
-                )
-          ],
-          updateOn: 'change'
-        }
-      )
-    });
-    this.formGroup.statusChanges.subscribe(res => {
-      this.valid$.next(this.formGroup.valid);
+      physical_fine_grained: new FormControl(this.isSupportedVersion)
     });
   }
 
   initData(data: any, resourceType: string) {
     this.resourceData = data;
     this.resourceType = resourceType;
+    this.isCluster = data.subType === DataMap.Resource_Type.DWS_Cluster.value;
+    if (this.isCluster) {
+      this.isSupportedVersion = compareVersion(data.version, '8.1.0') !== -1;
+    }
+  }
+
+  updateData() {
+    if (!this.resourceData?.protectedObject?.extParameters) {
+      return;
+    }
+    const extParameters: any =
+      this.resourceData.protectedObject.extParameters || {};
+    this.formGroup.patchValue({
+      physical_fine_grained: !isUndefined(extParameters?.physical_fine_grained)
+        ? extParameters?.physical_fine_grained
+        : this.isSupportedVersion
+    });
   }
 
   onOK() {
-    const resourceData = isArray(this.resourceData)
-      ? this.resourceData[0]
-      : this.resourceData;
-    return assign(resourceData, {
-      ext_parameters:
-        isEmpty(trim(this.formGroup.value.pre_script)) &&
-        isEmpty(trim(this.formGroup.value.post_script)) &&
-        isEmpty(trim(this.formGroup.value.failed_script))
-          ? {}
-          : {
-              pre_script: trim(this.formGroup.value.pre_script),
-              post_script: trim(this.formGroup.value.post_script),
-              failed_script: trim(this.formGroup.value.failed_script)
-            }
-    });
+    if (!this.isCluster) {
+      return {};
+    }
+    return {
+      dws_ext_parameters: {
+        physical_fine_grained: this.formGroup.get('physical_fine_grained').value
+      }
+    };
   }
 }

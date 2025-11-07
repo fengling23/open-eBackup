@@ -13,7 +13,6 @@
 # requires -version 3.0
 # requires -module Hyper-V
 
-
 <#
 .SYNOPSIS
 Wrapper to call Hyper-V WMI Commands.

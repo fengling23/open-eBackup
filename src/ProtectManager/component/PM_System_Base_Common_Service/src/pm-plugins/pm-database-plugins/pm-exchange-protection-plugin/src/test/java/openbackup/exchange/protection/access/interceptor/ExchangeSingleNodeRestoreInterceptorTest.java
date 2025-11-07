@@ -15,6 +15,8 @@ package openbackup.exchange.protection.access.interceptor;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
 import openbackup.data.protection.access.provider.sdk.lock.LockType;
@@ -22,10 +24,8 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
-
 import openbackup.exchange.protection.access.service.ExchangeService;
 import openbackup.system.base.common.utils.json.JsonUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 
 import org.junit.Assert;
@@ -49,7 +49,7 @@ class ExchangeSingleNodeRestoreInterceptorTest {
     private ExchangeService mockExchangeService;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Mock
     private ResourceService resourceService;
@@ -58,7 +58,8 @@ class ExchangeSingleNodeRestoreInterceptorTest {
 
     @BeforeEach
     void setUp() {
-        exchangeRestoreInterceptorTest = new ExchangeRestoreInterceptor(mockExchangeService, copyRestApi, resourceService);
+        exchangeRestoreInterceptorTest =
+                new ExchangeRestoreInterceptor(mockExchangeService, copyEntityService, resourceService);
     }
 
     @Test
@@ -78,7 +79,7 @@ class ExchangeSingleNodeRestoreInterceptorTest {
         when(mockExchangeService.getEnvironmentById(anyString())).thenReturn(environment);
         Copy copy = new Copy();
         copy.setResourceSubType("Exchange-database");
-        when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         exchangeRestoreInterceptorTest.initialize(restoreTask);
         Assert.assertTrue(true);
@@ -133,7 +134,7 @@ class ExchangeSingleNodeRestoreInterceptorTest {
         when(mockExchangeService.getEnvironmentById(anyString())).thenReturn(environment);
         Copy copy = new Copy();
         copy.setResourceSubType("Exchange-single-node");
-        when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         exchangeRestoreInterceptorTest.initialize(restoreTask);
         Assert.assertTrue(true);

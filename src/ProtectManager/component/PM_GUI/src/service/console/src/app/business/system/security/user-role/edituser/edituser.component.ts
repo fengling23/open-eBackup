@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit } from '@angular/core';
 import {
   FormBuilder,
@@ -27,6 +27,7 @@ import {
   WarningMessageService
 } from 'app/shared';
 import { UsersApiService } from 'app/shared/api/services';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { Observable, Observer } from 'rxjs';
 import { assign, includes, isNaN, trim } from 'lodash';
@@ -66,15 +67,7 @@ export class EdituserComponent implements OnInit {
     }
   );
 
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isOceanProtect = this.appUtilsService.isOceanProtect;
 
   constructor(
     public i18n: I18NService,
@@ -84,7 +77,8 @@ export class EdituserComponent implements OnInit {
     public baseUtilService: BaseUtilService,
     public drawModalService: DrawModalService,
     public warningMessageService: WarningMessageService,
-    private dataMapService: DataMapService
+    private dataMapService: DataMapService,
+    private appUtilsService: AppUtilsService
   ) {}
 
   ngOnInit() {

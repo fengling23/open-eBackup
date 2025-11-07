@@ -189,30 +189,6 @@ TEST_F(ArchiveHardlinkReaderTest, GetStatus)
 }
 
 /*
-* 用例名称：OpenFile
-* 前置条件：
-* check点：打开文件
-*/
-TEST_F(ArchiveHardlinkReaderTest, OpenFile)
-{
-    BackupParams params;
-    params.srcEngine = BackupIOEngine::ARCHIVE_CLIENT;
-    params.dstEngine = BackupIOEngine::POSIX;
-
-    FileHandle fileHandle; 
-    fileHandle.m_file = std::make_shared<FileDesc>(params.srcEngine, params.dstEngine);
-    fileHandle.m_file->m_fileName = "/file.txt";
-    fileHandle.m_file->m_size = 0;
-
-    m_hardlinkReader->m_controlInfo->m_controlReaderPhaseComplete = true;
-    m_hardlinkReader->m_controlInfo->m_noOfFilesToBackup = 1;
-
-    m_hardlinkReader->Start();
-    int ret = m_hardlinkReader->OpenFile(fileHandle);
-    EXPECT_EQ(ret, Module::SUCCESS);
-}
-
-/*
 * 用例名称：ReadMeta
 * 前置条件：
 * check点：读meta

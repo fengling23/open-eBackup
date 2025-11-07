@@ -12,6 +12,9 @@
 */
 package openbackup.mongodb.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -22,31 +25,29 @@ import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreFeature;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorProvider;
-import openbackup.database.base.plugin.utils.AgentDtoUtil;
 import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.mongodb.protection.access.constants.MongoDBConstants;
 import openbackup.mongodb.protection.access.service.MongoDBBaseService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
+import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -63,7 +64,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final MongoDBBaseService mongoDBBaseService;
 
@@ -71,18 +72,22 @@ public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
 
     private final AgentUnifiedService agentUnifiedService;
 
+    private final ResourceService resourceService;
+
     /**
      * 构造器
      *
-     * @param copyRestApi copyRestApi
+     * @param resourceService resourceService
+     * @param copyEntityService copyRestApi
      * @param envRetrievalsService envRetrievalsService
      * @param agentUnifiedService agentUnifiedService
      * @param mongoDBBaseService mongoDBBaseService
      */
-    public MongoDBRestoreInterceptor(CopyRestApi copyRestApi,
+    public MongoDBRestoreInterceptor(ResourceService resourceService, CopyEntityService copyEntityService,
         ProtectedEnvironmentRetrievalsService envRetrievalsService, AgentUnifiedService agentUnifiedService,
         MongoDBBaseService mongoDBBaseService) {
-        this.copyRestApi = copyRestApi;
+        this.resourceService = resourceService;
+        this.copyEntityService = copyEntityService;
         this.envRetrievalsService = envRetrievalsService;
         this.agentUnifiedService = agentUnifiedService;
         this.mongoDBBaseService = mongoDBBaseService;
@@ -111,7 +116,7 @@ public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
         // e6000适配
         setCopyRestoreNeedWritable(task);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
         // 设置目标环境扩展参数
         ProtectedResource resource = mongoDBBaseService.getResource(task.getTargetObject().getUuid());
         // 设置agents
@@ -151,22 +156,51 @@ public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
         if (CollectionUtils.isEmpty(agents)) {
             return;
         }
-        List<TaskEnvironment> hostList = new ArrayList<>();
+        List<TaskEnvironment> hostList;
         if (ResourceSubTypeEnum.MONGODB_SINGLE.equalsSubType(task.getTargetObject().getSubType())) {
-            hostList = agents.stream()
-                .map(agent -> agentUnifiedService.getHost(agent.getIp(), agent.getPort()))
-                .map(AgentDtoUtil::toTaskEnvironment)
-                .collect(Collectors.toList());
+            hostList = agents.stream().flatMap((agent) -> this.queryProtectedResources(agent).stream()).
+                    collect(Collectors.toList());
             hostList.get(0).getExtendInfo().putAll(task.getTargetEnv().getExtendInfo());
             hostList.forEach(hostNode -> hostNode.getExtendInfo().put(MongoDBConstants.AGENT_UUID, hostNode.getUuid()));
         } else {
-            hostList = mongoDBBaseService.buildBackupTaskNodes(
-                task.getTargetEnv().getUuid());
+            hostList = mongoDBBaseService.buildBackupTaskNodes(task.getTargetEnv().getUuid());
         }
         if (task.getTargetEnv() == null) {
             return;
         }
+        log.info("Supply nodes to backup task. taskId: {}, nodes-count: {}, nodes: {}",
+                new Object[]{task.getTaskId(), hostList.size(), hostList});
         task.getTargetEnv().setNodes(hostList);
+    }
+
+    /**
+     * 查询指定节点的受保护资源。
+     *
+     * @param endpoint 端点对象，包含IP和端口信息。
+     * @return 返回与指定端点相关的任务环境列表。
+     */
+    public List<TaskEnvironment> queryProtectedResources(Endpoint endpoint) {
+        if (endpoint == null) {
+            return Collections.emptyList();
+        } else {
+            Map<String, Object> conditions = new HashMap<>();
+            conditions.put("endpoint", endpoint.getIp());
+            conditions.put("port", endpoint.getPort());
+            List<ProtectedResource> protectedResources = this.resourceService.queryAllResources(conditions);
+            return protectedResources.stream().map(this::toTaskEnvironment).collect(Collectors.toList());
+        }
+    }
+
+    /**
+     * 将ProtectedResource对象转换为TaskEnvironment对象。
+     *
+     * @param resource 需要转换的ProtectedResource对象。
+     * @return 转换后的TaskEnvironment对象。
+     */
+    public TaskEnvironment toTaskEnvironment(ProtectedResource resource) {
+        TaskEnvironment environment = JsonUtil.read(JsonUtil.json(resource), TaskEnvironment.class);
+        environment.setEndpoint(resource.getEndpoint());
+        return environment;
     }
 
     private void supplyAgent(RestoreTask task) {
@@ -193,7 +227,7 @@ public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
     }
 
     private void checkDbVersion(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         Map<String, String> extendInfo = resourceJson.getJSONObject(DatabaseConstants.EXTEND_INFO).toMap(String.class);
         String targetVersion = extendInfo.get(DatabaseConstants.VERSION);
@@ -227,7 +261,7 @@ public class MongoDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
     }
 
     private JSONObject getCopyResource(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         return JSONObject.fromObject(copy.getResourceProperties());
     }
 

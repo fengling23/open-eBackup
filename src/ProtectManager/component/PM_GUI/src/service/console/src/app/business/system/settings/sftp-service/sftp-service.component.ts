@@ -34,6 +34,7 @@ import {
   SystemApiService
 } from 'app/shared/api/services';
 import { ProcessLoadingComponent } from 'app/shared/components/process-loading/process-loading.component';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { BatchOperateService } from 'app/shared/services/batch-operate.service';
 import { DrawModalService } from 'app/shared/services/draw-modal.service';
 import { VirtualScrollService } from 'app/shared/services/virtual-scroll.service';
@@ -103,17 +104,7 @@ export class SftpServiceComponent implements OnInit {
       label: this.i18n.get('system_sftp_quota_label')
     }
   ];
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openX6000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
   nodeName = '';
   clusterMenus = [];
   activeNode;
@@ -125,7 +116,8 @@ export class SftpServiceComponent implements OnInit {
 
   constructor(
     private cdr: ChangeDetectorRef,
-    private BackupClustersApiService: BackupClustersApiService,
+    private appUtilsService: AppUtilsService,
+    private backupClustersApiService: BackupClustersApiService,
     public fb: FormBuilder,
     public i18n: I18NService,
     public messageBox: MessageboxService,
@@ -177,7 +169,7 @@ export class SftpServiceComponent implements OnInit {
       set(params, 'clusterName', nodeName || '');
     }
 
-    this.BackupClustersApiService.queryAllMembers(params).subscribe(res => {
+    this.backupClustersApiService.queryAllMembers(params).subscribe(res => {
       if (!res.length) {
         this.clickDisabled = true;
       } else {

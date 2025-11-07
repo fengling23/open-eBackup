@@ -544,6 +544,7 @@ class DeployTypeEnum(str, Enum):
     DEPENDENT = "d8"
     OPENSOURCE = "d9"
     OPENSERVER = "d10"
+    OPENSOURCE_K6 = "d11"
 
 
 class OcDeviceTypeEnum(str, Enum):

@@ -26,6 +26,10 @@ import static org.mockito.Mockito.mock;
 import static org.powermock.api.mockito.PowerMockito.whenNew;
 
 import com.huawei.emeistor.kms.kmc.util.KmcHelper;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.job.sdk.JobService;
+import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
+
 import openbackup.data.access.client.sdk.api.framework.dee.DeeCopiesManagementRestApi;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeUnifiedRestApi;
 import openbackup.data.access.framework.core.dao.CopiesAntiRansomwareDao;
@@ -50,7 +54,6 @@ import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.ProviderJobStatusEnum;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreLocationEnum;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
-import com.huawei.oceanprotect.job.sdk.JobService;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.copy.CopyRestApi;
@@ -59,7 +62,6 @@ import openbackup.system.base.sdk.copy.model.CopyStatus;
 import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
 import openbackup.system.base.service.AvailableAgentManagementDomainService;
 import openbackup.system.base.service.DeployTypeService;
-import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -89,6 +91,8 @@ public class RestoreTaskServiceTest {
 
     private final JobService jobService = mock(JobService.class);
 
+    private final CopyEntityService copyEntityService = mock(CopyEntityService.class);
+
     private final DeeCopiesManagementRestApi deeCopiesManagementRestApi = mock(DeeCopiesManagementRestApi.class);
 
     private final DmeUnifiedRestApi dmeUnifiedRestApi = mock(DmeUnifiedRestApi.class);
@@ -107,8 +111,9 @@ public class RestoreTaskServiceTest {
 
     private final ResourceSetApi resourceSetApi = mock(ResourceSetApi.class);
 
-    private final RestoreTaskService restoreTaskService = new RestoreTaskService(copyRestApi, jobService,
-            dmeUnifiedRestApi, resourceLockService);
+    private final RestoreTaskService restoreTaskService = new RestoreTaskService(
+            copyRestApi, copyEntityService, jobService, dmeUnifiedRestApi, resourceLockService
+    );
 
     @Rule
     public final ExpectedException exception = ExpectedException.none();

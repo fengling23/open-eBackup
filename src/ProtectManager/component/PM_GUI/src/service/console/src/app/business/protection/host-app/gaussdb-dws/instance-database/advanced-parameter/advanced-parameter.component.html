@@ -10,38 +10,17 @@
   EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
   MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
   -->
-
-<lv-collapse [lvMultiExpansion]="'false'" lvType="simple">
-  <lv-collapse-panel [lvTitle]="titleTpl" [lvExpanded]="false">
+<lv-collapse [lvMultiExpansion]="'false'" lvType="simple" *ngIf="isCluster">
+  <lv-collapse-panel [lvTitle]="titleTpl" [lvExpanded]="true">
     <lv-form [formGroup]='formGroup' class="formGroup">
       <lv-form-item>
         <lv-form-label>
-          {{'protection_protect_pre_script_label' | i18n}}
-          <i lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
-            lvColorState='true'></i>
+          {{'protection_dws_fine_grained_backup_label' | i18n}}
+          <i lv-icon="aui-icon-help" lv-tooltip="{{ 'protection_dws_fine_grained_backup_tip_label' | i18n }}"
+            lvTooltipPosition="right" class="configform-constraint" lvColorState="true"></i>
         </lv-form-label>
-        <lv-form-control [lvErrorTip]="scriptErrorTip">
-          <input lv-input type='text' formControlName='pre_script' [placeholder]="scriptPlaceholder" />
-        </lv-form-control>
-      </lv-form-item>
-      <lv-form-item>
-        <lv-form-label>
-          {{'protection_protect_post_script_label' | i18n}}
-          <i lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
-            lvColorState='true'></i>
-        </lv-form-label>
-        <lv-form-control [lvErrorTip]="scriptErrorTip">
-          <input lv-input type='text' formControlName='post_script' [placeholder]="scriptPlaceholder" />
-        </lv-form-control>
-      </lv-form-item>
-      <lv-form-item>
-        <lv-form-label>
-          {{'protection_protect_fail_script_label' | i18n}}
-          <i lv-icon="aui-icon-help" [lv-tooltip]="scriptTooltip"  class="configform-constraint"
-            lvColorState='true'></i>
-        </lv-form-label>
-        <lv-form-control [lvErrorTip]="scriptErrorTip">
-          <input lv-input type='text' formControlName="failed_script" [placeholder]="scriptPlaceholder" />
+        <lv-form-control>
+          <lv-switch formControlName="physical_fine_grained"></lv-switch>
         </lv-form-control>
       </lv-form-item>
     </lv-form>
@@ -51,8 +30,5 @@
 <ng-template #titleTpl>
   <lv-group lvGutter='8px'>
     <span class="custom-collapse-title-text">{{'common_advanced_label'|i18n}}</span>
-    <i lv-icon="aui-icon-help"
-      lv-tooltip="{{ 'protection_protect_advance_params_desc2_label' | i18n }}" lvColorState='true'>
-    </i>
   </lv-group>
 </ng-template>

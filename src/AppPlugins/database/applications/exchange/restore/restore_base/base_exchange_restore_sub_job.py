@@ -19,6 +19,7 @@ from threading import Thread
 from common.common import execute_cmd
 from common.common_models import SubJobDetails, LogDetail
 from common.const import DBLogLevel
+from exchange import log
 from exchange.commons.common import output_execution_result_ex, read_file, \
     report_job_details_by_rpc, traverse_folder
 from exchange.commons.const import ExchangeJobInfo, ParamConstant, SubJobStatusEnum, ExchangeReportDBLabel, \
@@ -28,12 +29,9 @@ from exchange.commons.exchange_exception import ExchangeInternalException
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info, \
     progress_notify_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
-from exchange.commons.logger_wins import Logger
 from exchange.commons.powershell import PS_LOC, TIMEOUT
 from exchange.restore.exchange_server_api.exchange_cmd_client import ExchangeCmdClient
 from exchange.restore.restore_param_parser import RestoreParamParser
-
-log = Logger().get_logger()
 
 
 # Exchange备份公共基类

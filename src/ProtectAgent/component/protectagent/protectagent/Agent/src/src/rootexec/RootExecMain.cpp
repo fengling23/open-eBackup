@@ -191,7 +191,7 @@ mp_int32 Exec(mp_int32 iCommandID, const mp_string& strUniqueID, const std::vect
     }
 
     mp_string nodeName;
-    if (StaticConfig::IsInnerAgent() && GetNodeName(nodeName) == MP_SUCCESS) {
+    if (GetNodeName(nodeName) == MP_SUCCESS) {
         IRet = setenv(INTERNAL_NODE_NAME.c_str(), nodeName.c_str(), 0);
         if (IRet != MP_SUCCESS) {
             ERRLOG("Failed to set the environment, IRet=%d, node name=%s.", IRet, nodeName.c_str());

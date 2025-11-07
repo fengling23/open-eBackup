@@ -14,6 +14,8 @@ package openbackup.dameng.protection.access.interceptor;
 
 import static org.mockito.ArgumentMatchers.any;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.dameng.protection.access.DamengTestDataUtil;
 import openbackup.dameng.protection.access.constant.DamengConstant;
 import openbackup.dameng.protection.access.service.DamengService;
@@ -32,7 +34,6 @@ import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.utils.AgentDtoUtil;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -59,10 +60,10 @@ public class DamengSingleNodeRestoreInterceptorTest {
 
     private final AgentUnifiedService agentUnifiedService = PowerMockito.mock(AgentUnifiedService.class);
 
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final DamengSingleNodeRestoreInterceptor damengSingleNodeRestoreInterceptor
-        = new DamengSingleNodeRestoreInterceptor(damengService, agentUnifiedService, copyRestApi);
+        = new DamengSingleNodeRestoreInterceptor(damengService, agentUnifiedService, copyEntityService);
 
     /**
      * 用例场景：dameng环境检查类过滤
@@ -88,7 +89,7 @@ public class DamengSingleNodeRestoreInterceptorTest {
         PowerMockito.when(AgentDtoUtil.toTaskEnvironment(any())).thenReturn(new TaskEnvironment());
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         RestoreTask restoreTask = damengSingleNodeRestoreInterceptor.initialize(DamengTestDataUtil.buildRestoreTask());
         Assert.assertTrue(restoreTask.getTargetEnv().getExtendInfo()
             .get(DatabaseConstants.DEPLOY_TYPE)
@@ -129,7 +130,7 @@ public class DamengSingleNodeRestoreInterceptorTest {
         restoreTask.setRestoreType(RestoreTypeEnum.FLR.getType());
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         RestoreTask task = damengSingleNodeRestoreInterceptor.initialize(restoreTask);
         Assert.assertTrue(task.getTargetEnv().getExtendInfo()
             .get(DatabaseConstants.DEPLOY_TYPE)
@@ -161,7 +162,7 @@ public class DamengSingleNodeRestoreInterceptorTest {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value());
         copy.setIsReplicated(false);
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
         Assert.assertThrows(LegoCheckedException.class, () -> damengSingleNodeRestoreInterceptor.initialize(restoreTask));
     }
 
@@ -187,7 +188,7 @@ public class DamengSingleNodeRestoreInterceptorTest {
         restoreTask.setTargetObject(new TaskResource());
         restoreTask.getTargetObject().setUuid("test_uuid");
         List<LockResourceBo> lockResources = damengSingleNodeRestoreInterceptor.getLockResources(restoreTask);
-        Assert.assertEquals(lockResources.get(0).getLockType(), LockType.WRITE);
+        Assert.assertEquals(LockType.WRITE, lockResources.get(0).getLockType());
     }
 
     /**

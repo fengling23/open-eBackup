@@ -71,7 +71,6 @@ public class JsonSchemaValidatorImpl implements JsonSchemaValidator {
         for (String schemaName : schemaNames) {
             // 校验并获取结果，如果没有定义jsonschema文件，则跳过检查
             if (Objects.nonNull(getSchemaContent(schemaName))) {
-                log.info("Validate json schema, schema name: {}", schemaName);
                 String fileName = schemaName + SCHEMA_FILE_PATH_SUFFIX;
                 try (InputStream inputStream = getSchemaContent(schemaName)) {
                     JsonSchemaValidatorUtil.validate(bean, inputStream, fileName);

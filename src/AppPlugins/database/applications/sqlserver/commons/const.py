@@ -12,7 +12,7 @@
 #
 
 from enum import Enum
-from sqlserver.commons.logger_wins import Logger
+from common.logger_wins import Logger
 from common.env_common import get_install_head_path, adaptation_win_path
 
 log = Logger("sqlserver.log").get_logger()

@@ -14,6 +14,7 @@ package openbackup.system.base.sdk.infrastructure;
 
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodeDetail;
+import openbackup.system.base.sdk.infrastructure.model.beans.NodeNameInfo;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodePodInfo;
 
 import java.util.List;
@@ -54,6 +55,13 @@ public interface InfrastructureService {
      * @return 节点信息
      */
     List<NodeDetail> queryHostNodeInfo();
+
+    /**
+     * 基础设施调用k8s接口获取宿主机节点名称
+     *
+     * @return 节点信息
+     */
+    List<NodeNameInfo> queryHostNodeNameInfo();
 
     /**
      * 获取pm节点的endpoint ip

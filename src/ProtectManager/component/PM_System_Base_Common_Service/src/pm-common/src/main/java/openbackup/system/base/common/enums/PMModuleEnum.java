@@ -24,6 +24,11 @@ import java.util.Set;
  */
 public enum PMModuleEnum {
     /**
+     * 公共模块
+     */
+    COMMON_MODULE("Common",
+        Arrays.asList("Common_MEMORY_SHORT_EXPIRATION_TIME", "Common_MEMORY_LONG_EXPIRATION_TIME")),
+    /**
      * 复制模块
      */
     REPLICATION_MODULE("Replication",
@@ -71,8 +76,8 @@ public enum PMModuleEnum {
      * FusionCompute插件
      */
     FUSION_COMPUTE("FusionComputePlugin",
-        Arrays.asList("FusionCompute_CERT_MAX_BYTE_SIZE", "FusionCompute_CRL_MAX_BYTE_SIZE",
-            "FusionCompute_STORAGE_MAX_COUNT")),
+        Arrays.asList("FusionComputePlugin_CERT_MAX_BYTE_SIZE", "FusionComputePlugin_CRL_MAX_BYTE_SIZE",
+            "FusionComputePlugin_STORAGE_MAX_COUNT")),
 
     /**
      * HCS华为云插件
@@ -191,7 +196,7 @@ public enum PMModuleEnum {
             "Agent_LOG_STATUS_SLEEP_TIME", "Agent_LOG_MAX_SIZE", "Agent_LOG_TIMEOUT", "Agent_MAX_FILE_NAME_LENGTH",
             "Agent_agentDealExpireTime", "Agent_TWENTY_MINUTES", "Agent_CORE_POOL_SIZE", "Agent_MAXIMUM_POOL_SIZE",
             "Agent_KEEP_ALIVE_TIME", "Agent_WORK_QUEUE_SIZE", "Agent_SOCKET_TIMEOUT", "Agent_RETRY_TIME",
-            "Agent_SESSION_TIMEOUT")),
+            "Agent_SESSION_TIMEOUT", "MAX_GET_CHECK_CONNECTION_RESULT_WAIT_MINUTE")),
 
     /**
      * 告警模块

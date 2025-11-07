@@ -35,7 +35,8 @@ public enum DeployTypeEnum {
     E1000("d8"),
     OPEN_SOURCE("d9"),
     OPEN_SERVER("d10"),
-    OPEN_SOURCE_K6("d11");
+    OPEN_SOURCE_K6("d11"),
+    OPEN_SOURCE_K8("d12");
 
     private final String value;
 

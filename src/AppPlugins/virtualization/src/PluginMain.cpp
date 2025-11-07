@@ -101,6 +101,15 @@ const int DEFAULT_VOLUME_ATACH_TIME = 30;
 const int MIN_IO_THREAD = 50;
 const int MAX_IO_THREAD = 500;
 const int DEFAULT_IO_THREAD = 100;
+const int MIN_CURL_TIME_OUT = 15;
+const int MAX_CURL_TIME_OUT = 120;
+const int DEFAULT_CURL_TIME_OUT = 60;
+const int MIN_CURL_RETRY_TIME = 0;
+const int MAX_CURL_RETRY_TIME = 10;
+const int DEFAULT_CURL_RETRY_TIME = 3;
+const int MIN_CURL_INTERVAL_TIME = 5;
+const int MAX_CURL_INTERVAL_TIME = 120;
+const int DEFAULT_CURL_INTERVAL_TIME = 15;
 }
 
 EXTER_ATTACK VIRTUAL_PLUGIN_API JobFactoryBase* CreateFactory()
@@ -144,6 +153,12 @@ EXTER_ATTACK VIRTUAL_PLUGIN_API int32_t AppInit(std::string& logPath)
         MIN_BACKUP_THREADS, MAX_BACKUP_THREADS, MAX_BACKUP_THREADS);
     Module::ConfigReaderImpl::instance()->putIntConfigInfo("IOTaskPoolThreads", "max_pool_threads",
         MIN_IO_THREAD, MAX_IO_THREAD, DEFAULT_IO_THREAD);
+    Module::ConfigReaderImpl::instance()->putIntConfigInfo("DoradoCurlConf", "CurlTimeOut",
+        MIN_CURL_TIME_OUT, MAX_CURL_TIME_OUT, DEFAULT_CURL_TIME_OUT);
+    Module::ConfigReaderImpl::instance()->putIntConfigInfo("DoradoCurlConf", "CurlRetryTime",
+        MIN_CURL_RETRY_TIME, MAX_CURL_RETRY_TIME, DEFAULT_CURL_RETRY_TIME);
+    Module::ConfigReaderImpl::instance()->putIntConfigInfo("DoradoCurlConf", "CurlRetryIntervalTime",
+        MIN_CURL_INTERVAL_TIME, MAX_CURL_INTERVAL_TIME, DEFAULT_CURL_INTERVAL_TIME);
     InitGeneralCfg();
     InitHCSCfg();
     InitConfigItemsForAIO();

@@ -129,6 +129,7 @@ struct TokenInfo {
     std::string m_token;             // token值
     std::string m_expiresDate;       // token过期时间
     std::string m_extendInfo;        // 获取保存token后的返回值
+    std::string m_apiEndpointStr;
 
     ~TokenInfo()
     {

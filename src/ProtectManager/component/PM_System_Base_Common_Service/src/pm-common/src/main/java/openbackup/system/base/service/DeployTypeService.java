@@ -39,19 +39,21 @@ public class DeployTypeService {
     public static final ImmutableList<String> WHITE_BOX_DEPLOY_TYPES = ImmutableList.of(DeployTypeEnum.X9000.getValue(),
         DeployTypeEnum.A8000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.X6000.getValue(),
         DeployTypeEnum.X3000.getValue(), DeployTypeEnum.HYPER_DETECT.getValue(),
-        DeployTypeEnum.OPEN_SOURCE.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue());
+        DeployTypeEnum.OPEN_SOURCE.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue(),
+        DeployTypeEnum.OPEN_SOURCE_K8.getValue());
 
     /**
      * x系列存储的设备枚举值
      */
     public static final List<DeployTypeEnum> X_SERIES = Arrays.asList(DeployTypeEnum.X3000, DeployTypeEnum.X6000,
-            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K6);
+            DeployTypeEnum.X8000, DeployTypeEnum.X9000, DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SOURCE_K6,
+        DeployTypeEnum.OPEN_SOURCE_K8);
 
     /**
      * E系列存储的设备枚举值
      */
     public static final ImmutableList<DeployTypeEnum> E_SERIES =
-        ImmutableList.of(DeployTypeEnum.E1000, DeployTypeEnum.E6000);
+        ImmutableList.of(DeployTypeEnum.E1000, DeployTypeEnum.E6000, DeployTypeEnum.OPEN_SERVER);
 
     /**
      * 业务认证初始化设备类型
@@ -71,7 +73,7 @@ public class DeployTypeService {
      */
     public static final ImmutableList<DeployTypeEnum> SUPPORT_INIT_BY_LLD = ImmutableList.of(
         DeployTypeEnum.X9000, DeployTypeEnum.X8000, DeployTypeEnum.X6000,
-        DeployTypeEnum.X3000, DeployTypeEnum.E6000, DeployTypeEnum.E1000,
+        DeployTypeEnum.X3000, DeployTypeEnum.E6000, DeployTypeEnum.E1000, DeployTypeEnum.OPEN_SOURCE_K8,
         DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6);
 
     /**
@@ -84,7 +86,8 @@ public class DeployTypeService {
      * 开源的设备枚举值
      */
     public static final Set<DeployTypeEnum> OPEN_SERIES = ImmutableSet.of(
-        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6);
+        DeployTypeEnum.OPEN_SOURCE, DeployTypeEnum.OPEN_SERVER, DeployTypeEnum.OPEN_SOURCE_K6,
+        DeployTypeEnum.OPEN_SOURCE_K8);
 
     private DeployTypeEnum deployType;
 

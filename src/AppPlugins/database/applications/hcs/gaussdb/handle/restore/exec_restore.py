@@ -411,7 +411,9 @@ class Restore:
 
     def sub_job_mount(self):
         log.info("step 2-2 start to mount")
+        self.save_task_info_to_cache()
         self.save_cacheinfo_to_cache()
+        self.create_path_for_backup()
         mount_bind_backup_path(self._data_area)
 
         # 查询本节点的roach进程中配置的ip和端口，写入meta
@@ -689,8 +691,6 @@ class Restore:
 
         # 创建xbsa文件
         log.info(f"step 1-3 start to make file for xbsa")
-        self.create_path_for_backup()
-        self.save_task_info_to_cache()
         self.save_bussiness_config()
 
         # 归档副本不需要写入映射关系

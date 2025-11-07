@@ -33,6 +33,6 @@ public class VMWareDetailInfo {
     private VMWareRuntime runtime;
     private String firmware;
 
-    @JsonProperty("vm_parent_location")
-    private String vmParentLocation;
+    @JsonProperty("mac_address")
+    private String macAddress;
 }

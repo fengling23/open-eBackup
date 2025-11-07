@@ -13,11 +13,13 @@
 
 import os
 import pathlib
+import random
 import time
 
 from common.common_models import SubJobDetails, LogDetail
 from common.const import ExecuteResultEnum, RepositoryDataTypeEnum, SubJobStatusEnum
-from common.common import output_result_file
+from common.common import output_result_file, retry_when_exception
+from common.util.exec_utils import exec_overwrite_file
 from goldendb.handle.common.const import LogLevel
 from hcs.gaussdb.common.const import EnvName, GaussDBCode, JobInfo
 from hcs.gaussdb.common.gaussdb_common import report_job_details
@@ -100,15 +102,19 @@ class GaussDBBackupService(object):
         except Exception as err:
             log.error(f"backup pre job failed, err: {err}")
             result = False
+        GaussDBBackupService.write_pre_backup_result(cache_area, result)
+        log.info(f'step 2-2: finish to execute backup_pre_job,req_id:{req_id} job_id:{job_id}')
+        return True
+
+    @staticmethod
+    @retry_when_exception(retry_times=5, delay=random.randint(15, 30))
+    def write_pre_backup_result(cache_area, result):
         if result:
             result_file = os.path.join(cache_area, "BackupPrerequisiteProgress")
             pathlib.Path(result_file).touch()
         else:
             result_file = os.path.join(cache_area, "BackupPrerequisiteFailProgress")
             pathlib.Path(result_file).touch()
-
-        log.info(f'step 2-2: finish to execute backup_pre_job,req_id:{req_id} job_id:{job_id}')
-        return True
 
     @staticmethod
     def backup_prerequisite_progress(req_id, job_id, sub_id, json_param):

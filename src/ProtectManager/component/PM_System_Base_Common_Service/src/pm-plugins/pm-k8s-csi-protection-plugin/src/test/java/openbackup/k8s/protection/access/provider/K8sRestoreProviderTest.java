@@ -12,15 +12,15 @@
 */
 package openbackup.k8s.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
 import openbackup.k8s.protection.access.constant.K8sConstant;
-import openbackup.k8s.protection.access.provider.K8sRestoreProvider;
 import openbackup.k8s.protection.access.service.K8sCommonService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -37,15 +37,15 @@ import java.util.Map;
  *
  */
 public class K8sRestoreProviderTest {
-    private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
     private final K8sCommonService commonService = Mockito.mock(K8sCommonService.class);
-    private final K8sRestoreProvider k8sRestoreProvider = new K8sRestoreProvider(copyRestApi, commonService);
+    private final K8sRestoreProvider k8sRestoreProvider = new K8sRestoreProvider(copyEntityService, commonService);
 
     @Before
     public void init() {
         Copy copy = new Copy();
         copy.setOriginBackupId("9527");
-        Mockito.when(copyRestApi.queryCopyByID(Mockito.any())).thenReturn(copy);
+        Mockito.when(copyEntityService.queryCopyByID(Mockito.any())).thenReturn(copy);
     }
 
     /**

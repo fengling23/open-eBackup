@@ -180,7 +180,7 @@ public class OracleBackupInterceptorTest {
         AgentBaseDto response = new AgentBaseDto();
         response.setErrorCode("0");
         PowerMockito.when(agentUnifiedService.checkApplication(clusterDatabase, agent)).thenReturn(response);
-        oracleBackupInterceptor.checkConnention(task);
+        oracleBackupInterceptor.checkConnection(task);
         Assert.assertEquals(1, task.getAgents().size());
     }
 
@@ -203,7 +203,7 @@ public class OracleBackupInterceptorTest {
         Mockito.when(oracleBaseService.getResource(any())).thenReturn(clusterDatabase);
         Mockito.when(oracleBaseService.getEnvironmentById(clusterDatabase.getParentUuid())).thenReturn(cluster);
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
-                () -> oracleBackupInterceptor.checkConnention(task));
+                () -> oracleBackupInterceptor.checkConnection(task));
         Assert.assertEquals(CommonErrorCode.AGENT_NETWORK_ERROR, exception.getErrorCode());
     }
 

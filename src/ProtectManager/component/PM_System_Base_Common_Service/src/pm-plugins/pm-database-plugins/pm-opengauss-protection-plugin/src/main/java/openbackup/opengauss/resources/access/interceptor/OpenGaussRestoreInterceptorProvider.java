@@ -12,6 +12,8 @@
 */
 package openbackup.opengauss.resources.access.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -31,7 +33,6 @@ import openbackup.opengauss.resources.access.constants.OpenGaussConstants;
 import openbackup.opengauss.resources.access.service.OpenGaussAgentService;
 import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.utils.JSONArray;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -56,14 +57,17 @@ import java.util.stream.Collectors;
 public class OpenGaussRestoreInterceptorProvider extends AbstractDbRestoreInterceptorProvider {
     private final OpenGaussAgentService openGaussAgentService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final ResourceService resourceService;
 
-    public OpenGaussRestoreInterceptorProvider(OpenGaussAgentService openGaussAgentService, CopyRestApi copyRestApi,
-        ResourceService resourceService) {
+    public OpenGaussRestoreInterceptorProvider(
+            OpenGaussAgentService openGaussAgentService,
+            CopyEntityService copyEntityService,
+            ResourceService resourceService
+    ) {
         this.openGaussAgentService = openGaussAgentService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.resourceService = resourceService;
     }
 
@@ -82,7 +86,7 @@ public class OpenGaussRestoreInterceptorProvider extends AbstractDbRestoreInterc
         // 设置恢复副本类型
         buildRestoreMode(task);
 
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
 
         // 设置恢复目标位置
         setTaskResourceTargetLocation(task, copy);
@@ -101,7 +105,7 @@ public class OpenGaussRestoreInterceptorProvider extends AbstractDbRestoreInterc
     @Override
     public List<LockResourceBo> getLockResources(RestoreTask task) {
         // 数据库恢复和实例恢复互斥  实例恢复加锁：锁定目标实例和目标实例相应的数据库， 数据库只锁定目标数据库
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         if (ResourceSubTypeEnum.OPENGAUSS_DATABASE.getType().equals(copy.getResourceSubType())) {
             return getDatabaseLockResource(task, copy);
         } else {
@@ -180,7 +184,7 @@ public class OpenGaussRestoreInterceptorProvider extends AbstractDbRestoreInterc
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (Arrays.asList(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value(), CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value())
             .contains(generatedBy)) {
