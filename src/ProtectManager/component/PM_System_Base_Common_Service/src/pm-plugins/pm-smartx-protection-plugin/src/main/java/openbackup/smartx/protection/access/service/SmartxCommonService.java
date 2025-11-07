@@ -14,6 +14,7 @@ package openbackup.smartx.protection.access.service;
 
 import openbackup.data.access.client.sdk.api.framework.agent.dto.AppEnvResponse;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 
 import java.util.List;
 
@@ -53,4 +54,9 @@ public interface SmartxCommonService {
      * @param agentEnvList agent环境信息列表
      */
     void checkConnectivity(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList);
+
+    default void setHostCluster(String resUUID,List<ProtectedResource> hostList){
+
+    }
+    default String getHostCluster(String resUUID){return "";}
 }

@@ -475,6 +475,10 @@ public class SmartxEnvironmentProvider implements EnvironmentProvider {
         resources.addAll(smartxVmResources);
         resources = fillResourcePath(Lists.newArrayList(resources), environment);
         resources = updateVmCountInClusterAndHost(resources);
+        if(Objects.nonNull(smartxHostResources)&&smartxHostResources.size()>0) {
+            smartxCommonService.setHostCluster(environment.getUuid(), smartxHostResources);
+            log.info("setHostCluster:{}",smartxHostResources.size());
+        }
         log.info("finish scan SmartX environment, agentId:{}, envId:{}", endpoint.getId(), environment.getUuid());
         return resources;
     }

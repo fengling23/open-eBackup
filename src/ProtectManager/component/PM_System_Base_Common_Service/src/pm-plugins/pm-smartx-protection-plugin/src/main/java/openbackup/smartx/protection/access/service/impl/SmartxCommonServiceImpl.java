@@ -12,6 +12,9 @@
 */
 package openbackup.smartx.protection.access.service.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.smartx.protection.access.constant.SmartxConstant;
 import openbackup.smartx.protection.access.service.SmartxCommonService;
 import openbackup.smartx.protection.access.util.SmartxUtil;
@@ -30,7 +33,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * SmartX类型服务
@@ -41,7 +48,7 @@ import java.util.List;
 public class SmartxCommonServiceImpl implements SmartxCommonService {
     private final AgentUnifiedService agentUnifiedService;
     private final ResourceService resourceService;
-
+    private static Map<String,List<ProtectedResource>> resourceMap = new HashMap<>();
     /**
      * SmartxCommonServiceImpl
      *
@@ -102,5 +109,52 @@ public class SmartxCommonServiceImpl implements SmartxCommonService {
         ActionResult result = JsonUtil.read(response.getErrorMessage(), ActionResult.class);
         throw new LegoCheckedException(Long.parseLong(result.getBodyErr()),
             new String[] {result.getDetailParams().get(0)}, result.getMessage());
+    }
+
+    public String buildHostPortsString(List<ProtectedResource> hostList) {
+        if (hostList == null || hostList.isEmpty()) {
+            return "";
+        }
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        final String defaultPort = "10201:10206";
+
+        return hostList.stream()
+                .map(ProtectedResource::getExtendInfo)
+                .filter(Objects::nonNull)
+                .map(extendInfo -> extendInfo.get("details"))
+                .filter(Objects::nonNull)
+                .map(details -> {
+                    try {
+                        JsonNode node = objectMapper.readTree(details);
+                        String ip = node.path("ip").asText(null);
+                        if (ip == null || ip.trim().isEmpty()) {
+                            return null;
+                        }
+                        // 提取 port，如果没有则使用默认值
+                        String port = node.path("port").asText(defaultPort);
+
+                        return ip + ":" + port;
+                    } catch (Exception e) {
+                        return null; // 解析失败跳过
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(","));
+    }
+    @Override
+    public void setHostCluster(String resUUID,List<ProtectedResource> hostList){
+        resourceMap.put(resUUID,hostList);
+    }
+    @Override
+    public String getHostCluster(String resUUID){
+        List<ProtectedResource> hostList=resourceMap.get(resUUID);
+        if (hostList == null || hostList.isEmpty()) {
+            return "";
+        }
+
+        String result=buildHostPortsString(hostList);
+        log.info("getHostCluster:{}",result);
+        return result;
     }
 }

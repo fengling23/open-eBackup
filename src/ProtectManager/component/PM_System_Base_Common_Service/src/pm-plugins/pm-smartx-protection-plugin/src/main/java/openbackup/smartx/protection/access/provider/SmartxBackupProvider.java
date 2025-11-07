@@ -12,6 +12,7 @@
  */
 package openbackup.smartx.protection.access.provider;
 
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.smartx.protection.access.constant.SmartxConstant;
 import openbackup.smartx.protection.access.service.SmartxCommonService;
@@ -81,6 +82,10 @@ public class SmartxBackupProvider implements BackupInterceptorProvider {
 
         // 填充生产存储剩余容量阈值
         fillAvailableCapacityThreshold(backupTask);
+
+        log.info("BackupTask.ProtectEnv:{}", JSON.toJSONString(backupTask.getProtectEnv()));
+        backupTask.getProtectEnv().getExtendInfo().put("hostCluster", smartxCommonService.getHostCluster(backupTask.getProtectEnv().getUuid()));
+
         log.info("SmartX backup initialize finished, taskId: {}, backupType: {}, resourceId: {}.",
                 backupTask.getTaskId(), backupTask.getBackupType(), backupTask.getProtectObject().getUuid());
         return backupTask;
