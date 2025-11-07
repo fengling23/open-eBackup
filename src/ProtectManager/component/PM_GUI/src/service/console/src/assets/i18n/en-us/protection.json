@@ -2136,6 +2136,8 @@
   "protection_fileset_password_same_word_valid_label": "Cannot contain more than 3 consecutive identical characters.",
   "protection_fileset_password_same_user_valid_label": "Cannot be the username or the username spelled backwards.",
   "protection_vm_group_tip_label": "A VM that has been added to a VM group cannot be protected. To protect the VM, remove it from the VM group.",
+  "protection_hci_encrypted_vm_tip_label":"Due to limitations of Sangfor HCI encrypted VMs, only disk-level restore is supported after backup, and only overwrite restore to the original disk is allowed.",
+  "protection_hci_encrypted_vm_label": "Encrypted",
   "protection_cloud_group_tip_label": "A cloud server that has been added to a cloud server group cannot be protected. To protect the cloud server, remove it from the cloud server group.",
   "protection_auto_scan_label": "Auto Scan",
   "protection_interval_time_label": "Interval",

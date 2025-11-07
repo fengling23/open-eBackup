@@ -112,8 +112,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
   currentDetailUuid: string;
   name: string;
   groupTipLabel = this.i18n.get('protection_vm_group_tip_label');
-
   groupCommon = GROUP_COMMON;
+  encryptedTpl = this.i18n.get('protection_hci_encrypted_vm_tip_label');
 
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('slaComplianceExtraTpl', { static: true })
@@ -132,7 +132,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
   cnwareTagTpl: TemplateRef<any>;
   @ViewChild('userHelpTpl', { static: true })
   userHelpTpl: TemplateRef<any>;
-
+  @ViewChild('HCINameTpl', { static: true })
+  HCINameTpl: TemplateRef<any>;
   constructor(
     private i18n: I18NService,
     private slaService: SlaService,
@@ -993,6 +994,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         },
         cellRender: this.isSummary
           ? null
+          : includes([DataMap.Resource_Type.HCIVm.value], this.subType)
+          ? this.HCINameTpl
           : {
               type: 'text',
               config: {
@@ -1359,7 +1362,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         assign(item, JSON.parse(item.extendInfo?.details));
         break;
       }
-      case DataMap.Resource_Type.cNwareVm.value:{
+      case DataMap.Resource_Type.cNwareVm.value: {
         assign(item, JSON.parse(item.extendInfo?.details));
         const tags = isJson(item.extendInfo?.tags)
           ? JSON.parse(item.extendInfo?.tags)
@@ -1785,5 +1788,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterViewInit {
         }
       }
     });
+  }
+
+  getIsEncrypted(item) {
+    return JSON.parse(item?.extendInfo?.details || '{}')?.encrypted;
   }
 }

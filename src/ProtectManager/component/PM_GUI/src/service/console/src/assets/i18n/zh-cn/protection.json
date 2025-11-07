@@ -2137,6 +2137,8 @@
   "protection_fileset_password_same_user_valid_label": "密码不能和用户名或者用户名的倒写相同。",
   "protection_vm_group_tip_label": "不支持对已加入虚拟机组的虚拟机执行保护操作，如需保护，请从所在的组中移除该虚拟机。",
   "protection_cloud_group_tip_label": "不支持对已加入云服务器组的云服务器执行保护操作，如需保护，请从所在的组中移除该云服务器。",
+  "protection_hci_encrypted_vm_tip_label": "由于深信服HCI加密虚拟机的限制，备份后仅支持磁盘级恢复，且仅支持覆盖恢复至到原磁盘",
+  "protection_hci_encrypted_vm_label": "加密",
   "protection_cnware_vm_filter_label": "默认关闭。您可以创建过滤器扫描符合条件的虚拟机。",
   "protection_openstack_dedup_compression_label": "使用重删压缩",
   "protection_agent_placeholder_label": "不指定则使用系统自动分配的客户端",
