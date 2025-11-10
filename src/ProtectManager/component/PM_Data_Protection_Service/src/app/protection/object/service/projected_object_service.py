@@ -898,7 +898,7 @@ def has_children_need_backup(resource_type, resource_sub_type) -> bool:
 def check_is_need_build_task(resource_type, resource_sub_type):
     # 自身是否需要创建任务调度，这个列表只列举虚拟机第一层父资源。
     if resource_sub_type in [ResourceSubTypeEnum.KubernetesNamespace, ResourceSubTypeEnum.HCSProject,
-                             ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.CNWARE_HOST,ResourceSubTypeEnum.HCI_HOST,
+                             ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.CNWARE_HOST,ResourceSubTypeEnum.HCI_HOST,ResourceSubTypeEnum.SMARTX_HOST,
                              ResourceSubTypeEnum.APSARA_STACK_ZONE, ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET,
                              ResourceSubTypeEnum.NUTANIX_HOST, ResourceSubTypeEnum.HYPER_V_HOST]:
         return False
