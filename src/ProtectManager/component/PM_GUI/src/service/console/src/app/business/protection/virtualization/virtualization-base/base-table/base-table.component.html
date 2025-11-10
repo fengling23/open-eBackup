@@ -118,7 +118,6 @@
   </ng-container>
 </ng-template>
 
-
 <ng-template #emptyTpl>
   --
 </ng-template>
@@ -130,4 +129,13 @@
     class="custom-icon"
     lvColorState="true"
   ></i>
+</ng-template>
+
+<ng-template #HCINameTpl let-item>
+  <lv-group>
+    <div class="encrypted-tag" *ngIf="getIsEncrypted(item)">
+      <span [lv-tooltip]="encryptedTpl">{{ 'protection_hci_encrypted_vm_label' | i18n }}</span>
+    </div>
+    <a lv-overflow (click)="getResourceDetail(item)">{{ item.name }}</a>
+  </lv-group>
 </ng-template>

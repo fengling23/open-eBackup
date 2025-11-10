@@ -57,7 +57,7 @@
           >
             {{ 'common_restore_to_origin_location_label' | i18n }}
           </lv-radio>
-          <lv-radio [lvValue]="restoreLocationType.NEW">
+          <lv-radio [lvValue]="restoreLocationType.NEW" [lvDisabled]="restoreToSameLocationOnly" >
             {{ 'common_restore_to_new_location_label' | i18n }}
           </lv-radio>
         </lv-group>

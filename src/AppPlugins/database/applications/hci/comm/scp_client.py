@@ -1409,5 +1409,5 @@ class SCPAPIClient:
                 return True
             return False
         except Exception as e:
-            log.error(f"failed to update disk conf vm {vm_id}: {e}")
+            log.error(f"failed to compute storage {storage_id} cap: {e}")
             return False

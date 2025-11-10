@@ -99,6 +99,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   unitconst = CAPACITY_UNIT;
   dataMap = DataMap;
   restoreToNewLocationOnly = false;
+  restoreToSameLocationOnly = false;
+  isDencrypted = false;
   recoveryDiskTableConfig: TableConfig;
   recoveryDiskTableData: TableData;
   originDiskTableConfig: TableConfig;
@@ -175,9 +177,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   };
   targetServerErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
-    osTypeErrorTip: this.i18n.get(
-      'protection_hci_restore_ostype_help_label'
-    )
+    osTypeErrorTip: this.i18n.get('protection_hci_restore_ostype_help_label')
   };
   networkHelpLabel = this.i18n.get(
     'protection_cnware_restore_network_help_label',
@@ -372,6 +372,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   initConfig() {
     console.log(this.rowCopy, 'this.rowCopy');
     this.isDiskRestore = this.rowCopy.diskRestore === true;
+
     const cols: TableCols[] = [
       {
         key: 'device_id',
@@ -454,6 +455,9 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
           each(this.recoveryDiskTableData.data, item => {
             assign(item, {
+              recoveryDisk: this.isDencrypted
+                ? item.device_id
+                : item.recoveryDisk,
               diskOptions: isEmpty(this.targetDisksOptions)
                 ? null
                 : filter(this.targetDisksOptions, value => {
@@ -612,9 +616,9 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         ?.toLowerCase()
         .charAt(0);
 
-      const targetServer = this.formGroup.value.targetServer;
-
-      if (targetServer.length) {
+      // 获取最新选中的目标虚拟机
+      const targetServer = control.value;
+      if (targetServer?.length) {
         // 获取目标虚拟机的操作系统类型 'l2664'
         const firstServer = first(targetServer);
 
@@ -735,6 +739,18 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.rowCopyBootType =
       properties?.extendInfo?.vm_conf?.hardware_option?.bios.bios_type || null;
     this.verifyStatus = properties?.verifyStatus;
+    // 加密的数据只能恢复到原位置, 已有磁盘
+    if (this.isDiskRestore) {
+      const isEncrypted =
+        properties?.extendInfo?.vm_conf?.advanced_option?.encrypted;
+      this.isDencrypted = isEncrypted;
+      this.restoreToSameLocationOnly = isEncrypted;
+      if (isEncrypted) {
+        this.typeOptions = this.typeOptions.filter(item => {
+          return item.value === this.EXIST_DISK;
+        });
+      }
+    }
 
     this.formGroup = this.fb.group({
       restoreTo: new FormControl(RestoreV2LocationType.ORIGIN),
@@ -1007,6 +1023,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
     // 获取目标磁盘是否是系统盘
     const details = JSON.parse(value?.extendInfo?.details || '{}');
+    // 加密的数据只能恢复到原磁盘,
+    if (this.isDencrypted) {
+      return value.label === item.device_id;
+    }
     // 系统盘可以恢复到数据盘和系统盘
     // 数据盘不能恢复到系统盘
     if (bios.boot_disk !== item.device_id) {

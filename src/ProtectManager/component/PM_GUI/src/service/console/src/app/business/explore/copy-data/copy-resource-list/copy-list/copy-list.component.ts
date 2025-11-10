@@ -2016,7 +2016,14 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             properties,
             resourceProperties
           ) &&
-            disableOracleRestoreOriginalLocation(data, resourceProperties)),
+            disableOracleRestoreOriginalLocation(data, resourceProperties)) || (includes(
+            [
+              DataMap.Resource_Type.HCIVm.value,
+            ],
+            data.resource_sub_type
+          ) &&
+            get(JSON.parse(data.properties), 'extendInfo.vm_conf.advanced_option.encrypted', true) === true),
+            // 加密的副本数据，恢复置灰。
         hidden:
           this.resourceType === ResourceType.HOST ||
           data.resource_sub_type === DataMap.Resource_Type.ImportCopy.value ||
