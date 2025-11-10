@@ -343,7 +343,7 @@ class SCPAPIClient:
         """
         Queries the status of a task by its ID.
         """
-        url = f"{self.base_url}/janus/20210725/tasks/{task_id}"
+        url = f"{self.base_url}/janus/20180725/tasks/{task_id}"
         try:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors

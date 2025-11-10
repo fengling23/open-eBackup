@@ -63,7 +63,10 @@ class ListResRespApi:
                 continue
 
             encrypt_status = vm_dict.get("encrypted", 0)
-            ip = vm_dict.get("networks", [])[0].get("ip_address", "None")
+            networks = vm_dict.get("networks", [])
+            ip = "None"
+            if len(networks) > 0:
+                ip = networks[0].get("ip_address", "None") if networks and isinstance(networks[0], dict) else "None"
             os_type = vm_dict.get("os_type", "None")
             os_name = vm_dict.get("os_name", "None")
 
