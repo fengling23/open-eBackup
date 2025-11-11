@@ -216,6 +216,7 @@ class LivemountApi:
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
+            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
 
         net_adapts = hardware_option.get('network_adapters', [])
@@ -246,6 +247,7 @@ class LivemountApi:
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
+            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
 
         net_adapts = hardware_option.get('network_adapters', [])
