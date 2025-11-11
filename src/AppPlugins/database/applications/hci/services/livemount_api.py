@@ -213,6 +213,12 @@ class LivemountApi:
         create_conf["name"] = new_vm_name
         trim_object(create_conf)
         create_conf['az_id'] = scp_client.get_storage_az(create_conf["datastore_id"])
+
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
@@ -233,12 +239,17 @@ class LivemountApi:
                     break
         return create_conf
 
-    def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict):
+    def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict, scp_client:SCPAPIClient):
         copy_info_content = LivemountApi.get_file_json_info(copy_info)
         create_conf = copy.deepcopy(copy_info_content["vm_conf"])
         create_conf["name"] = new_vm_name
         trim_object(create_conf)
         create_conf['az_id'] = location_info["az_id"]
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
         if location_info["host_id"] is not None:
             create_conf['host_id'] = location_info["host_id"]
         else:
@@ -324,7 +335,7 @@ class LivemountApi:
                 create_param = LivemountApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
             else:
                 new_location = LivemountApi.gen_new_location(Livemount_info, scp_client)
-                create_param = LivemountApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+                create_param = LivemountApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location, scp_client)
             log.info(f"recover with vm config : {create_param}.")
 
             az_id = create_param.get("az_id", None)
