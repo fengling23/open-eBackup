@@ -338,7 +338,7 @@ class LivemountApi:
 
             #attach nfs
             instant_host = Livemount_info.data_remote_host
-            storage_name = "nfs-" + Livemount_info.get_copy_id()
+            storage_name = Livemount_info.get_nfs_name()
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
                 raise Exception(f"get az {az_id} cluster id failed, livemount failed.")
@@ -427,11 +427,7 @@ class LivemountApi:
                     raise Exception(f"delete vm {vm_name} {vm_id} failed.")
                 log.info(f"delete vm {vm_name} {vm_id} success")
 
-            #delete nfs storage
-            copy_id = livemount_info.get_copy_id()
-            if not copy_id:
-                raise Exception(f"copy {copy_id} is error, check param.")
-            nfs_name = "nfs-" + copy_id
+            nfs_name = livemount_info.get_nfs_name()
             az_id = livemount_info.get_livemount_az_id()
             if not az_id:
                 raise Exception(f"az {az_id} is error, check param.")

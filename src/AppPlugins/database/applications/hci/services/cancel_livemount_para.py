@@ -3,6 +3,7 @@ from time import sleep
 import time
 import os
 import json
+import re
 from pathlib import Path
 
 from common.common_models import SubJobModel
@@ -69,6 +70,17 @@ class CancelLivemountPara:
         if az_id is None:
             return None
         return az_id
+
+    def get_nfs_name(self):
+        file_info = self.copy_body.get("extendInfo", {}).get("fileSystemShareInfo", [])
+        if len(file_info) > 0:
+            file_name = file_info[0].get("fileSystemName", "")
+            pattern = r"hci_mount_(\d+)"
+            match = re.search(pattern, file_name)
+            if match:
+                nfs_name = match.group(1)
+                return nfs_name
+        return None
 
     def get_livemount_vm_name(self):
         return self.copy_body.get("extendInfo", {}).get("name", None)
