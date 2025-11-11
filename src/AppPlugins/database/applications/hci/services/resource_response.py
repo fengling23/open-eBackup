@@ -164,7 +164,8 @@ class ListResRespApi:
             storage_name = storage_info.get("name", None)
             storage_type = storage_info.get("type", None)
             storage_tag_id = storage_info.get("storage_tag_id", "")
-            
+
+            tag_name = ""
             for tag_info in storages_tag_list:
                 if tag_info.get("id", None) == storage_tag_id:
                     tag_name = tag_info.get("name", "")
