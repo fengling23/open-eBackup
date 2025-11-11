@@ -108,8 +108,11 @@ class RestorePara:
         for interface in interfaces_detail["detail"]:
             result = dict()
             result["vif_id"] = interface["portGroup"]["vif_id"]
-            result["port_id"] = interface["portGroup"]["portId"]
-            result["device_id"] = interface["portGroup"]["bvswitchId"]
+            if "portId" in interface["portGroup"] and "bvswitchId" in interface["portGroup"]:
+                result["port_id"] = interface["portGroup"]["portId"]
+                result["device_id"] = interface["portGroup"]["bvswitchId"]
+            else:
+                result["device_id"] = interface["portGroup"]["dvswitchId"]
             result["connected"] = 1 if self.is_active_netadapter() else 0
             result_list.append(result)
         return result_list

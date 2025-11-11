@@ -232,7 +232,10 @@ class RestoreApi:
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
-                    net_adapt["port_id"] = new_adapt["port_id"]
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
@@ -260,7 +263,10 @@ class RestoreApi:
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
-                    net_adapt["port_id"] = new_adapt["port_id"]
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)

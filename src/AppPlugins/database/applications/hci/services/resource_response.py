@@ -204,7 +204,7 @@ class ListResRespApi:
         response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}
         return response_data
 
-    def build_portgrp_resp(scp_info:ResourcePara, az_id:str, az_list:list, bvswitch_list:list, type:str, subtype:str):
+    def build_portgrp_resp(scp_info:ResourcePara, az_id:str, az_list:list, bvswitch_list:list, dvswitch_list:list, type:str, subtype:str):
         resource_list = list()
         for bvswitch_info in bvswitch_list:
             phy_if = bvswitch_info.get("phy_if", [])
@@ -233,6 +233,28 @@ class ListResRespApi:
                 "subType":subtype,
                 "type":type,
                 "uuid":bvswitch_id
+            }
+            resource_list.append(result_object)
+
+        for dvswitch_info in dvswitch_list:
+            dvswitch_id = dvswitch_info.get("id", "")
+            dvswitch_name = dvswitch_info.get("name", "")
+            details_dict = {
+                "dvswitchId": dvswitch_id,
+                "dvswitchName": dvswitch_name
+            }
+            extend_info = {
+                "details":json.dumps(details_dict),
+                "status": 1
+            }
+            result_object = {
+                "extendInfo": extend_info,
+                "name":dvswitch_name,
+                "parentName":scp_info.az_id2name(az_id, az_list),
+                "parentId":az_id,
+                "subType":subtype,
+                "type":type,
+                "uuid":dvswitch_id
             }
             resource_list.append(result_object)
         response_data = {"resourceList": resource_list, "total": len(resource_list), "errorCode": ExecuteResultEnum.SUCCESS}

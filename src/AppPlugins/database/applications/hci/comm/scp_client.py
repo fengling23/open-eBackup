@@ -339,6 +339,23 @@ class SCPAPIClient:
             log.error(f"query storage cluster API request failed: {e}")
             return None, 0
 
+    def list_all_dvswitch(self, page_no=0, page_size=0):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/classic-dvswitches?page_num={page_no}&page_size={page_size}"
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+            response.raise_for_status()
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all bvswitch: {e}. Response: {error_details}")
+            return None, 0
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None, 0
+
     def query_task_status(self, task_id):
         """
         Queries the status of a task by its ID.
