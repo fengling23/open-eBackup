@@ -224,7 +224,6 @@ class RestoreApi:
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
-            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
             log.info(f"config disk {disk} completed")
 
@@ -254,7 +253,6 @@ class RestoreApi:
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
-            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
             log.info(f"config disk {disk} completed")
 
