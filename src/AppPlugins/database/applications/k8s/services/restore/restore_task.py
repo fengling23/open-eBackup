@@ -26,6 +26,7 @@ from k8s.common.const import MetadataStatus, WORKLOAD_PLURAL_MAP, OCEAN_PROTECT_
 from k8s.common.k8s_manager.pod_white_handler import PodWhiteListHandler
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_api import ResourcePersistentVolume
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_claim_api import ResourcePersistentVolumeClaim
+from k8s.common.kubernetes_client.k8s_api_class_core.k8s_pod_api import ResourcePod
 from k8s.common.label_const import LabelConst
 from k8s.common.utils import read_file_in_dir
 from k8s.common.kubernetes_client.k8s_api_class_custom_objects import ResourceCustomObjects
@@ -65,7 +66,7 @@ class RestoreTask(BasicJob):
             self.restore_param.job_info.resource.cluster_authentication,
             self.task_id
         )
-        log.info(f"Namespace is {self._origin_name_space}")
+        log.info(f"[RestoreTask] target ns_name={self.ns_name}, origin namespace(from meta)={self._origin_name_space}")
         return
 
     @staticmethod
@@ -118,6 +119,11 @@ class RestoreTask(BasicJob):
         time.sleep(60)
         if not self._restore_pvc():
             return False
+        # 在进行POST元数据恢复前，为hostPath PV打上nodeAffinity，使业务Pod与恢复Pod同节点
+        try:
+            self._ensure_hostpath_pv_node_affinity()
+        except Exception as e:
+            log.warning(f"[RestoreTask] ensure hostPath PV nodeAffinity failed: {e}")
         self.restore_metadata(status)
         return True
 
@@ -140,7 +146,7 @@ class RestoreTask(BasicJob):
             raise Exception(f"No resource name is {body}")
         if not self._process_meta_body(plural, body):
             return
-        log.info(f"Group({group}), version({version}), plural({plural}) namespace({self.ns_name}, res name({res_name})")
+        log.info(f"[RestoreTask] restore_namespace_res: group={group}, version={version}, plural={plural}, target_ns={self.ns_name}, res_name={res_name}")
         try:
             if group:
                 self.custom_res_client.get_with_namespace(group, version, self.ns_name, plural, res_name)
@@ -149,12 +155,17 @@ class RestoreTask(BasicJob):
             return
         except ApiException as ex:
             if ex.status == 404:
-                log.info(f"Namespace resource({res_name}) does not exist, continue restore.")
+                if plural == 'persistentvolumeclaims':
+                    log.warning(f"[RestoreTask] PVC not found: name={res_name}, ns={self.ns_name}. Will create it.")
+                else:
+                    log.info(f"Namespace resource({res_name}) does not exist, continue restore.")
         if group:
             log.info(f'Create namespace res:{group} {version} {self.ns_name} {plural}')
             self.custom_res_client.create_with_namespace(group, version, self.ns_name, plural, body)
         else:
             log.info(f'Create namespace res: {version} {self.ns_name} {plural}')
+            if plural == 'persistentvolumeclaims':
+                log.info(f"[RestoreTask] Creating PVC: name={res_name}, ns={self.ns_name}")
             if plural == 'services':
                 try:
                     self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
@@ -164,6 +175,8 @@ class RestoreTask(BasicJob):
                     raise
             else:
                 self.core_api_client.create_namespaced_resource_with_http_info(plural, self.ns_name, body)
+                if plural == 'persistentvolumeclaims':
+                    log.info(f"[RestoreTask] PVC created: name={res_name}, ns={self.ns_name}")
         return
 
     def restore_cluster_res(self, group, version, plural, body):
@@ -222,6 +235,7 @@ class RestoreTask(BasicJob):
                 metadata_body.pop("status")
         if scope == "namespace":
             metadata_body['metadata']['namespace'] = self.ns_name
+            log.info(f"[RestoreTask] read_and_restore_metadata_single_file: scope=namespace, plural={plural}, will use target_ns={self.ns_name}")
             self._change_env_for_workload(plural, metadata_body)
             self.restore_namespace_res(group, version, plural, metadata_body)
         else:
@@ -311,6 +325,127 @@ class RestoreTask(BasicJob):
         log.info(f"Restore succeed! Task id:{self.task_id}")
         return True
 
+    def _ensure_hostpath_pv_node_affinity(self):
+        """为本次任务涉及的hostPath PVC的PV设置nodeAffinity=恢复Pod所在节点。"""
+        log.info(f"[RestoreTask] ensure_hostpath_pv_node_affinity start: task={self.task_id}, ns={self.ns_name}")
+        pod_api = ResourcePod(self.restore_param.job_info.resource.cluster_authentication)
+        pv_api = ResourcePersistentVolume(self.restore_param.job_info.resource.cluster_authentication)
+        pvc_api = ResourcePersistentVolumeClaim(self.restore_param.job_info.resource.cluster_authentication)
+        # 查找本任务的数据迁移Pod（恢复）
+        label_selector = f"{LabelConst.DPA_BACKUP_POD_COMMON_KEY}={LabelConst.DPA_BACKUP_POD_COMMON_VALUE}," \
+                         f"{LabelConst.DPA_BACKUP_POD_TASK_KEY}={self.task_id}," \
+                         f"{LabelConst.DPA_BACKUP_POD_ACTION_KEY}={LabelConst.DPA_BACKUP_POD_ACTION_RESTORE}"
+        log.info(f"[RestoreTask] Restore pod labelSelector: {label_selector}")
+        # 等待恢复Pod创建并被调度到节点
+        pods = []
+        for _ in range(12):  # 最长约60秒
+            pods = pod_api.list(self.ns_name, label_selector=label_selector).items
+            if pods:
+                # 确保至少有一个pod已有node分配
+                if any(getattr(p.spec, 'node_name', None) for p in pods):
+                    log.info(f"[RestoreTask] Restore pods detected: count={len(pods)}")
+                    break
+            time.sleep(5)
+        if not pods:
+            log.info(f"[RestoreTask] No restore pods found for task {self.task_id}, skip nodeAffinity ensure.")
+            return
+        # 打印找到的恢复Pod及其节点
+        try:
+            pods_brief = []
+            for p in pods:
+                pods_brief.append(f"{getattr(getattr(p, 'metadata', None), 'name', '')}:{getattr(getattr(p, 'spec', None), 'node_name', None)}")
+            log.info(f"[RestoreTask] Restore pods for task {self.task_id}: {', '.join(pods_brief)}")
+        except Exception:
+            pass
+        for pod in pods:
+            node_name = getattr(pod.spec, 'node_name', None)
+            if not node_name:
+                log.info(f"[RestoreTask] Restore pod has no node assigned yet, skip: pod={getattr(getattr(pod, 'metadata', None), 'name', '')}")
+                continue
+            # 遍历卷，找到挂载的PVC
+            if not pod.spec.volumes:
+                continue
+            for vol in pod.spec.volumes:
+                if not vol.persistent_volume_claim:
+                    continue
+                pvc_name = vol.persistent_volume_claim.claim_name
+                log.info(f"[RestoreTask] Read PVC for mapping: pvc={pvc_name}, ns={self.ns_name}")
+                try:
+                    pvc = pvc_api.read(pvc_name, self.ns_name)
+                except Exception:
+                    log.warning(f"[RestoreTask] Read PVC failed: pvc={pvc_name}, ns={self.ns_name}")
+                    continue
+                pv_name = getattr(getattr(pvc, 'spec', None), 'volume_name', None)
+                if not pv_name:
+                    log.info(f"[RestoreTask] PVC has no bound PV yet, skip: pvc={pvc_name}")
+                    continue
+                # 读取PV并检查是否hostPath，且未设置nodeAffinity
+                log.info(f"[RestoreTask] Read PV for mapping: pv={pv_name}")
+                pv = pv_api.read(pv_name)
+                spec = getattr(pv, 'spec', None)
+                if not spec or not getattr(spec, 'host_path', None):
+                    log.info(f"[RestoreTask] PV is not hostPath or spec missing, skip: pv={pv_name}")
+                    continue
+                log.info(f"[RestoreTask] HostPath mapping candidate: pod={getattr(getattr(pod, 'metadata', None), 'name', '')}, pvc={pvc_name}, pv={pv_name}, node={node_name}")
+                node_affinity = getattr(spec, 'node_affinity', None)
+                has_affinity = False
+                if node_affinity and getattr(node_affinity, 'required', None):
+                    terms = node_affinity.required.node_selector_terms or []
+                    for term in terms:
+                        for expr in (term.match_expressions or []):
+                            if expr.key == 'kubernetes.io/hostname' and getattr(expr, 'values', None):
+                                has_affinity = True
+                                break
+                        if has_affinity:
+                            break
+                if has_affinity:
+                    log.info(f"[RestoreTask] PV already has nodeAffinity, skip patch: pv={pv_name}")
+                    continue
+                # patch PV，添加nodeAffinity
+                patch_body = {
+                    "spec": {
+                        "nodeAffinity": {
+                            "required": {
+                                "nodeSelectorTerms": [
+                                    {
+                                        "matchExpressions": [
+                                            {
+                                                "key": "kubernetes.io/hostname",
+                                                "operator": "In",
+                                                "values": [node_name]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+                log.info(f"[RestoreTask] Will patch nodeAffinity: pv={pv_name}, hostname={node_name}")
+                log.info(f"[RestoreTask] Patch PV nodeAffinity: pv={pv_name}, node={node_name}")
+                pv_api.patch(pv_name, patch_body)
+                # 读取校验
+                try:
+                    pv_after = pv_api.read(pv_name)
+                    ok = False
+                    na = getattr(getattr(pv_after, 'spec', None), 'node_affinity', None)
+                    if na and getattr(na, 'required', None):
+                        terms = na.required.node_selector_terms or []
+                        for term in terms:
+                            for expr in (term.match_expressions or []):
+                                if expr.key == 'kubernetes.io/hostname' and node_name in (expr.values or []):
+                                    ok = True
+                                    break
+                            if ok:
+                                break
+                    if ok:
+                        log.info(f"[RestoreTask] PV nodeAffinity ensured: pv={pv_name}, node={node_name}")
+                    else:
+                        log.warning(f"[RestoreTask] PV nodeAffinity verify failed: pv={pv_name}")
+                except Exception as ve:
+                    log.warning(f"[RestoreTask] PV nodeAffinity verify exception: pv={pv_name}, err={ve}")
+        log.info(f"[RestoreTask] ensure_hostpath_pv_node_affinity end: task={self.task_id}")
+
     def _get_all_copy_pvc(self):
         pvc_path = f'{self.restore_param.job_info.data_repo.local_path}/pvc'
         pvc_list = read_file_in_dir(pvc_path)
@@ -388,9 +523,11 @@ class RestoreTask(BasicJob):
         :return: 是否继续处理
         """
         pvc_name = body.get("metadata", {}).get("name")
+        log.info(f"[RestoreTask] PVC handling start: name={pvc_name}, target_ns={self.ns_name}")
         # 若目标 PVC 已存在且已 Bound，则与 CSI 行为保持一致：复用现有绑定，不新建 PV
         try:
             pvc_api = ResourcePersistentVolumeClaim(self.restore_param.job_info.resource.cluster_authentication)
+            log.info(f"[RestoreTask] Checking existing PVC: name={pvc_name}, ns={self.ns_name}")
             existing_pvc = pvc_api.read(pvc_name, self.ns_name)
             existing_phase = getattr(getattr(existing_pvc, 'status', None), 'phase', None)
             if existing_phase == 'Bound':
@@ -398,7 +535,7 @@ class RestoreTask(BasicJob):
                 return True
         except Exception as _:
             # 不存在或读取异常则继续按后续逻辑处理
-            pass
+            log.info(f"[RestoreTask] PVC not found or read failed: name={pvc_name}, ns={self.ns_name}. Will proceed to create/prepare PV if needed.")
         # 检查PVC是否引用了缓存的PV
         volume_name = body.get("spec", {}).get("volumeName")
         if volume_name and volume_name in self._pv_cache:
@@ -441,12 +578,14 @@ class RestoreTask(BasicJob):
                 if success:
                     log.info(f"[RestoreTask] Create hostpath PV success: {original_pv_name} -> {new_pv_name}")
                     body["spec"]["volumeName"] = new_pv_name
+                    log.info(f"[RestoreTask] Prebinding PVC to PV: pvc={pvc_name}, ns={self.ns_name}, pv={new_pv_name}")
                 else:
                     log.error(f"[RestoreTask] Failed to create hostpath PV: {new_pv_name}")
                     return False
             else: # 若不是hostpath，则是csi，需要把volumename置为None，会根据sc自动分配pv
                 if body['spec'].get('storageClassName'):
                     body['spec'].pop('volumeName', None)
+                    log.info(f"[RestoreTask] CSI PVC detected. Clear volumeName for dynamic provisioning: pvc={pvc_name}, ns={self.ns_name}")
         return True
 
     def _is_hostpath_pv(self, pv_body):
@@ -467,6 +606,7 @@ class RestoreTask(BasicJob):
             return
         meta_data_file_path = os.path.join(namespace_path, self._origin_name_space)
         meta_data_file = meta_data_file_path + ".json"
+        log.info(f"[RestoreTask] _check_namespace: will ensure target namespace exists. target={self.ns_name}, origin={self._origin_name_space}")
         self.read_and_restore_metadata_single_file("cluster", res_kind_content, meta_data_file)
 
     def _is_backup_namespace(self):
