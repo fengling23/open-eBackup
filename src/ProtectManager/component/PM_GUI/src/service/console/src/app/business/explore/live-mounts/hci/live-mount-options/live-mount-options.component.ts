@@ -57,7 +57,8 @@ import {
   omit,
   pick,
   size,
-  trim
+  trim,
+  reduce
 } from 'lodash';
 import { Subject } from 'rxjs';
 
@@ -238,9 +239,7 @@ export class LiveMountOptionsComponent implements OnInit {
             assign(item, {
               label: item.name,
               disabled: !includes(
-                [
-                  DataMap.Resource_Type.HCIHost.value,
-                ],
+                [DataMap.Resource_Type.HCIHost.value],
                 item.subType
               ),
               contentToggleIcon: this.getResourceIcon(item),
@@ -461,11 +460,14 @@ export class LiveMountOptionsComponent implements OnInit {
     return null;
   }
   getDefaultPortGroup(item): string | any[] {
-    console.log(this.selectResource, 'this.selectResource');
-    // hci原位置恢复，默认选中原vlan
+    // hci原位置恢复，默认选中/回显原vlan
     if (this.formGroup.value.target_location === MountTargetLocation.Original) {
       const data = this.findNode(this.targetPortGroupOptions, node => {
-        return node?.id && node.id === item?.port_id;
+        // port_id : bvs 虚拟交换机 或 device_id : dvs 交换机 匹配
+        return (
+          (node?.id && node?.id === item?.port_id) ||
+          node.key === item?.device_id
+        );
       });
       return data ? [data] : [];
     }
@@ -499,7 +501,10 @@ export class LiveMountOptionsComponent implements OnInit {
     if (!recoveryPortItem) {
       return '';
     }
-    return `${recoveryPortItem?.parent?.parent?.label}/${recoveryPortItem?.parent?.label}/${recoveryPortItem?.label}`;
+    const firstParent = recoveryPortItem?.parent?.parent?.label;
+    return `${firstParent ? firstParent + '/' : ''}${
+      recoveryPortItem?.parent?.label
+    }/${recoveryPortItem?.label}`;
   }
   getPortGroupOptions(targetServer) {
     if (isEmpty(targetServer)) {
@@ -508,31 +513,75 @@ export class LiveMountOptionsComponent implements OnInit {
     this.appUtilsService
       .getResourcesDetails(targetServer, ResourceDetailType.portGroup)
       .subscribe(recordsTemp => {
-        const dvswitch = map(recordsTemp, item => {
-          const details = JSON.parse(item.extendInfo?.details || '{}');
-          return assign(item, {
-            label: item.name,
-            isLeaf: false,
-            disabled: true,
-            expanded: true,
-            children: details.vlanGroup?.map(vlan => ({
-              ...vlan,
-              label: vlan.name,
-              isLeaf: true,
-              key: vlan.id
-            }))
-          });
-        });
-        if (dvswitch?.length) {
-          this.targetPortGroupOptions = [
-            {
-              label: this.i18n.get('protection_hci_v_switch_label'),
-              isLeaf: false,
-              disabled: true,
-              expanded: true,
-              children: dvswitch
+        const children = reduce(
+          recordsTemp,
+          (acc, item) => {
+            const details = JSON.parse(item?.extendInfo?.details || '{}');
+            // 交换机
+            if (details.dvswitchId) {
+              acc.dvswitch.push(
+                assign(item, {
+                  label: details.dvswitchName,
+                  isLeaf: true,
+                  key: details.dvswitchId,
+                  switchType: 'dvswitch'
+                })
+              );
+              // 虚拟交换机
+            } else {
+              acc.bvswitch.push(
+                assign(item, {
+                  label: item?.name,
+                  isLeaf: false,
+                  disabled: true,
+                  expanded: true,
+                  switchType: 'bvswitch',
+                  children: details.vlanGroup?.map(vlan => ({
+                    ...vlan,
+                    label: vlan.name,
+                    isLeaf: true,
+                    key: vlan.id
+                  }))
+                })
+              );
             }
-          ];
+            return acc;
+          },
+          {
+            // 虚拟交换机
+            bvswitch: [],
+            // 交换机
+            dvswitch: []
+          }
+        );
+        if (children.bvswitch?.length || children.dvswitch?.length) {
+          // 虚拟交换机
+          if (children.bvswitch?.length) {
+            this.targetPortGroupOptions = [
+              ...(children.bvswitch?.length
+                ? [
+                    {
+                      label: this.i18n.get('protection_hci_bvs_switch_label'),
+                      isLeaf: false,
+                      disabled: true,
+                      expanded: true,
+                      children: children.bvswitch
+                    }
+                  ]
+                : []),
+              ...(children.dvswitch?.length
+                ? [
+                    {
+                      label: this.i18n.get('protection_hci_dvs_switch_label'),
+                      isLeaf: false,
+                      disabled: true,
+                      expanded: true,
+                      children: children.dvswitch
+                    }
+                  ]
+                : [])
+            ];
+          }
         } else {
           this.targetPortGroupOptions = [];
         }
@@ -719,10 +768,19 @@ export class LiveMountOptionsComponent implements OnInit {
 
     let detailInfo = map(this.networkTableData?.data, item => {
       const targetPortGroup = item.recoveryPortGroup[0];
-      const details = JSON.parse(
-        targetPortGroup.parent.extendInfo?.details || '{}'
-      );
-      assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+      let details = {};
+      if (targetPortGroup?.parent?.switchType === 'bvswitch') {
+        details = JSON.parse(
+          targetPortGroup.parent.extendInfo?.details || '{}'
+        );
+        assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+      } else {
+        details = {
+          ...targetPortGroup,
+          dvswitchId: targetPortGroup.key,
+          vif_id: item.vif_id
+        };
+      }
       return {
         bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),
         portGroup: details
@@ -740,23 +798,6 @@ export class LiveMountOptionsComponent implements OnInit {
         : '',
       bridgeInterface: JSON.stringify({
         detail: detailInfo
-        // detail: map(this.networkTableData?.data, item => {
-        //   const targetPortGroup = find(this.targetPortGroupOptions, {
-        //     uuid: item.recoveryPortGroup
-        //   });
-        //   const details = JSON.parse(
-        //     targetPortGroup.extendInfo?.details || '{}'
-        //   );
-        //   assign(details, { id: item.recoveryPortGroup });
-        //   return {
-        //     bridge: omit(item, [
-        //       'parent',
-        //       'portGroupOptions',
-        //       'recoveryPortGroup'
-        //     ]),
-        //     portGroup: details
-        //   };
-        // }),
       }),
       targetLocation: this.formGroup.value.target_location
     });
@@ -806,7 +847,6 @@ export class LiveMountOptionsComponent implements OnInit {
     //   delete memory.memory_size;
     // }
     // assign(parameters.config, { memory });
-
     assign(requestParams, { parameters });
     return assign(this.componentData, {
       requestParams: assign(
