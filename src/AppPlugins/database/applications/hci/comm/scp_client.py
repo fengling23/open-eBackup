@@ -339,11 +339,28 @@ class SCPAPIClient:
             log.error(f"query storage cluster API request failed: {e}")
             return None, 0
 
+    def list_all_dvswitch(self, page_no=0, page_size=0):
+        """
+        Queries the storage information from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/classic-dvswitches?page_num={page_no}&page_size={page_size}"
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+            response.raise_for_status()
+            return response.json().get("data", {}).get("data", []), response.json().get("data", {}).get("total_size", 0)
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all bvswitch: {e}. Response: {error_details}")
+            return None, 0
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None, 0
+
     def query_task_status(self, task_id):
         """
         Queries the status of a task by its ID.
         """
-        url = f"{self.base_url}/janus/20210725/tasks/{task_id}"
+        url = f"{self.base_url}/janus/20180725/tasks/{task_id}"
         try:
             response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
             response.raise_for_status()  # Raise exception for HTTP errors
@@ -1411,3 +1428,28 @@ class SCPAPIClient:
         except Exception as e:
             log.error(f"failed to compute storage {storage_id} cap: {e}")
             return False
+        
+    def get_group_name(self, group_id, az_id):
+        """
+        Queries the group name from the Janus API.
+        """
+        url = f"{self.base_url}/janus/20180725/server-groups"
+        try:
+            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+            response.raise_for_status()  # Raise exception for HTTP errors
+            group_list = response.json().get("data", {}).get("data", [])
+            for group in group_list:
+                grp_id = group.get("id", "")
+                grp_az_id = group.get("az_id", "")
+                if not grp_id:
+                    continue
+                if grp_id == group_id and az_id == grp_az_id:
+                    return group.get("name", None)
+            return None
+        except requests.exceptions.HTTPError as e:
+            error_details = response.text if response.content else "No details"
+            log.error(f"HTTP error when list all storage: {e}. Response: {error_details}")
+            return None
+        except requests.exceptions.RequestException as e:
+            log.error(f"query storage cluster API request failed: {e}")
+            return None

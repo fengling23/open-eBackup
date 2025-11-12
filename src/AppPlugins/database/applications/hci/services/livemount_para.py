@@ -3,6 +3,7 @@ from time import sleep
 import time
 import os
 import json
+import re
 from pathlib import Path
 
 from common.common_models import SubJobModel
@@ -55,6 +56,17 @@ class LivemountPara:
 
     def get_copy_id(self):
         return self.job_body.get("copy", {})[0].get("id", None)
+    
+    def get_nfs_name(self):
+        file_info =  self.job_body.get("extendInfo", {}).get("fileSystemShareInfo", [])
+        if len(file_info) > 0:
+            file_name = file_info[0].get("fileSystemName", "")
+            pattern = r"hci_mount_(\d+)"
+            match = re.search(pattern, file_name)
+            if match:
+                nfs_name = match.group(1)
+                return nfs_name
+        return None
 
     def get_copy_info_files(self):
         path = Path(self.meta_path)
@@ -111,8 +123,11 @@ class LivemountPara:
         for interface in interfaces_detail["detail"]:
             result = dict()
             result["vif_id"] = interface["portGroup"]["vif_id"]
-            result["port_id"] = interface["portGroup"]["portId"]
-            result["device_id"] = interface["portGroup"]["bvswitchId"]
+            if "portId" in interface["portGroup"] and "bvswitchId" in interface["portGroup"]:
+                result["port_id"] = interface["portGroup"]["portId"]
+                result["device_id"] = interface["portGroup"]["bvswitchId"]
+            else:
+                result["device_id"] = interface["portGroup"]["dvswitchId"]
             result["connected"] = 1 if self.is_active_netadapter() else 0
             result_list.append(result)
         return result_list

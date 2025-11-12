@@ -73,7 +73,8 @@ import {
   trim,
   values,
   chain,
-  uniqBy
+  uniqBy,
+  reduce
 } from 'lodash';
 import { Observable, Observer, Subject, switchMap, takeUntil } from 'rxjs';
 import { DISK_TYPE_CONFIG, RESOURCE_CONFIG } from './constant';
@@ -99,6 +100,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   unitconst = CAPACITY_UNIT;
   dataMap = DataMap;
   restoreToNewLocationOnly = false;
+  restoreToSameLocationOnly = false;
+  isDencrypted = false;
   recoveryDiskTableConfig: TableConfig;
   recoveryDiskTableData: TableData;
   originDiskTableConfig: TableConfig;
@@ -175,9 +178,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   };
   targetServerErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
-    osTypeErrorTip: this.i18n.get(
-      'protection_hci_restore_ostype_help_label'
-    )
+    osTypeErrorTip: this.i18n.get('protection_hci_restore_ostype_help_label')
   };
   networkHelpLabel = this.i18n.get(
     'protection_cnware_restore_network_help_label',
@@ -372,6 +373,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   initConfig() {
     console.log(this.rowCopy, 'this.rowCopy');
     this.isDiskRestore = this.rowCopy.diskRestore === true;
+
     const cols: TableCols[] = [
       {
         key: 'device_id',
@@ -454,6 +456,9 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
           each(this.recoveryDiskTableData.data, item => {
             assign(item, {
+              recoveryDisk: this.isDencrypted
+                ? item.device_id
+                : item.recoveryDisk,
               diskOptions: isEmpty(this.targetDisksOptions)
                 ? null
                 : filter(this.targetDisksOptions, value => {
@@ -735,6 +740,18 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.rowCopyBootType =
       properties?.extendInfo?.vm_conf?.hardware_option?.bios.bios_type || null;
     this.verifyStatus = properties?.verifyStatus;
+    // 加密的数据只能恢复到原位置, 已有磁盘
+    if (this.isDiskRestore) {
+      const isEncrypted =
+        properties?.extendInfo?.vm_conf?.advanced_option?.encrypted;
+      this.isDencrypted = isEncrypted;
+      this.restoreToSameLocationOnly = isEncrypted;
+      if (isEncrypted) {
+        this.typeOptions = this.typeOptions.filter(item => {
+          return item.value === this.EXIST_DISK;
+        });
+      }
+    }
 
     this.formGroup = this.fb.group({
       restoreTo: new FormControl(RestoreV2LocationType.ORIGIN),
@@ -808,31 +825,75 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.appUtilsService
       .getResourcesDetails(targetServer, ResourceDetailType.portGroup)
       .subscribe(recordsTemp => {
-        const dvswitch = map(recordsTemp, item => {
-          const details = JSON.parse(item.extendInfo?.details || '{}');
-          return assign(item, {
-            label: item.name,
-            isLeaf: false,
-            disabled: true,
-            expanded: true,
-            children: details.vlanGroup?.map(vlan => ({
-              ...vlan,
-              label: vlan.name,
-              isLeaf: true,
-              key: vlan.id
-            }))
-          });
-        });
-        if (dvswitch?.length) {
-          this.targetPortGroupOptions = [
-            {
-              label: this.i18n.get('protection_hci_v_switch_label'),
-              isLeaf: false,
-              disabled: true,
-              expanded: true,
-              children: dvswitch
+        const children = reduce(
+          recordsTemp,
+          (acc, item) => {
+            const details = JSON.parse(item?.extendInfo?.details || '{}');
+            // 交换机
+            if (details.dvswitchId) {
+              acc.dvswitch.push(
+                assign(item, {
+                  label: details.dvswitchName,
+                  isLeaf: true,
+                  key: details.dvswitchId,
+                  switchType: 'dvswitch'
+                })
+              );
+              // 虚拟交换机
+            } else {
+              acc.bvswitch.push(
+                assign(item, {
+                  label: item?.name,
+                  isLeaf: false,
+                  disabled: true,
+                  expanded: true,
+                  switchType: 'bvswitch',
+                  children: details.vlanGroup?.map(vlan => ({
+                    ...vlan,
+                    label: vlan.name,
+                    isLeaf: true,
+                    key: vlan.id
+                  }))
+                })
+              );
             }
-          ];
+            return acc;
+          },
+          {
+            // 虚拟交换机
+            bvswitch: [],
+            // 交换机
+            dvswitch: []
+          }
+        );
+        if (children.bvswitch?.length || children.dvswitch?.length) {
+          // 虚拟交换机
+          if (children.bvswitch?.length) {
+            this.targetPortGroupOptions = [
+              ...(children.bvswitch?.length
+                ? [
+                    {
+                      label: this.i18n.get('protection_hci_bvs_switch_label'),
+                      isLeaf: false,
+                      disabled: true,
+                      expanded: true,
+                      children: children.bvswitch
+                    }
+                  ]
+                : []),
+              ...(children.dvswitch?.length
+                ? [
+                    {
+                      label: this.i18n.get('protection_hci_dvs_switch_label'),
+                      isLeaf: false,
+                      disabled: true,
+                      expanded: true,
+                      children: children.dvswitch
+                    }
+                  ]
+                : [])
+            ];
+          }
         } else {
           this.targetPortGroupOptions = [];
         }
@@ -863,11 +924,16 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     return null;
   }
   getDefaultPortGroup(item): string | any[] {
-    // hci原位置恢复，默认选中原vlan
+    // hci原位置恢复，默认选中/回显原vlan
     if (this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN) {
       const data = this.findNode(this.targetPortGroupOptions, node => {
-        return node?.id && node.id === item?.port_id;
+        // port_id : bvs 虚拟交换机 或 device_id : dvs 交换机 匹配
+        return (
+          (node?.id && node?.id === item?.port_id) ||
+          node.key === item?.device_id
+        );
       });
+      // console.log(data, 'data');
       return data ? [data] : [];
     }
     return '';
@@ -1007,6 +1073,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
 
     // 获取目标磁盘是否是系统盘
     const details = JSON.parse(value?.extendInfo?.details || '{}');
+    // 加密的数据只能恢复到原磁盘,
+    if (this.isDencrypted) {
+      return value.label === item.device_id;
+    }
     // 系统盘可以恢复到数据盘和系统盘
     // 数据盘不能恢复到系统盘
     if (bios.boot_disk !== item.device_id) {
@@ -1114,7 +1184,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         const cdroms =
           properties.extendInfo?.vm_conf.hardware_option.cdroms || [];
         // 过滤 cdroms中的磁盘; 过滤虚拟机中已使用的磁盘;
-        // TODO 已有磁盘处理
         let bool = true;
         if (this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN) {
           bool = !includes(
@@ -1304,7 +1373,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     if (!recoveryPortItem) {
       return '';
     }
-    return `${recoveryPortItem?.parent?.parent?.label}/${recoveryPortItem?.parent?.label}/${recoveryPortItem?.label}`;
+    const firstParent = recoveryPortItem?.parent?.parent?.label;
+    return `${firstParent ? firstParent + '/' : ''}${
+      recoveryPortItem?.parent?.label
+    }/${recoveryPortItem?.label}`;
   }
 
   disableOkBtn() {
@@ -1865,17 +1937,26 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
       }
     };
 
-    console.log(
-      this.networkTableData?.data,
-      this.targetPortGroupOptions,
-      'this.networkTableData?.data'
-    );
+    // console.log(
+    //   this.networkTableData?.data,
+    //   this.targetPortGroupOptions,
+    //   'this.networkTableData?.data'
+    // );
     let detailInfo = map(this.networkTableData?.data, item => {
       const targetPortGroup = item.recoveryPortGroup[0];
-      const details = JSON.parse(
-        targetPortGroup.parent.extendInfo?.details || '{}'
-      );
-      assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+      let details = {};
+      if (targetPortGroup?.parent?.switchType === 'bvswitch') {
+        details = JSON.parse(
+          targetPortGroup.parent.extendInfo?.details || '{}'
+        );
+        assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+      } else {
+        details = {
+          ...targetPortGroup,
+          dvswitchId: targetPortGroup.key,
+           vif_id: item.vif_id
+        }
+      }
       return {
         bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),
         portGroup: details

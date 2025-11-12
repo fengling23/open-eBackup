@@ -221,10 +221,14 @@ class RestoreApi:
         create_conf["name"] = new_vm_name
         trim_object(create_conf)
         create_conf['az_id'] = scp_client.get_storage_az(create_conf["datastore_id"])
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
-            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
             log.info(f"config disk {disk} completed")
 
@@ -232,26 +236,34 @@ class RestoreApi:
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
-                    net_adapt["port_id"] = new_adapt["port_id"]
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
         return create_conf
 
-    def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict):
+    def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict, scp_client:SCPAPIClient):
         copy_info_content = RestoreApi.get_file_json_info(copy_info)
         create_conf = copy.deepcopy(copy_info_content["vm_conf"])
         create_conf["name"] = new_vm_name
         trim_object(create_conf)
         create_conf['az_id'] = location_info["az_id"]
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
+
         if location_info["host_id"] is not None:
             create_conf['host_id'] = location_info["host_id"]
         create_conf['datastore_id'] = location_info["datastore_id"]
         hardware_option = create_conf.get('hardware_option', {})
         disks = hardware_option.get('disks', [])
         for disk in disks:
-            disk['format_type'] = 'OFF'
             disk.pop('disk_type', None)
             log.info(f"config disk {disk} completed")
 
@@ -260,7 +272,10 @@ class RestoreApi:
         for net_adapt in net_adapts:
             for new_adapt in new_net_adapts:
                 if net_adapt["vif_id"] == new_adapt["vif_id"]:
-                    net_adapt["port_id"] = new_adapt["port_id"]
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
                     net_adapt["device_id"] = new_adapt["device_id"]
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
@@ -336,7 +351,7 @@ class RestoreApi:
                 create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
             else:
                 new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
-                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location, scp_client)
             log.info(f"recover with vm config : {create_param}.")
 
             az_id = create_param.get("az_id", None)
@@ -542,7 +557,7 @@ class RestoreApi:
                 create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
             else:
                 new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
-                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location)
+                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location, scp_client)
             log.info(f"recover with vm config : {create_param}.")
 
             new_vm_id = scp_client.create_vm_with_config(create_param)

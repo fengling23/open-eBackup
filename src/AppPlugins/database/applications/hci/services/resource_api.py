@@ -159,12 +159,14 @@ class ResourceAPI:
                                                                 resource_kind)
             elif resource_kind == HCISubType.SUBTYPE_PORTGRP:
                 bvswitch_info, _ = scp_client.list_all_bvswitch(page_no, page_size)
+                dvswitch_info, _ = scp_client.list_all_dvswitch(page_no, page_size)
                 az_list, _ = scp_client.list_all_azs()
                 az_id = scp_info.get_parent_id(0)
                 response_data = ListResRespApi.build_portgrp_resp(scp_info, 
                                                                   az_id,
                                                                   az_list,
                                                                   bvswitch_info,
+                                                                  dvswitch_info,
                                                                   HCISubType.SUBTYPE_HCI,
                                                                   resource_kind)
             else:
