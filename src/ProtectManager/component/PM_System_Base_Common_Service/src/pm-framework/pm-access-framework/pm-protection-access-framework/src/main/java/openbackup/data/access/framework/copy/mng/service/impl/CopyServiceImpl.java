@@ -84,13 +84,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -194,6 +188,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
     public PageListResponse<FineGrainedRestore> listCopyCatalogs(
         String copyId, CatalogQueryNoReq catalogQueryReq) {
         Copy copy = copyRestApi.queryCopyByID(copyId);
+        log.info("listCopyCatalogs copyId:{},copy is null :{}", copyId, Objects.isNull(copy));
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
                 "copy(id:{}) is stored in remote node(esn:{}), try forward request to remote node",
@@ -651,6 +646,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
     @Override
     public void openCopyGuestSystem(String copyId) {
         Copy copy = copyRestApi.queryCopyByID(copyId);
+        log.info("openCopyGuestSystem  copyId:{},copy is null :{}", copyId, Objects.isNull(copy));
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
                 "copy(id:{}) is stored in remote node(esn:{}), try forward request to remote node",
@@ -659,6 +655,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
             forwardOpenCopyGuestSystemToRemote(copy);
             return;
         }
+        log.info("ready to MOUNTING");
         // 更新状态为挂载中
         copyRestApi.updateCopyBrowseMountStatus(copyId, VmBrowserMountStatus.MOUNTING.getBrowserMountStatus());
         // 生成copyInfo
@@ -666,7 +663,9 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         VmBrowserMountRequest vmBrowserMountRequest = VmBrowserMountRequest.builder()
             .copyInfo(finegrainedRestoreCopy)
             .requestId(UUID.randomUUID().toString()).build();
+        log.info("ready to openCopyGuestSystem，vmBrowserMountRequest:{}",JSON.toJSONString(vmBrowserMountRequest));
         deeBaseParseRest.openCopyGuestSystem(copyId, vmBrowserMountRequest);
+        log.info("finished to openCopyGuestSystem");
     }
 
     private FinegrainedRestoreCopy generateCopyInfo(Copy copy) {
@@ -687,6 +686,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         String ip = IpUtil.getAvailableIp(clusterRequestInfo.getIp());
         URI uri = ClusterUriUtil.buildURI(ip, clusterRequestInfo.getPort());
         try {
+            log.info("ready to forwardOpenCopyGuestSystemToRemote, uri:{}", uri);
             targetApi.openCopyGuestSystem(uri, clusterRequestInfo.getToken(), copy.getUuid());
         } catch (FeignException | LegoCheckedException | LegoUncheckedException e) {
             log.error("request to remote node(esn:{}) failed", copy.getDeviceEsn(), ExceptionUtil.getErrorMessage(e));

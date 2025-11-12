@@ -12,6 +12,7 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.copy.CopyCommonInterceptor;
 import openbackup.hci.protection.access.dto.HciVolInfo;
@@ -22,8 +23,10 @@ import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 /**
- * CnwareCopyCommonInterceptor
+ * HciCopyCommonInterceptor
  *
  */
 @Slf4j
@@ -31,12 +34,16 @@ import org.springframework.stereotype.Component;
 public class HciCopyCommonInterceptor implements CopyCommonInterceptor {
     @Override
     public boolean applicable(String resourceSubType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(resourceSubType);
+        //log.info("HciCopyCommonInterceptor try to applicable, resourceSubType: {}", resourceSubType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(resourceSubType);
     }
 
     @Override
     public void buildCatalogsRequest(Copy copy, CopyCatalogsRequest catalogsRequest) {
+        log.info("HciCopyCommonInterceptor try to buildCatalogsRequest, copy is null ?: {}",Objects.isNull(copy) ? "copy null" : "not null");
+        log.info("catalogsRequest:{}", Objects.isNull(catalogsRequest) ? "catalogsRequest null" : JSON.toJSONString(catalogsRequest));
         String copyMetaData = HciVolInfo.convert2IndexDiskInfos(JSONObject.fromObject(copy.getProperties()));
+        log.info("copyMetaData:{}",copyMetaData.toString());
         catalogsRequest.getCopyInfo().setCopyMetaData(copyMetaData);
     }
 }

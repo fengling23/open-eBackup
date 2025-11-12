@@ -313,7 +313,6 @@ def execute_cmd_with_expect(cmd, expect, time_out, locale_encoding=False):
         ret_code = process.returncode
     return ret_code, std_out, std_err
 
-
 def output_result_file(pid, result_info):
     if not pid or not result_info:
         raise Exception("Param pid or result info is none")
@@ -326,7 +325,6 @@ def output_result_file(pid, result_info):
     if not os.path.exists(output_file_path):
         raise Exception(f"Result file: {output_file_path} can not create")
 
-
 def output_execution_result(file_path, payload):
     """
     目标文件不存在，json方式写入
@@ -338,7 +336,6 @@ def output_execution_result(file_path, payload):
     modes = stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR
     with os.fdopen(os.open(file_path, flags, modes), 'w') as f:
         f.write(json_str)
-
 
 def write_content_to_file(file_path, content):
     """

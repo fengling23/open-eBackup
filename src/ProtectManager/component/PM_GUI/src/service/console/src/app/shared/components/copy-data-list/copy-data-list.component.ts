@@ -231,6 +231,7 @@ export class CopyDataListComponent
         [
           DataMap.Resource_Type.virtualMachine.value,
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.FusionComputeVM.value,
           DataMap.Resource_Type.FusionCompute.value,
           DataMap.Resource_Type.fusionOne.value,
@@ -882,6 +883,7 @@ export class CopyDataListComponent
           DataMap.Resource_Type.FusionComputeVM.value,
           DataMap.Resource_Type.fusionOne.value,
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.APSCloudServer.value,
           DataMap.Resource_Type.nutanixVm.value
         ].includes(this.resType),
@@ -907,6 +909,7 @@ export class CopyDataListComponent
             this.resourceType.ObjectSet.value,
             this.resourceType.APSCloudServer.value,
             this.resourceType.cNwareVm.value,
+            this.resourceType.HCIVm.value,
             this.resourceType.hyperVVm.value,
             this.resourceType.nutanixVm.value,
             this.resourceType.tdsqlDistributedInstance.value,
@@ -1113,6 +1116,7 @@ export class CopyDataListComponent
                   DataMap.Resource_Type.openStackCloudServer.value,
                   DataMap.Resource_Type.APSCloudServer.value,
                   DataMap.Resource_Type.cNware.value,
+                  DataMap.Resource_Type.HCI.value,
                   DataMap.Resource_Type.hyperVVm.value,
                   DataMap.Resource_Type.volume.value,
                   DataMap.Resource_Type.nutanixVm.value
@@ -1566,6 +1570,7 @@ export class CopyDataListComponent
                 DataMap.Resource_Type.HCSCloudHost.value,
                 DataMap.Resource_Type.openStackCloudServer.value,
                 DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.HCIVm.value,
                 DataMap.Resource_Type.APSCloudServer.value,
                 DataMap.Resource_Type.hyperVVm.value,
                 DataMap.Resource_Type.nutanixVm.value
@@ -1775,6 +1780,7 @@ export class CopyDataListComponent
                 DataMap.Resource_Type.openStackCloudServer.value,
                 DataMap.Resource_Type.APSCloudServer.value,
                 DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.HCIVm.value,
                 DataMap.Resource_Type.hyperVVm.value
               ],
               data.resource_sub_type
@@ -1794,6 +1800,7 @@ export class CopyDataListComponent
             DataMap.Resource_Type.kubernetesNamespaceCommon.value,
             DataMap.Resource_Type.kubernetesDatasetCommon.value,
             DataMap.Resource_Type.cNwareVm.value,
+            DataMap.Resource_Type.HCIVm.value,
             DataMap.Resource_Type.APSCloudServer.value,
             DataMap.Resource_Type.hyperVVm.value
           ],
@@ -1878,6 +1885,7 @@ export class CopyDataListComponent
               DataMap.Resource_Type.fusionOne.value,
               DataMap.Resource_Type.KubernetesStatefulset.value,
               DataMap.Resource_Type.cNwareVm.value,
+              // DataMap.Resource_Type.HCIVm.value,
               DataMap.Resource_Type.APSCloudServer.value,
               DataMap.Resource_Type.hyperVVm.value,
               DataMap.Resource_Type.nutanixVm.value
@@ -2345,7 +2353,10 @@ export class CopyDataListComponent
           !(
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ) &&
               data.status === DataMap.copydata_validStatus.invalid.value)
@@ -2420,7 +2431,10 @@ export class CopyDataListComponent
           this.appUtilsService.isDistributed ||
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             )) ||
           (includes(
@@ -2483,7 +2497,10 @@ export class CopyDataListComponent
           this.restoreService.restore({
             childResType: data.resource_sub_type,
             isMessageBox: includes(
-              [DataMap.Resource_Type.cNwareVm.value],
+              [
+                DataMap.Resource_Type.cNwareVm.value,
+                // DataMap.Resource_Type.HCIVm.value
+              ],
               data.resource_sub_type
             ),
             copyData: data,
@@ -2592,7 +2609,8 @@ export class CopyDataListComponent
                 DataMap.Resource_Type.fileset.value,
                 DataMap.Resource_Type.volume.value,
                 DataMap.Resource_Type.tdsqlInstance.value,
-                DataMap.Resource_Type.cNwareVm.value
+                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
             )) ||
@@ -2828,7 +2846,8 @@ export class CopyDataListComponent
             DataMap.CopyData_generatedType.download.value ===
               data.generated_by) ||
           data.generated_by ===
-            DataMap.CopyData_generatedType.tapeArchival.value,
+            DataMap.CopyData_generatedType.tapeArchival.value ||
+          [DataMap.Resource_Type.HCIVm.value].includes(this.resType),
         onClick: () => this.modifyRetention(data)
       },
       {

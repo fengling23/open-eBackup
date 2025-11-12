@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
@@ -28,6 +28,8 @@ import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { assign, filter, first, intersection, size } from 'lodash';
 import { LiveMountOptionsComponent as CnwareLiveMountOptionsComponent } from '../cnware/live-mount-options/live-mount-options.component';
 import { LiveMountSummaryComponent as CnwareLiveMountSummaryComponent } from '../cnware/live-mount-summary/live-mount-summary.component';
+import { LiveMountOptionsComponent as HCILiveMountOptionsComponent } from '../hci/live-mount-options/live-mount-options.component';
+import { LiveMountSummaryComponent as HCILiveMountSummaryComponent } from '../hci/live-mount-summary/live-mount-summary.component';
 import { LiveMountOptionsComponent as FilesetLiveMountOptionsComponent } from '../fileset/live-mount-options/live-mount-options.component';
 import { LiveMountSummaryComponent as FilesetLiveMountSummaryComponent } from '../fileset/live-mount-summary/live-mount-summary.component';
 import { LiveMountOptionsComponent as NasSharedLiveMountOptionsComponent } from '../nas-shared/live-mount-options/live-mount-options.component';
@@ -84,6 +86,10 @@ export class LiveMountCreateComponent implements OnInit {
   cnwareLiveMountOptionsComponent: CnwareLiveMountOptionsComponent;
   @ViewChild(CnwareLiveMountSummaryComponent, { static: false })
   cnwareLiveMountSummaryComponent: CnwareLiveMountSummaryComponent;
+  @ViewChild(HCILiveMountOptionsComponent, { static: false })
+  HCILiveMountOptionsComponent: HCILiveMountOptionsComponent;
+  @ViewChild(HCILiveMountSummaryComponent, { static: false })
+  HCILiveMountSummaryComponent: HCILiveMountSummaryComponent;
 
   constructor(
     public modal: ModalRef,
@@ -187,6 +193,14 @@ export class LiveMountCreateComponent implements OnInit {
         )
       ) {
         this.nextBtnDisabled = this.cnwareLiveMountOptionsComponent.formGroup.invalid;
+      } else if (
+        !!size(
+          intersection(this.componentData.childResourceType, [
+            DataMap.Resource_Type.HCIVm.value
+          ])
+        )
+      ) {
+        this.nextBtnDisabled = this.HCILiveMountOptionsComponent.formGroup.invalid;
       }
     }
   }
@@ -300,6 +314,14 @@ export class LiveMountCreateComponent implements OnInit {
         )
       ) {
         this.cnwareLiveMountOptionsComponent.initData();
+      } else if (
+        !!size(
+          intersection(this.componentData.childResourceType, [
+            DataMap.Resource_Type.HCIVm.value
+          ])
+        )
+      ) {
+        this.HCILiveMountOptionsComponent.initData();
       }
     }
 
@@ -415,6 +437,18 @@ export class LiveMountCreateComponent implements OnInit {
           this.cnwareLiveMountOptionsComponent.getComponentData()
         );
         this.cnwareLiveMountSummaryComponent.getSummaryData();
+      } else if (
+        !!size(
+          intersection(this.componentData.childResourceType, [
+            DataMap.Resource_Type.HCIVm.value
+          ])
+        )
+      ) {
+        assign(
+          this.componentData,
+          this.HCILiveMountOptionsComponent.getComponentData()
+        );
+        this.HCILiveMountSummaryComponent.getSummaryData();
       }
     }
     this.activeIndex++;

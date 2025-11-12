@@ -455,19 +455,19 @@ public class CnwareEnvironmentProvider implements EnvironmentProvider {
         // 扫描CNwareHostPool资源
         List<ProtectedResource> cnwareHostPoolResources = doScanResources(endpoint, Lists.newArrayList(),
             CnwareConstant.RES_TYPE_CNWARE_HOST_POOL, environment);
-
+        log.info("cnwareHostPoolResources:{}",JSON.toJSONString(cnwareHostPoolResources));
         // 扫描CNwareCluster资源
         List<ProtectedResource> cnwareClusterResources = doScanResources(endpoint, Lists.newArrayList(),
             CnwareConstant.RES_TYPE_CNWARE_CLUSTER, environment);
-
+        log.info("cnwareClusterResources:{}",JSON.toJSONString(cnwareClusterResources));
         // 扫描CNwareHost资源
         List<ProtectedResource> cnwareHostResources = doScanResources(endpoint, Lists.newArrayList(),
             CnwareConstant.RES_TYPE_CNWARE_HOST, environment);
-
+        log.info("cnwareHostResources:{}",JSON.toJSONString(cnwareHostResources));
         // 扫描CNwareVm资源
         List<ProtectedResource> cnwareVmResources = doScanResources(endpoint, Lists.newArrayList(),
             CnwareConstant.RES_TYPE_CNWARE_VM, environment);
-
+        log.info("cnwareVmResources:{}",JSON.toJSONString(cnwareVmResources));
         // 扫描虚拟机tag信息
         List<ProtectedResource> cnwareTagResources = doScanResources(endpoint, Lists.newArrayList(),
             CnwareConstant.RES_TYPE_TAG, environment);
@@ -536,7 +536,7 @@ public class CnwareEnvironmentProvider implements EnvironmentProvider {
 
     private List<ProtectedResource> doScanResources(Endpoint endpoint, List<Application> applications,
         String condition, ProtectedEnvironment env) {
-        log.info("Cnware doScanResources start, environment id: {}", env.getUuid());
+        log.info("Cnware doScanResources start,condition:{}, environment id: {}", condition, env.getUuid());
         int page = CnwareConstant.ZERO;
         int size = CnwareConstant.PAGE_SIZE;
         ListResourceV2Req request = new ListResourceV2Req();
@@ -555,6 +555,7 @@ public class CnwareEnvironmentProvider implements EnvironmentProvider {
             request.setPageNo(page);
             response = agentService.getDetailPageList(env.getSubType(), endpoint.getIp(), endpoint.getPort(), request);
             List<ProtectedResource> protectedResources = response.getRecords();
+            log.info("cnware doScanResources condition:{},response:{}",condition,JSON.toJSONString(response));
             if (CollectionUtils.isEmpty(protectedResources)) {
                 break;
             }
@@ -573,7 +574,7 @@ public class CnwareEnvironmentProvider implements EnvironmentProvider {
             .peek(resource -> resource.setRootUuid(env.getUuid()))
             .collect(Collectors.collectingAndThen(Collectors.toCollection(
                 () -> new TreeSet<>(Comparator.comparing(ResourceBase::getUuid))), Lists::newArrayList));
-        log.info("scan resources success, condition:{}, total:{}", condition, scanResources.size());
+        log.info("cnware scan resources  condition:{} ,after distinct total:{}", condition, scanResources.size());
         return scanResources;
     }
 

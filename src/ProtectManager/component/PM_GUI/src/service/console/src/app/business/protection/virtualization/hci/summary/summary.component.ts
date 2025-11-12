@@ -41,7 +41,7 @@ import {
 } from 'lodash';
 
 @Component({
-  selector: 'aui-cnware-summary',
+  selector: 'aui-hci-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.less']
 })
@@ -59,19 +59,19 @@ export class SummaryComponent implements OnInit {
   tabs = [
     {
       id: 'host',
-      subType: DataMap.Resource_Type.cNwareHost.value,
+      subType: DataMap.Resource_Type.HCIHost.value,
       label: this.i18n.get('common_host_label'),
       hide: false,
       hideFn: () => {
         return !includes(
-          [DataMap.Resource_Type.cNwareCluster.value],
+          [DataMap.Resource_Type.HCIHostPool.value],
           this.sourceType
         );
       }
     },
     {
       id: 'vm',
-      subType: DataMap.Resource_Type.cNwareVm.value,
+      subType: DataMap.Resource_Type.HCIVm.value,
       label: this.i18n.get('common_virtual_machine_label'),
       hide: false
     }
@@ -134,11 +134,11 @@ export class SummaryComponent implements OnInit {
           type: 'select',
           isMultiple: true,
           showCheckAll: true,
-          options: this.dataMapService.toArray('cnwareDiskType')
+          options: this.dataMapService.toArray('HCIDiskType')
         },
         cellRender: {
           type: 'status',
-          config: this.dataMapService.toArray('cnwareDiskType')
+          config: this.dataMapService.toArray('HCIDiskType')
         }
       },
       {
@@ -196,7 +196,7 @@ export class SummaryComponent implements OnInit {
       return;
     }
     this.appUtilsService
-      .getResourcesDetails(this.source, DataMap.Resource_Type.cNwareDisk.value)
+      .getResourcesDetails(this.source, DataMap.Resource_Type.HCIDisk.value)
       .subscribe(recordsTemp => {
         const protectedDisk = this.getProtectedDisk();
         const allDisk =
@@ -233,6 +233,6 @@ export class SummaryComponent implements OnInit {
   initDetailData(data: any) {
     this.sourceType = data.sub_type || data.subType;
     this.source = data;
-    this.isVm = this.sourceType === DataMap.Resource_Type.cNwareVm.value;
+    this.isVm = this.sourceType === DataMap.Resource_Type.HCIVm.value;
   }
 }

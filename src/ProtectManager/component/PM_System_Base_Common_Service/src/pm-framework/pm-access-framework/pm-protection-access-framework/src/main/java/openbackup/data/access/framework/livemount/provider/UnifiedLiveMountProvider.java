@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.livemount.provider;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.user.service.UserService;
 
@@ -305,10 +306,11 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
             buildGeneralData(task, liveMountExecuteParam);
             // 初始化特性参数
             String subType = liveMountExecuteParam.getLiveMount().getResourceSubType();
+            log.info("liveMountExecuteParam:{}", JSON.toJSONString(liveMountExecuteParam));
             LiveMountInterceptorProvider provider = providerManager.findProvider(LiveMountInterceptorProvider.class,
                     subType);
             provider.initialize(task);
-
+            log.info("provider.initialize(task):{}", JSON.toJSONString(task));
             log.info("Call dme exec live mount rest api begin, jobId: {}.", task.getRequestId());
             if (deployTypeService.isCyberEngine()) {
                 task.getTargetObject().setSubType(ResourceSubTypeEnum.NAS_FILESYSTEM.getType());
@@ -332,7 +334,7 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
             URI uri = domainService.getUrlByAgents(AgentApiUtil.getAgentIds(task.getAgents()));
             log.info("live mount uri:{}, task id:{}", JSONObject.stringify(uri), task.getRequestId());
 
-            log.info("start to send live mount task to dme, requestId is {}", task.getRequestId());
+            log.info("start to send live mount task to dme, requestId is {},task is :{}", task.getRequestId(), JSON.toJSONString(task));
             dmeUnifiedRestApi.createLiveMount(uri, task);
             log.info("Call dme exec live mount rest api success, jobId: {}.", task.getRequestId());
 
@@ -377,6 +379,7 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
         task.setAdvanceParams(parameters);
         // 初始化目标环境信息
         ProtectedResource targetResource = buildResource(liveMountEntity.getTargetResourceId(), mountedCopy);
+        log.info("buildGeneralData.targetResource:{}", JSON.toJSONString(targetResource));
         task.setTargetEnv(BeanTools.copy(targetResource, TaskEnvironment::new));
         // 初始化agent信息，像nas这类不做挂载的需要填充agent为空
         String sourceResourceId = mountedCopy.getResourceId();
@@ -448,6 +451,7 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
             opServiceHelper.injectVpcInfoForUnLiveMount(task);
 
             commonAgentService.supplyAgentCommonInfo(task.getAgents());
+            log.info("cancelLiveMount task:{}", JSON.toJSONString(task));
             dmeUnifiedService.cancelLiveMount(task);
             jobService.updateJob(task.getRequestId(), JobUpdateUtil.getDeliverReq());
         } finally {
@@ -567,6 +571,7 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
         if (CollectionUtils.isEmpty(resources)) {
             return constructResources(mountedCopy);
         }
+        log.info("find buildResource targetResourceId:{},resource: {}", targetResourceId,JSON.toJSON(resources.get(0)));
         return resources.get(0);
     }
 

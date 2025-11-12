@@ -15,6 +15,7 @@ package openbackup.data.access.framework.backup.service.impl;
 import static openbackup.data.protection.access.provider.sdk.backup.NextBackupChangeCauseEnum.SANCLIENT_DISABLED;
 import static openbackup.data.protection.access.provider.sdk.backup.NextBackupChangeCauseEnum.SANCLIENT_ENABLED;
 
+import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.base.cluster.sdk.dto.StorageUnitQueryParam;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
@@ -412,7 +413,7 @@ public class BackupServiceImpl implements IBackupService {
                 task.getRequestId(), repoTypeList, task.getProtectEnv().getSubType());
             unifiedRestApi.createBackupTask(uri, task);
             log.info("Send backup task to data mover engine successful! requestId is {}", task.getRequestId());
-
+            log.info("commonBackup--->request:{}", JSON.toJSONString(task));
             jobService.updateJob(task.getRequestId(), JobUpdateUtil.getDeliverReq());
         } finally {
             // 加在这里 清理 protectObject protectEnv auth(), repositories auth() extendAuth()

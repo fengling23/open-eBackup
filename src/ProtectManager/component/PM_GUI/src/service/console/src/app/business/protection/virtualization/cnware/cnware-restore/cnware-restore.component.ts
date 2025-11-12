@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import {
   Component,
   OnDestroy,
@@ -18,7 +18,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { MessageService, OptionItem } from '@iux/live';
+import { MessageService, OptionItem, DatatableComponent } from '@iux/live';
 import {
   AppService,
   BaseUtilService,
@@ -65,9 +65,12 @@ import {
   set,
   size,
   trim,
-  values
+  values,
+  chain,
+  uniqBy
 } from 'lodash';
 import { Observable, Observer, Subject, switchMap, takeUntil } from 'rxjs';
+import { DISK_TYPE_CONFIG, RESOURCE_CONFIG } from './constant';
 
 @Component({
   selector: 'aui-cnware-restore',
@@ -75,6 +78,10 @@ import { Observable, Observer, Subject, switchMap, takeUntil } from 'rxjs';
   styleUrls: ['./cnware-restore.component.less']
 })
 export class CnwareRestoreComponent implements OnInit, OnDestroy {
+  pageIndex = CommonConsts.PAGE_START;
+  pageSize = CommonConsts.PAGE_SIZE_SMALL;
+  total = CommonConsts.PAGE_TOTAL;
+  sizeOptions = [10];
   rowCopy;
   restoreType;
   _isEmpty = isEmpty;
@@ -94,6 +101,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   networkTableData: TableData;
   irDiskTableConfig: TableConfig;
   irDiffDiskTableConfig: TableConfig;
+  storageTableConfig: TableConfig;
+  selection: [];
   CopyDataVerifyStatus = DataMap.HCSCopyDataVerifyStatus;
   verifyStatus;
   copyVerifyDisableLabel;
@@ -108,8 +117,10 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   cachePortGroupOptions = [];
   nutaniClusterOptions = [];
   nutaniHostOptions = [];
+  storageTagOptions = []; // 存储性能标签
+  storageOptions = []; // 存储列表
   isNutanix = false;
-
+  isHCI = false;
   resourceProperties;
   properties; // 副本properties
   rowCopyBootType; // 副本中记录的bootType，有可能为空
@@ -182,6 +193,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   @ViewChild('thExtHelp', { static: true }) thExtHelp: TemplateRef<any>;
   @ViewChild('originalPreallocation', { static: true })
   originalPreallocation: TemplateRef<any>;
+  @ViewChild('lvRadioTable', { static: false })
+  lvRadioTable: DatatableComponent;
 
   constructor(
     private fb: FormBuilder,
@@ -203,17 +216,23 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isNutanix =
       this.rowCopy?.resource_type === DataMap.Resource_Type.nutanix.value;
+    this.isHCI =
+      this.rowCopy?.resource_type === DataMap.Resource_Type.HCI.value;
+
     if (this.isNutanix) {
       this.nameMaxLength = 80;
       this.nameErrorTip.invalidMaxLength = this.i18n.get(
         'common_valid_maxlength_label',
         [80]
       );
-      this.networkHelpLabel = this.i18n.get(
-        'protection_cnware_restore_network_help_label',
-        [ResourceType.NUTANIX]
-      );
     }
+    this.networkHelpLabel = this.i18n.get(
+      'protection_cnware_restore_network_help_label',
+      [
+        RESOURCE_CONFIG[this.rowCopy?.resource_type]?.tooltip ??
+          ResourceType[this.rowCopy?.resource_type]
+      ]
+    );
     this.initConfig();
     this.initForm();
     defer(() => this.getOriginalVmDisk());
@@ -224,7 +243,43 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     this.getOriginalPortGroupOptions();
     this.setSearchState();
   }
-
+  getSubType() {
+    if (this.isDiskRestore) {
+      switch (this.rowCopy.resource_type) {
+        case DataMap.Resource_Type.cNware.value:
+          return [
+            DataMap.Resource_Type.cNwareHostPool.value,
+            DataMap.Resource_Type.cNwareCluster.value,
+            DataMap.Resource_Type.cNwareHost.value,
+            DataMap.Resource_Type.cNwareVm.value
+          ];
+        case DataMap.Resource_Type.HCI.value:
+          return [
+            DataMap.Resource_Type.HCIHostPool.value,
+            DataMap.Resource_Type.HCIHost.value,
+            DataMap.Resource_Type.HCIVm.value
+          ];
+        default:
+          return [];
+      }
+    } else {
+      switch (this.rowCopy.resource_type) {
+        case DataMap.Resource_Type.cNware.value:
+          return [
+            DataMap.Resource_Type.cNwareHostPool.value,
+            DataMap.Resource_Type.cNwareCluster.value,
+            DataMap.Resource_Type.cNwareHost.value
+          ];
+        case DataMap.Resource_Type.HCI.value:
+          return [
+            DataMap.Resource_Type.HCIHostPool.value,
+            DataMap.Resource_Type.HCIHost.value
+          ];
+        default:
+          return [];
+      }
+    }
+  }
   // 由于搜索是输入框change触发，防止触发多次搜索。
   setSearchState() {
     this.searchTrigger$
@@ -236,18 +291,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
             pageNo: CommonConsts.PAGE_START,
             pageSize: CommonConsts.PAGE_SIZE_MAX,
             conditions: JSON.stringify({
-              subType: this.isDiskRestore
-                ? [
-                    DataMap.Resource_Type.cNwareHostPool.value,
-                    DataMap.Resource_Type.cNwareCluster.value,
-                    DataMap.Resource_Type.cNwareHost.value,
-                    DataMap.Resource_Type.cNwareVm.value
-                  ]
-                : [
-                    DataMap.Resource_Type.cNwareHostPool.value,
-                    DataMap.Resource_Type.cNwareCluster.value,
-                    DataMap.Resource_Type.cNwareHost.value
-                  ],
+              subType: this.getSubType(),
               name: [['~~'], searchKey]
             })
           });
@@ -263,18 +307,9 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           assign(item, {
             label: item.name,
             contentToggleIcon: this.getResourceIcon(item),
-            children:
-              (this.isDiskRestore &&
-                item.subType === DataMap.Resource_Type.cNwareVm.value) ||
-              item.subType === DataMap.Resource_Type.cNwareHost.value
-                ? null
-                : [],
-            disabled: this.isDiskRestore
-              ? item.subType !== DataMap.Resource_Type.cNwareVm.value
-              : item.subType !== DataMap.Resource_Type.cNwareHost.value,
-            isLeaf: this.isDiskRestore
-              ? item.subType === DataMap.Resource_Type.cNwareVm.value
-              : item.subType === DataMap.Resource_Type.cNwareHost.value,
+            children: this.getIsChildren(item),
+            disabled: this.getIsDisabled(item),
+            isLeaf: this.getIsLeaf(item),
             expanded: false
           });
         });
@@ -336,6 +371,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
 
   initConfig() {
+    console.log(this.rowCopy, 'this.rowCopy');
     this.isDiskRestore = this.rowCopy.diskRestore === true;
     const cols: TableCols[] = [
       {
@@ -443,6 +479,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         pageSize: CommonConsts.PAGE_SIZE_SMALL
       }
     };
+
     this.networkTableConfig = {
       table: {
         async: false,
@@ -454,9 +491,9 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           },
           {
             key: 'port',
-            name: this.isNutanix
-              ? this.i18n.get('protection_nutanix_target name_label')
-              : this.i18n.get('protection_port_group_name_label'),
+            name: this.i18n.get(
+              RESOURCE_CONFIG[this.rowCopy?.resource_type].portName
+            ),
             cellRender: this.portGroupTpl
           },
           {
@@ -539,6 +576,33 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           pageSize: CommonConsts.PAGE_SIZE_SMALL
         }
       };
+
+      this.storageTableConfig = {
+        table: {
+          async: false,
+          columns: [
+            {
+              key: 'storageSanName',
+              name: this.i18n.get('protection_hci_storage_name_label'),
+              cellRender: this.originalPreallocation
+            },
+            {
+              key: 'storageType',
+              name: this.i18n.get('protection_hci_storage_type_label'),
+              cellRender: this.preallocationTpl
+            }
+          ],
+          compareWith: 'uuid',
+          colDisplayControl: false
+        },
+        pagination: {
+          mode: 'simple',
+          showPageSizeOptions: false,
+          winTablePagination: true,
+          showTotal: true,
+          pageSize: CommonConsts.PAGE_SIZE_SMALL
+        }
+      };
     }
   }
 
@@ -550,6 +614,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         diskOptions: []
       });
     });
+
     this.targetDatastoreOptions = [];
     this.disableOkBtn();
   }
@@ -571,10 +636,11 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       if (this.isDiskRestore) {
         this.clearTargetDisk();
       } else {
-        if (!this.isNutanix) {
+        if (!this.isNutanix && !this.isHCI) {
           this.clearTargetPortGroup();
         }
       }
+      // 原位置
       if (res === RestoreV2LocationType.ORIGIN) {
         this.formGroup.get('targetServer').clearValidators();
         this.formGroup.get('targetCluster').clearValidators();
@@ -598,6 +664,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
             .get('targetServer')
             .setValidators([this.baseUtilService.VALID.required()]);
         }
+
         if (this.isDiskRestore) {
           defer(() =>
             this.getNewTargetDisk(first(this.formGroup.value.targetServer))
@@ -625,6 +692,18 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       this.formGroup.get('targetRecoveryPool').updateValueAndValidity();
     });
 
+    this.formGroup
+      .get('isUseStoragePerformanceLabel')
+      .valueChanges.subscribe(res => {
+        if (res) {
+          this.formGroup
+            .get('storageTagId')
+            .setValidators([this.baseUtilService.VALID.required()]);
+        } else {
+          this.formGroup.get('storageTagId').clearValidators();
+        }
+      });
+
     this.formGroup.get('targetServer').valueChanges.subscribe(res => {
       if (isEmpty(res) || this.isNutanix) {
         return;
@@ -643,8 +722,13 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
             this.getResourceDetail(selectedRes);
           }
         } else {
-          this.getDataStore(selectedRes);
-          this.getPortGroupOptions(selectedRes);
+          // HCI 恢复返回的是资源池内所有的存储。通过hostPool进行过滤
+          if (this.isHCI) {
+            this.filterDataStore(selectedRes);
+          } else {
+            this.getDataStore(selectedRes);
+            this.getPortGroupOptions(selectedRes);
+          }
         }
       });
     });
@@ -718,7 +802,9 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       restoreAutoPowerOn: new FormControl(true),
       copyVerify: new FormControl(false),
       cleanOriginVM: new FormControl(false),
-      openInterface: new FormControl(false)
+      openInterface: new FormControl(false),
+      isUseStoragePerformanceLabel: new FormControl(true),
+      storageTagId: new FormControl('')
     });
 
     if (this.isDiskRestore) {
@@ -742,8 +828,16 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     if (this.isDiskRestore) {
       return;
     }
-    const properties = JSON.parse(this.rowCopy?.properties);
-    const networks = properties?.interfaceList;
+    let properties;
+    let networks;
+    if (this.rowCopy.resource_type === DataMap.Resource_Type.HCI.value) {
+      properties = JSON.parse(this.rowCopy?.resource_properties || '{}');
+      const details = JSON.parse(properties.extendInfo?.details || '{}');
+      networks = details?.interfaceList;
+    } else {
+      properties = JSON.parse(this.rowCopy?.properties || '{}');
+      networks = properties?.interfaceList;
+    }
     this.networkTableData = {
       data: networks || [],
       total: size(networks) || 0
@@ -778,21 +872,72 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           : ResourceDetailType.portGroup
       )
       .subscribe(recordsTemp => {
-        this.targetPortGroupOptions = map(recordsTemp, item => {
-          return assign(item, {
-            label: item.parentName
-              ? `${item.name} (${item.parentName})`
-              : item.name,
-            isLeaf: true
+        if (
+          this.rowCopy?.resource_type === DataMap.Resource_Type.cNware.value
+        ) {
+          this.targetPortGroupOptions = map(recordsTemp, item => {
+            return assign(item, {
+              label: item.parentName
+                ? `${item.name} (${item.parentName})`
+                : item.name,
+              isLeaf: true
+            });
           });
-        });
+        }
+        if (this.isHCI) {
+          const dvswitch = map(recordsTemp, item => {
+            const details = JSON.parse(item.extendInfo?.details || '{}');
+            return assign(item, {
+              label: item.name,
+              isLeaf: false,
+              disabled: true,
+              expanded: true,
+              children: details.vlanGroup?.map(vlan => ({
+                ...vlan,
+                label: vlan.name,
+                isLeaf: true,
+                key: vlan.id
+              }))
+            });
+          });
+          this.targetPortGroupOptions = [
+            {
+              label: this.i18n.get('protection_hci_v_switch_label'),
+              isLeaf: false,
+              disabled: true,
+              expanded: true,
+              children: dvswitch
+            }
+          ];
+        }
+
         this.cachePortGroupOptions = [];
         this.setPortGroupOptions();
         this.disableOkBtn();
       });
   }
+  // 查找树中符合条件的节点
+  findNode(tree, predicate) {
+    if (!Array.isArray(tree) || tree.length === 0) return null;
 
-  getDefaultPortGroup(item): string {
+    for (const node of tree) {
+      if (predicate(node)) return node;
+
+      if (node.children?.length) {
+        const _data = node.children.map(v => {
+          return {
+            ...v,
+            parent: node
+          };
+        });
+        const found = this.findNode(_data, predicate);
+        if (found) return found;
+      }
+    }
+
+    return null;
+  }
+  getDefaultPortGroup(item): string | any[] {
     // cnware原位置恢复，默认选中原端口
     if (
       this.rowCopy?.resource_type === DataMap.Resource_Type.cNware.value &&
@@ -803,6 +948,20 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       if (find(this.targetPortGroupOptions, { uuid: metaData?.portGroupId })) {
         return metaData?.portGroupId;
       }
+    }
+
+    // hci原位置恢复，默认选中原vlan
+    if (
+      this.rowCopy?.resource_type === DataMap.Resource_Type.HCI.value &&
+      this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN
+    ) {
+      const data = this.findNode(
+        this.targetPortGroupOptions,
+        node => {
+          return node.id === item?.port_id;
+        }
+      );
+      return data ? [data] : [];
     }
     return '';
   }
@@ -1027,16 +1186,54 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     this.appUtilsService
       .getResourcesDetails(
         targetServer,
-        this.isNutanix
-          ? DataMap.Resource_Type.nutanixDisk.value
-          : DataMap.Resource_Type.cNwareDisk.value
+        DISK_TYPE_CONFIG[this.rowCopy?.resource_type]
       )
       .subscribe(recordsTemp => {
         this.batchRecoveryDiskTable(recordsTemp);
         this.disableOkBtn();
       });
   }
+  // 过滤hostPool下的存储和存储性能标签
+  filterDataStore(selectedRes) {
+    console.log(selectedRes, this.originalDatastoreOptions, 'selectedRes');
+    // 获取存储
+    const storageOptions = this.originalDatastoreOptions
+      .filter(value => {
+        const details = JSON.parse(value.extendInfo?.details || '{}');
+        //  判断是否可用 && 不是nfs
+        const isAvailable =
+          details.status === 1 && details.storageType !== 'nfs';
+        if (!isAvailable) return false;
+        if (selectedRes?.subType === DataMap.Resource_Type.HCIHostPool.value) {
+          return value.parentUuid === selectedRes.uuid;
+        }
+        return value.parentUuid === selectedRes.parentUuid;
+      })
+      .map(value => {
+        const details = JSON.parse(value.extendInfo?.details || '{}');
+        return {
+          ...value,
+          details: details
+        };
+      });
+    const storageTagOptions = chain(storageOptions)
+      .map(value => {
+        const details = value.details;
+        return {
+          label: details.storagesTagName,
+          value: details.storageTagId,
+          isLeaf: true
+        };
+      })
+      .filter(value => value.value)
+      .uniqBy('value')
+      .value();
+    console.log(storageOptions, 'storageOptions');
 
+    this.storageTagOptions = storageTagOptions;
+    this.storageOptions = storageOptions;
+  }
+  // 获取数据存储
   getDataStore(targetHost, isOriginal = false) {
     if (isEmpty(targetHost)) {
       return;
@@ -1049,6 +1246,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           : ResourceDetailType.storagePool
       )
       .subscribe(recordsTemp => {
+        console.log('datastores', recordsTemp);
         const datastores = map(recordsTemp, item => {
           const details = JSON.parse(item.extendInfo?.details || '{}');
           return assign(item, {
@@ -1081,15 +1279,18 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   getResourceIcon(node) {
     switch (node.subType) {
       case ResourceType.CNWARE:
+      case ResourceType.HCI:
         return node.linkStatus ===
           DataMap.resource_LinkStatus_Special.normal.value
           ? 'aui-icon-vCenter'
           : 'aui-icon-vCenter-offine';
       case DataMap.Resource_Type.cNwareHostPool.value:
+      case DataMap.Resource_Type.HCIHostPool.value:
         return 'aui-icon-host-pool';
       case DataMap.Resource_Type.cNwareCluster.value:
         return 'aui-icon-cluster';
       case DataMap.Resource_Type.cNwareHost.value:
+      case DataMap.Resource_Type.HCIHost.value:
         return 'aui-icon-host';
       default:
         return 'aui-sla-vm';
@@ -1117,19 +1318,10 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         each(resource, item => {
           assign(item, {
             label: item.name,
-            disabled: this.isDiskRestore
-              ? item.subType !== DataMap.Resource_Type.cNwareVm.value
-              : item.subType !== DataMap.Resource_Type.cNwareHost.value,
+            disabled: this.getIsDisabled(item),
             contentToggleIcon: this.getResourceIcon(item),
-            children:
-              (this.isDiskRestore &&
-                item.subType === DataMap.Resource_Type.cNwareVm.value) ||
-              item.subType === DataMap.Resource_Type.cNwareHost.value
-                ? null
-                : [],
-            isLeaf: this.isDiskRestore
-              ? item.subType === DataMap.Resource_Type.cNwareVm.value
-              : item.subType === DataMap.Resource_Type.cNwareHost.value,
+            children: this.getIsChildren(item),
+            isLeaf: this.getIsLeaf(item),
             expanded: false
           });
           if (event?.agentId) {
@@ -1145,6 +1337,81 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         }
       }
     );
+  }
+  // 获取是否禁用
+  getIsDisabled(item) {
+    if (this.isDiskRestore) {
+      return !includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      );
+    }
+    return !includes(
+      [
+        DataMap.Resource_Type.cNwareHost.value,
+        DataMap.Resource_Type.HCIHost.value,
+        DataMap.Resource_Type.HCIHostPool.value
+      ],
+      item.subType
+    );
+  }
+  // 获取子节点
+  getIsChildren(item) {
+    if (
+      this.isDiskRestore &&
+      includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value
+        ],
+        item.subType
+      )
+    ) {
+      return null;
+    }
+    if (
+      includes(
+        [
+          DataMap.Resource_Type.cNwareHost.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      )
+    ) {
+      return null;
+    }
+    return [];
+  }
+  // 获取是否是叶子节点
+  getIsLeaf(item) {
+    if (this.isDiskRestore) {
+      return includes(
+        [
+          DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value
+        ],
+        item.subType
+      );
+    } else {
+      return includes(
+        [
+          DataMap.Resource_Type.cNwareHost.value,
+          DataMap.Resource_Type.HCIHost.value
+        ],
+        item.subType
+      );
+    }
+  }
+
+  // 获取端口组名称
+  getPortGroupName(recoveryPortItem) {
+    if (!recoveryPortItem) {
+      return '';
+    }
+    return `${recoveryPortItem?.parent?.parent?.label}/${recoveryPortItem?.parent?.label}/${recoveryPortItem?.label}`;
   }
 
   disableOkBtn() {
@@ -1603,6 +1870,8 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
 
   getParams() {
+    console.log(this.formGroup.value, 'this.formGroup.value');
+    const _targetServer = this.formGroup.value?.targetServer?.[0] || {};
     const params = {
       copyId: this.rowCopy.uuid,
       agents: this.formGroup.value.proxyHost,
@@ -1625,22 +1894,31 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         powerState: this.formGroup.value.restoreAutoPowerOn ? '1' : '0',
         copyVerify: this.formGroup.value.copyVerify ? 'true' : 'false',
         restoreLocation: this.getRestoreLocation(),
+        storageDetail: JSON.stringify({
+          azId:
+            _targetServer.subType === DataMap.Resource_Type.HCIHostPool.value
+              ? _targetServer.uuid
+              : _targetServer.parentUuid,
+          hostId:
+            _targetServer.subType === DataMap.Resource_Type.HCIHostPool.value
+              ? null
+              : _targetServer.uuid,
+          storageId:
+            !this.formGroup.value.isUseStoragePerformanceLabel &&
+            this.lvRadioTable.getRenderSelection()[0]?.details?.storageSanId
+              ? this.lvRadioTable.getRenderSelection()[0]?.details?.storageSanId
+              : null,
+          storageTagId:
+            this.formGroup.value.isUseStoragePerformanceLabel &&
+            this.formGroup.value.storageTagId
+              ? this.formGroup.value.storageTagId
+              : null
+        }),
         resourceLockId: this.rowCopy.resource_id
       }
     };
 
     let detailInfo;
-    detailInfo = map(this.networkTableData?.data, item => {
-      const targetPortGroup = find(this.targetPortGroupOptions, {
-        uuid: item.recoveryPortGroup
-      });
-      const details = JSON.parse(targetPortGroup.extendInfo?.details || '{}');
-      assign(details, { id: item.recoveryPortGroup });
-      return {
-        bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),
-        portGroup: details
-      };
-    });
 
     if (this.isNutanix) {
       detailInfo = map(this.networkTableData?.data, item => {
@@ -1648,6 +1926,45 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           originNicId: item?.uuid,
           targetNetworkId: item.recoveryPortGroup,
           targetIp: item?.targetIp
+        };
+      });
+    } else if (this.isHCI) {
+      console.log(
+        this.networkTableData?.data,
+        this.targetPortGroupOptions,
+        'this.networkTableData?.data'
+      );
+      detailInfo = map(this.networkTableData?.data, item => {
+        console.log(item, 'item');
+        const targetPortGroup = item.recoveryPortGroup[0];
+        const details = JSON.parse(
+          targetPortGroup.parent.extendInfo?.details || '{}'
+        );
+        assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
+        return {
+          bridge: omit(item, [
+            'parent',
+            'portGroupOptions',
+            'recoveryPortGroup'
+          ]),
+          portGroup: details
+        };
+      });
+      console.log(detailInfo, 'detailInfo');
+    } else {
+      detailInfo = map(this.networkTableData?.data, item => {
+        const targetPortGroup = find(this.targetPortGroupOptions, {
+          uuid: item.recoveryPortGroup
+        });
+        const details = JSON.parse(targetPortGroup.extendInfo?.details || '{}');
+        assign(details, { id: item.recoveryPortGroup });
+        return {
+          bridge: omit(item, [
+            'parent',
+            'portGroupOptions',
+            'recoveryPortGroup'
+          ]),
+          portGroup: details
         };
       });
     }
@@ -1686,10 +2003,21 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     }
     return params;
   }
+  radioSelect(item, event) {
+    console.log(item, 'item', this.lvRadioTable);
+    event.stopPropagation();
+    this.lvRadioTable.toggleSelection(item);
+    console.log(
+      this.lvRadioTable.getRenderSelection(),
+      'this.lvRadioTable.selectedRows'
+    );
+  }
 
   restore(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       const params = this.getParams();
+
+      console.log(params, 'params');
       if (
         this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN &&
         !this.checkOriginalDatastore()

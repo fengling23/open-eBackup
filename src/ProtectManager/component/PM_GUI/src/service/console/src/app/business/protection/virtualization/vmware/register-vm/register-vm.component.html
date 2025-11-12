@@ -12,6 +12,9 @@
   -->
 
 <lv-form [lvLabelColon]="false" [formGroup]="formGroup" class="formGroup">
+  <lv-alert lvType="warning" lvClosable="false" *ngIf="includes([ResourceType.HCI], resourceType)">
+    {{ 'protection_hci_register_info_label' | i18n }}
+  </lv-alert>
   <lv-form-item>
     <lv-form-label lvRequired>{{ 'common_name_label' | i18n }}</lv-form-label>
     <lv-form-control [lvErrorTip]="nameErrorTip">
@@ -20,63 +23,111 @@
   </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>
-      {{(includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType) ? 'common_ip_address_domain_label' : 'common_ip_address_label') | i18n}}
+      {{
+        (includes(
+          [ResourceType.CNWARE, ResourceType.NUTANIX],
+          resourceType
+        )
+          ? 'common_ip_address_domain_label'
+          : 'common_ip_address_label'
+        ) | i18n
+      }}
     </lv-form-label>
     <lv-form-control [lvErrorTip]="ipErrorTip">
       <input lv-input type="text" formControlName="ip" />
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item *ngIf="includes([ResourceType.HCI], resourceType)">
-    <lv-form-label >{{ 'common_extend_str_label' | i18n }}</lv-form-label>
-    <lv-form-control [lvErrorTip]="nameErrorTip">
-      <input lv-input type="text" formControlName="extendStr" />
-    </lv-form-control>
-  </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>{{ 'common_port_label' | i18n }}</lv-form-label>
     <lv-form-control [lvErrorTip]="portErrorTip">
-      <input lv-input type="text" formControlName="port" placeholder="1~65535" />
+      <input
+        lv-input
+        type="text"
+        formControlName="port"
+        placeholder="1~65535"
+      />
     </lv-form-control>
   </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>{{
       'common_username_label' | i18n
-      }}</lv-form-label>
+    }}</lv-form-label>
     <lv-form-control [lvErrorTip]="userNameErrorTip">
-      <input lv-input type="text" formControlName="userName" autocomplete="new-password" />
+      <input
+        lv-input
+        type="text"
+        formControlName="userName"
+        autocomplete="new-password"
+      />
     </lv-form-control>
   </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>{{
       'common_password_label' | i18n
-      }}</lv-form-label>
+    }}</lv-form-label>
     <lv-form-control [lvErrorTip]="passwordErrorTip">
-      <aui-inupt-with-eye formControlName="password" [lvPasteAllowed]="false"></aui-inupt-with-eye>
+      <aui-inupt-with-eye
+        formControlName="password"
+        [lvPasteAllowed]="false"
+      ></aui-inupt-with-eye>
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item *ngIf="includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
+  <ng-container *ngIf="includes([ResourceType.HCI], resourceType)">
+    <lv-form-item>
+      <lv-form-label lvRequired>ak</lv-form-label>
+      <lv-form-control [lvErrorTip]="userNameErrorTip">
+        <input lv-input type="text" formControlName="ak" />
+      </lv-form-control>
+    </lv-form-item>
+
+    <lv-form-item>
+      <lv-form-label lvRequired>sk</lv-form-label>
+      <lv-form-control [lvErrorTip]="userNameErrorTip">
+        <aui-inupt-with-eye [lvPasteAllowed]="false" formControlName="sk" />
+      </lv-form-control>
+    </lv-form-item>
+  </ng-container>
+  <lv-form-item
+    *ngIf="
+      includes(
+        [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+        resourceType
+      )
+    "
+  >
     <lv-form-label lvRequired>
       {{ 'protection_clients_label' | i18n }}
     </lv-form-label>
     <lv-form-control>
-      <aui-agent-select [lvOptions]="proxyOptions" formControlName="agents" lvValueKey="value" lvMode="multiple">
+      <aui-agent-select
+        [lvOptions]="proxyOptions"
+        formControlName="agents"
+        lvValueKey="value"
+        lvMode="multiple"
+      >
       </aui-agent-select>
     </lv-form-control>
   </lv-form-item>
   <lv-form-item>
     <lv-form-label lvRequired>
-      {{'protection_register_vm_rescan_label' | i18n}}
-      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_vm_rescan_help_label'| i18n}}"
-        lvTooltipPosition="rightTop" class="configform-constraint" lvColorState='true'></i>
+      {{ 'protection_register_vm_rescan_label' | i18n }}
+      <i
+        lv-icon="aui-icon-help"
+        lv-tooltip="{{ 'protection_register_vm_rescan_help_label' | i18n }}"
+        lvTooltipPosition="rightTop"
+        class="configform-constraint"
+        lvColorState="true"
+      ></i>
     </lv-form-label>
     <lv-form-control [lvErrorTip]="rescanIntervalErrorTip">
-      <lv-group [lvColumns]='["auto", "40px"]'>
+      <lv-group [lvColumns]="['auto', '40px']">
         <input lv-input type="text" formControlName="rescan_interval_in_sec" />
-        <span class="alin-right">{{'common_hour_label' | i18n}}</span>
+        <span class="alin-right">{{ 'common_hour_label' | i18n }}</span>
       </lv-group>
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item>
+
+  <lv-form-item *ngIf="!includes([ResourceType.HCI], resourceType)">
     <lv-form-label>
       {{ 'common_verify_cert_label' | i18n }}
     </lv-form-label>
@@ -96,8 +147,13 @@
         {{ 'protection_fc_cert_label' | i18n }}
       </lv-form-label>
       <lv-form-control>
-        <lv-upload lvAccept=".pem" lvShowUpload="false" [lvFilters]="fcCertFilters" [(lvFiles)]="certFiles"
-          (lvChange)="cartChange($event)"></lv-upload>
+        <lv-upload
+          lvAccept=".pem"
+          lvShowUpload="false"
+          [lvFilters]="fcCertFilters"
+          [(lvFiles)]="certFiles"
+          (lvChange)="cartChange($event)"
+        ></lv-upload>
       </lv-form-control>
     </lv-form-item>
     <lv-form-item>
@@ -105,16 +161,33 @@
         {{ 'system_revocation_list_label' | i18n }}
       </lv-form-label>
       <lv-form-control>
-        <lv-upload lvAccept=".crl" lvShowUpload="false" [lvFilters]="revocationListFilters" [(lvFiles)]="crlFiles"
-          (lvChange)="crlChange($event)"></lv-upload>
+        <lv-upload
+          lvAccept=".crl"
+          lvShowUpload="false"
+          [lvFilters]="revocationListFilters"
+          [(lvFiles)]="crlFiles"
+          (lvChange)="crlChange($event)"
+        ></lv-upload>
       </lv-form-control>
     </lv-form-item>
   </ng-container>
-  <lv-form-item *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
+  <lv-form-item
+    *ngIf="
+      !includes(
+        [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+        resourceType
+      )
+    "
+  >
     <lv-form-label>
-      {{'protection_register_enable_tls_label' | i18n}}
-      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_register_enable_tls_help_label'| i18n}}"
-        lvTooltipPosition="rightTop" class="configform-constraint" lvColorState='true'></i>
+      {{ 'protection_register_enable_tls_label' | i18n }}
+      <i
+        lv-icon="aui-icon-help"
+        lv-tooltip="{{ 'protection_register_enable_tls_help_label' | i18n }}"
+        lvTooltipPosition="rightTop"
+        class="configform-constraint"
+        lvColorState="true"
+      ></i>
     </lv-form-label>
     <lv-form-control>
       <lv-switch formControlName="tls_compatible"></lv-switch>
@@ -127,18 +200,25 @@
     </lv-form-control>
   </lv-form-item>
   <!-- cnware过滤虚拟机 -->
-  <ng-container *ngIf="includes([ResourceType.CNWARE, ResourceType.HCI], resourceType)">
+  <ng-container *ngIf="includes([ResourceType.CNWARE], resourceType)">
     <lv-form-item>
       <lv-form-label>
-        {{'protection_vm_filter_label' | i18n}}
-        <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_cnware_vm_filter_label'| i18n}}"
-          lvTooltipPosition="rightTop" class="configform-constraint" lvColorState='true'></i>
+        {{ 'protection_vm_filter_label' | i18n }}
+        <i
+          lv-icon="aui-icon-help"
+          lv-tooltip="{{ 'protection_cnware_vm_filter_label' | i18n }}"
+          lvTooltipPosition="rightTop"
+          class="configform-constraint"
+          lvColorState="true"
+        ></i>
       </lv-form-label>
       <lv-form-control>
         <lv-switch formControlName="enableFilter"></lv-switch>
         <div *ngIf="formGroup.value.enableFilter">
           <lv-form-item>
-            <lv-form-label lvRequired>{{'protection_key_label' | i18n}}</lv-form-label>
+            <lv-form-label lvRequired>{{
+              'protection_key_label' | i18n
+            }}</lv-form-label>
             <lv-form-control [lvErrorTip]="baseUtilService.requiredErrorTip">
               <input lv-input type="text" formControlName="filterName" />
             </lv-form-control>
@@ -149,7 +229,14 @@
   </ng-container>
 </lv-form>
 
-<ng-container *ngIf="!includes([ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI], resourceType)">
+<ng-container
+  *ngIf="
+    !includes(
+      [ResourceType.CNWARE, ResourceType.NUTANIX, ResourceType.HCI],
+      resourceType
+    )
+  "
+>
   <div class="aui-gutter-column-xl"></div>
   <h2 class="dataStore-position">
     <lv-group [lvGutter]="'5px'">
@@ -158,16 +245,29 @@
   </h2>
   <div>
     <div class="aui-operation">
-      <lv-pro-button-group [config]="optItems" [bindData]="tableData?.data"></lv-pro-button-group>
+      <lv-pro-button-group
+        [config]="optItems"
+        [bindData]="tableData?.data"
+      ></lv-pro-button-group>
     </div>
     <span class="show-tips">
-      <i lv-icon="lv-icon-status-info" class="icon-info" lvColorState="true"></i>
+      <i
+        lv-icon="lv-icon-status-info"
+        class="icon-info"
+        lvColorState="true"
+      ></i>
       {{ 'common_vmware_add_data_store_label' | i18n }}
     </span>
-    <lv-pro-table #dataTable [config]="tableConfig" [data]="tableData"></lv-pro-table>
+    <lv-pro-table
+      #dataTable
+      [config]="tableConfig"
+      [data]="tableData"
+    ></lv-pro-table>
   </div>
 </ng-container>
 
 <ng-template #storageTypeTpl let-item>
-  <span lv-overflow>{{item.storageType | textMap:'Device_Storage_Type'}}</span>
+  <span lv-overflow>{{
+    item.storageType | textMap: 'Device_Storage_Type'
+  }}</span>
 </ng-template>

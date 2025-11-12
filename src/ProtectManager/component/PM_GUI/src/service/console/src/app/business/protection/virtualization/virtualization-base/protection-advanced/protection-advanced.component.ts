@@ -149,7 +149,9 @@ export class ProtectionAdvancedComponent implements OnInit {
         DataMap.Resource_Type.cNwareHost.value,
         DataMap.Resource_Type.hyperVHost.value,
         DataMap.Resource_Type.nutanixCluster.value,
-        DataMap.Resource_Type.nutanixHost.value
+        DataMap.Resource_Type.nutanixHost.value,
+        DataMap.Resource_Type.HCIHost.value,
+        DataMap.Resource_Type.HCIHostPool.value
       ],
       this.resourceType
     );

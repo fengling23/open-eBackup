@@ -12,6 +12,9 @@
 */
 package openbackup.hci.protection.access.provider;
 
+import com.alibaba.fastjson.JSON;
+import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
+import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.hci.protection.access.constant.HciConstant;
 import openbackup.data.access.framework.core.common.util.RestoreUtil;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
@@ -23,6 +26,8 @@ import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
@@ -41,7 +46,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 功能描述: Cnware恢复拦截器
+ * 功能描述: Hci恢复拦截器
  *
  */
 @Slf4j
@@ -50,7 +55,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
     private final CopyRestApi copyRestApi;
 
     private CopyRansomwareService copyRansomwareService;
-
+    private  AgentUnifiedService agentUnifiedService;
     /**
      * 构造器注入
      *
@@ -64,17 +69,21 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
     public void setCopyRansomwareService(CopyRansomwareService copyRansomwareService) {
         this.copyRansomwareService = copyRansomwareService;
     }
-
+    @Autowired
+    public void setAgentUnifiedService(AgentUnifiedService agentUnifiedService) {
+        this.agentUnifiedService = agentUnifiedService;
+    }
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(subType);
+        //log.info("try to applicable restore applicable, subType: {}", subType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
         String taskId = task.getTaskId();
         String targetId = task.getTargetObject().getUuid();
-        log.info("Start cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Start hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
 
         // 填充环境扩展信息
         fillEnvironmentExtendInfo(task);
@@ -91,7 +100,8 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         // 填充恢复目标位置
         fillRestoreTargetLocation(task);
 
-        log.info("End cnware restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("End hci restore interception.TaskId:{}, targetId:{}", taskId, targetId);
+        log.info("Restore task: {}", JSON.toJSONString(task));
         return task;
     }
 
@@ -107,7 +117,7 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             default:
                 task.setRestoreMode(RestoreModeEnum.LOCAL_RESTORE.getMode());
         }
-        log.info("Build CnWare copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
+        log.info("Build Hci copy restore mode. TaskId:{}, mode: {}", task.getTaskId(), task.getRestoreMode());
     }
 
     private void fillTargetExtendInfo(RestoreTask task) {
@@ -115,6 +125,12 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
             .map(advanceParams -> advanceParams.get(HciConstant.POWER_STATE))
             .orElse(HciConstant.POWER_ON);
         TaskResource protectObject = task.getTargetObject();
+        if(protectObject.getSubType().equalsIgnoreCase(HciConstant.RES_TYPE_HCI_HOST)){
+            protectObject.setSubType(HciConstant.RES_TYPE_HCI_VM);
+            log.info("restore reset hci host  to vm:{}", protectObject.getSubType());
+        }
+        //task.getTargetEnv().getExtendInfo().put("deployType","1");
+        task.getTargetEnv().getExtendInfo().put(HciConstant.DEPLOY_TYPE, HciConstant.SINGLE);
         Map<String, String> proExtendInfo = Optional.ofNullable(protectObject.getExtendInfo()).orElse(new HashMap<>());
         proExtendInfo.put(HciConstant.POWER_STATE, powerState);
     }
@@ -135,8 +151,27 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         envExtendInfo.put(HciConstant.IS_DELETE_ORIGINAL_VM, "false");
 
         protectEnv.setExtendInfo(envExtendInfo);
+        supplyNodes(task);
     }
-
+    private static TaskEnvironment toTaskEnvironment(HostDto hostDto) {
+        String extendInfo = hostDto.getExtendInfo();
+        hostDto.setExtendInfo(null);
+        TaskEnvironment environment = JsonUtil.read(JsonUtil.json(hostDto), TaskEnvironment.class);
+        if (!VerifyUtil.isEmpty(extendInfo)) {
+            Map<String, String> extendInfoObj = (Map<String, String>) JsonUtil.read(extendInfo, Map.class);
+            environment.setExtendInfo(extendInfoObj);
+        }
+        return environment;
+    }
+    public void supplyNodes(RestoreTask restoreTask) {
+        log.info("restoreTask.getAgents():{}", JSON.toJSONString(restoreTask.getAgents()));
+        List<TaskEnvironment> hostList = restoreTask.getAgents()
+                .stream()
+                .map(agent -> agentUnifiedService.getHost(agent.getIp(), agent.getPort()))
+                .map(HciRestoreProvider::toTaskEnvironment)
+                .collect(Collectors.toList());
+        restoreTask.getTargetEnv().setNodes(hostList);
+    }
     private void fillSubObjects(RestoreTask task) {
         Optional.ofNullable(task.getSubObjects())
             .ifPresent(taskResources -> {
@@ -166,4 +201,9 @@ public class HciRestoreProvider implements RestoreInterceptorProvider {
         copyRansomwareService.checkCopyOperationValid(task.getCopyId(),
                 RestoreUtil.getRestoreOperation(task.getRestoreType(), task.getTargetLocation()));
     }
+    @Override
+    public void afterSendTask(RestoreTask task) {
+        log.info("afterSendTask, taskId: {}", task.getTaskId());
+    }
+
 }

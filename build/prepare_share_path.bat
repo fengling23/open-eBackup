@@ -22,7 +22,7 @@ set share_path=%1
 set drive=z:
 if exist "%drive%\" (
     echo "%drive% is already exist."
-    net user %drive% /delete
+    net use %drive% /delete
 )
 
 net use %drive% %share_path%

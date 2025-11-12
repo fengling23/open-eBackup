@@ -44,7 +44,6 @@ SENSITIVE_WORDS = ["%pass%", "%pwd%", "%key%", "%crypto%", "%session%", "%token%
                     "%user_info%", "%verfiycode%", "%rand%", "%safe%", "%PKCS1%", "%base64%", "%AES128%", "%AES256%",
                     "%RSA%", "%SHA1%", "%SHA256%", "%SHA384%", "%SHA521%", "%algorithm%", "@mk", "@sk", "@iv"]
 
-
 def find_first_sens_word_index(key: str, sensitive_word_list: list):
     """
     判断key是否为敏感词

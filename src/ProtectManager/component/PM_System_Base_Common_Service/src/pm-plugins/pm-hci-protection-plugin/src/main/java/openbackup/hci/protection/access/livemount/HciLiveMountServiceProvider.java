@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 功能描述 CnwareLiveMountServiceProvider
+ * 功能描述 HciLiveMountServiceProvider
  *
  */
 @Slf4j
@@ -37,7 +37,7 @@ import java.util.List;
 public class HciLiveMountServiceProvider extends DefaultLiveMountServiceProvider {
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE_VM.equalsSubType(subType);
+        return ResourceSubTypeEnum.HCI_VM.equalsSubType(subType);
     }
 
     @Override

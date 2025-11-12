@@ -1490,6 +1490,7 @@ int BackupJob::FormatSubJobItems(const VolInfo &vol, std::vector<SubJob> &subJob
         ERRLOG("Failed to convert backup subjob struct to string, %s", m_taskInfo.c_str());
         return FAILED;
     }
+    ERRLOG("Gensub  format info, %s", subJobInfoStr.c_str());
 
     SubJob subJob;
     int priority = 1;

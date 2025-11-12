@@ -118,7 +118,8 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
      */
     @Override
     public boolean applicable(String subType) {
-        return ResourceSubTypeEnum.CNWARE.equalsSubType(subType);
+        //log.info("HciEnvironmentProvider try to applicable, subType: {}", subType);
+        return ResourceSubTypeEnum.HCI.equalsSubType(subType);
     }
 
     /**
@@ -130,11 +131,16 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
      */
     @Override
     public void register(ProtectedEnvironment environment) {
+
+        log.info("HCI Register start, uuid: {}, name: {},type:{},subType:{}", environment.getUuid(), environment.getName(),environment.getType(),environment.getSubType());
+
+        log.info("uuu:{}, ppp:{}", environment.getUsername(), environment.getPassword());
+
         // 校验同一受保护环境是否被重复注册
         checkEnvironmentRepeat(environment);
 
-        // 查询已注册的CNware资源数量是否已经达到上限
-        checkCnwareCount(environment);
+        // 查询已注册的HCI资源数量是否已经达到上限
+        checkHciCount(environment);
 
         // 校验参数格式，并填充需要从其他模块获取的参数
         checkAndPrepareParam(environment);
@@ -145,7 +151,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         // 检查连通性
         checkConnectivity(environment, agentEnvList);
 
-        // CNware特性需要从agent中查询版本信息并回填到environment中
+        // HCI特性需要从agent中查询版本信息并回填到environment中
         updateEnvironment(environment, agentEnvList);
 
         // 更新环境状态
@@ -153,7 +159,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     }
 
     private void checkAndPrepareParam(ProtectedEnvironment environment) {
-        log.info("Check and prepare param start, uuid: {}, name: {}", environment.getUuid(), environment.getName());
+        log.info("Check and prepare param start, uuid: {}, name: {},type:{},subType:{}", environment.getUuid(), environment.getName(),environment.getType(),environment.getSubType());
 
         // 检查环境信息
         checkEnvironment(environment);
@@ -165,7 +171,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         fillScanInterval(environment);
 
         // 检查证书是否可用
-        checkCnwareCertIfEnable(environment);
+        checkHciCertIfEnable(environment);
         fillCertEnableStatusForDisplay(environment);
 
         // OP服务化适配
@@ -198,11 +204,11 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         environment.setScanInterval(interval);
     }
 
-    private void checkCnwareCertIfEnable(ProtectedEnvironment env) {
+    private void checkHciCertIfEnable(ProtectedEnvironment env) {
         Authentication auth = env.getAuth();
         Map<String, String> authExtendInfo = Optional.ofNullable(auth.getExtendInfo()).orElse(new HashMap<>());
         if (!HciConstant.ENABLE.equals(authExtendInfo.get(HciConstant.ENABLE_CERT))) {
-            log.info("CNware({}) not enable cert, enableCert: {}.", env.getName(), authExtendInfo.get("enableCert"));
+            log.info("HCI({}) not enable cert, enableCert: {}.", env.getName(), authExtendInfo.get("enableCert"));
             return;
         }
         X509Certificate certificate = parseCertificate(authExtendInfo);
@@ -307,9 +313,12 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     }
 
     private void setVersion(ProtectedEnvironment environment, List<ProtectedEnvironment> agentEnvList) {
+        log.info("Start to set version of environment: {},agentEnvList size:{}", environment.getUuid(), agentEnvList.size());
         for (ProtectedEnvironment agentEnv : agentEnvList) {
             try {
                 AppEnvResponse appEnvResponse = hciCommonService.queryClusterInfo(environment, agentEnv);
+                log.info("Query HCI queryClusterInfo getEndpoint:{}. is null ?:{}.",agentEnv.getEndpoint(),Objects.isNull(appEnvResponse));
+                log.info("appEnvResponse:{}.",Objects.isNull(appEnvResponse) ? "null" : JSON.toJSONString(appEnvResponse));
                 if (Objects.isNull(appEnvResponse) || MapUtils.isEmpty(appEnvResponse.getExtendInfo())) {
                     throw new LegoCheckedException(CommonErrorCode.VERSION_ERROR, "get cluster version failed.");
                 }
@@ -318,11 +327,11 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
                     return;
                 }
             } catch (LegoCheckedException e) {
-                log.error("Query CNware resource error, envid:{}.", environment.getUuid(), e);
+                log.error("Query HCI resource error, envid:{}.", environment.getUuid(), e);
             }
         }
         throw new LegoCheckedException(CommonErrorCode.NETWORK_CONNECTION_TIMEOUT,
-            "CNware connection check failed.");
+            "HCI connection check failed.");
     }
 
     private void checkEnvironmentRepeat(ProtectedEnvironment env) {
@@ -341,7 +350,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         }
     }
 
-    private void checkCnwareCount(ProtectedEnvironment env) {
+    private void checkHciCount(ProtectedEnvironment env) {
         if (StringUtils.isNotBlank(env.getUuid())) {
             log.info("Update env(uuid: {}, name: {}), no need check whether exceeds the maximum in the environment.",
                 env.getUuid(), env.getName());
@@ -349,13 +358,13 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
         }
         Map<String, Object> requestCondition = new HashMap<>();
         requestCondition.put(HciConstant.SUBTYPE, env.getSubType());
-        PageListResponse<ProtectedResource> registeredCnwareEnv = resourceService.query(0, 1, requestCondition);
-        if (registeredCnwareEnv.getTotalCount() >= HciConstant.HCI_MAX_COUNT) {
-            log.error("Cnware check, count Exceeded the maximum count: {}, env(uuid: {}, name: {})",
-                registeredCnwareEnv.getTotalCount(), env.getUuid(), env.getName());
+        PageListResponse<ProtectedResource> registeredHciEnv = resourceService.query(0, 1, requestCondition);
+        if (registeredHciEnv.getTotalCount() >= HciConstant.HCI_MAX_COUNT) {
+            log.error("Hci check, count Exceeded the maximum count: {}, env(uuid: {}, name: {})",
+                registeredHciEnv.getTotalCount(), env.getUuid(), env.getName());
             throw new LegoCheckedException(CommonErrorCode.ENV_COUNT_OVER_LIMIT,
                 new String[] {String.valueOf(HciConstant.HCI_MAX_COUNT)},
-                "The number of Cnware exceeds the maximum in the environment.");
+                "The number of Hci exceeds the maximum in the environment.");
         }
     }
 
@@ -380,11 +389,12 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     // 填充Resource的path
     private List<ProtectedResource> fillResourcePath(
         List<ProtectedResource> resourceList, ProtectedEnvironment environment) {
-        log.info("CNware resource fillResourcePath start, environment id: {}", environment.getUuid());
+        log.info("Hci resource fillResourcePath start, environment id: {}", environment.getUuid());
         Map<String, ProtectedResource> resourceMap = new HashMap<>(resourceList.size() + HciConstant.ONE);
         resourceMap.put(environment.getUuid(), environment);
         for (ProtectedResource resource : resourceList) {
             resourceMap.put(resource.getUuid(), resource);
+           log.info("put Uuid:{},resourceName:{}",resource.getUuid(),resource.getName());
         }
         List<ProtectedResource> validResources = new ArrayList<>(resourceList.size());
         for (ProtectedResource resource : resourceList) {
@@ -394,8 +404,10 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
                 continue;
             }
             ProtectedResource parent = resourceMap.get(resource.getParentUuid());
+            log.info("getParentUuid :{},parentName{}",resource.getParentUuid(),parent.getName());
             String parentPath = Optional.ofNullable(parent.getPath()).orElse(parent.getName());
             resource.setPath(parentPath + File.separator + resource.getName());
+            log.info("current resource :{} path is:{}",resource.getName(),resource.getPath());
             validResources.add(resource);
         }
         return validResources;
@@ -409,7 +421,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
 
     @Override
     public List<ProtectedResource> scan(ProtectedEnvironment environment) {
-        log.info("Scan environment start, environment id: {}", environment.getUuid());
+        log.info("Scan environment start, environment id: {},environment:{}", environment.getUuid(),JSON.toJSONString(environment));
         ResourceScanParam resourceScanParam = new ResourceScanParam();
         resourceScanParam.setEnvironment(environment);
         return scanByAgent(this::scanResourceByAgent, resourceScanParam);
@@ -449,65 +461,71 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
     private List<ProtectedResource> scanResourceByAgent(ResourceScanParam resourceScanParam) {
         Endpoint endpoint = resourceScanParam.getEndpoint();
         ProtectedEnvironment environment = resourceScanParam.getEnvironment();
-        log.info("Start to scan CNware environment, agentId:{}, envId:{}", endpoint.getId(), environment.getUuid());
+        log.info("Start to scan Hci environment, agentId:{}, envId:{}", endpoint.getId(), environment.getUuid());
+        //应客户端要求，必须有application
+        Application application= new Application();
+        application.setName(environment.getName());
+        application.setUuid(environment.getUuid());
+        application.setType(environment.getType());
+        application.setSubType(environment.getSubType());
+        application.setParentUuid(environment.getParentUuid());
+        application.setParentName(environment.getParentName());
+        application.setAuth(environment.getAuth());
+        application.setExtendInfo(environment.getExtendInfo());
 
-        // 扫描CNwareHostPool资源
-        List<ProtectedResource> cnwareHostPoolResources = doScanResources(endpoint, Lists.newArrayList(),
+        List<Application> mockApplicationList = new ArrayList<>();
+        mockApplicationList.add(application);
+        boolean mockApplication=true;
+
+        // 扫描HciHostPool资源
+        List<ProtectedResource> hciHostPoolResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST_POOL, environment);
-
-        // 扫描CNwareCluster资源
-        List<ProtectedResource> cnwareClusterResources = doScanResources(endpoint, Lists.newArrayList(),
-            HciConstant.RES_TYPE_HCI_CLUSTER, environment);
-
-        // 扫描CNwareHost资源
-        List<ProtectedResource> cnwareHostResources = doScanResources(endpoint, Lists.newArrayList(),
+        log.info("hciHostPoolResources:{}",JSON.toJSONString(hciHostPoolResources));
+        // 扫描HciHost资源
+        List<ProtectedResource> hciHostResources = doScanResources(endpoint,mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_HOST, environment);
-
-        // 扫描CNwareVm资源
-        List<ProtectedResource> cnwareVmResources = doScanResources(endpoint, Lists.newArrayList(),
+        log.info("hciHostResources:{}",JSON.toJSONString(hciHostResources));
+        // 扫描HciVm资源
+        List<ProtectedResource> hciVmResources = doScanResources(endpoint, mockApplication?mockApplicationList: Lists.newArrayList(),
             HciConstant.RES_TYPE_HCI_VM, environment);
-
-        // 扫描虚拟机tag信息
-        List<ProtectedResource> cnwareTagResources = doScanResources(endpoint, Lists.newArrayList(),
-            HciConstant.RES_TYPE_TAG, environment);
-        addCnwareTagIntoVmResources(cnwareVmResources, cnwareTagResources);
+        log.info("hciVmResources:{}",JSON.toJSONString(hciVmResources));
 
         List<ProtectedResource> resources = Lists.newArrayList();
-        resources.addAll(cnwareHostPoolResources);
-        resources.addAll(cnwareClusterResources);
-        resources.addAll(cnwareHostResources);
-        resources.addAll(cnwareVmResources);
+
+        resources.addAll(hciHostPoolResources);
+        resources.addAll(hciHostResources);
+        resources.addAll(hciVmResources);
         resources = fillResourcePath(Lists.newArrayList(resources), environment);
         resources = updateVmCountInClusterAndHost(resources);
-        log.info("finish scan CNware environment, agentId:{}, envId:{}", endpoint.getId(), environment.getUuid());
+        log.info("finish scan Hci environment, agentId:{}, envId:{},resources size:{}", endpoint.getId(), environment.getUuid(),resources.size());
         return resources;
     }
 
-    private void addCnwareTagIntoVmResources(List<ProtectedResource> cnwareVmResources,
-        List<ProtectedResource> cnwareTagResources) {
-        if (cnwareVmResources.size() == 0 || cnwareTagResources.size() == 0) {
-            log.info("No need add tag info into cnware vm, vm size:{}, tag size:{}",
-                cnwareVmResources.size(), cnwareTagResources.size());
+    private void addHciTagIntoVmResources(List<ProtectedResource> hciVmResources,
+        List<ProtectedResource> hciTagResources) {
+        if (hciVmResources.size() == 0 || hciTagResources.size() == 0) {
+            log.info("No need add tag info into hci vm, vm size:{}, tag size:{}",
+                hciVmResources.size(), hciTagResources.size());
             return;
         }
-        for (ProtectedResource cnwareTagResource : cnwareTagResources) {
-            for (ProtectedResource cnwareVmResource : cnwareVmResources) {
-                updateTagsInExtendInfo(cnwareTagResource, cnwareVmResource);
+        for (ProtectedResource hciTagResource : hciTagResources) {
+            for (ProtectedResource hciVmResource : hciVmResources) {
+                updateTagsInExtendInfo(hciTagResource, hciVmResource);
             }
         }
-        log.info("Add tag info into cnware vm success, vm size:{}, tag size:{}",
-            cnwareVmResources.size(), cnwareTagResources.size());
+        log.info("Add tag info into hci vm success, vm size:{}, tag size:{}",
+            hciVmResources.size(), hciTagResources.size());
     }
 
-    private void updateTagsInExtendInfo(ProtectedResource cnwareTagResource, ProtectedResource cnwareVmResource) {
-        if (cnwareVmResource.getUuid().equals(cnwareTagResource.getUuid())
-            && cnwareVmResource.getName().equals(cnwareTagResource.getName())) {
-            String tags = cnwareTagResource.getExtendInfo().get(HciConstant.TAGS);
+    private void updateTagsInExtendInfo(ProtectedResource hciTagResource, ProtectedResource hciVmResource) {
+        if (hciVmResource.getUuid().equals(hciTagResource.getUuid())
+            && hciVmResource.getName().equals(hciTagResource.getName())) {
+            String tags = hciTagResource.getExtendInfo().get(HciConstant.TAGS);
             if (!VerifyUtil.isEmpty(tags)) {
-                String cnwareVmTags = decodeTags(tags);
-                Map<String, String> extendInfo = cnwareVmResource.getExtendInfo();
-                extendInfo.put(HciConstant.TAGS, cnwareVmTags);
-                cnwareVmResource.setExtendInfo(extendInfo);
+                String hciVmTags = decodeTags(tags);
+                Map<String, String> extendInfo = hciVmResource.getExtendInfo();
+                extendInfo.put(HciConstant.TAGS, hciVmTags);
+                hciVmResource.setExtendInfo(extendInfo);
             }
         }
     }
@@ -535,7 +553,8 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
 
     private List<ProtectedResource> doScanResources(Endpoint endpoint, List<Application> applications,
         String condition, ProtectedEnvironment env) {
-        log.info("Cnware doScanResources start, environment id: {}", env.getUuid());
+        log.info("Hci doScanResources start,condition:{}, environment id: {}", condition, env.getUuid());
+        log.info("hci doScanResources uuu:{}, ppp:{}", env.getUsername(), env.getPassword());
         int page = HciConstant.ZERO;
         int size = HciConstant.PAGE_SIZE;
         ListResourceV2Req request = new ListResourceV2Req();
@@ -554,6 +573,7 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
             request.setPageNo(page);
             response = agentService.getDetailPageList(env.getSubType(), endpoint.getIp(), endpoint.getPort(), request);
             List<ProtectedResource> protectedResources = response.getRecords();
+            log.info("hci doScanResources condition:{},response:{}",condition,JSON.toJSONString(response));
             if (CollectionUtils.isEmpty(protectedResources)) {
                 break;
             }
@@ -572,44 +592,48 @@ public class HciEnvironmentProvider implements EnvironmentProvider {
             .peek(resource -> resource.setRootUuid(env.getUuid()))
             .collect(Collectors.collectingAndThen(Collectors.toCollection(
                 () -> new TreeSet<>(Comparator.comparing(ResourceBase::getUuid))), Lists::newArrayList));
-        log.info("scan resources success, condition:{}, total:{}", condition, scanResources.size());
+        log.info("hci scan resources  condition:{} ,after distinct total:{}", condition, scanResources.size());
         return scanResources;
     }
 
     private List<ProtectedResource> updateVmCountInClusterAndHost(List<ProtectedResource> resources) {
-        List<ProtectedResource> cnwareClusterResources = resources.stream().filter(
-            res -> HciConstant.RES_TYPE_HCI_CLUSTER.equals(res.getSubType())).collect(Collectors.toList());
-        List<ProtectedResource> cnwareVmResources = resources.stream().filter(
+
+        List<ProtectedResource> hciVmResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_VM.equals(res.getSubType())).collect(Collectors.toList());
-        for (ProtectedResource cnwareClusterResource : cnwareClusterResources) {
-            int vmNumnberInCluster = 0;
-            String path = cnwareClusterResource.getPath();
-            for (ProtectedResource cnwareVmResource : cnwareVmResources) {
-                if (cnwareVmResource.getPath().contains(path)) {
-                    vmNumnberInCluster++;
-                }
-            }
-            cnwareClusterResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInCluster));
-        }
-        List<ProtectedResource> cnwareHostResources = resources.stream().filter(
+
+        List<ProtectedResource> hciHostResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_HOST.equals(res.getSubType())).collect(Collectors.toList());
-        for (ProtectedResource cnwareHostResource : cnwareHostResources) {
+        for (ProtectedResource hciHostResource : hciHostResources) {
             int vmNumnberInHost = 0;
-            String path = cnwareHostResource.getPath();
-            for (ProtectedResource cnwareVmResource : cnwareVmResources) {
-                if (cnwareVmResource.getPath().contains(path)) {
+            String path = hciHostResource.getPath();
+            for (ProtectedResource hciVmResource : hciVmResources) {
+                if (hciVmResource.getPath().contains(path)) {
                     vmNumnberInHost++;
                 }
             }
-            cnwareHostResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInHost));
+            hciHostResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInHost));
+            log.info("hciHostResource.extendInfo.VM_NUMBER:{}",vmNumnberInHost);
         }
-        List<ProtectedResource> cnwareHostPoolResources = resources.stream().filter(
+        List<ProtectedResource> hciHostPoolResources = resources.stream().filter(
             res -> HciConstant.RES_TYPE_HCI_HOST_POOL.equals(res.getSubType())).collect(Collectors.toList());
+
+        for (ProtectedResource hciHostPoolResource : hciHostPoolResources) {
+            int vmNumnberInCluster = 0;
+            String path = hciHostPoolResource.getPath();
+            for (ProtectedResource hciVmResource : hciVmResources) {
+                if (hciVmResource.getPath().contains(path)) {
+                    vmNumnberInCluster++;
+                }
+            }
+            hciHostPoolResource.getExtendInfo().put(HciConstant.VM_NUMBER, String.valueOf(vmNumnberInCluster));
+            log.info("hciHostPoolResource.extendInfo.VM_NUMBER:{}",vmNumnberInCluster);
+        }
         List<ProtectedResource> resourceList = new ArrayList<>();
-        resourceList.addAll(cnwareHostPoolResources);
-        resourceList.addAll(cnwareClusterResources);
-        resourceList.addAll(cnwareHostResources);
-        resourceList.addAll(cnwareVmResources);
+
+        resourceList.addAll(hciHostPoolResources);
+        resourceList.addAll(hciHostResources);
+        resourceList.addAll(hciVmResources);
+        log.info("after updateVmCountInClusterAndHost:{}",JSON.toJSONString(resourceList));
         return resourceList;
     }
 }

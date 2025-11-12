@@ -22,13 +22,10 @@ import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
- * Cnware环境类ResourceProvider
+ * Hci环境类ResourceProvider
  *
  */
 @Component
@@ -53,6 +50,11 @@ public class HciEnvironmentResourceProvider extends DefaultResourceProvider {
 
     @Override
     public boolean applicable(ProtectedResource object) {
-        return ResourceSubTypeEnum.CNWARE.equalsSubType(object.getSubType());
+        if(Objects.nonNull(object)){
+            return ResourceSubTypeEnum.HCI.equalsSubType(object.getSubType());
+        }else{
+            log.error("HciEnvironmentResourceProvider applicable object is null");
+            return false;
+        }
     }
 }

@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -70,6 +70,7 @@ import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { UpdatePolicyDetailComponent } from '../../policy/mount-update-policy/update-policy-detail/update-policy-detail.component';
 import { LiveMountMigrateComponent as CnwareLiveMountMigrateComponent } from '../cnware/live-mount-migrate/live-mount-migrate.component';
 import { LiveMountSummaryComponent as CnwareLiveMountSummaryComponent } from '../cnware/live-mount-summary/live-mount-summary.component';
+import { LiveMountSummaryComponent as HCILiveMountSummaryComponent } from '../hci/live-mount-summary/live-mount-summary.component';
 import { LiveMountSummaryComponent as FilesetMountSummaryComponent } from '../fileset/live-mount-summary/live-mount-summary.component';
 import { LiveMountCreateComponent } from '../live-mount-create/live-mount-create.component';
 import { LiveMountSummaryComponent as NasLiveMountSummaryComponent } from '../nas-shared/live-mount-summary/live-mount-summary.component';
@@ -87,6 +88,7 @@ import { UpdateCopyDataComponent } from './update-copy-data/update-copy-data.com
   providers: [DatePipe]
 })
 export class LiveMountsListComponent implements OnInit, OnDestroy {
+  dataMap = DataMap;
   targetResourceName;
   targetResourcePath;
   targetResourceIp;
@@ -997,6 +999,10 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
         includes(this.childResourceType, DataMap.Resource_Type.cNwareVm.value)
       ) {
         component = CnwareLiveMountSummaryComponent;
+      } else if (
+        includes(this.childResourceType, DataMap.Resource_Type.HCIVm.value)
+      ) {
+        component = HCILiveMountSummaryComponent;
       } else {
         component = VMwareLiveMountSummaryComponent;
       }
@@ -1059,7 +1065,9 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
           item.enable_status ===
             DataMap.LiveMount_Activation_Status.activated.value
         ),
-        hidden: this.resourceType === ResourceType.Storage,
+        hidden:
+          this.resourceType === ResourceType.Storage ||
+          includes(this.childResourceType, DataMap.Resource_Type.HCIVm.value),
         label: this.i18n.get('common_update_label'),
         permission: OperateItems.UpdateLiveMount,
         onClick: () => this.update(item)
@@ -1093,7 +1101,8 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
           includes(
             this.childResourceType,
             DataMap.Resource_Type.cNwareVm.value
-          ),
+          ) ||
+          includes(this.childResourceType, DataMap.Resource_Type.HCIVm.value),
         label: this.i18n.get('common_migrate_label'),
         permission: OperateItems.MigrateLiveMount,
         onClick: () => this.migrate(item)
@@ -1112,7 +1121,9 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
             DataMap.LiveMount_Activation_Status.disabled.value
         ),
         label: this.i18n.get('common_active_label'),
-        hidden: this.resourceType === ResourceType.Storage,
+        hidden:
+          this.resourceType === ResourceType.Storage ||
+          includes([DataMap.Resource_Type.HCIVm.value], item.resource_sub_type),
         permission: OperateItems.ActivateLiveMount,
         onClick: () => this.active(item)
       },
@@ -1130,7 +1141,9 @@ export class LiveMountsListComponent implements OnInit, OnDestroy {
             DataMap.LiveMount_Activation_Status.activated.value
         ),
         label: this.i18n.get('common_disable_label'),
-        hidden: this.resourceType === ResourceType.Storage,
+        hidden:
+          this.resourceType === ResourceType.Storage ||
+          includes([DataMap.Resource_Type.HCIVm.value], item.resource_sub_type),
         permission: OperateItems.DisableLiveMount,
         onClick: () => this.disable(item)
       },

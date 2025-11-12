@@ -270,9 +270,9 @@ int32_t CNwareResourceManager::SetResourceUrl(CNwareRequest &req, const std::str
     }
     req.SetDomain("");
     if (subType == "CNwareDisk") {
-        req.url = req.url + "api/compute/domains/" + m_vmId + "/" + urlMap[subType];
+        req.url = req.url + "/api/compute/domains/" + m_vmId + "/" + urlMap[subType];
     } else {
-        req.url = req.url + "api/compute/" + urlMap[subType];
+        req.url = req.url + "/api/compute/" + urlMap[subType];
     }
     if (subType == "CNwareVm") {
         req.url = m_vmId.empty() ? req.url : req.url + "/" + m_vmId;

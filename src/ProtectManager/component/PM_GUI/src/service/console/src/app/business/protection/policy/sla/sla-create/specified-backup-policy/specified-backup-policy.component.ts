@@ -902,6 +902,7 @@ export class SpecifiedBackupPolicyComponent implements OnInit {
       case ApplicationType.FusionCompute:
       case ApplicationType.FusionOne:
       case ApplicationType.CNware:
+      case ApplicationType.HCI:
       case ApplicationType.OpenStack:
         assign(
           params,

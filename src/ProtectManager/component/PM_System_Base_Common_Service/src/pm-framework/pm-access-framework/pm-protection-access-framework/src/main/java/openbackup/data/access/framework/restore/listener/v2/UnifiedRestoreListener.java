@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.restore.listener.v2;
 
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.common.constants.TopicConstants;
 import openbackup.data.access.framework.restore.service.RestoreTaskManager;
@@ -49,6 +50,7 @@ public class UnifiedRestoreListener {
             containerFactory = "batchFactory")
     public void restoreStart(String message, Acknowledgment acknowledgment) {
         final RestoreTask restoreTask = JSONObject.toBean(message, RestoreTask.class);
+        log.info("restoreStart v2:{}", JSON.toJSONString(restoreTask));
         taskManager.start(restoreTask);
         acknowledgment.acknowledge();
     }

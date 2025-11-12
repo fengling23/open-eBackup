@@ -36,14 +36,14 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * CnwareFirProvider CNware细粒度恢复
+ * HciFirProvider HCI细粒度恢复
  *
  */
 @Component
 @Slf4j
 public class HciFlrProvider extends AbstractVmFileLevelRestoreProvider implements RestoreProvider {
     private static final List<String> SUPPORTED_SUB_TYPE = ImmutableList.of(
-            ResourceSubTypeEnum.CNWARE_VM.getType()
+            ResourceSubTypeEnum.HCI_VM.getType()
     );
 
     /**

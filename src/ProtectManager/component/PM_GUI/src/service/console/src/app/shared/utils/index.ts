@@ -489,6 +489,7 @@ export function filterBackupType(item, resourceType, i18n) {
         [
           DataMap.Resource_Type.virtualMachine.value,
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.APSCloudServer.value,
           DataMap.Resource_Type.APSResourceSet.value,
           DataMap.Resource_Type.APSZone.value,
@@ -816,6 +817,7 @@ export function filterGeneratedBy(item, resourceType) {
       intersection(
         [
           DataMap.Resource_Type.cNwareVm.value,
+          DataMap.Resource_Type.HCIVm.value,
           DataMap.Resource_Type.nutanixVm.value
         ],
         resourceType
@@ -1038,7 +1040,7 @@ export function filterJobType(item, resourceType) {
       ],
       item.value
     );
-  } else if (includes([DataMap.Resource_Type.cNwareVm.value], resourceType)) {
+  } else if (includes([DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value], resourceType)) {
     return includes(
       [
         DataMap.Job_type.resource_protection.value,
@@ -1291,7 +1293,6 @@ export function filterJobType(item, resourceType) {
       item.value
     );
   }
-
   return item;
 }
 
@@ -1556,6 +1557,7 @@ export function hiddenHcsUserFileLevelRestore(data, isHcsUser) {
         DataMap.Resource_Type.HCSCloudHost.value,
         DataMap.Resource_Type.openStackCloudServer.value,
         DataMap.Resource_Type.cNwareVm.value,
+        DataMap.Resource_Type.HCIVm.value,
         DataMap.Resource_Type.nutanixVm.value,
         DataMap.Resource_Type.APSCloudServer.value,
         DataMap.Resource_Type.hyperVVm.value
@@ -1773,6 +1775,7 @@ export function disableValidCopyBtn(data, properties) {
         DataMap.Resource_Type.openStackCloudServer.value,
         DataMap.Resource_Type.APSCloudServer.value,
         DataMap.Resource_Type.cNwareVm.value,
+        DataMap.Resource_Type.HCIVm.value,
         DataMap.Resource_Type.nutanixVm.value
       ],
       data.resource_sub_type
@@ -2068,7 +2071,7 @@ export function getCopyStatusFilterOptions(
   // 支持即时挂载和副本校验
   if (
     !!size(
-      intersection(childResourceType, [DataMap.Resource_Type.cNwareVm.value])
+      intersection(childResourceType, [DataMap.Resource_Type.cNwareVm.value, DataMap.Resource_Type.HCIVm.value])
     )
   ) {
     return filter(copyStatusOptions, item =>
@@ -2213,7 +2216,7 @@ export function isHideWorm(data, i18n) {
       ],
       data.generated_by
     ) ||
-    includes([DataMap.Resource_Type.commonShare.value], data.resource_sub_type)
+    includes([DataMap.Resource_Type.commonShare.value, DataMap.Resource_Type.HCIVm.value], data.resource_sub_type)
   );
 }
 

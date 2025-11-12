@@ -144,7 +144,7 @@ def always_not_filter_resources(resource_list):
             or resource.get("sub_type") == ResourceSubTypeEnum.FUSION_ONE_COMPUTE) \
                 and resource.get("type") == ResourceTypeEnum.Host.value:
             not_filter_resources.append(resource)
-        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.NUTANIX_HOST]:
+        if resource.get("sub_type") in [ResourceSubTypeEnum.CNWARE_HOST,ResourceSubTypeEnum.HCI_HOST,  ResourceSubTypeEnum.NUTANIX_HOST]:
             not_filter_resources.append(resource)
     return not_filter_resources
 
@@ -444,7 +444,10 @@ def protect_sub_resources(session, request_id, resource: ProtectResource, sub_re
     # 获取已经被保护的资源id列表
     protected_resource_ids = list(temp.resource_id for temp in protected_obj_list)
     need_protected_resource_ids = []
-    if SlaApplyType.APPLY_TO_ALL in ext_parameters.binding_policy:
+    log.info("  ext_parameters: %s", ext_parameters)
+    log.info("  ext_parameters.binding_policy: %s", ext_parameters.binding_policy)
+    binding_policy = ext_parameters.binding_policy or []
+    if SlaApplyType.APPLY_TO_ALL in binding_policy:
         # 应用到所有未保护的虚拟机会将未保护的id加入需要重新保护的list
         need_protected_resource_ids.extend(list(
             set(all_resource_ids).difference(protected_resource_ids)))
@@ -622,6 +625,7 @@ def is_need_protect_children_resource(resource_type, resource_sub_type) -> bool:
                              ResourceSubTypeEnum.OPENSTACK_PROJECT, ResourceSubTypeEnum.APSARA_STACK_ZONE,
                              ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET, ResourceSubTypeEnum.CNWARE_CLUSTER,
                              ResourceSubTypeEnum.CNWARE_HOST, ResourceSubTypeEnum.CNWARE_HOST_POOL,
+                             ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_HOST_POOL,
                              ResourceSubTypeEnum.NUTANIX_CLUSTER, ResourceSubTypeEnum.NUTANIX_HOST,
                              ResourceSubTypeEnum.HYPER_V_HOST]:
         return True
@@ -721,6 +725,8 @@ def get_protect_obj_by_resource_type(session, projected_object_list: List[Protec
                                                                   ResourceSubTypeEnum.OPENSTACK_PROJECT,
                                                                   ResourceSubTypeEnum.CNWARE_CLUSTER,
                                                                   ResourceSubTypeEnum.CNWARE_HOST,
+                                                                  ResourceSubTypeEnum.HCI_HOST_POOL,
+                                                                  ResourceSubTypeEnum.HCI_HOST,
                                                                   ResourceSubTypeEnum.NUTANIX_CLUSTER,
                                                                   ResourceSubTypeEnum.NUTANIX_HOST,
                                                                   ResourceSubTypeEnum.HYPER_V_HOST,
@@ -1461,6 +1467,9 @@ def get_resource_type(resource_type):
         ResourceSubTypeEnum.CNWARE.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_HOST.value: ResourceSubTypeEnum.CNWARE_VM.value,
         ResourceSubTypeEnum.CNWARE_CLUSTER.value: ResourceSubTypeEnum.CNWARE_VM.value,
+        ResourceSubTypeEnum.HCI.value: ResourceSubTypeEnum.HCI_VM.value,
+        ResourceSubTypeEnum.HCI_HOST.value: ResourceSubTypeEnum.HCI_HOST.value,
+        ResourceSubTypeEnum.HCI_HOST_POOL.value: ResourceSubTypeEnum.HCI_HOST_POOL.value,
         ResourceSubTypeEnum.APSARA_STACK_ZONE.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_RESOURCE_SET.value: ResourceSubTypeEnum.APSARA_STACK.value,
         ResourceSubTypeEnum.APSARA_STACK_INSTANCE.value: ResourceSubTypeEnum.APSARA_STACK.value,
@@ -1680,6 +1689,8 @@ def get_misc_mapping():
         ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value: [ResourceSubTypeEnum.OPENSTACK_PROJECT.value],
         ResourceSubTypeEnum.CNWARE_VM.value: [ResourceSubTypeEnum.CNWARE.value, ResourceSubTypeEnum.CNWARE_HOST.value,
                                               ResourceSubTypeEnum.CNWARE_CLUSTER.value],
+        ResourceSubTypeEnum.HCI_VM.value: [ResourceSubTypeEnum.HCI.value, ResourceSubTypeEnum.HCI_HOST.value,
+                                              ResourceSubTypeEnum.HCI_HOST_POOL.value],
         ResourceSubTypeEnum.NUTANIX_VM.value: [ResourceSubTypeEnum.NUTANIX.value,
                                                ResourceSubTypeEnum.NUTANIX_HOST.value,
                                                ResourceSubTypeEnum.NUTANIX_CLUSTER.value],
@@ -2418,6 +2429,17 @@ class BatchProtectionService:
                                                    JobLogLevel.FATAL)
             BatchProtectionService.update_job(job_id, request_id, JobStatus.FAIL, JobLogLevel.FATAL)
             return
+        log.info("=== Batch Protection Debug ===")
+        log.info("request_id: %s", request_id)
+        log.info("resource_list length: %d", len(resource_list))
+
+        # 重点检查第一个资源的类型（因为protect_by_resource_type只用第一个）
+        if resource_list:
+            first_resource = resource_list[0]
+            log.info("First resource - type: %s, sub_type: %s, uuid: %s",
+                     first_resource.get('type'),
+                     first_resource.get('sub_type'),
+                     first_resource.get('uuid'))
         result = protect_by_resource_type(request_id, resource_list, sla, batch_create_req)
         if result.is_success():
             is_manual_failed = BatchProtectionService._execute_protection_post_action(batch_create_req,
@@ -2797,6 +2819,7 @@ class BatchProtectionService:
                                      ResourceSubTypeEnum.OPENSTACK_CLOUD_SERVER.value,
                                      ResourceSubTypeEnum.HYPER_V_VM.value,
                                      ResourceSubTypeEnum.CNWARE_VM.value,
+                                     ResourceSubTypeEnum.HCI_VM.value,
                                      ResourceSubTypeEnum.NUTANIX_VM.value
                                      ]:
                 sync_sub_resource_add(session, resource.dict())
