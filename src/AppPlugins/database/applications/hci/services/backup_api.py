@@ -461,14 +461,14 @@ class BackupApi:
                     copy_info["checkpoint_id"] = scp_client.get_snapshot_checkpoint(vm_id, snap_id)
                     copy_info["request_id"] = req_id
                     vm_original_conf = scp_client.get_snapshot_vmconf(vm_id, snap_id)
-                    group_id = vm_original_conf.get("group_id", "")
-                    if group_id:
-                        copy_info["group_name"] = scp_client.get_group_name(group_id)
                     if backup_info.is_all_disk() == "False":
                         copy_info["vm_conf"] = BackupApi.generate_new_disk_vmconf(vm_original_conf, disk_size_list)
                     else:
                         copy_info["vm_conf"] = vm_original_conf
                     copy_info["az_id"]  = scp_client.get_storage_az(copy_info["vm_conf"]["datastore_id"])
+                    group_id = vm_original_conf.get("group_id", "")
+                    if group_id:
+                        copy_info["group_name"] = scp_client.get_group_name(group_id, copy_info["az_id"])
                     copy_info['disk_num'] = len(increase_cbt_dict)
                     copy_info['disks_id'] = list(increase_cbt_dict.keys())
                     copy_info['cbt_file'] = {}
