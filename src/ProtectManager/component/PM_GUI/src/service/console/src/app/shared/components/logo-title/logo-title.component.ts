@@ -73,7 +73,7 @@ export class LogoTitleComponent implements OnInit {
         isWhitebox
           ? IMAGE_PATH_PREFIX + 'logo.png'
           : isOpenBackup
-          ? 'assets/img/open-ebackup-logo.svg'
+          ? 'assets/img/open-ebackup-logo.png'
           : this.isBlackImage()
           ? 'assets/img/huawei_logo_black.svg'
           : 'assets/img/huawei_logo_light.svg'

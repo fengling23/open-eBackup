@@ -118,9 +118,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   adfsLoginingLabel = this.i18n.get('common_adfs_logining_label');
   pwdErrorTip = this.i18n.get('common_pwdtip_label');
   copyRightLabel = this.i18n.get('common_copy_right_label', [
-    new Date().getFullYear() === 2021
-      ? 2021
-      : `2021-${new Date().getFullYear()}`
+    `${new Date().getFullYear()}`
   ]);
   languageLabel =
     this.i18n.language.toLowerCase() === LANGUAGE.CN
@@ -225,9 +223,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.copyRightLabel = this.whitebox.isWhitebox
       ? this.whitebox.oem[`copyright_${isZh ? 'zh' : 'en'}`]
       : this.i18n.get('common_copy_right_label', [
-          new Date().getFullYear() === 2021
-            ? 2021
-            : `2021-${new Date().getFullYear()}`
+          `${new Date().getFullYear()}`
         ]);
   }
 
