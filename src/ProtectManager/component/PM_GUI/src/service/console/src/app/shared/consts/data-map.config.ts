@@ -8205,7 +8205,7 @@ export const DataMap = {
       label: 'ProtectManager'
     },
     openSource: {
-      value: 'open-eBackup',
+      value: '鲲洺智安数据备份与恢复系统',
       label: 'open-eBackup'
     }
   },
