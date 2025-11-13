@@ -1935,6 +1935,23 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
     const properties = isString(data.properties)
       ? JSON.parse(data.properties)
       : data.properties;
+
+    // Bios 不在disks 里面 ，即时恢复，即时挂载，恢复 置灰
+    const isBiosInDisks = () => {
+      if (
+        !includes([DataMap.Resource_Type.HCIVm.value], data.resource_sub_type)
+      ) {
+        return false;
+      }
+      const bios =
+        properties?.extendInfo?.vm_conf?.hardware_option?.bios?.boot_disk;
+      if (!bios) {
+        return false;
+      }
+      const disks =
+        properties?.extendInfo?.vm_conf?.hardware_option?.disks || [];
+      return !disks.some(item => item.device_id === bios);
+    };
     const menus = [
       {
         id: 'restore',
@@ -2016,14 +2033,18 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             properties,
             resourceProperties
           ) &&
-            disableOracleRestoreOriginalLocation(data, resourceProperties)) || (includes(
-            [
-              DataMap.Resource_Type.HCIVm.value,
-            ],
+            disableOracleRestoreOriginalLocation(data, resourceProperties)) ||
+          (includes(
+            [DataMap.Resource_Type.HCIVm.value],
             data.resource_sub_type
           ) &&
-            get(JSON.parse(data.properties), 'extendInfo.vm_conf.advanced_option.encrypted', true) === true),
-            // 加密的副本数据，恢复置灰。
+            get(
+              JSON.parse(data.properties),
+              'extendInfo.vm_conf.advanced_option.encrypted',
+              true
+            ) === true) ||
+          isBiosInDisks(),
+        // 加密的副本数据，恢复置灰。
         hidden:
           this.resourceType === ResourceType.HOST ||
           data.resource_sub_type === DataMap.Resource_Type.ImportCopy.value ||
@@ -2771,7 +2792,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2785,7 +2806,8 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             data,
             properties,
             resourceProperties?.sub_type
-          ),
+          ) ||
+          isBiosInDisks(),
         hidden:
           includes(
             [
@@ -2849,7 +2871,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2915,7 +2937,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             childResType: data.resource_sub_type,
             isMessageBox: includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2966,7 +2988,8 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             data,
             properties,
             resourceProperties?.sub_type
-          ),
+          ) ||
+          isBiosInDisks(),
         hidden:
           includes(
             [
