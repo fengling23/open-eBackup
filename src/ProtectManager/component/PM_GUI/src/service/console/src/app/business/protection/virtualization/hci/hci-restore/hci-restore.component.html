@@ -57,7 +57,10 @@
           >
             {{ 'common_restore_to_origin_location_label' | i18n }}
           </lv-radio>
-          <lv-radio [lvValue]="restoreLocationType.NEW" [lvDisabled]="restoreToSameLocationOnly" >
+          <lv-radio
+            [lvValue]="restoreLocationType.NEW"
+            [lvDisabled]="restoreToSameLocationOnly"
+          >
             {{ 'common_restore_to_new_location_label' | i18n }}
           </lv-radio>
         </lv-group>
@@ -129,7 +132,6 @@
         </lv-form-control>
       </lv-form-item>
     </ng-container>
-
   </ng-container>
   <ng-container *ngIf="isDiskRestore">
     <lv-form-item>
@@ -163,8 +165,9 @@
         }}</span>
       </lv-form-control>
     </lv-form-item>
+    <!-- 选择存储标签 -->
     <lv-form-item *ngIf="formGroup.value.isUseStoragePerformanceLabel">
-      <lv-form-control>
+      <lv-form-control [lvErrorTip]="storageTagErrorTip">
         <lv-select
           [lvOptions]="storageTagOptions"
           lvValueKey="value"
@@ -225,13 +228,17 @@
                 ></label>
               </td>
               <td>
-                <span lv-overflow>{{ item?.details?.storageSanName }}</span>
+                <span lv-overflow>{{
+                  item?.details?.storageSanName | nil
+                }}</span>
               </td>
               <td>
-                <span lv-overflow>{{ item?.details?.storageType }}</span>
+                <span lv-overflow>{{ item?.details?.storageType | nil }}</span>
               </td>
               <td>
-                <span lv-overflow>{{ item?.details?.storagesTagName }}</span>
+                <span lv-overflow>{{
+                  item?.details?.storagesTagName | nil
+                }}</span>
               </td>
               <td>
                 <span lv-overflow>{{
@@ -485,7 +492,7 @@
 </ng-template>
 
 <ng-template #networkNameTpl let-item>
-    <span lv-overflow>{{ item.vif_id }}</span>
+  <span lv-overflow>{{ item.vif_id }}</span>
 </ng-template>
 
 <ng-template #portGroupTpl let-item>
