@@ -140,14 +140,14 @@ class CancelLivemountPara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        self._auth.user_name = get_env_variable(f'job_targetEnv_auth_authKey_{self.pid}')
-        if not validate_auth_str(self._auth.user_name):
-            log.error(f"Validate user_name Failed! req_id:{self.pid}")
-            return False
-        self._auth.password = get_env_variable(f'job_targetEnv_auth_authPwd_{self.pid}')
-        if not validate_auth_str(self._auth.password):
-            log.error(f"Validate password Failed! req_id:{self.pid}")
-            return False
+        #self._auth.user_name = get_env_variable(f'job_targetEnv_auth_authKey_{self.pid}')
+        #if not validate_auth_str(self._auth.user_name):
+        #    log.error(f"Validate user_name Failed! req_id:{self.pid}")
+        #    return False
+        #self._auth.password = get_env_variable(f'job_targetEnv_auth_authPwd_{self.pid}')
+        #if not validate_auth_str(self._auth.password):
+        #    log.error(f"Validate password Failed! req_id:{self.pid}")
+        #   return False
 
         self._auth.ak = self.job_body.get("targetEnv", {}).get("auth", {}).get("extendInfo", {}).get("ak", None)
         if not validate_auth_str(self._auth.ak):
