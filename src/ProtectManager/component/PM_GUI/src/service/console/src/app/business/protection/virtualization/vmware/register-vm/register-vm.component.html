@@ -48,30 +48,32 @@
       />
     </lv-form-control>
   </lv-form-item>
-  <lv-form-item>
-    <lv-form-label lvRequired>{{
-      'common_username_label' | i18n
-    }}</lv-form-label>
-    <lv-form-control [lvErrorTip]="userNameErrorTip">
-      <input
-        lv-input
-        type="text"
-        formControlName="userName"
-        autocomplete="new-password"
-      />
-    </lv-form-control>
-  </lv-form-item>
-  <lv-form-item>
-    <lv-form-label lvRequired>{{
-      'common_password_label' | i18n
-    }}</lv-form-label>
-    <lv-form-control [lvErrorTip]="passwordErrorTip">
-      <aui-inupt-with-eye
-        formControlName="password"
-        [lvPasteAllowed]="false"
-      ></aui-inupt-with-eye>
-    </lv-form-control>
-  </lv-form-item>
+  <ng-container *ngIf="!includes([ResourceType.HCI], resourceType)">
+    <lv-form-item>
+      <lv-form-label lvRequired>{{
+        'common_username_label' | i18n
+      }}</lv-form-label>
+      <lv-form-control [lvErrorTip]="userNameErrorTip">
+        <input
+          lv-input
+          type="text"
+          formControlName="userName"
+          autocomplete="new-password"
+        />
+      </lv-form-control>
+    </lv-form-item>
+    <lv-form-item>
+      <lv-form-label lvRequired>{{
+        'common_password_label' | i18n
+      }}</lv-form-label>
+      <lv-form-control [lvErrorTip]="passwordErrorTip">
+        <aui-inupt-with-eye
+          formControlName="password"
+          [lvPasteAllowed]="false"
+        ></aui-inupt-with-eye>
+      </lv-form-control>
+    </lv-form-item>
+  </ng-container>
   <ng-container *ngIf="includes([ResourceType.HCI], resourceType)">
     <lv-form-item>
       <lv-form-label lvRequired>ak</lv-form-label>
