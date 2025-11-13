@@ -775,11 +775,11 @@ export class LiveMountOptionsComponent implements OnInit {
         );
         assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
       } else {
-        details = {
-          ...targetPortGroup,
+        details = JSON.parse(targetPortGroup.extendInfo?.details || '{}');
+        assign(details, {
           dvswitchId: targetPortGroup.key,
           vif_id: item.vif_id
-        };
+        });
       }
       return {
         bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),
