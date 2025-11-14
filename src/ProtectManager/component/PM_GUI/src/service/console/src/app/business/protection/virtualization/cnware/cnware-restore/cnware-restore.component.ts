@@ -371,7 +371,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
 
   initConfig() {
-    console.log(this.rowCopy, 'this.rowCopy');
     this.isDiskRestore = this.rowCopy.diskRestore === true;
     const cols: TableCols[] = [
       {
@@ -1195,7 +1194,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
   // 过滤hostPool下的存储和存储性能标签
   filterDataStore(selectedRes) {
-    console.log(selectedRes, this.originalDatastoreOptions, 'selectedRes');
     // 获取存储
     const storageOptions = this.originalDatastoreOptions
       .filter(value => {
@@ -1228,7 +1226,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
       .filter(value => value.value)
       .uniqBy('value')
       .value();
-    console.log(storageOptions, 'storageOptions');
 
     this.storageTagOptions = storageTagOptions;
     this.storageOptions = storageOptions;
@@ -1246,7 +1243,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           : ResourceDetailType.storagePool
       )
       .subscribe(recordsTemp => {
-        console.log('datastores', recordsTemp);
         const datastores = map(recordsTemp, item => {
           const details = JSON.parse(item.extendInfo?.details || '{}');
           return assign(item, {
@@ -1870,7 +1866,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
   }
 
   getParams() {
-    console.log(this.formGroup.value, 'this.formGroup.value');
     const _targetServer = this.formGroup.value?.targetServer?.[0] || {};
     const params = {
       copyId: this.rowCopy.uuid,
@@ -1929,13 +1924,7 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
         };
       });
     } else if (this.isHCI) {
-      console.log(
-        this.networkTableData?.data,
-        this.targetPortGroupOptions,
-        'this.networkTableData?.data'
-      );
       detailInfo = map(this.networkTableData?.data, item => {
-        console.log(item, 'item');
         const targetPortGroup = item.recoveryPortGroup[0];
         const details = JSON.parse(
           targetPortGroup.parent.extendInfo?.details || '{}'
@@ -1950,7 +1939,6 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
           portGroup: details
         };
       });
-      console.log(detailInfo, 'detailInfo');
     } else {
       detailInfo = map(this.networkTableData?.data, item => {
         const targetPortGroup = find(this.targetPortGroupOptions, {
@@ -2004,20 +1992,13 @@ export class CnwareRestoreComponent implements OnInit, OnDestroy {
     return params;
   }
   radioSelect(item, event) {
-    console.log(item, 'item', this.lvRadioTable);
     event.stopPropagation();
     this.lvRadioTable.toggleSelection(item);
-    console.log(
-      this.lvRadioTable.getRenderSelection(),
-      'this.lvRadioTable.selectedRows'
-    );
   }
 
   restore(): Observable<void> {
     return new Observable<void>((observer: Observer<void>) => {
       const params = this.getParams();
-
-      console.log(params, 'params');
       if (
         this.formGroup.value.restoreTo === RestoreV2LocationType.ORIGIN &&
         !this.checkOriginalDatastore()
