@@ -284,7 +284,6 @@ export class SubAppCardComponent implements OnInit, OnDestroy {
         akDoException: false
       })
       .subscribe(res => {
-        console.log(res, 'res')
         each(this.subApp, app => {
           let findArr;
           const filterTmp = filter(res.summary, item => {
