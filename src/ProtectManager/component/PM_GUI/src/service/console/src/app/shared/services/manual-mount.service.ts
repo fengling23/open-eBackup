@@ -64,7 +64,6 @@ export class ManualMountService {
 
   create(param: Params, drillCb?) {
     this.getLiveMountParams(param.item).subscribe(liveMountParams => {
-      console.log(liveMountParams, 'liveMountParams')
       const liveMountComponent = this.getLiveMountComponent(param.item);
       this.drawModalService.create({
         ...MODAL_COMMON.generateDrawerOptions(),
@@ -272,7 +271,6 @@ export class ManualMountService {
   }
 
   getLiveMountParams(item): Observable<any> {
-    console.log(item, '2222item')
     return new Observable<any>((observer: Observer<any>) => {
       let params: any = {};
       const resourceProperties = JSON.parse(item.resource_properties) as any;
@@ -331,7 +329,6 @@ export class ManualMountService {
           });
         }
 
-        console.log(item, 'params')
         observer.next(params);
         observer.complete();
       }
@@ -398,7 +395,6 @@ export class ManualMountService {
   }
 
   getLiveMountComponent(item) {
-    console.log(item, 'item')
     let component;
     if (
       includes(

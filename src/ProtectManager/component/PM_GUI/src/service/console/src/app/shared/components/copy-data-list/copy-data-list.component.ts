@@ -105,6 +105,7 @@ import { switchMap, takeUntil } from 'rxjs/operators';
 import { ModifyRetentionPolicyComponent } from '..';
 import { CopyDataDetailComponent } from '../copy-data-detail/copy-data-detail.component';
 import { CopyVerifyComponent } from '../copy-verify-proxy/copy-verify.component';
+// 副本-资源-详情
 @Component({
   selector: 'aui-copy-data-list',
   templateUrl: './copy-data-list.component.html',
@@ -1565,6 +1566,24 @@ export class CopyDataListComponent
     const properties = isString(data.properties)
       ? JSON.parse(data.properties)
       : data.properties;
+
+    // Bios 不在disks 里面 ，即时恢复，即时挂载，恢复 置灰
+    const isBiosInDisks = () => {
+      if (
+        !includes([DataMap.Resource_Type.HCIVm.value], data.resource_sub_type)
+      ) {
+        return false;
+      }
+      const bios =
+        properties?.extendInfo?.vm_conf?.hardware_option?.bios?.boot_disk;
+      if (!bios) {
+        return false;
+      }
+      const disks =
+        properties?.extendInfo?.vm_conf?.hardware_option?.disks || [];
+      return !disks.some(item => item.device_id === bios);
+    };
+
     const menus = [
       {
         id: 'restore',
@@ -1647,7 +1666,8 @@ export class CopyDataListComponent
             properties,
             resourceProperties
           ) &&
-            disableOracleRestoreOriginalLocation(data, resourceProperties)),
+            disableOracleRestoreOriginalLocation(data, resourceProperties)) ||
+          isBiosInDisks(),
         hidden:
           data.resource_sub_type === DataMap.Resource_Type.ImportCopy.value ||
           (data.features ? features[1] !== '1' : false) ||
@@ -2374,7 +2394,7 @@ export class CopyDataListComponent
             data.status === DataMap.copydata_validStatus.normal.value ||
             (includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2388,7 +2408,8 @@ export class CopyDataListComponent
             data,
             properties,
             resourceProperties?.sub_type
-          ),
+          ) ||
+          isBiosInDisks(),
         hidden:
           includes(
             [
@@ -2452,7 +2473,7 @@ export class CopyDataListComponent
           ((data.features ? features[2] !== '1' : false) &&
             !includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2518,7 +2539,7 @@ export class CopyDataListComponent
             childResType: data.resource_sub_type,
             isMessageBox: includes(
               [
-                DataMap.Resource_Type.cNwareVm.value,
+                DataMap.Resource_Type.cNwareVm.value
                 // DataMap.Resource_Type.HCIVm.value
               ],
               data.resource_sub_type
@@ -2568,7 +2589,8 @@ export class CopyDataListComponent
             data,
             properties,
             resourceProperties?.sub_type
-          ),
+          ) ||
+          isBiosInDisks(),
         hidden:
           includes(
             [
