@@ -1191,7 +1191,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   // 过滤hostPool下的存储和存储性能标签
   filterDataStore(selectedRes) {
     // 获取存储
-    const storageOptions = this.originalDatastoreOptions
+    const storageOptions = this.targetDatastoreOptions
       .filter(value => {
         const details = JSON.parse(value.extendInfo?.details || '{}');
         //  判断是否可用 && 不是nfs
