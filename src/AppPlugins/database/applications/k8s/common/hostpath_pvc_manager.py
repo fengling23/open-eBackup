@@ -459,3 +459,62 @@ class HostPathPvcManager:
         except Exception as e:
             log.error(f"[HostPathPVC] 获取 PVC {pvc_name} 绑定节点失败: {str(e)}")
             return None
+
+    # ===== 优化：统一的 nodeAffinity 处理工具 =====
+    def has_pv_node_affinity(self, pv_obj) -> bool:
+        try:
+            spec = getattr(pv_obj, 'spec', None)
+            node_affinity = getattr(spec, 'node_affinity', None)
+            if node_affinity and getattr(node_affinity, 'required', None):
+                for term in (node_affinity.required.node_selector_terms or []):
+                    for expr in (term.match_expressions or []):
+                        if expr.key == 'kubernetes.io/hostname' and getattr(expr, 'values', None):
+                            return True
+            return False
+        except Exception:
+            return False
+
+    def ensure_pv_node_affinity(self, pv_name: str, node_name: str) -> bool:
+        """若为hostPath PV且未设置nodeAffinity，则为其设置指定节点亲和。"""
+        try:
+            pv_obj = self.pv_api.read(pv_name)
+            spec = getattr(pv_obj, 'spec', None)
+            if not spec or not getattr(spec, 'host_path', None):
+                return False
+            if self.has_pv_node_affinity(pv_obj):
+                return True
+            patch_body = {
+                "spec": {
+                    "nodeAffinity": {
+                        "required": {
+                            "nodeSelectorTerms": [
+                                {
+                                    "matchExpressions": [
+                                        {"key": "kubernetes.io/hostname", "operator": "In", "values": [node_name]}
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+            self.pv_api.patch(pv_name, patch_body)
+            # verify
+            pv_after = self.pv_api.read(pv_name)
+            return self.has_pv_node_affinity(pv_after)
+        except Exception as e:
+            log.warning(f"[HostPathPVC] ensure_pv_node_affinity failed: pv={pv_name}, node={node_name}, err={e}")
+            return False
+
+    def ensure_pvc_pv_affinity(self, pvc_name: str, node_name: str) -> bool:
+        """根据 PVC 找到 PV 并打 nodeAffinity。"""
+        try:
+            pvc = self.pvc_api.read(pvc_name, self.namespace)
+            pv_name = getattr(getattr(pvc, 'spec', None), 'volume_name', None)
+            if not pv_name:
+                log.info(f"[HostPathPVC] PVC has no bound PV yet, skip ensure affinity: pvc={pvc_name}")
+                return False
+            return self.ensure_pv_node_affinity(pv_name, node_name)
+        except Exception as e:
+            log.warning(f"[HostPathPVC] ensure_pvc_pv_affinity failed: pvc={pvc_name}, node={node_name}, err={e}")
+            return False

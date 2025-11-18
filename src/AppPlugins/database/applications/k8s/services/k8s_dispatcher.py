@@ -32,6 +32,7 @@ from k8s.common.kubernetes_client.k8s_api_class_apps.k8s_workload_api import Res
 from k8s.common.kubernetes_client.k8s_api_class_batch.k8s_job_api import ResourceJob
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_claim_api import \
     ResourcePersistentVolumeClaim
+from k8s.common.kubernetes_client.k8s_api_class_core.k8s_persistent_volume_api import ResourcePersistentVolume
 from k8s.common.kubernetes_client.k8s_api_class_core.k8s_pod_api import ResourcePod
 from k8s.common.kubernetes_client.k8s_core_api.resource_core_api import ResourceCoreApi
 from k8s.common.kubernetes_client.struct import PodPhase, WorkloadInfo
@@ -85,6 +86,7 @@ class K8sDispatcher:
         self._pod = []
         self._pod_api = ResourcePod(self._job_info.resource.cluster_authentication)
         self._pvc_api = ResourcePersistentVolumeClaim(self._job_info.resource.cluster_authentication)
+        self._pv_api = ResourcePersistentVolume(self._job_info.resource.cluster_authentication)
         self._core_api = ResourceCoreApi(self._job_info.resource.cluster_authentication)
         self._replica_set_api = ResourceWorkLoad(self._job_info.resource.cluster_authentication, 'ReplicaSet')
         self._job_api = ResourceJob(self._job_info.resource.cluster_authentication)
@@ -352,6 +354,13 @@ class K8sDispatcher:
                 if status.status and status.pod_nums < self._pod_nums:
                     pod_name = self._get_pod_name(pvc)
                     command = self._generate_command([pvc])
+                    # 若为hostPath且无法推断绑定节点，则在恢复流程中为对应PV打上nodeAffinity=所选节点（备份不做修改）
+                    if is_hostpath and (not bound_node) and self._job_info.action_type == ActionType.RESTORE:
+                        ok = self.hostpath_pvc_manager.ensure_pvc_pv_affinity(target_pvc, node)
+                        if ok:
+                            log.info(f"[Dispatcher] Ensure PV nodeAffinity success before pod start (restore only): pvc={target_pvc}, node={node}")
+                        else:
+                            log.warning(f"[Dispatcher] Ensure PV nodeAffinity skipped/failed (restore only): pvc={target_pvc}, node={node}")
                     create_pod_info = CreatePodInfo(
                         node_name=node,
                         pvc_name_list=[pvc],

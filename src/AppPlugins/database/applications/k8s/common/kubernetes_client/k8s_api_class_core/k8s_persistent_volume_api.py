@@ -50,3 +50,11 @@ class ResourcePersistentVolume(ApiBase):
             kwargs.pop('namespace')
         api_method = self.get_api_attr('delete_persistent_volume')
         return api_method(name, **kwargs)
+
+    @api_exception_handler
+    def patch(self, name, body, **kwargs):
+        if 'namespace' in kwargs.keys():
+            log.error('namespace should not contained')
+            kwargs.pop('namespace')
+        api_method = self.get_api_attr('patch_persistent_volume')
+        return api_method(name, body, **kwargs)
