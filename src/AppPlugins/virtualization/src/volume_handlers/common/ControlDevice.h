@@ -24,7 +24,6 @@
 VIRT_PLUGIN_NAMESPACE_BEGIN
 
 const int32_t NUM_32K = 32768;
-const int64_t MIN_CURL_TIME_OUT = 90;
 const int32_t ERRORCODE_NOTEXIST = 404;
 const int32_t MAXNAMELENGTH = 20;
 const int32_t MAX_LENGTH = 31;

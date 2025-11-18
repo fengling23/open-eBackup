@@ -116,7 +116,7 @@ public class DamengBackupInterceptorTest {
     public void check_connention_success() {
         BackupTask backupTask = DamengTestDataUtil.buildBackupTask("fullBackup",
             ResourceSubTypeEnum.DAMENG_CLUSTER.getType());
-        damengBackupInterceptor.checkConnention(backupTask);
+        damengBackupInterceptor.checkConnection(backupTask);
         Assert.assertEquals(backupTask.getProtectEnv().getNodes().get(0).getEndpoint(), "127.0.0.1");
     }
 

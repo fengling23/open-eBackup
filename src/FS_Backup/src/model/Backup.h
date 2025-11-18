@@ -236,7 +236,9 @@ struct HostBackupAdvanceParams : public BackupAdvanceParams {
 
 /* add these two struct name alias for Plugin compatible purpose, will remove later */
 using PosixBackupAdvanceParams = HostBackupAdvanceParams;
-using Win32BackupAdvanceParams = HostBackupAdvanceParams;
+struct Win32BackupAdvanceParams : public HostBackupAdvanceParams {
+    std::string         excludeMeta;
+};
 
 struct LibnfsBackupAdvanceParams : public AsyncAdvanceParams {
     time_t              jobStartTime = 0;                       /* Job Start Time */
@@ -303,6 +305,7 @@ struct LibsmbBackupAdvanceParams : public BackupAdvanceParams {
     uint32_t pollExpiredTime = 100;
 
     std::string rootPath;
+    bool backupAds = true;
 
     ~LibsmbBackupAdvanceParams()
     {

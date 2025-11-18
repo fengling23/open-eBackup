@@ -12,6 +12,7 @@
 */
 package openbackup.clickhouse.plugin.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
 
@@ -44,7 +45,6 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.cluster.enums.ClusterEnum;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -72,7 +72,7 @@ public class ClickHouseRestoreInterceptor implements RestoreInterceptorProvider 
 
     private final DmeUnifiedRestApi dmeUnifiedRestApi;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final KerberosService kerberosService;
 
@@ -227,7 +227,7 @@ public class ClickHouseRestoreInterceptor implements RestoreInterceptorProvider 
     }
 
     private void setRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(generatedBy)) {

@@ -12,15 +12,13 @@
 #
 
 from common.common_models import SubJobModel
+from exchange import log
 
 from exchange.commons.common import output_result_file
 from exchange.commons.const import ExchangeJobInfo, SubJobPolicy, SubJobType, SubJobPriorityEnum, \
     ExchangeBackupSubJobName
 from exchange.commons.exchange_function_tool import log_start_end
-from exchange.commons.logger_wins import Logger
 from exchange.restore.restore_param_parser import RestoreParamParser
-
-log = Logger().get_logger()
 
 
 # Exchange分发子任务基类

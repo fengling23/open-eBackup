@@ -229,7 +229,7 @@ class ProcessArchiveByPolicy(unittest.TestCase):
         验证点：归档停止处理逻辑正常
         """
         POLICY['ext_parameters'] = {"archiving_scope": "all_no_archiving", "storage_id": '123'}
-        res = self.service.process_archive_aborted(POLICY, copy_info=COPY_INFO)
+        res = self.service.process_archive_aborted(POLICY, copy_info=COPY_INFO, manual_flag=None)
         self.assertIsNone(res)
 
     @mock.patch("app.common.redis_session.redis_session.get")
@@ -251,7 +251,7 @@ class ProcessArchiveByPolicy(unittest.TestCase):
 
         copy_info = {"resource_id": "abc-def", "status": "success", "uuid": "1234"}
         policy = {"ext_parameters": {"storage_id": str(uuid.UUID)}}
-        res = self.service.process_archive_success(copy_info, policy)
+        res = self.service.process_archive_success(copy_info, policy, None)
         self.assertIsNone(res)
 
     @mock.patch("app.common.events.producer.produce", mock.Mock())
@@ -289,7 +289,7 @@ class ProcessArchiveByPolicy(unittest.TestCase):
         policy = {"ext_parameters": {}, "archiving_scope": ""}
         sla = None
         auto_retry_times = 0
-        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla)
+        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla, None)
         self.assertIsNone(res)
         COPY_INFO["param"] = "123"
         COPY_INFO["copy"] = {}
@@ -297,7 +297,7 @@ class ProcessArchiveByPolicy(unittest.TestCase):
         self.service.submit_archive_schedule = Mock()
         policy = {"ext_parameters": {"archiving_scope": "all_no_archiving", "storage_id": "123456"},
                   "archiving_scope": ""}
-        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla)
+        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla, None)
         self.assertIsNone(res)
 
         auto_retry_times = 1
@@ -310,7 +310,7 @@ class ProcessArchiveByPolicy(unittest.TestCase):
                        "storage_id": "123456"},
                   "archiving_scope": ""}
         sla = json.loads('{"name": "common"}')
-        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla)
+        res = self.service.process_archive_failed(auto_retry_times, policy, COPY_INFO, sla, None)
         self.assertIsNone(res)
 
     @mock.patch("app.common.redis_session.redis_session.hexists")

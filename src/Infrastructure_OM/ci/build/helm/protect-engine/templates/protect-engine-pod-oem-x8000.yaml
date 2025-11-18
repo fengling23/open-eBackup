@@ -1,0 +1,1223 @@
+{{/*
+Get running environment
+*/}}
+{{- $environment:= "" }}
+{{- $realreplicas:= "" }}
+{{- if .Values.global }}
+{{- $environment = .Values.global.environment }}
+{{- $realreplicas = .Values.global.replicas }}
+{{- else }}
+{{- $environment = .Values.local.environment }}
+{{- $realreplicas = .Values.local.replicas }}
+{{- end }}
+
+{{- $deploytype:= include "getDeployType" . | default "" }}
+
+{{- if eq $deploytype "d12" }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: protectengine
+  namespace: dpa
+spec:
+  selector:
+    matchLabels:
+      app: protectengine
+  serviceName: protectengine
+  replicas: {{ $realreplicas }}
+  template:
+    metadata:
+      labels:
+        app: protectengine # has to match .spec.selector.matchLabels
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                      - protectengine
+              topologyKey: "kubernetes.io/hostname"
+      serviceAccountName: dme-sa
+      securityContext:
+        fsGroup: 99
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: dme-vmware
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: PGSSLROOTCERT
+              value: {{ .Values.pgsslrootcert }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DEPLOY_TYPE
+              value: d0
+          image: dme_vmware:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              cpu: "6"
+              memory: "16G"
+          livenessProbe:
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - sh /opt/OceanStor/100P/ProtectEngine-E/dme_vmware/script/dmeservice/check_health.sh dme-vmware
+            initialDelaySeconds: 100
+            periodSeconds: 30
+            timeoutSeconds: 30
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            readOnlyRootFilesystem: true
+            runAsUser: 99
+            capabilities:
+              add:
+                - SYS_ADMIN
+              drop:
+                - MKNOD
+                - SETFCAP
+          volumeMounts:
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /config
+              name: protectengine-e-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/logpath
+              name: common-path
+            - mountPath: /opt/huawei-data-protection/vmware/bricks/
+              name: metadata-path
+            - mountPath: /opt/huawei-data-protection/vmware/
+              name: metadata-path
+            - mountPath: /etc/common-secret
+              name: vmware-secret
+              readOnly: true
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+            - mountPath: /opt/network-conf
+              name: network-conf
+            - mountPath: /opt/common-conf
+              name: common-conf
+            - mountPath: /opt/vmware-conf
+              name: vmware-conf
+        - name: dme-nginx
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: status.hostIP
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: DEPLOY_TYPE
+              value: d0
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          image: dme_nginx:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.1"
+            limits:
+              cpu: "0.25"
+              memory: "0.5G"
+          livenessProbe:
+            {{- if ne $environment "Dorado" }}
+            tcpSocket:
+              port: {{ .Values.dme_nginx_port }}
+            {{- else }}
+            exec:
+              command:
+                - sh
+                - -c
+                - sh /opt/OceanStor/100P/ProtectEngine-E/nginx/script/check_health.sh dme-nginx
+            {{- end }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            readOnlyRootFilesystem: true
+            runAsUser: 65500
+            capabilities:
+              add:
+                - SYS_ADMIN
+          volumeMounts:
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /config
+              name: protectengine-e-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/logpath
+              name: common-path
+            - mountPath: /opt/network-conf
+              name: network-conf
+        - name: dme-jobmanager
+          env:
+          - name: NODE_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: spec.nodeName
+          - name: ENVIRONMENT
+            value: {{ $environment }}
+          - name: PGSSLROOTCERT
+            value: {{ .Values.pgsslrootcert }}
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: DEPLOY_TYPE
+            value: d0
+          - name: MY_POD_NAME
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.name
+          image: dme_jobmanager:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.1"
+              memory: "1G"
+            limits:
+              cpu: "1.5"
+              memory: "4G"
+          livenessProbe:
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - sh /opt/OceanStor/100P/ProtectEngine-E/dme_jobmanager/script/dmeservice/check_health.sh dme-jobmanager
+            initialDelaySeconds: 100
+            periodSeconds: 30
+            timeoutSeconds: 30
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            readOnlyRootFilesystem: true
+            runAsUser: 15023
+            capabilities:
+              add:
+                - SYS_ADMIN
+          volumeMounts:
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /config
+              name: protectengine-e-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/logpath
+              name: common-path
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+            - mountPath: /opt/network-conf
+              name: network-conf
+            - mountPath: /opt/common-conf
+              name: common-conf
+            - mountPath: /opt/vmware-conf
+              name: vmware-conf
+        - name: dme-replication
+          env:
+          - name: NODE_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: spec.nodeName
+          - name: MY_POD_NAME
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.name
+          - name: ENVIRONMENT
+            value: {{ $environment }}
+          - name: PGSSLROOTCERT
+            value: {{ .Values.pgsslrootcert }}
+          - name: POD_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.podIP
+          - name: DEPLOY_TYPE
+            value: d0
+          image: dme_replication:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              cpu: "6"
+              memory: "16G"
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - NET_ADMIN
+              drop:
+                - MKNOD
+                - SETFCAP
+            {{- end }}
+            readOnlyRootFilesystem: true
+            runAsUser: 99
+          livenessProbe:
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - sh /opt/OceanStor/100P/ProtectEngine-E/dme_replication/script/dmeservice/check_health.sh dme-replication
+            initialDelaySeconds: 100
+            periodSeconds: 30
+            timeoutSeconds: 30
+          volumeMounts:
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /config
+              name: protectengine-e-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/logpath
+              name: common-path
+            - mountPath: /opt/huawei-data-protection/metadata/bricks/
+              name: metadata-path
+            - mountPath: /opt/huawei-data-protection/vmware/
+              name: metadata-path
+            - mountPath: /mnt/replication/
+              name: cache-filesystem
+            - mountPath: /opt/network-conf
+              name: network-conf
+            - mountPath: /opt/common-conf
+              name: common-conf
+            - mountPath: /opt/replication-conf
+              name: replication-conf
+        - name: dme-unifiedbackupcontroller
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MICRO_SERVICE_NAME
+              value: dme_unifiedbackupcontroller
+            - name: SUB_SYSTEM_NAME
+              value: protectengine-e
+            - name: DEPLOY_TYPE
+              value: d0
+            - name: DEPLOY_ENV
+              value: k8s_cluster
+            - name: PREPARE_THREAD_POOL_NUM
+              value: "5"
+            - name: ACTIVE_THREAD_POOL_NUM
+              value: "5"
+            - name: CLEAN_THREAD_POOL_NUM
+              value: "3"
+            - name: POST_THREAD_POOL_NUM
+              value: "5"
+            - name: GLOBAL_THREAD_POOL_NUM
+              value: "10"
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: status.hostIP
+          image: dme_unifiedbackupcontroller:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              cpu: "1.5"
+              memory: "4G"
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              add:
+                - SYS_ADMIN
+              drop:
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            runAsUser: 15025
+          livenessProbe:
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - sh /opt/OceanStor/100P/ProtectEngine-E/dme_unifiedbackupcontroller/script/check_health.sh dme-unified
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            timeoutSeconds: 10
+          volumeMounts:
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+            - mountPath: /cache
+              name: ubc-tmp
+            - mountPath: /mnt/repository
+              name: cache-filesystem
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/common-conf
+              name: common-conf
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            - mountPath: /opt/network-conf
+              name: network-conf
+        - name: dee-global-search
+          image: dee_global_search:1.0.7.013
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.1"
+              memory: "1G"
+            limits:
+              cpu: "1"
+              memory: "16G"
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dee-global-search
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          volumeMounts:
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/ProtectManager
+              name: pm-path
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+          securityContext:
+            runAsUser: 15031
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+                - DAC_OVERRIDE
+                - FOWNER
+                - CHOWN
+            readOnlyRootFilesystem: true
+            {{- end }}
+        - name: dee-db-anonymization
+          image: dee_db_anonymization:1.0.7.013
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.1"
+              memory: "1G"
+            limits:
+              cpu: "4"
+              memory: "8G"
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.db_anonymization_container_port }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /opt/dee-variable-parameter-conf
+              name: dee-db-anonymization-conf
+            - mountPath: /report
+              name: dee-report-tmp
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+          securityContext:
+            runAsUser: 15032
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+                - DAC_OVERRIDE
+                - FOWNER
+                - CHOWN
+            readOnlyRootFilesystem: true
+            {{- end }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dee-db-anonymization
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+        - name: dee-indexer
+          image: dee_indexer:1.0.7.013
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              cpu: "6"
+              memory: "16G"
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /opt/dee-variable-parameter-conf
+              name: dee-indexer-conf
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /tmp
+              name: dee-tmp
+            - mountPath: /mnt
+              name: dee-mnt
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+          securityContext:
+            runAsUser: 0
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: MICRO_SERVICE_NAME
+              value: dee-indexer
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  key: REDIS_HOST
+                  name: dataenableengine-conf
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  key: REDIS_PORT
+                  name: dataenableengine-conf
+        - name: dee-base-parser
+          image: dee_base_parser:1.0.7.013
+          imagePullPolicy: Never
+          securityContext:
+            runAsUser: 0
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - DAC_READ_SEARCH
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - /opt/OceanStor/100P/DataEnableEngine/bin/check_health.sh
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              memory: "6G"
+              cpu: "6"
+              dorado/dev_kvm: 1
+              dorado/dev_fuse: 1
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /opt/dee-variable-parameter-conf
+              name: dee-base-parser-conf
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /tmp
+              name: dee-base-parser-tmp
+            - mountPath: /mnt
+              name: dee-base-parser-mnt
+            - mountPath: /var/tmp
+              name: dee-var
+            - mountPath: /root
+              name: dee-root
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dee-base-parser
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+        - name: dee-anti-ransomware
+          image: dee_anti_ransomware:1.0.7.013
+          imagePullPolicy: Never
+          securityContext:
+            runAsUser: 15033
+            {{- if ne $environment "Dorado" }}
+            privileged: true
+            {{- else }}
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - IPC_OWNER
+              drop:
+                - NET_RAW
+                - SETFCAP
+                - KILL
+                - MKNOD
+            readOnlyRootFilesystem: true
+            {{- end }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.anti_ransomware_container_port }}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          envFrom:
+            - configMapRef:
+                name: dee-common-conf
+          volumeMounts:
+            - mountPath: /opt/dee-variable-parameter-conf
+              name: dee-anti-ransomware-conf
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /tmp
+              name: dee-anti-ransomware-tmp
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /mnt
+              name: dee-anti-ransomware-mnt
+            - mountPath: /var/tmp
+              name: dee-var
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            {{- if ne $environment "Dorado" }}
+            - mountPath: /dev/fuse
+              name: fuse
+            - mountPath: /dev/kvm
+              name: kvm
+            {{- end }}
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dee-anti-ransomware
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              memory: "6G"
+              cpu: "4"
+              dorado/dev_kvm: 1
+              dorado/dev_fuse: 1
+        - name: dme-archive
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: DEPLOY_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: common-conf
+                  key: deploy_type
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+            - name: PGSSLROOTCERT
+              value: {{ .Values.pgsslrootcert }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          image: dme_archive:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          securityContext:
+            readOnlyRootFilesystem: true
+            privileged: true
+          livenessProbe:
+            failureThreshold: 5
+            exec:
+              command: ['sh','/opt/OceanStor/100P/ProtectEngine-E/dme_archive/script/dmeservice/check_health.sh', 'dme-archive']
+            initialDelaySeconds: 100
+            periodSeconds: 30
+            timeoutSeconds: 30
+          resources:
+            requests:
+              cpu: "0.2"
+              memory: "1G"
+            limits:
+              memory: "16G"
+              cpu: "6"
+          volumeMounts:
+            - mountPath: /opt/cluster_config
+              name: cluster-conf
+              readOnly: true
+            - mountPath: /mnt
+              name: archive-mnt
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /config
+              name: protectengine-e-conf
+              readOnly: true
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /etc/common-secret
+              name: ubc-secret
+              readOnly: true
+            - mountPath: /opt/logpath
+              name: common-path
+            - mountPath: /opt/huawei-data-protection/vmware/bricks/
+              name: metadata-path
+            - mountPath: /opt/network-conf
+              name: network-conf
+            - mountPath: /opt/common-conf
+              name: common-conf
+            - mountPath: /dev
+              name: device
+            - mountPath: /opt/archive-conf
+              name: archive-conf
+        - name: dme-openstorageapi-controller
+          image: dme_openstorageapi_controller:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              memory: "0.5G"
+              cpu: "0.1"
+            limits:
+              memory: "4G"
+              cpu: "1.5"
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dme_openstorageapi_controller
+            - name: SUB_SYSTEM_NAME
+              value: protectengine-e
+            - name: DEPLOY_TYPE
+              value: d0
+            - name: DEPLOY_ENV
+              value: k8s_cluster
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.dme_openstorageapi_controller_port}}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/common-conf
+              name: common-conf
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+            - mountPath: /opt/device-secret
+              name: device-secret
+              readOnly: true
+        - name: dme-openstorageapi
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MICRO_SERVICE_NAME
+              value: dme_openstorageapi
+            - name: SUB_SYSTEM_NAME
+              value: protectengine-e
+            - name: DEPLOY_TYPE
+              value: d0
+            - name: DEPLOY_ENV
+              value: k8s_cluster
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+          image: dme_openstorageapi:{{ .Values.global.version }}
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "0.1"
+              memory: "0.5G"
+            limits:
+              cpu: "1.5"
+              memory: "4G"
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.dme_openstorageapi_port}}
+            initialDelaySeconds: 100
+            periodSeconds: 10
+            failureThreshold: 20
+            timeoutSeconds: 10
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - NET_ADMIN
+              drop:
+                - SETFCAP
+                - KILL
+                - MKNOD
+          volumeMounts:
+            - mountPath: /opt/dme-osa-conf
+              name: dme-osa-conf
+            - mountPath: /etc/localtime
+              name: date-config
+              readOnly: true
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /opt/common-conf
+              name: common-conf
+              readOnly: true
+            - mountPath: /kmc_conf
+              name: kmc-conf
+              readOnly: true
+      initContainers:
+        - name: init-dma
+          image: dme_initcontainer:{{ .Values.global.version }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              sh /usr/local/common-init/install.sh;
+              sh /opt/OceanStor/100P/ProtectEngine-E/initcontainer/init_container.sh
+          imagePullPolicy: Never
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN","SYS_MODULE"]
+          volumeMounts:
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /opt/huawei-data-protection/vmware/bricks/
+              name: metadata-path
+            - mountPath: /mnt
+              name: dee-mnt
+            - mountPath: /mnt/filesystem/
+              name: cache-filesystem
+            - mountPath: /opt/protectagent
+              name: agent-volume
+            - mountPath: /report
+              name: dee-report-tmp
+            - mountPath: /kmc_conf
+              name: kmc-conf
+            - mountPath: /ubc-tmp
+              name: ubc-tmp
+            - mountPath: /mnt-agent
+              name: agent-tmp
+            - mountPath: /dee-tmp
+              name: dee-tmp
+            - mountPath: /lib/modules
+              name: modules
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: COMPONENT_NAME
+              value: protectengine-e
+            - name: DEPLOY_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: common-conf
+                  key: deploy_type
+            - name: ENVIRONMENT
+              value: {{ $environment }}
+        - name: dee-init-container
+          image: dee_initcontainer:1.0.7.013
+          command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
+          imagePullPolicy: Never
+          volumeMounts:
+            - mountPath: /tmp/share
+              name: share-path
+            - mountPath: /cache
+              name: cache-volume
+            - mountPath: /opt/OceanProtect
+              name: common-path
+            - mountPath: /antitmp
+              name: dee-anti-ransomware-tmp
+            - mountPath: /antimnt
+              name: dee-anti-ransomware-mnt
+            - mountPath: /baseparsertmp
+              name: dee-base-parser-tmp
+            - mountPath: /baseparsermnt
+              name: dee-base-parser-mnt
+            - mountPath: /var/tmp
+              name: dee-var
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: DEPLOY_TYPE
+              value: d0
+      volumes:
+        - name: dme-osa-conf
+          configMap:
+            name: dme-osa-conf
+        - name: dee-base-parser-conf
+          configMap:
+            name: dee-base-parser-conf
+        - name: dee-indexer-conf
+          configMap:
+            name: dee-indexer-conf
+        - name: dee-db-anonymization-conf
+          configMap:
+            name: dee-db-anonymization-conf
+        - name: dee-anti-ransomware-conf
+          configMap:
+            name: dee-anti-ransomware-conf
+        - name: nas-conf
+          configMap:
+            name: nas-conf
+        - name: obs-conf
+          configMap:
+            name: obs-conf
+        - name: dee-conf
+          configMap:
+            name: dee-common-conf
+            defaultMode: 0640
+        - name: kmc-conf
+          configMap:
+            name: kmc-store-conf
+            defaultMode: 0640
+        - name: agent-tmp
+          emptyDir: {}
+        - name: dee-tmp
+          emptyDir: {}
+        - name: dee-mnt
+          emptyDir: {}
+        - name: ubc-tmp
+          emptyDir: {}
+        - name: dee-report-tmp
+          emptyDir: {}
+        - name: date-config
+          hostPath:
+            path: /etc/localtime
+        - name: network-conf
+          configMap:
+            name: network-conf
+        - name: cache-volume
+          emptyDir: {}
+        - name: cache-filesystem
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: protectengine-e-conf
+          configMap:
+            name: protectengine-e-conf
+        - name: common-conf
+          configMap:
+            name: common-conf
+        - name: vmware-conf
+          configMap:
+            name: vmware-conf
+        - name: replication-conf
+          configMap:
+            name: replication-conf
+        - name: archive-conf
+          configMap:
+            name: archive-conf
+        - name: cluster-conf
+          configMap:
+            name: cluster-conf
+        - name: ubc-secret
+          secret:
+            secretName: common-secret
+            items:
+              - key: cifs_backup.password
+                path: cifs_backup.password
+              - key: data_turbo.password
+                path: data_turbo.password
+        - name: vmware-secret
+          secret:
+            secretName: common-secret
+            items:
+              - key: vm_data_turbo.password
+                path: vm_data_turbo.password
+        - name: device-secret
+          secret:
+            secretName: device-secret
+            optional: true
+        - name: dee-root
+          emptyDir: {}
+        - name: archive-mnt
+          emptyDir: {}
+        - name: dee-var
+          emptyDir: {}
+        - name: dee-base-parser-tmp
+          emptyDir: {}
+        - name: dee-anti-ransomware-tmp
+          emptyDir: {}
+        - name: dee-base-parser-mnt
+          emptyDir: {}
+        - name: dee-anti-ransomware-mnt
+          emptyDir: {}
+        - name: modules
+          hostPath:
+            path: /lib/modules
+        - name: device
+          hostPath:
+            path: /dev
+        - name: common-path
+          persistentVolumeClaim:
+            claimName: "comm-nas"
+        - name: metadata-path
+          persistentVolumeClaim:
+            claimName: "dme-nas"
+        - name: share-path
+          persistentVolumeClaim:
+            claimName: "dee-nas"
+        - name: agent-volume
+          persistentVolumeClaim:
+            claimName: "agent-nas"
+        - name: pm-path
+          persistentVolumeClaim:
+            claimName: "pm-nas2"
+{{- end }}

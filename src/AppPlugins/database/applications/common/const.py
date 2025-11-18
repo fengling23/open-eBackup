@@ -267,6 +267,8 @@ class ReportDBLabel:
     BACKUP_STORAGE_ABNORMAL = "virtual_plugin_cnware_storage_status_unnormal_label"
     # 存储池使用超过阈值
     BACKUP_STORAGE_EXCEED_LIMIT = "virtual_plugin_cnware_storage_usage_limit_label"
+    # 恢复邮箱时，存储空间不足导致失败
+    RESTORE_MAILBOX_STORAGE_SPACE_FAILED = "plugin_restore_mailbox_storage_space_failed_label"
 
 
 class EnumPathType(int, Enum):

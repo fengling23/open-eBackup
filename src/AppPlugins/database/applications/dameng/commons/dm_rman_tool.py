@@ -21,7 +21,7 @@ from dameng.commons.path_operation import dameng_user_mkdir
 from dameng.resource.damengsource import DamengSource
 
 from common.logger import Logger
-from common.common import execute_cmd
+from common.common import execute_cmd, check_command_injection
 from common.const import JobData
 
 LOGGER = Logger().get_logger("dameng.log")
@@ -36,13 +36,26 @@ class DmRmanTool:
         if redirect_output:
             fun = execute_cmd
         return_code, out_info, err_info = fun(cmd)
+        LOGGER.info(f"Execute the dmrman command result: {return_code}, out_info: {out_info}, err_info: {err_info}.")
         if return_code == ExecCmdResult.SUCCESS:
+            LOGGER.info(f"Execute the dmrman command succeeded.")
             result_info["result"] = True
             result_info["out_info"] = out_info
         else:
-            LOGGER.info(f"Failed to run the dmrman command.")
+            LOGGER.error(f"Execute the dmrman command failed.")
             result_info["out_info"] = err_info
         return result_info
+
+    @staticmethod
+    def check_parameter(install_user, bin_path, file_name):
+        if not bin_path:
+            LOGGER.error("Get bin_path user fail.")
+            return False
+        if any([check_command_injection(install_user), check_command_injection(bin_path),
+                check_command_injection(file_name)]):
+            LOGGER.error("Parameter invalid.")
+            return False
+        return True
 
     def run_rman_tool(self, dmrman_cmd=(), path_='', redirect_output=False, file_name_id=""):
         """
@@ -56,18 +69,16 @@ class DmRmanTool:
         if not dameng_user_mkdir(path_):
             return result_info
         return_type, install_user, _ = DamengSource.discover_application()
-        if not return_type:
-            LOGGER.error("Get install user fail.")
+        if not return_type or not install_user:
+            LOGGER.error(f"Get install user fail, return_type: {return_type}, install_user: {install_user}.")
             return result_info
         bin_path = DamengSource.get_bin_path(install_user)
-        if not bin_path:
-            LOGGER.error("Get bin_path user fail.")
-            return result_info
-        if install_user == '':
-            return result_info
         file_name = f"{path_}/dmrman_cmd_{JobData.PID}.txt"
         ret, file_name = check_path_in_white_list(file_name)
         if not ret:
+            LOGGER.error("The file path is not in white list.")
+            return result_info
+        if not self.check_parameter(install_user, bin_path, file_name):
             return result_info
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
         modes = stat.S_IWUSR | stat.S_IRUSR + stat.S_IROTH
@@ -80,14 +91,24 @@ class DmRmanTool:
             redirect_output_path = f"{path_}/dmrman_cmd_{file_name_id}.log"
             ret, redirect_output_path = check_path_in_white_list(redirect_output_path)
             if not ret:
+                LOGGER.error("The file path is not in white list.")
                 return result_info
-            cmd = DamengStrFormat.DMRMAN_REDIRECT_OUTPUT.format(install_user, bin_path,
-                                                                file_name, redirect_output_path)
+            if check_command_injection(redirect_output_path):
+                LOGGER.error("Parameter invalid.")
+                return result_info
+            cmd = DamengStrFormat.DMRMAN_REDIRECT_OUTPUT.format(install_user, bin_path, file_name, redirect_output_path)
+            LOGGER.info(f"Start to execute command: {cmd}.")
             result_info = self.execute_run_rman_tool_cmd(cmd, redirect_output)
+            # 查看重定向输出的结果
+            cat_redirect_output_cmd = f"cat {redirect_output_path}"
+            return_code, out_info, err_info = execute_cmd(cat_redirect_output_cmd)
+            LOGGER.info(f"Check out output from redirect file result: {return_code}, out_info: {out_info}, "
+                        f"err_info: {err_info}.")
             del_file(file_name)
             return result_info
         else:
             cmd = DamengStrFormat.DMRMAN.format(install_user, bin_path, file_name)
-        result_info = self.execute_run_rman_tool_cmd(cmd, redirect_output)
-        del_file(file_name)
-        return result_info
+            LOGGER.info(f"Start to execute command: {cmd}.")
+            result_info = self.execute_run_rman_tool_cmd(cmd, redirect_output)
+            del_file(file_name)
+            return result_info

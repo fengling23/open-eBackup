@@ -263,13 +263,17 @@ DeleteENV()
 DelNginxIPConfAndRestart()
 {
     # stop process
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        SUExecCmd "sh ${AGENT_ROOT_PATH}/bin/agent_stop.sh >/dev/null 2>&1"
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "sh ${AGENT_ROOT_PATH}/bin/agent_stop.sh >/dev/null 2>&1" >/dev/null
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}sh ${AGENT_ROOT_PATH}/bin/agent_stop.sh >/dev/null 2>&1"
     fi
     # restart process
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        SUExecCmd "sh ${AGENT_ROOT_PATH}/bin/agent_start.sh >/dev/null 2>&1"
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "sh ${AGENT_ROOT_PATH}/bin/agent_start.sh >/dev/null 2>&1" >/dev/null
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}sh ${AGENT_ROOT_PATH}/bin/agent_start.sh >/dev/null 2>&1"
@@ -290,7 +294,9 @@ DelHostFromPM()
     DelNginxIPConfAndRestart
 
     JudgeRandomNumType
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        SUExecCmd "${AGENT_ROOT_PATH}/bin/agentcli registerHost DeleteHost >/dev/null 2>&1"
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "${AGENT_ROOT_PATH}/bin/agentcli registerHost DeleteHost >/dev/null 2>&1" >/dev/null
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agentcli registerHost DeleteHost >/dev/null 2>&1"
@@ -427,7 +433,9 @@ RemoveFirewallConfig()
     fi
     # if vmware, get nginx port, remove port filter
     NGINX_PORT=`SUExecCmdWithOutput "cat ${AGENT_ROOT_PATH}/nginx/conf/nginx.conf | grep \"listen*\" | $AWK '{print \\$2}' | $AWK -F ':' '{print \\$NF}'"`
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        SUExecCmd "${AGENT_ROOT_PATH}/bin/xmlcfg read Backup backup_role >${DEFAULT_HOME_DIR}/temporary.xml"
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "${AGENT_ROOT_PATH}/bin/xmlcfg read Backup backup_role >${DEFAULT_HOME_DIR}/temporary.xml" >/dev/null
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/xmlcfg read Backup backup_role >${DEFAULT_HOME_DIR}/temporary.xml"
@@ -447,7 +455,9 @@ StopAgent()
     Log "Stop DataBackup ProtectAgent."
     CheckWhetherNeedToStop
     if [ ${WHETHER_NEED_STOP} -eq 0 ]; then
-        if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+        if [ "${SYS_NAME}" = "SunOS" ]; then
+            SUExecCmd "${AGENT_ROOT_PATH}/bin/agent_stop.sh"
+        elif [ "${SYS_NAME}" = "AIX" ]; then
             su - ${AGENT_USER} -c "${AGENT_ROOT_PATH}/bin/agent_stop.sh" 1>/dev/null
         else
             su - ${AGENT_USER} -s ${SHELL_TYPE_SH} ${UNIX_CMD} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agent_stop.sh" 1>/dev/null 2>&1
@@ -619,8 +629,6 @@ DeleteAutoStartConfig
 # 9.delete env variables
 if [ "$UPGRADE_FLAG_TEMPORARY" = "1" ]; then
     Log "The upgrade process does not require users and groups to be reset."
-elif [ "${SYS_NAME}" != "Linux" ]; then
-    DeleteENV
 elif [ -f "/etc/kylin-release" ]; then
     Log "Kylin system does not require users and groups to be reset."
 else

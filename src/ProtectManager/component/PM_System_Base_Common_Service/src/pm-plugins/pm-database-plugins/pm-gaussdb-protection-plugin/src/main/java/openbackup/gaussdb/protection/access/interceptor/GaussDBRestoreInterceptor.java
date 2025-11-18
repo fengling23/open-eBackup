@@ -12,6 +12,7 @@
 */
 package openbackup.gaussdb.protection.access.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +36,6 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -61,7 +61,7 @@ public class GaussDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
 
     private final GaussDBService gaussDbService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final ClusterNativeApi clusterNativeApi;
 
@@ -74,16 +74,20 @@ public class GaussDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
      *
      * @param protectedEnvironmentService protectedEnvironmentService
      * @param gaussDbService gaussDbService
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyRestApi
      * @param clusterNativeApi clusterNativeApi
      * @param gaussDBAgentProvider gaussDBAgentProvider
      */
-    public GaussDBRestoreInterceptor(ProtectedEnvironmentService protectedEnvironmentService,
-        GaussDBService gaussDbService, CopyRestApi copyRestApi, ClusterNativeApi clusterNativeApi,
-        GaussDBAgentProvider gaussDBAgentProvider) {
+    public GaussDBRestoreInterceptor(
+            ProtectedEnvironmentService protectedEnvironmentService,
+            GaussDBService gaussDbService,
+            CopyEntityService copyEntityService,
+            ClusterNativeApi clusterNativeApi,
+            GaussDBAgentProvider gaussDBAgentProvider
+    ) {
         this.protectedEnvironmentService = protectedEnvironmentService;
         this.gaussDbService = gaussDbService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.clusterNativeApi = clusterNativeApi;
         this.gaussDBAgentProvider = gaussDBAgentProvider;
     }
@@ -117,7 +121,7 @@ public class GaussDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
     private void supplyAdvancedParams(RestoreTask task) {
         Map<String, String> advancedParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
         advancedParams.put(GaussDBConstant.EXTEND_INFO_KEY_TARGET_LOCATION, task.getTargetLocation().getLocation());
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject properties = JSONObject.fromObject(copy.getProperties());
         String backupToolTypeVaules = properties.getString(GaussDBConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE);
         advancedParams.put(GaussDBConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE, backupToolTypeVaules);
@@ -131,7 +135,7 @@ public class GaussDBRestoreInterceptor extends AbstractDbRestoreInterceptorProvi
      * @param task 恢复任务
      */
     public void supplyRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());

@@ -1,4 +1,3 @@
-# coding=utf-8
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -12,6 +11,7 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+# coding=utf-8
 import json
 import os
 import sys
@@ -47,8 +47,8 @@ def main():
     # 2. parse input param
     try:
         param_dict = ParamFileUtil.parse_param_file(JobData.PID)
-    except Exception:
-        log.exception(f"Job id: {job_id} exec step: {step} failed for failed to parse param file.")
+    except Exception as ex:
+        log.error(f"Job id: {job_id} exec step: {step} failed for failed to parse param file.")
         return False
     backup_type = param_dict.get("job", {}).get("jobParam", {}).get("backupType")
     if not backup_type:
@@ -66,7 +66,8 @@ def main():
     result_exec = func()
     if step in [BackupStepEnum.ALLOW_BACKUP_IN_LOCAL_NODE, BackupStepEnum.CHECK_BACKUP_JOB_TYPE,
                 BackupStepEnum.GENERATOR_SUB_JOB, BackupStepEnum.STOP_TASK, BackupStepEnum.QUERY_BACKUP_COPY,
-                BackupStepEnum.QUERY_SCAN_REPOSITORIES, BackupStepEnum.PRE_PROGRESS, BackupStepEnum.BACKUP_PROGRESS]:
+                BackupStepEnum.QUERY_SCAN_REPOSITORIES, BackupStepEnum.PRE_PROGRESS, BackupStepEnum.BACKUP_PROGRESS,
+                BackupStepEnum.POST_TASK_PROGRESS]:
         if not result_exec:
             log.error(f"Job id: {job_id} exec step: {step} failed.")
             return False
@@ -91,7 +92,7 @@ if __name__ == "__main__":
         RESULT = main()
     except Exception as exception_str:
         clear(SysData.SYS_STDIN)
-        log.error(f"Exec fail, exp: {exception_str}")
+        log.error(f"Exec failed.")
         sys.exit(1)
     clear(SysData.SYS_STDIN)
     if not RESULT:

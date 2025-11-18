@@ -157,21 +157,27 @@ public class EnvironmentInternalController {
         setEnvironmentForHcs(environment);
         environmentService.updateInternalAgentAfterSystemDataRecovery(environment);
         resourceRepository.updateAgentShared(environment.getUuid(), environmentDto.getIsShared());
+
         // 1，agent升级， 2，agent卸载了未删除界面数据
         if (environmentService.hasSameEnvironmentInDb(environment)) {
             log.info("Update success, uuid: {}, endpoint: {}, port: {}", environment.getUuid(),
                 environment.getEndpoint(), environment.getPort());
+            updateFrameworkVersionExtendInfo(environment.getUuid(), environmentDto.getFrameworkVersion());
             return new AgentRegisterResponse(environment.getUuid());
         }
         environmentService.checkHasSameEndpointEnvironment(environment);
         environmentService.register(environment);
+        updateFrameworkVersionExtendInfo(environment.getUuid(), environmentDto.getFrameworkVersion());
         log.info("Register success, uuid: {}, endpoint: {}, port: {}", environment.getUuid(), environment.getEndpoint(),
             environment.getPort());
         hostAgentUpgradeCheckService.updateAgentUpgradeableMark(false,
             Collections.singletonList(environment.getUuid()));
         return new AgentRegisterResponse(environment.getUuid());
     }
-
+    private void updateFrameworkVersionExtendInfo(String uuid, String frameworkVersion) {
+        resourceRepository.saveOrUpdateExtendInfo(uuid, VerifyUtil.isEmpty(frameworkVersion)
+            ? Constants.FRAMEWORK_VERSION_V1 : frameworkVersion, Constants.FRAMEWORK_VERSION);
+    }
     private void checkEnvironmentUuid(ProtectedEnvironmentDto environmentDto) {
         String uuid = environmentDto.getUuid();
         Pattern uuidPattern = ResourceSubTypeEnum.S_BACKUP_AGENT.getType().equals(environmentDto.getSubType())
@@ -373,17 +379,35 @@ public class EnvironmentInternalController {
      * 检查该主机是否受信
      *
      * @param endpoint endpoint
+     * @param isVm isVm 是否是vm
      * @return boolean
      */
     @ExterAttack
     @GetMapping("/environments/host/trust")
-    public HostTrustVo checkHostBeTrust(@RequestParam("endpoint") String endpoint) {
+    public HostTrustVo checkHostBeTrust(@RequestParam("endpoint") String endpoint,
+                                        @RequestParam(value = "isVm", defaultValue = "false") boolean isVm) {
         if (VerifyUtil.isEmpty(endpoint)) {
             throw new LegoCheckedException(CommonErrorCode.ERR_PARAM, "endpoint is null or empty");
         }
         HostTrustVo hostTrustVo = new HostTrustVo();
         hostTrustVo.setIsTrusted(resourceService.checkHostIfBeTrustedByEndpoint(endpoint, true));
+        if (isVm) {
+            String vmMoId = resourceService.queryAgentExtendInfo(endpoint, ResourceExtendInfoKeyConstants.VM_MO_ID);
+            hostTrustVo.setVmMoref(vmMoId);
+        }
         return hostTrustVo;
+    }
+
+    /**
+     * 检查该主机是否受信
+     *
+     * @param agentIds agent id
+     * @return agentId: linkStatus
+     */
+    @ExterAttack
+    @PostMapping("/environments/host/status")
+    public Map<String, String> getHostStatus(@RequestBody List<String> agentIds) {
+        return environmentService.getEnvsLinkStatus(agentIds);
     }
 
     /**

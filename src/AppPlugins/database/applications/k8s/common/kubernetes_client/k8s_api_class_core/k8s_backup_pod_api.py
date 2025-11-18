@@ -45,8 +45,8 @@ class BackupPod(ApiBase):
         self._volume_path_dic = {}
         self._container_ports = {}
 
-    def set_node_name(self, node_name: str):
-        self._pod_spec.node_name = node_name
+    def set_node(self, node_name: str):
+        self._pod_spec.node_selector = {"kubernetes.io/hostname" : node_name}
 
     def set_job_name(self, job_name: str):
         if not job_name or ' ' in job_name:

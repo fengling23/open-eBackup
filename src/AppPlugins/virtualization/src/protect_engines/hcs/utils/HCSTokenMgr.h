@@ -33,8 +33,11 @@ public:
 protected:
     void ReplaceProjectId(const std::string apiType, const std::string &newId, std::string &url, bool isOpService = false);
     std::string GetTokenKey(ModelBase &model) override;
-    bool ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, std::string &endPoint) override;
+    bool ParseEndpoint(ModelBase &model, TokenInfo &tokenInfo, std::string &endPoint) override;
     void InitGetTokenRequest(GetTokenRequest &getTokenRequeset, ModelBase &model);
+    int32_t GetEndpoints(TokenInfo &tokenInfo, ModelBase &model, const std::string &apiType, std::string &endPoint);
+    int32_t ParseApiEndpoint(ModelBase &model, const TokenInfo &tokenInfo, const std::string &apiType, std::string &endPoint);
+    void ReplaceTenantId(const std::string apiType, const std::string &newId, std::string &oldurl);
 };
 }
 

@@ -189,7 +189,7 @@ def process_copy_delete_context_init(
 ):
     log.info(f"copy delete init. request id= {request_id}, copy id= {copy_id}")
     job_id = request_id
-    if not job_center_client.query_is_job_present(job_id):
+    if job_center_client.is_job_finish(job_id):
         return
     try:
         if check_should_be_stop_by_job_status(job_id):

@@ -17,8 +17,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import openbackup.system.base.common.constants.ProtocolPortConstant;
-import openbackup.system.base.common.enums.StorageConnectTypeEnum;
 import openbackup.system.base.common.model.storage.StorageRequest;
 import openbackup.system.base.common.utils.VerifyUtil;
 
@@ -92,15 +90,13 @@ public class DmeS3ConnectRequest {
         this.setCloudType(request.getCloudType());
         this.setConnectType(request.getConnectType());
         this.setCloudCheckType(request.getCloudCheckType());
-        if (request.isUseHttps()) {
-            this.setCertificate(request.getCertName());
-            this.setPort(ProtocolPortConstant.HTTPS_PORT);
-        } else {
-            this.setPort(ProtocolPortConstant.HTTP_PORT);
-        }
-        if (request.isAzureBlob()
-            && request.getConnectType() == StorageConnectTypeEnum.STANDARD.getConnectType()) {
+        if (request.isAzureBlob()) {
             this.setPort(request.getPort());
+        } else {
+            this.setPort(request.getPort());
+            if (!VerifyUtil.isEmpty(request.getPort()) && !this.getUrl().endsWith(":" + request.getPort())) {
+                this.setUrl(request.getEndpoint() + ":" + request.getPort());
+            }
         }
         if (!VerifyUtil.isEmpty(request.getProxyHostName())) {
             int index = request.getProxyHostName().lastIndexOf(":");

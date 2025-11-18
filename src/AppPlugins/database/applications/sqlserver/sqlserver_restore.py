@@ -16,17 +16,15 @@ import os
 
 from common.cleaner import clear
 from common.const import ExecuteResultEnum, SysData
+from sqlserver import log
 from sqlserver.commons.common import output_action_result, check_del_dir_or_file
 from sqlserver.commons.const import SQLServerType
 from sqlserver.commons.const import BodyErr, SQLServerCode, ParamConstant
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.sqlserver_restore_always_on import SQLServerRestoreAlwaysOn
 from sqlserver.sqlserver_restore_cluster_instance import SQLServerRestoreClusterInstance
 from sqlserver.sqlserver_restore_database import SQLServerRestoreDatabase
 from sqlserver.sqlserver_restore_instance import SQLServerRestoreInstance
 from sqlserver.sqlserver_base import SQLServerBase
-
-log = Logger().get_logger()
 
 
 class SQLServerRestoreComm:

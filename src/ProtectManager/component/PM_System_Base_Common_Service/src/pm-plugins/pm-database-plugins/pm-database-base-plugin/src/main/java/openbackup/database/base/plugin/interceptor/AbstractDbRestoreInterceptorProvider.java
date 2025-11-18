@@ -63,8 +63,6 @@ public abstract class AbstractDbRestoreInterceptorProvider implements RestoreInt
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
-        // 检查连通性
-        checkConnention(task);
         setCopyRestoreNeedWritable(task);
         return supplyRestoreTask(task);
     }

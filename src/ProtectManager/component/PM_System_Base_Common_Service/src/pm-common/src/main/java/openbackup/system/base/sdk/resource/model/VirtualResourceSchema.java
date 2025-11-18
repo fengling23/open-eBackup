@@ -45,6 +45,9 @@ public class VirtualResourceSchema extends ResourceEntity {
     @JsonProperty("firmware")
     private String firmware;
 
+    @JsonProperty("mac_address")
+    private String macAddress;
+
     @JsonProperty("capacity")
     private String capacity;
 

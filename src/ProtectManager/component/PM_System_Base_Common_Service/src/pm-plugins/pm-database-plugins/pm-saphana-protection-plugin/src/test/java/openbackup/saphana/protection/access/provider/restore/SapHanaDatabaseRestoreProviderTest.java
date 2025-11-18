@@ -12,6 +12,8 @@
 */
 package openbackup.saphana.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreLocationEnum;
@@ -28,7 +30,6 @@ import openbackup.saphana.protection.access.constant.SapHanaErrorCode;
 import openbackup.saphana.protection.access.service.SapHanaResourceService;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -50,11 +51,11 @@ import java.util.Map;
  *
  */
 public class SapHanaDatabaseRestoreProviderTest {
-    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
 
     private final SapHanaResourceService hanaResourceService = PowerMockito.mock(SapHanaResourceService.class);
 
-    private final SapHanaDatabaseRestoreProvider provider = new SapHanaDatabaseRestoreProvider(copyRestApi,
+    private final SapHanaDatabaseRestoreProvider provider = new SapHanaDatabaseRestoreProvider(copyEntityService,
         hanaResourceService);
 
     /**
@@ -91,7 +92,7 @@ public class SapHanaDatabaseRestoreProviderTest {
     public void intercept_success() {
         PowerMockito.when(hanaResourceService.getResourceById("dec9aa85698d4af3b31acafea1027236"))
             .thenReturn(mockClusterTenantDbResource());
-        PowerMockito.when(copyRestApi.queryCopyByID("f69e3f29-30d4-400d-9af0-5158c0aa427f"))
+        PowerMockito.when(copyEntityService.queryCopyByID("f69e3f29-30d4-400d-9af0-5158c0aa427f"))
             .thenReturn(mockBackupCopy());
         PowerMockito.when(hanaResourceService.getResourceById("5ded83e5f6364678a26f08bd8cccd2a9"))
             .thenReturn(mockClusterInstResource());

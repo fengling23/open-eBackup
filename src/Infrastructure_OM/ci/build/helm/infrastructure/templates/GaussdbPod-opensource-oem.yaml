@@ -10,7 +10,7 @@ Get running environment
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
+{{- if eq $deploytype "d9" }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -114,7 +114,7 @@ spec:
               memory: "1G"
               cpu: "0.4"
             limits:
-              memory: "3G"
+              memory: "8G"
               cpu: "3"
           {{- end }}
       initContainers:

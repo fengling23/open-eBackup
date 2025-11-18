@@ -19,17 +19,15 @@ from threading import Thread
 from common.const import BackupTypeEnum, SubJobStatusEnum, ReportDBLabel, EnvInfoPrefix
 from common.err_code import CommErrCode
 from common.parse_parafile import get_env_variable
+from sqlserver import log
 from sqlserver.commons.common import check_is_sub_job_database, output_action_result, get_channel_number, \
     is_need_adjust_channel, minimum_vdi_virtual_device
 from sqlserver.commons.const import SQLServerCode, BodyErr, \
     DatabaseRecoveryModel, SQLTmpFileName, SQLServerJsonConstant, JobType, SQLServerProgressFileType, ProgressConst, \
     SQLServerStrConstant, ExecCmdResult, RecoveryMode
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.models import CopyMetaExtendInfo
 from sqlserver.commons.sqlserver_utils import get_offset_to_utc
 from sqlserver.sqlserver_base import SQLServerBase
-
-log = Logger().get_logger()
 
 
 class SQLServerBackupDatabase(SQLServerBase):

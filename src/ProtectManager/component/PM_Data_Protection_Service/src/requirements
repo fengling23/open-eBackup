@@ -68,3 +68,4 @@ starlette==0.36.3
 tzlocal==4.3
 # pdmcode<05837PCJ>
 python-json-logger==2.0.2
+setuptools==80.9.0

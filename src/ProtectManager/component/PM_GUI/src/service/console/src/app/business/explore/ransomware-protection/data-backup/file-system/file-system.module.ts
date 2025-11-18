@@ -17,9 +17,10 @@ import { ProButtonModule } from 'app/shared/components/pro-button';
 import { ProTableModule } from 'app/shared/components/pro-table';
 import { FileSystemComponent } from './file-system.component';
 import { ManualDetecteModule } from './manual-detecte/manual-detecte.module';
+import { LearnDetailComponent } from './learn-detail/learn-detail.component';
 
 @NgModule({
-  declarations: [FileSystemComponent],
+  declarations: [FileSystemComponent, LearnDetailComponent],
   imports: [
     CommonModule,
     BaseModule,

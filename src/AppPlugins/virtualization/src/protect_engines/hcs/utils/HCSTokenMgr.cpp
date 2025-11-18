@@ -109,7 +109,7 @@ void HCSTokenMgr::InitGetTokenRequest(GetTokenRequest &getTokenRequeset, ModelBa
     getTokenRequeset.SetExtendInfo(model.GetExtendInfo());
 }
 
-bool HCSTokenMgr::ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, std::string &endPoint)
+bool HCSTokenMgr::ParseEndpoint(ModelBase &model, TokenInfo &tokenInfo, std::string &endPoint)
 {
     std::map<ApiType, std::string> apiMap = {{ApiType::ECS, "ecs"}, {ApiType::EVS, "evs"},
         {ApiType::CINDER, "cinder"}, {ApiType::NOVA, "nova"}};
@@ -146,11 +146,87 @@ bool HCSTokenMgr::ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, st
         }
     }
     if (endpointStr.empty()) {
+        if (GetEndpoints(tokenInfo, model, apiType, endPoint) == SUCCESS) {
+            return true;
+        }
         ERRLOG("Failed to get endpoint.");
         return false;
     }
     endPoint = endpointStr;
     return true;
+}
+
+int32_t HCSTokenMgr::GetEndpoints(TokenInfo &tokenInfo, ModelBase &model, const std::string &apiType, std::string &endPoint)
+{
+    if (ParseApiEndpoint(model, tokenInfo, apiType, endPoint) == SUCCESS) {
+        return SUCCESS;
+    }
+    IamClient iamClient;
+    std::shared_ptr<ResponseModel> getEndpointsResponse = std::make_shared<ResponseModel>();
+    getEndpointsResponse = iamClient.GetEndpoints(model, tokenInfo.m_token);
+    if (getEndpointsResponse == nullptr || getEndpointsResponse->GetStatusCode() != static_cast<uint32_t>(HcsExternalStatusCode::OK)) {
+        ERRLOG("Failed to get endpoints by iam api.");
+        return FAILED;
+    }
+    tokenInfo.m_apiEndpointStr = getEndpointsResponse->GetBody();
+    if (ParseApiEndpoint(model, tokenInfo, apiType, endPoint) != SUCCESS) {
+        ERRLOG("Failed to parse endpoint.");
+        return FAILED;
+    }
+    return SUCCESS;
+}
+
+int32_t HCSTokenMgr::ParseApiEndpoint(ModelBase &model, const TokenInfo &tokenInfo, const std::string &apiType, std::string &endPoint)
+{
+    Catalog catalog;
+    if (!Module::JsonHelper::JsonStringToStruct(tokenInfo.m_apiEndpointStr, catalog)) {
+        ERRLOG("Failed to trans string to catalog.");
+        return FAILED;
+    }
+    std::map<ApiType, std::string> apiMap = {{ApiType::ECS, "//ecs."}, {ApiType::EVS, "//evs."},
+        {ApiType::CINDER, "//volume."}, {ApiType::NOVA, "//compute."}};
+    auto it = apiMap.find(model.GetApiType()); // 根据查找结果，确定是否需要解析endpoint
+    if (it == apiMap.end()) {
+        ERRLOG("Not need to parse endpoint.");
+        return FAILED;
+    }
+    std::string apiUrl = it->second;
+    std::string regionId = model.GetRegion();
+    std::string endpointStr = "";
+    for (const Endpoint &endpointItem : catalog.m_endpoints) {
+        if (endpointItem.m_regionId != regionId) {
+            continue;
+        }
+        if (endpointItem.m_url.find(apiUrl) != std::string::npos) {
+            endpointStr = endpointItem.m_url;
+            ReplaceProjectId(apiType, model.GetScopeValue(), endpointStr, !model.GetToken().empty());
+            ReplaceTenantId(apiType, model.GetScopeValue(), endpointStr);
+            break;
+        }
+    }
+    if (endpointStr.empty()) {
+        ERRLOG("Failed to get endpoint.");
+        return FAILED;
+    }
+    endPoint = endpointStr;
+    return SUCCESS;
+}
+
+void HCSTokenMgr::ReplaceTenantId(const std::string apiType, const std::string &newId, std::string &oldurl)
+{
+    if (oldurl.find("$(tenant_id)s") == std::string::npos) {
+        return;
+    }
+    INFOLOG("Before replace, url: %s, new project id: %s", oldurl.c_str(), newId.c_str());
+    static const std::regex e("^[0-9a-z]{32}$");
+    if (newId.empty() || !std::regex_match(newId, e)) {
+        WARNLOG("New project id is not meet the rule, not to replace. Project id: %s", newId.c_str());
+        return;
+    }
+    auto pos = oldurl.find("$(tenant_id)s");
+    std::string newUrl = oldurl.substr(0, pos) + newId;
+    INFOLOG("After replace: %s", newUrl.c_str());
+    oldurl = newUrl;
 }
 
 void HCSTokenMgr::ReplaceProjectId(const std::string apiType, const std::string &newId, std::string &oldurl,

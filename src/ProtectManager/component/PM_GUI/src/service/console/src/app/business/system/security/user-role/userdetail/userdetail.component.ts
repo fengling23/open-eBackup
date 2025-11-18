@@ -1,15 +1,15 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*/
+ * This file is a part of the open-eBackup project.
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * http://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ */
 import { Component, OnInit, ViewChild, TemplateRef } from '@angular/core';
 import {
   DataMap,
@@ -18,6 +18,7 @@ import {
   UserRoleType
 } from 'app/shared';
 import { ModalRef } from '@iux/live';
+import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import { includes, isEmpty } from 'lodash';
 
 @Component({
@@ -31,19 +32,14 @@ export class UserdetailComponent implements OnInit {
   dataMap = DataMap;
   eyeIcon = 'aui-icon-eye-close';
   dynamicCodeEmail;
-  isOceanProtect = !includes(
-    [
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.cloudbackup.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cyberengine.value
-    ],
-    this.i18n.get('deploy_type')
-  );
-  isCyberengine =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.cyberengine.value;
+  isOceanProtect = this.appUtilsService.isOceanProtect;
+  isCyberengine = this.appUtilsService.isCyberEngine;
   @ViewChild('headerTpl', { static: true }) headerTpl: TemplateRef<any>;
-  constructor(public i18n: I18NService, private modal: ModalRef) {}
+  constructor(
+    public i18n: I18NService,
+    private modal: ModalRef,
+    private appUtilsService: AppUtilsService
+  ) {}
 
   ngOnInit() {
     this.getModalHeader();

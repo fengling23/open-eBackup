@@ -45,4 +45,12 @@ public interface CommonAgentService {
      * @return 挂载方法
      */
     AgentMountTypeEnum getJobAgentMountTypeByUnitId(String unitId);
+
+    /**
+     * 过滤调度版本的agent列表
+     *
+     * @param endpointList endpointList
+     * @return 过滤后的代理
+     */
+    List<Endpoint> filterFrameworkVersionAgent(List<Endpoint> endpointList);
 }

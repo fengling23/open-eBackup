@@ -39,8 +39,7 @@ export class ExploreComponent implements OnInit {
   collapsed = false;
   title = this.i18n.get('common_explore_label');
   isHcsUser = this.cookieService.get('userType') === CommonConsts.HCS_USER_TYPE;
-  isHyperDetect =
-    this.i18n.get('deploy_type') === DataMap.Deploy_Type.hyperdetect.value;
+  isHyperDetect = this.appUtilsService.isHyperDetect;
   isX3000 = this.appUtilsService.isX3000;
   constructor(
     public i18n: I18NService,

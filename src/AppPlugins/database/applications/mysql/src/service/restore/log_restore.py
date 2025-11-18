@@ -13,7 +13,7 @@
 
 import os
 
-from common.common import execute_cmd
+from common.common import execute_cmd, without_op_library
 from common.exception.common_exception import ErrCodeException
 from mysql import log
 from mysql.src.common.constant import SystemConstant, MysqlPrivilege
@@ -47,6 +47,7 @@ class LogRestore(BaseService):
         ret, output = exec_mysql_sql_cmd(self.param.sql_param)
         log.info(f"ret:{ret},output:{output},{self.get_log_comm()}")
 
+    @without_op_library()
     def exec_restore(self):
         self.pre_log_restore()
         stop_datetime = parse_time_stamp(self.param.restore_time_stamp)

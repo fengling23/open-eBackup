@@ -12,10 +12,10 @@
 */
 package openbackup.data.access.framework.livemount.provider;
 
+import com.google.common.collect.Lists;
+
 import openbackup.data.access.client.sdk.api.framework.dme.DmeBackupClone;
 import openbackup.data.access.framework.livemount.common.model.LiveMountObject;
-import openbackup.data.access.framework.livemount.provider.CloneCopyParam;
-import openbackup.data.access.framework.livemount.provider.DefaultLiveMountServiceProvider;
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.TokenBo;
 import openbackup.system.base.common.exception.LegoCheckedException;
@@ -24,8 +24,6 @@ import openbackup.system.base.common.utils.UUIDGenerator;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.livemount.model.LiveMountTargetLocation;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
-
-import com.google.common.collect.Lists;
 
 import org.junit.Assert;
 import org.junit.Test;

@@ -537,10 +537,11 @@ Log()
 
     echo "[${DATE}][$$][${USER_NAME}] $1" >> "${LOG_FILE_NAME}"
 
-    BACKLOGNAME="${LOG_FILE_NAME}.${BACKLOGCOUNT}.${LOGFILE_SUFFIX}"
-    NUMBER=`expr ${BACKLOGCOUNT} - 1` 
     LOGFILESIZE=`ls -l "${LOG_FILE_NAME}" | $MYAWK -F " " '{print $5}'`
+
     if [ ${LOGFILESIZE} -gt ${MAXLOGSIZE} ]; then
+        BACKLOGNAME="${LOG_FILE_NAME}.${BACKLOGCOUNT}.${LOGFILE_SUFFIX}"
+        NUMBER=`expr ${BACKLOGCOUNT} - 1` 
         if [ -f "${BACKLOGNAME}" ]; then
             rm -f "${BACKLOGNAME}"
         fi
@@ -585,7 +586,10 @@ VerifySpecialChar()
 SUExecCmd()
 {
     cmd=$1
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    ret=1
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        su - ${AGENT_USER} -c "${EXPORT_ENV}${cmd}" >>${LOG_FILE_NAME} 2>&1
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "${cmd}" >>${LOG_FILE_NAME} 2>&1
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}${cmd}" >>${LOG_FILE_NAME} 2>&1
@@ -957,9 +961,6 @@ KillProcMonitor()
 
 CheckEntropyEnough()
 {
-    if [ "${SYS_NAME}" != "Linux" ]; then
-        return 0
-    fi
     entropyValue=`cat /proc/sys/kernel/random/entropy_avail` >/dev/null 2>&1
     if [ "${entropyValue}" = "" ]; then
         return 1

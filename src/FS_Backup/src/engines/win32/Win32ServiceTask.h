@@ -93,7 +93,7 @@ private:
     bool IsValidWin32Handle(const HANDLE& handle) const;
     bool CheckWin32HandleValid(HANDLE hFile, const std::string& filePath);
 
-    bool SetSecurityDescriptorW(const std::wstring& wPath, DWORD& errorCode) const;
+    bool SetSecurityDescriptorW(const std::wstring& wPath, DWORD& errorCode);
     DWORD SetSecurityForDir(const std::wstring& wPath, uint32_t sdFlag,
         PSECURITY_DESCRIPTOR pSecurityDescriptor) const;
     bool InitSparseFile(const std::string& filepath, HANDLE hFile, uint64_t size);
@@ -111,6 +111,7 @@ private:
     void HandleWriteMetaForADS();
     bool WriteFileWithRetry(const std::string& dstFile);
     void GetXMetaEntries(std::vector<Module::XMetaField>& entryList);
+    void IsSkipMetaError(DWORD& errorCode);
     void DoWriteSubStreams(const std::vector<std::string>& streamNames,
         const std::string& adsMetaFileIndex, const std::string& adsMetaFileOffset);
     bool WriteSingleSubStream(const std::string& dstFile, const std::string& streamName,

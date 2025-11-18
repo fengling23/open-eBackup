@@ -15,14 +15,14 @@ package openbackup.mysql.resources.access.interceptor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-
 import openbackup.mysql.resources.access.service.MysqlBaseService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.junit.Assert;
@@ -44,12 +44,12 @@ public class MysqlDatabaseRestoreProviderTest {
 
     private final MysqlBaseService mysqlBaseService = mock(MysqlBaseService.class);
 
-    private final CopyRestApi copyRestApi = mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = mock(CopyEntityService.class);
 
     private final EncryptorService encryptorService = mock(EncryptorService.class);
 
     private final MysqlDatabaseRestoreProvider mysqlRestoreInterceptor = new MysqlDatabaseRestoreProvider(
-        mysqlBaseService, copyRestApi, encryptorService);
+        mysqlBaseService, copyEntityService, encryptorService);
 
     /**
      * 用例场景：下发单实例数据库恢复任务
@@ -59,7 +59,7 @@ public class MysqlDatabaseRestoreProviderTest {
     @Test
     public void single_instance_database_restore_intercept_success() {
         RestoreTask task = MysqlBaseMock.getDatabaseRestoreTask(ResourceSubTypeEnum.MYSQL_DATABASE);
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
         final ProtectedResource resource = MysqlBaseMock.mockGetGrantParentResource(task, "0", mysqlBaseService);
         MysqlBaseMock.mockGetAgentBySingleInstanceRes(resource, mysqlBaseService);
         final ProtectedResource protectedResource = new ProtectedResource();
@@ -90,7 +90,7 @@ public class MysqlDatabaseRestoreProviderTest {
     public void cluster_instance_database_restore_intercept_success() {
         RestoreTask task = MysqlBaseMock.getDatabaseRestoreTask(ResourceSubTypeEnum.MYSQL_DATABASE);
         ProtectedResource singleInstanceRes = MysqlBaseMock.mockGetGrantParentResource(task, "1", mysqlBaseService);
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
         PowerMockito.when(mysqlBaseService.getSingleInstanceByClusterInstance(singleInstanceRes.getParentUuid())).thenReturn(Arrays.asList(singleInstanceRes));
         MysqlBaseMock.mockGetAgentBySingleInstanceRes(singleInstanceRes, mysqlBaseService);
         PowerMockito.when(mysqlBaseService.getResource(task.getTargetObject().getUuid())).thenReturn(new ProtectedResource());

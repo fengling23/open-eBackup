@@ -41,7 +41,6 @@ public class VariableParameterUtil {
         }
         String valueInConfigMap = ConfigMapUtil.getValueInConfigMap(ConfigMapUtil.VARIABLE_PARAMETER_CONF,
             correctParamName);
-        log.info("Get configValue {}={}", paramName, valueInConfigMap);
         // 如果配置中没有该参数，直接返回默认值
         if (VerifyUtil.isEmpty(valueInConfigMap)) {
             return defaultValue;

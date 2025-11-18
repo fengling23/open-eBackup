@@ -14,6 +14,7 @@ package openbackup.k8s.protection.access.provider;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.agent.ProtectAgentSelector;
+import openbackup.data.access.framework.core.common.util.EnvironmentLinkStatusHelper;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
@@ -23,6 +24,9 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
+import openbackup.system.base.service.DeployTypeService;
+import openbackup.system.base.util.SpringBeanUtils;
+import openbackup.system.base.util.StreamUtil;
 
 import org.springframework.stereotype.Component;
 
@@ -69,10 +73,19 @@ public class K8sAgentSelector implements ProtectAgentSelector {
                 .map(env -> (ProtectedEnvironment) env)
                 .orElseThrow(() -> new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "Resource not exists!"));
         List<ProtectedEnvironment> agents = k8sCommonService.getConnectiveInternalAgentByParams(environment, false);
-        return agents.stream()
+        DeployTypeService deployTypeService = SpringBeanUtils.getBean(DeployTypeService.class);
+        if (deployTypeService.isOpen()) {
+            return agents.stream()
                 .peek(agent -> log.info("dependent agent is :{}", agent.getUuid()))
                 .map(env -> new Endpoint(env.getUuid(), env.getEndpoint(), env.getPort()))
                 .collect(Collectors.toList());
+        }
+        return agents.stream()
+            .flatMap(StreamUtil.match(ProtectedEnvironment.class))
+            .filter(EnvironmentLinkStatusHelper::isOnlineAdaptMultiCluster)
+            .peek(agent -> log.debug("dependent online agent is :{}", agent.getUuid()))
+            .map(env -> new Endpoint(env.getUuid(), env.getEndpoint(), env.getPort()))
+            .collect(Collectors.toList());
     }
 
     @Override

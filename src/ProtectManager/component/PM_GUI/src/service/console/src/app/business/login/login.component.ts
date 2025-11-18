@@ -139,7 +139,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   needDynamicCode = false;
   showSendDynamicCodeBtn = true;
-  nextSendDynamicCodeTime = 60;
+  nextSendDynamicCodeTime = 60 * 5; // 登录动态口令有效期为5分钟
   isOceanProtect = this.appUtilsService.isOceanProtect;
   DYNAMIC_CODE_ERROR_CODE = '1677752064';
 
@@ -1179,7 +1179,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         next: () => {
           this.loginErrorMsg = '';
           this.showSendDynamicCodeBtn = false;
-          this.nextSendDynamicCodeTime = 60;
+          this.nextSendDynamicCodeTime = 60 * 5;
           const timer = setInterval(() => {
             this.nextSendDynamicCodeTime--;
             if (this.nextSendDynamicCodeTime === 0) {

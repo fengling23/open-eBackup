@@ -112,6 +112,16 @@
             </lv-form-control>
         </lv-form-item>
     </ng-container>
+  <lv-form-item>
+    <lv-form-label>
+      {{'protection_elasticsearch_repo_path_label'|i18n}}
+      <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_elasticsearch_repo_path_tips_label' | i18n}}"
+         class="configform-constraint" lvColorState='true'></i>
+    </lv-form-label>
+    <lv-form-control [lvErrorTip]="repoErrorTip">
+      <input type="text" lv-input formControlName="repoPath">
+    </lv-form-control>
+  </lv-form-item>
   <ng-container
     *ngIf="clusterAuthType.xpack.value === formGroup.get('loginMode').value"
   >

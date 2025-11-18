@@ -12,10 +12,15 @@
 */
 package openbackup.data.access.framework.copy.index.provider;
 
-import openbackup.data.access.framework.copy.index.provider.DeleteCopyIndexProvider;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyMap;
+
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.access.framework.copy.mng.handler.v1.CopyDeleteCompleteHandler;
 import openbackup.system.base.common.msg.NotifyManager;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
 
@@ -34,8 +39,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
-
 /**
  * DeleteCopyIndex LLT
  *
@@ -48,7 +51,7 @@ public class DeleteCopyIndexProviderTest {
     private NotifyManager notifyManager;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @InjectMocks
     private DeleteCopyIndexProvider deleteCopyIndexProvider;
@@ -65,12 +68,11 @@ public class DeleteCopyIndexProviderTest {
         copy.setPrevCopyGn(-1);
         copy.setNextCopyGn(-1);
         copy.setDeviceEsn("123");
-        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(copy);
-        PowerMockito.when(
-                copyRestApi.queryCopies(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyMap()))
+        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopies(anyInt(), anyInt(), anyMap(), anyList()))
             .thenReturn(mockCopies());
         deleteCopyIndexProvider.sendDeleteCopyIndexMessage(requestId, copyId);
-        Mockito.verify(copyRestApi, Mockito.times(1)).queryCopyByID(any());
+        Mockito.verify(copyEntityService, Mockito.times(1)).queryCopyByID(any());
     }
 
     private BasePage<Copy> mockCopies(){

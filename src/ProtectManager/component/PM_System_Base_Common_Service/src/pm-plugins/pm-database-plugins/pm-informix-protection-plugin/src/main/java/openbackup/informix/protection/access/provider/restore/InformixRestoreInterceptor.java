@@ -12,6 +12,9 @@
 */
 package openbackup.informix.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -30,12 +33,9 @@ import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.informix.protection.access.constant.InformixConstant;
 import openbackup.informix.protection.access.service.InformixService;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -54,18 +54,18 @@ import java.util.Optional;
 @Component
 @Slf4j
 public class InformixRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final InformixService informixService;
 
     /**
      * InformixRestoreInterceptor
      *
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyRestApi
      * @param informixService informixService
      */
-    public InformixRestoreInterceptor(CopyRestApi copyRestApi, InformixService informixService) {
-        this.copyRestApi = copyRestApi;
+    public InformixRestoreInterceptor(CopyEntityService copyEntityService, InformixService informixService) {
+        this.copyEntityService = copyEntityService;
         this.informixService = informixService;
     }
 
@@ -95,7 +95,7 @@ public class InformixRestoreInterceptor extends AbstractDbRestoreInterceptorProv
         // 设置速度统计方式为UBC
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(restoreTask, SpeedStatisticsEnum.UBC);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(restoreTask, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(restoreTask, copyEntityService);
         // 获取资源信息
         ProtectedResource resource = informixService.getResourceById(restoreTask.getTargetObject().getUuid());
         // 设置nodes
@@ -157,7 +157,7 @@ public class InformixRestoreInterceptor extends AbstractDbRestoreInterceptorProv
     }
 
     private JSONObject getCopyResource(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         return JSONObject.fromObject(copy.getResourceProperties());
     }
 
@@ -168,7 +168,7 @@ public class InformixRestoreInterceptor extends AbstractDbRestoreInterceptorProv
     }
 
     private void setRestoreRepositories(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         int backupType = copy.getBackupType();
         // 归档副本（全量）、差异备份、增量备份，恢复时删除日志仓

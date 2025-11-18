@@ -45,7 +45,6 @@ public class K8sConstant {
      */
     public static final String TAG_PATTERN = "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,61}[a-zA-Z0-9]$|^[a-zA-Z0-9]$";
 
-
     /**
      * k8s容器的部署类型
      */

@@ -377,7 +377,7 @@ class BackupService(BaseService):
                      f"--parallel={self.param.get_channel_number()} {lock_ddl_cmd} --host={self.param.mysql_ip} " \
                      f"--port={self.param.port}  --user={self.param.user} --target-dir={copy_path} "
         if backup_tool.endswith("mariabackup"):
-            os.environ["MYSQL_PWD"] = self.param.pass_wd
+            backup_cmd += f" --password='{self.param.pass_wd}'"
             ret, backup_output = exec_xtrabackup_cmd(backup_cmd, backup_tool, self.param.ld_library_path)
         else:
             backup_cmd += " --password''"
@@ -407,7 +407,7 @@ class BackupService(BaseService):
                          f"--port={self.param.port}  --user={self.param.user} " \
                          f"--target-dir={increment_dir} --incremental-basedir={copy_path}"
             if backup_tool.endswith("mariabackup"):
-                os.environ["MYSQL_PWD"] = self.param.pass_wd
+                backup_cmd += f" --password='{self.param.pass_wd}'"
                 ret, backup_output = exec_xtrabackup_cmd(backup_cmd, backup_tool, self.param.ld_library_path)
             else:
                 backup_cmd += " --password''"

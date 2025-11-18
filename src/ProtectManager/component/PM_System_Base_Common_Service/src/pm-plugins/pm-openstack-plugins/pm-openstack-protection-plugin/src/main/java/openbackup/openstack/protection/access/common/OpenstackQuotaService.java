@@ -12,7 +12,6 @@
 */
 package openbackup.openstack.protection.access.common;
 
-import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import com.huawei.oceanprotect.system.base.quota.enums.QuotaTaskTypeEnum;
 import com.huawei.oceanprotect.system.base.quota.enums.UpdateQuotaType;
 import com.huawei.oceanprotect.system.base.quota.service.UserQuotaService;
@@ -20,6 +19,7 @@ import com.huawei.oceanprotect.system.base.quota.service.UserQuotaService;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.copy.mng.constant.CopyPropertiesKeyConstant;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
+import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.copy.model.CopyInfo;
 

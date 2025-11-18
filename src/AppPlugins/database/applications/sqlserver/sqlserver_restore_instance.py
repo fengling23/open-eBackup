@@ -16,17 +16,15 @@ import time
 
 from common.common_models import LogDetail
 from common.const import SubJobStatusEnum, DBLogLevel, ReportDBLabel, AuthType, RestoreTypeEnum
+from sqlserver import log
 from sqlserver.commons.common import output_action_result, get_key_value, get_restore_channel, is_new_restore_path
 from sqlserver.commons.const import SQLServerStrConstant
 from sqlserver.commons.const import SubJobExecResult, SQLServerProgressFileType, Progress
 from sqlserver.commons.const import VDIActionType, ParamConstant, BodyErr, ProgressConst, \
     SqlServerNameConst, SqlSeverErrorKeyword, SqlServerReportLabel, SQLServerCode
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_utils import SqlServerUtils, stop_mssql_instance, start_mssql_instance, \
     get_format_restore_time
 from sqlserver.sqlserver_restore_base import SQLServerRestoreBase
-
-log = Logger().get_logger()
 
 
 class SQLServerRestoreInstance(SQLServerRestoreBase):

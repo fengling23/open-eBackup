@@ -12,6 +12,9 @@
 */
 package openbackup.saphana.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -38,13 +41,9 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-import openbackup.saphana.protection.access.constant.SapHanaConstants;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -64,12 +63,14 @@ import java.util.Optional;
 @Component
 @Slf4j
 public class SapHanaDatabaseRestoreProvider extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final SapHanaResourceService hanaResourceService;
 
-    public SapHanaDatabaseRestoreProvider(CopyRestApi copyRestApi, SapHanaResourceService hanaResourceService) {
-        this.copyRestApi = copyRestApi;
+    public SapHanaDatabaseRestoreProvider(
+            CopyEntityService copyEntityService, SapHanaResourceService hanaResourceService
+    ) {
+        this.copyEntityService = copyEntityService;
         this.hanaResourceService = hanaResourceService;
     }
 
@@ -97,7 +98,7 @@ public class SapHanaDatabaseRestoreProvider extends AbstractDbRestoreInterceptor
         // 设置速度统计方式为UBC
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
         List<ProtectedResource> savedHostResourceList = SapHanaUtil.parseDbHostProtectedResourceList(targetResource);
         List<ProtectedEnvironment> currHostEnvList = hanaResourceService.queryEnvironments(savedHostResourceList);
         List<TaskEnvironment> taskEnvList = SapHanaUtil.convertEnvListToTaskEnvList(currHostEnvList);
@@ -118,7 +119,7 @@ public class SapHanaDatabaseRestoreProvider extends AbstractDbRestoreInterceptor
     }
 
     private void checkSupportRestore(RestoreTask task, ProtectedResource targetResource) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject resourceJson = JSONObject.fromObject(copy.getResourceProperties());
         Map<String, String> srcResExtendInfo = resourceJson.getJSONObject(DatabaseConstants.EXTEND_INFO)
             .toMap(String.class);
@@ -254,7 +255,7 @@ public class SapHanaDatabaseRestoreProvider extends AbstractDbRestoreInterceptor
     private void setRestoreAdvanceParams(RestoreTask task) {
         Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElseGet(HashMap::new);
         advanceParams.put(DatabaseConstants.TARGET_LOCATION_KEY, task.getTargetLocation().getLocation());
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
 
         JSONObject copyResource = JSONObject.fromObject(copy.getResourceProperties());
         advanceParams.put(DatabaseConstants.COPY_PROTECT_OBJECT_VERSION_KEY,
@@ -270,7 +271,7 @@ public class SapHanaDatabaseRestoreProvider extends AbstractDbRestoreInterceptor
     }
 
     private void setRestoreRepositories(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         // 归档副本（全量）恢复时删除日志仓
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)

@@ -481,10 +481,14 @@ def get_value(param, key, default_value=""):
     return default_value
 
 
-def exec_cmd_spawn(cmd, passwd, library_path=""):
+def exec_cmd_spawn(cmd, passwd, library_path="", xtrabackup_cmd=False):
     child = None
     try:
-        add_library(library_path)
+        if xtrabackup_cmd and library_path:
+            os.environ['LD_LIBRARY_PATH'] = library_path
+        if not xtrabackup_cmd:
+            os.environ['LD_LIBRARY_PATH'] = ""
+        log.info(f"library_path:{os.environ.get('LD_LIBRARY_PATH', '')}")
         child = pexpect.spawn(cmd, timeout=None, env=(os.environ.copy()))
     except Exception as exception_str:
         log.exception(exception_str)

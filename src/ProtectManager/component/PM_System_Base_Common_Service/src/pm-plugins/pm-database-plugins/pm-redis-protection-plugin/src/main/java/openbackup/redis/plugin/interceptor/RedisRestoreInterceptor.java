@@ -12,6 +12,7 @@
 */
 package openbackup.redis.plugin.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
 
@@ -39,7 +40,6 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.json.JsonUtil;
 import openbackup.system.base.sdk.cluster.enums.ClusterEnum;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -66,7 +66,7 @@ public class RedisRestoreInterceptor implements RestoreInterceptorProvider {
 
     private final DmeUnifiedRestApi dmeUnifiedRestApi;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final KerberosService kerberosService;
 
@@ -236,7 +236,7 @@ public class RedisRestoreInterceptor implements RestoreInterceptorProvider {
     }
 
     private void setRestoreMode(RestoreTask restoreTask) {
-        Copy copy = copyRestApi.queryCopyByID(restoreTask.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(restoreTask.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)
             || CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value().equals(generatedBy)) {

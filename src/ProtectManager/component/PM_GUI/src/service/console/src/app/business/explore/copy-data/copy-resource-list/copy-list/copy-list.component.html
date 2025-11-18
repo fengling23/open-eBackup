@@ -118,7 +118,7 @@
                 </div>
                 <div
                   lvCustom
-                  *ngIf="col.key === 'expiration_time'&&isExpirationTips"
+                  *ngIf="col.key === 'expiration_time' && isExpirationTips"
                   class="resource-sla-help"
                 >
                   <i
@@ -181,8 +181,10 @@
                   ></aui-custom-table-search>
                 </div>
                 <div lvCustom *ngIf="col.key === 'labelList'">
-                  <aui-custom-table-filter (filter)="searchByLabel($event)"
-                                           [filterTitle]="col.label">
+                  <aui-custom-table-filter
+                    (filter)="searchByLabel($event)"
+                    [filterTitle]="col.label"
+                  >
                   </aui-custom-table-filter>
                 </div>
               </th>
@@ -238,7 +240,10 @@
                       </ng-container>
                       <ng-container *ngSwitchCase="'timestamp'">
                         <div>
-                          {{ item.timestamp/1000 | date: 'yyyy-MM-dd HH:mm:ss':'UTC' }}
+                          {{
+                            item.timestamp / 1000
+                              | date: 'yyyy-MM-dd HH:mm:ss':'UTC'
+                          }}
                         </div>
                       </ng-container>
                       <ng-container *ngSwitchCase="'userName'">
@@ -318,13 +323,13 @@
                           {{ item?.extend_type | textMap: 'objectBackupLevel' }}
                         </span>
                       </ng-container>
-                        <ng-container *ngSwitchCase="'browse_mounted'">
-                            <aui-status
-                                    [value]="item.browse_mounted"
-                                    type="Browse_LiveMount_Status"
-                            >
-                            </aui-status>
-                        </ng-container>
+                      <ng-container *ngSwitchCase="'browse_mounted'">
+                        <aui-status
+                          [value]="item.browse_mounted"
+                          type="Browse_LiveMount_Status"
+                        >
+                        </aui-status>
+                      </ng-container>
                       <ng-container *ngSwitchCase="'storage_snapshot_flag'">
                         {{
                           !!item?.storage_snapshot_flag
@@ -392,6 +397,12 @@
                           ></aui-file-indexed>
                         </ng-template>
                       </ng-container>
+                      <ng-container *ngSwitchCase="'physical_fine_grained'">
+                        {{
+                          getDwsFineGrained(item)
+                            | textMap: 'dwsFineGrainSwitch'
+                        }}
+                      </ng-container>
                       <ng-container *ngSwitchCase="'canRestore'">
                         {{
                           _get(_parse(item.properties), 'canRestore', true)
@@ -420,8 +431,7 @@
                       <ng-container *ngSwitchCase="'resource_sub_type'">
                         <span lv-overflow>
                           {{
-                            item.resource_sub_type
-                              | textMap: subTypeTextMapKey
+                            item.resource_sub_type | textMap: subTypeTextMapKey
                           }}
                         </span>
                       </ng-container>

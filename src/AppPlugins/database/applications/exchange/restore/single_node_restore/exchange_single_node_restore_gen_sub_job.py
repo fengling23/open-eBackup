@@ -16,12 +16,10 @@ import sys
 from common.common import exter_attack
 from common.const import SysData
 from common.parse_parafile import ParamFileUtil
+from exchange import log
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_param_parse import ExchangeParamParse
-from exchange.commons.logger_wins import Logger
 from exchange.restore.restore_base.base_exchange_restore_gen_sub_job import ExchangeRestoreGenSubJob
-
-log = Logger().get_logger()
 
 
 class SingleNodeRestoreGenSubJob(ExchangeRestoreGenSubJob):

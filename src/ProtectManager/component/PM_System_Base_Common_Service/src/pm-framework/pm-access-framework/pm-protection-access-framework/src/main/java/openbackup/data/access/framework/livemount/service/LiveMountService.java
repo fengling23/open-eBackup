@@ -53,7 +53,7 @@ public interface LiveMountService {
      * @return live mount uuid list and source copy info
      */
     Map.Entry<Copy, List<LiveMountEntity>> createLiveMounts(LiveMountObject liveMountObject, Copy copy,
-        LiveMountPolicyEntity policy);
+                                                            LiveMountPolicyEntity policy);
 
     /**
      * query resource by id

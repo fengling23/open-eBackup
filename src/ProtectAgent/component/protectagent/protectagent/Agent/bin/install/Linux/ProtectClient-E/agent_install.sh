@@ -241,6 +241,7 @@ CreateInstallInfoFile()
 # check the network connectivity, to find accessable pm ip
 AdaptListenIp()
 {
+    echo "Adapting listening ip address."
     Log "Adapting listening ip address."
     if [ "${BACKUP_SCENE}" = "${BACKUP_SCENE_INTERNAL}" ]; then
         Log "Internal install."
@@ -380,8 +381,8 @@ AgentUniqueID()
 # Check if Agent exists
 CheckAgentExist()
 {
-    tempRdadminUid=`${AGENT_ROOT_PATH}/sbin/xmlcfg read Backup rdadmin_gid`
-    tempSanclientUid=`${AGENT_ROOT_PATH}/sbin/xmlcfg read Backup sanclient_gid`
+    tempRdadminUid=`SUExecCmdWithOutput ${AGENT_ROOT_PATH}/sbin/xmlcfg read Backup rdadmin_gid`
+    tempSanclientUid=`SUExecCmdWithOutput ${AGENT_ROOT_PATH}/sbin/xmlcfg read Backup sanclient_gid`
     if [ ${SYS_NAME} = "AIX" ]; then
         ps -u ${AGENT_USER} | grep -v grep | grep $1 1>/dev/null 2>&1
     elif [ "${BACKUP_ROLE_SANCLIENT_PLUGIN}" = "${BACKUP_ROLE}" ]; then
@@ -556,7 +557,7 @@ ChooseEIP()
 CheckIsEip()
 {
     if [ "${SYS_NAME}" = "Linux" ] && [ "$1" != "" ]; then
-        enter_eip=`ip addr | grep $1 | $AWK '{print $2}' | $AWK -F "/" '{print $1}'`
+        enter_eip=`ip addr | grep -w $1 | $AWK '{print $2}' | $AWK -F "/" '{print $1}'`
         if [ "${enter_eip}" != "$1" ]; then
             Log "Current IP is EIP."
             return 0
@@ -612,9 +613,16 @@ GetLocalConnectableNic()
         if [ "${nic}" = "lo" ]; then
             continue
         fi
+        # SunOS使用ip地址绑定网卡
+        if [ "SunOS" = "${SYS_NAME}" ]; then
+            nicip=`ifconfig $nic | grep "inet" | $AWK '{print $2}'`
+        else
+            nicip=$nic
+        fi
+
         for retryTime in 0 1 2
         do
-            CheckIpsConnectivity "$nic" "$PM_IP" "$PM_PORT"
+            CheckIpsConnectivity "$nicip" "$PM_IP" "$PM_PORT"
             if [ $? -eq 0 ]; then
                 echo ${nic} > ${AGENT_ROOT_PATH}/stmp/NicTmp/${nic}
                 break
@@ -1180,7 +1188,13 @@ RegisterHost()
         Log "Internal install."
         return
     fi
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        if [ "${UPGRADE_FLAG_TEMPORARY}" = "1" ]; then
+            su - ${AGENT_USER} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agentcli registerHost RegisterHost Upgrade"
+        else
+            su - ${AGENT_USER} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agentcli registerHost RegisterHost"
+        fi
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         if [ "${UPGRADE_FLAG_TEMPORARY}" = "1" ]; then
             su - ${AGENT_USER} -c "${AGENT_ROOT_PATH}/bin/agentcli registerHost RegisterHost Upgrade"
         else
@@ -1281,7 +1295,9 @@ XmlParseViaShell()
 VerifyPasswd()
 {
     JudgeRandomNumType
-    if [ "${SYS_NAME}" = "SunOS" ] || [ "${SYS_NAME}" = "AIX" ]; then
+    if [ "${SYS_NAME}" = "SunOS" ]; then
+        su - ${AGENT_USER} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agentcli verifykey > ${DEFAULT_HOME_DIR}/verify.xml" >/dev/null
+    elif [ "${SYS_NAME}" = "AIX" ]; then
         su - ${AGENT_USER} -c "${AGENT_ROOT_PATH}/bin/agentcli verifykey > ${DEFAULT_HOME_DIR}/verify.xml" >/dev/null
     else
         su - ${AGENT_USER} -s ${SHELL_TYPE_SH} -c "${EXPORT_ENV}${AGENT_ROOT_PATH}/bin/agentcli verifykey > ${DEFAULT_HOME_DIR}/verify.xml"
@@ -1565,6 +1581,10 @@ ConfigDwsHost()
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libgcc_s.a" "${XBSA_INSTALL_LIB_DIR}"
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libcommon.a" "${XBSA_INSTALL_LIB_DIR}"
             cp "${INSTALL_PATH}/ProtectClient-E/bin/libsecurecom.a" "${XBSA_INSTALL_LIB_DIR}"
+            cp "${INSTALL_PATH}/ProtectClient-E/bin/libcommon.a" /lib64/
+            cp "${INSTALL_PATH}/ProtectClient-E/bin/libsecurecom.a" /lib64/
+            chmod 555 /lib64/libcommon.a
+            chmod 555 /lib64/libsecurecom.a
         else
             cp ${INSTALL_PATH}/ProtectClient-E/bin/libstdc++.so.6.* "${XBSA_INSTALL_LIB_DIR}"
             ln -s ${XBSA_INSTALL_LIB_DIR}/libstdc++.so.6.* "${XBSA_INSTALL_LIB_DIR}/libstdc++.so.6"
@@ -1767,9 +1787,6 @@ ManualDealDataturbo()
 
 HandleInstallDataTurbo()
 {
-    if [ "$SYS_NAME" != "Linux" ]; then
-        return 0
-    fi
     if [ "$UPGRADE_FLAG_TEMPORARY" = "1" ]; then
         return
     fi

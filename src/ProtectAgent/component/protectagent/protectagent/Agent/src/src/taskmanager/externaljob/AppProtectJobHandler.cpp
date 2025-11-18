@@ -1372,9 +1372,9 @@ bool AppProtectJobHandler::IsNasLiveMountJob(std::shared_ptr<Job> job)
     return false;
 }
 
-mp_int32 AppProtectJobHandler::FilterValidDoradoIpEIPMode(std::shared_ptr<Job> job)
+mp_int32 AppProtectJobHandler::FilterValidDoradoIpSpecifySrcIpMode(std::shared_ptr<Job> job)
 {
-    INFOLOG("FilterValidDoradoIpEIPMode begin.");
+    INFOLOG("FilterValidDoradoIpSpecifySrcIpMode begin.");
     if (job->GetData().appType == "CloudBackupFileSystem" ||
         (job->GetData().IsCurAgentFcOn() && !job->GetData().IsSanClientMount()) || job->GetData().IsFileClientMount()) {
         return MP_SUCCESS;
@@ -1390,7 +1390,7 @@ mp_int32 AppProtectJobHandler::FilterValidDoradoIpEIPMode(std::shared_ptr<Job> j
     for (const auto &it : doradoIp) {
         for (const auto &ip : it.second) {
             doradoIps.insert(ip);
-            INFOLOG("FilterValidDoradoIpEIPMode ip is %s.", ip.c_str());
+            INFOLOG("FilterValidDoradoIpSpecifySrcIpMode ip is %s.", ip.c_str());
         }
     }
 
@@ -1429,7 +1429,7 @@ mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std:
     if (!eip.empty()) {
         validLocalIps.push_back(eip);
         ERRLOG("EIP is %s.", eip.c_str());
-        if (FilterValidDoradoIpEIPMode(job) != MP_SUCCESS) {
+        if (FilterValidDoradoIpSpecifySrcIpMode(job) != MP_SUCCESS) {
             ERRLOG("when using eip, there is no ip can connect with the storage, job id is %s.",
                 job->GetData().mainID.c_str());
             return MP_FAILED;
@@ -1458,8 +1458,8 @@ mp_int32 AppProtectJobHandler::ParseValidLocalIps(std::shared_ptr<Job> job, std:
             ReportCheckFailed(job->GetData(), iRet);
             return MP_FAILED;
         }
-        job->FilerUnvalidDoradoIps(validDoradoIps);
         job->AddDoradoIpToExtendInfo(doradoIp);
+        job->FilerUnvalidDoradoIps(validDoradoIps);
     }
     return MP_SUCCESS;
 }
@@ -1967,10 +1967,21 @@ mp_int32 AppProtectJobHandler::ParseRspDoradoIP(const Json::Value& value,
             mapJsonRep.insert(std::make_pair(index, vecJsonRep));
         }
     }
+    mp_string logicIps;
+    CConfigXmlParser::GetInstance().GetValueString(CFG_MOUNT_SECTION, CFG_SPECIFY_LOGIC_IP, logicIps);
+    std::vector<mp_string> logicIpList;
+    if (!logicIps.empty()) {
+        INFOLOG("The logicIps is %s", logicIps.c_str());
+        CMpString::StrSplit(logicIpList, logicIps, ',');
+    }
     for (auto iter = mapJsonRep.begin(); iter != mapJsonRep.end(); ++iter) {
         for (auto jsonRep : iter->second) {
             StorageRepository stRep;
             JsonToStruct(jsonRep, stRep);
+            if (!logicIpList.empty() && !logicIpList.back().empty()) {
+                doradoIp.insert(make_pair(stRep.remotePath, logicIpList));
+                continue;
+            }
             std::vector<mp_string> hostList;
             hostList.reserve(stRep.remoteHost.size());
             for (auto host : stRep.remoteHost) {

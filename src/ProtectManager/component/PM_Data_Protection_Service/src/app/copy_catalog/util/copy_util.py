@@ -171,7 +171,7 @@ def check_is_snapshot_copy_in_ocean_protect(cur_copy: CopyTable) -> bool:
             copy_properties = json.loads(cur_copy.properties)
             security_snap_info = SystemBaseClient.query_local_storage_fssnapshot(
                 copy_properties.get("snapshots")[0].get("id"),
-                copy_properties.get("tenantId", ""))
+                copy_properties.get("tenantId", ""), cur_copy.device_esn)
             return security_snap_info.get("isSecuritySnap", False) and security_snap_info.get("isInProtectionPeriod",
                                                                                               False)
         if is_directory_worm(cur_copy):
