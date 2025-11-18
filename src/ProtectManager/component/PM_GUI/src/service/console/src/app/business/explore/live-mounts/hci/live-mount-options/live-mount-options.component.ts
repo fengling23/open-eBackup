@@ -234,7 +234,6 @@ export class LiveMountOptionsComponent implements OnInit {
       params => this.protectedResourceApiService.ListResources(params),
       resource => {
         each(resource, item => {
-          console.log(item.subType, 'item.subType');
           event.children.push(
             assign(item, {
               label: item.name,
@@ -476,7 +475,6 @@ export class LiveMountOptionsComponent implements OnInit {
 
   setPortGroupOptions() {
     if (!isEmpty(this.networkTableData?.data)) {
-      console.log(this.networkTableData?.data, 'this.networkTableData?.data');
       each(this.networkTableData?.data, item => {
         item.recoveryPortGroup = this.getDefaultPortGroup(item);
         item.targetIp = '';
@@ -608,7 +606,6 @@ export class LiveMountOptionsComponent implements OnInit {
 
   initData() {
     this.selectCopy = this.componentData.selectionCopy;
-    console.log(this.selectCopy, 'this.selectCopy');
     try {
       this.selectResource = JSON.parse(
         this.componentData?.selectionResource?.resource_properties
@@ -775,11 +772,11 @@ export class LiveMountOptionsComponent implements OnInit {
         );
         assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
       } else {
-        details = {
-          ...targetPortGroup,
+        details = JSON.parse(targetPortGroup.extendInfo?.details || '{}');
+        assign(details, {
           dvswitchId: targetPortGroup.key,
           vif_id: item.vif_id
-        };
+        });
       }
       return {
         bridge: omit(item, ['parent', 'portGroupOptions', 'recoveryPortGroup']),

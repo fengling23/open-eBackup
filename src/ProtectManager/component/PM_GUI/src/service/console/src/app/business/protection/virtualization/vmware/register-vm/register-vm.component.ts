@@ -333,17 +333,12 @@ export class RegisterVmComponent implements OnInit {
       userName: new FormControl(
         this.isModify ? this.treeSelection[0].userName : '',
         {
-          validators: [
-            this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID.maxLength(64)
-          ],
+          validators: [],
           updateOn: 'change'
         }
       ),
       password: new FormControl('', {
         validators: [
-          this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.maxLength(64)
         ],
         updateOn: 'change'
       }),
@@ -369,6 +364,7 @@ export class RegisterVmComponent implements OnInit {
       children: new FormControl([])
     });
 
+    // HCI需要填ak，sk，不需要填userName，password
     if (includes([ResourceType.HCI], this.resourceType)) {
       this.formGroup
         .get('ak')
@@ -377,6 +373,19 @@ export class RegisterVmComponent implements OnInit {
       this.formGroup
         .get('sk')
         .setValidators([this.baseUtilService.VALID.required()]);
+    } else {
+      this.formGroup
+        .get('userName')
+        .setValidators([
+          this.baseUtilService.VALID.required(),
+          this.baseUtilService.VALID.maxLength(64)
+        ]);
+      this.formGroup
+        .get('password')
+        .setValidators([
+          this.baseUtilService.VALID.required(),
+          this.baseUtilService.VALID.maxLength(64)
+        ]);
     }
 
     if (
