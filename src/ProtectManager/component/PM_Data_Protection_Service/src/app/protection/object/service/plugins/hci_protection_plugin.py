@@ -18,9 +18,11 @@ from app.protection.object.common.protection_enums import ResourceFilter
 from app.protection.object.schemas.extends.params.hci_ext_param import HciVmExtParam, HciHostExtParam
 from app.protection.object.service.projected_object_service import build_protection_object_without_task
 from app.protection.object.service.protection_plugin import ProtectionPlugin
+from app.common import logger
 
+log = logger.get_logger(__name__)
 SERVICES = [
-    ResourceSubTypeEnum.HCI, ResourceSubTypeEnum.HCI_CLUSTER,
+    ResourceSubTypeEnum.HCI, ResourceSubTypeEnum.HCI_HOST_POOL,
     ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_VM
 ]
 
@@ -64,8 +66,9 @@ class HciProtectionPlugin(ProtectionPlugin):
         return build_protection_object_without_task(resource_info, sla, ext_params)
 
     def query_sub_resources(self, resource_info):
+        log.info(f"query_sub_resources called with sub_type: {resource_info.sub_type}")
         sub_type_list = []
-        if resource_info.sub_type == ResourceSubTypeEnum.HCI_CLUSTER:
+        if resource_info.sub_type == ResourceSubTypeEnum.HCI_HOST_POOL:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM, ResourceSubTypeEnum.HCI_HOST]
         if resource_info.sub_type == ResourceSubTypeEnum.HCI_HOST:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM]
@@ -73,8 +76,9 @@ class HciProtectionPlugin(ProtectionPlugin):
             {"path": resource_info.path + os.sep, "sub_type": sub_type_list})
 
     def query_sub_resources_by_obj(self, obj):
+        log.info(f"query_sub_resources_by_obj called with sub_type: {obj.sub_type}")
         sub_type_list = []
-        if obj.sub_type == ResourceSubTypeEnum.HCI_CLUSTER:
+        if obj.sub_type == ResourceSubTypeEnum.HCI_HOST_POOL:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM, ResourceSubTypeEnum.HCI_HOST]
         if obj.sub_type == ResourceSubTypeEnum.HCI_HOST:
             sub_type_list = [ResourceSubTypeEnum.HCI_VM]

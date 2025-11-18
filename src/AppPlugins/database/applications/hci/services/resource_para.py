@@ -20,6 +20,13 @@ class ResourcePara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
+            if os.path.exists("/opt/DataBackup/debug_resource"):
+                file_name = "{}{}".format("param", pid)
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_param = self._body_param.get("job", {}).get("jobParam", {})
             if not self._body_param:
@@ -59,14 +66,14 @@ class ResourcePara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        self._auth.user_name = get_env_variable(f'appEnv_auth_authKey_{self.pid}')
-        if not validate_auth_str(self._auth.user_name):
-            log.error(f"Validate user_name Failed! req_id:{self.pid}")
-            return False
-        self._auth.password = get_env_variable(f'appEnv_auth_authPwd_{self.pid}')
-        if not validate_auth_str(self._auth.password):
-            log.error(f"Validate password Failed! req_id:{self.pid}")
-            return False
+        #self._auth.user_name = get_env_variable(f'appEnv_auth_authKey_{self.pid}')
+        #if not validate_auth_str(self._auth.user_name):
+        #    log.error(f"Validate user_name Failed! req_id:{self.pid}")
+        #    return False
+        #self._auth.password = get_env_variable(f'appEnv_auth_authPwd_{self.pid}')
+        #if not validate_auth_str(self._auth.password):
+        #    log.error(f"Validate password Failed! req_id:{self.pid}")
+        #    return False
 
         self._auth.ak = self._body_param.get("appEnv", {}).get("auth", {}).get("extendInfo", {}).get("ak", None)
         if not validate_auth_str(self._auth.ak):

@@ -55,6 +55,7 @@ import {
   providers: [DatePipe]
 })
 export class SelectCopyDataComponent implements OnInit {
+  dataMap = DataMap;
   policyName;
   copyLocation;
   copyName;
@@ -583,13 +584,13 @@ export class SelectCopyDataComponent implements OnInit {
   }
 
   selectionPolicyRow(source) {
-    this.policyTable.toggleSelection(source);
+    this.policyTable?.toggleSelection(source);
   }
 
   getComponentData() {
     const policySelectionData =
       this.componentData.resourceType !== ResourceType.Storage
-        ? this.policyTable.getSelection()
+        ? this.policyTable?.getSelection()
         : [];
     if (!!size(policySelectionData)) {
       assign(this.componentData.requestParams, {

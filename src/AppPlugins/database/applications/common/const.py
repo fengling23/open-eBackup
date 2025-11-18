@@ -261,6 +261,12 @@ class ReportDBLabel:
     CANCEL_LIVE_MOUNT_FAILED = "dme_databases_cancel_livemount_failed_label"
     # 子任务（{0}）备份成功，共备份文件数量：（{1}），共备份数据量：（{2}）。
     BACKUP_SUB_JOB_SUCCESS = "plugin_backup_subjob_success_label"
+    # 执行业务子任务
+    SUB_JOB_RUNNING = "fc_plugin_excute_subjob_label"
+    # 备份任务相关存储池异常
+    BACKUP_STORAGE_ABNORMAL = "virtual_plugin_cnware_storage_status_unnormal_label"
+    # 存储池使用超过阈值
+    BACKUP_STORAGE_EXCEED_LIMIT = "virtual_plugin_cnware_storage_usage_limit_label"
 
 
 class EnumPathType(int, Enum):

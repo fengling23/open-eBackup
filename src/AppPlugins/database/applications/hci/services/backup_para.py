@@ -24,9 +24,17 @@ class BackupPara:
         self.sub_id = sub_id
         self._auth = ScpAuthentication(auth_type=SCP_AuthType.PASSWD)
         try:
+            if os.path.exists("/opt/DataBackup/debug_backup"):
+                file_name = "{}{}".format("param", pid)
+                file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
+                json_data = read_tmp_json_file(file_path)
+                log.info(f"{file_path} content:")
+                log.info(json.dumps(json_data, ensure_ascii=False, indent=2))
+
             self._body_param = parse_param_with_jsonschema(self.pid)
             self.job_body = self._body_param.get("job", {})
             self.job_param = self.job_body.get("jobParam", {})
+            self.cap_threshold = int(self.job_body.get("extendInfo", {}).get("available_capacity_threshold", "20"))
             if not self.job_param:
                 raise Exception(f"Failed to parse job param file is none")
 
@@ -58,7 +66,21 @@ class BackupPara:
         return self._backup_type == BackupTypeEnum.INCRE_BACKUP
 
     def get_disk_list(self):
-        return self.job_body.get("extendInfo", {}).get("disk_info", [])
+        disk_info_str = self.job_body.get("extendInfo", {}).get("disk_info", "[]")
+        try:
+            disk_list = json.loads(disk_info_str)
+            if not isinstance(disk_list, list):
+                disk_list = []
+        except json.JSONDecodeError:
+            disk_list = []
+        disk_result = []
+        for disk_obj in disk_list:
+            if not isinstance(disk_obj, dict):
+                continue
+            disk_id = disk_obj.get("uuid")
+            if disk_id:
+                disk_result.append(disk_id)
+        return disk_result
 
     def get_root_id(self):
         return self._body_param.get("protectEnv", {}).get("id", None)
@@ -106,14 +128,14 @@ class BackupPara:
         """
         从参数中获取hci的云管理平台scp地址
         """
-        self._auth.user_name = get_env_variable(f'job_protectEnv_auth_authKey_{self.pid}')
-        if not validate_auth_str(self._auth.user_name):
-            log.error(f"Validate user_name Failed! req_id:{self.pid}")
-            return False
-        self._auth.password = get_env_variable(f'job_protectEnv_auth_authPwd_{self.pid}')
-        if not validate_auth_str(self._auth.password):
-            log.error(f"Validate password Failed! req_id:{self.pid}")
-            return False
+        #self._auth.user_name = get_env_variable(f'job_protectEnv_auth_authKey_{self.pid}')
+        #if not validate_auth_str(self._auth.user_name):
+        #    log.error(f"Validate user_name Failed! req_id:{self.pid}")
+        #    return False
+        #self._auth.password = get_env_variable(f'job_protectEnv_auth_authPwd_{self.pid}')
+        #if not validate_auth_str(self._auth.password):
+        #    log.error(f"Validate password Failed! req_id:{self.pid}")
+        #    return False
 
         self._auth.ak = self.job_body.get("protectEnv", {}).get("auth", {}).get("extendInfo", {}).get("ak", None)
         if not validate_auth_str(self._auth.ak):
@@ -151,18 +173,18 @@ class BackupPara:
         if self._sub_type == HCISubType.SUBTYPE_HOSTPOOL:
             log.debug(f"generate subjob model:jobid{self.job_id},subjob:{self.sub_id}")
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_cluster", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_cluster", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             log.debug(f"sub job:{sub_job}")
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_VM:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_vm", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_vm", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         elif self._sub_type == HCISubType.SUBTYPE_HOST:
             sub_job = SubJobModel(jobId=self.job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                                  jobName="sub_host", policy=SubJobPolicyEnum.ANY_NODE.value,
+                                  jobName="sub_host", policy=SubJobPolicyEnum.LOCAL_NODE.value,
                                   jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value).dict(by_alias=True)
             return sub_job
         raise ErrCodeException(err_code=ErrorCode.PARAM_FAILED, message=str(ErrorCode.PARAM_FAILED.value))
@@ -173,7 +195,7 @@ class BackupPara:
         timestamp_seconds = dt_utc.timestamp()
         return timestamp_seconds
 
-    def build_copy_repositories(self, disk_dict):
+    def build_copy_repositories(self, vmconf_dict, change_id):
         """构建副本持久仓信息"""
         repo_type = RepositoryDataTypeEnum.DATA_REPOSITORY.value
         copy_repo_info = self.get_repo_info(repo_type)
@@ -183,13 +205,15 @@ class BackupPara:
                 isLocal=copy_repo_info.get("isLocal"), protocol="NFS",
                 remotePath=remote_path, remoteHost=copy_repo_info.get("remoteHost"),
                 extendInfo={
-                    "diskInfo": disk_dict
+                    "vm_conf": vmconf_dict,
+                    "checkpoint_id": change_id
                 }).dict(by_alias=True)
         return repo_models
 
     def build_copy_info(self, bak_info:dict):
-        size_dict = bak_info.get("size_byte", {})  
-        data_rep_rsp = self.build_copy_repositories(size_dict)
+        vmconf_dict = bak_info.get("vm_conf", {})  
+        change_id = bak_info.get("checkpoint_id", 0)
+        data_rep_rsp = self.build_copy_repositories(vmconf_dict, change_id)
         copy_info = Copy(id=str(self.copy_id),
                          format=self._backup_type,
                          extendInfo=data_rep_rsp)

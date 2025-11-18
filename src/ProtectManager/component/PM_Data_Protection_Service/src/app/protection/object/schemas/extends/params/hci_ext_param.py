@@ -34,7 +34,7 @@ class HciHostExtParam(BaseExtParam):
 
     @staticmethod
     def support_values() -> List[object]:
-        return [ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_CLUSTER]
+        return [ResourceSubTypeEnum.HCI_HOST, ResourceSubTypeEnum.HCI_HOST_POOL]
 
 
 class HciVmExtParam(BaseExtParam):

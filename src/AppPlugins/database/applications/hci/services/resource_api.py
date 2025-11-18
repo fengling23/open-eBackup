@@ -159,43 +159,30 @@ class ResourceAPI:
                                                                 resource_kind)
             elif resource_kind == HCISubType.SUBTYPE_PORTGRP:
                 bvswitch_info, _ = scp_client.list_all_bvswitch(page_no, page_size)
+                dvswitch_info, _ = scp_client.list_all_dvswitch(page_no, page_size)
                 az_list, _ = scp_client.list_all_azs()
                 az_id = scp_info.get_parent_id(0)
                 response_data = ListResRespApi.build_portgrp_resp(scp_info, 
                                                                   az_id,
                                                                   az_list,
                                                                   bvswitch_info,
+                                                                  dvswitch_info,
                                                                   HCISubType.SUBTYPE_HCI,
                                                                   resource_kind)
             else:
                 log.info("list resource with wrong subtype")
-                body_err_code = ErrorCode.OPERATION_FAILED
-                err_code = ErrorCode.OPERATION_FAILED
-                err_msg = "Action list source type wrong."
-                response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
+                response_data = {"resourceList": [], "total": 0, "errorCode": ExecuteResultEnum.INTERNAL_ERROR}
         except ErrCodeException as err:
-            body_err_code = err.error_code
-            err_code = err.error_code
-            err_msg = err.error_message
-            response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
+            response_data = {"resourceList": [], "total": 0, "errorCode": ExecuteResultEnum.INTERNAL_ERROR}
             log.exception(f"Action list resource ErrCodeException failed.{err}")
         except HTTPError as err:
-            body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action list resource HTTPError failed."
-            response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
+            response_data = {"resourceList": [], "total": 0, "errorCode": ExecuteResultEnum.INTERNAL_ERROR}
             log.exception(f"Action list resource HTTPError failed.{err}")
         except MaxRetryError as err:
-            body_err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_code = ErrorCode.ERROR_NETWORK_CONNECT_TIMEOUT
-            err_msg = "Action list resource MaxRetryError failed."
-            response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
+            response_data = {"resourceList": [], "total": 0, "errorCode": ExecuteResultEnum.INTERNAL_ERROR}
             log.exception(f"Action list resource MaxRetryError failed.{err}")
         except Exception as e:
-            body_err_code = ErrorCode.SCP_API_FAILED
-            err_code = ErrorCode.SCP_API_FAILED
-            err_msg = f"Action list resource unknown error:{e}"
-            response_data = {"code": err_code, "bodyErr": body_err_code, "message": err_msg}
+            response_data = {"resourceList": [], "total": 0, "errorCode": ExecuteResultEnum.INTERNAL_ERROR}
             log.exception(f"Action list resource unknown error:{e}")
         finally:
             exec_overwrite_file(result_path, response_data)
