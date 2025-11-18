@@ -1564,6 +1564,14 @@ export class CopyDataListComponent
       return !disks.some(item => item.device_id === bios);
     };
 
+    const isEncrypted =
+      includes([DataMap.Resource_Type.HCIVm.value], data.resource_sub_type) &&
+      get(
+        JSON.parse(data.properties),
+        'extendInfo.vm_conf.advanced_option.encrypted',
+        true
+      ) === true;
+
     const menus = [
       {
         id: 'restore',
@@ -1647,6 +1655,7 @@ export class CopyDataListComponent
             resourceProperties
           ) &&
             disableOracleRestoreOriginalLocation(data, resourceProperties)) ||
+          isEncrypted ||
           isBiosInDisks(),
         hidden:
           data.resource_sub_type === DataMap.Resource_Type.ImportCopy.value ||
@@ -2389,6 +2398,7 @@ export class CopyDataListComponent
             properties,
             resourceProperties?.sub_type
           ) ||
+          isEncrypted ||
           isBiosInDisks(),
         hidden:
           includes(
@@ -2570,6 +2580,7 @@ export class CopyDataListComponent
             properties,
             resourceProperties?.sub_type
           ) ||
+          isEncrypted ||
           isBiosInDisks(),
         hidden:
           includes(
