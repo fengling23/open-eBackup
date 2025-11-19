@@ -1952,6 +1952,15 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
         properties?.extendInfo?.vm_conf?.hardware_option?.disks || [];
       return !disks.some(item => item.device_id === bios);
     };
+
+    const isEncrypted =
+      includes([DataMap.Resource_Type.HCIVm.value], data.resource_sub_type) &&
+      get(
+        JSON.parse(data.properties),
+        'extendInfo.vm_conf.advanced_option.encrypted',
+        true
+      ) === true;
+
     const menus = [
       {
         id: 'restore',
@@ -2034,15 +2043,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             resourceProperties
           ) &&
             disableOracleRestoreOriginalLocation(data, resourceProperties)) ||
-          (includes(
-            [DataMap.Resource_Type.HCIVm.value],
-            data.resource_sub_type
-          ) &&
-            get(
-              JSON.parse(data.properties),
-              'extendInfo.vm_conf.advanced_option.encrypted',
-              true
-            ) === true) ||
+          isEncrypted ||
           isBiosInDisks(),
         // 加密的副本数据，恢复置灰。
         hidden:
@@ -2807,6 +2808,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             properties,
             resourceProperties?.sub_type
           ) ||
+          isEncrypted ||
           isBiosInDisks(),
         hidden:
           includes(
@@ -2989,6 +2991,7 @@ export class CopyListComponent implements OnInit, OnDestroy, AfterViewInit {
             properties,
             resourceProperties?.sub_type
           ) ||
+          isEncrypted ||
           isBiosInDisks(),
         hidden:
           includes(
