@@ -72,6 +72,7 @@ class ListResRespApi:
 
             tag_list = vm_dict.get("tags", [])
             description = vm_dict.get("description", "")
+            az_id = vm_dict.get("az_id", None)
 
             status = 1
             if vm_dict.get("status", None) in ("running", "agentless_backup"):
@@ -93,7 +94,8 @@ class ListResRespApi:
                 "status":str(status),
                 "tags": tag_list,
                 "description":description,
-                "encrypted": encrypt_status
+                "encrypted": encrypt_status,
+                "azId": az_id
             }
             result_object = {
                 "extendInfo":{
