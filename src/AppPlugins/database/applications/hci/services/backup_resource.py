@@ -42,17 +42,19 @@ class BackupResourceContext(object):
         try:
             self._backupresource_id, self._ca_cert = self._client.create_backup_resource(
                 self._server_id, self._resource_type)
+            if not self._backupresource_id:
+                raise Exception(f"create vm {self._server_id} {self._resource_type} resource failed ")
             self.create_monitor()
             log.info(f"created backup resource {self._backupresource_id}")
             return self._ca_cert
         except Exception as e:
-            log.error(f"failed to create backup resource: {e}")
-            raise
+            log.exception(f"failed to create backup resource: {e}")
+            raise Exception(f"create vm {self._server_id} {self._resource_type} resource failed ")
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         # delete backup resource
         if self._monitor is not None:
-            log.info("stop backup resource monitor when context exit")
+            log.info(f"stop {self._resource_type} resource monitor when context exit")
             self._monitor_running = False
             self._monitor.join(timeout=30.0)
             if self._monitor.is_alive():
