@@ -567,18 +567,28 @@ class SCPAPIClient:
         """
         Queries the backup resource for the specified vm.
         """
-        url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
-        try:
-            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
-            response.raise_for_status()  # Raise exception for HTTP errors
-            return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
-        except requests.exceptions.HTTPError as e:
-            error_details = response.text if response.content else "No details"
-            log.error(f"HTTP error when get backupresource {resource_id}: {e}. Response: {error_details}")
-            return None
-        except requests.exceptions.RequestException as e:
-            log.error(f"Failed to query backup resource : {e}")
-            return None
+        max_retries = 3
+        for i in range(max_retries):
+            url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
+            try:
+                response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+                response.raise_for_status()  # Raise exception for HTTP errors
+                return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
+            except requests.exceptions.HTTPError as e:
+                if response.status_code in (ScpHttpErro.HTTP_UNAVAILABLE, ScpHttpErro.HTTP_INTERNAL_ERROR):
+                    error_details = response.text if response.content else "No details"
+                    log.info(f"can not get resource when get backupresource {i} times {resource_id}: {e}. Response: {error_details}, retry")
+                    time.sleep(5)
+                    continue
+                else:
+                    error_details = response.text if response.content else "No details"
+                    log.error(f"HTTP error when get backupresource {resource_id}: {e}. Response: {error_details}")
+                    return None, None, None
+            except requests.exceptions.RequestException as e:
+                log.error(f"Failed to query backup resource : {e}")
+                return None, None, None
+        log.error(f"Failed to query backup resource : {resource_id}")
+        return None, None, None 
 
     def update_backup_resource(self, resource_id):
         """
@@ -615,6 +625,10 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             resource_id = response.json().get("data", {}).get("resource_id", None)
             task_id = response.json().get("data", {}).get("task_id", None)
+            log.info(f"resource for vm {vm_id} creating, resource: {resource_id}, resource task {task_id}.")
+            if not resource_id or not task_id:
+                log.error(f"failed to create backup resource for vm {vm_id}. task: {task_id}, resource: {resource_id}")
+                return None, None
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
