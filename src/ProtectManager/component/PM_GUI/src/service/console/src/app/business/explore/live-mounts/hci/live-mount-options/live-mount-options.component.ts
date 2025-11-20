@@ -58,7 +58,9 @@ import {
   pick,
   size,
   trim,
-  reduce
+  reduce,
+  filter,
+  defer
 } from 'lodash';
 import { Subject } from 'rxjs';
 
@@ -290,22 +292,58 @@ export class LiveMountOptionsComponent implements OnInit {
       this.clearTargetPortGroup();
       if (res === MountTargetLocation.Original) {
         this.formGroup.get('computerLocation').clearValidators();
+        const details = JSON.parse(
+          this.selectResource?.extendInfo?.details || '{}'
+        );
         this.getPortGroupOptions({
           uuid: this.selectResource.parent_uuid,
-          root_uuid: this.selectResource.root_uuid
+          root_uuid: this.selectResource.root_uuid,
+          azId: details?.azId
         });
       } else {
+        const selectedComputerLocation = first(
+          this.formGroup.value.computerLocation
+        );
         this.formGroup
           .get('computerLocation')
           .setValidators([this.baseUtilService.VALID.required()]);
-        this.getPortGroupOptions(first(this.formGroup.value.computerLocation));
+        if (!isEmpty(selectedComputerLocation)) {
+          this.getPortGroupOptions(
+            assign(selectedComputerLocation, {
+              azId:
+                typeof selectedComputerLocation === 'object'
+                  ? (selectedComputerLocation as any).parentUuid
+                  : undefined
+            })
+          );
+        }
       }
       this.formGroup.get('computerLocation').updateValueAndValidity();
     });
 
     this.formGroup.get('computerLocation').valueChanges.subscribe(res => {
-      this.clearTargetPortGroup();
-      this.getPortGroupOptions(first(res));
+      if (isEmpty(res)) {
+        return;
+      }
+      defer(() => {
+        if (
+          this.formGroup.value.target_location === MountTargetLocation.Original
+        ) {
+          return;
+        }
+        this.clearTargetPortGroup();
+        const selectedComputerLocation = first(res);
+        if (!isEmpty(selectedComputerLocation)) {
+          this.getPortGroupOptions(
+            assign(selectedComputerLocation, {
+              azId:
+                typeof selectedComputerLocation === 'object'
+                  ? (selectedComputerLocation as any).parentUuid
+                  : undefined
+            })
+          );
+        }
+      });
     });
 
     // this.listenTargetCPU();
@@ -511,6 +549,10 @@ export class LiveMountOptionsComponent implements OnInit {
     this.appUtilsService
       .getResourcesDetails(targetServer, ResourceDetailType.portGroup)
       .subscribe(recordsTemp => {
+        // 返回的是scp下所有的端口组，需要根据hostPool进行过滤
+        recordsTemp = filter(recordsTemp, item => {
+          return item.parentUuid === targetServer.azId;
+        });
         const children = reduce(
           recordsTemp,
           (acc, item) => {
@@ -636,9 +678,13 @@ export class LiveMountOptionsComponent implements OnInit {
           .setValue(MountTargetLocation.Others);
       });
     } else {
+      const details = JSON.parse(
+        this.selectResource?.extendInfo?.details || '{}'
+      );
       this.getPortGroupOptions({
         uuid: this.selectResource?.parent_uuid,
-        root_uuid: this.selectResource?.root_uuid
+        root_uuid: this.selectResource?.root_uuid,
+        azId: details?.azId
       });
     }
   }

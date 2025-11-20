@@ -348,6 +348,20 @@ class BackupApi:
             if encrypt_status is None:
                 raise Exception(f"vm:{vm_id} encrypted status get failed, not support backup.")
 
+            disk_support_list = ["derive_disk", "new_disk", "exist_disk"]
+            if backup_info.is_all_disk() == "False":
+                disk_list = backup_info.get_disk_list()
+                if not disk_list:
+                    raise Exception(f"disk backup not get disk list.")
+                for disk_id in disk_list:
+                    disk_type = scp_client.get_disk_type(vm_id, disk_id)
+                    if disk_type not in disk_support_list:
+                        raise Exception(f"vm:{vm_id} disk {disk_id} not support backup, stop backup.")
+            else:
+                disk_support = scp_client.disk_support_backup(vm_id, disk_support_list)
+                if disk_support is False:
+                    raise Exception(f"vm:{vm_id} have disk not support backup, stop backup.")
+
             backup_decr = "None"
             if backup_info.is_full_backup():
                 change_id = 0

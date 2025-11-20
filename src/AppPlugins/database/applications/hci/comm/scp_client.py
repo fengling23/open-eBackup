@@ -567,18 +567,28 @@ class SCPAPIClient:
         """
         Queries the backup resource for the specified vm.
         """
-        url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
-        try:
-            response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
-            response.raise_for_status()  # Raise exception for HTTP errors
-            return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
-        except requests.exceptions.HTTPError as e:
-            error_details = response.text if response.content else "No details"
-            log.error(f"HTTP error when get backupresource {resource_id}: {e}. Response: {error_details}")
-            return None
-        except requests.exceptions.RequestException as e:
-            log.error(f"Failed to query backup resource : {e}")
-            return None
+        max_retries = 3
+        for i in range(max_retries):
+            url = f"{self.base_url}/janus/20180725/backup-resources/{resource_id}"
+            try:
+                response = requests.get(url, headers=self._request_headers, auth=self.ec2_auth, cookies=self._cookies, verify=self.verify_ssl)
+                response.raise_for_status()  # Raise exception for HTTP errors
+                return response.json().get("data", {}).get("status", None), response.json().get("data", {}).get("ca_cert", None), response.json().get("data", {}).get("remain_time", None)
+            except requests.exceptions.HTTPError as e:
+                if response.status_code in (ScpHttpErro.HTTP_UNAVAILABLE, ScpHttpErro.HTTP_INTERNAL_ERROR):
+                    error_details = response.text if response.content else "No details"
+                    log.info(f"can not get resource when get backupresource {i} times {resource_id}: {e}. Response: {error_details}, retry")
+                    time.sleep(5)
+                    continue
+                else:
+                    error_details = response.text if response.content else "No details"
+                    log.error(f"HTTP error when get backupresource {resource_id}: {e}. Response: {error_details}")
+                    return None, None, None
+            except requests.exceptions.RequestException as e:
+                log.error(f"Failed to query backup resource : {e}")
+                return None, None, None
+        log.error(f"Failed to query backup resource : {resource_id}")
+        return None, None, None 
 
     def update_backup_resource(self, resource_id):
         """
@@ -615,6 +625,10 @@ class SCPAPIClient:
             response.raise_for_status()  # Raise exception for HTTP errors
             resource_id = response.json().get("data", {}).get("resource_id", None)
             task_id = response.json().get("data", {}).get("task_id", None)
+            log.info(f"resource for vm {vm_id} creating, resource: {resource_id}, resource task {task_id}.")
+            if not resource_id or not task_id:
+                log.error(f"failed to create backup resource for vm {vm_id}. task: {task_id}, resource: {resource_id}")
+                return None, None
             while True:
                 status, progress = self.query_task_status(task_id)
                 if status == "finish" and progress == 100:
@@ -1452,4 +1466,37 @@ class SCPAPIClient:
             return None
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
+            return None
+
+    def get_disk_type(self, vm_id, disk_id):
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            disks_list = vm_info.get("disks", [])
+            if not disks_list:
+                log.error(f"get vm {vm_id} disk {disk_id} type error, disks is none ")
+                return None
+            for disk in disks_list:
+                if disk["id"] == disk_id:
+                    return disk["type"]
+        except Exception as e:
+            log.error(f"failed to get vm {vm_id} disk {disk_id} type ")
+            return None
+
+    def disk_support_backup(self, vm_id, disk_support_types:list):
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            disks_list = vm_info.get("disks", [])
+            if not disks_list:
+                log.error(f"get vm {vm_id} error, disks is none ")
+                return None
+            for disk in disks_list:
+                if disk["type"] not in disk_support_types:
+                    return False
+            return True
+        except Exception as e:
+            log.error(f"failed to get vm {vm_id} disk support condition ")
             return None

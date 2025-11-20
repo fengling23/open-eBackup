@@ -205,7 +205,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     any
   >;
   @ViewChild('portGroupTpl', { static: true }) portGroupTpl: TemplateRef<any>;
-  @ViewChild('targetIpTpl', { static: true }) targetIpTpl: TemplateRef<any>;
   @ViewChild('targetIpHeaderTpl', { static: true })
   targetIpHeaderTpl: TemplateRef<any>;
   @ViewChild('networkNameTpl', { static: true }) networkNameTpl: TemplateRef<
@@ -589,7 +588,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
   clearTargetPortGroup() {
     each(this.networkTableData?.data, item => {
       item.recoveryPortGroup = '';
-      item.targetIp = '';
       assign(item, {
         portGroupOptions: []
       });
@@ -628,6 +626,8 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.formGroup.get('restoreTo').valueChanges.subscribe(res => {
       if (this.isDiskRestore) {
         this.clearTargetDisk();
+      } else {
+        this.clearTargetPortGroup();
       }
       // 原位置
       if (res === RestoreV2LocationType.ORIGIN) {
@@ -659,9 +659,19 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
           this.formGroup
             .get('targetServer')
             .setValidators([this.baseUtilService.VALID.required()]);
-          defer(() =>
-            this.getPortGroupOptions(first(this.formGroup.value.targetServer))
-          );
+          defer(() => {
+            const selectedServer = first(this.formGroup.value.targetServer);
+            if (!isEmpty(selectedServer)) {
+              this.getPortGroupOptions(
+                assign(selectedServer, {
+                  azId:
+                    typeof selectedServer === 'object'
+                      ? (selectedServer as any).parentUuid
+                      : undefined
+                })
+              );
+            }
+          });
         }
       }
       this.formGroup.get('targetServer').updateValueAndValidity();
@@ -699,7 +709,16 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         } else {
           // HCI 恢复返回的是scp资源池内所有的存储。通过hostPool进行过滤
           this.getDataStore(selectedRes);
-          this.getPortGroupOptions(selectedRes);
+          if (!isEmpty(selectedRes)) {
+            this.getPortGroupOptions(
+              assign(selectedRes, {
+                azId:
+                  typeof selectedRes === 'object'
+                    ? (selectedRes as any).parentUuid
+                    : undefined
+              })
+            );
+          }
         }
       });
     });
@@ -795,9 +814,13 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     if (this.restoreToNewLocationOnly || this.isDiskRestore) {
       return;
     }
+    const details = JSON.parse(
+      this.resourceProperties?.extendInfo?.details || '{}'
+    );
     this.getPortGroupOptions({
       uuid: this.resourceProperties.parent_uuid,
-      root_uuid: this.resourceProperties.root_uuid
+      root_uuid: this.resourceProperties.root_uuid,
+      azId: details?.azId
     });
   }
   // 获取端口组
@@ -811,6 +834,10 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     this.appUtilsService
       .getResourcesDetails(targetServer, ResourceDetailType.portGroup)
       .subscribe(recordsTemp => {
+        // 返回的是scp下所有的端口组，需要根据hostPool进行过滤
+        recordsTemp = filter(recordsTemp, item => {
+          return item.parentUuid === targetServer.azId;
+        });
         const children = reduce(
           recordsTemp,
           (acc, item) => {
@@ -929,7 +956,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
     if (!isEmpty(this.networkTableData?.data)) {
       each(this.networkTableData?.data, item => {
         item.recoveryPortGroup = this.getDefaultPortGroup(item);
-        item.targetIp = '';
         assign(item, {
           portGroupOptions: cloneDeep(this.targetPortGroupOptions)
         });
@@ -1186,7 +1212,6 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         );
       }
     );
-
   }
   // 过滤hostPool下的存储和存储性能标签
   filterDataStore(selectedRes) {
@@ -1906,10 +1931,11 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         );
         assign(details, { portId: targetPortGroup.id, vif_id: item.vif_id });
       } else {
-        details = JSON.parse(
-          targetPortGroup.extendInfo?.details || '{}'
-        );
-        assign(details, { dvswitchId: targetPortGroup.key, vif_id: item.vif_id });
+        details = JSON.parse(targetPortGroup.extendInfo?.details || '{}');
+        assign(details, {
+          dvswitchId: targetPortGroup.key,
+          vif_id: item.vif_id
+        });
       }
 
       return {
