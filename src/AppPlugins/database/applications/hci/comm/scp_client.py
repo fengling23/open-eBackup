@@ -1467,3 +1467,36 @@ class SCPAPIClient:
         except requests.exceptions.RequestException as e:
             log.error(f"query storage cluster API request failed: {e}")
             return None
+
+    def get_disk_type(self, vm_id, disk_id):
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            disks_list = vm_info.get("disks", [])
+            if not disks_list:
+                log.error(f"get vm {vm_id} disk {disk_id} type error, disks is none ")
+                return None
+            for disk in disks_list:
+                if disk["id"] == disk_id:
+                    return disk["type"]
+        except Exception as e:
+            log.error(f"failed to get vm {vm_id} disk {disk_id} type ")
+            return None
+
+    def disk_support_backup(self, vm_id, disk_support_types:list):
+        try:
+            vm_info = self.list_vm_info(vm_id)
+            if not vm_info:
+                return None
+            disks_list = vm_info.get("disks", [])
+            if not disks_list:
+                log.error(f"get vm {vm_id} error, disks is none ")
+                return None
+            for disk in disks_list:
+                if disk["type"] not in disk_support_types:
+                    return False
+            return True
+        except Exception as e:
+            log.error(f"failed to get vm {vm_id} disk support condition ")
+            return None
