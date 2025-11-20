@@ -643,6 +643,9 @@ class SCPAPIClient:
 
             while True:
                 status, ca_cert, remain_time = self.query_backup_resource(resource_id)
+                if not status and not ca_cert and not remain_time:
+                    log.error(f"backup resource query failed , when create backup resource")
+                    return None, None
                 if status == "running":
                     log.info(f"backup resource for vm {vm_id} created successfully.")
                     break
