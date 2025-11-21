@@ -943,7 +943,7 @@ export class HCIRestoreComponent implements OnInit, OnDestroy {
         // port_id : bvs 虚拟交换机 或 device_id : dvs 交换机 匹配
         return (
           (node?.id && node?.id === item?.port_id) ||
-          node.key === item?.device_id
+          (node?.key && node?.key === item?.device_id)
         );
       });
       // console.log(data, 'data');

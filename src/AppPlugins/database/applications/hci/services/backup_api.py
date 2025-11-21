@@ -356,7 +356,7 @@ class BackupApi:
                 for disk_id in disk_list:
                     disk_type = scp_client.get_disk_type(vm_id, disk_id)
                     if disk_type not in disk_support_list:
-                        raise Exception(f"vm:{vm_id} disk {disk_id} not support backup, stop backup.")
+                        raise Exception(f"vm:{vm_id} disk {disk_id} type {disk_type} not support backup, stop backup.")
             else:
                 disk_support = scp_client.disk_support_backup(vm_id, disk_support_list)
                 if disk_support is False:

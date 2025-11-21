@@ -1502,4 +1502,4 @@ class SCPAPIClient:
             return True
         except Exception as e:
             log.error(f"failed to get vm {vm_id} disk support condition ")
-            return None
+            return False
