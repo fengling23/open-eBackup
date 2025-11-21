@@ -209,6 +209,9 @@ class ListResRespApi:
     def build_portgrp_resp(scp_info:ResourcePara, az_id:str, az_list:list, bvswitch_list:list, dvswitch_list:list, type:str, subtype:str):
         resource_list = list()
         for bvswitch_info in bvswitch_list:
+            if az_id != bvswitch_info.get("az_id", ""):
+                continue
+
             phy_if = bvswitch_info.get("phy_if", [])
             vlan_grp = bvswitch_info.get("vlan_group", [])
             bvswitch_id = bvswitch_info.get("id", "")
@@ -239,6 +242,8 @@ class ListResRespApi:
             resource_list.append(result_object)
 
         for dvswitch_info in dvswitch_list:
+            if az_id != dvswitch_info.get("az_id", ""):
+                continue
             dvswitch_id = dvswitch_info.get("id", "")
             dvswitch_name = dvswitch_info.get("name", "")
             details_dict = {
