@@ -659,10 +659,10 @@ class SCPAPIClient:
         except requests.exceptions.HTTPError as e:
             error_details = response.text if response.content else "No details"
             log.error(f"HTTP error when create backup resource for vm {vm_id}: {e}. Response: {error_details}")
-            return None
+            return None, None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to create backup resource for vm {vm_id}: {e}")
-            return None
+            return None, None
 
     def delete_backup_resource(self, resource_id):
         """
