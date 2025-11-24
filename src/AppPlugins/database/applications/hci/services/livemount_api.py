@@ -432,7 +432,10 @@ class LivemountApi:
             LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             #shutdown vm
             vm_name = livemount_info.get_livemount_vm_name()
-            vm_id = scp_client.get_vm_id(vm_name)
+            az_id = livemount_info.get_livemount_az_id()
+            if not az_id:
+                raise Exception(f"az {az_id} is error, check param.")
+            vm_id = scp_client.get_vm_id(vm_name, az_id)
             if vm_id == None:
                 log.info(f"vm {vm_name} not found, no need delete vm")
             else:

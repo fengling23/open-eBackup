@@ -4,6 +4,7 @@ import time
 import subprocess
 import json
 import copy
+import math
 import datetime
 from requests import auth
 import hashlib
@@ -1380,16 +1381,27 @@ class SCPAPIClient:
             log.error(f"query cluster id API request failed: {e}")
             return None
 
-    def get_vm_id(self, vm_name):
+    def get_vm_id(self, vm_name, vm_az):
         """
         Lists all servers from the Janus API.
         """
-        vm_list, total = self.list_all_vms()
         try:
-            for vm_info in vm_list:
-                name = vm_info.get("name", None)
-                if name == vm_name:
-                    return vm_info.get("id", None)
+            cur = 0
+            start_page_no = 0
+            page_size = 200
+            vm_list, total = self.list_all_vms(start_page_no, page_size)
+            page_total = math.ceil(total / page_size)
+            log.info(f"page_total  {page_total}, total vm {total}")
+
+            while cur < page_total:
+                for vm_info in vm_list:
+                    name = vm_info.get("name", None)
+                    az_id = vm_info.get("az_id", None)
+                    if name == vm_name and vm_az == az_id:
+                        return vm_info.get("id", None)
+                cur += 1
+                vm_list, total = self.list_all_vms(cur, page_size)
+            log.info(f" vm {vm_name} in az {vm_az} not found")
             return None
         except Exception as e:
             log.error(f"get vm id request failed: {e}")
