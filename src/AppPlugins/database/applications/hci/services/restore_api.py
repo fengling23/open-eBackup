@@ -101,7 +101,7 @@ class RestoreApi:
             target_datatag_id = Restore_info.get_target_storagetag_id()
             if target_datatag_id is None:
                 return None
-            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id)
+            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id, Restore_info.get_target_az_id())
         return location_info
 
     @exter_attack

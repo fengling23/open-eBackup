@@ -992,7 +992,7 @@ class SCPAPIClient:
             log.error(f"failed to power off vm {vm_id}: {e}")
             return False
 
-    def get_max_free_storage_id(self, storage_tag_id):
+    def get_max_free_storage_id(self, storage_tag_id, az_id):
         """
         According to the storage tag ID, return the ID of the storage with the largest free space.
         """
@@ -1004,7 +1004,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"]:
+                if az_id == storage_info["az_id"] and storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"] and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size
