@@ -94,6 +94,7 @@ class LivemountApi:
         location_info['az_id'] = Livemount_info.get_livemount_az_id()
         location_info['host_id'] = Livemount_info.get_livemount_host_id()
         location_info['datastore_id'] = scp_client.get_max_free_storage_with_az(Livemount_info.get_livemount_az_id())
+        log.info(f"new location: {location_info['az_id']}, {location_info['host_id']}, {location_info['datastore_id']}")
         return location_info
 
     @exter_attack
@@ -273,6 +274,8 @@ class LivemountApi:
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
+        hardware_option.pop("cdroms")
+        create_conf.pop("compatibility_version")
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):

@@ -280,6 +280,8 @@ class RestoreApi:
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
+        hardware_option.pop("cdroms")
+        create_conf.pop("compatibility_version")
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
