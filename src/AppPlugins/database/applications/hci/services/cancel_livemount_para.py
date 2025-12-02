@@ -118,6 +118,7 @@ class CancelLivemountPara:
         return ""
 
     def get_copy_remote_host(self, repo_type):
+        remote_host_list = []
         repositories_json = self.job_body.get("copy", {})[0].get("repositories", [])
         for repository in repositories_json:
             repository_type = repository.get("repositoryType", "")
@@ -125,7 +126,9 @@ class CancelLivemountPara:
                 remote_hosts = repository.get("remoteHost", [])
                 for remote_host in remote_hosts:
                     if remote_host.get("supportProtocol", "") == RemoteProtocol.PROTOCAL_NFS_CIFS:
-                        return remote_host.get("ip", "")
+                        remote_ip = remote_host.get("ip", "")
+                        remote_host_list.append(remote_ip)
+                return remote_host_list
         return ""
 
     def get_repo_info(self, repo_type):

@@ -312,8 +312,11 @@ class RestoreApi:
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
-        hardware_option.pop("cdroms")
-        create_conf.pop("compatibility_version")
+        cdroms = hardware_option.get("cdroms", None)
+        if cdroms is not None:
+            for cd in cdroms:
+                cd.pop("drive", None)
+        create_conf.pop("compatibility_version", None)
         return create_conf
 
     def gen_vm_create_param_new_location_instant(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict, scp_client:SCPAPIClient):
@@ -438,14 +441,21 @@ class RestoreApi:
 
             #attach nfs
             instant_path_tuple = split_directory(Restore_info.data_remote_path)
-            instant_host = Restore_info.data_remote_host
+            instant_hosts = Restore_info.data_remote_host
             storage_name = "nfs-" + Restore_info.data_remote_name
+            add_nfs_result = True
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
                 raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
-            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
-            if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+            for instant_host in instant_hosts:
+                add_nfs_result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+                if add_nfs_result is not True:
+                    log.warning(f"add nfs storage:{instant_host}:{instant_path_tuple[0]} failed, try another remote.")
+                else:
+                    log.info(f"add nfs storage:{instant_host}:{instant_path_tuple[0]} succeed.")
+                    break
+            if add_nfs_result is not True:
+                raise Exception(f"add nfs storage:{instant_hosts} path {instant_path_tuple[0]} failed.")
 
             try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)
