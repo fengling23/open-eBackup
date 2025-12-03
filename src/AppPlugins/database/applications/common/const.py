@@ -267,6 +267,16 @@ class ReportDBLabel:
     BACKUP_STORAGE_ABNORMAL = "virtual_plugin_cnware_storage_status_unnormal_label"
     # 存储池使用超过阈值
     BACKUP_STORAGE_EXCEED_LIMIT = "virtual_plugin_cnware_storage_usage_limit_label"
+    # 备份子任务{0}失败，快速恢复的虚拟机不支持备份
+    BACKUP_VM_IS_INSTANT = "virtual_plugin_hci_instant_vm_label"
+    # 备份子任务{0}失败，虚拟机当前状态不支持备份
+    BACKUP_VM_STATUS_NOTSUPPORT = "virtual_plugin_hci_vm_status_label"
+    # 备份子任务{0}失败，虚拟机磁盘不支持备份
+    BACKUP_VM_DISK_NOTSUPPORT = "virtual_plugin_hci_vm_disk_label"
+    # 备份子任务{0}失败，虚拟机存在内部快照不支持备份
+    BACKUP_VM_SNAPSHOT_NOTSUPPORT = "virtual_plugin_hci_vm_snapshot_label"
+    # 备份子任务{0}失败，虚拟机开启了turbo-mode不支持备份
+    BACKUP_VM_TURBO_NOTSUPPORT = "virtual_plugin_hci_vm_turbo_label"
     # 恢复邮箱时，存储空间不足导致失败
     RESTORE_MAILBOX_STORAGE_SPACE_FAILED = "plugin_restore_mailbox_storage_space_failed_label"
 

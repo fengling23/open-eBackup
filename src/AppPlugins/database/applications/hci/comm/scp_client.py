@@ -4,6 +4,7 @@ import time
 import subprocess
 import json
 import copy
+import math
 import datetime
 from requests import auth
 import hashlib
@@ -12,7 +13,7 @@ from urllib.parse import urlparse
 
 from common.common_models import QueryClusterResponse
 from hci.comm.utils import encrypt_with_modulus
-from hci.logger import log
+from hci.logger import log, vddk_log
 from hci.comm.struct import ScpAuthentication, SCP_RetryTimes, ScpHttpErro
 from hci.comm.ec_signer import Ec2Signer
 
@@ -643,6 +644,9 @@ class SCPAPIClient:
 
             while True:
                 status, ca_cert, remain_time = self.query_backup_resource(resource_id)
+                if not status and not ca_cert and not remain_time:
+                    log.error(f"backup resource query failed , when create backup resource")
+                    return None, None
                 if status == "running":
                     log.info(f"backup resource for vm {vm_id} created successfully.")
                     break
@@ -656,10 +660,10 @@ class SCPAPIClient:
         except requests.exceptions.HTTPError as e:
             error_details = response.text if response.content else "No details"
             log.error(f"HTTP error when create backup resource for vm {vm_id}: {e}. Response: {error_details}")
-            return None
+            return None, None
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to create backup resource for vm {vm_id}: {e}")
-            return None
+            return None, None
 
     def delete_backup_resource(self, resource_id):
         """
@@ -696,26 +700,33 @@ class SCPAPIClient:
         """
         vm_id = backup_resource.get("vm_id")
         snap_id = backup_resource.get("snap_id")
+        PATH = os.getenv("GENERALDB_LOG_PATH", "/opt/DataBackup/ProtectClient/ProtectClient-E/slog/GeneralDBPlugin/log")
+        vddk_log.info(f"start exec backup {vm_id} {snap_id} {disk_id}")
+        sanfor_log_file = f"{PATH}/sanfor_vddk.log"
         cmd_arg = ["--host", self._auth_info.endpoint, "--port", str(self._auth_info.port), "--host_type", "SCP",
                    "--vmid", vm_id, "--snapid", snap_id, '--diskid', disk_id, '--backupfile', copy_path, '--changeareafile', cbt_file,
                    "--auth_type", "AK/SK", "--access_key", self._auth_info.ak,"--secret_key", self._auth_info.sk]
-        cmd = ["sanfor_backup", "backup"] + cmd_arg
-        log.info(f"backup cmd: {cmd}")
+        cmd_base = ["sanfor_backup", "backup"] + cmd_arg 
+        cmd_str = " ".join(cmd_base)
+        full_cmd_str = f"{cmd_str} >> {sanfor_log_file} 2>&1"
+        log.info(f"backup cmd: {full_cmd_str}")
 
         try:
-            result = subprocess.run(cmd, capture_output=True)
+            result = subprocess.run(full_cmd_str, capture_output=True, shell=True)
             if result.returncode != 0:
                 log.error(f'sanfor_backup backup error: {result.returncode}!')
                 log.error('sanfor_backup stdout:',
                           result.stdout.decode('utf-8'))
                 log.error('sanfor_backup stderr:',
                           result.stderr.decode('utf-8'))
-                raise Exception("sanfor_backup backup failed!")
+                vddk_log.error(f"failed exec backup {vm_id} {snap_id} {disk_id}")
+                raise Exception(f"sanfor_backup backup vm {vm_id} snap {snap_id} disk {disk_id} failed,")
+            vddk_log.info(f"succeed exec backup {vm_id} {snap_id} {disk_id}")
             return True
         except Exception as ex:
             os.remove(copy_path)
             log.error(f"Backup execution failed for vm {vm_id}, disk {disk_id}: {ex}")
-            log.error(f"Backup command: {' '.join(cmd)}")
+            log.error(f"Backup command: {full_cmd_str}")
             log.error(f"Backup copy path: {copy_path}")
             log.error(f"Backup cbt file: {cbt_file}")
             log.error(f"Backup resource: {backup_resource}")
@@ -989,7 +1000,7 @@ class SCPAPIClient:
             log.error(f"failed to power off vm {vm_id}: {e}")
             return False
 
-    def get_max_free_storage_id(self, storage_tag_id):
+    def get_max_free_storage_id(self, storage_tag_id, az_id):
         """
         According to the storage tag ID, return the ID of the storage with the largest free space.
         """
@@ -1001,7 +1012,7 @@ class SCPAPIClient:
             if storage_infos is None:
                 return None
             for storage_info in storage_infos:
-                if storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"]:
+                if az_id == storage_info["az_id"] and storage_info["storage_tag_id"] == storage_tag_id and storage_info["status"] in ["normal", "ok"] and storage_info["type"] not in ["nfs", "cifs", "samba_share"]:
                     cur_size = storage_info["total_mb"] - storage_info["used_mb"]
                     if cur_size >= max_size:
                         max_size = cur_size
@@ -1377,16 +1388,27 @@ class SCPAPIClient:
             log.error(f"query cluster id API request failed: {e}")
             return None
 
-    def get_vm_id(self, vm_name):
+    def get_vm_id(self, vm_name, vm_az):
         """
         Lists all servers from the Janus API.
         """
-        vm_list, total = self.list_all_vms()
         try:
-            for vm_info in vm_list:
-                name = vm_info.get("name", None)
-                if name == vm_name:
-                    return vm_info.get("id", None)
+            cur = 0
+            start_page_no = 0
+            page_size = 200
+            vm_list, total = self.list_all_vms(start_page_no, page_size)
+            page_total = math.ceil(total / page_size)
+            log.info(f"page_total  {page_total}, total vm {total}")
+
+            while cur < page_total:
+                for vm_info in vm_list:
+                    name = vm_info.get("name", None)
+                    az_id = vm_info.get("az_id", None)
+                    if name == vm_name and vm_az == az_id:
+                        return vm_info.get("id", None)
+                cur += 1
+                vm_list, total = self.list_all_vms(cur, page_size)
+            log.info(f" vm {vm_name} in az {vm_az} not found")
             return None
         except Exception as e:
             log.error(f"get vm id request failed: {e}")
@@ -1499,4 +1521,4 @@ class SCPAPIClient:
             return True
         except Exception as e:
             log.error(f"failed to get vm {vm_id} disk support condition ")
-            return None
+            return False

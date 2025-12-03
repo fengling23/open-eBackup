@@ -234,11 +234,12 @@ class BackupApi:
             log.info(f"failed parse file {str(e)}")
             return {}
 
-    def update_backup_progress(task_status, task_datasize, task_errcode, progress_path):
+    def update_backup_progress(task_status, task_datasize, task_errcode, progress_path, err_label=None):
         progress_dict = {}
         progress_dict["status"] = task_status
         progress_dict["data_size"] = task_datasize / 1024
         progress_dict["error_code"] = task_errcode
+        progress_dict["error_label"] = err_label
         exec_overwrite_file(os.path.join(progress_path, "BackupProgress"), progress_dict)
 
     def turbo_mode_status(scp_client:SCPAPIClient, vm_id, snap_id):
@@ -302,10 +303,18 @@ class BackupApi:
         
         if status == SubJobStatusEnum.FAILED.value:
             error_code = progress_info.get("error_code", BackupErrCode.BACKUP_FAILED)
-            log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED, logInfoParam=[sub_job_id],
+            log_summary = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_FAILED, logInfoParam=[sub_job_id],
                                    logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+            log_summary_list = [log_summary]
+            log_detail_list = []
+            error_label = progress_info.get("error_label", None)
+            if error_label is not None:
+                log_detail = LogDetail(logInfo=error_label, logInfoParam=[sub_job_id],
+                            logLevel=DBLogLevel.ERROR.value, logDetail=error_code)
+                log_detail_list.append(log_detail)
+            log_total = log_detail_list + log_summary_list
             output = SubJobDetails(taskId=job_id, subTaskId=sub_job_id, taskStatus=status,
-                                   progress=progress, logDetail=[log_detail])
+                                   progress=progress, logDetail=log_total)
         elif not os.path.exists(progress_record):
             pathlib.Path(progress_record).touch()
             log_detail = LogDetail(logInfo=ReportDBLabel.BACKUP_SUB_START_COPY, logInfoParam=[sub_job_id],
@@ -327,6 +336,7 @@ class BackupApi:
         copy_info = {}
         backup_size = 0
         change_id = 0
+        err_label = None
         BackupApi.update_backup_progress(SubJobStatusEnum.RUNNING.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
         try:
             vm_id = backup_info.get_backup_vmid()
@@ -338,10 +348,12 @@ class BackupApi:
             abandon_list = ["lost", "clone", "backup", "recovery", "run_backup", "deleting", "snapshotting", "creating", 
                             "migrate", "deriving","tpl_updating", "tpl_moving", "tpl_syncing", "paused_io_error", "overdue"]
             if vm_status is None or vm_status in abandon_list:
+                err_label = ReportDBLabel.BACKUP_VM_STATUS_NOTSUPPORT
                 raise Exception(f"vm:{vm_id} status {vm_status}, not support backup.")
 
             result = scp_client.get_instant_vm(vm_id)
             if result == "1":
+                err_label = ReportDBLabel.BACKUP_VM_IS_INSTANT
                 raise Exception(f"vm:{vm_id} is instant vm, not support backup.")
 
             encrypt_status = scp_client.get_vm_encrypted(vm_id)
@@ -356,10 +368,12 @@ class BackupApi:
                 for disk_id in disk_list:
                     disk_type = scp_client.get_disk_type(vm_id, disk_id)
                     if disk_type not in disk_support_list:
-                        raise Exception(f"vm:{vm_id} disk {disk_id} not support backup, stop backup.")
+                        err_label = ReportDBLabel.BACKUP_VM_DISK_NOTSUPPORT
+                        raise Exception(f"vm:{vm_id} disk {disk_id} type {disk_type} not support backup, stop backup.")
             else:
                 disk_support = scp_client.disk_support_backup(vm_id, disk_support_list)
                 if disk_support is False:
+                    err_label = ReportDBLabel.BACKUP_VM_DISK_NOTSUPPORT
                     raise Exception(f"vm:{vm_id} have disk not support backup, stop backup.")
 
             backup_decr = "None"
@@ -405,6 +419,7 @@ class BackupApi:
             log.info(f"cbt enable successfully for vm {vm_id}, cbt last status: {cbt_status} cbt reset {is_reset}.")
 
             if BackupApi.have_internal_qcow2(scp_client, vm_id) is True:
+                err_label = ReportDBLabel.BACKUP_VM_SNAPSHOT_NOTSUPPORT
                 raise Exception(f"the vm: {vm_id} not support backup, because of have inter qcow2 snapshot, please remove all snapshot.")
 
             if change_id == 0:
@@ -420,6 +435,7 @@ class BackupApi:
             # create snapshot
             with SnapshotContext(scp_client, vm_id) as snap_id:
                 if BackupApi.turbo_mode_status(scp_client, vm_id, snap_id) is True:
+                    err_label = ReportDBLabel.BACKUP_VM_TURBO_NOTSUPPORT
                     raise Exception(f"the vm: {vm_id} not support backup, because of enable turbo(spdk) mode.")
                 with BackupResourceContext(scp_client, vm_id, "BACKUP") as ca_cert:
 
@@ -533,7 +549,7 @@ class BackupApi:
             return ExecuteResultEnum.SUCCESS
         except Exception as ex:
             log.exception(f"Error details: {ex}")
-            BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path)
+            BackupApi.update_backup_progress(SubJobStatusEnum.FAILED.value, backup_size, BackupErrCode.BACKUP_SUCCESS, backup_info.cache_path, err_label)
             return ExecuteResultEnum.INTERNAL_ERROR
 
     @exter_attack

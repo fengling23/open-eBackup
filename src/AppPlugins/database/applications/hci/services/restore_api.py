@@ -101,7 +101,7 @@ class RestoreApi:
             target_datatag_id = Restore_info.get_target_storagetag_id()
             if target_datatag_id is None:
                 return None
-            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id)
+            location_info['datastore_id'] = scp_client.get_max_free_storage_id(target_datatag_id, Restore_info.get_target_az_id())
         return location_info
 
     @exter_attack
@@ -246,6 +246,38 @@ class RestoreApi:
                     break
         return create_conf
 
+    def gen_vm_create_param_original_location_instant(copy_info: str, new_vm_name: str, new_net_adapts: list, scp_client:SCPAPIClient):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        create_conf = copy.deepcopy(copy_info_content["vm_conf"])
+        create_conf["name"] = new_vm_name
+        trim_object(create_conf)
+        create_conf['az_id'] = scp_client.get_storage_az(create_conf["datastore_id"])
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
+        hardware_option = create_conf.get('hardware_option', {})
+        disks = hardware_option.get('disks', [])
+        for disk in disks:
+            disk['format_type'] = 'OFF'
+            disk.pop('disk_type', None)
+            log.info(f"config disk {disk} completed")
+
+        net_adapts = hardware_option.get('network_adapters', [])
+        for net_adapt in net_adapts:
+            for new_adapt in new_net_adapts:
+                if net_adapt["vif_id"] == new_adapt["vif_id"]:
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
+                    net_adapt["device_id"] = new_adapt["device_id"]
+                    net_adapt["connected"] = new_adapt["connected"]
+                    net_adapt.pop('mac_address', None)
+                    break
+        return create_conf
+
     def gen_vm_create_param_new_location(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict, scp_client:SCPAPIClient):
         copy_info_content = RestoreApi.get_file_json_info(copy_info)
         create_conf = copy.deepcopy(copy_info_content["vm_conf"])
@@ -280,6 +312,50 @@ class RestoreApi:
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
+        cdroms = hardware_option.get("cdroms", None)
+        if cdroms is not None:
+            for cd in cdroms:
+                cd.pop("drive", None)
+        create_conf.pop("compatibility_version", None)
+        return create_conf
+
+    def gen_vm_create_param_new_location_instant(copy_info: str, new_vm_name: str, new_net_adapts: list, location_info: dict, scp_client:SCPAPIClient):
+        copy_info_content = RestoreApi.get_file_json_info(copy_info)
+        create_conf = copy.deepcopy(copy_info_content["vm_conf"])
+        create_conf["name"] = new_vm_name
+        trim_object(create_conf)
+        create_conf['az_id'] = location_info["az_id"]
+        if "group_id" in create_conf:
+            grp_id = create_conf["group_id"]
+            grp_name = scp_client.get_group_name(grp_id, create_conf['az_id'])
+            if not grp_name:
+                create_conf.pop("group_id", None)
+
+        if location_info["host_id"] is not None:
+            create_conf['host_id'] = location_info["host_id"]
+        create_conf['datastore_id'] = location_info["datastore_id"]
+        hardware_option = create_conf.get('hardware_option', {})
+        disks = hardware_option.get('disks', [])
+        for disk in disks:
+            disk['format_type'] = 'OFF'
+            disk.pop('disk_type', None)
+            log.info(f"config disk {disk} completed")
+
+        net_adapts = hardware_option.get('network_adapters', [])
+        log.info(f"config new net-adapter {new_net_adapts} ")
+        for net_adapt in net_adapts:
+            for new_adapt in new_net_adapts:
+                if net_adapt["vif_id"] == new_adapt["vif_id"]:
+                    if "port_id" in new_adapt:
+                        net_adapt["port_id"] = new_adapt["port_id"]
+                    else:
+                        net_adapt.pop("port_id", None)
+                    net_adapt["device_id"] = new_adapt["device_id"]
+                    net_adapt["connected"] = new_adapt["connected"]
+                    net_adapt.pop('mac_address', None)
+                    break
+        hardware_option.pop("cdroms")
+        create_conf.pop("compatibility_version")
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
@@ -348,10 +424,10 @@ class RestoreApi:
 
             create_param = {}
             if Restore_info.is_recover_original_location() is True:
-                create_param = RestoreApi.gen_vm_create_param_original_location(copy_info, new_vm_name, net_adapts_config, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_original_location_instant(copy_info, new_vm_name, net_adapts_config, scp_client)
             else:
                 new_location = RestoreApi.gen_new_location(Restore_info, scp_client)
-                create_param = RestoreApi.gen_vm_create_param_new_location(copy_info, new_vm_name, net_adapts_config, new_location, scp_client)
+                create_param = RestoreApi.gen_vm_create_param_new_location_instant(copy_info, new_vm_name, net_adapts_config, new_location, scp_client)
             log.info(f"recover with vm config : {create_param}.")
 
             az_id = create_param.get("az_id", None)
@@ -365,14 +441,21 @@ class RestoreApi:
 
             #attach nfs
             instant_path_tuple = split_directory(Restore_info.data_remote_path)
-            instant_host = Restore_info.data_remote_host
+            instant_hosts = Restore_info.data_remote_host
             storage_name = "nfs-" + Restore_info.data_remote_name
+            add_nfs_result = True
             cluster_id = scp_client.get_cluster_id(az_id)
             if not cluster_id:
                 raise Exception(f"get az {az_id} cluster id failed, restore instant failed.")
-            result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
-            if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{instant_path_tuple} failed, restore instant failed.")
+            for instant_host in instant_hosts:
+                add_nfs_result = scp_client.add_nfs_storage(storage_name, instant_host, instant_path_tuple[0], cluster_id)
+                if add_nfs_result is not True:
+                    log.warning(f"add nfs storage:{instant_host}:{instant_path_tuple[0]} failed, try another remote.")
+                else:
+                    log.info(f"add nfs storage:{instant_host}:{instant_path_tuple[0]} succeed.")
+                    break
+            if add_nfs_result is not True:
+                raise Exception(f"add nfs storage:{instant_hosts} path {instant_path_tuple[0]} failed.")
 
             try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)

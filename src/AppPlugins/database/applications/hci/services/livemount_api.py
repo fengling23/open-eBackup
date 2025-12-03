@@ -94,6 +94,7 @@ class LivemountApi:
         location_info['az_id'] = Livemount_info.get_livemount_az_id()
         location_info['host_id'] = Livemount_info.get_livemount_host_id()
         location_info['datastore_id'] = scp_client.get_max_free_storage_with_az(Livemount_info.get_livemount_az_id())
+        log.info(f"new location: {location_info['az_id']}, {location_info['host_id']}, {location_info['datastore_id']}")
         return location_info
 
     @exter_attack
@@ -273,6 +274,11 @@ class LivemountApi:
                     net_adapt["connected"] = new_adapt["connected"]
                     net_adapt.pop('mac_address', None)
                     break
+        cdroms = hardware_option.get("cdroms", None)
+        if cdroms is not None:
+            for cd in cdroms:
+                cd.pop("drive", None)
+        create_conf.pop("compatibility_version", None)
         return create_conf
 
     def get_disk_size_from_copy(copy_info: str, disk_id):
@@ -348,14 +354,22 @@ class LivemountApi:
             log.info((f"create new vm {new_vm_name} succeed, vm id: {new_vm_id}."))
 
             #attach nfs
-            instant_host = Livemount_info.data_remote_host
+            instant_hosts = Livemount_info.data_remote_host
             storage_name = Livemount_info.get_nfs_name()
             cluster_id = scp_client.get_cluster_id(az_id)
+            add_nfs_result = True
             if not cluster_id:
                 raise Exception(f"get az {az_id} cluster id failed, livemount failed.")
-            result = scp_client.add_nfs_storage(storage_name, instant_host, Livemount_info.data_remote_path, cluster_id)
-            if result is not True:
-                raise Exception(f"add nfs storage:{instant_host}:{Livemount_info.data_remote_path} failed, livemount failed.")
+            log.info(f"start to mounting nfs storage:{instant_hosts}:{Livemount_info.data_remote_path}.")
+            for instant_host in instant_hosts:
+                add_nfs_result = scp_client.add_nfs_storage(storage_name, instant_host, Livemount_info.data_remote_path, cluster_id)
+                if add_nfs_result is not True:
+                    log.warning(f"add nfs storage:{instant_host}:{Livemount_info.data_remote_path} failed, try another.")
+                else:
+                    log.info(f"add nfs storage:{instant_host}:{Livemount_info.data_remote_path} succeed.")
+                    break
+            if add_nfs_result is not True:
+                raise Exception(f"add nfs storages:{instant_hosts}:{Livemount_info.data_remote_path} failed.")
 
             try_times = 0
             storage_id = scp_client.get_storage_id(storage_name)
@@ -429,7 +443,10 @@ class LivemountApi:
             LivemountApi.update_livemount_progress(SubJobStatusEnum.RUNNING.value, 0, LivemountErrCode.LIVEMOUNT_SUCCESS, livemount_info.cache_path)
             #shutdown vm
             vm_name = livemount_info.get_livemount_vm_name()
-            vm_id = scp_client.get_vm_id(vm_name)
+            az_id = livemount_info.get_livemount_az_id()
+            if not az_id:
+                raise Exception(f"az {az_id} is error, check param.")
+            vm_id = scp_client.get_vm_id(vm_name, az_id)
             if vm_id == None:
                 log.info(f"vm {vm_name} not found, no need delete vm")
             else:
