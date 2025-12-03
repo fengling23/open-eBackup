@@ -12,10 +12,11 @@
 */
 package openbackup.openstack.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
-import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.common.collect.ImmutableList;
 
 import openbackup.access.framework.resource.service.ProtectedResourceMonitorService;
 import openbackup.data.access.framework.copy.index.provider.AbstractVmFileLevelRestoreProvider;
@@ -27,7 +28,6 @@ import openbackup.data.protection.access.provider.sdk.restore.RestoreProvider;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreRequest;
 import openbackup.openstack.protection.access.dto.CopyVolInfo;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
@@ -47,17 +47,20 @@ public class OpenstackFlrProvider extends AbstractVmFileLevelRestoreProvider imp
     /**
      * 构造注入
      *
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyRestApi
      * @param resourceService resourceService
      * @param protectedResourceMonitorService protectedResourceMonitorService
      * @param flrService flrService
      * @param resourceSetApi resourceSetApi
      */
-    public OpenstackFlrProvider(CopyRestApi copyRestApi, ResourceService resourceService,
-                                ProtectedResourceMonitorService protectedResourceMonitorService,
-                                IvmFileLevelRestoreService flrService,
-                                ResourceSetApi resourceSetApi) {
-        super(copyRestApi, resourceService, protectedResourceMonitorService, flrService, resourceSetApi);
+    public OpenstackFlrProvider(
+            CopyEntityService copyEntityService,
+            ResourceService resourceService,
+            ProtectedResourceMonitorService protectedResourceMonitorService,
+            IvmFileLevelRestoreService flrService,
+            ResourceSetApi resourceSetApi
+    ) {
+        super(copyEntityService, resourceService, protectedResourceMonitorService, flrService, resourceSetApi);
     }
 
     @Override

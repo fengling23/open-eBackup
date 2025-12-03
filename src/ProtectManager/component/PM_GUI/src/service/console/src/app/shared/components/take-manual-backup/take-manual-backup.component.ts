@@ -55,9 +55,11 @@ import {
   now,
   reject,
   some,
-  uniq
+  uniq,
+  map,
+  filter
 } from 'lodash';
-import { Observable, Observer } from 'rxjs';
+import { combineLatest, Observable, Observer } from 'rxjs';
 
 @Component({
   selector: 'aui-take-manual-backup',
@@ -972,6 +974,7 @@ export class TakeManualBackupComponent implements OnInit {
       : this.isBatched
       ? this.i18n.get('protection_copy_name_prefix_label')
       : this.i18n.get('protection_copy_name_label');
+    this.getDisabledDbTwoAction();
     this.getDisabledDiffAction();
     this.getDisabledIncrementalAction();
     this.getDisableLogAction();
@@ -1309,6 +1312,65 @@ export class TakeManualBackupComponent implements OnInit {
       return this.tipMap[e.id];
     }
   }
+
+  // 检查SLA里是否包含对应的策略
+  checkHasSlaAction(policyList, action): boolean {
+    return !isEmpty(find(policyList, item => item.action === action));
+  }
+
+  slaObservable(slaParams): Observable<any> {
+    return new Observable((observer: Observer<any>) => {
+      this.slaApiService.querySLAUsingGET(slaParams).subscribe({
+        next: res => {
+          observer.next(res);
+          observer.complete();
+        },
+        error: () => {
+          observer.next({});
+          observer.complete();
+        }
+      });
+    });
+  }
+
+  // DB2查询SLA
+  getDisabledDbTwoAction() {
+    if (
+      !includes(
+        [
+          DataMap.Resource_Type.dbTwoDatabase.value,
+          DataMap.Resource_Type.dbTwoTableSet.value
+        ],
+        this.params.resource_type
+      )
+    ) {
+      return;
+    }
+    let slaIds = isArray(this.params)
+      ? map(this.params, 'protectedObject.slaId')
+      : [this.params.protectedObject?.slaId];
+    // 去重
+    slaIds = uniq(slaIds);
+    // 去空
+    slaIds = filter(slaIds, sla => !isEmpty(sla));
+    combineLatest(
+      map(slaIds, sla => {
+        return this.slaObservable({ slaId: sla, akDoException: false });
+      })
+    ).subscribe(res => {
+      this.disableDiffAction = some(
+        res,
+        item =>
+          !this.checkHasSlaAction(item.policy_list, PolicyAction.DIFFERENCE)
+      );
+      this.disableIncrementAction = some(
+        res,
+        item =>
+          !this.checkHasSlaAction(item.policy_list, PolicyAction.INCREMENT)
+      );
+    });
+  }
+
   getDisableActionByActionId(id) {
     // 检查 id 是否存在于 Map 中
     if (!this.actionDisabledMap.has(id)) {

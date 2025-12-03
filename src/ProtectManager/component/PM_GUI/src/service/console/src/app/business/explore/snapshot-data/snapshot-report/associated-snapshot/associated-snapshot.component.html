@@ -37,11 +37,16 @@
         </lv-form-item>
     </lv-form-column>
 </lv-form>
-<h3 class="aui-gutter-column-md">
-    {{'explore_suspicious_file_list_label' | i18n}}
-    <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_infected_file_label' | i18n:[1000]}}" lvTooltipPosition="rightTop"
-         lvColorState='true'></i>
-</h3>
+<lv-group class="aui-gutter-column-md list-group" lvGutter='2px'>
+    <lv-group>
+        <h3>{{'explore_suspicious_file_list_label' | i18n}}</h3>
+        <i lv-icon="aui-icon-help" lv-tooltip="{{'explore_max_infected_file_label' | i18n:[1000]}}"
+            lvTooltipPosition="rightTop" lvColorState='true'></i>
+    </lv-group>
+    <button lv-button [disabled]="!selectionData.length" (click)="addWhiteList()">
+        {{'explore_add_to_white_label' | i18n}}
+    </button>
+</lv-group>
 <lv-pro-table #dataTable [config]="tableConfig" [data]="tableData"></lv-pro-table>
 
 <ng-template #fileAttrTpl let-item>

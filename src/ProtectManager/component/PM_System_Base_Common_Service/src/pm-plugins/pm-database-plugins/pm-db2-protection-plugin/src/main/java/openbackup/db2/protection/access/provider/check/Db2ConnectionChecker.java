@@ -164,6 +164,7 @@ public class Db2ConnectionChecker extends UnifiedResourceConnectionChecker {
             ProtectedEnvironment subEnv = environmentService.getEnvironmentById(
                 subInstance.getExtendInfoByKey(DatabaseConstants.HOST_ID));
             try {
+                // 必须调用Agent本省才可以获取到是否为主节点，所消耗时间为必要时间
                 Optional<NodeInfo> masterNode = db2InstanceService.queryMasterNode(subInstance, subEnv);
                 if (masterNode.isPresent()) {
                     result.put(entry.getKey(), entry.getValue());

@@ -12,14 +12,12 @@
 */
 package openbackup.access.framework.resource.persistence.dao;
 
+import com.huawei.oceanprotect.system.base.label.service.LabelService;
+
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
-import openbackup.access.framework.resource.persistence.dao.ProtectedEnvironmentExtendInfoMapper;
-import openbackup.access.framework.resource.persistence.dao.ProtectedResourceExtendInfoMapper;
-import openbackup.access.framework.resource.persistence.dao.ProtectedResourceMapper;
-import openbackup.access.framework.resource.persistence.dao.ProtectedResourceRepositoryImpl;
 import openbackup.access.framework.resource.persistence.model.ProtectedEnvironmentExtendInfoPo;
 import openbackup.access.framework.resource.persistence.model.ProtectedEnvironmentPo;
 import openbackup.access.framework.resource.persistence.model.ProtectedResourceExtendInfoPo;
@@ -53,6 +51,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.powermock.modules.junit4.PowerMockRunnerDelegate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -71,11 +70,12 @@ import javax.annotation.Resource;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockRunnerDelegate(SpringRunner.class)
+@SpringBootConfiguration
 @MapperScan(basePackages = {"openbackup.access.framework.resource.persistence.dao","openbackup.data.access.framework.core.dao"})
 @SpringBootTest(classes = {
     DataSourceAutoConfiguration.class, MybatisPlusAutoConfiguration.class, SqlInitializationAutoConfiguration.class,
         ProtectedResourceRepositoryImpl.class,
-    PageQueryService.class, DeployTypeService.class,
+    PageQueryService.class, DeployTypeService.class
 })
 @MockBean( {SessionService.class, ConfigMapService.class})
 public class ProtectedResourceRepositoryTest {
@@ -93,6 +93,9 @@ public class ProtectedResourceRepositoryTest {
 
     @Mock
     private DeployTypeService deployTypeService;
+
+    @MockBean
+    private LabelService labelService;
 
     @Resource
     private ProtectedEnvironmentExtendInfoMapper protectedEnvironmentExtendInfoMapper;
@@ -334,7 +337,33 @@ public class ProtectedResourceRepositoryTest {
         Assert.assertNull(protectedResourceExtendInfoPo2);
     }
 
-
+    /**
+     * 用例名称：插入frameworkVersion扩展字段成功
+     * 前置条件：数据库中存在相应的资源
+     * 检查点：插入扩展属性成功，数据库中存在
+     */
+    @Test
+    public void test_update_agent_framework_version_succuss_when_record_exist() {
+        ProtectedResourceExtendInfoPo resourceExtendInfoPo = new ProtectedResourceExtendInfoPo();
+        ProtectedResourcePo resourcePo = new ProtectedResourcePo();
+        resourcePo.setUuid("0d72bf9e-05e9-48f4-833b-411c74694047");
+        resourcePo.setUserId("userId");
+        resourcePo.setCreatedTime(new Timestamp(System.currentTimeMillis()));
+        protectedResourceMapper.insert(resourcePo);
+        String key = Constants.MANUAL_UNINSTALLATION;
+        String value = "1";
+        resourceExtendInfoPo.setResourceId("0d72bf9e-05e9-48f4-833b-411c74694047");
+        resourceExtendInfoPo.setUuid("0d72bf9e-05e9-48f4-833b-411c74694047");
+        resourceExtendInfoPo.setKey(key);
+        resourceExtendInfoPo.setValue(value);
+        resourceExtendInfoMapper.insert(resourceExtendInfoPo);
+        protectedResourceRepository.saveOrUpdateExtendInfo(
+            "0d72bf9e-05e9-48f4-833b-411c74694047", "v2", Constants.FRAMEWORK_VERSION);
+        QueryWrapper<ProtectedResourceExtendInfoPo> wrapper = new QueryWrapper<>();
+        wrapper.eq("resource_id", "0d72bf9e-05e9-48f4-833b-411c74694047")
+            .eq("key", Constants.FRAMEWORK_VERSION);
+        Assert.assertTrue(resourceExtendInfoMapper.exists(wrapper));
+    }
     @Test
     public void test_query_extendInfo_list_by_resource_id_and_key() {
         ProtectedResourceExtendInfoPo resourceExtendInfoPo = new ProtectedResourceExtendInfoPo();

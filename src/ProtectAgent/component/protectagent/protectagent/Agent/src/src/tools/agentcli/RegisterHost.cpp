@@ -16,6 +16,7 @@
 #include <fstream>
 #include <map>
 #include <vector>
+#include <algorithm>
 #include "common/Log.h"
 #include "common/Utils.h"
 #include "common/ConfigXmlParse.h"
@@ -29,6 +30,9 @@
 #include "message/tcp/CSocket.h"
 #include "message/curlclient/RestClientCommon.h"
 #include "host/ConnectivityManager.h"
+#ifdef LINUX
+#include "host/If.h"
+#endif
 
 namespace {
 const mp_string REGISTER_HOST("RegisterHost");
@@ -40,6 +44,7 @@ const mp_string PARAM_KEY_HOSTID = "host_id";
 const mp_string PARAM_KEY_HOSTNAME = "name";
 const mp_string PARAM_KEY_ENVTYPE = "env_type";
 const mp_string PARAM_KEY_HOSTIP = "ip";
+const mp_string PARAM_KEY_HOSTMAC_ADDRESS = "mac_address";
 const mp_string PARAM_KEY_HOSTPORT = "port";
 const mp_string PARAM_KEY_REGISTER_TYPE = "register_type";
 const mp_string PARAM_KEY_HOSTLINKSTATUS = "link_status";
@@ -104,6 +109,7 @@ const mp_string PARAM_KEY_PUSH_REGISTER_FLAG = "pushRegister";
 const mp_string PARAM_KEY_HOST_IS_SHARED = "isShared";
 const mp_string PARAM_KEY_REGISTERTYPE = "registerType";
 // backup role
+const mp_int32 BACKUP_ROLE_VMVARE = 2;
 const mp_int32 BACKUP_ROLE_GENERAL_PLUGIN = 4;
 const mp_int32 BACKUP_ROLE_SANCLIENT_PLUGIN = 5;
 // register response param key
@@ -138,6 +144,19 @@ mp_int32 RegisterHost::m_registerFlag = INITIAL_REGISTER_FLAG;  // 注册标志
 mp_int32 RegisterHost::m_registerType = INSTALL_FLAG;
 mp_int32 RegisterHost::m_proxyRole = -1;
 mp_int32 RegisterHost::m_errCode = 200;
+
+mp_void SetHostCommonInfo(Json::Value& hostMsg, const host_info_t& hostInfo)
+{
+    hostMsg[PARAM_KEY_HOSTID] = hostInfo.sn;
+    hostMsg[PARAM_KEY_HOSTNAME] = hostInfo.hostName;
+    hostMsg[PARAM_KEY_ENVTYPE] = "0";
+    hostMsg[PARAM_KEY_HOSTIP] = hostInfo.endPoint;
+    hostMsg[PARAM_KEY_HOSTPORT] = std::to_string(hostInfo.port);
+    hostMsg[PARAM_KEY_HOSTLINKSTATUS] = "1";
+    hostMsg[PARAM_KEY_HOSTOSTYPE] = hostInfo.strOS;
+    hostMsg[PARAM_KEY_HOSTOSVER] = hostInfo.osVersion;
+    hostMsg[PARAM_KEY_HOSTPROXYTYPE] = hostInfo.subType;
+}
 
 mp_int32 RegisterHost::Handle(const mp_string& actionType, const mp_string& actionType2, const mp_string& actionType3)
 {
@@ -615,17 +634,19 @@ mp_int32 RegisterHost::GetHostInfo(Json::Value& hostMsg)
         return iRet;
     }
 
-    hostMsg[PARAM_KEY_HOSTID] = hostInfo.sn;
-    hostMsg[PARAM_KEY_HOSTNAME] = hostInfo.hostName;
-    hostMsg[PARAM_KEY_ENVTYPE] = "0";
-    hostMsg[PARAM_KEY_HOSTIP] = hostInfo.endPoint;
-    hostMsg[PARAM_KEY_HOSTPORT] = std::to_string(hostInfo.port);
-    hostMsg[PARAM_KEY_HOSTLINKSTATUS] = "1";
-    hostMsg[PARAM_KEY_HOSTOSTYPE] = hostInfo.strOS;
-    hostMsg[PARAM_KEY_HOSTOSVER] = hostInfo.osVersion;
-    hostMsg[PARAM_KEY_HOSTPROXYTYPE] = hostInfo.subType;
+    SetHostCommonInfo(hostMsg, hostInfo);
     hostMsg[PARAM_KEY_HOST_SRC_DEDUPTION] = IsInstallDataTurbo() ? true : false;
     (mp_void) GetOtherHostInfo(hostMsg);
+
+#ifdef LINUX
+    if (m_proxyRole == BACKUP_ROLE_VMVARE) {
+        iRet = SetHostMacInfo(hostMsg, hostInfo.endPoint);  // vmware需要mac信息
+        if (iRet != MP_SUCCESS) {
+            COMMLOG(OS_LOG_ERROR, "SetHostMacInfo failed, the ret code is %d", iRet);
+            return iRet;
+        }
+    }
+#endif
 
     mp_string esn = "";
     iRet = CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_INNER_ESN, esn);
@@ -640,6 +661,32 @@ mp_int32 RegisterHost::GetHostInfo(Json::Value& hostMsg)
         hostMsg[PARAM_KEY_REGISTER_TYPE].toStyledString().c_str());
     return MP_SUCCESS;
 }
+
+#ifdef LINUX
+mp_int32 RegisterHost::SetHostMacInfo(Json::Value& hostMsg, const mp_string& strIp)
+{
+    std::vector<if_info_t> adapterInfos;
+    mp_int32 iRet = CIf::GetAllIfInfo(adapterInfos);
+    if (iRet != MP_SUCCESS) {
+        COMMLOG(OS_LOG_ERROR, "Get all if info failed, iRet %d.", iRet);
+        return ERROR_HOST_GETINFO_FAILED;
+    }
+    COMMLOG(OS_LOG_INFO, "Begin to search the mac address of the ip(%s)", strIp.c_str());
+    for (const auto &adapterInfo : adapterInfos) {
+        COMMLOG(OS_LOG_DEBUG, "Adapter name is %s, Adapter ip is %s, Adapter mac is %s.",
+            adapterInfo.strName.c_str(), adapterInfo.strIp.c_str(), adapterInfo.strMac.c_str());
+        if (adapterInfo.strIp == strIp) {
+            mp_string macAddress = adapterInfo.strMac;
+            std::replace(macAddress.begin(), macAddress.end(), '-', ':');
+            COMMLOG(OS_LOG_INFO, "The ip(%s) mac address is %s", strIp.c_str(), macAddress.c_str());
+            hostMsg[PARAM_KEY_HOSTMAC_ADDRESS] = macAddress;
+            return MP_SUCCESS;
+        }
+    }
+    COMMLOG(OS_LOG_ERROR, "Can not find the mac address of the ip(%s)", strIp.c_str());
+    return ERROR_HOST_GETINFO_FAILED;
+}
+#endif
 
 mp_void SetHostInfo(Json::Value& hostMsg, const host_info_t& hostInfo, const mp_int32& proxyRole)
 {

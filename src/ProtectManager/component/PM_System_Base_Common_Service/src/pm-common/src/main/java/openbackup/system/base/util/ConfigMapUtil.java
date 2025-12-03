@@ -72,7 +72,6 @@ public class ConfigMapUtil {
      * @return value
      */
     public static String getValueInConfigMap(String configMapKey, String key) {
-        log.info("Acquiring Key {} from map {}.", key, configMapKey);
         String path = CONFIG_MAP.getOrDefault(configMapKey, Strings.EMPTY);
         String fullPath = path + "/" + key;
         File file = new File(fullPath);

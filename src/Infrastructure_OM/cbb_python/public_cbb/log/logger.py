@@ -21,7 +21,7 @@ from logging.handlers import RotatingFileHandler
 
 # no use public_cbb.config to avoid cyclic importing
 LOG_LEVEL_PATH = "/opt/common-conf/loglevel"
-MAX_LOG_FILE_NUM = 10  # 转储数量修改 10 个
+MAX_LOG_FILE_NUM = 80  # 转储数量修改为 80 个
 MAX_LOG_BYTES = 52428800  # 50MB, 50 * 1024 * 1024
 
 

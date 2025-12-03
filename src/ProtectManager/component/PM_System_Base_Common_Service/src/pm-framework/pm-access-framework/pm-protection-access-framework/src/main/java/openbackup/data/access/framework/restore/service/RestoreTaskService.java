@@ -12,6 +12,7 @@
 */
 package openbackup.data.access.framework.restore.service;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
 import com.huawei.oceanprotect.job.constants.JobPayloadKeys;
 import com.huawei.oceanprotect.job.dto.JobProgressRange;
@@ -74,6 +75,8 @@ public class RestoreTaskService {
 
     private final JobService jobService;
 
+    private final CopyEntityService copyEntityService;
+
     private final DmeUnifiedRestApi dmeUnifiedRestApi;
 
     private final ResourceLockService resourceLockService;
@@ -94,14 +97,18 @@ public class RestoreTaskService {
      * 恢复任务服务构造函数
      *
      * @param copyRestApi 副本Rest服务
+     * @param copyEntityService 副本操作服务
      * @param jobService 任务服务
      * @param dmeUnifiedRestApi dme统一框架Rest Api
      * @param resourceLockService 资源锁服务
      */
-    public RestoreTaskService(CopyRestApi copyRestApi, JobService jobService, DmeUnifiedRestApi dmeUnifiedRestApi,
-        ResourceLockService resourceLockService) {
+    public RestoreTaskService(
+            CopyRestApi copyRestApi, CopyEntityService copyEntityService, JobService jobService,
+            DmeUnifiedRestApi dmeUnifiedRestApi, ResourceLockService resourceLockService
+    ) {
         this.copyRestApi = copyRestApi;
         this.jobService = jobService;
+        this.copyEntityService = copyEntityService;
         this.dmeUnifiedRestApi = dmeUnifiedRestApi;
         this.resourceLockService = resourceLockService;
     }
@@ -228,7 +235,7 @@ public class RestoreTaskService {
      * @return 副本对象 {@code Copy}
      */
     Copy queryCopyDetail(String copyId) {
-        return copyRestApi.queryCopyByID(copyId);
+        return copyEntityService.queryCopyByID(copyId);
     }
 
     /**

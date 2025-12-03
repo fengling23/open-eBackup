@@ -20,12 +20,14 @@ import uuid
 from threading import Thread
 
 from adds.comm.const import LogLevel
-from common.common import execute_cmd
+from common.common import execute_cmd, check_command_injection_exclude_quote
 from common.common_models import LogDetail, SubJobModel, SubJobDetails
 from common.const import SubJobStatusEnum, SubJobTypeEnum, SubJobPriorityEnum, \
     SubJobPolicyEnum, ReportDBLabel, RepositoryDataTypeEnum, RestoreType, DBLogLevel
-from exchange.commons.common import output_result_file, get_exchange_install_path, \
-    get_free_space, report_job_details_by_rpc, check_win_path_legality, read_file, output_execution_result_ex
+from exchange import log
+from exchange.commons.common import output_result_file, get_free_space, report_job_details_by_rpc, \
+    check_win_path_legality, read_file, output_execution_result_ex, traverse_folder, get_exchange_config, \
+    get_exchange_install_path, get_exchange_conf_path
 from exchange.commons.const import ParamConstant, ProgressConst, RestoreSubJobName, \
     ExchangeRestoreTargetType, PathSymbol, ExchangeReportDBLabel, AgentConstant, BodyErr, \
     ExchangeRestoreLocation, CopyDataTypeEnum, ExchangeJobInfo
@@ -85,20 +87,20 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         # 检查路径合法性
         path_legally = self.check_target_edb_and_log_path_legality()
         if not path_legally:
-            LOGGER.error("path is illegally")
+            log.error("path is illegally")
             self._report_progress(SubJobStatusEnum.FAILED.value, ProgressConst.PROGRESS_ONE_HUNDRED, list())
             return False
         # 检查/创建同名数据库
         target_database_name = RestoreParamParser.get_target_restore_database_name(self._json_param)
         database_exist = self._check_exchange_database_exist(target_database_name)
         if database_exist:
-            LOGGER.info(f"database exist :{target_database_name}")
+            log.info(f"database exist :{target_database_name}")
             # 同名数据库存在，判断自定义路径和同名数据库路径是否一致
             if self.check_same_edb_and_log_path(target_database_name):
                 self._report_progress(SubJobStatusEnum.COMPLETED.value, ProgressConst.PROGRESS_ONE_HUNDRED, list())
                 return True
             # 恢复目标路径检查，不一致上报目标恢复路径不一致需要返回错误码
-            LOGGER.error(f"target edb path or log path is not same with target database:{target_database_name}!")
+            log.error(f"target edb path or log path is not same with target database:{target_database_name}!")
             error_detail = LogDetail(logInfo=ExchangeReportDBLabel.DATABASE_CREATE_FAILED,
                                      logInfoParam=[target_database_name], logLevel=LogLevel.ERROR.value,
                                      logDetail=BodyErr.EDB_AND_LOG_PATH_SAME_CHECK_FAILED.value,
@@ -140,13 +142,13 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         if ExchangeRestoreLocation.ORIGIN == restore_location:
             # 自定义路径不允许存在
             if target_edb_path or target_log_path:
-                LOGGER.error("origin restore but target path set")
+                log.error("origin restore but target path set")
                 return False
             return True
         if ExchangeRestoreLocation.NEW == restore_location:
             # 新位置两个路径必须存在
             if not all([target_edb_path, target_log_path]):
-                LOGGER.error("new restore but target path not all set")
+                log.error("new restore but target path not all set")
                 return False
             return check_win_path_legality(target_edb_path) and check_win_path_legality(target_log_path)
         return True
@@ -183,19 +185,19 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         # 细粒度恢复时只需要在一个节点执行
         if (target_type == ExchangeRestoreTargetType.SINGLE or
                 RestoreParamParser.get_restore_job_type(self._json_param) == RestoreType.FINE_GRAINED_RESTORE.value):
-            LOGGER.info("Enter restore_gen_sub_job single")
+            log.info("Enter restore_gen_sub_job single")
             job_list = self.generate_sub_job_list(nodes_list[0].get("id"))
             output_result_file(self._p_id, job_list)
         elif target_type == ExchangeRestoreTargetType.DAG:
-            LOGGER.info("Enter restore_gen_sub_job DAG")
+            log.info("Enter restore_gen_sub_job DAG")
             # 获取数据库备份节点服务名称匹配节点列表
             try:
                 self.generate_dag_restore_sub_job(nodes_list, target_database_name)
             except ExchangeInternalException as e:
-                LOGGER.error("can not generate sub job for dag group, ret=%s.", e.message)
+                log.error("can not generate sub job for dag group, ret=%s.", e.message)
                 return False
         else:
-            LOGGER.error("gen sub job fail bad restore type")
+            log.error("gen sub job fail bad restore type")
             return False
         # 上报任务进度结束
         self._report_progress(SubJobStatusEnum.COMPLETED.value, ProgressConst.PROGRESS_ONE_HUNDRED, list())
@@ -211,7 +213,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         return self.do_normal_restore()
 
     def do_normal_restore(self):
-        LOGGER.info("Enter ExchangeRestoreDatabase.do_normal_restore")
+        log.info("Enter ExchangeRestoreDatabase.do_normal_restore")
         # 任务开始
         self._report_running_progress(ExchangeReportDBLabel.START_RESTORE_LABEL, [self._sub_job_id],
                                       ProgressConst.MIN_PROGRESS)
@@ -250,34 +252,34 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
 
     def restore_post_job(self):
         if RestoreParamParser.get_restore_job_type(self._json_param) == RestoreType.FINE_GRAINED_RESTORE.value:
-            LOGGER.info(f"Enter restore post job for fine grained restore!")
+            log.info(f"Enter restore post job for fine grained restore!")
             is_success = True
             try:
                 request_ids = self.get_request_ids()
                 # 5. 删除恢复请求
                 for request_id in request_ids:
                     self._remove_mailbox_restore_request(request_id)
-                    LOGGER.info(f"5. delete request id: {request_id} successfully.")
+                    log.info(f"5. delete request id: {request_id} successfully.")
             except Exception as e:
                 is_success = False
-                LOGGER.error(f"5. delete request ids failed, err: {e}")
+                log.error(f"5. delete request ids failed, err: {e}")
             try:
                 # 6. 解挂载数据库
                 self._dismount_exchange_database(self._job_id)
-                LOGGER.info(f"6. dismount database: {self._job_id} successfully.")
+                log.info(f"6. dismount database: {self._job_id} successfully.")
                 # 7. 删除rdb数据库
                 self._remove_database(self._job_id)
-                LOGGER.info(f"7. remove database: {self._job_id} successfully.")
+                log.info(f"7. remove database: {self._job_id} successfully.")
             except Exception as e:
                 is_success = False
-                LOGGER.error(f"dismount database failed, err: {e}")
+                log.error(f"dismount database failed, err: {e}")
             try:
                 # 8. 清理本地数据库文件
-                target_data_path = self.get_target_data_path()
-                shutil.rmtree(target_data_path)
-                LOGGER.info(f"8. remove local data path: {target_data_path} successfully.")
+                target_edb_path = self.get_edb_path()
+                shutil.rmtree(target_edb_path)
+                log.info(f"8. remove local data path: {target_edb_path} successfully.")
             except Exception as e:
-                LOGGER.info(f"8. remove local data path failed, err: {e}.")
+                log.error(f"8. remove local data path failed, err: {e}.")
 
             if not is_success:
                 self._report_failed_progress(ReportDBLabel.SUB_JOB_FALIED, [self._sub_job_id],
@@ -286,9 +288,9 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         try:
             file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, "database_is_recovered")
             output_execution_result_ex(file_path, {"database_is_recovered": True})
-            LOGGER.info(f"Write database_is_recovered file successful.")
+            log.info(f"Write database_is_recovered file successful.")
         except Exception as err:
-            LOGGER.error(f"Write database_is_recovered file failed, err: {err}.")
+            log.error(f"Write database_is_recovered file failed, err: {err}.")
             return False
         self._report_progress(SubJobStatusEnum.COMPLETED.value, ProgressConst.PROGRESS_ONE_HUNDRED, list())
         return True
@@ -315,7 +317,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
             # 细粒度恢复时检查目标邮箱是否存在
             target_mailbox_info_list = RestoreParamParser.get_fine_grained_restore_objects(self._json_param)
             for target_mailbox_info in target_mailbox_info_list:
-                LOGGER.debug(f"target_mailbox_info is:{target_mailbox_info}")
+                log.debug(f"target_mailbox_info is:{target_mailbox_info}")
                 target_mailbox = json.loads(target_mailbox_info.get("name")).get("name")
                 target_mailbox_name = target_mailbox.split("@")[0]
                 if not self._check_exchange_mailbox_exist(target_mailbox_name):
@@ -366,7 +368,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
             if exchange_dismount_status:
                 break
             else:
-                LOGGER.warn(f"Failed getting Microsoft Exchange dismount status,\
+                log.warn(f"Failed getting Microsoft Exchange dismount status,\
                          wait for {AgentConstant.RETRY_WAIT_SECONDS} seconds")
                 time.sleep(AgentConstant.RETRY_WAIT_SECONDS)
 
@@ -406,13 +408,13 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                     src_filename = os.path.join(target_log_path, filename)
                     os.remove(src_filename)
         except Exception as err:
-            LOGGER.error("Exception during del old db: %s.", str(err))
+            log.error("Exception during del old db: %s.", str(err))
             return False
-        
+
         # 获取agent_id
         agent_id = RestoreParamParser.get_backup_copy_agent_id(self._json_param)
         if agent_id is None:
-            LOGGER.error("Do restore with vss fail case:copy agent id empty")
+            log.error("Do restore with vss fail case:copy agent id empty")
             return False
         data_path, database_guid, meta_path = self.get_data_and_meta_path(agent_id)
 
@@ -434,7 +436,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         # 获取ip
         ip = RestoreParamParser.get_current_node_endpoint(self._json_param)
         if not ret:
-            LOGGER.error("Call vss fail err is %s", stderr)
+            log.error("Call vss fail err is %s", stderr)
             self._report_failed_progress(ExchangeReportDBLabel.DATABASE_RESTORE_VSS_FAILED,
                                          [ip, target_database_name], ProgressConst.PROGRESS_ONE_HUNDRED)
             return False
@@ -446,7 +448,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         # 取日志仓、数据仓路径
         data_mount_path = RestoreParamParser.get_data_restore_repositories_data_path(self._json_param)
         log_mount_path = RestoreParamParser.get_log_restore_repositories_log_path(self._json_param)
-        LOGGER.info(f"Get data path {data_mount_path}，log path {log_mount_path}.")
+        log.info(f"Get data path {data_mount_path}，log path {log_mount_path}.")
 
         # 取日志数据和时间戳的映射文件
         mailbox_database_guid = PathSymbol.MAILBOX_PREFIX + database_guid
@@ -454,12 +456,12 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                                                mailbox_database_guid,
                                                "log_to_time")
         file_timestamp_map = read_file(file_timestamp_map_path)
-        LOGGER.info(f"Read file timestamp map, path: {file_timestamp_map_path} "
+        log.info(f"Read file timestamp map, path: {file_timestamp_map_path} "
                     f"file_timestamp_map : {file_timestamp_map}.")
 
         # 取恢复时间戳
         target_timestamp = int(RestoreParamParser.get_restore_time_stamp(self._json_param))
-        LOGGER.info(f"Get restore timestamp: {target_timestamp}.")
+        log.info(f"Get restore timestamp: {target_timestamp}.")
 
         # 取指定时间戳之前的文件列表
         restore_log_flies = self.get_restore_log_to_time(file_timestamp_map,
@@ -480,7 +482,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
             try:
                 shutil.copy2(mailbox_log_path, mailbox_data_path)
             except Exception as exception_info:
-                LOGGER.error(f"Copy file err: {exception_info}, job id: {self._job_id}")
+                log.error(f"Copy file err: {exception_info}, job id: {self._job_id}")
 
     def get_restore_log_to_time(self, file_timestamp_map, target_name, target_timestamp):
         restore_log_flies = []
@@ -493,12 +495,12 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                 restore_log_file = file_path
                 restore_log_flies.append(file_path)
             elif restore_end_time == ParamConstant.EMPTY_DATA:
-                LOGGER.info(f"Get timestamp {timestamp}, bigger than target_timestamp {target_timestamp}.")
+                log.info(f"Get timestamp {timestamp}, bigger than target_timestamp {target_timestamp}.")
                 restore_end_time = timestamp
         if restore_end_time == ParamConstant.EMPTY_DATA:
-            LOGGER.info("Target restore time use last copy file")
+            log.info("Target restore time use last copy file")
             restore_end_time = target_timestamp
-        LOGGER.info(f"Get restore_log_flies {restore_log_flies}.")
+        log.info(f"Get restore_log_flies {restore_log_flies}.")
         if restore_begin_time == ParamConstant.EMPTY_DATA:
             return restore_log_flies
         job_info = ExchangeJobInfo("")
@@ -517,7 +519,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                                              job_info.restore_file, job_info.restore_begin_time,
                                              job_info.restore_end_time],
                                logLevel=DBLogLevel.INFO.value)
-        LOGGER.info(f"Get restore log to time detail {log_detail}")
+        log.info(f"Get restore log to time detail {log_detail}")
         output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=self._progress,
                                logDetail=[log_detail], taskStatus=SubJobStatusEnum.RUNNING.value,
                                dataSize=0).dict(by_alias=True)
@@ -528,7 +530,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         # 获取agent_id
         agent_id = RestoreParamParser.get_backup_copy_agent_id(self._json_param)
         if agent_id is None:
-            LOGGER.error("Do restore with vss fail case:copy agent id empty in fine grained restore")
+            log.error("Do restore with vss fail case:copy agent id empty in fine grained restore")
             raise ExchangeInternalException("Do restore with vss fail case:copy agent id empty")
 
         data_path, database_guid, meta_path = self.get_data_and_meta_path(agent_id)
@@ -544,7 +546,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
               f" {database_guid} {target_database_guid} {log_prefix}"
         ret, stdout, stderr = execute_cmd(cmd)
         if ret != "0":
-            LOGGER.error(f"Call vss fail err is {stderr}")
+            log.error(f"Call vss fail err is {stderr}")
             return False
         return True
 
@@ -565,7 +567,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         return data_path, database_guid, meta_path
 
     def do_restore_clean_up(self):
-        LOGGER.info("Enter ExchangeRestoreDatabase.do_restore_clean_up")
+        log.info("Enter ExchangeRestoreDatabase.do_restore_clean_up")
         database_name = RestoreParamParser.get_copy_database_name(self._json_param)
         new_database_name = RestoreParamParser.get_restore_new_database_name(self._json_param)
         target_database_name = database_name if database_name == new_database_name else new_database_name
@@ -595,7 +597,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         return True
 
     def do_mailbox_restore(self):
-        LOGGER.info("Enter ExchangeRestoreDatabase.do_mailbox_restore")
+        log.info("Enter ExchangeRestoreDatabase.do_mailbox_restore")
         # 任务开始
         self._report_running_progress(ExchangeReportDBLabel.START_RESTORE_LABEL, [self._sub_job_id],
                                       ProgressConst.MIN_PROGRESS)
@@ -608,18 +610,20 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
             return False
         # 复制数据到主机
         log_folder_path = self.get_database_path()
-        edb_file_path = f"{log_folder_path}\\{self._job_id}.edb"
+        if not log_folder_path:
+            return log_folder_path
+        edb_path = f"{log_folder_path}\\{self._job_id}.edb"
         request_ids = []
         try:
             # 0. 创建RDB数据库, 任务id为数据库名称
-            self._create_rdb_database(self._job_id, edb_file_path, log_folder_path)
-            LOGGER.info(f"0. create database: {self._job_id} successfully.")
+            self._create_rdb_database(self._job_id, edb_path, log_folder_path)
+            log.info(f"0. create database: {self._job_id} successfully.")
             # 1. 使用vss恢复数据到rdb数据库
-            self.do_restore_to_rdb_with_vss(edb_file_path, log_folder_path)
-            LOGGER.info(f"1. restore database: {self._job_id} using vss tool successfully.")
+            self.do_restore_to_rdb_with_vss(edb_path, log_folder_path)
+            log.info(f"1. restore database: {self._job_id} using vss tool successfully.")
             # 2. 挂载RDB数据库
             self._mount_exchange_database(self._job_id)
-            LOGGER.info(f"2. mount database: {self._job_id} successfully.")
+            log.info(f"2. mount database: {self._job_id} successfully.")
             # 3. 恢复邮箱
             for i, sub_object in enumerate(RestoreParamParser.get_fine_grained_restore_objects(self._json_param)):
                 request_name = f"{self._job_id}-{i}"
@@ -627,7 +631,7 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                 request_id = self._restore_mailbox(request_name, self._job_id, mailbox["uuid"],
                                                    mailbox["name"].split("@")[0])
                 request_ids.append(request_id)
-            LOGGER.info(f"3. create restore mailbox requests successfully, size: {len(request_ids)}.")
+            log.info(f"3. create restore mailbox requests successfully, size: {len(request_ids)}.")
             self.save_request_ids(request_ids)
             # 4. 查询恢复请求状态
             self.get_restore_request_status(request_ids)
@@ -635,30 +639,30 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
                                             ProgressConst.PROGRESS_ONE_HUNDRED)
             return True
         except Exception as e:
-            LOGGER.error(f"mailbox fine grained restore failed, err: {e}!", exc_info=True)
+            log.error(f"mailbox fine grained restore failed, err: {e}!", exc_info=True)
             self._report_failed_progress(ExchangeReportDBLabel.SUB_JOB_FALIED, [self._sub_job_id],
                                          ProgressConst.PROGRESS_ONE_HUNDRED)
             return False
-        
+
     def get_restore_request_status(self, request_ids):
         already_finished_mail_name = {}
         last_already_finished = 0
         while True:
             status = self.check_exchange_restore_request_status(request_ids)
-            LOGGER.info(f"restore_mailbox status: {status}")
+            log.info(f"restore_mailbox status: {status}")
             current_status = [item["Status"]["Value"] == "Failed" for item in status.values()]
             if any(current_status):
                 err_msg = f"Request has failed for job: {self._job_id}"
-                LOGGER.error(err_msg)
+                log.error(err_msg)
                 raise Exception(err_msg)
             current_status = [item["Status"]["Value"] == "Completed" for item in status.values()]
-            LOGGER.info(f"restore_mailbox current_status: {current_status}")
-            LOGGER.info(f"wait for all requests finished..., current status: {current_status}")
+            log.info(f"restore_mailbox current_status: {current_status}")
+            log.info(f"wait for all requests finished..., current status: {current_status}")
             already_finished = current_status.count(True)
             self.check_mail_restore_progress(request_ids, status, already_finished_mail_name, last_already_finished)
             last_already_finished = already_finished
             if all(current_status):
-                LOGGER.info(f"4. all requests have finished for job: {self._job_id}")
+                log.info(f"4. all requests have finished for job: {self._job_id}")
                 break
             time.sleep(30)
 
@@ -685,28 +689,54 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         return result
 
     def get_database_path(self):
-        # 获取exchange安装盘剩余空间
-        target_data_path = self.get_target_data_path()
+        target_edb_path = self.get_edb_path()
+        result = self.check_free_space(target_edb_path)
+        if not result:
+            return result
         # 路径存在先清理数据
-        if os.path.exists(target_data_path):
-            shutil.rmtree(target_data_path)
-        return target_data_path
+        if os.path.exists(target_edb_path):
+            shutil.rmtree(target_edb_path)
+        return target_edb_path
 
-    def check_free_space(self):
-        drive_free_capacity = get_free_space(get_exchange_install_path())
-        copy_size = RestoreParamParser.get_copy_size(self._json_param) * 1.2
-        LOGGER.info(f"restore: copy_size: {copy_size}, drive_free_capacity: {drive_free_capacity}")
+    def get_edb_path(self):
+        exchange_path = get_exchange_install_path()
+        exchange_config = get_exchange_config()
+        exchange_config_content = exchange_config.get("edbStorageDisk", exchange_path).strip()
+        target_edb_path = exchange_config_content if exchange_config_content else exchange_path
+        target_edb_path_root = os.path.splitdrive(target_edb_path)[0]
+        if not os.path.exists(target_edb_path_root):
+            log.error(f"Edb storage disk {target_edb_path} is invalid")
+            raise Exception(f"Edb storage disk {target_edb_path} is invalid")
+        target_edb_path = os.path.join(target_edb_path_root, f"\\{self._job_id}")
+        return target_edb_path
+
+    # 校验备份副本与edb存储磁盘剩余空间大小
+    def check_free_space(self, target_path):
+        copy_size = RestoreParamParser.get_copy_size(self._json_param) * 1024 * 1.2
+        drive_free_capacity = get_free_space(target_path)
+        disk_name = target_path[0]
+        drive_free_capacity_str = str(drive_free_capacity) + " Byte"
+        copy_size_str = str(copy_size) + " Byte"
+        exchange_conf_path = get_exchange_conf_path()
         if copy_size > drive_free_capacity:
-            LOGGER.error(f"host space not enough, free: {drive_free_capacity}, need: {copy_size}.")
-            raise ExchangeInternalException("host space not enough!")
+            log.error(
+                f"The storage space on the {disk_name} drive is insufficient, free: {drive_free_capacity},"
+                f" need: {copy_size}.")
+            self._report_failed_progress(ReportDBLabel.RESTORE_MAILBOX_STORAGE_SPACE_FAILED,
+                                         [disk_name, drive_free_capacity_str, copy_size_str, exchange_conf_path],
+                                         ProgressConst.PROGRESS_ONE_HUNDRED)
+            return False
+        return True
 
     def generate_sub_job_list(self, target_node_id):
         job_list = [
-            SubJobModel(jobId=self._job_id, sub_job_id=self._sub_job_id, jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
-                        jobName=RestoreSubJobName.ACTUALL_RESTORE, jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value,
+            SubJobModel(jobId=self._job_id, sub_job_id=self._sub_job_id,
+                        jobType=SubJobTypeEnum.BUSINESS_SUB_JOB.value,
+                        jobName=RestoreSubJobName.ACTUALL_RESTORE,
+                        jobPriority=SubJobPriorityEnum.JOB_PRIORITY_1.value,
                         policy=SubJobPolicyEnum.FIXED_NODE.value, execNodeId=target_node_id).dict(by_alias=True)
         ]
-        LOGGER.info("final target node id is %s", target_node_id)
+        log.info("final target node id is %s", target_node_id)
         return job_list
 
     def get_target_edb_and_log_path(self, target_database_name):
@@ -728,15 +758,10 @@ class ExchangeRestoreDatabase(ExchangeRestoreBase):
         server_name = self._get_exchange_database_server_name(target_database_name)
         for node in nodes_list:
             if server_name.lower() == node.get("name").lower():
-                LOGGER.info("find node do DAG database restore")
+                log.info("find node do DAG database restore")
                 job_list = self.generate_sub_job_list(node.get("id"))
                 output_result_file(self._p_id, job_list)
                 break
-
-    def get_target_data_path(self):
-        exchange_install_path = get_exchange_install_path()
-        target_data_path = os.path.join(os.path.splitdrive(exchange_install_path)[0], f"\\{self._job_id}")
-        return target_data_path
 
     def save_request_ids(self, request_ids):
         cache_path = self.get_request_id_file_path()

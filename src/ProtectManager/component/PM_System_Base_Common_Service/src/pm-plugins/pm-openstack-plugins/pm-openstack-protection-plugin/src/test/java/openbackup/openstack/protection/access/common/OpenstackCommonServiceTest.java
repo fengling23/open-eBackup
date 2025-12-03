@@ -31,8 +31,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- */
 public class OpenstackCommonServiceTest {
     private static OpenstackCommonService openstackCommonService;
     private static final ResourceService resourceService = Mockito.mock(ResourceService .class);

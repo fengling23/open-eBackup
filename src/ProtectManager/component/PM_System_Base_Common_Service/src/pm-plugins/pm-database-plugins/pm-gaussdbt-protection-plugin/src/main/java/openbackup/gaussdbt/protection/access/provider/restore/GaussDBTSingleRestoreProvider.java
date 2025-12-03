@@ -12,6 +12,8 @@
 */
 package openbackup.gaussdbt.protection.access.provider.restore;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreLocationEnum;
@@ -27,7 +29,6 @@ import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorP
 import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.gaussdbt.protection.access.provider.service.GaussDBTSingleService;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
@@ -49,15 +50,17 @@ import java.util.Optional;
 @Component
 @Slf4j
 public class GaussDBTSingleRestoreProvider extends AbstractDbRestoreInterceptorProvider {
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final GaussDBTSingleService gaussDBTSingleService;
 
     @Autowired
     private DeployTypeService deployTypeService;
 
-    public GaussDBTSingleRestoreProvider(CopyRestApi copyRestApi, GaussDBTSingleService gaussDBTSingleService) {
-        this.copyRestApi = copyRestApi;
+    public GaussDBTSingleRestoreProvider(
+            CopyEntityService copyEntityService, GaussDBTSingleService gaussDBTSingleService
+    ) {
+        this.copyEntityService = copyEntityService;
         this.gaussDBTSingleService = gaussDBTSingleService;
     }
 
@@ -77,7 +80,7 @@ public class GaussDBTSingleRestoreProvider extends AbstractDbRestoreInterceptorP
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
 
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
 
         // 设置目标环境扩展参数
         setTargetEnvExtendInfo(task);
@@ -129,7 +132,7 @@ public class GaussDBTSingleRestoreProvider extends AbstractDbRestoreInterceptorP
     }
 
     private JSONObject getCopyResource(String copyId) {
-        Copy copy = copyRestApi.queryCopyByID(copyId);
+        Copy copy = copyEntityService.queryCopyByID(copyId);
         return JSONObject.fromObject(copy.getResourceProperties());
     }
 

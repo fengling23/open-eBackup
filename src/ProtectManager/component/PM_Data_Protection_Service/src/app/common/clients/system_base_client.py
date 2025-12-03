@@ -138,7 +138,7 @@ class SystemBaseClient(object):
         return get_system_base_by_url(url=url)
 
     @staticmethod
-    def query_local_storage_fssnapshot(snapshot_id: str, tenant_id: str):
+    def query_local_storage_fssnapshot(snapshot_id: str, tenant_id: str, esn=""):
         """
         :param snapshot_id 快照id tenant_id: 租户id
         :return: {"id": 快照id,"name": 快照名称,"isInProtectionPeriod": 是否为安全快照, "isInProtectionPeriod": 是否在保护期}
@@ -147,7 +147,7 @@ class SystemBaseClient(object):
 
         LOGGER.debug(f'invoke api request url is {url}')
         response = SystemBaseHttpsClient().request("GET", url,
-                                                   fields={"vStoreId": tenant_id})
+                                                   fields={"vStoreId": tenant_id, "esn": esn})
         if response.status == HTTPStatus.OK:
             return parse_response_data(response.data)
         LOGGER.error(f"get error url: {url} status: {response.status} error: {parse_response_data(response.data)}")
@@ -172,7 +172,7 @@ class SystemBaseClient(object):
                                    error_message="invoke api failed or timeout")
 
     @staticmethod
-    def get_fs_snapshot_by_names(file_system_name: str, snapshot_name: str):
+    def get_fs_snapshot_by_names(file_system_name: str, snapshot_name: str, esn: str):
         """
         :param file_system_name: 系统文件名称 snapshot_name: 快照名称
         :return: {"id": 快照id,"name": 快照名称,"isInProtectionPeriod": 是否为安全快照, "isInProtectionPeriod": 是否在保护期}
@@ -181,7 +181,8 @@ class SystemBaseClient(object):
         LOGGER.debug(f'invoke api request url is {url}')
         response = SystemBaseHttpsClient().request("GET", url,
                                                    fields={"fileSystemName": file_system_name,
-                                                           "snapshotName": snapshot_name})
+                                                           "snapshotName": snapshot_name,
+                                                           "esn": esn})
         if response.status == HTTPStatus.OK:
             return parse_response_data(response.data)
         LOGGER.error(f"get error url: {url} status: {response.status} error: {parse_response_data(response.data)}")

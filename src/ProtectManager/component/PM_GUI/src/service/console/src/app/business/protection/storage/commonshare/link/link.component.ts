@@ -45,6 +45,7 @@ export class LinkComponent implements OnInit {
   @Input() resourceConfigs;
   @Input() activeId;
   @Input() isConfig;
+  @Input() copyData;
   tableConfig: TableConfig;
   tableData: TableData;
   allNfsLink = [];
@@ -60,7 +61,8 @@ export class LinkComponent implements OnInit {
     shareName: '',
     userType: null,
     userNames: [],
-    whitelist: []
+    whitelist: [],
+    deviceEsn: ''
   };
   nfsEnabled = false;
   cifsEnabled = false;
@@ -167,7 +169,10 @@ export class LinkComponent implements OnInit {
   getShareIps() {
     this.LocalStorageApiService.getLogicPortUsingGET({
       akDoException: false,
-      protocol: '2,3'
+      protocol: '2,3',
+      memberEsn: this.copyData
+        ? this.copyData?.device_esn
+        : this.linkInfo?.deviceEsn
     }).subscribe(res => {
       this.shareIps = map(res.logicPortList, item => {
         return {

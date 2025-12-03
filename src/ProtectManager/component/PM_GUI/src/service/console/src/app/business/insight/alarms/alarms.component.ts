@@ -236,17 +236,7 @@ export class AlarmsComponent implements OnInit, OnDestroy {
   alarmHelp = this.isDistributed
     ? this.i18n.get('protetion_e6000_alarm_help_label')
     : this.i18n.get('protetion_alarm_help_label');
-  isDataBackup = includes(
-    [
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openX6000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isDataBackup = this.appUtilsService.isDataBackup;
   ngOnDestroy() {
     this.destroy1$.next(true);
     this.destroy1$.complete();

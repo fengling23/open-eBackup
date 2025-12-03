@@ -18,15 +18,13 @@ from common.common_models import LogDetail
 
 from common.common import exter_attack
 from common.const import SysData, ReportDBLabel, DBLogLevel
+from exchange import log
 from exchange.backup.backup_base.base_exchange_backup_pre_job import ExchangeBackupPrePare
 from exchange.commons.common import get_key_value, get_mounted_databases_by_server
 from exchange.commons.const import ExchangeJobInfo, BodyErr
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info, \
     progress_notify_with_job_info
-from exchange.commons.logger_wins import Logger
-
-log = Logger().get_logger()
 
 
 def get_backup_database_size(database_flag, m_password, m_username, nodes):

@@ -240,3 +240,7 @@ class ResourceErrorCodes(BaseErrorCode):
         "code": "1677931441",
         "message": "Backup of disks with multi-writers sharing type is not supported."
     }
+    VM_BACKUP_AGENT_VM = {
+        "code": "1677931494",
+        "message": "backup vm agent fail."
+    }

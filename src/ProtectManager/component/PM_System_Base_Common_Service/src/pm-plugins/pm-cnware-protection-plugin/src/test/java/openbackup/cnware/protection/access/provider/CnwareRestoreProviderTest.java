@@ -12,21 +12,20 @@
 */
 package openbackup.cnware.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
+import lombok.extern.slf4j.Slf4j;
 import openbackup.cnware.protection.access.constant.CnwareConstant;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
-
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.UUIDGenerator;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.util.BeanTools;
-
-import lombok.extern.slf4j.Slf4j;
 
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -45,7 +44,7 @@ import java.util.Map;
 public class CnwareRestoreProviderTest {
     private static CnwareRestoreProvider restoreProvider;
 
-    private static final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
+    private static final CopyEntityService copyRestApi = Mockito.mock(CopyEntityService.class);
 
     @BeforeClass
     public static void init() {

@@ -19,17 +19,16 @@ from common.common import output_execution_result_ex, execute_cmd
 from common.common_models import SubJobModel
 from common.const import SubJobStatusEnum, SubJobTypeEnum, SubJobPriorityEnum, SubJobPolicyEnum, \
     CopyDataTypeEnum
+from sqlserver import log
 from sqlserver.commons.common import output_action_result, get_env_variable, check_is_sub_job, \
     get_restore_channel, is_new_restore_path
 from sqlserver.commons.const import Progress as ProgressConst
 from sqlserver.commons.const import RestoreTypeEnum, VDIActionType, ParamConstant, ExecCmdResult, RestoreSubJobName, \
     SQLServerProgressFileType, BodyErr, SQLServerCode, SqlSeverErrorKeyword, \
     SqlServerReportLabel, SubJobExecResult
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_utils import get_format_restore_time
 from sqlserver.sqlserver_restore_base import SQLServerRestoreBase
 
-log = Logger().get_logger()
 MAX_RETRY = 3
 TIME_INTERNAL = 5
 

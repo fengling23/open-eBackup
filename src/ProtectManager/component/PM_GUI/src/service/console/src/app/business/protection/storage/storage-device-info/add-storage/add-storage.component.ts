@@ -104,20 +104,7 @@ export class AddStorageComponent implements OnInit {
   typeValues = map(this.dataMapService.toArray('Device_Storage_Type'), 'value');
   hostOptions = [];
   agentData = [];
-  exterAgent = includes(
-    [
-      DataMap.Deploy_Type.x3000.value,
-      DataMap.Deploy_Type.x8000.value,
-      DataMap.Deploy_Type.x6000.value,
-      DataMap.Deploy_Type.x9000.value,
-      DataMap.Deploy_Type.e6000.value,
-      DataMap.Deploy_Type.decouple.value,
-      DataMap.Deploy_Type.openX3000.value,
-      DataMap.Deploy_Type.openDecouple.value,
-      DataMap.Deploy_Type.openX6000.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  exterAgent = this.appUtilsService.exterAgent;
   isAgentExternal = false;
   externalAgentLists = [];
   poxyOptions = [];

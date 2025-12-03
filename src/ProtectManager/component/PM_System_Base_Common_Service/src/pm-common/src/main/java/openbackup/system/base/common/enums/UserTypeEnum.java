@@ -50,6 +50,10 @@ public enum UserTypeEnum {
      */
     ADFS("ADFS"),
     /**
+     * ADFS用户组用户
+     */
+    ADFSGROUP("ADFSGROUP"),
+    /**
      * DME用户
      */
     DME("DME");

@@ -277,6 +277,8 @@ class ReportDBLabel:
     BACKUP_VM_SNAPSHOT_NOTSUPPORT = "virtual_plugin_hci_vm_snapshot_label"
     # 备份子任务{0}失败，虚拟机开启了turbo-mode不支持备份
     BACKUP_VM_TURBO_NOTSUPPORT = "virtual_plugin_hci_vm_turbo_label"
+    # 恢复邮箱时，存储空间不足导致失败
+    RESTORE_MAILBOX_STORAGE_SPACE_FAILED = "plugin_restore_mailbox_storage_space_failed_label"
 
 
 class EnumPathType(int, Enum):

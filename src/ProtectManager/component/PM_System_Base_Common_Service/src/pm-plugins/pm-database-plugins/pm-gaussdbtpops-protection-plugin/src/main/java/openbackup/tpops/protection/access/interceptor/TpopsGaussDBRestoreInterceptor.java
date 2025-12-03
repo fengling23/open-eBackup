@@ -12,6 +12,7 @@
 */
 package openbackup.tpops.protection.access.interceptor;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +34,6 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
@@ -70,7 +70,7 @@ public class TpopsGaussDBRestoreInterceptor extends AbstractDbRestoreInterceptor
 
     private final TpopsGaussDBService tpopsGaussDbService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final ClusterNativeApi clusterNativeApi;
 
@@ -89,19 +89,21 @@ public class TpopsGaussDBRestoreInterceptor extends AbstractDbRestoreInterceptor
      *
      * @param protectedEnvironmentService protectedEnvironmentService
      * @param tpopsGaussDbService tpopsGaussDbService
-     * @param copyRestApi copyRestApi
+     * @param copyEntityService copyRestApi
      * @param clusterNativeApi clusterNativeApi
      * @param tpopsGaussDBAgentProvider tpopsGaussDBAgentProvider
      * @param resourceService resourceService
      * @param jobCenterRestApi jobCenterRestApi
      */
-    public TpopsGaussDBRestoreInterceptor(ProtectedEnvironmentService protectedEnvironmentService,
-        TpopsGaussDBService tpopsGaussDbService, CopyRestApi copyRestApi, ClusterNativeApi clusterNativeApi,
-        TpopsGaussDBAgentProvider tpopsGaussDBAgentProvider, ResourceService resourceService,
-        JobCenterRestApi jobCenterRestApi) {
+    public TpopsGaussDBRestoreInterceptor(
+            ProtectedEnvironmentService protectedEnvironmentService, TpopsGaussDBService tpopsGaussDbService,
+            CopyEntityService copyEntityService, ClusterNativeApi clusterNativeApi,
+            TpopsGaussDBAgentProvider tpopsGaussDBAgentProvider, ResourceService resourceService,
+            JobCenterRestApi jobCenterRestApi
+    ) {
         this.protectedEnvironmentService = protectedEnvironmentService;
         this.tpopsGaussDbService = tpopsGaussDbService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.clusterNativeApi = clusterNativeApi;
         this.tpopsGaussDBAgentProvider = tpopsGaussDBAgentProvider;
         this.resourceService = resourceService;
@@ -158,7 +160,7 @@ public class TpopsGaussDBRestoreInterceptor extends AbstractDbRestoreInterceptor
         Map<String, String> advancedParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
         advancedParams.put(TpopsGaussDBConstant.EXTEND_INFO_KEY_TARGET_LOCATION,
             task.getTargetLocation().getLocation());
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         JSONObject properties = JSONObject.fromObject(copy.getProperties());
         String backupToolTypeVaules = properties.getString(TpopsGaussDBConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE);
         advancedParams.put(TpopsGaussDBConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE, backupToolTypeVaules);
@@ -172,7 +174,7 @@ public class TpopsGaussDBRestoreInterceptor extends AbstractDbRestoreInterceptor
      * @param task 恢复任务
      */
     public void supplyRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());

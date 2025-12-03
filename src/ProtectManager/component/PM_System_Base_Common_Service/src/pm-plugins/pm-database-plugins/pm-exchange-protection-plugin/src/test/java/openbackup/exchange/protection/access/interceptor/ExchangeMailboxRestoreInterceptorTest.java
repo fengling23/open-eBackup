@@ -15,6 +15,8 @@ package openbackup.exchange.protection.access.interceptor;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -23,10 +25,8 @@ import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
-
 import openbackup.exchange.protection.access.service.ExchangeService;
 import openbackup.system.base.common.utils.json.JsonUtil;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 
 import org.junit.Assert;
@@ -50,13 +50,14 @@ class ExchangeMailboxRestoreInterceptorTest {
     private ExchangeService mockExchangeService;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     private ExchangeMailboxRestoreInterceptor exchangeMailboxRestoreInterceptorTest;
 
     @BeforeEach
     void setUp() {
-        exchangeMailboxRestoreInterceptorTest = new ExchangeMailboxRestoreInterceptor(mockExchangeService, copyRestApi);
+        exchangeMailboxRestoreInterceptorTest =
+                new ExchangeMailboxRestoreInterceptor(mockExchangeService, copyEntityService);
     }
 
     @Test
@@ -76,7 +77,7 @@ class ExchangeMailboxRestoreInterceptorTest {
         when(mockExchangeService.getEnvironmentById(anyString())).thenReturn(environment);
         Copy copy = new Copy();
         copy.setResourceSubType("Exchange-database");
-        when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
+        when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         exchangeMailboxRestoreInterceptorTest.initialize(restoreTask);
         Assert.assertTrue(true);

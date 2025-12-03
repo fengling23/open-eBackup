@@ -168,15 +168,10 @@ export class SelectSlaComponent implements OnInit {
   );
   persistentLabel = this.i18n.get('common_persistent_label');
   isCyberEngine = this.appUtilsService.isCyberEngine;
-  isCyber = includes(
-    [
-      DataMap.Deploy_Type.cyberengine.value,
-      DataMap.Deploy_Type.cloudbackup2.value,
-      DataMap.Deploy_Type.hyperdetect.value,
-      DataMap.Deploy_Type.cloudbackup.value
-    ],
-    this.i18n.get('deploy_type')
-  );
+  isCyber =
+    this.appUtilsService.isHyperDetect ||
+    this.appUtilsService.isCloudBackup ||
+    this.appUtilsService.isCyberEngine;
   cyberCols: any[] = [
     {
       key: 'name',
@@ -1897,8 +1892,7 @@ export class SelectSlaComponent implements OnInit {
         DataMap.mongoDBSingleInstanceType.copySet.value
       ) {
         // 只有单节点副本集的单实例才支持日志备份SLA
-        this.valid$.next(true);
-        return;
+        return true;
       }
       let result = true;
       if (this.selectedSlaView) {

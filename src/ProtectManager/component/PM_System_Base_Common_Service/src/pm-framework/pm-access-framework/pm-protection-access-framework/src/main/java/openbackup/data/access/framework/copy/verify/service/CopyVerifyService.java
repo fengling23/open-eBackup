@@ -15,6 +15,7 @@ package openbackup.data.access.framework.copy.verify.service;
 import static openbackup.data.protection.access.provider.sdk.constants.RestoreTaskExtendInfoConstant.COPY_VERIFY_RANGE_END;
 import static openbackup.data.protection.access.provider.sdk.constants.RestoreTaskExtendInfoConstant.COPY_VERIFY_RANGE_START;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.dto.JobProgressRange;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
@@ -39,6 +40,7 @@ import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
 import openbackup.system.base.sdk.lock.LockRequest;
 import openbackup.system.base.service.AvailableAgentManagementDomainService;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -64,6 +66,9 @@ public class CopyVerifyService {
     private final AvailableAgentManagementDomainService domainService;
 
     private final ResourceSetApi resourceSetApi;
+
+    @Autowired
+    private CopyEntityService copyEntityService;
 
     /**
      * 副本校验服务构造函数
@@ -104,7 +109,7 @@ public class CopyVerifyService {
      * @return 副本信息
      */
     Copy getCopyDetail(String copyId) {
-        return internalApiHub.getCopyRestApi().queryCopyByID(copyId);
+        return copyEntityService.queryCopyByID(copyId);
     }
 
     /**
@@ -197,7 +202,7 @@ public class CopyVerifyService {
     }
 
     void postProcess(CopyVerifyTask task, boolean isDamaged) {
-        Copy copy = internalApiHub.getCopyRestApi().queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         // 查询最新的备份副本
         Copy latestBackupCopy = internalApiHub.getCopyRestApi()
                 .queryLatestBackupCopy(copy.getResourceId(), null, null);

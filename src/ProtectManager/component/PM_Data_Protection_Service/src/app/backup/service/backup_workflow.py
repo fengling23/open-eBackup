@@ -61,6 +61,8 @@ from app.common.util.decorators.callbacks import error_callback
 from app.common.verify_copy_client import send_verify_copy
 from app.copy_catalog.service.curd.copy_query_service import query_copy_by_id, query_copy_count_by_resource_id, \
     query_last_copy_by_resource_id
+from app.job.job_util import update_job_log_with_code
+from app.resource.discovery.res_discovery_plugin import is_vm_agent
 from app.resource.models.resource_group_models import ResourceGroup, ResourceGroupMember
 from app.resource.service.common import resource_service, domain_resource_object_service
 from app.resource.service.common.protect_obj_service import get_next_time
@@ -93,29 +95,17 @@ def backup_error_callback(request, **params):
     producer.produce(backup_done_msg)
 
 
-def consume_backup_start(request, **params):
+def auto_backup_start_create_job(request, **params):
     """
-    备份任务检查及启动
+    SLA触发的自动备份任务前置检查及启动
     :param request: request
     :param params: params
-    :return: job id
     """
-    start_time_millisecond = int(round(time.time() * 1000))
-    job_id = ''
     try:
-        log.info(f"Consume backup start.")
-        job_id = backup_start(request, params=params)
-    except EmeiStorBizException as ex:
-        if CommonErrorCodes.USER_FUNCTION_CHECK_FAILED.get("code") == ex.error_code:
-            log.warning(f"User-related functions are disabled, request id is {request.request_id}. Auto backup end.")
-        else:
-            log.error(f"Consume backup start occurs error: {ex}")
+        backup_start(request, params=params)
     except Exception as ex:
-        # 出现异常这条消息也消费掉，防止
-        log.error(f"Consume backup start occurs error: {ex}")
-    finally:
-        cost_time = int(round(time.time() * 1000)) - start_time_millisecond
-        log.info(f"Consume backup start cost time: {cost_time}ms, job id: {job_id}")
+        # 出现异常也将消息消费掉，避免后续消息消费卡住，影响后续备份任务
+        log.error(f"Backup start failed, requestId: {request.request_id}, exception: {ex}")
 
 
 def backup_start(request, **params):
@@ -132,18 +122,18 @@ def backup_start(request, **params):
     resource_id = params.get("resource_id", "")
     protected_obj = ResourceClient.query_protected_object(resource_id=resource_id)
     if protected_obj is None:
-        log.warn(f"[backup start], request_id: {request_id}, protect_obj not exist, workflow stop")
+        log.warning(f"Backup start failed, requestId: {request_id}, because protect obj not exist")
         return job_id
     is_resumable_backup, last_job_id = check_resumable_backup(protected_obj)
     if is_resumable_backup:
         request_id = last_job_id
-    log.info(f"backup workflow [initialize backup], request_id: {request_id}")
+    log.info(f"Backup start, prepare to create job, request_id: {request_id}")
     policy = params.get("policy")
     execute_type = params.get("execute_type", ExecuteType.AUTOMATIC.value)
     resource_obj = ResourceClient.query_resource(resource_id=resource_id)
     # 日志备份是首次备份或全量副本被删除，不创建任务
     if not is_support_log_backup(resource_id, policy.get("action")):
-        log.info(f"[backup start], request_id: {request_id}, there is no copy supports log backup")
+        log.info(f"Backup start failed, requestId: {request_id}, because there is no copy supports log backup")
         return job_id
     # 获取最早的备份执行时间并设置到上下文，后续判断是否是首次备份使用
     earliest_time = protected_obj.get("earliest_time")
@@ -151,7 +141,6 @@ def backup_start(request, **params):
     job_message = build_job_message(params, policy, resource_obj)
     if not backup_service.backup_pre_check(request_id, execute_type, policy, protected_obj, resource_obj,
                                            is_first_backup):
-        log.warn(f"[backup start], request_id: {request_id}, precheck failed, workflow stop")
         return job_id
     ext_parameters, job_extend_params = _build_job_extend_param(execute_type, params, policy, request_id, resource_obj)
     job_id = create_backup_job(request_id, params.get("user_id", None), resource_obj, job_message, execute_type,
@@ -203,7 +192,7 @@ def _get_sla_id_from_policy(policy):
 def build_job_message(params, policy, resource_obj):
     job_priority = backup_service.get_backup_job_priority(policy.get("action"))
     job_message = JobMessage(
-        topic=BackupInit.default_topic,
+        topic=BackupInit.protection_backup_init_topic,
         payload=get_job_payload_queue_scope(params, resource_obj),
         traffic={
             "priority": job_priority
@@ -226,7 +215,7 @@ def check_resumable_backup(protected_object):
     last_backup_copy = query_last_copy_by_resource_id(resource_id, GenerationType.BY_BACKUP.value)
     if last_backup_copy and last_backup_copy.extend_type == "checkPoint" \
             and not check_resource_have_running_backup_job(resource_id):
-        log.info(f"resumable backup start, job id:{last_backup_copy.uuid}")
+        log.info(f"Breakpoint continuation backup start, update jobId: {last_backup_copy.uuid}")
         return True, last_backup_copy.uuid
     return False, ''
 
@@ -402,9 +391,9 @@ def backup_context_initialize(request, **params):
     :return:
     """
     request_id = request.request_id
-    if not job_center_client.query_is_job_present(request_id):
+    if job_center_client.is_job_finish(request_id):
         return
-    log.info(f"backup workflow [context initialize], request_id: {request_id}")
+    log.info(f"Backup job start to init context, jobId: {request_id}")
     policy = params.get("policy")
     execute_type = params.get("execute_type", ExecuteType.AUTOMATIC.value)
     sla_id = params.get("sla_id")
@@ -421,6 +410,16 @@ def backup_context_initialize(request, **params):
             policy = policy_model[0]
     resource_id = params.get("resource_id", "")
     resource_obj, protected_obj = get_resource_and_protection_object(resource_id, request_id)
+    resource_type = ResourceSubTypeEnum(resource_obj.get("sub_type")).value
+    res_id = resource_obj.get("uuid")
+    if is_vm_agent(res_id, resource_type):
+        # 上报错误码
+        log.error(f"Res:{res_id} is agent, no protect!")
+        update_job_log_with_code(request_id, JobLogLevel.FATAL.value,
+                                 ResourceErrorCodes.VM_BACKUP_AGENT_VM.get("code"),
+                                 [resource_obj.get("name")])
+        return
+
     chain_id = protected_obj.get('chain_id', '')
     # 获取最早的备份执行时间并设置到上下文，后续判断是否是首次备份使用
     earliest_time = protected_obj.get("earliest_time")
@@ -482,7 +481,7 @@ def resource_locked(request, **params):
     :return:
     """
     request_id = request.request_id
-    if not job_center_client.query_is_job_present(request_id):
+    if job_center_client.is_job_finish(request_id):
         return
     context = Context(request_id)
     if not context.exist() or len(context.exist()) == 1:
@@ -492,9 +491,8 @@ def resource_locked(request, **params):
     status = params.get("status")
     error_desc = params.get('error_desc')
     resource_id = context.get(BackupWorkflowConstants.RESOURCE_ID)
-    log.info(f"backup workflow [resource locked], request_id: {request_id}, status: {status}, error_code: {error_desc}")
+    log.info(f"Backup job lock finish, request_id: {request_id}, lock status: {status}, error_code: {error_desc}")
     if status != "success":
-        log.warn("backup workflow [resource locked], lock failed")
         # 获取资源锁失败，关闭自动重试
         context.set(BackupWorkflowConstants.AUTO_RETRY, str(False))
         # 加入资源锁备份日志
@@ -566,7 +564,7 @@ def backup_done(request, copy_ids, job_id, status):
             f'backup workflow [backup done], request_id: {request_id}, message has been processed repeated')
         unlock_resource_list(request_id, request_id)
         return
-    if not job_center_client.query_is_job_present(request_id):
+    if job_center_client.is_job_finish(request_id):
         return
     # 根据任务状态判断是否发送告警
     alarm_after_failure(context, status)
@@ -625,7 +623,7 @@ def backup_retry(request_id: str, context: Context, status: JobStatus):
     schedule_req = {
         "schedule_name": f"{request_id}_retry_{retry_times}",
         "schedule_type": ScheduleTypes.delayed.value,
-        "action": BackupScheduleRequest.default_topic,
+        "action": BackupScheduleRequest.schedule_backup_topic,
         "params": json.dumps(schedule_param.dict()),
         'start_date': start_date
     }
@@ -867,7 +865,7 @@ def get_next_backup_ext_parameter(protected_obj):
     return protected_obj.get("ext_parameters", {})
 
 
-def group_backup_start(request, **params):
+def group_backup_start_create_job(request, **params):
     """
     资源组备份检查及启动
     : param request

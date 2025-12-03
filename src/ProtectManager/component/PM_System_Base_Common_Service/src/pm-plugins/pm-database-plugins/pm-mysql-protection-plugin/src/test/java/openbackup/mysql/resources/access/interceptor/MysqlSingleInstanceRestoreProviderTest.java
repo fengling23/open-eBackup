@@ -15,16 +15,16 @@ package openbackup.mysql.resources.access.interceptor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-
 import openbackup.mysql.resources.access.service.MysqlBaseService;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.junit.Assert;
@@ -43,14 +43,14 @@ import java.util.UUID;
 public class MysqlSingleInstanceRestoreProviderTest {
     private final MysqlBaseService mysqlBaseService = mock(MysqlBaseService.class);
 
-    private final CopyRestApi copyRestApi = mock(CopyRestApi.class);
+    private final CopyEntityService copyEntityService = mock(CopyEntityService.class);
 
     private final EncryptorService encryptorService = mock(EncryptorService.class);
 
     private final ResourceService resourceService = mock(ResourceService.class);
 
     private final MysqlSingleInstanceRestoreProvider mysqlRestoreInterceptor = new MysqlSingleInstanceRestoreProvider(
-        mysqlBaseService, copyRestApi, encryptorService, resourceService);
+        mysqlBaseService, copyEntityService, encryptorService, resourceService);
 
     /**
      * 用例场景：下发单实例恢复任务
@@ -77,7 +77,7 @@ public class MysqlSingleInstanceRestoreProviderTest {
             .thenReturn(resource);
         PowerMockito.when(mysqlBaseService.supplyExtendInfo(any(), any())).thenReturn(task.getTargetObject().getExtendInfo());
         PowerMockito.when(mysqlBaseService.getAgentEndpoint(agentEnv)).thenReturn(endpoint);
-        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
+        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(MysqlBaseMock.getCopy());
         PowerMockito.doNothing().when(mysqlBaseService).checkSubType(any(),any());
         PowerMockito.doNothing().when(mysqlBaseService).checkVersion(any(),any());
         PowerMockito.doNothing().when(mysqlBaseService).checkNewDatabaseName(any());

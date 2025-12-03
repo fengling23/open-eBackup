@@ -12,13 +12,17 @@
 */
 package openbackup.data.access.framework.copy.mng.listener;
 
-import openbackup.data.access.framework.copy.mng.listener.CopyListener;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import com.huawei.oceanprotect.job.sdk.JobService;
+
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.copy.CopyProvider;
-import com.huawei.oceanprotect.job.sdk.JobService;
 import openbackup.system.base.common.utils.JSONObject;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
@@ -45,10 +49,6 @@ import org.springframework.kafka.support.Acknowledgment;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-
 /**
  * CopyListener LLT
  *
@@ -65,7 +65,7 @@ public class CopyListenerTest {
     private RedissonClient redissonClient;
 
     @Mock
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @InjectMocks
     private CopyListener copyListener;
@@ -101,7 +101,7 @@ public class CopyListenerTest {
 
         Copy copy = new Copy();
         copy.setResourceSubType(ResourceSubTypeEnum.CLOUD_BACKUP_FILE_SYSTEM.getType());
-        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.eq(copyId), ArgumentMatchers.anyBoolean())).thenReturn(copy);
+        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.eq(copyId), ArgumentMatchers.anyBoolean())).thenReturn(copy);
         CopyProvider provider = PowerMockito.mock(CopyProvider.class);
         PowerMockito.when(registry.findProvider(any(), any(), any())).thenReturn(provider);
 

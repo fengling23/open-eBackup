@@ -26,12 +26,11 @@ import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ActionResult;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
-import openbackup.data.protection.access.provider.sdk.resource.ProtectedResourceChecker;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceCheckContext;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceConnectionCheckProvider;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.database.base.plugin.common.DatabaseConstants;
-import openbackup.database.base.plugin.utils.AgentDtoUtil;
+import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 import openbackup.system.base.security.exterattack.ExterAttack;
@@ -79,10 +78,6 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
     private ResourceConnectionCheckProvider resourceConnectionCheckProvider;
 
     @Autowired
-    @Qualifier("unifiedResourceConnectionChecker")
-    private ProtectedResourceChecker protectedResourceChecker;
-
-    @Autowired
     private DataBaseAgentSelector dataBaseAgentSelector;
 
     @Autowired
@@ -97,17 +92,17 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
     @Override
     @ExterAttack
     public BackupTask initialize(BackupTask backupTask) {
+        log.info("Start abstract db backup interceptor to set parameters. uuid: {}", backupTask.getTaskId());
         // format
         obtainFormat(backupTask).ifPresent(backupTask::setCopyFormat);
         setCopyRestoreNeedWritable(backupTask);
         // agent
         supplyAgent(backupTask);
-        // 连通性
-        checkConnention(backupTask);
         // node信息
         supplyNodes(backupTask);
         // sla信息
         supplySla(backupTask);
+        log.info("End abstract db backup interceptor to set parameters. uuid: {}", backupTask.getTaskId());
         return supplyBackupTask(backupTask);
     }
 
@@ -143,10 +138,10 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
         BeanUtils.copyProperties(backupTask.getProtectObject(), protectedResource);
         protectedResource.setEnvironment(BeanTools.copy(backupTask.getProtectEnv(), new ProtectedEnvironment()));
         return AgentSelectParam.builder()
-            .resource(protectedResource)
-            .jobType(JobTypeEnum.BACKUP.getValue())
-            .parameters(backupTask.getAdvanceParams())
-            .build();
+                .resource(protectedResource)
+                .jobType(JobTypeEnum.BACKUP.getValue())
+                .parameters(backupTask.getAdvanceParams())
+                .build();
     }
 
     /**
@@ -164,14 +159,14 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
      *
      * @param backupTask backupTask
      */
-    protected void checkConnention(BackupTask backupTask) {
+    protected void checkConnection(BackupTask backupTask) {
         Optional<ProtectedResource> resOptional = resourceService.getResourceById(
-            backupTask.getProtectObject().getUuid());
+                backupTask.getProtectObject().getUuid());
         if (!resOptional.isPresent()) {
             return;
         }
         ResourceConnectionCheckProvider provider = providerManager.findProviderOrDefault(
-            ResourceConnectionCheckProvider.class, resOptional.get(), resourceConnectionCheckProvider);
+                ResourceConnectionCheckProvider.class, resOptional.get(), resourceConnectionCheckProvider);
         ResourceCheckContext resourceCheckContext = provider.checkConnection(resOptional.get());
         if (resourceCheckContext == null || resourceCheckContext.getActionResults() == null) {
             return;
@@ -192,23 +187,23 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
     }
 
     /**
-     * 填充node信息
+     * 为备份任务填充节点信息。
      *
-     * @param backupTask backupTask
+     * @param backupTask 备份任务对象，包含需要处理的代理节点列表。
      */
     protected void supplyNodes(BackupTask backupTask) {
         List<Endpoint> agents = backupTask.getAgents();
         if (CollectionUtils.isEmpty(agents)) {
             return;
         }
-        List<TaskEnvironment> hostList = agents.stream()
-            .map(agent -> agentUnifiedService.getHost(agent.getIp(), agent.getPort()))
-            .map(AgentDtoUtil::toTaskEnvironment)
-            .collect(Collectors.toList());
-        if (backupTask.getProtectEnv() == null) {
-            return;
-        }
-        backupTask.getProtectEnv().setNodes(hostList);
+        // 查询每个代理节点的受保护资源，并将其转换为任务环境列表
+        List<TaskEnvironment> taskEnvironments = agents.stream()
+                .flatMap(agent -> ProtectionTaskUtils.queryProtectedResources(resourceService, agent).stream())
+                .collect(Collectors.toList());
+        // 将任务环境列表设置到备份任务的保护环境中
+        log.info("Supply nodes to backup task. taskId: {}, nodes-count: {}, nodes: {}",
+                backupTask.getTaskId(), taskEnvironments.size(), taskEnvironments);
+        backupTask.getProtectEnv().setNodes(taskEnvironments);
     }
 
     /**
@@ -219,7 +214,7 @@ public abstract class AbstractDbBackupInterceptor implements BackupInterceptorPr
     protected void setCopyRestoreNeedWritable(BackupTask backupTask) {
         if (deployTypeService.isPacific()) {
             Map<String, String> advanceParams = Optional.ofNullable(backupTask.getAdvanceParams())
-                .orElseGet(Maps::newHashMap);
+                    .orElseGet(Maps::newHashMap);
             advanceParams.put(DatabaseConstants.IS_COPY_RESTORE_NEED_WRITABLE, Boolean.TRUE.toString());
             backupTask.setAdvanceParams(advanceParams);
         }

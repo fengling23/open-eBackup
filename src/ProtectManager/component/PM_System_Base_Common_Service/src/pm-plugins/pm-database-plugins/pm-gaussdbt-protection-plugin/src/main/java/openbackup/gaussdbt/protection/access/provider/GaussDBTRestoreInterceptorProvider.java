@@ -12,6 +12,7 @@
 */
 package openbackup.gaussdbt.protection.access.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.sla.sdk.api.SlaQueryService;
 import com.huawei.oceanprotect.sla.sdk.dto.PolicyDto;
 import com.huawei.oceanprotect.sla.sdk.dto.SlaDto;
@@ -41,7 +42,6 @@ import openbackup.gaussdbt.protection.access.provider.constant.GaussDBTConstant;
 import openbackup.gaussdbt.protection.access.provider.util.GaussDBTClusterUtil;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -72,7 +72,7 @@ public class GaussDBTRestoreInterceptorProvider extends AbstractDbRestoreInterce
 
     private final ResourceService resourceService;
 
-    private final CopyRestApi copyRestApi;
+    private final CopyEntityService copyEntityService;
 
     private final SlaQueryService slaQueryService;
 
@@ -84,14 +84,18 @@ public class GaussDBTRestoreInterceptorProvider extends AbstractDbRestoreInterce
      *
      * @param providerManager 框架服务
      * @param resourceService 资源服务
-     * @param copyRestApi 副本接口
+     * @param copyEntityService 副本接口
      * @param slaQueryService slaQueryService
      */
-    public GaussDBTRestoreInterceptorProvider(ProviderManager providerManager, ResourceService resourceService,
-        CopyRestApi copyRestApi, SlaQueryService slaQueryService) {
+    public GaussDBTRestoreInterceptorProvider(
+            ProviderManager providerManager,
+            ResourceService resourceService,
+            CopyEntityService copyEntityService,
+            SlaQueryService slaQueryService
+    ) {
         this.providerManager = providerManager;
         this.resourceService = resourceService;
-        this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
         this.slaQueryService = slaQueryService;
     }
 
@@ -131,7 +135,7 @@ public class GaussDBTRestoreInterceptorProvider extends AbstractDbRestoreInterce
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (Arrays.asList(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value(), CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value())
             .contains(generatedBy)) {

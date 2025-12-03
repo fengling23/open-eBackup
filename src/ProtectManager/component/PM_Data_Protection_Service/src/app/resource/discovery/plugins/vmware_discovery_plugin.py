@@ -13,11 +13,13 @@ import re
 import time
 import urllib.parse
 import uuid
+from collections import defaultdict
 from ipaddress import ip_address
 from itertools import groupby
 from typing import List
 
 from redis.exceptions import LockError
+from sqlalchemy import and_, or_
 
 import app.protection.object.db as curd
 from app.backup.client.rbac_client import RBACClient
@@ -69,6 +71,22 @@ from app.resource.service.vmware.service_instance_manager import service_instanc
 from app.resource.service.vmware.storage_cache_manager import build_storage_service
 from app.resource.service.vmware.storage_netapp_service import StorageNetAppService
 from app.resource.service.vmware.vmware_discovery_service import VMwareDiscoveryService, get_vir_domain_id_list
+
+KEY = 'key'
+
+UUID = 'uuid'
+
+MAC_ADDRESS = 'mac_address'
+
+VALUE = 'value'
+
+RESOURCE_ID = 'resource_id'
+
+MO_ID = 'mo_id'
+
+VM_MO_ID = 'vm_mo_id'
+
+IS_AGENT = 'is_agent'
 
 SERVICES = [
     ResourceSubTypeEnum.VMware, ResourceSubTypeEnum.vCenter,
@@ -683,18 +701,15 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
         params.password = SystemBaseClient.decrypt(
             params.password).get("plaintext")
         if is_session_connect:
-            service_instance = service_instance_manager.get_service_instance(
-                env_uuid)
+            service_instance = service_instance_manager.get_service_instance(env_uuid)
         else:
-            service_instance, cert_name = service_instance_manager._do_login(
-                params)
+            service_instance, cert_name = service_instance_manager._do_login(params)
         content = service_instance.RetrieveContent()
 
         log.info(f"[VMWare Scan] Register env, ip={params.endpoint} build env info")
         # vSphere环境信息
         env = _build_vm_ware_environment(env_uuid, params, content)
-        service = VMwareDiscoveryService(
-            service_instance, ScanEnvSchema(**env))
+        service = VMwareDiscoveryService(service_instance, ScanEnvSchema(**env))
         log.info(f"[VMWare Scan] Register env ip={params.endpoint}, scan start")
         resources = service.scan_vsphere(env, params)
         log.info(f"[VMWare Scan] Register env ip={params.endpoint}, scan end")
@@ -711,14 +726,19 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
             limited_resources = check_and_limit_resources(resources)
             result["is_exceed_limit"] = len(limited_resources) < len(resources)
             result["added_resource_size"] = len(limited_resources)
+            mac_to_agent = self._query_agent_macs()
+            records_to_add = []
             with database.session() as db:
                 db.add(table)
                 add_rbac_relation(table, params.domain_id)
                 for res in limited_resources:
                     vir_res = VirtualResourceTable(**res.dict())
+                    self.fill_need_to_add_list(mac_to_agent, records_to_add, res)
                     db.add(vir_res)
                     first_add_id_list.append(vir_res.uuid)
                     add_rbac_relation(vir_res, params.domain_id)
+                # 可能出现数据不一致的问题
+            self.add_to_extend_info(records_to_add)
             log.info(f"[VMWare Scan] Register env, save resource complete, scan [{len(resources)}] resources")
             # 保存证书信息和tls开关
             if params.verify_cert:
@@ -733,6 +753,21 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
             self.do_rescan(env, params, resources, result, env_param)
         clear(env.get("password"))
         return result
+
+    def fill_need_to_add_list(self, mac_to_agent, records_to_add, res):
+        if not mac_to_agent:
+            return
+        vm_info = self._process_vm(res, mac_to_agent)
+        if not vm_info["keep"]:
+            # 重复添加会报错
+            record = {
+                UUID: uuid.uuid4(),
+                RESOURCE_ID: res.uuid,
+                KEY: IS_AGENT,
+                VALUE: "1"
+            }
+            records_to_add.append(record)
+            records_to_add.extend(vm_info["records"])
 
     def do_rescan(self, env, params, resources, result, env_param):
         # 加锁防止环境被删除后重新扫描更新数据库
@@ -760,6 +795,8 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
 
     def re_scan_env(self, resources, env_uuid, result, domain_id, env_name):
         new_res_id_list = list(res.uuid for res in resources)
+        mac_to_agent = self._query_agent_macs()
+        records_to_add = []
         with database.session() as db:
             filters = {VirtualResourceTable.root_uuid == env_uuid}
             exist_res_list = db.query(VirtualResourceTable).filter(*filters).all()
@@ -776,8 +813,7 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
                 RBACClient.delete_resource_set_relation(deleted_res_id_list, ResourceSetTypeEnum.RESOURCE.value)
             log.info(f"[VMWare Rescan] [{len(deleted_res_id_list)} resources deleted].")
             # 数据库中不存在，但是新扫描上来的资源存在，则表示资源时新增加的
-            added_res_id_list = list(
-                res_id for res_id in new_res_id_list if res_id not in exist_res_id_list)
+            added_res_id_list = list(res_id for res_id in new_res_id_list if res_id not in exist_res_id_list)
             # 校验新增资源是否重复
             _check_resource_duplicate(added_res_id_list, env_uuid)
             limited_res_id_list = check_and_limit_resources(added_res_id_list)
@@ -787,6 +823,7 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
                 **res.dict()) for res in resources if res.uuid in limited_res_id_list)
             # 针对资源从数据库中其他vcenter移动过来的状况，uuid不变使用merge
             for obj in added_res:
+                self.fill_need_to_add_list(mac_to_agent, records_to_add, obj)
                 db.merge(obj)
                 domain_id_list = get_vir_domain_id_list(obj.parent_uuid, domain_id=domain_id)
                 log.info(f"[VMWare Rescan] [res {obj.uuid} add to domain:{domain_id_list}].")
@@ -800,13 +837,13 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
                 RBACClient.add_resource_set_relation(resource_set_relation_info)
             log.info(f"[VMWare Rescan] [{len(limited_res_id_list)} resources created].")
             # 数据库中存在，且新扫描上的也存在，表示需要更新
-            updated_res_id_list = list(
-                res_id for res_id in new_res_id_list if res_id in exist_res_id_list)
-            updated_res = list(
-                res for res in resources if res.uuid in updated_res_id_list)
+            updated_res_id_list = list(res_id for res_id in new_res_id_list if res_id in exist_res_id_list)
+            updated_res = list(res for res in resources if res.uuid in updated_res_id_list)
             db.bulk_update_mappings(VirtualResourceTable, list(res.dict() for res in updated_res))
             log.info(f"[VMWare Rescan] [{len(updated_res_id_list)} resources updated].")
             db.flush()
+            # 可能出现数据不一致的问题
+        self.add_to_extend_info(records_to_add)
         self.sync_deleted_resources(deleted_res_id_list)
         self.sync_new_resources(added_res_id_list)
         self.update_protect_status_after_tags_check(updated_res, env_uuid, env_name)
@@ -821,11 +858,13 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
         # 按照创建时间从早到晚查询所有已保护的动态虚拟机组
         resource_groups = resource_service.get_protected_rule_resource_groups(
             env_id, ResourceSubTypeEnum.VirtualMachine)
-
+        mac_to_agent = self._query_agent_macs()
+        records_to_add = []
         for updated_res in updated_res_list:
             if updated_res.sub_type != "vim.VirtualMachine":
                 continue
             parent_uuid = updated_res.parent_uuid
+            self.fill_need_to_add_list(mac_to_agent, records_to_add, updated_res)
             parent_resource = resource_service.query_resource_by_id(parent_uuid)
             vm = resource_service.query_resource_by_id(updated_res.uuid)
 
@@ -843,6 +882,7 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
                 if parent_resource.protection_status == ProtectionStatusEnum.protected:
                     self.update_resource_protect_status_for_batch_protection(
                         updated_res.tags, parent_resource, updated_res, env_name)
+        self.add_to_extend_info(records_to_add)
 
     def update_rule_group_protect(self, updated_res, resource_group, vm, env_name):
         # 动态组
@@ -1126,6 +1166,139 @@ class VMwareDiscoveryPlugin(DiscoveryPlugin):
             ))
         except Exception:
             log.error(f"Modify protect failed, resource id: {vm_res.uuid}")
+
+    def _filter_and_record(self, resources):
+        """
+        优化后的处理流程：
+        1. 获取Agent的MAC到AgentID的映射
+        2. 过滤资源并收集需要记录的MO_ID
+        3. 批量写入数据库
+        """
+        mac_to_agent = self._query_agent_macs()
+        filtered_resources = []
+        records_to_add = []
+
+        for vm in resources:
+            vm_info = self._process_vm(vm, mac_to_agent)
+            if vm_info["keep"]:
+                filtered_resources.append(vm_info["vm"])
+            records_to_add.extend(vm_info["records"])
+
+        self.add_to_extend_info(records_to_add)
+        return filtered_resources
+
+    def _process_vm(self, vm, mac_to_agent):
+        """处理单个虚拟机资源，返回是否保留和待记录数据"""
+        result = {"keep": True, "vm": vm, "records": []}
+
+        # 跳过字典类型或空MAC地址
+        if isinstance(vm, dict) or not getattr(vm, "mac_address", None):
+            return result
+
+        # 解析MAC地址
+        try:
+            vm_macs = json.loads(vm.mac_address)
+        except json.JSONDecodeError as e:
+            log.exception(f"Json parse fail!: {e}")
+            return result
+
+        # 检查是否为Agent虚拟机
+        agent_id = self._find_agent_id(vm_macs, mac_to_agent)
+        if agent_id and vm.mo_id:
+            result["records"].append({
+                UUID: uuid.uuid4(),
+                RESOURCE_ID: agent_id,
+                KEY: VM_MO_ID,
+                VALUE: vm.mo_id
+            })
+            result["keep"] = False
+
+        return result
+
+    def _find_agent_id(self, vm_macs, mac_to_agent):
+        """在MAC列表中查找对应的Agent ID"""
+        for mac in vm_macs:
+            # 将agent的mac变成大写，agent的也变成大写来比较
+            if not mac:
+                continue
+            mac_upper_case = mac.upper()
+            if mac_upper_case in mac_to_agent:
+                return mac_to_agent[mac_upper_case]
+        return None
+
+    def add_to_extend_info(self, records_to_add):
+        """批量添加记录到扩展信息表，自动去重"""
+        if not records_to_add:
+            return
+
+        with database.session() as session:
+            # 第一步：内存中去重
+            unique_records = {}
+            for record in records_to_add:
+                composite_key = (record[RESOURCE_ID], record[VALUE])
+                if composite_key not in unique_records:
+                    unique_records[composite_key] = record
+
+            # 第二步：批量查询已存在记录
+            existing = self._get_existing_records(session, unique_records.keys())
+
+            # 第三步：批量添加新记录
+            new_records = [
+                ResExtendInfoTable(**record)
+                for key, record in unique_records.items()
+                if key not in existing
+            ]
+            session.add_all(new_records)
+            session.commit()
+
+    def _get_existing_records(self, session, composite_keys):
+        """查询已存在的记录，返回存在的复合键集合"""
+        if not composite_keys:
+            return set()
+
+        # 构建OR查询条件
+        filters = [
+            and_(
+                ResExtendInfoTable.resource_id == resource_id,
+                ResExtendInfoTable.key.in_([VM_MO_ID, IS_AGENT])
+            )
+            for resource_id, value in composite_keys
+        ]
+
+        # 单次查询所有存在记录
+        existing = session.query(
+            ResExtendInfoTable.resource_id,
+            ResExtendInfoTable.value
+        ).filter(or_(*filters)).all()
+
+        return {(r.resource_id, r.value) for r in existing}
+
+    def _query_agent_macs(self):
+        """查询所有Agent的resource_id和对应的MAC地址列表
+        返回：
+            mac_to_agent: 字典 {mac: agent_id} 用于快速查找
+        """
+        with database.session() as session:
+            # 使用更明确的查询语句，避免重复计算
+            agents = session.query(
+                ResourceTable.uuid.label('agent_id'),
+                ResExtendInfoTable.value.label('mac_address')
+            ).join(
+                ResExtendInfoTable,
+                ResourceTable.uuid == ResExtendInfoTable.resource_id
+            ).filter(
+                ResourceTable.sub_type == ResourceSubTypeEnum.VMBackupAgent,
+                ResExtendInfoTable.key == MAC_ADDRESS,
+                ResExtendInfoTable.value.isnot(None)
+            ).all()
+            mac_to_agent = {}
+            for agent in agents:
+                # 将agent的mac变成大写，agent的也变成大写来比较
+                if not agent.mac_address:
+                    continue
+                mac_upper_case = agent.mac_address.upper()
+                mac_to_agent[mac_upper_case] = agent.agent_id
+            return mac_to_agent
 
 
 def create():

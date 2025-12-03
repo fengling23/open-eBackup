@@ -103,6 +103,11 @@ public class VirtualResourceResponsePo {
     private String firmware;
 
     /**
+     * 虚拟机的mac地址
+     */
+    private String macAddress;
+
+    /**
      * 虚拟机名称
      */
     private String name;

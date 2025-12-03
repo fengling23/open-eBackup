@@ -156,20 +156,8 @@ if NOT %errorlevel% EQU 0 (
 call :Log "Call GetSystemBit function succ."
 echo "step3: succ" 
 
-rem -------------------------- copy agent_pkg and decompress ----------------------------------
-echo "step4: Choose AdaptPackage"
-call :Log "Call AdaptPackage function."
-call :AdaptPackage
-if NOT %errorlevel% EQU 0 (
-    echo "step4: failed"
-    call :Log "Exec AdaptPackage function failed."
-    call :ExecExit %ERR_UNZIP_PKG%
-)
-call :Log "Call AdaptPackage function succ."
-echo "step4: succ"
-
 rem -------------------------- Compare package version old LEQ new ----------------------------------
-echo "step5: Check DataBackup ProtectAgent Version"
+echo "step4: Check DataBackup ProtectAgent Version"
 call :Log "Call CheckVersion function."
 call :CheckVersion
 if NOT %errorlevel% EQU 0 (
@@ -179,6 +167,18 @@ if NOT %errorlevel% EQU 0 (
     call :ExecExit %ERR_UPGRADE_PKG_VERSION_LOW_RETCODE%
 )
 call :Log "Call CheckVersion function succ."
+echo "step4: succ"
+
+rem -------------------------- copy agent_pkg and decompress ----------------------------------
+echo "step5: Choose AdaptPackage"
+call :Log "Call AdaptPackage function."
+call :AdaptPackage
+if NOT %errorlevel% EQU 0 (
+    echo "step4: failed"
+    call :Log "Exec AdaptPackage function failed."
+    call :ExecExit %ERR_UNZIP_PKG%
+)
+call :Log "Call AdaptPackage function succ."
 echo "step5: succ"
 
 rem -------------------------- Stop ProtectAgent ----------------------------------
@@ -316,54 +316,22 @@ goto :EOF
     exit /b 0
 goto :EOF
 
-:CheckVersion
-    if exist "%AGENT_NEWPKG_ROOT_PATH%\conf\version" (
-        for /f "tokens=1,2 delims=:" %%a in ('findstr /n ".*" "%AGENT_NEWPKG_ROOT_PATH%\conf\version"') do (
-            if %%a EQU 3 (
-                set NEW_VERSION=%%b
-                echo !NEW_VERSION!| findstr "^[0-9]*$" > nul || (
-                    echo "    Current Version timestamp have invail characters."
-                    call :Log "Current Version timestamp have invail characters."
-                    exit /b 1
-                )
-            )
-        )
-        if "!NEW_VERSION!" EQU "" (
-            echo "    Current version timestamp is null."
-            call :Log "Current version timestamp is null."
-            exit /b 1
-        )
-    ) else (
-        echo "    The upgrade package version file does not exist."
-        call :Log "The upgrade package version file does not exist."
-        exit /b 1
+:CheckVersion   
+    set NEW_VERSION=0
+    set OLD_VERSION=0
+
+    for /f "delims=" %%i in ('"!AGENT_ROOT_PATH!\bin\xmlcfg.exe" read System version_time_stamp') do (
+        set OLD_VERSION=%%i
     )
 
-    if exist "%IN_USE_AGENT_ROOT_PATH%\conf\version" (
-        for /f "tokens=1,2 delims=:" %%a in ('findstr /n ".*" "%IN_USE_AGENT_ROOT_PATH%\conf\version"') do (
-            if %%a EQU 3 (
-                set OLD_VERSION=%%b
-                echo !OLD_VERSION!| findstr "^[0-9]*$" > nul || (
-                    echo "    Installed Version timestamp have invail characters."
-                    call :Log "Installed Version timestamp have invail characters."
-                    exit /b 1
-                )
-            )
-        )
-        if "!OLD_VERSION!" EQU "" (
-            echo "    Installed version timestamp is null."
-            call :Log "Installed version timestamp is null."
-            exit /b 1
-        )
-    ) else (
-        echo "    The installed version file does not exist."
-        call :Log "The installed version file does not exist"
-        exit /b 1
+    for /f "tokens=1,2 delims=:, " %%a in ( 'findstr /l "versionTimeStamp" "!CURRENT_PATH!conf\package.json"' ) do (
+        set version_time_stamp=%%b
     )
+    set NEW_VERSION=!version_time_stamp:~1,-1!
 
     echo "    Current version is %OLD_VERSION%, and upgrade package version is %NEW_VERSION%."
     call :Log "Current version is %OLD_VERSION%, and upgrade package version is %NEW_VERSION%."
-    if "%NEW_VERSION%" LSS "%OLD_VERSION%" (
+    if "%NEW_VERSION%" LEQ "%OLD_VERSION%" (
         echo "    Version comparison failed"
         call :Log "    Version comparison failed"
         exit /b 1

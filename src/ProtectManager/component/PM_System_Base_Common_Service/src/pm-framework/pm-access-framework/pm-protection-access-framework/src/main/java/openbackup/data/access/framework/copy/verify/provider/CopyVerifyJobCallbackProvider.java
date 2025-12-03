@@ -12,6 +12,8 @@
 */
 package openbackup.data.access.framework.copy.verify.provider;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.job.JobCallbackProvider;
 import openbackup.system.base.common.model.job.JobBo;
@@ -33,8 +35,11 @@ import org.springframework.stereotype.Component;
 public class CopyVerifyJobCallbackProvider implements JobCallbackProvider {
     private final CopyRestApi copyRestApi;
 
-    public CopyVerifyJobCallbackProvider(CopyRestApi copyRestApi) {
+    private final CopyEntityService copyEntityService;
+
+    public CopyVerifyJobCallbackProvider(CopyRestApi copyRestApi, CopyEntityService copyEntityService) {
         this.copyRestApi = copyRestApi;
+        this.copyEntityService = copyEntityService;
     }
 
     @Override
@@ -47,7 +52,7 @@ public class CopyVerifyJobCallbackProvider implements JobCallbackProvider {
         if (VerifyUtil.isEmpty(job.getCopyId())) {
             return;
         }
-        CopyInfo copyInfo = copyRestApi.queryCopyByID(job.getCopyId(), false);
+        CopyInfo copyInfo = copyEntityService.queryCopyByID(job.getCopyId(), false);
         if (copyInfo == null) {
             log.info("No copy exist, copyId: {}, jobId: {}", job.getCopyId(), job.getJobId());
             return;

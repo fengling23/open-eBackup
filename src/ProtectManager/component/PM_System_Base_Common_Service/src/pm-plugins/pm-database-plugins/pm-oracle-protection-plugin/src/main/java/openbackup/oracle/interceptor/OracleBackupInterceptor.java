@@ -321,13 +321,13 @@ public class OracleBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask backupTask
      */
     @Override
-    protected void checkConnention(BackupTask backupTask) {
+    protected void checkConnection(BackupTask backupTask) {
         if (ResourceSubTypeEnum.ORACLE_PDB.getType().equals(backupTask.getProtectObject().getSubType())) {
             handelPdbCheck(backupTask);
             return;
         }
         if (!ResourceSubTypeEnum.ORACLE_CLUSTER.getType().equals(backupTask.getProtectObject().getSubType())) {
-            super.checkConnention(backupTask);
+            super.checkConnection(backupTask);
             return;
         }
         // 针对集群实例备份的情况，对agents里每一个节点做oracle服务的连通性检查

@@ -27,6 +27,7 @@ import {
   TransferColumnItem
 } from '@iux/live';
 import {
+  areDifferentSubnets,
   BaseUtilService,
   CapacityCalculateLabel,
   CommonConsts,
@@ -35,6 +36,7 @@ import {
   DataMapService,
   I18NService,
   isJson,
+  isVersionLessThan1_7_0,
   quaDrantTableOther,
   WarningMessageService
 } from 'app/shared';
@@ -64,7 +66,7 @@ import {
   set,
   some
 } from 'lodash';
-import { Observable, Observer } from 'rxjs';
+import { Observable, Observer, distinctUntilChanged } from 'rxjs';
 import { RouteConfigComponent } from '../../config-network/route-config/route-config.component';
 
 @Component({
@@ -104,6 +106,7 @@ export class StartSftpComponent implements OnInit {
   ethPort = [];
   oldPort = []; // 用于临时存储上次的端口
   lastSelectPort = [];
+  lastCreatedPort = [];
   enableRoute = false;
   routeGroupData = [];
   routeData = [];
@@ -115,6 +118,7 @@ export class StartSftpComponent implements OnInit {
   quaDrantTableOther = quaDrantTableOther;
   portEnable = false;
   enableVlan = false;
+  isDmLowerVersion = false;
   tips = this.i18n.get('system_pod_rule_tip_label');
   modeOptions = this.dataMapService.toArray('wormComplianceMode');
   storageUnitOptions = [];
@@ -135,11 +139,19 @@ export class StartSftpComponent implements OnInit {
     .filter(item => {
       return (item.isLeaf = true && item.value !== '8');
     });
-
+  ipErrorTip = {
+    ...this.baseUtilService.ipErrorTip,
+    invalidSubnet: this.i18n.get(
+      'system_dm_low_version_subnet_error_tip_v4_label'
+    )
+  };
   maskErrorTip = {
     ...this.baseUtilService.rangeErrorTip,
     ...this.baseUtilService.ipErrorTip,
-    invalidRang: this.i18n.get('common_valid_rang_label', [1, 128])
+    invalidRang: this.i18n.get('common_valid_rang_label', [1, 128]),
+    invalidSubnet: this.i18n.get(
+      'system_dm_low_version_subnet_error_tip_v4_label'
+    )
   };
 
   vlanErrorTip = {
@@ -192,12 +204,31 @@ export class StartSftpComponent implements OnInit {
     this.initColumns();
   }
 
+  // 重新校验IP和mask
+  checkIpAndMask() {
+    if (this.isDmLowerVersion) {
+      this.formGroup.get('ip').markAsTouched();
+      this.formGroup.get('ip').updateValueAndValidity();
+      this.formGroup.get('mask').markAsTouched();
+      this.formGroup.get('mask').updateValueAndValidity();
+    }
+  }
+
   updateData() {
     if (this.isModify && isEmpty(this.data?.poolId)) {
       this.data.poolId = '0';
     }
     if (!isEmpty(this.data?.poolId)) {
       this.hasStarted = true;
+    }
+    if (this.isModify) {
+      this.lastCreatedPort = filter(this.logicPort, val => {
+        if (this.data.ipType === DataMap.IP_Type.ipv4.value) {
+          return val.IPV4ADDR === this.data.ip;
+        } else {
+          return val.IPV6ADDR === this.data.ip;
+        }
+      });
     }
     this.formGroup.patchValue(this.data);
     this.wormGroup.patchValue(this.data);
@@ -258,6 +289,7 @@ export class StartSftpComponent implements OnInit {
         this.oldTargetData = this.oldSource.selection;
       }
       this.formGroup.updateValueAndValidity();
+      this.checkIpAndMask();
     }
   }
 
@@ -306,13 +338,15 @@ export class StartSftpComponent implements OnInit {
           .get('ip')
           .setValidators([
             this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID._ipv4()
+            this.baseUtilService.VALID._ipv4(),
+            this.validSubnet('ip')
           ]);
         this.formGroup
           .get('mask')
           .setValidators([
             this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID.name(CommonConsts.REGEX.mask)
+            this.baseUtilService.VALID.name(CommonConsts.REGEX.mask),
+            this.validSubnet('mask')
           ]);
         this.formGroup
           .get('gateway')
@@ -322,19 +356,31 @@ export class StartSftpComponent implements OnInit {
           .get('ip')
           .setValidators([
             this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID._ipv6()
+            this.baseUtilService.VALID._ipv6(),
+            this.validSubnet('ip')
           ]);
         this.formGroup
           .get('mask')
           .setValidators([
             this.baseUtilService.VALID.required(),
             this.baseUtilService.VALID.integer(),
-            this.baseUtilService.VALID.rangeValue(1, 128)
+            this.baseUtilService.VALID.rangeValue(1, 128),
+            this.validSubnet('mask')
           ]);
         this.formGroup
           .get('gateway')
           .setValidators(this.baseUtilService.VALID._ipv6());
       }
+      this.ipErrorTip.invalidSubnet = this.i18n.get(
+        res === DataMap.IP_Type.ipv4.value
+          ? 'system_dm_low_version_subnet_error_tip_v4_label'
+          : 'system_dm_low_version_subnet_error_tip_v6_label'
+      );
+      this.maskErrorTip.invalidSubnet = this.i18n.get(
+        res === DataMap.IP_Type.ipv4.value
+          ? 'system_dm_low_version_subnet_error_tip_v4_label'
+          : 'system_dm_low_version_subnet_error_tip_v6_label'
+      );
       this.formGroup.get('ip').updateValueAndValidity();
       this.formGroup.get('mask').updateValueAndValidity();
       this.formGroup.get('gateway').updateValueAndValidity();
@@ -360,6 +406,7 @@ export class StartSftpComponent implements OnInit {
               !this.isX9000)
           );
         });
+        this.vlanFilterPort(this.enableVlan);
         if (this.source.cols.length === 4) {
           this.source.cols.pop();
           this.target.cols = this.source.cols;
@@ -447,6 +494,108 @@ export class StartSftpComponent implements OnInit {
       }
       this.wormGroup.get('wormAutoLockTime').updateValueAndValidity();
     });
+
+    this.formGroup
+      .get('ip')
+      .valueChanges.pipe(distinctUntilChanged())
+      .subscribe(res => {
+        defer(() => this.formGroup.get('mask').updateValueAndValidity());
+      });
+    this.formGroup
+      .get('mask')
+      .valueChanges.pipe(distinctUntilChanged())
+      .subscribe(res => {
+        defer(() => this.formGroup.get('ip').updateValueAndValidity());
+      });
+  }
+
+  validSubnet(type): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (isEmpty(control.value) || !this.isDmLowerVersion) {
+        return null;
+      }
+
+      // 如果是绑定，只用校验复用场景
+      if (
+        this.formGroup.get('homePortType').value ===
+          DataMap.initHomePortType.bonding.value &&
+        !this.formGroup.get('isReuse').value
+      ) {
+        return null;
+      }
+
+      let redFlag = false;
+      let sourceData = this.formGroup.get('isReuse').value
+        ? this.oldTargetData
+        : this.targetData;
+      each(sourceData, item => {
+        let tmpPortId =
+          this.enableVlan && this.formGroup.get('isReuse').value
+            ? item.portId
+            : item.id;
+        const tmpOldPort = this.findMatchingLogicPort(
+          tmpPortId,
+          this.lastCreatedPort
+        );
+        redFlag = this.validAreDifferentSubnet(
+          type,
+          control,
+          tmpOldPort,
+          redFlag
+        );
+      });
+
+      if (redFlag) {
+        return { invalidSubnet: { value: control.value } };
+      }
+
+      return null;
+    };
+  }
+
+  // 1. 【核心】根据 HOMEPORTTYPE 和 HOMEPORTID 获取实际物理端口 ID
+  private getPhysicalPortId(homePortType, homePortId) {
+    if (homePortType === DataMap.initHomePortType.ethernet.value) {
+      return homePortId;
+    } else if (homePortType === DataMap.initHomePortType.bonding.value) {
+      return homePortId;
+    } else {
+      // 其他类型（如 vlan）需从 vlanList 中查找对应物理端口
+      const vlan = find(this.vlanList, v => v.id === homePortId);
+      return vlan?.portId;
+    }
+  }
+
+  // 2. 【核心】根据目标 ID 和端口类型，在 logicPort 中查找匹配的逻辑端口
+  private findMatchingLogicPort(targetId, excludeIds) {
+    return find(this.logicPort, dmPort => {
+      const dmPortId = this.getPhysicalPortId(
+        dmPort.HOMEPORTTYPE,
+        dmPort.HOMEPORTID
+      );
+      return (
+        dmPortId === targetId && !excludeIds.find(item => item.ID === dmPort.ID)
+      );
+    });
+  }
+
+  validAreDifferentSubnet(type, control, tmpOldPort, redFlag) {
+    if (!tmpOldPort) {
+      return redFlag;
+    }
+
+    if (
+      areDifferentSubnets(
+        type === 'ip' ? control.value : this.formGroup.get('ip').value,
+        type === 'mask' ? control.value : this.formGroup.get('mask').value,
+        tmpOldPort.IPV4ADDR ?? tmpOldPort.IPV6ADDR,
+        tmpOldPort.IPV4MASK ?? tmpOldPort.IPV6MASK
+      )
+    ) {
+      redFlag = true;
+    }
+
+    return redFlag;
   }
 
   getBondTablePort(port: any) {
@@ -634,6 +783,7 @@ export class StartSftpComponent implements OnInit {
       })
       .subscribe(
         (res: any) => {
+          this.isDmLowerVersion = isVersionLessThan1_7_0(res?.productVersion);
           this.logicPort = res.dmLogicPortList;
           if (!!res?.ethPortDtoList?.length) {
             // 除physicaltype为1的端口不能使用
@@ -846,11 +996,13 @@ export class StartSftpComponent implements OnInit {
     this.source.selection = e?.selection;
     this.targetData = e?.selection;
     this.formGroup.updateValueAndValidity();
+    this.checkIpAndMask();
   }
 
   oldSelectionChange(e) {
     this.oldTargetData = e.selection;
     this.formGroup.updateValueAndValidity();
+    this.checkIpAndMask();
   }
 
   vlanChange(e) {
@@ -879,8 +1031,46 @@ export class StartSftpComponent implements OnInit {
         }
       }
     }
+    this.vlanFilterPort(e);
     defer(() => this.tipChange());
     this.formGroup.get('vlanID').updateValueAndValidity();
+  }
+
+  vlanFilterPort(e) {
+    // 根据是否开启vlan，要过滤已经有vlan的以太网口，只有在以太网类型需要考虑
+    if (
+      !this.isDmLowerVersion ||
+      this.formGroup.get('homePortType').value !==
+        DataMap.initHomePortType.ethernet.value
+    ) {
+      return;
+    }
+
+    this.source.data = this.ethPort.filter(item => {
+      return (
+        item.runningStatus === DataMap.initRuningStatus.connect.value &&
+        ((this.isX9000 &&
+          item.logicType === DataMap.initLogicType.frontEndPort.value) ||
+          !this.isX9000)
+      );
+    });
+
+    if (e) {
+      // 注意不能过滤用于开启该功能的vlan
+      this.source.data = this.source.data.filter(item => {
+        return (
+          !some(this.vlanList, vlan => vlan.portId === item.id) ||
+          some(this.lastSelectPort, { id: item.id })
+        );
+      });
+      this.source.selection = this.source.selection.filter(item => {
+        return (
+          !some(this.vlanList, vlan => vlan.portId === item.id) ||
+          some(this.lastSelectPort, { id: item.id })
+        );
+      });
+      this.selectionChange(this.source);
+    }
   }
 
   routeStatusChange(e) {

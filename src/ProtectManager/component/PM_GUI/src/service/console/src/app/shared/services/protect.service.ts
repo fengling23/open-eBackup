@@ -10,6 +10,7 @@
  * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
+import { CommonModule } from '@angular/common';
 import { Injectable, NgModule } from '@angular/core';
 import { Router } from '@angular/router';
 import { MessageboxService, MessageService } from '@iux/live';
@@ -32,6 +33,7 @@ import { AdvancedExchangeComponent } from 'app/business/protection/host-app/exch
 import { AdvancedEmailComponent } from 'app/business/protection/host-app/exchange/email/advanced-email/advanced-email.component';
 import { AdvancedParameterComponent as FilesetAdvancedParameterComponent } from 'app/business/protection/host-app/fileset/advanced-parameter/advanced-parameter.component';
 import { SelectFilesetListComponent as SelectHostFilesetsListComponent } from 'app/business/protection/host-app/fileset/select-fileset-list/select-fileset-list.component';
+import { AdvancedParameterComponent as dwsAdvancedParameterComponent } from 'app/business/protection/host-app/gaussdb-dws/instance-database/advanced-parameter/advanced-parameter.component';
 import { SelectInstanceDatabaseComponent as SelectDWSListComponent } from 'app/business/protection/host-app/gaussdb-dws/instance-database/select-instance-database/select-instance-database.component';
 import { SelectGaussdbTListComponent } from 'app/business/protection/host-app/gaussdb-t/select-guassdb-t-list/select-guassdb-t-list.component';
 import { ProtectionAdvanceComponent } from 'app/business/protection/host-app/mongodb/protection-advance/protection-advance.component';
@@ -47,6 +49,7 @@ import { SelectDoradoListComponent } from 'app/business/protection/storage/dorad
 import { AdvancedParameterComponent as NasSharedAdvancedParameterComponent } from 'app/business/protection/storage/nas-shared/advanced-parameter/advanced-parameter.component';
 import { SelectNasSharedListComponent } from 'app/business/protection/storage/nas-shared/select-nas-shared-list/select-nas-shared-list.component';
 import { ObjectAdvancedParameterComponent } from 'app/business/protection/storage/object/object-service/object-advanced-parameter/object-advanced-parameter.component';
+import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
 import { FusionAdvancedParameterComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/fusion-advanced-parameter/fusion-advanced-parameter.component';
 import { SelectDatabaseListComponent as FusionComputeSelectDatabaseListComponent } from 'app/business/protection/virtualization/fusion-compute/fusion-list/select-database-list/select-database-list.component';
 import { AdvancedParamComponent } from 'app/business/protection/virtualization/kubernetes-container/advanced-param/advanced-param.component';
@@ -100,6 +103,8 @@ import { combineLatest, Observable, Observer } from 'rxjs';
 import { CreateProtectModalComponent } from '../components/create-protect-modal/create-protect-modal.component';
 import { SelectSlaComponent } from '../components/protect/select-sla/select-sla.component';
 import { ReplicaAdvancedParameterComponent } from '../components/replica-advanced-parameter/replica-advanced-parameter.component';
+import { ResourceModifyUserComponent } from '../components/resource-modify-user/resource-modify-user.component';
+import { ResourceModifyUserModule } from '../components/resource-modify-user/resource-modify-user.module';
 import {
   ApplicationType,
   FCVmInNormalStatus,
@@ -116,10 +121,6 @@ import { DataMap } from './../consts/data-map.config';
 import { BackupMessageService } from './backup-message.service';
 import { BatchOperateService } from './batch-operate.service';
 import { SystemTimeService } from './system-time.service';
-import { StorageAdvancedComponent } from 'app/business/protection/storage/storage-device-info/storage-advanced/storage-advanced.component';
-import { ResourceModifyUserComponent } from '../components/resource-modify-user/resource-modify-user.component';
-import { ResourceModifyUserModule } from '../components/resource-modify-user/resource-modify-user.module';
-import { CommonModule } from '@angular/common';
 
 export interface ModalOption {
   data: any;
@@ -419,7 +420,8 @@ export class ProtectService {
             component instanceof ApsAdvanceParameterComponent ||
             component instanceof TDSQLAdvancedParameterComponent ||
             component instanceof TDSQLDistributedAdvancedParameterComponent ||
-            component instanceof ReplicaAdvancedParameterComponent
+            component instanceof ReplicaAdvancedParameterComponent ||
+            component instanceof dwsAdvancedParameterComponent
           ) {
             if (!isUndefined(component.valid$)) {
               component.valid$.next(true);
@@ -489,6 +491,14 @@ export class ProtectService {
               assign(params, component.onOK());
             }
           });
+          // dws选择组件用过一次ext_parameters所以不能直接assign
+          if (type === ProtectResourceCategory.GaussDBDWS) {
+            if (!isUndefined(params?.dws_ext_parameters)) {
+              params.ext_parameters.physical_fine_grained =
+                params?.dws_ext_parameters?.physical_fine_grained;
+              delete params.dws_ext_parameters;
+            }
+          }
           const protectedObject = get(params, 'protectedObject');
           // 特传三个esn和target字段
           if (protectedObject) {

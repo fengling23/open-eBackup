@@ -59,7 +59,7 @@ private:
 
 class PowerOnVmRequest : public NutanixRequest {
 public:
-    PowerOnVmRequest(const std::string &vmUuid) : m_vmUuid(vmUuid)
+    explicit PowerOnVmRequest(const std::string &vmUuid) : m_vmUuid(vmUuid)
     {
         if (vmUuid.empty()) {
             ERRLOG("VM uuid is empty.");

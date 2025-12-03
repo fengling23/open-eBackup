@@ -12,6 +12,8 @@
 */
 package openbackup.data.access.framework.restore.handler.v1;
 
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.base.RestClient;
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
@@ -62,6 +64,9 @@ public class RestoreTaskCompleteHandler implements TaskCompleteHandler {
 
     @Autowired
     private CopyRestApi copyRestApi;
+
+    @Autowired
+    private CopyEntityService copyEntityService;
 
     @RestClient
     private JobCenterRestApi jobCenter;
@@ -171,7 +176,7 @@ public class RestoreTaskCompleteHandler implements TaskCompleteHandler {
             }
         }
         if (!VerifyUtil.isEmpty(rMap.get("copy_id")) && shouldDeleteVM) {
-            Copy copy = copyRestApi.queryCopyByID(rMap.get("copy_id"));
+            Copy copy = copyEntityService.queryCopyByID(rMap.get("copy_id"));
             vmWareRestApi.deleteVMResource(copy.getResourceId());
         }
     }

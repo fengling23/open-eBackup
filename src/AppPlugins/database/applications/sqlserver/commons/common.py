@@ -24,11 +24,9 @@ import uuid
 from common.common import execute_cmd, write_content_to_file
 from common.common_models import ActionResult
 from common.const import SysData
+from sqlserver import log
 from sqlserver.commons.const import ParamConstant, SQLServerStrConstant
-from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_parse_param import VDIAPINAME
-
-log = Logger().get_logger()
 
 
 def retry_when_return_false(retry_times=3, delay=1, logger=None):
@@ -211,21 +209,12 @@ def write_to_ps_script(cmd, file_name):
         out_file.write(cmd)
 
 
-def exec_pw_shell_filename(shell_cmd, file_name):
-    try:
-        write_to_ps_script(shell_cmd, file_name)
-    except Exception as e_info:
-        log.error(f"Write cmd: {shell_cmd} to ps script file: {file_name} failed err:{e_info}")
-        return False, '', e_info
-    tmp_script = os.path.join(ParamConstant.PARAM_FILE_PATH, file_name)
-    cmds = f'{VDIAPINAME.ps_loc} {tmp_script}'
+def exec_pw_shell_filename(shell_cmd):
+    cmds = f'{VDIAPINAME.ps_loc} {shell_cmd}'
     ret, std_out, std_err = execute_cmd(cmds)
-    try:
-        os.remove(tmp_script)
-    except Exception as err:
-        log.error(f"Delete file {file_name} failed: {err}!")
+    log.info(f"exec powershell cmd: {cmds}, ret: {ret}, std_out: {std_out}, std_err: {std_err}")
     if int(ret) != 0:
-        log.error(f"Exec pwshell cmd: {shell_cmd}  file: {file_name} failed. Out: {std_out}, err:{std_err}.")
+        log.error(f"Exec pwshell cmd: {shell_cmd}  failed. Out: {std_out}, err:{std_err}.")
         return False, '', std_err
     return True, std_out, std_err
 

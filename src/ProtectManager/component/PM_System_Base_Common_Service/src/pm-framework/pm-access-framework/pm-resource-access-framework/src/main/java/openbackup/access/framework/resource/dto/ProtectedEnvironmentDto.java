@@ -39,6 +39,10 @@ public class ProtectedEnvironmentDto extends BaseProtectedEnvironmentDto {
     @Length(max = 64)
     private String version;
 
+    // agent调度版本 当前是v1或v2
+    @Length(max = 64)
+    private String frameworkVersion;
+
     // 创建时间
     @Length(max = 256)
     private String createdTime;

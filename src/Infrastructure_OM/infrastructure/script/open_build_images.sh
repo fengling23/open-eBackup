@@ -70,7 +70,9 @@ function compile_gaussdb_package()
   if [ ! -d "GaussDB-${gaussdb_version}-aarch-64bit-Green/script" ];then
       mkdir GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   fi
-
+  mkdir GaussDB-${gaussdb_version}-aarch-64bit-Green/script/requirements
+  pip3 download -r ${CURRENT_PATH}/gaussdb/requirements.txt -d GaussDB-${gaussdb_version}-aarch-64bit-Green/script/requirements
+  cp -a ${CURRENT_PATH}/gaussdb/requirements.txt GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   cp -a ${CURRENT_PATH}/gaussdb/change_permission.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   cp -a ${CURRENT_PATH}/gaussdb/common_sudo.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script
   cp -a ${CURRENT_PATH}/gaussdb/gauss_operation.sh GaussDB-${gaussdb_version}-aarch-64bit-Green/script

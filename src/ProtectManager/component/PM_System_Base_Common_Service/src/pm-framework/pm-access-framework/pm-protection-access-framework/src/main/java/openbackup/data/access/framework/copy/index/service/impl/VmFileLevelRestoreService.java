@@ -13,6 +13,7 @@
 package openbackup.data.access.framework.copy.index.service.impl;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
+import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedResourceEvent;
@@ -35,7 +36,6 @@ import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.cluster.model.StorageUnitVo;
-import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
 import openbackup.system.base.sdk.job.model.JobLogBo;
@@ -77,7 +77,7 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
     private static final String UNKNOWN = "unknown";
 
     @Autowired
-    private CopyRestApi copyRestApi;
+    private CopyEntityService copyEntityService;
 
     @Autowired
     private StorageRestClient storageRestClient;
@@ -147,7 +147,7 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
         request.setReplaceMode(getReplaceModeFromParams(restoreObject.getParameters()));
 
         // 设置快照信息, 加载副本信息
-        Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(restoreObject.getCopyId());
         request.setSnapId(copy.getUuid());
         request.setSnapType(copy.getGeneratedBy());
         request.setSnapMetadata(snapMetaData);
@@ -238,7 +238,7 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
         }
 
         // 新位置恢复检查,副本虚拟机资源和目标资源操作系统是否一致
-        Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(restoreObject.getCopyId());
         String currentOsType = obtainCurrentProtectedResourceOsType(copy);
         currentOsType = VerifyUtil.isEmpty(currentOsType) ? UNKNOWN : currentOsType;
         ProtectedResource targetResource = obtainProtectedResource(restoreObject.getTarget().getEnvId());
@@ -285,7 +285,7 @@ public class VmFileLevelRestoreService implements IvmFileLevelRestoreService {
     }
 
     private VmFlrRequest createVmDownloadRequest(RestoreObject restoreObject, String snapMetaData) {
-        Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId());
+        Copy copy = copyEntityService.queryCopyByID(restoreObject.getCopyId());
         VmFlrRequest request = new VmFlrRequest();
         request.setRequestId(restoreObject.getRequestId());
         request.setRecordId(restoreObject.getRecordId());

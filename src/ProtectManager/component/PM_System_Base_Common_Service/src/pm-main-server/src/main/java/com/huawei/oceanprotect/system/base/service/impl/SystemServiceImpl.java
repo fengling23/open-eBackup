@@ -106,6 +106,8 @@ public class SystemServiceImpl implements SystemService {
     @Autowired
     private ProviderRegistry registry;
 
+    private volatile DeviceInfo deviceInfo;
+
     /**
      * 获取pacific 多节点下的业务网络配置信息
      *
@@ -199,10 +201,21 @@ public class SystemServiceImpl implements SystemService {
 
     @Override
     public DeviceInfo getDeviceInfo() {
-        if (isInitialized()) {
-            return getDeviceInfoWhenInited();
+        // 已确认 deviceInfo 启动过不会改变
+        if (deviceInfo != null) {
+            return deviceInfo;
         }
-        return getDeviceInfoWhenNotInited();
+        synchronized (this) {
+            if (deviceInfo != null) {
+                return deviceInfo;
+            }
+            if (isInitialized()) {
+                deviceInfo = getDeviceInfoWhenInited();
+                return deviceInfo;
+            }
+            deviceInfo = getDeviceInfoWhenNotInited();
+            return deviceInfo;
+        }
     }
 
     private DeviceInfo getDeviceInfoWhenNotInited() {
