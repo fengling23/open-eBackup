@@ -4809,18 +4809,6 @@ export const DataMap = {
       label: 'AES256'
     }
   },
-  SnapshotBackupCreateMode: {
-    flush: {
-      value: 'FLUSH',
-      label: 'FLUSH',
-      isLeaf: true
-    },
-    skip_flush: {
-      value: 'SKIPFLUSH',
-      label: 'SKIPFLUSH',
-      isLeaf: true
-    }
-  },
   Incremental_Mode: {
     cumulativeIncrement: {
       value: PolicyAction.DIFFERENCE,
@@ -5164,14 +5152,6 @@ export const DataMap = {
       value: 'SUFFIX',
       label: 'explore_file_name_extension_label',
       tip: 'explore_whitelist_file_extension_valid_label'
-    },
-    objectName: {
-      value: 'POBJ',
-      label: 'explore_protected_object_name_label'
-    },
-    fileName: {
-      value: 'FSNAME',
-      label: 'explore_file_extra_name_label'
     }
   },
   Dameng_Auth_Method: {
@@ -7529,10 +7509,6 @@ export const DataMap = {
     openX6000: {
       value: 'd11', // 开源x6000
       label: 'open-eBackup'
-    },
-    openX8000: {
-      value: 'd12', // 开源x8000
-      label: 'open-eBackup'
     }
   },
   Fileset_Template_Os_Type: {
@@ -9821,20 +9797,6 @@ export const DataMap = {
     rule: {
       value: 'rule',
       label: 'protection_select_rules_label'
-    }
-  },
-  dwsFineGrainSwitch: {
-    enable: {
-      value: true,
-      label: 'common_enabled_label'
-    },
-    unable: {
-      value: false,
-      label: 'common_disabled_label'
-    },
-    notSupport: {
-      value: null,
-      label: '--'
     }
   }
 };

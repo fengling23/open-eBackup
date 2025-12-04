@@ -259,31 +259,6 @@ class DwsParamParse:
     def is_open_source_delete(param):
         return param.get("job", {}).get("jobParam", {}).get("dataLayout", {}).get("extendInfo", {}).get("srcDeduption")
 
-    @staticmethod
-    @exter_attack
-    def is_physical_fine_grained(param):
-        """
-        解析是否使用细粒度参数
-        :param param: 任务参数
-        :return: 使用细粒度参数返回True，不使用返回False
-        :raise: 解析失败抛出异常
-        """
-        subtype = param.get("job", {}).get("protectObject", {}).get("subType", "")
-        if not subtype:
-            raise Exception("Param of subType is None")
-        if subtype != DwsSubType.DWS_CLUSTER:
-            return True
-        flag = param.get("job", {}).get("extendInfo", {}).get("physical_fine_grained")
-        if flag is None:
-            raise Exception("Param of physical_fine_grained is None")
-        if not isinstance(flag, str):
-            raise Exception("Param of physical_fine_grained should be a string")
-        if flag.lower() == 'true':
-            return True
-        if flag.lower() == 'false':
-            return False
-        raise Exception("Param of physical_fine_grained invalid")
-
 
 class CopyInfoParam:
 

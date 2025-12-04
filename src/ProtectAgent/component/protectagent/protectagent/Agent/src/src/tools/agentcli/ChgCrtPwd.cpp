@@ -307,19 +307,7 @@ mp_int32 ChgCrtPwd::BuildCertFile(const mp_string& strNewCrtFileName)
         return MP_FAILED;
     }
 #ifdef WIN32
-    mp_string groupName = "Users";
-    CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, groupName);
-    if (ContainsSpecialCharsCommon(groupName) == MP_FAILED) {
-        WARNLOG("The user group name %s contains special characters, use the default: Users.", groupName.c_str());
-        groupName = "Users";
-    }
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strCrtFilePath + "\" /E /R \"" + groupName + "\" > c:\\nul";
- 
-    iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_WARN, "cacls cert file failed %d.", iRet);
-        return MP_FAILED;
-    }
+
 #else
     if (ChmodFile(strCrtFilePath, S_IRUSR) != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "chmod crt file failed.");

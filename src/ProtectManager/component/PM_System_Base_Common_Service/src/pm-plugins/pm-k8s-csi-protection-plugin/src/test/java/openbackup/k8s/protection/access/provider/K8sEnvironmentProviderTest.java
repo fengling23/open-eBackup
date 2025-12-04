@@ -29,6 +29,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.k8s.protection.access.common.K8sQueryParam;
 import openbackup.k8s.protection.access.constant.K8sConstant;
 import openbackup.k8s.protection.access.constant.K8sExtendInfoKey;
+import openbackup.k8s.protection.access.provider.K8sEnvironmentProvider;
 import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;

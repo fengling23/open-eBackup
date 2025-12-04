@@ -12,8 +12,6 @@
 */
 package openbackup.sqlserver.protection.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -72,8 +70,6 @@ public class SqlServerDatabaseRestoreProvider extends AbstractDbRestoreIntercept
 
     private final CopyRestApi copyRestApi;
 
-    private final CopyEntityService copyEntityService;
-
     private final ResourceService resourceService;
 
     /**
@@ -81,16 +77,12 @@ public class SqlServerDatabaseRestoreProvider extends AbstractDbRestoreIntercept
      *
      * @param sqlServerBaseService 资源服务接口
      * @param copyRestApi 副本rest api接口
-     * @param copyEntityService 副本操作接口
      * @param resourceService resourceService
      */
-    public SqlServerDatabaseRestoreProvider(
-            SqlServerBaseService sqlServerBaseService, CopyRestApi copyRestApi, CopyEntityService copyEntityService,
-            ResourceService resourceService
-    ) {
+    public SqlServerDatabaseRestoreProvider(SqlServerBaseService sqlServerBaseService, CopyRestApi copyRestApi,
+        ResourceService resourceService) {
         this.sqlServerBaseService = sqlServerBaseService;
         this.copyRestApi = copyRestApi;
-        this.copyEntityService = copyEntityService;
         this.resourceService = resourceService;
     }
 
@@ -120,7 +112,7 @@ public class SqlServerDatabaseRestoreProvider extends AbstractDbRestoreIntercept
         // 高级参数设置speedStatistics等于true，表示使用UBC统计速度
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
 
         RestoreLocationEnum targetLocation = task.getTargetLocation();
         // 获取目标对象实例信息
@@ -138,7 +130,7 @@ public class SqlServerDatabaseRestoreProvider extends AbstractDbRestoreIntercept
         task.setAgents(endpointList);
         task.getTargetEnv().setNodes(nodeList);
 
-        sqlServerBaseService.logRestoreAddData(task, copyRestApi, copyEntityService);
+        sqlServerBaseService.logRestoreAddData(task, copyRestApi);
         log.info("[SQL Server] restore object: {}, agents size: {}, nodes size: {}, requestId: {}",
             task.getTargetObject().getUuid(), task.getAgents().size(), task.getTargetEnv().getNodes().size(),
             task.getRequestId());

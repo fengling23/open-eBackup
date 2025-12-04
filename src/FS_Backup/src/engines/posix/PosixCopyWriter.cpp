@@ -127,7 +127,7 @@ void PosixCopyWriter::ProcessWriteData(FileHandle& fileHandle)
     m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
     m_controlInfo->m_noOfBytesCopied += fileHandle.m_block.m_size;
     if ((fileHandle.m_file->m_size <= m_params.blockSize) ||
-        (fileHandle.m_file->m_blockStats.m_writeReqCnt >= fileHandle.m_file->m_blockStats.m_totalCnt) ||
+        (fileHandle.m_file->m_blockStats.m_writeReqCnt == fileHandle.m_file->m_blockStats.m_totalCnt) ||
         (fileHandle.m_file->m_size == 0)) {
         DBGLOG("All blocks writed for %s", fileHandle.m_file->m_fileName.c_str());
         if (!m_params.writeMeta && (fileHandle.m_file->m_size <= m_params.blockSize)) {

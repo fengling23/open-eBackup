@@ -14,7 +14,6 @@
 #include <chrono>
 #include <sstream>
 #include <boost/algorithm/string.hpp>
-#include <algorithm>
 #include <boost/lexical_cast.hpp>
 #include "error.h"
 #include "system/System.hpp"
@@ -44,10 +43,6 @@ using Defer = std::shared_ptr<void>;
 
 namespace VirtPlugin {
 std::unique_ptr<SessionCache> ApiOperator::m_sessionCache = std::make_unique<SessionCache>(MODULE_NAME);
-std::mutex ApiOperator::m_mutexMappingView;
-std::mutex ApiOperator::m_mutexHost;
-std::mutex ApiOperator::m_mutexLunGroup;
-std::mutex ApiOperator::m_mutexHostGroup;
 
 ApiOperator::~ApiOperator()
 {
@@ -605,14 +600,6 @@ void ApiOperator::InitHttpStatusCodeForRetry()
 {
     Module::ConfigReader::getIntValueVector(Module::MS_CFG_MICROSERVICE_SECTION, Module::MS_CFG_HTTP_RETRY_ERROR_CODES,
         ",", m_httpRspStatusCodeForRetry);
-}
-
-void ApiOperator::InitHttpConfig()
-{
-    m_curlTimeOut = std::max((uint64_t)Module::ConfigReader::getInt("DoradoCurlConf", "CurlTimeOut"), m_curlTimeOut);
-    m_retryIntervalTime = std::max(Module::ConfigReader::getInt("DoradoCurlConf", "CurlRetryIntervalTime"), m_retryIntervalTime);
-    m_retryTimes = std::max(Module::ConfigReader::getInt("DoradoCurlConf", "CurlRetryTime"), m_retryTimes);
-    INFOLOG("Curl time out %d, curl retry time %d, retry interval time %d.", m_curlTimeOut, m_retryTimes, m_retryIntervalTime);
 }
 
 bool ApiOperator::ResposeNeedRetry(const int32_t ret)
@@ -1228,7 +1215,7 @@ int32_t ApiOperator::CreateIscsiInitiator(const std::string &id, std::string &er
     Json::Value data;
     int errorCode;
     int32_t iRet = SendRequest(req, data, errorDes, errorCode);
-    if (iRet == Module::SUCCESS && (errorCode == Module::SUCCESS || errorCode == ApiErrorCode::RETURN_OBJ_ID_EXIST)) {
+    if (iRet == Module::SUCCESS && errorCode == Module::SUCCESS) {
         return Module::SUCCESS;
     }
     ERRLOG("Create iscsi port failed, error:%d, des:%s", errorCode, errorDes.c_str());
@@ -1830,7 +1817,7 @@ int32_t ApiOperator::AddObjToMappingView(const std::string& mapViewID, const std
     if (iRet == Module::SUCCESS && errorCode == Module::SUCCESS) {
         return Module::SUCCESS;
     }
-    if (errorCode == ApiErrorCode::LUN_MAPPED_SAME_HOST || errorCode == ApiErrorCode::RETURN_LMP_MAP_REPEAT_HOST_GROUP) {
+    if (errorCode == ApiErrorCode::LUN_MAPPED_SAME_HOST) {
         INFOLOG("Hostgroup or lungroup %s has added to same mapping view.", objId.c_str());
         return Module::SUCCESS;
     }
@@ -2120,14 +2107,11 @@ int32_t ApiOperator::CreateIscsiInitAndHost(std::string& hostName, HostMO& hostM
             return Module::FAILED;
         }
     }
-    {
-        std::lock_guard<std::mutex> guard(m_mutexHost);
-        if (GetHostByName(hostName, hostMO, errorDes) != Module::SUCCESS || hostMO.m_id.empty()) {
-            std::string hostIp; // 主机IP地址（默认为空）
-            if (CreateHost(hostName, hostIp, hostMO, errorDes) != Module::SUCCESS) { // 创建主机
-                ERRLOG("Create host failed, %s", errorDes.c_str());
-                return Module::FAILED;
-            }
+    if (GetHostByName(hostName, hostMO, errorDes) != Module::SUCCESS || hostMO.m_id.empty()) {
+        std::string hostIp; // 主机IP地址（默认为空）
+        if (CreateHost(hostName, hostIp, hostMO, errorDes) != Module::SUCCESS) { // 创建主机
+            ERRLOG("Create host failed, %s", errorDes.c_str());
+            return Module::FAILED;
         }
     }
     if (oRtnIscsiInitiatorMO.m_parentName.empty()) {
@@ -2147,14 +2131,11 @@ int32_t ApiOperator::CreateIscsiInitAndHost(std::string& hostName, HostMO& hostM
 int32_t ApiOperator::CreateFcInitAndHost(std::string& hostName, HostMO& hostMO)
 {
     std::string errorDes;
-    {
-        std::lock_guard<std::mutex> guard(m_mutexHost);
-        if (GetHostByName(hostName, hostMO, errorDes) != Module::SUCCESS || hostMO.m_id.empty()) {
-            std::string hostIp; // 主机IP地址（默认为空）
-            if (CreateHost(hostName, hostIp, hostMO, errorDes) != Module::SUCCESS) { // 创建主机
-                ERRLOG("Create host failed, %s", errorDes.c_str());
-                return Module::FAILED;
-            }
+    if (GetHostByName(hostName, hostMO, errorDes) != Module::SUCCESS || hostMO.m_id.empty()) {
+        std::string hostIp; // 主机IP地址（默认为空）
+        if (CreateHost(hostName, hostIp, hostMO, errorDes) != Module::SUCCESS) { // 创建主机
+            ERRLOG("Create host failed, %s", errorDes.c_str());
+            return Module::FAILED;
         }
     }
     std::vector<std::string> vecFcWwpn;
@@ -2212,15 +2193,11 @@ int32_t ApiOperator::CreateLunGroupAndAddObj(const std::string& lunGroupName, co
 {
     LunGroupMO lunGroupMO;
     std::string errorDes;
-    int32_t iRet;
-    {
-        std::lock_guard<std::mutex> guard(m_mutexLunGroup);
-        iRet = GetLunGroupByName(lunGroupName, lunGroupMO, errorDes);
-        if (iRet != Module::SUCCESS || lunGroupMO.m_id.empty()) {
-            if (CreateLunGroup(lunGroupName, lunGroupMO, errorDes) != Module::SUCCESS) { // 创建LUN组
-                ERRLOG("Create lun group failed, %s", errorDes.c_str());
-                return Module::FAILED;
-            }
+    int32_t iRet = GetLunGroupByName(lunGroupName, lunGroupMO, errorDes);
+    if (iRet != Module::SUCCESS || lunGroupMO.m_id.empty()) {
+        if (CreateLunGroup(lunGroupName, lunGroupMO, errorDes) != Module::SUCCESS) { // 创建LUN组
+            ERRLOG("Create lun group failed, %s", errorDes.c_str());
+            return Module::FAILED;
         }
     }
     m_lunGroupID = lunGroupMO.m_id;
@@ -2251,15 +2228,11 @@ int32_t ApiOperator::CreateHostGroupAndAddHost(const std::string& hostGroupName,
 {
     HostGroupMO hostGroupMO;
     std::string errorDes;
-    int32_t iRet;
-    {
-        std::lock_guard<std::mutex> guard(m_mutexHostGroup);
-        iRet = GetHostGroupByName(hostGroupName, hostGroupMO, errorDes);
-        if (iRet != Module::SUCCESS || hostGroupMO.m_id.empty()) {
-            if (CreateHostGroup(hostGroupName, hostGroupMO, errorDes) != Module::SUCCESS) { // 创建Host组
-                ERRLOG("Create host group failed, %s", errorDes.c_str());
-                return Module::FAILED;
-            }
+    int32_t iRet = GetHostGroupByName(hostGroupName, hostGroupMO, errorDes);
+    if (iRet != Module::SUCCESS || hostGroupMO.m_id.empty()) {
+        if (CreateHostGroup(hostGroupName, hostGroupMO, errorDes) != Module::SUCCESS) { // 创建Host组
+            ERRLOG("Create host group failed, %s", errorDes.c_str());
+            return Module::FAILED;
         }
     }
     m_hostGroupID = hostGroupMO.m_id;

@@ -12,8 +12,6 @@
 */
 package openbackup.eccoracle.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
@@ -29,6 +27,7 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorProvider;
 import openbackup.database.base.plugin.utils.ProtectionTaskUtils;
 import openbackup.eccoracle.service.EccOracleBaseService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
@@ -45,11 +44,11 @@ import java.util.List;
 public class EccOracleSingleRestoreProvider extends AbstractDbRestoreInterceptorProvider {
     private final EccOracleBaseService oracleBaseService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
-    public EccOracleSingleRestoreProvider(EccOracleBaseService oracleBaseService, CopyEntityService copyEntityService) {
+    public EccOracleSingleRestoreProvider(EccOracleBaseService oracleBaseService, CopyRestApi copyRestApi) {
         this.oracleBaseService = oracleBaseService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     @Override
@@ -64,7 +63,7 @@ public class EccOracleSingleRestoreProvider extends AbstractDbRestoreInterceptor
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
 
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
 
         // 获取目标资源信息
         ProtectedResource resource = oracleBaseService.getResourceById(task.getTargetObject().getUuid());

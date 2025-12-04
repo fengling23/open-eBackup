@@ -222,7 +222,7 @@ public class K8sCommonService {
     }
 
     /**
-     * 根据env的扩展参数得到能连通k8s的内置agent(开源使用外置agent)
+     * 根据env的扩展参数得到能连通k8s的agent
      *
      * @param k8sCluster k8s集群
      * @param isStrict 严格模式，为true时未找到连通的agent则报错
@@ -231,14 +231,14 @@ public class K8sCommonService {
     public List<ProtectedEnvironment> getConnectiveInternalAgentByParams(ProtectedResource k8sCluster,
         boolean isStrict) {
         Map<String, String> params = k8sCluster.getExtendInfo();
-        Map<String, Boolean> internalAgentConnectionMap = new HashMap<>();
+        Map<String, Boolean> agentConnectionMap = new HashMap<>();
         if (params == null) {
             return Collections.emptyList();
         }
         params.forEach((key, value) -> {
             Optional<String> agentId = K8sUtil.getAgentIdFromExtendInfoKey(key);
             if (agentId.isPresent() && !VerifyUtil.isEmpty(agentId.get())) {
-                internalAgentConnectionMap.put(agentId.get(), Boolean.valueOf(value));
+                agentConnectionMap.put(agentId.get(), Boolean.valueOf(value));
             }
         });
 
@@ -246,12 +246,12 @@ public class K8sCommonService {
         List<ProtectedEnvironment> agents = getAgentEnvironment(k8sClusterEnv);
         List<String> agentIds = agents.stream()
                 .map(ProtectedEnvironment::getUuid).collect(Collectors.toList());
-        log.info("After filter agent, agents are {}, internalAgentConnectionMap is {}",
-            String.join(",", agentIds), internalAgentConnectionMap);
-        agents.removeIf(next -> !internalAgentConnectionMap.getOrDefault(next.getUuid(), false));
+        log.info("After filter agent, agents are {}, agentConnectionMap is {}",
+            String.join(",", agentIds), agentConnectionMap);
+        agents.removeIf(next -> !agentConnectionMap.getOrDefault(next.getUuid(), false));
 
         if (VerifyUtil.isEmpty(agents) && isMultiClusterAgents(agents, k8sCluster)) {
-            log.warn("K8s can not get connective internal agent, k8s cluster id is {}", k8sCluster.getUuid());
+            log.warn("K8s can not get connective agent, k8s cluster id is {}", k8sCluster.getUuid());
             if (isStrict) {
                 throw new LegoCheckedException(CommonErrorCode.AGENT_NETWORK_ERROR,
                         "there is no internal agent connective");
@@ -287,9 +287,6 @@ public class K8sCommonService {
     }
 
     private List<ProtectedEnvironment> getAgentEnvironment(ProtectedEnvironment environment) {
-        if (!deployTypeService.isOpen()) {
-            return filterCurrentNodeInternalAgents();
-        }
         log.info("Start to get k8s csi agent info of environment: {}", environment.getUuid());
         List<ProtectedEnvironment> agentsEnvList = new ArrayList<>();
         if (VerifyUtil.isEmpty(environment.getDependencies())
@@ -305,7 +302,9 @@ public class K8sCommonService {
             for (ProtectedResource agent : agents) {
                 try {
                     ProtectedEnvironment agentEnv = environmentService.getEnvironmentById(agent.getUuid());
-                    throwException(agentEnv);
+                    if (VerifyUtil.isEmpty(agentEnv)) {
+                        throw new LegoCheckedException(CommonErrorCode.AGENT_NOT_EXIST, "Get agent environment failed");
+                    }
                     agentsEnvList.add(agentEnv);
                 } catch (LegoCheckedException e) {
                     log.error("Query k8s csi agent environment error, agentId:{}.", agent.getUuid(), e);
@@ -322,12 +321,6 @@ public class K8sCommonService {
                 AgentTypeEnum.INTERNAL_AGENT.getValue(), agent.getExtendInfo().get(K8sConstant.INTERNAL_AGENT_KEY)))
             .collect(Collectors.toList());
         return agentsEnvFiltered;
-    }
-
-    private void throwException(ProtectedEnvironment agentEnv) {
-        if (VerifyUtil.isEmpty(agentEnv)) {
-            throw new LegoCheckedException(CommonErrorCode.AGENT_NOT_EXIST, "Get agent environment failed");
-        }
     }
 
     /**

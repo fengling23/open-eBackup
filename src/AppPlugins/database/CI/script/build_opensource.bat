@@ -41,10 +41,6 @@ if %errorlevel% NEQ 0 (
 
 xcopy %CurBatPath%\..\..\..\..\framework %CurBatPath%\..\..\framework\ /e/y
 
-if exist "%CurBatPath%..\..\framework\conf\param_check.xml" (
-    del "%CurBatPath%..\..\framework\conf\param_check.xml"
-)
-
 call %PLUGIN_BUILD_BAT%
 if %errorlevel% NEQ 0 (
     echo build databasePlugin failed! >> %BUILD_LOG%

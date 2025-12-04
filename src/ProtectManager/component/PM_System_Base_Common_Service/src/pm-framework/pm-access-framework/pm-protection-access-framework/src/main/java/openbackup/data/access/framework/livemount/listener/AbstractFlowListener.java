@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.livemount.listener;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.livemount.common.LiveMountRestApi;
 import openbackup.data.access.framework.livemount.common.enums.RetentionType;
@@ -28,7 +26,6 @@ import openbackup.system.base.common.model.livemount.LiveMountEntity;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
-import openbackup.system.base.common.utils.security.EncryptorUtil;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -192,12 +189,6 @@ public abstract class AbstractFlowListener {
     protected CopyRestApi copyRestApi;
 
     /**
-     * copyRestApi
-     */
-    @Autowired
-    protected CopyEntityService copyEntityService;
-
-    /**
      * liveMountClientRestApi
      */
     @Autowired
@@ -214,12 +205,6 @@ public abstract class AbstractFlowListener {
      */
     @Autowired
     protected LiveMountService liveMountService;
-
-    /**
-     * encryptorUtil
-     */
-    @Autowired
-    protected EncryptorUtil encryptorUtil;
 
     /**
      * messageTemplate
@@ -468,7 +453,7 @@ public abstract class AbstractFlowListener {
      * @return has clean old copy
      */
     protected boolean cleanCopyByPolicy(LiveMountEntity liveMountEntity, Copy mountedCopy, LiveMountPolicyEntity policy,
-                                        String requestId, boolean hasLastedGn) {
+        String requestId, boolean hasLastedGn) {
         if (VerifyUtil.isEmpty(liveMountEntity.getPolicyId())) {
             CopyRetentionPolicy retentionPolicy = new CopyRetentionPolicy();
             retentionPolicy.setRetentionType(PERMANENT_RETENTION); // 1:永久保留

@@ -14,9 +14,8 @@ package openbackup.data.access.framework.copy.mng.handler.v1;
 
 import static org.mockito.ArgumentMatchers.eq;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.framework.copy.index.provider.DeleteCopyIndexProvider;
+import openbackup.data.access.framework.copy.mng.handler.v1.CopyDeleteCompleteHandler;
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.copy.CopyManagerService;
 import openbackup.data.access.framework.core.manager.ProviderManager;
@@ -24,6 +23,7 @@ import openbackup.data.access.framework.protection.service.quota.UserQuotaManage
 import openbackup.data.protection.access.provider.sdk.index.v1.DeleteIndexProvider;
 import openbackup.data.protection.access.provider.sdk.job.TaskCompleteMessageBo;
 import openbackup.system.base.common.msg.NotifyManager;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
 
@@ -58,7 +58,7 @@ public class CopyDeleteCompleteHandlerTest {
     private NotifyManager notifyManager;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Mock
     private ProviderManager providerManager;
@@ -98,8 +98,8 @@ public class CopyDeleteCompleteHandlerTest {
         copy.setGn(0);
         copy.setPrevCopyGn(0);
         copy.setNextCopyGn(0);
-        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(copy);
-        PowerMockito.when(copyEntityService.queryCopyByID(ArgumentMatchers.anyString(), eq(false))).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(ArgumentMatchers.anyString(), eq(false))).thenReturn(copy);
         PowerMockito.doNothing()
             .when(deleteCopyIndexProvider)
             .sendDeleteCopyIndexMessage(ArgumentMatchers.any(), ArgumentMatchers.any());

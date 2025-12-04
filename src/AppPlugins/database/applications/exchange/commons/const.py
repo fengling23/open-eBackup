@@ -21,6 +21,9 @@ from pydantic import BaseModel, Field
 
 from common.const import RpcParamKey
 from common.env_common import adaptation_win_path
+from exchange.commons.logger_wins import Logger
+
+log = Logger("exchange.log").get_logger()
 
 
 def exchagne_install_path():
@@ -534,9 +537,3 @@ WAITE_TIME = 5
 
 # 备份所需磁盘容量百分比
 PERCENT = 5
-
-# 重试间隔
-RETRY_WAIT_SECONDS = 60
-
-# 重试
-RETRY_COUNT = 3

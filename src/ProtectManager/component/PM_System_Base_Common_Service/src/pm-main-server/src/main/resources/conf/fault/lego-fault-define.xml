@@ -1482,7 +1482,5 @@
         <trap ID="0x205F025D003D" KeyIndexs="" Severity="0" UpgradeShield="true"/>
         <!--安全一体机删除备份副本侦测白名单-文件系统关联-->
         <trap ID="0x205F025D003E" KeyIndexs="" Severity="0" UpgradeShield="true"/>
-        <!--批量修改任务优先级的事件码-->
-        <trap ID="0x2064033E0008" KeyIndexs="" Severity="0" UpgradeShield="true"/>
     </traps>
 </trapcfg>

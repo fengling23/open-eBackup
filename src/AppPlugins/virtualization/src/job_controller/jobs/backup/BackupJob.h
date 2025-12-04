@@ -298,7 +298,6 @@ private:
     int32_t ExecWriteShaFile();
     void InitAndRegTracePoint();
     bool IfDiskExpand(uint64_t &preVolBlockCount);
-    bool IfBitmapIncomplete(size_t &preBitmapSize);
     int SavePreVolInfoToCache();
     int InitBitmap();
     bool PrepareForAioBackup();

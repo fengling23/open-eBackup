@@ -19,11 +19,11 @@ import com.huawei.oceanprotect.system.base.initialize.network.enums.InitNetworkR
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.DeviceManagerService;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.DeviceManagerResponse;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.netplaneroute.NetPlaneRoute;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortType;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.PortType;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 
 import org.springframework.stereotype.Service;
 

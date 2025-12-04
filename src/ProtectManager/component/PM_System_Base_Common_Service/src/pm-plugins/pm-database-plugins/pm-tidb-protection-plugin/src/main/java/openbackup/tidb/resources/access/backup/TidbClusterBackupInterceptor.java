@@ -103,7 +103,17 @@ public class TidbClusterBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask 备份对象
      */
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
+        // 日志备份版本要不小于6.2.0
+        if (DatabaseConstants.LOG_BACKUP_TYPE.equals(backupTask.getBackupType())) {
+            log.info("Tidb logBackup check version.");
+            String version = backupTask.getProtectObject().getVersion();
+            version = version.replace("v", "");
+            if (!checkVersion(version, TidbConstants.LOG_BACK_UP_VERSION)) {
+                log.error("Tidb logBackup check version error. Current Version: {}", version);
+                throw new LegoCheckedException(CommonErrorCode.ERR_PARAM, "Invalid version.");
+            }
+        }
     }
 
     private boolean checkVersion(String version, String targetVersion) {
@@ -126,17 +136,6 @@ public class TidbClusterBackupInterceptor extends AbstractDbBackupInterceptor {
 
     @Override
     public BackupTask supplyBackupTask(BackupTask backupTask) {
-        // 日志备份版本要不小于6.2.0
-        if (DatabaseConstants.LOG_BACKUP_TYPE.equals(backupTask.getBackupType())) {
-            log.info("Tidb logBackup check version.");
-            String version = backupTask.getProtectObject().getVersion();
-            version = version.replace("v", "");
-            if (!checkVersion(version, TidbConstants.LOG_BACK_UP_VERSION)) {
-                log.error("Tidb logBackup check version error. Current Version: {}", version);
-                throw new LegoCheckedException(CommonErrorCode.ERR_PARAM, "Invalid version.");
-            }
-        }
-
         // 副本格式 日志备份用目录格式，全量、增量备份用快照格式
         backupTask.setCopyFormat(CopyFormatEnum.INNER_SNAPSHOT.getCopyFormat());
         String backupType = backupTask.getBackupType();

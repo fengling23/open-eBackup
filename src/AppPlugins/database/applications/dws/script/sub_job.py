@@ -51,8 +51,7 @@ def do_exec(backup_type, pid):
                        pro_obj=DwsParamParse.get_protect_obj(param),
                        cluster_agents=DwsParamParse.get_cluster_agents(param),
                        host_agents=DwsParamParse.get_host_agents(param),
-                       open_source_delete=DwsParamParse.is_open_source_delete(param),
-                       physical_fine_grained=DwsParamParse.is_physical_fine_grained(param))
+                       open_source_delete=DwsParamParse.is_open_source_delete(param))
     log.info(f'{job_info}')
 
     backup_ins = BackupFactory.get_backup_ins(backup_type, pid)

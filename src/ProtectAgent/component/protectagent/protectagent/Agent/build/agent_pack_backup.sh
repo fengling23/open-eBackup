@@ -53,6 +53,9 @@ Log()
 AddPackFilesBin()
 {
     echo "AddPackFilesBin()"
+    cp -r ${AGENT_ROOT}/conf/${CONF_DIR}/pluginmgr.xml   ${AGENT_ROOT}/conf/pluginmgr.xml
+    cp -r ${AGENT_ROOT}/conf/${CONF_DIR}/vddk.cfg   ${AGENT_ROOT}/conf/vddk.cfg
+    cp -r ${AGENT_ROOT}/${DPP_BUILD_DIR}/${DPP_BIN_DIR}/${DPP_PROCESS_BIN}  ${AGENT_ROOT}/bin/${DPP_PROCESS_BIN}
 
     if [ $# -eq 1 ] && [ $1 = "san" ]; then
         cp -r ${AGENT_ROOT}/bin/install/Linux/ProtectClient-E/agent_install_san.sh   ${AGENT_ROOT}/bin/agent_install_san.sh

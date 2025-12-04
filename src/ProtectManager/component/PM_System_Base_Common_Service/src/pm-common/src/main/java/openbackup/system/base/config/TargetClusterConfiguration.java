@@ -13,7 +13,6 @@
 package openbackup.system.base.config;
 
 import feign.codec.Encoder;
-import feign.form.spring.SpringFormEncoder;
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.common.rest.FeignBuilder;
 import openbackup.system.base.sdk.cluster.BackupClusterJobClient;
@@ -93,7 +92,7 @@ public class TargetClusterConfiguration {
     @Bean("memberClusterApiWithDmaProxyManagePort")
     @Scope(value = "prototype", proxyMode = ScopedProxyMode.INTERFACES)
     public TargetClusterRestApi createMemberClusterApiWithDmaProxyManagePort(DmaProxyProperties proxyProperties) {
-        return FeignBuilder.buildMemberClusterClient(TargetClusterRestApi.class, new SpringFormEncoder(encoder),
+        return FeignBuilder.buildMemberClusterClient(TargetClusterRestApi.class, encoder,
                 RequestUriUtil.getDmaProxy(proxyProperties));
     }
 

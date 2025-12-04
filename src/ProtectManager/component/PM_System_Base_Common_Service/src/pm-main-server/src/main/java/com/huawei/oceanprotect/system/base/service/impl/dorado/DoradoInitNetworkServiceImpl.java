@@ -36,6 +36,8 @@ import com.huawei.oceanprotect.system.base.model.VlanPo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.ability.rest.api.StorageArraySessionResponse;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortType;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.enums.DeviceTypeEnum;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.DeviceSystemService;
@@ -63,8 +65,6 @@ import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.PortType;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import openbackup.system.base.sdk.infrastructure.InfrastructureRestApi;
 import openbackup.system.base.sdk.infrastructure.model.InfraResponseWithError;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodeDetail;
@@ -100,7 +100,7 @@ public class DoradoInitNetworkServiceImpl implements InitNetworkService {
     private static final ImmutableList<String> APPLICABLE_DEPLOY_TYPE_LIST = ImmutableList.of(
             DeployTypeEnum.X9000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.X6000.getValue(),
             DeployTypeEnum.X3000.getValue(), DeployTypeEnum.OPEN_SOURCE.getValue(),
-            DeployTypeEnum.OPEN_SOURCE_K6.getValue(), DeployTypeEnum.OPEN_SOURCE_K8.getValue());
+            DeployTypeEnum.OPEN_SOURCE_K6.getValue());
 
     @Autowired
     private InfrastructureRestApi infrastructureRestApi;

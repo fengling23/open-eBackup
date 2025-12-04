@@ -17,8 +17,6 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.powermock.api.mockito.PowerMockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
@@ -27,7 +25,9 @@ import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.oceanbase.OceanBaseTest;
+
 import openbackup.oceanbase.provider.OceanBaseAgentProvider;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -55,7 +55,7 @@ public class OceanBaseRestoreInterceptorTest extends OceanBaseTest {
 
     private ResourceService resourceService;
 
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     private OceanBaseAgentProvider oceanBaseAgentProvider;
 
@@ -67,9 +67,9 @@ public class OceanBaseRestoreInterceptorTest extends OceanBaseTest {
         super.init();
         resourceService = Mockito.mock(ResourceService.class);
         deployTypeService = Mockito.mock(DeployTypeService.class);
-        copyEntityService = Mockito.mock(CopyEntityService.class);
+        copyRestApi = Mockito.mock(CopyRestApi.class);
         oceanBaseAgentProvider = new OceanBaseAgentProvider(oceanBaseService);
-        restoreInterceptor = new OceanBaseRestoreInterceptor(resourceService, copyEntityService, oceanBaseAgentProvider,
+        restoreInterceptor = new OceanBaseRestoreInterceptor(resourceService, copyRestApi, oceanBaseAgentProvider,
             oceanBaseService, deployTypeService);
     }
 
@@ -118,7 +118,7 @@ public class OceanBaseRestoreInterceptorTest extends OceanBaseTest {
     public void test_intercept() {
         mockGetEvnById();
         Copy copy = getCopy();
-        when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         RestoreTask task = new RestoreTask();
         task.setTargetEnv(BeanTools.copy(mockProtectedEnvironment(), new TaskEnvironment()));
         PowerMockito.when(resourceService.getResourceById(anyBoolean(), anyString()))

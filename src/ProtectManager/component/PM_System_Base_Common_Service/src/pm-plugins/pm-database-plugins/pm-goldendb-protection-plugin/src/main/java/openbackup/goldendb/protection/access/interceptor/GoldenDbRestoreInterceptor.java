@@ -12,8 +12,6 @@
 */
 package openbackup.goldendb.protection.access.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.google.common.collect.Maps;
 
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +31,7 @@ import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorP
 import openbackup.goldendb.protection.access.provider.GoldenDBAgentProvider;
 import openbackup.goldendb.protection.access.service.GoldenDbService;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -56,7 +55,7 @@ import java.util.Optional;
 public class GoldenDbRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
     private final GoldenDbService goldenDbService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final GoldenDBAgentProvider goldenDBAgentProvider;
 
@@ -66,14 +65,14 @@ public class GoldenDbRestoreInterceptor extends AbstractDbRestoreInterceptorProv
      * 构造器
      *
      * @param goldenDbService goldenDbService
-     * @param copyEntityService copyRestApi
+     * @param copyRestApi copyRestApi
      * @param goldenDBAgentProvider goldenDBAgentProvider
      * @param agentUnifiedService agentUnifiedService
      */
-    public GoldenDbRestoreInterceptor(GoldenDbService goldenDbService, CopyEntityService copyEntityService,
+    public GoldenDbRestoreInterceptor(GoldenDbService goldenDbService, CopyRestApi copyRestApi,
         GoldenDBAgentProvider goldenDBAgentProvider, AgentUnifiedService agentUnifiedService) {
         this.goldenDbService = goldenDbService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.goldenDBAgentProvider = goldenDBAgentProvider;
         this.agentUnifiedService = agentUnifiedService;
     }
@@ -132,7 +131,7 @@ public class GoldenDbRestoreInterceptor extends AbstractDbRestoreInterceptorProv
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         if (Arrays.asList(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value(), CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value())
             .contains(copy.getGeneratedBy())) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());

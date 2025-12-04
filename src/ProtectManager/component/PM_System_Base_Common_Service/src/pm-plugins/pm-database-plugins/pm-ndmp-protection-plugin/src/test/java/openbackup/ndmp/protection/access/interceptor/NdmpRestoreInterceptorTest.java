@@ -15,8 +15,6 @@ package openbackup.ndmp.protection.access.interceptor;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -30,6 +28,7 @@ import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.ndmp.protection.access.constant.NdmpConstant;
 import openbackup.ndmp.protection.access.service.NdmpService;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
@@ -59,12 +58,12 @@ import java.util.Optional;
 public class NdmpRestoreInterceptorTest {
     private ResourceService resourceService= PowerMockito.mock(ResourceService.class);
 
-    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
 
     private final NdmpService ndmpService = Mockito.mock(NdmpService.class);
 
-    private final NdmpRestoreInterceptor ndmpRestoreInterceptor = new NdmpRestoreInterceptor(
-            ndmpService, copyEntityService, resourceService);
+    private final NdmpRestoreInterceptor ndmpRestoreInterceptor = new NdmpRestoreInterceptor(ndmpService, copyRestApi,
+        resourceService);
 
     @Test
     public void applicable() {
@@ -96,7 +95,7 @@ public class NdmpRestoreInterceptorTest {
         Mockito.when(ndmpService.supplyNodes()).thenReturn(new ArrayList<>());
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         Map<ProtectedResource, List<ProtectedEnvironment>> protectedResourceMap = new HashMap<>();
         ProtectedEnvironment protectedEnvironment = new ProtectedEnvironment();
         protectedEnvironment.setUuid("uuid");

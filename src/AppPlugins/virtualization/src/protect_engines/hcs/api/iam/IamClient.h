@@ -33,7 +33,6 @@ public:
     std::shared_ptr<GetTokenResponse> VerifyToken(GetTokenRequest &request);
     std::shared_ptr<GetTokenResponse> GetAdminTokenOfProject(GetTokenRequest &request, ModelBase &model);
     std::shared_ptr<GetAdminProjectsResponse> GetAdminOfProjects(GetAdminProjectsRequest &request);
-    std::shared_ptr<ResponseModel> GetEndpoints(ModelBase &request, const std::string &token);
 
 private:
     std::string BuildQueryBody(GetTokenRequest &request, const Scope &tokenType);

@@ -50,6 +50,12 @@
             <result column="key" property="key"/>
             <result column="value" property="value"/>
         </collection>
+        <collection property="labelList" column="uuid"
+                    ofType="com.huawei.oceanprotect.system.base.label.entity.LabelVo"
+                    select="com.huawei.oceanprotect.system.base.label.dao.LabelServiceDao.getLabelsByResourceId">
+            <id column="uuid" property="uuid"/>
+            <result column="NAME" property="name"/>
+        </collection>
     </resultMap>
     <sql id="SelectResourceAndEnvironmentBase">
         select r.uuid,
@@ -105,9 +111,11 @@
     <sql id="SelectFilteredAgentResourceIdByScenario">
         select resource_id from RES_EXTEND_INFO
         <where>
-            <if test="pluginType != null and pluginType != '' ">
+            <if test="filteredByPluginTypeIds != null and filteredByPluginTypeIds.size() > 0 ">
                 and resource_id in
-                (select parent_uuid from resources where type='Plugin' and sub_type=#{pluginType})
+                <foreach collection="filteredByPluginTypeIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
             <if test="scenario != null">
                 and key = 'scenario' and value = #{scenario}
@@ -120,9 +128,11 @@
         <where>
             <!-- vmware无scenario字段，所以这里适配，将内置agentId查出来, 查外置指查非内置 -->
             resource_id not in (select resource_id from RES_EXTEND_INFO where key = 'scenario' and value = 1)
-            <if test="pluginType != null and pluginType != '' ">
+            <if test="filteredByPluginTypeIds != null and filteredByPluginTypeIds.size() > 0 ">
                 and resource_id in
-                (select parent_uuid from resources where type='Plugin' and sub_type=#{pluginType})
+                <foreach collection="filteredByPluginTypeIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
         </where>
     </sql>
@@ -131,9 +141,11 @@
         select resource_id from RES_EXTEND_INFO
         <where>
             key = 'scenario' and value = '1'
-            <if test="pluginType != null and pluginType != '' ">
+            <if test="filteredByPluginTypeIds != null and filteredByPluginTypeIds.size() > 0 ">
                 and resource_id in
-                (select parent_uuid from resources where type='Plugin' and sub_type=#{pluginType})
+                <foreach collection="filteredByPluginTypeIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
         </where>
     </sql>
@@ -166,7 +178,7 @@
             AND r.name like #{name}
         </if>
         <if test="endpoint != null and endpoint != ''">
-            AND (e.endpoint like #{endpoint} or r.uuid in (select resource_id from res_extend_info as ex where key='subNetFixedIp' and ex.value like #{endpoint}))
+            AND e.endpoint like #{endpoint}
         </if>
         <if test="linkStatus != null and linkStatus.size() > 0">
             AND link_status in

@@ -129,6 +129,7 @@ protected:
     void SetAppEnv(const ApplicationEnvironment &appEnv);
     void SetCommonInfo(NutanixRequest &req);
     bool InitJobPara();
+    bool CheckHostStatus(const std::string &hostId) ;
     bool GetVMInfoById(const std::string &vmId, NutanixVMInfo &nutanixVmInfo) ;
     int32_t SetNutanixVMInfo2VMInfo(const NutanixVMInfo &nutanixVmInfo, VMInfo &vmInfo);
     int32_t SetVmNetwork(const NutanixVMInfo &nutanixVmInfo, VMInfo &vmInfo);

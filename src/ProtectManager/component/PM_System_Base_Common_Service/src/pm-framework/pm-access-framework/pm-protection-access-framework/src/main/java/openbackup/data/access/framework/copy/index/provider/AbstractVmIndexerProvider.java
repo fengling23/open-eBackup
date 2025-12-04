@@ -141,7 +141,7 @@ public abstract class AbstractVmIndexerProvider {
             snapInfo.setSnapMetadata(buildSnapMetadata(properties));
             snapInfo.setSnapId(copy.getUuid());
             snapInfo.setSnapType(copy.getGeneratedBy());
-            snapInfo.setUserId(null);
+            snapInfo.setUserId(copy.getUserId());
 
             request.setSnapInfo(snapInfo);
             request.setStorageInfo(obtainStorageInfo(copy));

@@ -74,7 +74,6 @@ from app.protection.object.service.projected_object_service import ProtectedObje
 from app.protection.object.service.protection_plugin_manager import ProtectionPluginManager
 from app.protection.object.service.validator_manager import ValidatorManager
 from app.resource.db.db_desestitation_db_api import query_resource_info
-from app.resource.discovery.res_discovery_plugin import is_vm_agent
 from app.resource.kafka import topics
 from app.resource.models.resource_models import ResourceTable
 from app.resource.schemas.env_schemas import ScanEnvSchema
@@ -1364,15 +1363,6 @@ def check_worm_switch_and_worm_policy(resource_obj, sla_obj):
             check_single_policy_and_worm_policy(resource_obj, policy)
 
 
-def check_vmware_is_agent(resource_obj, resource_type):
-    res_id = resource_obj.get("uuid")
-    if not is_vm_agent(res_id, resource_type):
-        return
-    log.error(f"Res:{res_id} is agent, no protect!")
-    raise EmeiStorBizException(ProtectionErrorCodes.VM_PROTECT_AGENT_VM, resource_obj.get('name'),
-                               message=f"Res:{res_id} is agent, no protect!")
-
-
 def batch_protect_pre_check(sla_obj, resource_obj, first_os_type, ext_params):
     """
     根据资源类型进行保护前置校验
@@ -1401,7 +1391,6 @@ def batch_protect_pre_check(sla_obj, resource_obj, first_os_type, ext_params):
     check_oracle_matches_sla(resource_obj, sla_obj, ext_params)
     check_hyper_v_disk_info(resource_obj)
     check_vmware_matches_sla(resource_type, sla_obj)
-    check_vmware_is_agent(resource_obj, resource_type)
     check_can_be_protected_for_anti_ransomware(resource_type, ext_params)
     if check_resource_not_need_validate(ResourceSubTypeEnum(resource_obj.get("sub_type"))):
         return
@@ -1467,7 +1456,7 @@ def check_resource_not_need_validate(resource_sub_type):
          ResourceSubTypeEnum.OCEANBASE_TENANT, ResourceSubTypeEnum.GAUSSDBT_SINGLE, ResourceSubTypeEnum.TiDB_CLUSTER,
          ResourceSubTypeEnum.TiDB_DATABASE, ResourceSubTypeEnum.TiDB_TABLE, ResourceSubTypeEnum.COMMON_SHARE,
          ResourceSubTypeEnum.SAP_ON_ORACLE, ResourceSubTypeEnum.SAP_ON_ORACLE_SINGLE,
-         ResourceSubTypeEnum.EXCHANGE_ONLINE, ResourceSubTypeEnum.EXCHANGE_ONLINE_BACKUP_SET, ResourceSubTypeEnum.AD]
+         ResourceSubTypeEnum.EXCHANGE_ONLINE, ResourceSubTypeEnum.EXCHANGE_ONLINE_BACKUP_SET]
 
 
 def get_resource_type(resource_type):

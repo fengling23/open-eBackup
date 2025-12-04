@@ -15,8 +15,6 @@ package openbackup.tidb.resources.access.restore;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -24,6 +22,7 @@ import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.tidb.resources.access.constants.TidbConstants;
 import openbackup.tidb.resources.access.provider.TidbAgentProvider;
@@ -52,7 +51,7 @@ public class TidbDatabaseRestoreInterceptorTest {
     private TidbService tidbService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     private TidbDatabaseRestoreInterceptor tidbDatabaseRestoreInterceptor;
 
@@ -65,7 +64,7 @@ public class TidbDatabaseRestoreInterceptorTest {
     @Before
     public void setUp() {
         tidbDatabaseRestoreInterceptor = new TidbDatabaseRestoreInterceptor(tidbService,
-            new TidbAgentProvider(tidbService), copyEntityService, resourceService, defaultSelector);
+            new TidbAgentProvider(tidbService), copyRestApi, resourceService, defaultSelector);
     }
 
     @Test

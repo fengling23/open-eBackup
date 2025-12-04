@@ -152,9 +152,4 @@ public class QueryJobRequest {
      * 国际化所用语言
      */
     private String lang = "EN";
-
-    /**
-     * 根据域id过滤
-     */
-    private String domainId;
 }

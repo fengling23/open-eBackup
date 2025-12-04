@@ -32,7 +32,7 @@ private:
     int WriteMeta(FileHandle& fileHandle) override;
     int WriteSubStreams(FileHandle& fileHandle);
     void ProcessWriteEntries(FileHandle& fileHandle) override;
-    void ProcessInitState(FileHandle& fileHandle);
+    void ProcessWriteEntriesPart2(FileHandle& fileHandle);
     /* Hint:: can be unified later */
     void ProcessWriteData(FileHandle& fileHandle) override;
     bool IsComplete() override;
@@ -43,8 +43,6 @@ private:
     void CloseOpenedHandle() override;
     void HandleSuccessEventCloseDst(FileHandle& fileHandle);
     void HandleSuccessEventWriteMeta(FileHandle& fileHandle);
-
-    std::shared_ptr<Win32BackupAdvanceParams>    m_winDstAdvParams;
 };
 
 #endif  // WIN32_COPY_WRITER_H

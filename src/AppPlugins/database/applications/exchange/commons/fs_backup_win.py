@@ -19,8 +19,10 @@ from dataclasses import dataclass
 from enum import Enum
 from common.env_common import adaptation_win_path
 from common.util.scanner_utils import get_log_level
-from exchange import log
 from exchange.commons.const import DataBackupType
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 class VolumeBackupConfC(ctypes.Structure):

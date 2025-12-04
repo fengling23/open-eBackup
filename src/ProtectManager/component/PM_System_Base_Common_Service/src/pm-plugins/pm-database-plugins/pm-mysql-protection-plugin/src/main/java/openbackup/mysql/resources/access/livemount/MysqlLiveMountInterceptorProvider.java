@@ -12,8 +12,6 @@
 */
 package openbackup.mysql.resources.access.livemount;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
@@ -36,6 +34,7 @@ import openbackup.mysql.resources.access.enums.MysqlResourceSubTypeEnum;
 import openbackup.mysql.resources.access.service.MysqlBaseService;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.util.BeanTools;
 
@@ -60,20 +59,20 @@ public class MysqlLiveMountInterceptorProvider implements LiveMountInterceptorPr
     private final int nasShareProtocol = 1;
     private final MysqlBaseService mysqlBaseService;
     private final AgentUnifiedService agentUnifiedService;
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     /**
      * 构造方法
      *
      * @param mysqlBaseService mysqlBaseService
      * @param agentUnifiedService agentUnifiedService
-     * @param copyEntityService copyRestApi
+     * @param copyRestApi copyRestApi
      */
     public MysqlLiveMountInterceptorProvider(MysqlBaseService mysqlBaseService, AgentUnifiedService agentUnifiedService,
-            CopyEntityService copyEntityService) {
+            CopyRestApi copyRestApi) {
         this.mysqlBaseService = mysqlBaseService;
         this.agentUnifiedService = agentUnifiedService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     /**
@@ -120,7 +119,7 @@ public class MysqlLiveMountInterceptorProvider implements LiveMountInterceptorPr
         buildTaskRepositories(JSONArray.toCollection(fileSystemShareInfoJsonArray,
                 LiveMountFileSystemShareInfo.class), task);
         log.info("mysql live mount init create param success with repository.");
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
 
         // 填充扩展参数
         fillAdvanceParams(task);

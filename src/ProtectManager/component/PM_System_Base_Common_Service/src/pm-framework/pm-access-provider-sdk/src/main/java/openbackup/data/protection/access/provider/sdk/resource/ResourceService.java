@@ -425,15 +425,6 @@ public interface ResourceService {
     boolean checkHostIfBeTrustedByEndpoint(String endpoint, boolean isCheckWhenFalse);
 
     /**
-     * 根据主机的endpoint查询主机的指定扩展信息
-     *
-     * @param endpoint endpoint
-     * @param key agent扩展字段的key
-     * @return 扩展字段的value
-     */
-    String queryAgentExtendInfo(String endpoint, String key);
-
-    /**
      * 检查主机资源是否守信
      *
      * 内置主机为true

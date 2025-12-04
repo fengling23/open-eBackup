@@ -290,7 +290,7 @@ void LibnfsDeleteWriter::MonitorWriteTask()
             WARNLOG("LibnfsDeleteWriter monitor thread abort!");
             return;
         }
-        if (m_controlInfo->m_writePhaseComplete) {
+        if (IsComplete()) {
             INFOLOG("complete , exit monitor thread");
             return;
         }

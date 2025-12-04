@@ -107,9 +107,9 @@ public class MongoDBBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask backupTask
      */
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
         if (ResourceSubTypeEnum.MONGODB_SINGLE.equalsSubType(backupTask.getProtectObject().getSubType())) {
-            super.checkConnection(backupTask);
+            super.checkConnention(backupTask);
             return;
         }
         ProtectedEnvironment environment = mongoDBBaseService.getEnvironmentById(backupTask.getProtectEnv().getUuid());

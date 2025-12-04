@@ -829,8 +829,6 @@
   "system_pod_bonding_rule_x9000_tip_label": "请至少选择两个端口。",
   "system_shared_port_label": "共享端口",
   "system_shared_port_tip_label": "开启绑定端口共享可以减少需要端口的数量，但是内部通信网络可靠性会有所降低。",
-  "system_dm_low_version_subnet_error_tip_v4_label": "同一端口的网络配置必须位于同一网段，请检查IP地址或子网掩码是否匹配。",
-  "system_dm_low_version_subnet_error_tip_v6_label": "同一端口的网络配置必须位于同一网段，请检查IP地址或前缀是否匹配。",
   "system_route_config_label": "配置路由",
   "system_modify_network_tip_label": "网络配置时长约2分钟，当前进度为<span class='init-process'>{0}%</span>，请耐心等待... <br><center>配置完成前，请不要离开当前页面。</center>",
   "system_start_sftp_label": "开启SFTP",

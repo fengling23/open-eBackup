@@ -12,7 +12,6 @@
 #
 
 
-
 class ErrorCode:
     # 副本版本和目标实例版本不匹配
     VERSION_NOT_MATCH_BEFORE_RESTORE = 1577210056

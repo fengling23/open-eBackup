@@ -22,10 +22,12 @@ from datetime import datetime, timedelta, timezone
 from common.cleaner import clear
 from common.common import execute_cmd_list, execute_cmd, invoke_rpc_tool_interface
 from common.const import AuthType, CMDResult
-from sqlserver import log
 from sqlserver.commons.common import get_env_variable, check_del_dir_or_file, retry_when_return_false
 from sqlserver.commons.const import ExecCmdResult, SQLServerStrConstant, TmpFile, CodeIdConst, SqlServerDefaultUser, \
     SqlCmd
+from sqlserver.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 def get_win_dir():

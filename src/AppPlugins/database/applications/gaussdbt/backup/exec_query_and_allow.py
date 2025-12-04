@@ -23,12 +23,12 @@ import sys
 from pydantic import BaseModel
 
 from common.util.cmd_utils import cmd_format
+from common.util.common_utils import get_group_name_by_os_user
 from gaussdbt.commons.const import Env, RoachConstant, JSON_SCHEMA_PATH
 from gaussdbt.commons.database_common import get_database_max_protect_mode, check_if_path_in_cache, \
     gaussdbt_check_user_name_and_injection, get_area_parent_path
 from gaussdbt.commons.gaussdbt_common import check_backpy_key
 from gaussdbt.commons.gaussdbt_param_protection import ParamProtection
-from gaussdbt.commons.gaussdbt_utils import GaussDBTUtils
 from gaussdbt.commons.models import BackupJobPermission
 from gaussdbt.commons.roach_meta_info import RoachMeta, umount_bind_backup_path_for_delete, mount_bind_path, \
     umount_bind_path
@@ -429,36 +429,26 @@ def delete_cluster_prepare(param_protection, copy_type):
 
 
 def get_cluster_sub_dir(check_path):
-    if GaussDBTUtils.validate_ipv4(check_path):
+    pattern = r"^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$"
+    if re.match(pattern, check_path):
         log.info(f"New backup copy, sub path: {check_path}.")
         return GaussCluster.get_endpoint_by_hostname()
     log.info(f"Old backup copy, check path: {check_path}.")
     return ""
 
 
-def _get_mount_params(repository, extend_info):
-    """
-    组装挂载文件时所需的参数
-
-    :param repository: repo仓信息
-    :param extend_info: 扩展信息
-    :return: 挂载文件时所需的参数
-    """
+def mount_file_system(repository, path, extend_info, is_meta=False):
     Env.USER_NAME = "job_protectEnv_auth_authKey"
     database_user = get_user_name(f"{Env.USER_NAME}_{JobData.PID}")
-    permission = {
+    json_str = {
         "user": database_user,
         "fileMode": "0700"
     }
-    return {
+    param_json = {
         "repository": [repository],
-        "permission": permission,
+        "permission": json_str,
         "extendInfo": extend_info
     }
-
-
-def mount_file_system(repository, path, extend_info, is_meta=False, is_log=False):
-    log.info(f'remotePath: {repository.get("remotePath")}, is_meta={is_meta}, is_log={is_log}, job id: {JOB_ID}')
     remote_host_array = repository.get("remoteHost", [])
     if not remote_host_array:
         log.error("Get repo remote host failed")
@@ -478,19 +468,15 @@ def mount_file_system(repository, path, extend_info, is_meta=False, is_log=False
             # Agent产生的日志路径type为0，挂载时排除这种情况避免报错
             log.warn(f"Ignore agent meta path: {repository['remotePath']}!")
             return True
-        sub_dir = get_cluster_sub_dir(GaussDBTUtils.get_value_at_position(temp_list, 3))
+        sub_dir = get_cluster_sub_dir(temp_list[3])
         repository["remotePath"] = os.path.join("/", temp_list[1], temp_list[2], sub_dir, "meta")
         repository["path"] = [path]
         if if_fc_using(extend_info):
             repository["path"] = [os.path.join(path, temp_list[1], temp_list[2], sub_dir, "meta")]
-    if is_log:
-        sub_dir = GaussDBTUtils.validate_ipv4(GaussDBTUtils.get_value_at_position(temp_list, 3))
-        repository["remotePath"] = os.path.join("/", temp_list[1], "data", sub_dir)
     param_path = os.path.join(ParamConstant.PARAM_FILE_PATH, f"param_{JOB_ID}")
     result_path = os.path.join(ParamConstant.RESULT_PATH, f"result_{JOB_ID}")
     if os.path.exists(param_path) and check_path_valid(param_path):
         os.remove(param_path)
-    param_json = _get_mount_params(repository, extend_info)
     log.debug(f"Mount param is {param_json}")
     try:
         exec_overwrite_file(param_path, param_json)
@@ -517,7 +503,7 @@ def mount_log_info(repositories_info, cache_path, extend_info):
         is_mount_file = os.path.join(cache_path, f"mount_file_{JOB_ID}_{host_name}")
         exec_mkdir_cmd(is_mount_file)
         mount_path = get_mount_log_path(extend_info)
-        if not mount_file_system(log_repo, mount_path, extend_info, False, True):
+        if not mount_file_system(log_repo, mount_path, extend_info, False):
             log.error("Mount log repo failed")
             update_delete_mount_progress("Failed", progress_file)
             return ExecuteResultEnum.INTERNAL_ERROR
@@ -576,7 +562,7 @@ def delete_copy_cluster_mount(cache_path, repositories_info, copy_type, extend_i
         umount_fc_paths(repositories_info, copy_type)
     data_repo, meta_repos = get_repos_info(repositories_info)
     mount_path = get_mount_data_path(extend_info)
-    if data_repo and not mount_file_system(data_repo, mount_path, extend_info, False, False):
+    if data_repo and not mount_file_system(data_repo, mount_path, extend_info, False):
         log.error("Mount data repo failed")
         update_delete_mount_progress("Failed", progress_file)
         return ExecuteResultEnum.INTERNAL_ERROR
@@ -589,7 +575,7 @@ def delete_copy_cluster_mount(cache_path, repositories_info, copy_type, extend_i
             return ExecuteResultEnum.INTERNAL_ERROR
     for meta_repo in meta_repos:
         mount_path = get_mount_meta_path(extend_info)
-        if not mount_file_system(meta_repo, mount_path, extend_info, True, False):
+        if not mount_file_system(meta_repo, mount_path, extend_info, True):
             log.error("Mount meta repo failed")
             update_delete_mount_progress("Failed", progress_file)
             return ExecuteResultEnum.INTERNAL_ERROR

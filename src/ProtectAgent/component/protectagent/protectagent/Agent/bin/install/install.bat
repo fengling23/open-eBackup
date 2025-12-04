@@ -136,7 +136,6 @@ call :Log "Start install the agent mode=%~1, UPGRADE_VALUE=!UPGRADE_VALUE!, PUSH
 rem ------------Checking Administrator Permissions------------
 call :Log "Start check the running permission.."
 net.exe session 1>NUL 2>NUL && (
-    call :Log "Run the bat script as an administrator."
     echo Run the bat script as an administrator.
 ) || (
     echo Not run the bat script as an administrator.
@@ -202,6 +201,7 @@ if exist "%agentRootPath%" (
 
 rem ================check Service exist begin=================
 call :Log "Start check Service exist."
+
 call :checkServices rdagent
 call :Judgmentoutput !errorlevel! %ERR_SERVICE_IS_EXIST%
 if NOT "%errorlevel%" == "0" (
@@ -346,7 +346,7 @@ if "%~1" == "push" (
 rem --------------------check host resource--------------------
 call :Log "Start check host resource."
 echo Start check host resource.
-md tmp >>"%CURRENT_PATH%install.log" 2>&1
+md tmp 1>nul 2>nul
 call :checkcpunumber
 call :checkdiskspace
 call :Judgmentoutput !errorlevel! %ERR_DISK_FREE_ISLESS_4GB%
@@ -363,7 +363,7 @@ if exist "%AGENT_ROOT_PATH%" (
     copy /y "%CURRENT_PATH%ProtectClient-e\!AGENT_SERVICE_PACKAGE!" "%AGENT_ROOT_PATH%" 1>nul 2>nul
     "%CURRENT_PATH%third_party_software\7ZIP\7z.exe" x -tzip -y "%CURRENT_PATH%ProtectClient-e\!AGENT_SERVICE_PACKAGE!" -o"%AGENT_ROOT_PATH%" -mx=9 1>nul 2>nul 
 )
-del /f "%AGENT_ROOT_PATH%\!AGENT_SERVICE_PACKAGE!" >>"%CURRENT_PATH%install.log" 2>&1
+del /f "%AGENT_ROOT_PATH%\!AGENT_SERVICE_PACKAGE!" 1>nul 2>nul
 if "%LOG_LEVEL%" == "0" (
     call "!AGENT_BIN_PATH!\xmlcfg.exe" write System log_level %LOG_LEVEL%
 )
@@ -430,15 +430,6 @@ echo         ^<^Plugin name="libappprotect" version="!AGENT_BUILD_NUM!" service=
 echo     ^<^/PluginList^>^ 
 echo ^<^/Config^>^ 
 )>"!AGENT_CONF_PATH!\pluginmgr.xml"
-
-set USERS_GROUP_NAME=Users
-call "!AGENT_BIN_PATH!\agentcli.exe" GetGroupName "S-1-5-32-545"
-if not "!errorlevel!" == "0" (
-	call :Log "[WARN]Get group name failed, use the default name: Users."
-)
-
-for /f "delims=" %%i in ('"!AGENT_BIN_PATH!\xmlcfg.exe" read System users_group_name') do (set USERS_GROUP_NAME=%%i)
-call :Log "The USERS_GROUP_NAME is %USERS_GROUP_NAME%"
 
 rem ---------------manual choose is eip-------------------
 if NOT "!UPGRADE_VALUE!" == "1" (
@@ -536,18 +527,13 @@ if "!UPGRADE_VALUE!" == "1" (
 )
 
 rem -------------------excute install-----------------
-call :Log "All prerequisites are completed. Begin installing the agent..."
-echo All prerequisites are completed. Begin installing the agent...
+call :Log "Start install the agent."
+echo Start install the agent.
 if "%~1" == "upgrade" (
-    call :Log "Starting agent upgrade process..."
-    echo Upgrading the agent. Please wait...
     call :ExecuteInstallion upgrade
 ) else if "%~1" == "push" (
-    call :Log "Beginning push installation method..."
     call :ExecuteInstallion push
 ) else (
-    call :Log "Starting standard agent installation..."
-    echo Installing the agent. This may take several minutes...
     call :ExecuteInstallion
 )
 set errRet=!errorlevel!
@@ -663,7 +649,7 @@ exit /b 0
     )
     set flag=0
     rem -------- traversal file directories --------
-    cmd /c "dir *.*/b > local.txt exit" >>"%CURRENT_PATH%install.log" 2>&1
+    cmd /c "dir *.*/b > local.txt exit" 2>nul
     for /f %%a in (local.txt) do (
 		echo "%%a" | findstr "Windows" | findstr "%SYS_BIT%" > nul && (
 			set AGENT_SERVICE_PACKAGE=%%a
@@ -851,8 +837,8 @@ exit /b 0
 		set PLIGUN_NAME=%%~na
 		set PLUGIN_FILE_NAME=%%a
 
-		md "!PLUGIN_DIR!\!PLIGUN_NAME!" >>"%CURRENT_PATH%install.log" 2>&1
-        md "%AGENT_ROOT_PATH%\log\Plugins\!PLIGUN_NAME!" >>"%CURRENT_PATH%install.log" 2>&1
+		md "!PLUGIN_DIR!\!PLIGUN_NAME!" 1>nul 2>nul
+        md "%AGENT_ROOT_PATH%\log\Plugins\!PLIGUN_NAME!" 1>nul 2>nul
 
 		copy /y "%CURRENT_PATH%ProtectClient-e\Plugins\!PLUGIN_FILE_NAME!" "!PLUGIN_DIR!\!PLIGUN_NAME!" >nul
 		"%CURRENT_PATH%third_party_software\7ZIP\7z.exe" x -tzip -y "%CURRENT_PATH%ProtectClient-e\Plugins\!PLUGIN_FILE_NAME!" -o"!PLUGIN_DIR!\!PLIGUN_NAME!" -mx=9 >nul
@@ -874,7 +860,7 @@ exit /b 0
         echo Install plugin !PLIGUN_NAME! success.
         call :Log "Install plugin !PLIGUN_NAME! success."
 	)
-	md "%AGENT_CONF_PATH%\PluginPid" >>"%CURRENT_PATH%install.log" 2>&1
+	md "%AGENT_CONF_PATH%\PluginPid" 1>nul 2>nul 
 	echo Install Plugins successfully.
 	call :Log "Install Plugins successfully."
 
@@ -932,7 +918,7 @@ exit /b 0
     xcopy /e/y/q "%BACKUP_PLUGINS_LOG_PATH%" "%TMP_PLUGINS_LOG_PATH%" >nul
     xcopy /e/y/q "%CURRENT_PLUGINS_LOG_PATH%" "%TMP_PLUGINS_LOG_PATH%" >nul
     xcopy /e/y/q "%TMP_PLUGINS_LOG_PATH%" "%CURRENT_PLUGINS_LOG_PATH%" >nul
-    rmdir /s/q "%TMP_PLUGINS_LOG_PATH%" >>"%CURRENT_PATH%install.log" 2>&1
+    rmdir /s/q "%TMP_PLUGINS_LOG_PATH%" >nul 2>&1
 exit /b 0
 
 :MergeConfFile
@@ -951,7 +937,7 @@ exit /b 0
 	    call :LogError "Merge config file %NEW_CONF_FILE_PATH% failed."
     ) else (
         copy /y "!MERGINT_RES_FILE_NAME!" "!NEW_CONF_FILE_PATH!" 1>nul 2>nul
-        del /f /q !MERGINT_RES_FILE_NAME! >>"%CURRENT_PATH%install.log" 2>&1
+        del -f -q !MERGINT_RES_FILE_NAME!
     )
 exit /b 0
 
@@ -1106,7 +1092,6 @@ exit /b 0
         call :Log "Manual installation need read input path."
         call :ReadPathLoop
         if not "!errorlevel!" == "0" (
-            call :LogError "User entered invalid installation path more than 3 times, installation aborted."
             exit /b 1
         )
     )
@@ -1197,7 +1182,6 @@ exit /b 1
 
 :clearsource
     if "%PRECISE_INSTALL_PATH%" == "" (
-        call :Log "No need to clear source."
         echo No need to clear source.
         exit /b 0
     ) else (
@@ -1206,7 +1190,7 @@ exit /b 1
 	if "!CLEAR_NUM!" LEQ "4" (
 		if exist "%AGENT_ROOT_PATH%" (
 			call :WinSleep 10
-			rmdir /s /q "%AGENT_ROOT_PATH%" "%PLUGIN_DIR%" >>"%CURRENT_PATH%install.log" 2>&1
+			rmdir /s /q "%AGENT_ROOT_PATH%" "%PLUGIN_DIR%" 1>nul 2>nul
 			set /a CLEAR_NUM+=1
 			call :clearsource
 		)
@@ -1252,7 +1236,6 @@ exit /b 1
 		copy /y "%LOGFILE_PATH%" "%AGENT_ERR_LOG_PATH%" >> "%CURRENT_PATH%install.log" 2>&1
 	)
 	if not "!errorlevel!" == "0" (
-        call :Log "Copy error log failed."
 	    echo Copy error log failed.
 		exit /b %ERR_COPY_LOG%
 	)

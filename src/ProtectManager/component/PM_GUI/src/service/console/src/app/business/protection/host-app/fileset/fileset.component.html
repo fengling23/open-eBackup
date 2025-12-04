@@ -161,7 +161,8 @@
                                     <ng-container *ngSwitchCase="'environment_endpoint'">
                                         <ng-container
                                             *ngIf="item.environment?.extendInfo?.subNetFixedIp && item.environment?.extendInfo?.subNetFixedIp !== item.environment?.endpoint; else elseIpTemplate">
-                                            <span lv-overflow>{{item.environment?.extendInfo?.subNetFixedIp |nil}}</span>
+                                            <span lv-overflow>{{item.environment?.endpoint |
+                                                nil}}({{item.environment?.extendInfo?.subNetFixedIp |nil}})</span>
                                         </ng-container>
                                         <ng-template #elseIpTemplate>
                                             <span lv-overflow>{{item.environment?.endpoint | nil}}</span>

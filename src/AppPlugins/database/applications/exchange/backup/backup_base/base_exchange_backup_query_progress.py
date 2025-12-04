@@ -17,11 +17,13 @@ import os
 from common.common import get_host_sn
 from common.common_models import SubJobDetails
 from common.parse_parafile import ParamFileUtil
-from exchange import log
 from exchange.commons.common import output_execution_result_ex
 from exchange.commons.const import ExchangeJobInfo, SubJobStatusEnum, ParamConstant
 from exchange.commons.exchange_function_tool import log_start_end, get_progress_file_name
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 # Exchange备份查询任务进度基类

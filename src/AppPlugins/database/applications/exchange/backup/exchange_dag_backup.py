@@ -22,7 +22,7 @@ import shlex
 import time
 from threading import Thread
 import psutil
-from exchange import log
+
 
 from exchange.commons.common import read_temp_file, check_del_dir_or_file, output_action_result, \
     output_result_file, get_key_value
@@ -30,11 +30,14 @@ from exchange.commons.const import ExchangeCode, ParamConstant, BodyErr, ExecCmd
     ExchangeWindowsPath, VSSToolOperation, TaskStage
 from common.common import execute_cmd, exter_attack, get_host_sn
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
 from common.const import SysData, SubJobStatusEnum, RepositoryDataTypeEnum, SubJobPolicyEnum, \
     SubJobTypeEnum
 from common.cleaner import clear
 from common.common_models import SubJobModel
 from exchange.backup.exchange_backup_base import ExchangeBackupBase
+
+LOGGER = Logger().get_logger()
 
 
 def get_command_result(command):
@@ -63,7 +66,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
     m_check_output = {'code': ExchangeCode.FAILED.value, 'bodyErr': 0, 'message': ''}
 
     def __init__(self, pid, job_id, sub_job_id):
-        log.info("init start!")
+        LOGGER.info("init start!")
         self._exchange_object = None
         self._database_type = ""
         self.pid = pid
@@ -99,13 +102,13 @@ class ExchangeBackupComm(ExchangeBackupBase):
         查询是否有可以备份的数据库：
         数据状态为已挂载，且状态为healthy
         """
-        log.info("allow_backup_in_local_node start!")
+        LOGGER.info("allow_backup_in_local_node start!")
         healthy_database, drive_letter = self.get_databases()
         if not healthy_database:
-            log.error("allow_backup_in_local_node FAILED!")
+            LOGGER.error("allow_backup_in_local_node FAILED!")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_DB_SERVICES, "")
             return False
-        log.info("allow_backup_in_local_node SUCCESS!")
+        LOGGER.info("allow_backup_in_local_node SUCCESS!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         return True
 
@@ -115,7 +118,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         查询是否有可以备份的数据库：
         数据状态为已挂载，且状态为healthy
         """
-        log.info("Enter get_database")
+        LOGGER.info("Enter get_database")
         # "\" 转为 "\\"
         username = self.m_username.replace("\\", "\\\\")
         # 获取单机或DGA上所有已挂载的数据库
@@ -147,9 +150,9 @@ class ExchangeBackupComm(ExchangeBackupBase):
         功能描述：检查任务备份类型：
         全量备份接口，无需检查
         """
-        log.info("check_backup_job_type!")
+        LOGGER.info("check_backup_job_type!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
-        log.info("check_backup_job_type SUCCESSES")
+        LOGGER.info("check_backup_job_type SUCCESSES")
         return True
 
     # 前置任务
@@ -159,12 +162,12 @@ class ExchangeBackupComm(ExchangeBackupBase):
         功能描述：备份任务前置任务
         初始化数据仓信息
         """
-        log.info("backup_prerequisite start!")
+        LOGGER.info("backup_prerequisite start!")
         self.m_progress = 50
         self.m_progress_status = SubJobStatusEnum.RUNNING.value
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        log.info("backup_prerequisite SUCCESS!")
+        LOGGER.info("backup_prerequisite SUCCESS!")
         return True
 
     # 生成子任务
@@ -174,7 +177,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         功能描述：恢复分解子任务, 主任务执行
         根据agentId拆分
         """
-        log.info("backup_gen_sub_job start!")
+        LOGGER.info("backup_gen_sub_job start!")
         response = []
         nodes = self._json_param.get("job").get("protectEnv").get("nodes")
         for node in nodes:
@@ -185,7 +188,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
                             policy=SubJobPolicyEnum.FIXED_NODE,
                             execNodeId=agent_id).dict(by_alias=True))
         output_result_file(self.pid, response)
-        log.info("backup_gen_sub_job SUCCESS!")
+        LOGGER.info("backup_gen_sub_job SUCCESS!")
         return True
 
     # 执行备份
@@ -205,7 +208,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         │   │   └── x.chk
         """
         try:
-            log.info("Backup Start!")
+            LOGGER.info("Backup Start!")
             # 验证和设置基础备份类型
             self.verifying_and_init()
             # 守护进程，避免被DME误判
@@ -257,7 +260,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
             output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
             self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
         except Exception as error:
-            log.error(error, exc_info=True)
+            LOGGER.error(error, exc_info=True)
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             self.write_progress_to_file(SubJobStatusEnum.FAILED.value, 100, "", "common")
             return False
@@ -298,13 +301,13 @@ class ExchangeBackupComm(ExchangeBackupBase):
         meta_hub = ExchangeParamParse.get_meta_path(self._json_param)
         self.meta_hub = meta_hub.replace("/", "\\") + f"\\{agent_id}"
         self.init_cache_and_data_directory(self.data_hub, self.meta_hub)
-        log.info("create  meta_hub success!")
+        LOGGER.info("create  meta_hub success!")
         return self.data_hub, self.meta_hub
 
     # 后置任务 删除快照id，清理临时路径下的文件信息
     @exter_attack
     def backup_post_job(self):
-        log.info("backup_post_job Start!")
+        LOGGER.info("backup_post_job Start!")
         # 解析snapInfo.json
         self.init_hub_path()
         snap_info_path = ExchangeWindowsPath.UNC + self.meta_hub + f"\\{self._job_id}.json"
@@ -330,10 +333,10 @@ class ExchangeBackupComm(ExchangeBackupBase):
                                      "")
                 self.write_progress_to_file(SubJobStatusEnum.FAILED.value, 100, "", "common")
                 return False
-        log.info(f"delete snapshot success!")
+        LOGGER.info(f"delete snapshot success!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        log.info("backup_post_job SUCCESS!")
+        LOGGER.info("backup_post_job SUCCESS!")
         return True
 
     def report_back_progress_thread(self):
@@ -341,7 +344,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         功能描述：单起进程，用于上报复制文件进度，避免超大文件复制超过10分钟，致使DME误判进程死亡
         返回值：无
         """
-        log.info(f"start report progress!")
+        LOGGER.info(f"start report progress!")
         while True:
             self.write_progress_to_file(SubJobStatusEnum.RUNNING.value, 15, "", "common")
             time.sleep(60)
@@ -370,7 +373,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
             copy_info['repositories'] = report_repositories
             copy_info['extendInfo'] = {'nodes': nodes, 'copyId': copy_id}
         except Exception as e:
-            log.error(e, exc_info=True)
+            LOGGER.error(e, exc_info=True)
         output_result_file(self.pid, copy_info)
 
     def set_job_type(self):
@@ -383,15 +386,15 @@ class ExchangeBackupComm(ExchangeBackupBase):
                 self.job_type = "Log"
                 return True
             else:
-                log.error("Set job type Failed! check_circular_logging Failed!")
+                LOGGER.error("Set job type Failed! check_circular_logging Failed!")
                 return False
         else:
-            log.error("Set job type Failed! JobBackupType Error!")
+            LOGGER.error("Set job type Failed! JobBackupType Error!")
             return False
 
     # 检查是否需要增量转全量
     def check_can_backup_inc(self):
-        log.info("check_can_backup_inc start!")
+        LOGGER.info("check_can_backup_inc start!")
 
         path = self.data_hub
         folder_name = f"/MailboxDatabase_{self.guid}"
@@ -399,7 +402,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         final_path = final_path.replace("/", "\\")
         try:
             if not os.path.exists(final_path):
-                log.error("No Full Backup Copy! Start Inc To Full!")
+                LOGGER.error("No Full Backup Copy! Start Inc To Full!")
                 return False
             files = os.listdir(final_path);
             for k, _ in enumerate(files):
@@ -407,14 +410,14 @@ class ExchangeBackupComm(ExchangeBackupBase):
                 files[k] = os.path.splitext(files[k])[1]
             edbstr = ".edb"
             if edbstr in files:
-                log.info("check_can_backup_inc SUCCESS!")
+                LOGGER.info("check_can_backup_inc SUCCESS!")
                 return True
             else:
-                log.error("No Full Backup Copy! Start Inc To Full!")
+                LOGGER.error("No Full Backup Copy! Start Inc To Full!")
                 return False
         except Exception as error:
-            log.error(error, exc_info=True)
-            log.error("check_can_backup_inc FAILED!")
+            LOGGER.error(error, exc_info=True)
+            LOGGER.error("check_can_backup_inc FAILED!")
             return False
 
     def get_code(self, input_ret):
@@ -430,18 +433,18 @@ class ExchangeBackupComm(ExchangeBackupBase):
         return temp_body_err
 
     def check_vss_snap_shot(self):
-        log.info("check_VSS_snap_shot start!")
+        LOGGER.info("check_VSS_snap_shot start!")
         cmds = f"{ParamConstant.PS_LOC} {ParamConstant.PS1_SCRIPTS_PATH}IsVSSWriterStable.ps1"
         ret, std_out, std_err = execute_cmd(cmds)
         result = '\n'.join(std_out.splitlines()[-1:])
         if result == "True":
             return True
-        log.error("backup_prerequisite FAILED! check_vss_snap_shot")
+        LOGGER.error("backup_prerequisite FAILED! check_vss_snap_shot")
         output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
         return False
 
     def init_cache_and_data_directory(self, data_hub_path, meta_hub_path):
-        log.info("init_cache_and_data_directory start!")
+        LOGGER.info("init_cache_and_data_directory start!")
         path_list = [data_hub_path, meta_hub_path]
         for path in path_list:
             final_path = ExchangeWindowsPath.UNC + path
@@ -450,12 +453,12 @@ class ExchangeBackupComm(ExchangeBackupBase):
                 if not os.path.exists(final_path):
                     os.makedirs(final_path)
             except Exception as error:
-                log.error(error, exc_info=True)
-                log.info("init_cache_and_data_directory FAILED!")
+                LOGGER.error(error, exc_info=True)
+                LOGGER.info("init_cache_and_data_directory FAILED!")
                 output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value,
                                      "")
                 raise Exception(f"init_cache_and_data_directory") from error
-        log.info("init cache SUCCESS!")
+        LOGGER.info("init cache SUCCESS!")
         return True
 
     @exter_attack
@@ -464,7 +467,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
         return True
 
     def get_server_id(self, server_name):
-        log.info("get_server_id start!")
+        LOGGER.info("get_server_id start!")
         username = self.m_username.replace("\\", "\\\\")
         cmds = f"{ParamConstant.PS_LOC} {ParamConstant.PS1_SCRIPTS_PATH}GetServerGuid.ps1 \
             {username} {self.m_password} {server_name}"
@@ -474,9 +477,9 @@ class ExchangeBackupComm(ExchangeBackupBase):
 
     @exter_attack
     def progress_comm(self):
-        log.info("progress_com Start!!!")
+        LOGGER.info("progress_com Start!!!")
         self.report_progress_comm()
-        log.info("progress_com Finished!!!")
+        LOGGER.info("progress_com Finished!!!")
         return True
 
     @exter_attack
@@ -501,17 +504,17 @@ class ExchangeBackupComm(ExchangeBackupBase):
                 # windows下没有SIGKILL, 使用SIGTERM
                 os.kill(process.pid, signal.SIGTERM)
                 # 无需清理数据，在后置任务中处理
-                log.info(f"exchange dag backup abort job success")
+                LOGGER.info(f"exchange dag backup abort job success")
                 break
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
 
     def check_circular_logging(self):
-        log.info("check circular logging enabled!")
+        LOGGER.info("check circular logging enabled!")
         username = self.m_username.replace("\\", "\\\\")
         db_name = self._json_param.get("job").get("protectObject").get("name")
         cmds = f"{ParamConstant.PS_LOC} {ParamConstant.PS1_SCRIPTS_PATH}GetCircularLoggingEnabled.ps1 \
             {username} {self.m_password} \\\"{db_name}\\\""
-        log.info(cmds)
+        LOGGER.info(cmds)
         ret, std_out, std_err = execute_cmd(cmds)
         result = '\n'.join(std_out.splitlines()[-1:])
         if result == "True":
@@ -520,7 +523,7 @@ class ExchangeBackupComm(ExchangeBackupBase):
 
 
 def do_work(args_list):
-    log.info("do_work start!")
+    LOGGER.info("do_work start!")
     cmd = args_list[0]
     pid = args_list[1]
     job_id = ""
@@ -533,11 +536,11 @@ def do_work(args_list):
 
     flags, backup_comm_inst.m_username = get_key_value(f'job_protectEnv_auth_authKey_{pid}')
     if not flags:
-        log.error("get username FAILED")
+        LOGGER.error("get username FAILED")
         return False
     flags, backup_comm_inst.m_password = get_key_value(f'job_protectEnv_auth_authPwd_{pid}')
     if not flags:
-        log.error("get user password FAILED")
+        LOGGER.error("get user password FAILED")
         return False
 
     cmd_dict = {
@@ -567,14 +570,14 @@ def do_work(args_list):
 
 
 if __name__ == "__main__":
-    log.info("Running main....")
+    LOGGER.info("Running main....")
     for line in sys.stdin:
         SysData.SYS_STDIN = line
         break
 
     args = sys.argv[1:]
     if len(args) < 2:
-        log.error("Not enough parameters, param cnt: %s.", len(args))
+        LOGGER.error("Not enough parameters, param cnt: %s.", len(args))
         sys.exit(1)
     if not do_work(args):
         sys.exit(0)

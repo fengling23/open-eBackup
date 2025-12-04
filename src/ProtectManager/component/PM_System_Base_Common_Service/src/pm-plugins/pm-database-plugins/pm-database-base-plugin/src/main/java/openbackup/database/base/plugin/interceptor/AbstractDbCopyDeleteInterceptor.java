@@ -12,8 +12,6 @@
 */
 package openbackup.database.base.plugin.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.copy.mng.provider.BaseCopyDeleteInterceptor;
 import openbackup.data.access.framework.copy.mng.util.CopyUtil;
@@ -28,7 +26,6 @@ import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -49,16 +46,7 @@ public abstract class AbstractDbCopyDeleteInterceptor extends BaseCopyDeleteInte
      */
     protected final CopyRestApi copyRestApi;
 
-    /**
-     * 资源服务接口
-     */
-    protected final ResourceService resourceService;
-
-    /**
-     * 副本操作服务
-     */
-    @Autowired
-    protected CopyEntityService copyEntityService;
+    private final ResourceService resourceService;
 
     /**
      * Constructor
@@ -80,7 +68,7 @@ public abstract class AbstractDbCopyDeleteInterceptor extends BaseCopyDeleteInte
      */
     @Override
     protected boolean shouldSupplyAgent(DeleteCopyTask task, CopyInfoBo copy) {
-        return CopyUtil.isGeneratedByBackup(copyEntityService, copy) && isResourceExists(task);
+        return CopyUtil.isGeneratedByBackup(copyRestApi, copy) && isResourceExists(task);
     }
 
     /**

@@ -12,8 +12,6 @@
 */
 package openbackup.sqlserver.protection.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.google.common.collect.Maps;
 
 import lombok.extern.slf4j.Slf4j;
@@ -71,8 +69,6 @@ public class SqlServerGroupRestoreProvider extends AbstractDbRestoreInterceptorP
 
     private CopyRestApi copyRestApi;
 
-    private CopyEntityService copyEntityService;
-
     @Autowired
     public void setSqlServerBaseService(final SqlServerBaseService sqlServerBaseService) {
         this.sqlServerBaseService = sqlServerBaseService;
@@ -86,11 +82,6 @@ public class SqlServerGroupRestoreProvider extends AbstractDbRestoreInterceptorP
     @Autowired
     public void setCopyRestApi(final CopyRestApi copyRestApi) {
         this.copyRestApi = copyRestApi;
-    }
-
-    @Autowired
-    public void setCopyRestApi(final CopyEntityService copyEntityService) {
-        this.copyEntityService = copyEntityService;
     }
 
     @Override
@@ -116,7 +107,7 @@ public class SqlServerGroupRestoreProvider extends AbstractDbRestoreInterceptorP
         // 高级参数设置speedStatistics等于true，表示使用UBC统计速度
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
         TaskResource targetObject = task.getTargetObject();
         List<TaskEnvironment> nodeList = getNodeList(task);
         List<Endpoint> endpointList = nodeList.stream()
@@ -126,7 +117,7 @@ public class SqlServerGroupRestoreProvider extends AbstractDbRestoreInterceptorP
         task.setAgents(endpointList);
         // 设置node
         task.getTargetEnv().setNodes(nodeList);
-        sqlServerBaseService.logRestoreAddData(task, copyRestApi, copyEntityService);
+        sqlServerBaseService.logRestoreAddData(task, copyRestApi);
         log.info("[SQL Server] restore subType: {}, object: {}, agents size: {}, nodes size: {}, requestId: {}",
             targetObject.getSubType(), targetObject.getUuid(), task.getAgents().size(),
             task.getTargetEnv().getNodes().size(), task.getRequestId());

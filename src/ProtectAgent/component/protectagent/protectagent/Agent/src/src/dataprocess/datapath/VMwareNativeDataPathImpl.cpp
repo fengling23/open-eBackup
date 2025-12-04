@@ -421,14 +421,13 @@ mp_int32 VMwareNativeDataPathImpl::DataBlockBackupFinish(Json::Value &bodyMsg)
     m_zeroBlocks.store(0);
     m_totalCompletedBlocks.store(0);
     m_reducedBlocks.store(0);
-    mp_int32 ret = MP_SUCCESS;
     // 执行备份后置处理动作
     if (m_writer != nullptr && m_writer->PostBackup() != MP_SUCCESS) {
         ERRLOG("Post backup for disk '%s' failed.", m_volumeInfo.strDiskID.c_str());
         if (m_volumeInfo.uLimitSpeed != 0) {
             JobQosManager::UnRegisterQos(m_strTaskID);
         }
-        ret = MP_FAILED;
+        return MP_FAILED;
     }
 
     if (m_isDiskOpened) {
@@ -437,7 +436,7 @@ mp_int32 VMwareNativeDataPathImpl::DataBlockBackupFinish(Json::Value &bodyMsg)
                 m_volumeInfo.strDiskID.c_str(),
                 m_strTaskID.c_str(),
                 m_strParentTaskID.c_str());
-            ret = MP_FAILED;
+            return MP_FAILED;
         }
         m_isDiskOpened = false;
     }
@@ -448,14 +447,12 @@ mp_int32 VMwareNativeDataPathImpl::DataBlockBackupFinish(Json::Value &bodyMsg)
         JobQosManager::UnRegisterQos(m_strTaskID);
     }
 
-    if (ret == MP_SUCCESS) {
-        INFOLOG("Backup of vmware vm '%s' has been completed successfully, task '%s', parent task '%s'.",
-            m_volumeInfo.strDiskID.c_str(),
-            m_strTaskID.c_str(),
-            m_strParentTaskID.c_str());
-    }
+    INFOLOG("Backup of vmware vm '%s' has been completed successfully, task '%s', parent task '%s'.",
+        m_volumeInfo.strDiskID.c_str(),
+        m_strTaskID.c_str(),
+        m_strParentTaskID.c_str());
 
-    return ret;
+    return MP_SUCCESS;
 }
 
 mp_int32 VMwareNativeDataPathImpl::VMwareVmBackupFinish(Json::Value &bodyMsg)

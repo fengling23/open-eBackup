@@ -20,9 +20,6 @@ import openbackup.data.protection.access.provider.sdk.base.Filter;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-
 /**
  * Restore Object
  *
@@ -67,12 +64,4 @@ public class RestoreRequest {
      */
     @JsonProperty("source")
     private Source source;
-
-    /**
-     * 优先级参数
-     */
-    @Min(value = 0, message = "Priority must be at least 0")
-    @Max(value = 9998, message = "Priority must be at most 9998")
-    @JsonProperty("priority")
-    private Integer priority;
 }

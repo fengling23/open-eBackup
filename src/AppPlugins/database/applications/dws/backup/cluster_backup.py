@@ -186,12 +186,6 @@ class ClusterBackup:
                          logTimestamp=int(time.time()),
                          logLevel=DBLogLevel.ERROR)
 
-    @staticmethod
-    def update_progress(job_info: JobInfo, task_status, progress):
-        write_file(get_progress_path(job_info.copy_id, job_info.sub_job_id, job_info.cache_path),
-                   json.dumps(SubJobDetails(taskId=job_info.job_id, subTaskId=job_info.sub_job_id,
-                                            taskStatus=task_status, progress=progress).dict(by_alias=True)))
-
     @classmethod
     @log_start()
     def clear_cache(cls, job_info: JobInfo):
@@ -870,7 +864,7 @@ class ClusterBackup:
                      f"--media-type NBU --media-destination nbu_policy {roach_param} " \
                      f"--metadata-destination {job_info.metadata_destination} --cbm-recycle-level 1 "
 
-        if job_info.physical_fine_grained:
+        if "8.0." not in DwsCluster(job_info.usr, job_info.env_path).get_cluster_version():
             backup_cmd += f" --physical-fine-grained"
 
         if intrusive_mode == IntrusiveMode.NON_INTRUSIVE_MODE:
@@ -1299,7 +1293,9 @@ class ClusterBackup:
             log.error(f"Distribute failed, {job_info.log_format()}")
             return False
 
-        self.update_progress(job_info, SubJobStatusEnum.RUNNING.value, 0)
+        write_file(get_progress_path(job_info.copy_id, job_info.sub_job_id, job_info.cache_path),
+                   json.dumps(SubJobDetails(taskId=job_info.job_id, subTaskId=job_info.sub_job_id,
+                                            taskStatus=SubJobStatusEnum.RUNNING.value, progress=0).dict(by_alias=True)))
 
         port = 55555
         if intrusive_mode == IntrusiveMode.NON_INTRUSIVE_MODE:
@@ -1323,8 +1319,7 @@ class ClusterBackup:
             log.error(f"Construct cmd failed: err: {err}, backup_type: {job_info.backup_type}")
             raise err
 
-        if job_info.physical_fine_grained and compare_version(cluster_version, TABLE_LIST_SUPPORT_VERSION) < 0 \
-                and not self.sub_save_index_info(job_info):
+        if compare_version(cluster_version, TABLE_LIST_SUPPORT_VERSION) < 0 and not self.sub_save_index_info(job_info):
             return False
 
         # 开启免密
@@ -1346,7 +1341,7 @@ class ClusterBackup:
             ClusterBackup.anglyze_err_info(job_info, out_info)
             return False
 
-        if job_info.physical_fine_grained and compare_version(cluster_version, TABLE_LIST_SUPPORT_VERSION) >= 0 \
+        if compare_version(cluster_version, TABLE_LIST_SUPPORT_VERSION) >= 0 \
                 and not self.sub_save_index_info(job_info, backup_key):
             return False
 

@@ -805,7 +805,7 @@ class BackUp(ExecBase):
                 continue
             words = line.split(",")
             if len(words) > 1:
-                time_body = [int(words[0]), int(words[1])]
+                time_body = [words[0], words[1]]
                 time_body_info.append(time_body)
             else:
                 cn_build_flag = line[len(line) - 2]

@@ -645,8 +645,8 @@ def execute_manual_backup(protected_object: ProtectedObject, backup_req: Current
         schedule_params['timestamp'] = datetime.now(tz=timezone.utc).timestamp() * 1000
         schedule_params['user_id'] = backup_req.user_id
         if backup_req.is_resource_group:
-            backup_job_id = backup_workflow.group_backup_start_create_job(request=EsEvent(str(uuid.uuid4())),
-                                                                          params=schedule_params)
+            backup_job_id = backup_workflow.group_backup_start(request=EsEvent(str(uuid.uuid4())),
+                                                               params=schedule_params)
         else:
             backup_job_id = backup_workflow.backup_start(request=EsEvent(str(uuid.uuid4())), params=schedule_params)
     except Exception as e:

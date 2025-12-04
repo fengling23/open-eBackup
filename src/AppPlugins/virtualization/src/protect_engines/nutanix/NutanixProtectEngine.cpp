@@ -1037,44 +1037,33 @@ int32_t NutanixProtectEngine::CheckHostArchitectures(const VMInfo &vmObj, std::s
 
 bool NutanixProtectEngine::CheckHostBeforeRecover(const VMInfo &vmObj)
 {
-    struct NutanixVMInfo domainInfo;
-    if (!Module::JsonHelper::JsonStringToStruct(vmObj.m_metadata, domainInfo)) {
-        ERRLOG("Get new domain info failed. %s", m_jobId.c_str());
-        return false;
-    }
-    PMInterfaceHostUuidList restoreHostUuidList;
-    if (!Module::JsonHelper::JsonStringToStruct(m_restoreExtendInfo.hostUuids,
-        restoreHostUuidList)) {
-        ERRLOG("Convert %s failed, %s", WIPE_SENSITIVE(
-            m_restoreExtendInfo.hostUuids.c_str()), m_jobId.c_str());
-        return false;
-    }
-    std::vector<std::string> hostUuidList;
-    if (!restoreHostUuidList.m_detail.empty()) {
-        hostUuidList = restoreHostUuidList.m_detail;
-    } else {
-        hostUuidList = domainInfo.affinity.hostUuids;
-    }
-    if (hostUuidList.empty()) {
-        INFOLOG("No need to check host status, %s", m_jobId.c_str());
-        return true;
-    }
     ApplicationLabelType hostCheckLabel;
     int32_t statusFlag = 0;
-    for (const auto &it : hostUuidList) {
-        if (CheckHostStatus(statusFlag, it)) {
-            INFOLOG("Check host (%s) status success, %s", it.c_str(), m_jobId.c_str());
-            return true;
-        }
-        WARNLOG("Check host (%s) status failed, %s", it.c_str(), m_jobId.c_str());
-        hostCheckLabel.level = JobLogLevel::TASK_LOG_WARNING;
-        hostCheckLabel.label = NUTANIX_HOST_CHECK_FAILED_LABEL;
-        hostCheckLabel.params = std::vector<std::string>{ it, HOST_STATUS_MAP[statusFlag] };
-        ReportJobDetail(hostCheckLabel);
+    std::string hostId;
+
+    if (m_application.subType == "NutanixHost") {
+        hostId = m_application.id;
+    } else if (m_application.subType == "NutanixVm") {
+        hostId = m_application.parentId;
+    } else {
+        hostId = "";
     }
+
+    if (hostId.empty()) {
+        WARNLOG("Host id is empty, dont check host status.");
+        return true;
+    }
+    if (!CheckHostStatus(statusFlag, hostId)) {
+        ERRLOG("Check host Status Failed, %s", m_taskId.c_str());
+        hostCheckLabel.level = JobLogLevel::TASK_LOG_ERROR;
+        hostCheckLabel.label = NUTANIX_HOST_CHECK_FAILED_LABEL;
+        hostCheckLabel.params = std::vector<std::string>{ hostId, HOST_STATUS_MAP[statusFlag] };
+        ReportJobDetail(hostCheckLabel);
+        return false;
+    }
+
     // 当前Element单机场景下架构集群内一致，不用检查目标位置架构类型
-    ERRLOG("Check host status failed, %s", m_jobId.c_str());
-    return false;
+    return true;
 }
 
 int32_t NutanixProtectEngine::GetNewVMMachineName(std::string &vmName)

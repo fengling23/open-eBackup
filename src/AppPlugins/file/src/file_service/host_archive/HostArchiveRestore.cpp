@@ -1421,14 +1421,10 @@ BackupParams HostArchiveRestore::FillRestoreConfig(const BackupSubJob& subJobInf
     std::string destinationPath = m_restorePath;
 #ifdef WIN32
     backupParams.dstEngine = BackupIOEngine::WIN32_IO;
-    Win32BackupAdvanceParams win32BackupAdvanceParams;
-    win32BackupAdvanceParams.excludeMeta =
-        Module::ConfigReader::getString("FilePluginConfig", "WIN_BACKUP_EXCLUSE_META_ERROR");
-    backupParams.dstAdvParams = make_shared<Win32BackupAdvanceParams>(win32BackupAdvanceParams);
 #else
     backupParams.dstEngine = BackupIOEngine::POSIX;
-    backupParams.dstAdvParams = std::make_shared<HostBackupAdvanceParams>();
 #endif
+    backupParams.dstAdvParams = std::make_shared<HostBackupAdvanceParams>();
     std::dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = destinationPath;
     backupParams.backupType = BackupType::RESTORE;
 

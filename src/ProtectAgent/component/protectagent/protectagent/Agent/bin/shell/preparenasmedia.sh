@@ -261,7 +261,7 @@ elif [ "${serviceType}" = "vmware" ]; then
 
     # generate nas filesystem mnt expected
     MountPointPrefix="/opt/advbackup/vmware/data"
-    MountPointExpected=$(printf "%s\n" "${MountPointPrefix}/${BackupID}" | sed 's_//\+_/_g')
+    MountPointExpected="${MountPointPrefix}/${BackupID}"
     if [ ! -z "${NasFileSystemName}" ]; then
         AvailableStorageIp=
         # create mnt path

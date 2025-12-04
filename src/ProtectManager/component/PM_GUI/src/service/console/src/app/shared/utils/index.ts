@@ -21,7 +21,6 @@ import {
   get,
   includes,
   intersection,
-  isArray,
   isEmpty,
   isFunction,
   isNil,
@@ -29,13 +28,15 @@ import {
   isString,
   isUndefined,
   keys as _keys,
-  map,
-  set,
   size,
   some,
   split,
   startsWith,
   trim,
+  reject,
+  set,
+  map,
+  isArray,
   uniqBy
 } from 'lodash';
 import {
@@ -1470,15 +1471,6 @@ export function hiddenDwsFileLevelRestore(data) {
     return false;
   }
 
-  if (data.resource_sub_type === DataMap.Resource_Type.DWS_Cluster.value) {
-    const resProperties = JSON.parse(get(data, 'resource_properties', '{}'));
-    const physical_fine_grained =
-      resProperties?.ext_parameters?.physical_fine_grained ?? true;
-    if (!physical_fine_grained) {
-      return true;
-    }
-  }
-
   const properties = JSON.parse(get(data, 'properties', '{}'));
   const version = get(properties, 'version');
   const backupType = get(data, 'backup_type');
@@ -1488,18 +1480,6 @@ export function hiddenDwsFileLevelRestore(data) {
   } else {
     return compareVersion(version, '8.1.3') === -1;
   }
-}
-
-export function getDwsFineGrained(item) {
-  if (item.resource_sub_type !== DataMap.Resource_Type.DWS_Cluster.value) {
-    return null;
-  }
-  const resProperties = JSON.parse(item.resource_properties || '{}');
-  let isSupportedVersion =
-    compareVersion(resProperties?.version, '8.1.0') !== -1;
-  return (
-    resProperties?.ext_parameters?.physical_fine_grained ?? isSupportedVersion
-  );
 }
 
 export function getGeneralDatabaseConf(data, restoreType, dataMapService) {
@@ -2479,283 +2459,4 @@ export function hiddenOracleTableLevelRestore(resource) {
     return false;
   }
   return resource.environment_os_type === DataMap.Os_Type.windows.value;
-}
-
-/**
- *
- * @param copy 副本
- * @param modal 窗口
- * @returns 删除副本参数
- */
-export function getDeleteCopyParams(copy, modal?) {
-  const params = {
-    copyId: copy.uuid
-  };
-  if (modal) {
-    assign(params, {
-      isForced: get(modal, 'contentInstance.forciblyDeleteCopy', null)
-    });
-  }
-  // 多集群环境
-  if (MultiCluster.isMulti && copy.device_esn) {
-    assign(params, {
-      memberEsn: copy.device_esn
-    });
-  }
-  return params;
-}
-
-export function isVersionLessThan1_7_0(version) {
-  // 提取前两个数字部分，忽略后面的内容
-  const match = version?.match(/^(\d+\.?\d*)/);
-  if (!match) return false;
-
-  // 将匹配到的部分按点分割，转换成数组
-  const parts = match[1].split('.').map(Number);
-
-  // 目标版本 [1, 7]
-  const target = [1, 7];
-
-  // 只比较前两个数字
-  for (let i = 0; i < Math.min(parts.length, target.length); i++) {
-    if (parts[i] < target[i]) return true;
-    if (parts[i] > target[i]) return false;
-  }
-
-  // 如果前两个都相等，那么视为等于或更高（根据业务逻辑决定）
-  return false;
-}
-
-export function getLinkStatus(item) {
-  // 临时赋值一个减少长度
-  const statusMap = DataMap.resource_LinkStatus_Special;
-  if (
-    !MultiCluster.isMulti ||
-    ![Number(statusMap.normal.value), Number(statusMap.offline.value)].includes(
-      item.link_status
-    )
-  ) {
-    return item.link_status;
-  }
-
-  if (MultiCluster.isMulti) {
-    const connection = item?.extendInfo?.connection_result;
-    const target = JSON.parse(connection || '{}');
-    if (isEmpty(target)) {
-      return item.link_status;
-    }
-
-    const isOnline = !!some(
-      target,
-      item => item.link_status === Number(statusMap.normal.value)
-    );
-    return isOnline
-      ? Number(statusMap.normal.value)
-      : Number(statusMap.offline.value);
-  }
-}
-
-/**
- * 将 IPv4 点分十进制字符串转为 32 位整数
- * @param ip
- * @returns number
- */
-function ipv4ToNumber(ip: string): number {
-  const parts = ip.split('.').map(Number);
-  return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
-}
-
-/**
- * 将 IPv6 字符串转为 [high, low] 数组（每个为 32 位整数，共 64 位）
- * 使用 2 个 number 模拟 128 位整数（高 64 位 + 低 64 位）
- * @param ip
- * @returns [high: number, low: number]
- */
-function ipv6ToNumberArray(ip: string): [number, number] {
-  // 补全 :: 为 8 段
-  const expanded = ip.replace(/::/g, ':0:0:0:0:0:0:0:').split(':');
-  const parts = Array(8)
-    .fill('0')
-    .map((_, i) => expanded[i] || '0');
-
-  let high = 0; // 高 64 位（前 4 段）
-  let low = 0; // 低 64 位（后 4 段）
-
-  for (let i = 0; i < 8; i++) {
-    const val = parseInt(parts[i], 16);
-    if (i < 4) {
-      high = (high << 16) | val;
-    } else {
-      low = (low << 16) | val;
-    }
-  }
-
-  return [high, low];
-}
-
-function maskToCidr(mask: string): number | null {
-  const num = ipv4ToNumber(mask);
-  let count = 0;
-
-  // 统计连续的 1 的个数（从高位开始）
-  for (let i = 31; i >= 0; i--) {
-    if ((num >> i) & 1) {
-      count++;
-    } else {
-      break;
-    }
-  }
-
-  // 全 0 或全 1
-  if (count === 0 || count === 32) {
-    return count;
-  }
-
-  // ✅ 正确判断：后缀是否全为 0
-  const bitsAfter = 32 - count;
-  const maskAfter = (1 << bitsAfter) - 1; // 低 bitsAfter 位全为 1
-  const remainder = num & maskAfter;
-
-  if (remainder !== 0) {
-    return null; // 非法掩码：1 不连续
-  }
-
-  return count;
-}
-
-function isValidIpv4(ip: string): boolean {
-  const regex = /^(\d{1,3}\.){3}\d{1,3}$/;
-  if (!regex.test(ip)) return false;
-  return ip.split('.').every(part => {
-    const n = parseInt(part, 10);
-    return n >= 0 && n <= 255;
-  });
-}
-
-function isValidIpv6(ip: string): boolean {
-  const regex = CommonConsts.REGEX.ipv6;
-  return regex.test(ip);
-}
-
-/**
- * 判断两个 IP 地址和子网掩码是否在不同网段（兼容低版本 JS，无需 BigInt）
- *
- * @param ip1 - 第一个 IP（IPv4 或 IPv6）
- * @param mask1 - 第一个子网掩码（IPv4 用点分十进制；IPv6 用 CIDR 数字）
- * @param ip2 - 第二个 IP（IPv4 或 IPv6）
- * @param mask2 - 第二个子网掩码（IPv4 用点分十进制；IPv6 用 CIDR 数字）
- * @returns true 表示不同网段，false 表示相同网段
- */
-export function areDifferentSubnets(
-  ip1: string,
-  mask1: string,
-  ip2: string,
-  mask2: string
-): boolean {
-  if (!ip1 || !mask1 || !ip2 || !mask2) {
-    return false;
-  }
-
-  const isIPv4_1 = isValidIpv4(ip1);
-  const isIPv4_2 = isValidIpv4(ip2);
-
-  // 如果协议类型不同，直接视为不同网段
-  if (isIPv4_1 !== isIPv4_2) {
-    return true;
-  }
-
-  const isIpv4 =
-    isValidIpv4(ip1) &&
-    isValidIpv4(ip2) &&
-    isValidIpv4(mask1) &&
-    isValidIpv4(mask2);
-  const isIpv6 =
-    isValidIpv6(ip1) &&
-    isValidIpv6(ip2) &&
-    /^\d+$/.test(mask1) &&
-    /^\d+$/.test(mask2);
-
-  if (!isIpv4 && !isIpv6) {
-    return false;
-  }
-
-  if (isIpv4) {
-    const cidr1 = maskToCidr(mask1);
-    const cidr2 = maskToCidr(mask2);
-    if (cidr1 === null || cidr2 === null) {
-      return false;
-    }
-
-    const ipNum1 = ipv4ToNumber(ip1);
-    const ipNum2 = ipv4ToNumber(ip2);
-
-    const network1 = ipNum1 & ~((1 << (32 - cidr1)) - 1);
-    const network2 = ipNum2 & ~((1 << (32 - cidr2)) - 1);
-
-    return network1 !== network2;
-  }
-
-  if (isIpv6) {
-    const cidr1 = parseInt(mask1, 10);
-    const cidr2 = parseInt(mask2, 10);
-
-    if (
-      isNaN(cidr1) ||
-      isNaN(cidr2) ||
-      cidr1 < 0 ||
-      cidr1 > 128 ||
-      cidr2 < 0 ||
-      cidr2 > 128
-    ) {
-      return false;
-    }
-
-    const [high1, low1] = ipv6ToNumberArray(ip1);
-    const [high2, low2] = ipv6ToNumberArray(ip2);
-
-    const shift1 = 128 - cidr1;
-    const shift2 = 128 - cidr2;
-
-    let mask1High = 0;
-    let mask1Low = 0;
-    let mask2High = 0;
-    let mask2Low = 0;
-
-    // 构建 IP1 的掩码
-    if (shift1 > 64) {
-      const bits = shift1 - 64;
-      mask1Low = ~((1 << bits) - 1) >>> 0;
-    } else if (shift1 > 0) {
-      const highBits = 64 - shift1;
-      mask1High = ~((1 << highBits) - 1) >>> 0;
-      mask1Low = ~((1 << shift1) - 1) >>> 0;
-    } else {
-      mask1High = 0xffffffff >>> 0;
-      mask1Low = 0xffffffff >>> 0;
-    }
-
-    // 构建 IP2 的掩码
-    if (shift2 > 64) {
-      const bits = shift2 - 64;
-      mask2Low = ~((1 << bits) - 1) >>> 0;
-    } else if (shift2 > 0) {
-      const highBits = 64 - shift2;
-      mask2High = ~((1 << highBits) - 1) >>> 0;
-      mask2Low = ~((1 << shift2) - 1) >>> 0;
-    } else {
-      mask2High = 0xffffffff >>> 0;
-      mask2Low = 0xffffffff >>> 0;
-    }
-
-    // 应用掩码
-    const net1High = high1 & mask1High;
-    const net1Low = low1 & mask1Low;
-
-    const net2High = high2 & mask2High;
-    const net2Low = low2 & mask2Low;
-
-    return net1High === net2High && net1Low === net2Low;
-  }
-
-  return false;
 }

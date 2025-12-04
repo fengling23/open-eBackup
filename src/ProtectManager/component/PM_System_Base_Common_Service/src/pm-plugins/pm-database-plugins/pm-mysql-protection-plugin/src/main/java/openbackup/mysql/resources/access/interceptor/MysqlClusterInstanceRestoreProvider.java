@@ -12,8 +12,6 @@
 */
 package openbackup.mysql.resources.access.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +27,7 @@ import openbackup.mysql.resources.access.common.MysqlErrorCode;
 import openbackup.mysql.resources.access.enums.MysqlResourceSubTypeEnum;
 import openbackup.mysql.resources.access.service.MysqlBaseService;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 
 import org.apache.commons.lang3.StringUtils;
@@ -50,21 +49,21 @@ public class MysqlClusterInstanceRestoreProvider extends AbstractMysqlRestorePro
 
     private final ResourceService resourceService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     /**
      * 构造方法
      *
      * @param mysqlBaseService mysqlBaseService
-     * @param copyEntityService 副本操作服务
+     * @param copyRestApi 副本rest api
      * @param resourceService resourceService
      */
     public MysqlClusterInstanceRestoreProvider(MysqlBaseService mysqlBaseService,
-        ResourceService resourceService, CopyEntityService copyEntityService) {
-        super(copyEntityService, mysqlBaseService);
+        ResourceService resourceService, CopyRestApi copyRestApi) {
+        super(copyRestApi, mysqlBaseService);
         this.mysqlBaseService = mysqlBaseService;
         this.resourceService = resourceService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     /**
@@ -128,7 +127,7 @@ public class MysqlClusterInstanceRestoreProvider extends AbstractMysqlRestorePro
 
     private void checkAPClusterAuthentication(RestoreTask task, List<ProtectedResource> targetResources) {
         String copyId = task.getCopyId();
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         String resourceId = copy.getResourceId();
         if (StringUtils.equals(resourceId, task.getTargetObject().getUuid())) {
             log.info("Restore origin target");

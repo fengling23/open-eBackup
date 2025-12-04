@@ -46,7 +46,6 @@ private:
 
     void ThreadFunc() override;
     int64_t ProcessTimers();
-    bool GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay);
     void ProcessReadEntries(FileHandle& fileHandle);
     void BlockReadQueuePop() const;
 
@@ -59,12 +58,6 @@ private:
     void HandleSuccessEvent(std::shared_ptr<ArchiveServiceTask> taskPtr);
     void HandleFailedEvent(std::shared_ptr<ArchiveServiceTask> taskPtr);
     void PushFileHandleToAggregator(FileHandle& fileHandle);
-    void DecomposeAndPush(FileHandle& fileHandle) const;
-    void DecomposeAndPush(
-        FileHandle&     fileHandle,
-        uint64_t        startOffset,
-        uint64_t        totalSize,
-        uint64_t&       startSeqCnt) const;
     std::string m_threadPoolKey;
     std::thread m_thread;
     std::thread m_pollThread;

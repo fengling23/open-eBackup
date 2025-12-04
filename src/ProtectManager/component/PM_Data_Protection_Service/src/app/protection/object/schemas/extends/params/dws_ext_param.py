@@ -25,7 +25,6 @@ class GaussDBDwsProtectionExtParam(BaseExtParam):
     """
     backup_metadata_path: Optional[str] = Field(..., description="元数据备份路径", max_length=256)
     backup_tool_type: Optional[GaussDBTableTypeEnum] = Field(None, description="表集备份方式")
-    physical_fine_grained: Optional[bool] = Field(default=None, description="是否开启细粒度备份")
 
     @staticmethod
     def support_values() -> List[object]:

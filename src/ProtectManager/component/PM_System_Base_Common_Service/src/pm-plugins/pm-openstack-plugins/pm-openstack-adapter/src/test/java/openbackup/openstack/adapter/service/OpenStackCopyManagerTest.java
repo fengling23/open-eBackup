@@ -17,12 +17,11 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import feign.FeignException;
 import openbackup.openstack.adapter.constants.OpenStackErrorCodes;
 import openbackup.openstack.adapter.dto.OpenStackCopyDto;
 import openbackup.openstack.adapter.exception.OpenStackException;
+import openbackup.openstack.adapter.service.OpenStackCopyManager;
+import openbackup.openstack.adapter.service.OpenStackUserManager;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.UUIDGenerator;
@@ -30,6 +29,8 @@ import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
+
+import feign.FeignException;
 
 import org.assertj.core.api.Assertions;
 import org.junit.Assert;
@@ -46,9 +47,8 @@ import java.util.List;
  */
 public class OpenStackCopyManagerTest {
     private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
-    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
     private final OpenStackUserManager userManager = Mockito.mock(OpenStackUserManager.class);
-    private final OpenStackCopyManager manager = new OpenStackCopyManager(copyRestApi, copyEntityService, userManager);
+    private final OpenStackCopyManager manager = new OpenStackCopyManager(copyRestApi, userManager);
 
     /**
      * 用例场景：调用副本删除接口正常返回
@@ -100,7 +100,7 @@ public class OpenStackCopyManagerTest {
         response.setItems(Arrays.asList(firstCopy, secondCopy));
         response.setTotal(2);
 
-        Mockito.when(copyEntityService.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(response);
+        Mockito.when(copyRestApi.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(response);
         List<OpenStackCopyDto> copies = manager.queryCopies(resourceId);
         assertThat(copies).hasSize(2);
         assertThat(copies).element(0)
@@ -134,9 +134,9 @@ public class OpenStackCopyManagerTest {
         response.setItems(Arrays.asList(firstCopy, secondCopy));
         response.setTotal(2);
 
-        Mockito.when(copyEntityService.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(response);
+        Mockito.when(copyRestApi.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(response);
 
-        Mockito.when(copyEntityService.queryCopyByID("2", false)).thenReturn(secondCopy);
+        Mockito.when(copyRestApi.queryCopyByID("2", false)).thenReturn(secondCopy);
 
         OpenStackCopyDto copy = manager.queryCopy("2");
         assertThat(copy)
@@ -156,7 +156,7 @@ public class OpenStackCopyManagerTest {
     @Test
     public void should_throwOpenStackException_when_queryCopy_given_nonExistCopyId() {
         String copyId = UUIDGenerator.getUUID();
-        Mockito.when(copyEntityService.queryCopyByID(copyId, false)).thenReturn(null);
+        Mockito.when(copyRestApi.queryCopyByID(copyId, false)).thenReturn(null);
 
         OpenStackException exception = Assert.assertThrows(OpenStackException.class,
             () -> manager.queryCopy(copyId));
@@ -172,7 +172,7 @@ public class OpenStackCopyManagerTest {
     @Test
     public void should_throwLegoCheckedException_when_queryCopy_given_feignException() {
         String copyId = UUIDGenerator.getUUID();
-        Mockito.doThrow(FeignException.class).when(copyEntityService).queryCopyByID(copyId, false);
+        Mockito.doThrow(FeignException.class).when(copyRestApi).queryCopyByID(copyId, false);
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
             () -> manager.queryCopy(copyId));
         assertThat(exception.getErrorCode()).isEqualTo(CommonErrorCode.SYSTEM_ERROR);

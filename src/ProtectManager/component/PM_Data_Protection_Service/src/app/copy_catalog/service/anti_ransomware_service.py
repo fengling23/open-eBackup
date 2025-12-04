@@ -13,10 +13,10 @@ import math
 import time
 from datetime import datetime, timedelta
 from typing import List
-
 from dateutil.relativedelta import relativedelta
+
 from redis.exceptions import LockError
-from sqlalchemy import func, case, asc, desc, or_, and_
+from sqlalchemy import distinct, func, case, asc, desc, or_, and_, null
 
 from app.common import logger
 from app.common.clients.resource_client import ResourceClient
@@ -427,7 +427,7 @@ def query_anti_ransomware_copies_resource_subquery(session, resource_sub_type_li
         ransomware_resource = ransomware_resource.filter(CopyAntiRansomwareTable.copy_id.isnot(None)) \
             .filter(CopyAntiRansomwareTable.status.in_(AntiRansomwareCopyConstant.DETECTED_STATUS_LIST)) \
             .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
+                    CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
 
     resource_list = anti_resource.union(ransomware_resource).subquery()
     # 获得已绑定防勒索策略资源列表
@@ -571,10 +571,9 @@ def get_copy_sub_query(session):
     # 作为基础子查询
     copies_subquery = session.query(func.max(CopyTable.uuid).label("uuid"), CopyTable.resource_id,
                                     func.count(CopyTable.uuid).label("total_copy_num"),
-                                    func.sum(
-                                        case([(anti_ransomware_query.c.status.is_(None), 1),
-                                              (anti_ransomware_query.c.status == AntiRansomwareEnum.UNDETECTED.value,
-                                               1)], else_=0)).label("uninspected_copy_num"),
+                                    func.sum(case([(anti_ransomware_query.c.status.is_(None), 1),
+                                        (anti_ransomware_query.c.status == AntiRansomwareEnum.UNDETECTED.value, 1)],
+                                             else_=0)).label("uninspected_copy_num"),
                                     func.sum(
                                         case([(anti_ransomware_query.c.status == AntiRansomwareEnum.PREPARE.value, 1)],
                                              else_=0)).label("prepare_copy_num"),
@@ -595,7 +594,7 @@ def get_copy_sub_query(session):
         .outerjoin(anti_ransomware_query, anti_ransomware_query.c.copy_id == CopyTable.uuid) \
         .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
         .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                    CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+                CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
         .group_by(CopyTable.resource_id).subquery()
     return copies_subquery
 
@@ -697,7 +696,7 @@ def query_anti_ransomware_copies_summary_data(session, subquery):
         .outerjoin(CopyAntiRansomwareTable, CopyAntiRansomwareTable.copy_id == CopyTable.uuid) \
         .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
         .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                    CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+                CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
         .group_by(CopyTable.resource_sub_type)
     return query.all()
 
@@ -738,7 +737,7 @@ def query_anti_ransomware_copies_summary_data_by_period(session, subquery, perio
         .filter(and_(*filters),
                 CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
         .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                    CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+                CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
         .group_by(detection_end_date) \
         .order_by(detection_end_date)
     return query.all(), start_date, end_date
@@ -801,20 +800,20 @@ def query_anti_ransomware_copies(token, resource_id, page_no, page_size, orders,
     if page_size == 0:
         return BasePage()
     with database.session() as session:
-        distinct_copy_subquery = distinct_copy_anti_ransomware_subquery(session)
-        query = session.query(CopyTable, distinct_copy_subquery) \
-            .outerjoin(distinct_copy_subquery, CopyTable.uuid == distinct_copy_subquery.c.copy_id) \
+        query = session.query(CopyTable, CopyAntiRansomwareTable) \
+            .outerjoin(CopyAntiRansomwareTable, CopyTable.uuid == CopyAntiRansomwareTable.copy_id) \
             .filter(CopyTable.resource_id == resource_id) \
             .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
             .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
+                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+            .distinct(CopyAntiRansomwareTable.copy_id).order_by(CopyAntiRansomwareTable.copy_id)
         if user.get('domain-id'):
             sub_query = session.query(DomainResourceObjectTable.resource_object_id).filter(
                 DomainResourceObjectTable.domain_id == user.get('domain-id')).filter(
                 DomainResourceObjectTable.type == ResourceSetTypeEnum.COPY).subquery()
             query = query.filter(CopyTable.uuid.in_(sub_query))
 
-        query = query_anti_ransomware_copies_filter_by_conditions(conditions, query, distinct_copy_subquery)
+        query = query_anti_ransomware_copies_filter_by_conditions(conditions, query)
 
         # 获得总数量
         count = query.count()
@@ -824,79 +823,28 @@ def query_anti_ransomware_copies(token, resource_id, page_no, page_size, orders,
         order_dic = {
             "-display_timestamp": CopyTable.display_timestamp.desc(),
             "+display_timestamp": CopyTable.display_timestamp.asc(),
-            "-detection_time": distinct_copy_subquery.c.detection_start_time.desc(),
-            "+detection_time": distinct_copy_subquery.c.detection_start_time.asc()
+            "-detection_time": CopyAntiRansomwareTable.detection_start_time.desc(),
+            "+detection_time": CopyAntiRansomwareTable.detection_start_time.asc()
         }
         # 查询每页数据
         results = query.order_by(order_dic.get(orders, CopyTable.display_timestamp.asc())).limit(page_size).offset(
             page_no * page_size).all()
-        items = query_anti_ransomware_copies_post_progress(results)
+        items = []
+        for result in results:
+            copy_anti_dict = {}
+            if result[1]:
+                copy_anti_dict.update(result[1].__dict__)
+                copy_anti_dict['anti_status'] = result[1].status
+                copy_anti_dict['detection_time'] = result[1].detection_start_time
+            else:
+                copy_anti_dict['anti_status'] = AntiRansomwareEnum.UNDETECTED.value
+            copy_anti_dict.update(result[0].__dict__)
+            items.append(CopyAntiRansomware(**copy_anti_dict))
         return BasePage(items=items, total=count, pages=math.ceil(count / page_size), page_no=page_no,
                         page_size=len(items))
 
 
-def query_anti_ransomware_copies_post_progress(results):
-    items = []
-    for result in results:
-        copy_anti_dict = {}
-        if result[1]:
-            copy_anti_dict['copy_id'] = result[1]
-            copy_anti_dict['status'] = result[2]
-            copy_anti_dict['model'] = result[3]
-            copy_anti_dict['detection_start_time'] = result[4]
-            copy_anti_dict['detection_end_time'] = result[5]
-            copy_anti_dict['detection_duration'] = result[6]
-            copy_anti_dict['report'] = result[7]
-            copy_anti_dict['tenant_id'] = result[8]
-            copy_anti_dict['tenant_name'] = result[9]
-            copy_anti_dict['total_file_size'] = result[10]
-            copy_anti_dict['changed_file_count'] = result[11]
-            copy_anti_dict['added_file_count'] = result[12]
-            copy_anti_dict['deleted_file_count'] = result[13]
-            copy_anti_dict['handle_detect_infect'] = result[14]
-            copy_anti_dict['generate_type'] = result[15]
-            copy_anti_dict['infected_file_count'] = result[16]
-            copy_anti_dict['backup_software'] = result[17]
-            copy_anti_dict['infected_file_detect_duration'] = result[18]
-            copy_anti_dict['anti_status'] = result[2]
-            copy_anti_dict['detection_time'] = result[4]
-        else:
-            copy_anti_dict['anti_status'] = AntiRansomwareEnum.UNDETECTED.value
-        copy_anti_dict.update(result[0].__dict__)
-        items.append(CopyAntiRansomware(**copy_anti_dict))
-    return items
-
-
-def distinct_copy_anti_ransomware_subquery(session):
-    distinct_copy_subquery = (
-        session.query(
-            CopyAntiRansomwareTable.copy_id,
-            CopyAntiRansomwareTable.status,
-            CopyAntiRansomwareTable.model,
-            CopyAntiRansomwareTable.detection_start_time,
-            CopyAntiRansomwareTable.detection_end_time,
-            CopyAntiRansomwareTable.detection_duration,
-            CopyAntiRansomwareTable.report,
-            CopyAntiRansomwareTable.tenant_id,
-            CopyAntiRansomwareTable.tenant_name,
-            CopyAntiRansomwareTable.total_file_size,
-            CopyAntiRansomwareTable.changed_file_count,
-            CopyAntiRansomwareTable.added_file_count,
-            CopyAntiRansomwareTable.deleted_file_count,
-            CopyAntiRansomwareTable.handle_detect_infect,
-            CopyAntiRansomwareTable.generate_type,
-            CopyAntiRansomwareTable.infected_file_count,
-            CopyAntiRansomwareTable.backup_software,
-            CopyAntiRansomwareTable.infected_file_detect_duration
-        )
-        .distinct(CopyAntiRansomwareTable.copy_id)
-        .order_by(CopyAntiRansomwareTable.copy_id)
-        .subquery()
-    )
-    return distinct_copy_subquery
-
-
-def query_anti_ransomware_copies_filter_by_conditions(conditions, query, alias_table):
+def query_anti_ransomware_copies_filter_by_conditions(conditions, query):
     filters = ("anti_status", "detection_model_version", "uuid")
     conditions = {k: v for k, v in json.loads(conditions).items() if k in filters} if conditions else {}
 
@@ -904,18 +852,18 @@ def query_anti_ransomware_copies_filter_by_conditions(conditions, query, alias_t
     if status:
         if AntiRansomwareEnum.UNDETECTED.value in status:
             # 副本未生成检测任务不会在CopyAntiRansomwareTable中生成数据
-            query = query.filter(or_(alias_table.c.status.__eq__(None),
-                                     alias_table.c.status.in_(status)))
+            query = query.filter(or_(CopyAntiRansomwareTable.status.__eq__(None),
+                                     CopyAntiRansomwareTable.status.in_(status)))
         else:
-            query = query.filter(alias_table.c.status.in_(status))
+            query = query.filter(CopyAntiRansomwareTable.status.in_(status))
 
     detection_model_version = conditions.get('detection_model_version', [])
     if detection_model_version:
-        query = query.filter(alias_table.c.model.in_(detection_model_version))
+        query = query.filter(CopyAntiRansomwareTable.model.in_(detection_model_version))
 
     uuid = conditions.get('uuid', "")
     if uuid:
-        query = query.filter(alias_table.c.copy_id.ilike(f'%{uuid}%', escape='#'))
+        query = query.filter(CopyAntiRansomwareTable.copy_id.ilike(f'%{uuid}%', escape='#'))
     return query
 
 
@@ -1009,7 +957,7 @@ def get_copy_is_security_snap(copy: CopyTable) -> bool:
 def get_cdp_copy_is_security_snap(copy: CopyTable) -> bool:
     copy_properties = json.loads(copy.properties)
     security_snap_info = SystemBaseClient.query_local_storage_cdp(copy_properties.get("snapshotId"),
-                                                                  copy_properties.get("tenantId"))
+                                                                         copy_properties.get("tenantId"))
     # 是安全快照，并且在保护期内.
     return security_snap_info.get("secureSnapEnabled", False) and security_snap_info.get("isInProtectionPeriod", False)
 
@@ -1018,7 +966,7 @@ def check_vmware_copy_is_expire_security_snap(copy: CopyTable) -> bool:
     copy_properties = json.loads(copy.properties)
     file_system_name = copy_properties.get("vmware_metadata")["disk_info"][0]["DISKDEVICENAME"]
     snapshot_name = copy_properties.get("vmware_metadata")["disk_info"][0]["DISKSNAPSHOTDEVICENAME"]
-    security_snap_info = SystemBaseClient.get_fs_snapshot_by_names(file_system_name, snapshot_name, copy.device_esn)
+    security_snap_info = SystemBaseClient.get_fs_snapshot_by_names(file_system_name, snapshot_name)
     # 是安全快照，并且在保护期内.
     return security_snap_info.get("isSecuritySnap", False) and security_snap_info.get("isInProtectionPeriod", False)
 
@@ -1246,28 +1194,25 @@ def query_anti_ransomware_copies_cyber_engine(token, resource_id, page_no, page_
     if page_size == 0:
         return BasePage()
     with database.session() as session:
-        distinct_copy_subquery = distinct_copy_anti_ransomware_subquery(session)
         resource_with_tenant = query_anti_ransomware_copies_resource_subquery_cyber_engine(session, conditions, user)
         resource_with_tenant_sub = resource_with_tenant.subquery()
-        query = session.query(CopyTable,
-                              distinct_copy_subquery,
-                              resource_with_tenant_sub.c.tenant_id,
+        query = session.query(CopyTable, CopyAntiRansomwareTable, resource_with_tenant_sub.c.tenant_id,
                               resource_with_tenant_sub.c.tenant_name, resource_with_tenant_sub.c.file_sub_type,
                               ResourceTable.root_uuid) \
-            .outerjoin(distinct_copy_subquery, CopyTable.uuid == distinct_copy_subquery.c.copy_id) \
+            .outerjoin(CopyAntiRansomwareTable, CopyTable.uuid == CopyAntiRansomwareTable.copy_id) \
             .join(resource_with_tenant_sub, CopyTable.resource_id == resource_with_tenant_sub.c.resource_id) \
             .join(ResourceTable, CopyTable.resource_id == ResourceTable.uuid) \
             .filter(CopyTable.generated_by.in_(AntiRansomwareCopyConstant.SUPPORT_ANTI_COPY_GENERATED_BY_LIST)) \
             .filter(or_(CopyTable.resource_status == ResourceStatus.EXIST.value,
-                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST)))
+                        CopyTable.generated_by.in_(AntiRansomwareCopyConstant.COPY_GENERATED_BY_REPLICATED_LIST))) \
+            .distinct(CopyAntiRansomwareTable.copy_id).order_by(CopyAntiRansomwareTable.copy_id)
         if resource_id is not None:
             query = query.filter(CopyTable.resource_id == resource_id)
         if user is not None:
             if not check_user_is_admin_or_audit(user):
                 query = query.filter(CopyTable.user_id == get_user_id_from_user_info(user))
         # 过滤
-        query = query_copy_detect_result_cyber_engine_filter(conditions, query, resource_with_tenant_sub,
-                                                             distinct_copy_subquery)
+        query = query_copy_detect_result_cyber_engine_filter(conditions, query, resource_with_tenant_sub)
         # 获得总数量
         count = query.count()
         if count == 0:
@@ -1292,35 +1237,18 @@ def query_anti_ransomware_copies_cyber_engine_post_progress(all_device_map, resu
     items = []
     for result in results:
         copy_anti_dict = {}
-        if result[1] is not None:
-            copy_anti_dict['copy_id'] = result[1]
-            copy_anti_dict['status'] = result[2]
-            copy_anti_dict['model'] = result[3]
-            copy_anti_dict['detection_start_time'] = result[4]
-            copy_anti_dict['detection_end_time'] = result[5]
-            copy_anti_dict['detection_duration'] = result[6]
-            copy_anti_dict['report'] = result[7]
-            copy_anti_dict['tenant_id'] = result[8]
-            copy_anti_dict['tenant_name'] = result[9]
-            copy_anti_dict['total_file_size'] = result[10]
-            copy_anti_dict['changed_file_count'] = result[11]
-            copy_anti_dict['added_file_count'] = result[12]
-            copy_anti_dict['deleted_file_count'] = result[13]
-            copy_anti_dict['handle_detect_infect'] = result[14]
-            copy_anti_dict['generate_type'] = result[15]
-            copy_anti_dict['infected_file_count'] = result[16]
-            copy_anti_dict['backup_software'] = result[17]
-            copy_anti_dict['infected_file_detect_duration'] = result[18]
-            copy_anti_dict['anti_status'] = result[2]
-            copy_anti_dict['detection_time'] = result[5]
+        if result[1]:
+            copy_anti_dict.update(result[1].__dict__)
+            copy_anti_dict['anti_status'] = result[1].status
+            copy_anti_dict['detection_time'] = result[1].detection_end_time
         else:
             copy_anti_dict['anti_status'] = AntiRansomwareEnum.UNDETECTED.value
         copy_anti_dict.update(result[0].__dict__)
-        copy_anti_dict.update({'tenant_id': result[19]})
-        copy_anti_dict.update({'tenant_name': result[20]})
-        copy_anti_dict.update({'file_sub_type': result[21]})
-        copy_anti_dict.update({'resource_environment_name': all_device_map[result[22]]['name']})
-        copy_anti_dict.update({'resource_environment_ip': all_device_map[result[22]]['endpoint']})
+        copy_anti_dict.update({'tenant_id': result[2]})
+        copy_anti_dict.update({'tenant_name': result[3]})
+        copy_anti_dict.update({'file_sub_type': result[4]})
+        copy_anti_dict.update({'resource_environment_name': all_device_map[result[5]]['name']})
+        copy_anti_dict.update({'resource_environment_ip': all_device_map[result[5]]['endpoint']})
         items.append(convert_copy_db_model_2_gui_model(copy_anti_dict))
     return items
 
@@ -1341,7 +1269,7 @@ def get_query_anti_ransomware_copies_cyber_engine_order_dic():
             }
 
 
-def query_copy_detect_result_cyber_engine_filter(conditions, query, resource_with_tenant, alias_table):
+def query_copy_detect_result_cyber_engine_filter(conditions, query, resource_with_tenant):
     # 支持过滤条件为: 检测状态/副本状态/生成方式/设备名称列表, 快照名称/资源名称/租户名称模糊匹配,
     # 精确匹配: 单天的时间/副本ID, 范围匹配: 精确到秒的起始和结束时间
     filters = (
@@ -1352,13 +1280,13 @@ def query_copy_detect_result_cyber_engine_filter(conditions, query, resource_wit
                   if k in filters} if conditions else {}
     anti_status = conditions.get('anti_status', [])
     copy_status = conditions.get('copy_status', [])
-    query = query_copy_by_status_cyber_engine(anti_status, copy_status, query, alias_table)
+    query = query_copy_by_status_cyber_engine(anti_status, copy_status, query)
     uuid = conditions.get('uuid', '')
     if uuid:
         query = query.filter(CopyTable.uuid == uuid)
     generate_type = conditions.get('generate_type', [])
     if generate_type:
-        query = query.filter(alias_table.c.generate_type.in_(generate_type))
+        query = query.filter(CopyAntiRansomwareTable.generate_type.in_(generate_type))
     resource_name = conditions.get("resource_name", '')
     if resource_name:
         query = query.filter(CopyTable.resource_name.ilike(f'%{resource_name}%', escape='#'))
@@ -1383,18 +1311,18 @@ def query_copy_detect_result_cyber_engine_filter(conditions, query, resource_wit
     return query
 
 
-def query_copy_by_status_cyber_engine(anti_status, copy_status, query, alias_table):
+def query_copy_by_status_cyber_engine(anti_status, copy_status, query):
     # 支持两种状态同时过滤，或的关系、支持单种状态过滤
     status_filter = None
     # 由于页面优先展示副本状态：恢复中、删除中、删除失败
     # 故防勒索检测状态过滤时，需要去掉副本状态为上述的三个状态
     if anti_status:
         if AntiRansomwareEnum.UNDETECTED.value in anti_status:
-            status_filter = and_(or_(alias_table.c.status.__eq__(None),
-                                     alias_table.c.status.in_(anti_status)),
+            status_filter = and_(or_(CopyAntiRansomwareTable.status.__eq__(None),
+                                     CopyAntiRansomwareTable.status.in_(anti_status)),
                                  CopyTable.status.not_in(CYBER_ENGINE_SPECIAL_COPY_STATUS))
         else:
-            status_filter = and_(or_(alias_table.c.status.in_(anti_status)),
+            status_filter = and_(or_(CopyAntiRansomwareTable.status.in_(anti_status)),
                                  CopyTable.status.not_in(CYBER_ENGINE_SPECIAL_COPY_STATUS))
     if copy_status:
         if status_filter is not None:

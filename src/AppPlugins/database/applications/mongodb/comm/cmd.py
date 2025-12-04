@@ -382,8 +382,8 @@ class Cmd:
         cmd_args=["conf_file_path"],
         path_args=["conf_file_path"]
     )
-    def chown_conf_path_permissions(self, conf_file_path, user, mode):
-        return change_path_permission(conf_file_path, user, mode)
+    def chown_conf_path_permissions(self, conf_file_path, user):
+        return change_path_permission(conf_file_path, user)
 
     @Checker.check_args(
         cmd_args=["mongos_bin_dir", "conf_file_path"],

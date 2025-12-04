@@ -260,8 +260,9 @@ public abstract class BaseCopyDeleteInterceptor implements CopyDeleteInterceptor
         Copy nextFullCopyEntity = VerifyUtil.isEmpty(nextFullCopy)
                 ? nextFullCopy
                 : copyRestApi.queryCopyByID(nextFullCopy.getUuid(), false);
+        log.info("copies:{}", copies);
         BackupTypeConstants backupTypeByAbBackupType = BackupTypeConstants.getBackupTypeByAbBackupType(backupType);
-        log.debug("backupTypeByAbBackupType:{}", backupTypeByAbBackupType);
+        log.info("backupTypeByAbBackupType:{}", backupTypeByAbBackupType);
         switch (backupTypeByAbBackupType) {
             case FULL:
                 copyUuids = getCopiesCopyTypeIsFull(copies, thisCopy, nextFullCopyEntity);
@@ -281,7 +282,7 @@ public abstract class BaseCopyDeleteInterceptor implements CopyDeleteInterceptor
             default:
                 break;
         }
-        log.debug("Should associate delete copies:[{}], this copy id:{}", JSONObject.writeValueAsString(copyUuids),
+        log.info("Should associate delete copies:[{}], this copy id:{}", JSONObject.writeValueAsString(copyUuids),
             thisCopy);
         return copyUuids;
     }
@@ -368,7 +369,7 @@ public abstract class BaseCopyDeleteInterceptor implements CopyDeleteInterceptor
      * @return 需要删除的集合
      */
     protected List<String> getAssociatedTypeCopiesByBackup(List<Copy> copies, Copy thisCopy, Copy nextFullCopy,
-                                                           List<BackupTypeConstants> associatedTypes) {
+        List<BackupTypeConstants> associatedTypes) {
         List<Copy> confContainCopies = copies.stream().filter(copy -> {
             BackupTypeConstants copyBackupType = BackupTypeConstants.getBackupTypeByAbBackupType(
                 copy.getBackupType());

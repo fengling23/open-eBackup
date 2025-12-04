@@ -1,6 +1,6 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if or (eq $deploytype "d9") (eq $deploytype "d10") (eq $deploytype "d11") (eq $deploytype "d12")}}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d10") (eq $deploytype "d11")}}
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:

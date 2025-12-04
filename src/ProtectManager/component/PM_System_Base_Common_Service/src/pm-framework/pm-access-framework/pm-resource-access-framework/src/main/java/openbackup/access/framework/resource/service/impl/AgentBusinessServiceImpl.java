@@ -12,7 +12,6 @@
 */
 package openbackup.access.framework.resource.service.impl;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -85,9 +84,6 @@ public class AgentBusinessServiceImpl implements AgentBusinessService {
 
     @Autowired
     private DeployTypeService deployTypeService;
-
-    @Autowired
-    private CopyEntityService copyEntityService;
 
     @Autowired
     private DeeLiveMountRestApi deeLiveMountRestApi;
@@ -183,7 +179,7 @@ public class AgentBusinessServiceImpl implements AgentBusinessService {
         }
         if (VerifyUtil.isEmpty(script)) {
             log.warn("Can not get script from resource. resource id: {}", sourceId);
-            Copy copy = copyEntityService.queryCopyByID(jobBo.getCopyId());
+            Copy copy = copyRestApi.queryCopyByID(jobBo.getCopyId());
             script = getScriptFromCopy(copy);
         }
         if (VerifyUtil.isEmpty(script)) {

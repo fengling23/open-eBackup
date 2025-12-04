@@ -12,8 +12,6 @@
 */
 package openbackup.oceanbase.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
@@ -39,6 +37,7 @@ import openbackup.oceanbase.service.OceanBaseService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -68,7 +67,7 @@ import java.util.regex.Pattern;
 public class OceanBaseRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
     private final ResourceService resourceService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final OceanBaseAgentProvider oceanBaseAgentProvider;
 
@@ -80,16 +79,16 @@ public class OceanBaseRestoreInterceptor extends AbstractDbRestoreInterceptorPro
      * 构造方法
      *
      * @param resourceService resourceService
-     * @param copyEntityService copyRestApi
+     * @param copyRestApi copyRestApi
      * @param oceanBaseAgentProvider oceanBaseAgentProvider
      * @param oceanBaseService oceanBaseService
      * @param deployTypeService deployTypeService
      */
-    public OceanBaseRestoreInterceptor(ResourceService resourceService, CopyEntityService copyEntityService,
+    public OceanBaseRestoreInterceptor(ResourceService resourceService, CopyRestApi copyRestApi,
         OceanBaseAgentProvider oceanBaseAgentProvider, OceanBaseService oceanBaseService,
         DeployTypeService deployTypeService) {
         this.resourceService = resourceService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.oceanBaseAgentProvider = oceanBaseAgentProvider;
         this.oceanBaseService = oceanBaseService;
         this.deployTypeService = deployTypeService;
@@ -196,7 +195,7 @@ public class OceanBaseRestoreInterceptor extends AbstractDbRestoreInterceptorPro
     }
 
     private void setRestoreParam(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         // 设置恢复模式
         task.setRestoreMode(

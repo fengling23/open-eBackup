@@ -12,8 +12,6 @@
 */
 package openbackup.tdsql.resources.access.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,6 +33,7 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorProvider;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -65,7 +64,7 @@ import java.util.stream.Collectors;
 public class TdsqlRestoreInterceptor extends AbstractDbRestoreInterceptorProvider {
     private final TdsqlService tdsqlService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final TdsqlAgentProvider tdsqlAgentProvider;
 
@@ -76,13 +75,13 @@ public class TdsqlRestoreInterceptor extends AbstractDbRestoreInterceptorProvide
      * 构造器
      *
      * @param tdsqlService       tdsqlService
-     * @param copyEntityService  copyEntityService
+     * @param copyRestApi        copyRestApi
      * @param tdsqlAgentProvider tdsqlAgentProvider
      */
-    public TdsqlRestoreInterceptor(TdsqlService tdsqlService, CopyEntityService copyEntityService,
+    public TdsqlRestoreInterceptor(TdsqlService tdsqlService, CopyRestApi copyRestApi,
                                    TdsqlAgentProvider tdsqlAgentProvider) {
         this.tdsqlService = tdsqlService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.tdsqlAgentProvider = tdsqlAgentProvider;
     }
 
@@ -156,7 +155,7 @@ public class TdsqlRestoreInterceptor extends AbstractDbRestoreInterceptorProvide
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         if (copyGeneratedByEnumList.contains(copy.getGeneratedBy())) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());
         } else {

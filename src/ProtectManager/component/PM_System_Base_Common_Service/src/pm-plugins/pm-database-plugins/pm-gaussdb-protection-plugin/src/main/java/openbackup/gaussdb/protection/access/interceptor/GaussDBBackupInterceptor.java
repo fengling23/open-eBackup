@@ -28,7 +28,6 @@ import openbackup.gaussdb.protection.access.service.GaussDBService;
 import openbackup.gaussdb.protection.access.util.GaussDBClusterUtils;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-import openbackup.system.base.service.DeployTypeService;
 
 import org.springframework.stereotype.Component;
 
@@ -51,8 +50,6 @@ public class GaussDBBackupInterceptor extends AbstractDbBackupInterceptor {
 
     private final ClusterBasicService clusterBasicService;
 
-    private final DeployTypeService deployTypeService;
-
     /**
      * 构造器
      *
@@ -60,16 +57,13 @@ public class GaussDBBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param gaussDbService gaussDBService
      * @param gaussDBAgentProvider gaussDBAgentProvider
      * @param clusterBasicService clusterBasicService
-     * @param deployTypeService deployTypeService
      */
     public GaussDBBackupInterceptor(LocalStorageService localStorageService, GaussDBService gaussDbService,
-        GaussDBAgentProvider gaussDBAgentProvider, ClusterBasicService clusterBasicService,
-        DeployTypeService deployTypeService) {
+        GaussDBAgentProvider gaussDBAgentProvider, ClusterBasicService clusterBasicService) {
         this.localStorageService = localStorageService;
         this.gaussDbService = gaussDbService;
         this.gaussDBAgentProvider = gaussDBAgentProvider;
         this.clusterBasicService = clusterBasicService;
-        this.deployTypeService = deployTypeService;
     }
 
     @Override
@@ -123,12 +117,9 @@ public class GaussDBBackupInterceptor extends AbstractDbBackupInterceptor {
 
     @Override
     public BackupTask supplyBackupTask(BackupTask backupTask) {
-        if (!deployTypeService.isE1000()) {
-            String currentClusterEsn = clusterBasicService.getCurrentClusterEsn();
-            GaussDBClusterUtils.addRepositoryEsnAndRole(backupTask.getRepositories().get(0),
+        String currentClusterEsn = clusterBasicService.getCurrentClusterEsn();
+        GaussDBClusterUtils.addRepositoryEsnAndRole(backupTask.getRepositories().get(0),
                 currentClusterEsn);
-            log.info("Set storage esn: {} to backup param", currentClusterEsn);
-        }
 
         // 更新环境中的信息
         gaussDbService.modifyBackupTaskParam(backupTask);

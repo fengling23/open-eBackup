@@ -79,9 +79,6 @@ private:
     static mp_int32 InitDeleteHostReq(const mp_string& hostid, HttpRequest& req, mp_string& m_PMIp);
     static mp_int32 SendRequest(const HttpRequest& req, mp_string& responseBody, mp_uint32& _statusCode);
     static mp_int32 GetHostInfo(Json::Value& hostInfo);
-#ifdef LINUX
-    static mp_int32 SetHostMacInfo(Json::Value& hostMsg, const mp_string& strIp);
-#endif
     static mp_void PrintResult(const mp_string& actionType, const mp_int32 ret);
     static mp_void PrintActionType(const mp_string& actionType);
     static mp_int32 UpdateNginxConf();

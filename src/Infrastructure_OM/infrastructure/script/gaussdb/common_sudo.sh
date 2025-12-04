@@ -49,8 +49,6 @@ function log_error() {
   # 写日志降权处理
   err_msg=[$(date +"%Y-%m-%d %H:%M:%S")][ERROR][$3][${GAUSS_USER}][$2][$1]
   echo ${err_msg}
-  # 开源GaussDB用户因动态库不匹配，提权时需要禁用全局路径
-  unset LD_LIBRARY_PATH
   echo ${err_msg} | sudo -u ${GAUSS_USER} tee -a ${LOG_FILE} >/dev/null
 }
 
@@ -63,7 +61,5 @@ function log_info() {
   # 写日志降权处理
   msg=[$(date +"%Y-%m-%d %H:%M:%S")][INFO][$3][${GAUSS_USER}][$2][$1]
   echo ${msg}
-  # 开源GaussDB用户因动态库不匹配，提权时需要禁用全局路径
-  unset LD_LIBRARY_PATH
   echo ${msg} | sudo -u ${GAUSS_USER} tee -a ${LOG_FILE} >/dev/null
 }

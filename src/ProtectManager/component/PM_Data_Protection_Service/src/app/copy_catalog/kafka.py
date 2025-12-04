@@ -97,7 +97,7 @@ def resource_added_handler(request: EsEvent, resource_id: str):
 
 @client.topic_handler(CopyTopic.COPY_DELETE_LOCK)
 def copy_delete_locked_handler(request: EsEvent, error_desc, status):
-    if job_center_client.is_job_finish(request.request_id):
+    if not job_center_client.query_is_job_present(request.request_id):
         return
     handle_copy_delete_locked(request.request_id, error_desc, status)
 

@@ -12,15 +12,16 @@
 */
 package openbackup.system.base.sdk.devicemanager.entity;
 
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortType;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.TableType;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Data;
 import openbackup.system.base.bean.NetWorkRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.PortType;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
-import openbackup.system.base.sdk.devicemanager.model.enums.TableType;
 
 /**
  * 绑定端口

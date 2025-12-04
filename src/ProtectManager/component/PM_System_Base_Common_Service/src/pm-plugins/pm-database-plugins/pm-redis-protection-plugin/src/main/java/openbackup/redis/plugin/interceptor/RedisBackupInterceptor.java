@@ -103,7 +103,7 @@ public class RedisBackupInterceptor extends AbstractDbBackupInterceptor {
         String clusterId = backupTask.getProtectObject().getUuid();
         ProtectedResource clusterProtectedResource = resourceService.getResourceById(clusterId).get();
         List<ProtectedResource> redisNodes = clusterProtectedResource.getDependencies().get(DatabaseConstants.CHILDREN);
-        redisNodes
+        redisNodes.stream()
             .forEach(redisNode -> AuthParamUtil.convertKerberosAuth(redisNode.getAuth(), kerberosService,
                 redisNode.getAuth().getExtendInfo().get(DatabaseConstants.EXTEND_INFO_KEY_KERBEROS_ID),
                 encryptorService));
@@ -130,7 +130,7 @@ public class RedisBackupInterceptor extends AbstractDbBackupInterceptor {
     }
 
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
         log.info("check redis cluster connection");
         LinkStatusEnum linkStatus = LinkStatusEnum.getByStatus(
             Integer.valueOf(backupTask.getProtectEnv().getLinkStatus()));

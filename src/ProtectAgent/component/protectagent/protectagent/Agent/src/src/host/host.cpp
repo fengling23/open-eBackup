@@ -125,18 +125,7 @@ mp_int32 CHost::SetHostSN(const mp_string& strHostSnFile, vector<mp_string>& vec
 
     // 修改权限
 #ifdef WIN32
-    mp_string groupName = "Users";
-    CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, groupName);
-    if (ContainsSpecialCharsCommon(groupName) == MP_FAILED) {
-        WARNLOG("The user group name %s contains special characters, use the default: Users.", groupName.c_str());
-        groupName = "Users";
-    }
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strHostSnFile + "\" /E /R \"" + groupName + "\"";
-    // cmd命令调用
-    iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_WARN, "cacls hostsn file failed %d.", iRet);
-    }
+
 #else
     if (ChmodFile(strHostSnFile, S_IRUSR | S_IWUSR) != MP_SUCCESS) {
         COMMLOG(OS_LOG_ERROR, "chmod file failed, file %s.", strHostSnFile.c_str());
@@ -262,16 +251,6 @@ mp_int32 CHost::CopyHostSN(const mp_string& strSrcHostSnFile, const mp_string& s
     mp_string strCommand = "cmd.exe /c copy /y " + strSrcHostSnFile + " " + strDestDir + "\\ >nul";
     CHECK_FAIL_EX(CSystemExec::ExecSystemWithoutEcho(strCommand));
 
-    mp_string groupName = "Users";
-    CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, groupName);
-    if (ContainsSpecialCharsCommon(groupName) == MP_FAILED) {
-        WARNLOG("The user group name %s contains special characters, use the default: Users.", groupName.c_str());
-        groupName = "Users";
-    }
-    strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strDestHostSnFile + "\" /E /R \"" + groupName + "\"";
-    if (CSystemExec::ExecSystemWithoutEcho(strCommand) != MP_SUCCESS) {
-        WARNLOG("Failed to remove the Users group permission of the file %s", strDestHostSnFile.c_str());
-    }
 #else
     mp_string strCommand = "cp -f " + strSrcHostSnFile + " " + strDestDir;
     CHECK_FAIL_EX(CheckCmdDelimiter(strCommand));
@@ -379,7 +358,7 @@ mp_int32 CHost::GetHostSN(mp_string& strSN)
                 return iRet;
             }
 
-            COMMLOG(OS_LOG_INFO, "Get uuid of this host succ, uuid %s.", strSN.c_str());
+            COMMLOG(OS_LOG_DEBUG, "Get uuid of this host succ, uuid %s.", strSN.c_str());
 
             // 写入配置文件
             vecMacs.push_back(strSN);

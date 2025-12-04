@@ -36,14 +36,14 @@
         <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
             <!--日志文件输出打包名称-->
             <fileNamePattern>${FILE_ROLLING_PATTERN}</fileNamePattern>
-            <!--打包最小1个最大21个-->
+            <!--打包最小1个最大10个-->
             <minIndex>1</minIndex>
-            <maxIndex>21</maxIndex>
+            <maxIndex>10</maxIndex>
         </rollingPolicy>
 
         <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
-            <!--日志达到100MB时触发打包-->
-            <maxFileSize>100MB</maxFileSize>
+            <!--日志达到30MB时触发打包-->
+            <maxFileSize>30MB</maxFileSize>
         </triggeringPolicy>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->

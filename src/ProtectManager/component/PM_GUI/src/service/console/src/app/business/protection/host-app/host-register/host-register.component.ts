@@ -381,7 +381,7 @@ export class HostRegisterComponent implements OnInit {
         });
         each(recordsTemp, item => {
           assign(item, {
-            fixed_floating_endpoint: `${item.fixed_endpoint}`,
+            fixed_floating_endpoint: `${item.floating_endpoint}(${item.fixed_endpoint})`,
             port:
               osType === this.osTypeMap[DataMap.OS_Type.Windows.value]
                 ? '5985'

@@ -10,9 +10,10 @@ Get running environment
 {{- $environment = .Values.local.environment }}
 {{- $realreplicas = .Values.local.replicas }}
 {{- end }}
+
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if eq $deploytype "d9" }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -136,7 +137,7 @@ spec:
             {{- end }}
           resources:
             limits:
-              memory: "200Mi"
+              memory: "50Mi"
               cpu: "0.1"
         - name: dme-dns
           env:
@@ -170,7 +171,7 @@ spec:
               name: log-path
           resources:
             limits:
-              memory: "100Mi"
+              memory: "30Mi"
               cpu: "0.1"
       initContainers:
         - name: init-infrastructure

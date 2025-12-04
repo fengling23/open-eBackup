@@ -108,6 +108,7 @@ public class JsonSchemaValidatorUtil {
     }
 
     private static Optional<Schema> generateSchema(String fileName, InputStream inputStream, boolean isStrict) {
+        log.info("Generate schema. schema file name:{}", fileName);
         if (inputStream == null) {
             log.error("Has no match schema file: {}", fileName);
             if (isStrict) {

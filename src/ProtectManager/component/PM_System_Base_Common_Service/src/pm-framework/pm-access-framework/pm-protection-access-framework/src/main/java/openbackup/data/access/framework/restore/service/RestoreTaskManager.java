@@ -15,7 +15,6 @@ package openbackup.data.access.framework.restore.service;
 import com.alibaba.fastjson.JSON;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.exercise.service.ExerciseQueryService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.repository.tapelibrary.client.DmeTapeRestApi;
@@ -78,6 +77,7 @@ import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.auth.UserInnerResponse;
 import openbackup.system.base.sdk.cluster.model.StorageUnitVo;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobLogLevelEnum;
@@ -176,7 +176,7 @@ public class RestoreTaskManager {
     private DmeTapeRestApi dmeTapeRestApi;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     /**
      * 恢复任务流程管理构造函数
@@ -279,7 +279,7 @@ public class RestoreTaskManager {
     }
 
     private void checkTapeStatus(CreateRestoreTaskRequest request) {
-        Copy copy = copyEntityService.queryCopyByID(request.getCopyId(), false);
+        Copy copy = copyRestApi.queryCopyByID(request.getCopyId(), false);
         if (!StringUtils.equals(copy.getGeneratedBy(), CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value())) {
             log.info("Copy:{} is not tape generated, skip!", request.getCopyId());
             return;

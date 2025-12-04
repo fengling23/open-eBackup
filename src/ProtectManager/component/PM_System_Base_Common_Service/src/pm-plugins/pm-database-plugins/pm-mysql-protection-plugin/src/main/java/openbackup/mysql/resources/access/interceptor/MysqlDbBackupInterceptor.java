@@ -315,9 +315,9 @@ public class MysqlDbBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask backupTask
      */
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
         if (!MYSQL_CLUSTER_INSTANCE.getType().equals(backupTask.getProtectObject().getSubType())) {
-            super.checkConnection(backupTask);
+            super.checkConnention(backupTask);
             if (MYSQL_DATABASE.getType().equals(backupTask.getProtectObject().getSubType())) {
                 checkDatabaseExists(backupTask);
             }

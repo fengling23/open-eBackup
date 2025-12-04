@@ -14,12 +14,10 @@ package openbackup.access.framework.resource.service;
 
 import static openbackup.access.framework.resource.persistence.dao.ProtectedResourceRepositoryImpl.RESOURCE_ALREADY_BIND_SLA;
 
-import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 import com.huawei.oceanprotect.system.base.schedule.common.enums.ScheduleType;
 import com.huawei.oceanprotect.system.base.schedule.service.SchedulerService;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
 import lombok.extern.slf4j.Slf4j;
@@ -80,7 +78,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * 受保护环境服务实现类
@@ -90,15 +87,14 @@ import java.util.stream.Collectors;
 @Service
 public class ProtectedEnvironmentServiceImpl implements ProtectedEnvironmentService {
     private static final String BUILT_IN_PROXY_INDEX = "1";
-
     private static final String PLUGIN_TYPE = "PLUGIN";
-
     private static final String RESOURCE_LOCK_KEY = "/resource/lock/";
 
-    private static final List<String> AGENT_UPGRADE_STATUS = ImmutableList.of(
-            LinkStatusEnum.AGENT_STATUS_QUEUED.getStatus().toString(),
-            LinkStatusEnum.AGENT_STATUS_UPDATING.getStatus().toString()
-    );
+    private static final List<String> AGENT_UPGRADE_STATUS =
+            Collections.unmodifiableList(
+                    Arrays.asList(
+                            LinkStatusEnum.AGENT_STATUS_QUEUED.getStatus().toString(),
+                            LinkStatusEnum.AGENT_STATUS_UPDATING.getStatus().toString()));
 
     @Autowired
     private ProviderManager manager;
@@ -141,9 +137,6 @@ public class ProtectedEnvironmentServiceImpl implements ProtectedEnvironmentServ
 
     @Autowired
     private ProtectedResourceRepository repository;
-
-    @Autowired
-    private MemberClusterService memberClusterService;
 
     /**
      * 扫描受保护环境
@@ -419,21 +412,6 @@ public class ProtectedEnvironmentServiceImpl implements ProtectedEnvironmentServ
 
         oldAgent = queryNeedUpdateAgent(newEnv);
         oldAgent.ifPresent(oldAgentResource -> updateOldInternalAgentInfo(newEnv, oldAgentResource));
-    }
-
-    @Override
-    public Map<String, String> getEnvsLinkStatus(List<String> ids) {
-        Map<String, String> linkStatusMap = protectedResourceRepository.getLinkStatus(ids);
-        if (!memberClusterService.clusterEstablished()) {
-            return linkStatusMap;
-        }
-        List<ProtectedResourceExtendInfoPo> agentConnectResults =
-            protectedResourceRepository.getAgentConnectResults(ids);
-        String localEsn = memberClusterService.getCurrentClusterEsn();
-        return agentConnectResults.stream()
-            .collect(Collectors.toMap(ProtectedResourceExtendInfoPo::getResourceId,
-                extendInfoPo -> EnvironmentLinkStatusHelper.getLinkStatusByTargetEsn(extendInfoPo.getValue(), localEsn)
-                    .orElse(linkStatusMap.get(extendInfoPo.getKey()))));
     }
 
     private void updateOldInternalAgentInfo(ProtectedEnvironment newEnv, ProtectedResource oldResource) {

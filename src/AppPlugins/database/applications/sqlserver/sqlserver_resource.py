@@ -20,12 +20,14 @@ import sys
 from common.cleaner import clear
 from common.common import execute_cmd, check_command_injection
 from common.const import AuthType, SysData
-from sqlserver import log
 from sqlserver.commons.common import get_key_value, check_del_dir_or_file, output_tmp_info, exec_pw_shell_filename
 from sqlserver.commons.const import BodyErr, SQLServerCode, TmpFile, CodeIdConst
 from sqlserver.commons.const import ParamConstant, JobData, SqlCmd, SqlSystemId, SQLServerStrConstant, ExecCmdResult
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_parse_param import VDIAPINAME
 from sqlserver.commons.sqlserver_utils import SqlServerUtils
+
+LOGGER = Logger().get_logger()
 
 
 class SqlServerResource:
@@ -55,11 +57,11 @@ class SqlServerResource:
         """
         check result path exit or not
         """
-        log.info("check result path exit or not")
+        LOGGER.info("check result path exit or not")
         if os.path.exists(ParamConstant.RESULT_PATH):
             return True
         else:
-            log.error("The result file path does not exist!")
+            LOGGER.error("The result file path does not exist!")
             return False
 
     @staticmethod
@@ -76,12 +78,12 @@ class SqlServerResource:
 
     @staticmethod
     def write_result_to_file(in_str):
-        log.info("Enter write_result_to_file")
+        LOGGER.info("Enter write_result_to_file")
         file_name = "{}{}".format("result", JobData.PID)
         file_path = os.path.join(ParamConstant.RESULT_PATH, file_name)
-        log.info(f'{file_path}')
+        LOGGER.info(f'{file_path}')
         output_tmp_info(file_path, in_str)
-        log.info("Leave write_result_to_file")
+        LOGGER.info("Leave write_result_to_file")
 
     @staticmethod
     def write_to_ps_script(cmd, file_name):
@@ -93,9 +95,9 @@ class SqlServerResource:
 
     @staticmethod
     def judgments_is_cluster():
-        log.debug("Start to check if is cluster")
-        flags, std_out, std_err = exec_pw_shell_filename(SqlCmd.CLUSTER_INFO)
-        if flags:
+        LOGGER.debug("Start to check if is cluster")
+        flags, std_out, std_err = exec_pw_shell_filename(SqlCmd.CLUSTER_INFO, "temp2.ps1")
+        if not flags:
             return True
         if len(std_out) != 0:
             return True
@@ -103,8 +105,8 @@ class SqlServerResource:
 
     @staticmethod
     def check_pw_shell_exec_policy():
-        flags, std_out, std_err = exec_pw_shell_filename(SqlCmd.EXECUTION_POLICY)
-        log.debug(f"Pw shell exec policy: {std_out}")
+        flags, std_out, std_err = exec_pw_shell_filename(SqlCmd.EXECUTION_POLICY, "execpolicy.ps1")
+        LOGGER.debug(f"Pw shell exec policy: {std_out}")
         if not flags:
             return True
         return False
@@ -117,7 +119,7 @@ class SqlServerResource:
         database_list = self.sql_utils.get_instance_databases()
         for dt_name in database_list:
             if not re.match('^[0-9a-zA-Z\u4e00-\u9fa5\u00c0-\u00ff _$-.]+$', dt_name):
-                log.error(f"Database: {dt_name} have special characters!")
+                LOGGER.error(f"Database: {dt_name} have special characters!")
                 return False
         return True
 
@@ -128,7 +130,7 @@ class SqlServerResource:
         self.write_result_to_file(json.dumps(self.m_check_output))
 
     def get_ag_name_list(self):
-        log.info("Enter get_ag_name_list....")
+        LOGGER.info("Enter get_ag_name_list....")
         SqlServerResource.write_ag_sql_list()
         cmds = f'sqlcmd {self.user_info} -i "{TmpFile.AG_LIST_FILE}" -o "{TmpFile.OUT_FILE}" -W ' \
                f'-f {CodeIdConst.WINDOWS_CODE}'
@@ -146,7 +148,7 @@ class SqlServerResource:
         if len(out_str.split("\n")) <= 2:
             return True, ""
         json_str = out_str.split("\n")[0:-2]
-        log.info(f"{json_str}")
+        LOGGER.info(f"{json_str}")
         for json_member in json_str:
             # 内容格式：cs_test cs_ag 995B6408-BA9A-4E7E-9347-290720F29166
             dt_name = json_member.split(" ")[0]
@@ -157,7 +159,7 @@ class SqlServerResource:
                     extend_infos['agName'] = json_member.split(" ")[1]
                     extend_infos['agId'] = json_member.split(" ")[2]
                     break
-        log.info("Leave get_ag_name_list....")
+        LOGGER.info("Leave get_ag_name_list....")
         return True, ""
 
     def get_param_from_input(self, pid):
@@ -173,10 +175,10 @@ class SqlServerResource:
                 .get('extendInfo', {}).get('networkName', "")
         check_del_dir_or_file(file_path)
         if check_command_injection(self.m_instance_name):
-            log.error(f"The param: %s has special characters.", self.m_instance_name)
+            LOGGER.error(f"The param: %s has special characters.", self.m_instance_name)
             raise Exception("The param has special characters.")
         if check_command_injection(self.m_network_name):
-            log.error(f"The param: %s has special characters.", self.m_network_name)
+            LOGGER.error(f"The param: %s has special characters.", self.m_network_name)
             raise Exception("The param has special characters.")
         if self.m_network_name == "":
             self.m_network_name = SqlServerUtils.get_hostname()
@@ -191,23 +193,23 @@ class SqlServerResource:
         elif int(self.m_authentication_type) == AuthType.OS_PASSWORD.value:
             self.user_info = f"-S {instance}"
         else:
-            log.error(f"Auth mode: {self.m_authentication_type} is not support")
+            LOGGER.error(f"Auth mode: {self.m_authentication_type} is not support")
             raise Exception("Auth mode not support")
         self.sql_utils = SqlServerUtils(self.m_authentication_type, self.user_info, self.pass_prefix, pid)
 
     def get_userinfo_from_env_var(self):
         flags, self.m_username = get_key_value(f'application_auth_authKey_{JobData.PID}')
         if not flags:
-            log.error(f"get user name failed")
+            LOGGER.error(f"get user name failed")
             return
         flags, self.m_password = get_key_value(f"application_auth_authPwd_{JobData.PID}")
         if not flags:
-            log.error(f"get user password failed")
+            LOGGER.error(f"get user password failed")
             return
         if not self.m_username or not self.m_password:
-            log.error("get user info failed")
+            LOGGER.error("get user info failed")
         if check_command_injection(self.m_username):
-            log.error(f"The param: %s has special characters.", self.m_username)
+            LOGGER.error(f"The param: %s has special characters.", self.m_username)
             raise Exception("The param has special characters.")
         self.pass_prefix = f"application_auth_authPwd_{JobData.PID}"
 
@@ -215,20 +217,20 @@ class SqlServerResource:
         """
         get input from system command line
         """
-        log.info("Get input from system command line")
+        LOGGER.info("Get input from system command line")
         self.m_func_type = input_func
 
     def check_authentication(self):
-        log.info("check Authentication")
+        LOGGER.info("check Authentication")
         cmd = f'sqlcmd {self.user_info} -Q "exit;"'
         ret, std_out, std_err = self.sql_utils.get_command_result(cmd)
-        log.info(f"ret:{ret},std_out:{std_out},std_err:{std_err}")
+        LOGGER.info(f"ret:{ret},std_out:{std_out},std_err:{std_err}")
         if ret != ExecCmdResult.SUCCESS:
-            log.error(f'Auth failed, Err code: {ret}')
+            LOGGER.error(f'Auth failed, Err code: {ret}')
             raise Exception("Auth failed")
 
     def find_sql_list_from_master(self):
-        log.info("Find sql list")
+        LOGGER.info("Find sql list")
         sql_cmd = "SELECT name, database_id, compatibility_level, state FROM master.sys.databases;"
         cmd = f'sqlcmd {self.user_info} -Q "{sql_cmd}" -s "," -o "{TmpFile.OUT_FILE}" -W -f 65001'
         ret, _, _ = self.sql_utils.get_command_result(cmd)
@@ -277,31 +279,31 @@ class SqlServerResource:
             resource_list_value.append(node_info)
 
     def list_appliction_resource(self):
-        log.info("Enter list_appliction_resource")
+        LOGGER.info("Enter list_appliction_resource")
         try:
             self.get_param_from_input(JobData.PID)
         except Exception as e:
             self.set_exception_info(SQLServerCode.FAILED.value, str(e))
-            log.error("ListApplictionResource error")
+            LOGGER.error("ListApplictionResource error")
             return False
         version_str = self.sql_utils.get_version()
         flags, str_tmp = self.find_sql_list_from_master()
         if not flags:
             self.set_exception_info(SQLServerCode.FAILED.value, "")
-            log.error("ListApplictionResource error")
+            LOGGER.error("ListApplictionResource error")
             return False
         try:
             self.write_resource_to_json(str_tmp, version_str)
         except Exception as e:
             self.set_exception_info(SQLServerCode.FAILED.value, str(e))
-            log.error("ListApplictionResource error")
+            LOGGER.error("ListApplictionResource error")
             return False
         flags, msgs = self.get_ag_name_list()
         if not flags:
-            log.error('Get ag group failed')
+            LOGGER.error('Get ag group failed')
             return False
         self.write_result_to_file(json.dumps(self.m_resource_output))
-        log.info("Leave list_appliction_resource")
+        LOGGER.info("Leave list_appliction_resource")
         return True
 
     def authentication(self):
@@ -309,12 +311,12 @@ class SqlServerResource:
             self.get_param_from_input(JobData.PID)
         except Exception as e:
             self.set_exception_info(SQLServerCode.FAILED.value, str(e))
-            log.error("Authentication error")
+            LOGGER.error("Authentication error")
             return False
         try:
             self.check_authentication()
         except Exception as e:
-            log.exception(f"Failed check auth")
+            LOGGER.exception(f"Failed check auth")
             self.set_exception_info(BodyErr.SQLSERVER_AUTH_INFO_ERROR.value, str(e))
             return False
         flags = self.check_database_list()
@@ -326,19 +328,19 @@ class SqlServerResource:
         self.m_check_output['code'] = 0
         self.m_check_output['message'] = json.dumps(check_dict)
         self.write_result_to_file(json.dumps(self.m_check_output))
-        log.info("Authentication Success")
+        LOGGER.info("Authentication Success")
         return True
 
     def real_auth(self):
         if SqlServerResource.check_pw_shell_exec_policy():
-            log.error("Powershell execution permission denied.")
+            LOGGER.error("Powershell execution permission denied.")
             self.m_check_output['code'] = SQLServerCode.FAILED.value
             self.m_check_output['bodyErr'] = BodyErr.NO_WINDOWS_POWER_SHELL_PERMISSION.value
             self.m_check_output['message'] = "Powershell execution permission denied."
             self.write_result_to_file(json.dumps(self.m_check_output))
             return False
         if SqlServerResource.judgments_is_cluster():
-            log.error("This node belongs to a cluster.")
+            LOGGER.error("This node belongs to a cluster.")
             self.m_check_output['code'] = SQLServerCode.FAILED.value
             self.m_check_output['bodyErr'] = BodyErr.SQLSERVER_REGISTER_TYPE_ERROR.value
             self.m_check_output['message'] = "This node belongs to a cluster."
@@ -352,7 +354,7 @@ class SqlServerResource:
 
 
 if __name__ == '__main__':
-    log.info("Running main....")
+    LOGGER.info("Running main....")
     for line in sys.stdin:
         SysData.SYS_STDIN = line
         break
@@ -370,4 +372,4 @@ if __name__ == '__main__':
         newInstance.clear_pwd()
         clear(SysData.SYS_STDIN)
     else:
-        log.error("Wrong input from command line!")
+        LOGGER.error("Wrong input from command line!")

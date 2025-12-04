@@ -54,6 +54,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.redisson.api.RMap;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -64,6 +65,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 @RunWith(PowerMockRunner.class)
@@ -218,22 +220,22 @@ public class AntDBBackupInterceptorProviderTest {
     }
 
     @Test
-    public void test_checkConnection1_should_void_when_condition() throws Exception {
+    public void test_checkConnention1_should_void_when_condition() throws Exception {
         // setup
         BackupTask backupTask = new BackupTask();
 
         // run the test
-        antDBBackupInterceptorProvider.checkConnection(backupTask);
+        antDBBackupInterceptorProvider.checkConnention(backupTask);
 
         // verify the results
         assertTrue(true);
     }
 
     @Test(expected = NullPointerException.class)
-    public void test_checkConnection1_should_throws_null_pointer_exception_when_objects_is_null() throws Exception {
+    public void test_checkConnention1_should_throws_null_pointer_exception_when_objects_is_null() throws Exception {
 
         // run the test
-        antDBBackupInterceptorProvider.checkConnection((BackupTask) null);
+        antDBBackupInterceptorProvider.checkConnention((BackupTask) null);
     }
 
     @Test
@@ -324,7 +326,7 @@ public class AntDBBackupInterceptorProviderTest {
     }
 
     @Test
-    public void test_checkConnection1_should_void_when_condition1() throws Exception {
+    public void test_checkConnention1_should_void_when_condition1() throws Exception {
         // setup
         ProtectedResource protectedResource = new ProtectedResource();
         Optional<ProtectedResource> optional = Optional.of(protectedResource);
@@ -346,14 +348,14 @@ public class AntDBBackupInterceptorProviderTest {
         backupTask.setProtectObject(protectObject);
 
         // run the test
-        antDBBackupInterceptorProvider.checkConnection(backupTask);
+        antDBBackupInterceptorProvider.checkConnention(backupTask);
 
         // verify the results
         assertTrue(true);
     }
 
     @Test(expected = NullPointerException.class)
-    public void test_checkConnection1_should_throws_null_pointer_exception_when_objects_is_null1() throws Exception {
+    public void test_checkConnention1_should_throws_null_pointer_exception_when_objects_is_null1() throws Exception {
         // setup
         when(resourceService.getResourceById(anyString())).thenReturn(null);
 
@@ -363,7 +365,7 @@ public class AntDBBackupInterceptorProviderTest {
             any(ProtectedResource.class), any(ResourceConnectionCheckProvider.class))).thenReturn(provider);
 
         // run the test
-        antDBBackupInterceptorProvider.checkConnection((BackupTask) null);
+        antDBBackupInterceptorProvider.checkConnention((BackupTask) null);
     }
 
     @Test

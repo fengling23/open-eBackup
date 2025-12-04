@@ -21,15 +21,12 @@ import {
 import { FilterType, ModalRef, TransferColumnItem } from '@iux/live';
 import { RouteConfigComponent } from 'app/business/system/settings/config-network/route-config/route-config.component';
 import {
-  areDifferentSubnets,
   BackupClustersNetplaneService,
   BaseUtilService,
   CommonConsts,
   DataMap,
   DataMapService,
-  DATE_PICKER_MODE,
   I18NService,
-  isVersionLessThan1_7_0,
   LogManagerApiService,
   quaDrantTableOther,
   SystemApiService
@@ -85,7 +82,6 @@ export class AddNetworkComponent implements OnInit {
   );
   quaDrantTableOther = quaDrantTableOther;
   selectedPort = [];
-  lastCreatedPort = [];
   ethPort = [];
   bondPort = [];
   logicPort = [];
@@ -93,7 +89,6 @@ export class AddNetworkComponent implements OnInit {
   routeGroupData = [];
   routeData = [];
   enableVlan = false;
-  isDmLowerVersion = false;
   tips = this.i18n.get('system_pod_rule_tip_label');
   homePortTypeOptions = this.dataMapService
     .toArray('initHomePortType')
@@ -104,20 +99,14 @@ export class AddNetworkComponent implements OnInit {
   ipErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
     ...this.baseUtilService.ipErrorTip,
-    invalidSameName: this.i18n.get('common_create_logical_port_same_ip_label'),
-    invalidSubnet: this.i18n.get(
-      'system_dm_low_version_subnet_error_tip_v4_label'
-    )
+    invalidSameName: this.i18n.get('common_create_logical_port_same_ip_label')
   };
 
   prefixErrorTip = {
     ...this.baseUtilService.rangeErrorTip,
     ...this.baseUtilService.requiredErrorTip,
     invalidRang: this.i18n.get('common_valid_rang_label', [1, 128]),
-    invalidName: this.i18n.get('common_invalid_inputtext_label'),
-    invalidSubnet: this.i18n.get(
-      'system_dm_low_version_subnet_error_tip_v4_label'
-    )
+    invalidName: this.i18n.get('common_invalid_inputtext_label')
   };
 
   vlanErrorTip = {
@@ -144,19 +133,6 @@ export class AddNetworkComponent implements OnInit {
     this.getControl();
     this.initColumns();
     this.initFormGroup();
-  }
-
-  checkIpAndMask() {
-    this.formGroup.get('gaussIp').markAsTouched();
-    this.formGroup.get('gaussIp').updateValueAndValidity();
-    this.formGroup.get('infraIp').markAsTouched();
-    this.formGroup.get('infraIp').updateValueAndValidity();
-    this.formGroup
-      .get(this.formGroup.get('ipType').value === '0' ? 'mask' : 'prefix')
-      .markAsTouched();
-    this.formGroup
-      .get(this.formGroup.get('ipType').value === '0' ? 'mask' : 'prefix')
-      .updateValueAndValidity();
   }
 
   getControl() {
@@ -273,8 +249,7 @@ export class AddNetworkComponent implements OnInit {
       mask: new FormControl('', {
         validators: [
           this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.name(CommonConsts.REGEX.mask),
-          this.validSubnet('mask')
+          this.baseUtilService.VALID.name(CommonConsts.REGEX.mask)
         ]
       }),
       prefix: new FormControl(
@@ -283,24 +258,18 @@ export class AddNetworkComponent implements OnInit {
           validators: [
             this.baseUtilService.VALID.required(),
             this.baseUtilService.VALID.integer(),
-            this.baseUtilService.VALID.rangeValue(1, 128),
-            this.validSubnet('prefix')
+            this.baseUtilService.VALID.rangeValue(1, 128)
           ]
         }
       ),
       gaussIp: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.ipv4(),
-          this.validSameIp(1),
-          this.validSubnet('gaussIp')
-        ]
+        validators: [this.baseUtilService.VALID.ipv4(), this.validSameIp(1)]
       }),
       infraIp: new FormControl('', {
         validators: [
           this.baseUtilService.VALID.required(),
           this.baseUtilService.VALID.ipv4(),
-          this.validSameIp(2),
-          this.validSubnet('infraIp')
+          this.validSameIp(2)
         ]
       }),
       gateway: new FormControl('', {
@@ -332,16 +301,14 @@ export class AddNetworkComponent implements OnInit {
         res === '0'
           ? this.baseUtilService.VALID.ipv4()
           : this.baseUtilService.VALID._ipv6(),
-        this.validSameIp(1),
-        this.validSubnet('gaussIp')
+        this.validSameIp(1)
       ];
       const infraIpValidators = [
         this.baseUtilService.VALID.required(),
         res === '0'
           ? this.baseUtilService.VALID.ipv4()
           : this.baseUtilService.VALID._ipv6(),
-        this.validSameIp(2),
-        this.validSubnet('infraIp')
+        this.validSameIp(2)
       ];
       this.formGroup.get('gaussIp').setValidators(gaussIpValidators);
       this.formGroup.get('infraIp').setValidators(infraIpValidators);
@@ -358,16 +325,6 @@ export class AddNetworkComponent implements OnInit {
           .get('gateway')
           .setValidators(this.baseUtilService.VALID._ipv6());
       }
-      this.ipErrorTip.invalidSubnet = this.i18n.get(
-        res === '0'
-          ? 'system_dm_low_version_subnet_error_tip_v4_label'
-          : 'system_dm_low_version_subnet_error_tip_v6_label'
-      );
-      this.prefixErrorTip.invalidSubnet = this.i18n.get(
-        res === DataMap.IP_Type.ipv4.value
-          ? 'system_dm_low_version_subnet_error_tip_v4_label'
-          : 'system_dm_low_version_subnet_error_tip_v6_label'
-      );
       this.formGroup.get('infraIp').updateValueAndValidity();
       this.formGroup.get('gaussIp').updateValueAndValidity();
       this.formGroup.get('gateway').updateValueAndValidity();
@@ -383,7 +340,6 @@ export class AddNetworkComponent implements OnInit {
         this.source.data = this.ethPort.filter(item => {
           return item.runningStatus === DataMap.initRuningStatus.connect.value;
         });
-        this.vlanFilterPort(this.enableVlan);
         if (this.source.cols.length === 4) {
           this.source.cols.pop();
           this.target.cols = this.source.cols;
@@ -450,32 +406,13 @@ export class AddNetworkComponent implements OnInit {
       .valueChanges.pipe(distinctUntilChanged())
       .subscribe(res => {
         defer(() => this.formGroup.get('infraIp').updateValueAndValidity());
-        defer(() =>
-          this.formGroup
-            .get(this.formGroup.get('ipType').value === '0' ? 'mask' : 'prefix')
-            .updateValueAndValidity()
-        );
       });
     this.formGroup
       .get('infraIp')
       .valueChanges.pipe(distinctUntilChanged())
       .subscribe(res => {
         defer(() => this.formGroup.get('gaussIp').updateValueAndValidity());
-        defer(() =>
-          this.formGroup
-            .get(this.formGroup.get('ipType').value === '0' ? 'mask' : 'prefix')
-            .updateValueAndValidity()
-        );
       });
-    ['mask', 'prefix'].forEach(item => {
-      this.formGroup
-        .get(item)
-        .valueChanges.pipe(distinctUntilChanged())
-        .subscribe(res => {
-          defer(() => this.formGroup.get('gaussIp').updateValueAndValidity());
-          defer(() => this.formGroup.get('infraIp').updateValueAndValidity());
-        });
-    });
   }
 
   getBondTablePort(port: any) {
@@ -536,119 +473,6 @@ export class AddNetworkComponent implements OnInit {
         ? this.i18n.get('system_pod_rule_tip_label')
         : this.i18n.get('system_pod_bonding_rule_tip_label');
     }
-  }
-
-  validSubnet(type): ValidatorFn {
-    return (control: AbstractControl): { [key: string]: any } | null => {
-      if (!this.formGroup || !trim(control.value) || !this.isDmLowerVersion) {
-        return null;
-      }
-
-      // 如果是绑定，只用校验复用场景
-      if (
-        this.formGroup.get('homePortType').value ===
-          DataMap.initHomePortType.bonding.value &&
-        !this.formGroup.get('reuse').value
-      ) {
-        return null;
-      }
-
-      let redFlag = false;
-      let sourceData = this.formGroup.get('reuse').value
-        ? this.oldTargetData
-        : this.targetData;
-      each(sourceData, item => {
-        let tmpPortId =
-          this.enableVlan && this.formGroup.get('reuse').value
-            ? item.portId
-            : item.id;
-        const tmpOldPort = this.findMatchingLogicPort(
-          tmpPortId,
-          this.lastCreatedPort
-        );
-        redFlag = this.validAreDifferentSubnet(
-          type,
-          control,
-          tmpOldPort,
-          redFlag
-        );
-      });
-
-      if (redFlag) {
-        return { invalidSubnet: { value: control.value } };
-      }
-
-      return null;
-    };
-  }
-
-  // 1. 【核心】根据 HOMEPORTTYPE 和 HOMEPORTID 获取实际物理端口 ID
-  private getPhysicalPortId(homePortType, homePortId) {
-    if (homePortType === DataMap.initHomePortType.ethernet.value) {
-      return homePortId;
-    } else if (homePortType === DataMap.initHomePortType.bonding.value) {
-      return homePortId;
-    } else {
-      // 其他类型（如 vlan）需从 vlanList 中查找对应物理端口
-      const vlan = find(this.vlanList, v => v.id === homePortId);
-      return vlan?.portId;
-    }
-  }
-
-  // 2. 【核心】根据目标 ID 和端口类型，在 logicPort 中查找匹配的逻辑端口
-  private findMatchingLogicPort(targetId, excludeIds) {
-    return find(this.logicPort, dmPort => {
-      const dmPortId = this.getPhysicalPortId(
-        dmPort.HOMEPORTTYPE,
-        dmPort.HOMEPORTID
-      );
-      return (
-        dmPortId === targetId && !excludeIds.find(item => item.ID === dmPort.ID)
-      );
-    });
-  }
-
-  private validAreDifferentSubnet(
-    type: any,
-    control: AbstractControl<any, any>,
-    tmpOldPort: any,
-    redFlag: boolean
-  ) {
-    if (!tmpOldPort) {
-      return redFlag;
-    }
-    // 如果是由修改IP触发，则触发该IP校验即可
-    if (
-      ['gaussIp', 'infraIp'].includes(type) &&
-      areDifferentSubnets(
-        control.value,
-        this.formGroup.get(
-          this.formGroup.get('ipType').value === '0' ? 'mask' : 'prefix'
-        ).value,
-        tmpOldPort.IPV4ADDR ?? tmpOldPort.IPV6ADDR,
-        tmpOldPort.IPV4MASK ?? tmpOldPort.IPV6MASK
-      )
-    ) {
-      redFlag = true;
-    } else if (
-      ['mask', 'prefix'].includes(type) &&
-      (areDifferentSubnets(
-        this.formGroup.get('gaussIp').value,
-        this.formGroup.get(type).value,
-        tmpOldPort.IPV4ADDR ?? tmpOldPort.IPV6ADDR,
-        tmpOldPort.IPV4MASK ?? tmpOldPort.IPV6MASK
-      ) ||
-        areDifferentSubnets(
-          this.formGroup.get('infraIp').value,
-          this.formGroup.get(type).value,
-          tmpOldPort.IPV4ADDR ?? tmpOldPort.IPV6ADDR,
-          tmpOldPort.IPV4MASK ?? tmpOldPort.IPV6MASK
-        ))
-    ) {
-      // 如果type是子网掩码/前缀，则两个IP都要校验一次
-      redFlag = true;
-    }
-    return redFlag;
   }
 
   validSameIp(type): ValidatorFn {
@@ -713,7 +537,6 @@ export class AddNetworkComponent implements OnInit {
         akOperationTips: false
       })
       .subscribe((res: any) => {
-        this.isDmLowerVersion = isVersionLessThan1_7_0(res?.productVersion);
         if (!!res?.ethPortDtoList?.length) {
           // 除physicaltype为1的端口不能使用
           res.ethPortDtoList = filter(
@@ -793,13 +616,6 @@ export class AddNetworkComponent implements OnInit {
       .getNetPlane({ memberEsn: this.drawData.storageEsn })
       .subscribe((res: any) => {
         this.selectedPort = res.portList;
-        this.lastCreatedPort = filter(this.logicPort, val => {
-          if (res.ipType === '0') {
-            return [res.gaussIp, res.infraIp].includes(val.IPV4ADDR);
-          } else {
-            return [res.gaussIp, res.infraIp].includes(val.IPV6ADDR);
-          }
-        });
         // 如果上次不是创的绑定端口就去筛选
         if (
           res?.vlanPort?.portType === DataMap.initHomePortType.ethernet.value ||
@@ -858,7 +674,6 @@ export class AddNetworkComponent implements OnInit {
       );
       this.oldTargetData = this.oldSource.selection;
     }
-    this.checkIpAndMask();
     this.disableBtn();
   }
 
@@ -919,40 +734,8 @@ export class AddNetworkComponent implements OnInit {
         }
       }
     }
-    this.vlanFilterPort(e);
     defer(() => this.tipChange());
     this.formGroup.get('vlanID').updateValueAndValidity();
-  }
-
-  vlanFilterPort(e) {
-    // 根据是否开启vlan，要过滤已经有vlan的以太网口，只有在以太网类型需要考虑
-    if (
-      !this.isDmLowerVersion ||
-      this.formGroup.get('homePortType').value !==
-        DataMap.initHomePortType.ethernet.value
-    ) {
-      return;
-    }
-
-    this.source.data = this.ethPort.filter(item => {
-      return item.runningStatus === DataMap.initRuningStatus.connect.value;
-    });
-
-    if (e) {
-      this.source.data = this.source.data.filter(item => {
-        return (
-          !some(this.vlanList, vlan => vlan.portId === item.id) ||
-          this.selectedPort.includes(item.id)
-        );
-      });
-      this.source.selection = this.source.selection.filter(item => {
-        return (
-          !some(this.vlanList, vlan => vlan.portId === item.id) ||
-          this.selectedPort.includes(item.id)
-        );
-      });
-      this.selectionChange(this.source);
-    }
   }
 
   routeChange(e) {
@@ -1064,14 +847,12 @@ export class AddNetworkComponent implements OnInit {
   selectionChange(e) {
     this.source.selection = e.selection;
     this.targetData = e.selection;
-    this.checkIpAndMask();
     this.disableBtn();
   }
 
   oldSelectionChange(e) {
     this.oldSource.selection = e.selection;
     this.oldTargetData = e.selection;
-    this.checkIpAndMask();
     this.disableBtn();
   }
 

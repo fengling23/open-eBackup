@@ -17,12 +17,13 @@ from common.parse_parafile import ParamFileUtil
 
 from common.common import exter_attack
 from common.const import SysData
-from exchange import log
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
 from exchange.restore.restore_base.base_exchange_allow_restore_in_local_node import \
     ExchangeRestoreAllowRestoreInLocalNode
 
+log = Logger().get_logger()
 
 
 class DagAllowRestoreInLocalNode(ExchangeRestoreAllowRestoreInLocalNode):

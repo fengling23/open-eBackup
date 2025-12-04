@@ -17,11 +17,13 @@ import time
 
 from common.common import execute_cmd, execute_cmd_list
 from common.const import SubJobStatusEnum
-from sqlserver import log
 from sqlserver.commons.const import SQLServerProgressFileType
 from sqlserver.commons.const import SqlCmd, ProgressConst, ParamConstant
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_parse_param import VDIAPINAME
 from sqlserver.sqlserver_restore_instance import SQLServerRestoreInstance
+
+log = Logger().get_logger()
 
 
 class SQLServerRestoreClusterInstance:

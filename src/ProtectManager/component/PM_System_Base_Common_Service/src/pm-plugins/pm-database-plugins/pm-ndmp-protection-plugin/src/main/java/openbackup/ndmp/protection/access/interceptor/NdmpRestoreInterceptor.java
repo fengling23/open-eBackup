@@ -12,8 +12,6 @@
 */
 package openbackup.ndmp.protection.access.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -32,6 +30,7 @@ import openbackup.ndmp.protection.access.constant.NdmpConstant;
 import openbackup.ndmp.protection.access.service.NdmpService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
@@ -64,7 +63,7 @@ public class NdmpRestoreInterceptor extends AbstractDbRestoreInterceptorProvider
 
     private final NdmpService ndmpService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final ResourceService resourceService;
 
@@ -72,14 +71,12 @@ public class NdmpRestoreInterceptor extends AbstractDbRestoreInterceptorProvider
      * 构造器
      *
      * @param ndmpService ndmpService
-     * @param copyEntityService copyRestApi
+     * @param copyRestApi copyRestApi
      * @param resourceService resourceService
      */
-    public NdmpRestoreInterceptor(
-            NdmpService ndmpService, CopyEntityService copyEntityService, ResourceService resourceService
-    ) {
+    public NdmpRestoreInterceptor(NdmpService ndmpService, CopyRestApi copyRestApi, ResourceService resourceService) {
         this.ndmpService = ndmpService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.resourceService = resourceService;
     }
 
@@ -133,7 +130,7 @@ public class NdmpRestoreInterceptor extends AbstractDbRestoreInterceptorProvider
      * @param task 恢复任务
      */
     public void supplyRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (copyGeneratedByEnumList.contains(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());

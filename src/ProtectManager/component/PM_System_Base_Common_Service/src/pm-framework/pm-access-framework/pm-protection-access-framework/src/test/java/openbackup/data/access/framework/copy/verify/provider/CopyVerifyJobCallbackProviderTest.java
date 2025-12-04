@@ -14,8 +14,7 @@ package openbackup.data.access.framework.copy.verify.provider;
 
 import static org.mockito.ArgumentMatchers.any;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
+import openbackup.data.access.framework.copy.verify.provider.CopyVerifyJobCallbackProvider;
 import openbackup.system.base.common.model.job.JobBo;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
@@ -30,9 +29,7 @@ import org.mockito.Mockito;
 public class CopyVerifyJobCallbackProviderTest {
     private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
 
-    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
-
-    private final CopyVerifyJobCallbackProvider provider = new CopyVerifyJobCallbackProvider(copyRestApi, copyEntityService);
+    private final CopyVerifyJobCallbackProvider provider = new CopyVerifyJobCallbackProvider(copyRestApi);
 
     /**
      * 用例场景：副本校验任务超时失败后，回退副本状态
@@ -44,7 +41,7 @@ public class CopyVerifyJobCallbackProviderTest {
         JobBo jobBo = new JobBo();
         jobBo.setJobId("jobId");
         jobBo.setCopyId("copyId");
-        Mockito.when(copyEntityService.queryCopyByID(jobBo.getCopyId(), false)).thenReturn(new Copy());
+        Mockito.when(copyRestApi.queryCopyByID(jobBo.getCopyId(), false)).thenReturn(new Copy());
         provider.doCallback(jobBo);
         Mockito.verify(copyRestApi, Mockito.times(1)).updateCopyStatus(any(), any());
     }

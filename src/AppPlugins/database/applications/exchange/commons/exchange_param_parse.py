@@ -19,12 +19,13 @@ from common.common import exter_attack, get_host_sn
 from common.common_models import LogDetail
 from common.const import RepositoryDataTypeEnum, SysData, DBLogLevel
 from common.util.check_utils import is_valid_uuid
-from exchange import log
 from exchange.commons.common import check_sh_cmd_param
 from exchange.commons.const import ExchangeJobType, ExchangeJobInfo, ParamConstant, PERCENT
 from exchange.commons.exchange_exception import ExchangeErrCodeException
+from exchange.commons.logger_wins import Logger
 from exchange.restore.restore_param_parser import RestoreParamParser
 
+log = Logger().get_logger()
 
 
 class ExchangeParamParse:

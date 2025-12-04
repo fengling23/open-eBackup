@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.copy.index.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.google.common.collect.ImmutableList;
 
 import lombok.extern.slf4j.Slf4j;
@@ -25,13 +23,13 @@ import openbackup.data.protection.access.provider.sdk.index.v1.DeleteIndexProvid
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.msg.NotifyManager;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +45,7 @@ public class DeleteCopyIndexProvider implements DeleteIndexProvider {
     private NotifyManager notifyManager;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Override
     public boolean applicable(String copyResourceSubType) {
@@ -73,7 +71,7 @@ public class DeleteCopyIndexProvider implements DeleteIndexProvider {
     public void sendDeleteCopyIndexMessage(String requestId, String copyId) {
         Copy copy = null;
         try {
-            copy = copyEntityService.queryCopyByID(copyId);
+            copy = copyRestApi.queryCopyByID(copyId);
         } catch (LegoCheckedException exception) {
             log.error("Can't obtain copyInfo by copyId.", exception);
         }
@@ -117,7 +115,7 @@ public class DeleteCopyIndexProvider implements DeleteIndexProvider {
         condition.put("device_esn", copy.getDeviceEsn());
         List<Copy> copies;
         do {
-            copies = copyEntityService.queryCopies(page++, size, condition, Collections.emptyList()).getItems();
+            copies = copyRestApi.queryCopies(page++, size, condition).getItems();
             fillPreAndNextCopy(copy, res, copies);
         } while (copies.size() == size);
         return res;

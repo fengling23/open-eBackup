@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.mng.listener;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +25,7 @@ import openbackup.data.protection.access.provider.sdk.copy.CopyProvider;
 import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.kafka.annotations.MessageListener;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
 import openbackup.system.base.sdk.job.model.request.JobStopParam;
@@ -64,7 +64,7 @@ public class CopyListener {
     private RedissonClient redissonClient;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Autowired
     private JobCenterRestApi jobCenterRestApi;
@@ -104,7 +104,7 @@ public class CopyListener {
         RMap<String, String> jobMap = redissonClient.getMap(requestId, StringCodec.INSTANCE);
         String copyId = jobMap.get(ContextConstants.COPY_ID);
         // 查询副本的接口
-        Copy copy = copyEntityService.queryCopyByID(copyId, false);
+        Copy copy = copyRestApi.queryCopyByID(copyId, false);
         if (copy == null) {
             completeTaskWhenCopyDeleted(requestId, copyId);
             return;

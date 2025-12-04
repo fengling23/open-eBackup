@@ -12,20 +12,17 @@
 */
 package openbackup.data.access.framework.agent;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
-import com.huawei.oceanprotect.job.sdk.JobService;
 
+import openbackup.data.access.framework.agent.CommonAgentServiceImpl;
 import openbackup.data.protection.access.provider.sdk.agent.CommonAgentService;
-import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceExtendInfoService;
 import openbackup.data.protection.access.provider.sdk.resource.model.ProtectedResourceExtendInfo;
-import openbackup.system.base.common.constants.Constants;
+import com.huawei.oceanprotect.job.sdk.JobService;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -72,59 +69,12 @@ public class CommonAgentServiceTest {
      * check点：agent扩展信息符合预期<br/>
      */
     @Test
-    public void test_supply_agent_info_success() {
+    public void supply_agent_info_success() {
         Endpoint endpoint = new Endpoint();
         endpoint.setId("1");
         List<Endpoint> endpoints = new ArrayList<>(Collections.singletonList(endpoint));
         commonAgentService.supplyAgentCommonInfo(endpoints);
 
-        assertEquals(endpoints.get(0).getAdvanceParams().get(subNetFixedIpKey), "1.1.1.1");
-    }
-
-    /**
-     * 用例名称：过滤v2版本的agent有对应的数量<br/>
-     * 前置条件：无<br/>
-     * check点：过滤后的agent列表为2并且所有版本是v2版本<br/>
-     */
-    @Test
-    public void test_filter_framework_version_agent_matching_agents_when_exist_framework_version_v2() {
-        List<Endpoint> endpointList = new ArrayList<>();
-        BackupTask backupTask = new BackupTask();
-        endpointList.add(createEndpoint(null));
-        endpointList.add(createEndpoint(Constants.FRAMEWORK_VERSION_V1));
-        endpointList.add(createEndpoint(Constants.FRAMEWORK_VERSION_V2));
-        endpointList.add(createEndpoint(Constants.FRAMEWORK_VERSION_V2));
-        // When: Filter framework version
-        List<Endpoint> result = commonAgentService.filterFrameworkVersionAgent(endpointList);
-        // Then: The agents list should only contain agents with the matching framework version
-        assertEquals(2, result.size());
-        assertTrue(result.stream().allMatch(agent ->
-            Constants.FRAMEWORK_VERSION_V2.equals(agent.getAdvanceParams().get(Constants.FRAMEWORK_VERSION))));
-    }
-
-    /**
-     * 用例名称：没有v2版本的agent列表的情况下，下发之前有对应的数量<br/>
-     * 前置条件：无<br/>
-     * check点：过滤后的agent列表不存在v2版本的列表<br/>
-     */
-    @Test
-    public void test_filter_framework_version_agent_no_matching_agents_when_no_exist_framework_version_v2() {
-        List<Endpoint> endpointList = new ArrayList<>();
-        BackupTask backupTask = new BackupTask();
-        endpointList.add(createEndpoint(Constants.FRAMEWORK_VERSION_V1));
-        endpointList.add(createEndpoint(Constants.FRAMEWORK_VERSION_V1));
-        // When: Filter framework version
-        List<Endpoint> result = commonAgentService.filterFrameworkVersionAgent(endpointList);
-        // Then: The agents list should only contain agents with the matching framework version
-        assertEquals(2, result);
-        assertTrue(result.stream().noneMatch(agent ->
-            Constants.FRAMEWORK_VERSION_V2.equals(agent.getAdvanceParams().get(Constants.FRAMEWORK_VERSION))));
-    }
-
-    private Endpoint createEndpoint(String frameworkVersion) {
-        Endpoint endpoint = new Endpoint();
-        Map<String, String> advanceParams = Collections.singletonMap(Constants.FRAMEWORK_VERSION, frameworkVersion);
-        endpoint.setAdvanceParams(advanceParams);
-        return endpoint;
+        Assert.assertEquals(endpoints.get(0).getAdvanceParams().get(subNetFixedIpKey), "1.1.1.1");
     }
 }

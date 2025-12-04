@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.mng.handler.v1;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +29,7 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.msg.NotifyManager;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -67,7 +67,7 @@ public class CopyDeleteCompleteHandler implements TaskCompleteHandler {
     private ProviderManager providerManager;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Autowired
     private JobCenterRestApi jobCenterRestApi;
@@ -116,7 +116,7 @@ public class CopyDeleteCompleteHandler implements TaskCompleteHandler {
 
         String copyId = context.get(ContextConstants.COPY_ID);
         try {
-            Copy copy = copyEntityService.queryCopyByID(copyId, false);
+            Copy copy = copyRestApi.queryCopyByID(copyId, false);
             if (copy != null && CopyIndexStatus.INDEXED.getIndexStaus().equals(copy.getIndexed())) {
                 providerManager.findProvider(DeleteIndexProvider.class, copy.getResourceSubType())
                     .deleteIndex(requestId, copyId);

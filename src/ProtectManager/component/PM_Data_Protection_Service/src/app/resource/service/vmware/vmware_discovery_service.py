@@ -117,7 +117,6 @@ class MachineParameters(BaseModel):
     os_type: str = ""
     tags: str = ""
     firmware: str = ""
-    mac_address: str = ""
     user_id: Optional[str] = ""
     authorized_user: Optional[str] = ""
 
@@ -194,15 +193,6 @@ def get_vir_domain_id_list(resource_id: str, domain_id: str = None):
         else:
             return []
     return get_domain_id_list(resource_id, domain_id=domain_id)
-
-
-def get_vm_mac(vm):
-    result = dict()
-    if vm.config and vm.config.hardware and vm.config.hardware.device:
-        for dev in vm.config.hardware.device:
-            if hasattr(dev, 'macAddress'):
-                result.update({dev.macAddress: dev.__class__.__name__})
-    return json.dumps(result)
 
 
 class VMwareDiscoveryService:
@@ -287,7 +277,6 @@ class VMwareDiscoveryService:
         )
         vm_mp.instance_id = cfg_summary.instanceUuid
         vm_mp.firmware = vm.config.firmware if vm.config and vm.config.firmware else ""
-        vm_mp.mac_address = get_vm_mac(vm)
         vm_mp.uuid = self.gen_uuid(vm, self.env.uuid)
         vm_mp.os_type = self.get_os_type(vm.summary.config.guestFullName)
         vm_mp.mo_id = vm._moId
@@ -626,7 +615,7 @@ class VMwareDiscoveryService:
             "vmx_datastore": get_vm_config_file_ds(vm),
             "runtime": get_vm_runtime(vm),
             "firmware": vm.config.firmware if vm.config and vm.config.firmware else "",
-            "mac_address": get_vm_mac(vm)
+            "vm_parent_location": vm.parent._moId
         }
 
     def get_vm_disk(self, res):
@@ -1109,7 +1098,6 @@ class VMwareDiscoveryService:
             "alias_value": "",
             "parent_name": res.name,
             "firmware": vm.config.firmware if vm.config and vm.config.firmware else "",
-            "mac_address": get_vm_mac(vm),
             "parent_uuid": res.uuid,
             "root_uuid": res.root_uuid,
             "path": res.env_ip + os.sep + self.find_path("", vm) + os.sep,

@@ -16,14 +16,16 @@ import time
 from threading import Thread
 
 from common.const import BackupTypeEnum, SubJobStatusEnum, ReportDBLabel
-from sqlserver import log
 from sqlserver.commons.common import get_env_variable, output_action_result, get_channel_number, \
     minimum_vdi_virtual_device
 from sqlserver.commons.const import Progress, SQLServerProgressFileType, \
     SQLServerCode, SQLTmpFileName, ParamConstant, ExecCmdResult, BodyErr, SubJobExecResult, SQLServerStrConstant
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.models import ExtendInfo
 from sqlserver.commons.sqlserver_utils import get_offset_to_utc
 from sqlserver.sqlserver_base import SQLServerBase
+
+log = Logger().get_logger()
 
 
 class SQLServerBackupAlwaysOn(SQLServerBase):

@@ -1,5 +1,4 @@
 # coding: UTF-8
-
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -11,7 +10,6 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-#
 
 from pydantic import BaseModel, Field
 from redis.common.const import SubJobType, ExecutePolicy

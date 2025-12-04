@@ -26,11 +26,6 @@ public class ResourceExtendInfoKeyConstants {
     public static final String TRUSTWORTHINESS = "trustworthiness";
 
     /**
-     * vm虚拟机的mo_id
-     */
-    public static final String VM_MO_ID = "vm_mo_id";
-
-    /**
      * agent扩展信息中区分内外置类型的字段
      */
     public static final String EXT_INFO_SCENARIO = "scenario";

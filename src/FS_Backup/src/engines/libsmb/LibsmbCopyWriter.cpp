@@ -159,13 +159,13 @@ bool LibsmbCopyWriter::IsComplete()
     if ((FSBackupUtils::GetCurrentTime() - m_isCompleteTimer) > COMPLETION_CHECK_INTERVAL) {
         m_isCompleteTimer = FSBackupUtils::GetCurrentTime();
         INFOLOG("smbCopyWriter aggrComplete %d "
-            "(pending packet counts %llu, writeQueueSize %llu, dirQueueSize %llu, writeCacheSize %u, timerCount: %llu) "
-            "(noOfFilesCopied %llu noOfDirCopied %llu aggrFiles %llu "
-            "skipFiles %llu skipDir %llu backupFailedFiles %llu backupFailedDir %llu m_unaggregatedFaildFiles %llu) "
-            "(totalFiles %llu, totalDirs %llu archiveFiles %llu)",
+            "(pending packet counts %d, writeQueueSize %d, dirQueueSize %d, writeCacheSize %d) "
+            "(noOfFilesCopied %d noOfDirCopied %d aggrFiles %d "
+            "skipFiles %d skipDir %d backupFailedFiles %d backupFailedDir %d m_unaggregatedFaildFiles %llu) "
+            "(totalFiles %d, totalDirs %d archiveFiles %d)",
             m_controlInfo->m_aggregatePhaseComplete.load(),
             m_pktStats->GetValue(PKT_TYPE::TOTAL, PKT_COUNTER::PENDING),
-            m_writeQueue->GetSize(), m_dirQueue->GetSize(), m_writeCache.size(), m_timer.GetCount(),
+            m_writeQueue->GetSize(), m_dirQueue->GetSize(), m_writeCache.size(),
             m_controlInfo->m_noOfFilesCopied.load(), m_controlInfo->m_noOfDirCopied.load(),
             m_controlInfo->m_aggregatedFiles.load(),
             m_controlInfo->m_skipFileCnt.load(),
@@ -185,10 +185,10 @@ bool LibsmbCopyWriter::IsComplete()
         m_dirQueue->Empty() &&
         (m_writeCache.size() == 0)) {
         INFOLOG("smbCopyWriter aggrComplete %d "
-            "(pending packet counts %llu, writeQueueSize %llu, dirQueueSize %llu, writeCacheSize %u) "
-            "(noOfFilesCopied %llu noOfDirCopied %llu aggrFiles %llu "
-            "skipFiles %llu skipDir %llu backupFailedFiles %llu backupFailedDir %llu m_unaggregatedFaildFiles %llu) "
-            "(totalFiles %llu, totalDirs %llu archiveFiles %llu)",
+            "(pending packet counts %d, writeQueueSize %d, dirQueueSize %d, writeCacheSize %d) "
+            "(noOfFilesCopied %d noOfDirCopied %d aggrFiles %d "
+            "skipFiles %d skipDir %d backupFailedFiles %d backupFailedDir %d m_unaggregatedFaildFiles %llu) "
+            "(totalFiles %d, totalDirs %d archiveFiles %d)",
             m_controlInfo->m_aggregatePhaseComplete.load(),
             m_pktStats->GetValue(PKT_TYPE::TOTAL, PKT_COUNTER::PENDING),
             m_writeQueue->GetSize(), m_dirQueue->GetSize(), m_writeCache.size(),

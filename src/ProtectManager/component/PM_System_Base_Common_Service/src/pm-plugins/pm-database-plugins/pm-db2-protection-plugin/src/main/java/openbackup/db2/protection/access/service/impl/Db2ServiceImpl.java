@@ -12,8 +12,6 @@
 */
 package openbackup.db2.protection.access.service.impl;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.google.common.collect.Lists;
 
 import feign.FeignException;
@@ -47,9 +45,10 @@ import openbackup.system.base.common.exception.LegoUncheckedException;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
-import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.util.BeanTools;
 import openbackup.system.base.util.StreamUtil;
 
@@ -77,7 +76,7 @@ public class Db2ServiceImpl implements Db2Service {
 
     private final DatabaseRestoreService databaseRestoreService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final ResourceService resourceService;
 
@@ -85,24 +84,13 @@ public class Db2ServiceImpl implements Db2Service {
 
     private Db2InstanceService db2instanceService;
 
-    /**
-     * 构造函数
-     *
-     * @param instanceResourceService instanceResourceService
-     * @param instanceProtectionService instanceProtectionService
-     * @param databaseRestoreService databaseRestoreService
-     * @param copyEntityService copyEntityService
-     * @param resourceService resourceService
-     */
-    public Db2ServiceImpl(
-            InstanceResourceService instanceResourceService, InstanceProtectionService instanceProtectionService,
-            DatabaseRestoreService databaseRestoreService, CopyEntityService copyEntityService,
-            ResourceService resourceService
-    ) {
+    public Db2ServiceImpl(InstanceResourceService instanceResourceService,
+        InstanceProtectionService instanceProtectionService, DatabaseRestoreService databaseRestoreService,
+        CopyRestApi copyRestApi, ResourceService resourceService) {
         this.instanceResourceService = instanceResourceService;
         this.instanceProtectionService = instanceProtectionService;
         this.databaseRestoreService = databaseRestoreService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.resourceService = resourceService;
     }
 
@@ -142,7 +130,7 @@ public class Db2ServiceImpl implements Db2Service {
 
     @Override
     public void checkSupportRestore(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         JSONObject resource = JSONObject.fromObject(copy.getResourceProperties());
         JSONObject resourceExtendInfo = resource.getJSONObject(DatabaseConstants.EXTEND_INFO);
         Map<String, String> targetObjectExtendInfo = task.getTargetObject().getExtendInfo();

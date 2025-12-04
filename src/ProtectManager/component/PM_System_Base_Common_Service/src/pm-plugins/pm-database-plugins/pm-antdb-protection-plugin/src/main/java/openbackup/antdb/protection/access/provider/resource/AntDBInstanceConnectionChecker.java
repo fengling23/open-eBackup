@@ -70,7 +70,14 @@ public class AntDBInstanceConnectionChecker extends UnifiedResourceConnectionChe
     @Override
     public CheckResult<Object> generateCheckResult(ProtectedResource protectedResource) {
         try {
-            return super.generateCheckResult(protectedResource);
+            CheckResult<Object> checkResult = super.generateCheckResult(protectedResource);
+            if (checkResult.getResults().getCode() != ActionResult.SUCCESS_CODE) {
+                ActionResult actionResult = new ActionResult(CommonErrorCode.RESOURCE_LINK_STATUS_OFFLINE,
+                    "check application failed.");
+                actionResult.setBodyErr(String.valueOf(CommonErrorCode.RESOURCE_LINK_STATUS_OFFLINE));
+                checkResult.setResults(actionResult);
+            }
+            return checkResult;
         } catch (LegoCheckedException | NullPointerException e) {
             log.error("Generate Check Result antdb single instance error", ExceptionUtil.getErrorMessage(e));
             // 当无法收集到单实例的信息时，认为单实例状态异常，需要更新数据库中单实例在线信息

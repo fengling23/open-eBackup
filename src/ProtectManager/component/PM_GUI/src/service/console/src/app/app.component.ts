@@ -148,7 +148,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
       ])
     : this.i18n.get('common_version_label', [], true) +
       this.i18n.get(
-        this.appUtilsService.isCyberEngine
+        this.appUtilsService.isHyperDetect
           ? 'common_oceancyber_product_version_label'
           : 'common_product_version_label'
       );
@@ -166,7 +166,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
   latest = 'latest';
   taskLoading = false;
   seesionTimeOut = 60;
-  isDecouple = this.appUtilsService.isDecouple;
   isDistributed = this.appUtilsService.isDistributed;
   isCloudBackup = this.appUtilsService.isCloudBackup;
   isCloudBackupOrHyperDetect =
@@ -730,7 +729,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'container',
                   label: this.i18n.get('common_container_label'),
                   routerLink: RouterUrl.ProtectionContainer,
-                  hidden: this.isDistributed,
+                  hidden: this.appUtilsService.isDistributed,
                   childrenLink: [
                     RouterUrl.ProtectionVirtualizationKubernetes,
                     RouterUrl.ProtectionVirtualizationKubernetesContainer
@@ -751,7 +750,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'application',
                   label: this.i18n.get('common_application_label'),
                   routerLink: RouterUrl.ProtectionApplication,
-                  hidden: this.isDistributed,
+                  hidden: this.appUtilsService.isDistributed,
                   childrenLink: [
                     RouterUrl.ProtectionActiveDirectory,
                     RouterUrl.ProtectionHostAppExchange,
@@ -915,7 +914,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'copy-container',
                   label: this.i18n.get('common_container_label'),
                   routerLink: '/explore/copy-data/container',
-                  hidden: this.isDistributed,
+                  hidden: this.appUtilsService.isDistributed,
                   childrenLink: [
                     RouterUrl.ExploreCopyDataKubernetes,
                     RouterUrl.ExploreCopyDataKubernetesContainer
@@ -936,7 +935,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'copy-application',
                   label: this.i18n.get('common_application_label'),
                   routerLink: '/explore/copy-data/application',
-                  hidden: this.isDistributed,
+                  hidden: this.appUtilsService.isDistributed,
                   childrenLink: [
                     RouterUrl.ExploreCopyDataActiveDirectory,
                     RouterUrl.ExploreCopyDataDatabaseExchange,
@@ -1009,7 +1008,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               id: 'recovery-drill-group',
               label: this.i18n.get('explore_recovery_drill_label'),
               hidden:
-                !this.isDataBackup && !this.isDistributed && !this.isDecouple,
+                !this.isDataBackup &&
+                !this.appUtilsService.isDistributed &&
+                !this.appUtilsService.isDecouple &&
+                !this.appUtilsService.isOpenDecouple,
               type: 'group',
               description: this.i18n.get(
                 'common_comer_guidance_recovery_drill_tips_label'
@@ -1021,8 +1023,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   routerLink: RouterUrl.ExploreRecoveryDrill,
                   hidden:
                     !this.isDataBackup &&
-                    !this.isDistributed &&
-                    !this.isDecouple,
+                    !this.appUtilsService.isDistributed &&
+                    !this.appUtilsService.isDecouple,
                   childrenLink: [
                     RouterUrl.ExploreRecoveryDrill,
                     RouterUrl.ExploreCreateDrill,
@@ -1230,7 +1232,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
           description: this.i18n.get(
             'common_comer_guidance_menu_report_tips_label'
           ),
-          hidden: !(this.isDataBackup || this.isDecouple || this.isDistributed)
+          hidden: !(
+            this.isDataBackup ||
+            this.appUtilsService.isDecouple ||
+            this.isDistributed
+          )
         },
         {
           id: 'performance',
@@ -1240,7 +1246,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
           description: this.i18n.get(
             'common_comer_guidance_performance_tips_label'
           ),
-          hidden: this.isHyperdetect
+          hidden:
+            this.i18n.get('deploy_type') ===
+            DataMap.Deploy_Type.hyperdetect.value
         },
         {
           id: 'storage-device',
@@ -1270,7 +1278,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 {
                   id: 'local-storage',
                   label: this.i18n.get('system_local_storage_label'),
-                  hidden: !this.isCloudBackupOrHyperDetect,
+                  hidden: !includes(
+                    [
+                      DataMap.Deploy_Type.hyperdetect.value,
+                      DataMap.Deploy_Type.cloudbackup.value,
+                      DataMap.Deploy_Type.cloudbackup2.value
+                    ],
+                    this.i18n.get('deploy_type')
+                  ),
                   routerLink: '/system/infrastructure/local-storage'
                 },
                 {
@@ -1345,7 +1360,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 {
                   id: 'dataSecurity',
                   label: this.i18n.get('system_data_security_label'),
-                  hidden: this.isDistributed,
+                  hidden: this.appUtilsService.isDistributed,
                   routerLink: '/system/security/dataSecurity'
                 },
                 {
@@ -1362,7 +1377,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'samlSsoConfig',
                   label: this.i18n.get('system_saml_sso_config_label'),
                   routerLink: '/system/security/samlSsoConfig',
-                  hidden: this.isDistributed
+                  hidden: this.appUtilsService.isDistributed
                 },
                 {
                   id: 'adfsConfig',
@@ -1373,7 +1388,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
             },
             {
               id: 'license-group',
-              hidden: !this.isDecouple,
+              hidden: !this.appUtilsService.isDecouple,
               type: 'group',
               items: [
                 {
@@ -1442,16 +1457,27 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 {
                   id: 'alarm-notify-settings',
                   hidden: !(
-                    this.isDecouple ||
-                    this.isCyberEngine ||
-                    this.isDistributed
+                    includes(
+                      [
+                        DataMap.Deploy_Type.cyberengine.value,
+                        DataMap.Deploy_Type.e6000.value
+                      ],
+                      this.i18n.get('deploy_type')
+                    ) || this.appUtilsService.isDecouple
                   ),
                   label: this.i18n.get('system_alarm_term_notify_label'),
                   routerLink: '/system/settings/alarm-notify-settings'
                 },
                 {
                   id: 'alarm-settings',
-                  hidden: !this.isCloudBackupOrHyperDetect,
+                  hidden: !includes(
+                    [
+                      DataMap.Deploy_Type.hyperdetect.value,
+                      DataMap.Deploy_Type.cloudbackup.value,
+                      DataMap.Deploy_Type.cloudbackup2.value
+                    ],
+                    this.i18n.get('deploy_type')
+                  ),
                   label: this.i18n.get('system_alarm_settings_label'),
                   routerLink: '/system/settings/alarm-settings'
                 },
@@ -1462,7 +1488,22 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                 },
                 {
                   id: 'snmp-trap',
-                  hidden: this.isCloudBackupOrHyperDetect,
+                  hidden: !includes(
+                    [
+                      DataMap.Deploy_Type.x8000.value,
+                      DataMap.Deploy_Type.a8000.value,
+                      DataMap.Deploy_Type.x3000.value,
+                      DataMap.Deploy_Type.x6000.value,
+                      DataMap.Deploy_Type.x9000.value,
+                      DataMap.Deploy_Type.cyberengine.value,
+                      DataMap.Deploy_Type.e6000.value,
+                      DataMap.Deploy_Type.decouple.value,
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openX6000.value,
+                      DataMap.Deploy_Type.openDecouple.value
+                    ],
+                    this.i18n.get('deploy_type')
+                  ),
                   label: this.i18n.get('system_snmp_trap_label'),
                   routerLink: '/system/settings/snmp-trap'
                 },
@@ -1470,20 +1511,40 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'sftp-service',
                   label: this.i18n.get('system_sftp_label'),
                   routerLink: '/system/settings/sftp-service',
-                  hidden: this.isDecouple || this.isX3000 || this.isDistributed
+                  hidden: includes(
+                    [
+                      DataMap.Deploy_Type.x3000.value,
+                      DataMap.Deploy_Type.e6000.value,
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.decouple.value,
+                      DataMap.Deploy_Type.openDecouple.value
+                    ],
+                    this.i18n.get('deploy_type')
+                  )
                 },
                 {
                   id: 'ibmc',
                   label: this.i18n.get('iBMC'),
                   routerLink: '/system/settings/ibmc',
-                  hidden: !this.isCyberEngine
+                  hidden: !includes(
+                    [DataMap.Deploy_Type.cyberengine.value],
+                    this.i18n.get('deploy_type')
+                  )
                 },
                 {
                   id: 'system-time',
                   label: this.i18n.get('system_device_time_label'),
                   hidden:
                     this.cookieService.role === RoleType.SysAdmin &&
-                    !(this.isCloudBackupOrHyperDetect || this.isCyberEngine),
+                    !includes(
+                      [
+                        DataMap.Deploy_Type.hyperdetect.value,
+                        DataMap.Deploy_Type.cloudbackup.value,
+                        DataMap.Deploy_Type.cloudbackup2.value,
+                        DataMap.Deploy_Type.cyberengine.value
+                      ],
+                      this.i18n.get('deploy_type')
+                    ),
                   routerLink: '/system/settings/system-time'
                 },
                 {
@@ -1491,7 +1552,18 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   label: this.i18n.get('common_network_config_label'),
                   hidden: !(
                     this.cookieService.role === RoleType.SysAdmin &&
-                    this.isDataBackup
+                    includes(
+                      [
+                        DataMap.Deploy_Type.x8000.value,
+                        DataMap.Deploy_Type.a8000.value,
+                        DataMap.Deploy_Type.x3000.value,
+                        DataMap.Deploy_Type.x6000.value,
+                        DataMap.Deploy_Type.x9000.value,
+                        DataMap.Deploy_Type.openX3000.value,
+                        DataMap.Deploy_Type.openX6000.value
+                      ],
+                      this.i18n.get('deploy_type')
+                    )
                   ),
                   routerLink: '/system/settings/config-network'
                 },
@@ -1499,10 +1571,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
                   id: 'service-oriented-nms',
                   label: this.i18n.get('system_dme_access_setting_label'),
                   routerLink: '/system/settings/service-oriented-nms',
-                  hidden: !(
-                    this.isDataBackup ||
-                    this.isDecouple ||
-                    this.isDistributed
+                  hidden: !includes(
+                    [
+                      DataMap.Deploy_Type.x8000.value,
+                      DataMap.Deploy_Type.x3000.value,
+                      DataMap.Deploy_Type.x6000.value,
+                      DataMap.Deploy_Type.x9000.value,
+                      DataMap.Deploy_Type.e6000.value,
+                      DataMap.Deploy_Type.decouple.value,
+                      DataMap.Deploy_Type.openX3000.value,
+                      DataMap.Deploy_Type.openX6000.value,
+                      DataMap.Deploy_Type.openDecouple.value
+                    ],
+                    this.i18n.get('deploy_type')
                   )
                 }
               ]
@@ -1511,8 +1592,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
               id: 'external-associated-systems-group',
               hidden: !(
                 this.isDataBackup ||
-                this.isDecouple ||
-                this.isDistributed
+                this.appUtilsService.isDecouple ||
+                this.appUtilsService.isDistributed
               ),
               type: 'group',
               description: this.i18n.get(
@@ -1923,7 +2004,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (link.rel === faviconRel) {
         link.href = this.whitebox.isWhitebox
           ? `${IMAGE_PATH_PREFIX}logo.ico`
-          : this.isOpenVersion
+          : this.appUtilsService.isOpenX3000 ||
+            this.appUtilsService.isOpenDecouple
           ? '/console/assets/img/open-eBackup.ico'
           : '/console/favicon.ico';
       }

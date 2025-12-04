@@ -18,7 +18,6 @@ import {
   ViewChild
 } from '@angular/core';
 import {
-  BackupCopyDetectResultService,
   CAPACITY_UNIT,
   CommonConsts,
   I18NService,
@@ -31,7 +30,7 @@ import {
   TableConfig,
   TableData
 } from 'app/shared/components/pro-table';
-import { assign, includes, isEmpty, map } from 'lodash';
+import { assign, includes, isEmpty } from 'lodash';
 
 @Component({
   selector: 'aui-associated-snapshot',
@@ -47,7 +46,6 @@ export class AssociatedSnapshotComponent implements OnInit, AfterViewInit {
   tableConfig: TableConfig;
   tableData: TableData;
   unitconst = CAPACITY_UNIT;
-  selectionData = [];
 
   @ViewChild('dataTable', { static: false }) dataTable: ProTableComponent;
   @ViewChild('fileAttrTpl', { static: true }) fileAttrTpl: TemplateRef<any>;
@@ -55,8 +53,7 @@ export class AssociatedSnapshotComponent implements OnInit, AfterViewInit {
 
   constructor(
     private i18n: I18NService,
-    private backupCopyDetectService: BackupCopyDetectService,
-    private backupCopyDetectResultService: BackupCopyDetectResultService
+    private backupCopyDetectService: BackupCopyDetectService
   ) {}
 
   ngAfterViewInit() {
@@ -107,7 +104,7 @@ export class AssociatedSnapshotComponent implements OnInit, AfterViewInit {
   initTableConfig() {
     this.tableConfig = {
       table: {
-        compareWith: 'id',
+        compareWith: 'name',
         columns: [
           {
             key: 'fileName',
@@ -135,14 +132,6 @@ export class AssociatedSnapshotComponent implements OnInit, AfterViewInit {
             hidden: includes([SoftwareType.CV], this.software)
           }
         ],
-        rows: {
-          selectionMode: 'multiple',
-          selectionTrigger: 'selector',
-          showSelector: true
-        },
-        selectionChange: selection => {
-          this.selectionData = selection;
-        },
         scrollFixed: true,
         colDisplayControl: false,
         fetchData: (filter: Filters) => {
@@ -185,21 +174,5 @@ export class AssociatedSnapshotComponent implements OnInit, AfterViewInit {
         total: res.totalCount
       };
     });
-  }
-
-  addWhiteList() {
-    const whitelist = map(this.selectionData, item => {
-      return {
-        id: item.id,
-        fileSystemId: item.fileSystemId
-      };
-    });
-    this.backupCopyDetectResultService
-      .addAbonormalFileToWhitelist({
-        AddAbnormalFileWhitelistReq: {
-          abnormalFileInfoList: whitelist
-        }
-      })
-      .subscribe();
   }
 }

@@ -38,7 +38,7 @@ export class ArchiveStorageDetailComponent implements OnInit {
       .queryStorageByIdUsingGET({
         storageId: this.rowItem.repositoryId
       })
-      .subscribe((res: any) => {
+      .subscribe(res => {
         this.storageArgs.push(
           {
             label: this.i18n.get('common_name_label'),
@@ -72,11 +72,6 @@ export class ArchiveStorageDetailComponent implements OnInit {
             hide:
               res.cloudType === DataMap.Storage_Cloud_Platform.azure.value &&
               res['connectType'] === DataMap.azureLinkMode.connection.value
-          },
-          {
-            label: this.i18n.get('common_port_label'),
-            value: res.port,
-            hide: res.cloudType === DataMap.Storage_Cloud_Platform.azure.value
           },
           {
             label: this.i18n.get('common_protocol_label'),

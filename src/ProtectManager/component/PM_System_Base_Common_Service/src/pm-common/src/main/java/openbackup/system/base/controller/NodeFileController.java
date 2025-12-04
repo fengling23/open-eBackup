@@ -40,7 +40,7 @@ import java.nio.file.Paths;
 @Slf4j
 @RestController
 @RequestMapping("/v1/internal/service")
-@ConditionalOnDeployType(value = {DeployTypeEnum.E1000, DeployTypeEnum.OPEN_SERVER})
+@ConditionalOnDeployType(value = {DeployTypeEnum.E1000})
 public class NodeFileController {
     /**
      * 同步文件到集群中的所有节点

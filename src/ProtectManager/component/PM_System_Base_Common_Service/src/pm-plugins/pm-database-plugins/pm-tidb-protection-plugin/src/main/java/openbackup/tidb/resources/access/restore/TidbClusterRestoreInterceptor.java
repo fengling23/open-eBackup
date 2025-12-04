@@ -12,9 +12,6 @@
 */
 package openbackup.tidb.resources.access.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.agent.AgentSelectParam;
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
@@ -36,6 +33,7 @@ import openbackup.database.base.plugin.interceptor.AbstractDbRestoreInterceptorP
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -45,6 +43,8 @@ import openbackup.tidb.resources.access.constants.TidbConstants;
 import openbackup.tidb.resources.access.provider.TidbAgentProvider;
 import openbackup.tidb.resources.access.service.TidbService;
 import openbackup.tidb.resources.access.util.TidbUtil;
+
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -75,7 +75,7 @@ public class TidbClusterRestoreInterceptor extends AbstractDbRestoreInterceptorP
 
     final TidbAgentProvider tidbAgentProvider;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final DefaultProtectAgentSelector defaultSelector;
 
@@ -87,17 +87,15 @@ public class TidbClusterRestoreInterceptor extends AbstractDbRestoreInterceptorP
      *
      * @param tidbService tidbService
      * @param tidbAgentProvider tidbAgentProvider
-     * @param copyEntityService copyEntityService
+     * @param copyRestApi copyRestApi
      * @param resourceService resourceService
      * @param defaultSelector defaultSelector
      */
-    public TidbClusterRestoreInterceptor(
-            TidbService tidbService, TidbAgentProvider tidbAgentProvider, CopyEntityService copyEntityService,
-            ResourceService resourceService, DefaultProtectAgentSelector defaultSelector
-    ) {
+    public TidbClusterRestoreInterceptor(TidbService tidbService, TidbAgentProvider tidbAgentProvider,
+        CopyRestApi copyRestApi, ResourceService resourceService, DefaultProtectAgentSelector defaultSelector) {
         this.tidbService = tidbService;
         this.tidbAgentProvider = tidbAgentProvider;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.resourceService = resourceService;
         this.defaultSelector = defaultSelector;
     }
@@ -192,7 +190,7 @@ public class TidbClusterRestoreInterceptor extends AbstractDbRestoreInterceptorP
      * @param task 恢复任务
      */
     public void buildRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         if (copyGeneratedByEnumList.contains(copy.getGeneratedBy())) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());
         } else {
@@ -210,7 +208,7 @@ public class TidbClusterRestoreInterceptor extends AbstractDbRestoreInterceptorP
         log.info("tidb start to build restore repositories.");
         Map<String, String> advanceParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
         String restoreTimestamp = advanceParams.get(TidbConstants.RESTORE_TIME_STAMP_KEY);
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         int backupType = copy.getBackupType();
         if (BackupTypeConstants.LOG.getAbBackupType() == backupType && VerifyUtil.isEmpty(restoreTimestamp)) {
             String timestamp = copy.getTimestamp();

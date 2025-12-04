@@ -16,11 +16,13 @@ import sys
 
 from common.cleaner import clear
 from common.const import SysData
-from exchange import log
 from exchange.commons.common import output_action_result, read_temp_file, check_del_dir_or_file
 from exchange.commons.const import ExchangeCode, BodyErr, ParamConstant, ExchangeRestoreType
+from exchange.commons.logger_wins import Logger
 from exchange.restore.exchange_database_restore.exchange_restore_database import ExchangeRestoreDatabase
 from exchange.restore.restore_param_parser import RestoreParamParser
+
+LOGGER = Logger().get_logger()
 
 
 class ExchangeRestoreCommon:
@@ -44,12 +46,12 @@ class ExchangeRestoreCommon:
         return tmp_body_err
 
     def create_restore_by_type(self, tmp_job_id, tmp_sub_job_id):
-        log.info("Create_restore_by_restore, job_id is %s. sub_job_id is %s", tmp_job_id, tmp_sub_job_id)
+        LOGGER.info("Create_restore_by_restore, job_id is %s. sub_job_id is %s", tmp_job_id, tmp_sub_job_id)
         file_path = os.path.join(ParamConstant.PARAM_FILE_PATH, f"param{self.pid}")
         try:
             json_param = read_temp_file(file_path)
         except Exception as err:
-            log.error("Read param file failed, err mgs is: %s.", str(err))
+            LOGGER.error("Read param file failed, err mgs is: %s.", str(err))
             return False
         finally:
             check_del_dir_or_file(file_path)
@@ -57,7 +59,7 @@ class ExchangeRestoreCommon:
         if self._restore_type == ExchangeRestoreType.EXCHANGE_RESTORE_DATABASE:
             self._exchange_object = ExchangeRestoreDatabase(self.pid, tmp_job_id, tmp_sub_job_id, json_param)
         else:
-            log.error("Restore type is wrong: %s.", self._restore_type)
+            LOGGER.error("Restore type is wrong: %s.", self._restore_type)
             return False
         return True
 
@@ -67,7 +69,7 @@ class ExchangeRestoreCommon:
             if not ret:
                 output_action_result(self.pid, ExchangeCode.FAILED.value, 0, "")
         except Exception as err:
-            log.error("Exception during allow_restore_in_local_node: %s", str(err))
+            LOGGER.error("Exception during allow_restore_in_local_node: %s", str(err))
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERROR_INTERNAL.value,
                                  f"Exception during allow_restore_in_local_node.")
             return False
@@ -77,28 +79,28 @@ class ExchangeRestoreCommon:
     def restore_prerequisite(self):
         ret = self._exchange_object.restore_preprequisite()
         if not ret:
-            log.error("restore_preprequisite failed.")
+            LOGGER.error("restore_preprequisite failed.")
         output_action_result(self.pid, self.get_code(ret), self.format_body_err(ret), "")
         return True
 
     def restore_gen_sub_job(self):
         ret = self._exchange_object.restore_gen_sub_job()
         if not ret:
-            log.error("restore_gen_sub_job failed.")
+            LOGGER.error("restore_gen_sub_job failed.")
             output_action_result(self.pid, self.get_code(ret), self.format_body_err(ret), "")
         return True
 
     def restore(self):
         ret = self._exchange_object.restore()
         if not ret:
-            log.error("restore failed.")
+            LOGGER.error("restore failed.")
             output_action_result(self.pid, self.get_code(ret), self.format_body_err(ret), "")
         return True
 
     def restore_post_job(self):
         ret = self._exchange_object.restore_post_job()
         if not ret:
-            log.error("restore_post_job failed.")
+            LOGGER.error("restore_post_job failed.")
             output_action_result(self.pid, self.get_code(ret), self.format_body_err(ret), "")
         return True
 
@@ -123,7 +125,7 @@ def restore_main(args_list):
         sub_job_id = args_list[3]
     restore_common_instance = ExchangeRestoreCommon(pid)
     if not restore_common_instance.create_restore_by_type(job_id, sub_job_id):
-        log.error("Create instance failed.")
+        LOGGER.error("Create instance failed.")
         output_action_result(pid, ExchangeCode.FAILED.value, BodyErr.ERROR_INTERNAL.value,
                              f"Create instance failed.")
         return False
@@ -138,14 +140,14 @@ def restore_main(args_list):
     }
     func_array = cmd_dict.get(cmd)
     if not func_array:
-        log.error("No matched cmd!")
+        LOGGER.error("No matched cmd!")
         output_action_result(pid, ExchangeCode.FAILED.value, BodyErr.ERROR_INTERNAL.value,
                              f"No matched cmd!")
         return False
     try:
         ret = func_array[0]()
     except Exception as e:
-        log.error("Exception during execute job: %s.", str(e))
+        LOGGER.error("Exception during execute job: %s.", str(e))
         output_action_result(pid, ExchangeCode.FAILED.value, BodyErr.ERROR_INTERNAL.value,
                              f"Execute job failed.")
         return False
@@ -161,7 +163,7 @@ if __name__ == "__main__":
         break
     args = sys.argv[1:]
     if len(args) < 2:
-        log.error("No enough parameters, param cnt: %s.", len(args))
+        LOGGER.error("No enough parameters, param cnt: %s.", len(args))
         sys.exit(1)
     if not restore_main(args):
         sys.exit(1)

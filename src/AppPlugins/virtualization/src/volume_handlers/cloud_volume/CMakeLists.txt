@@ -20,7 +20,7 @@ target_link_libraries(cloud_volume_obj
     PUBLIC
     apsara_volume_handler
 )
- 
+
 target_link_directories(cloud_volume_obj
     PUBLIC
     ${PROTECT_ROOT_DIR}/libs

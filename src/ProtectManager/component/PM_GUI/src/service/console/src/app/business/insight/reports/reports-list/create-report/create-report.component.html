@@ -49,12 +49,6 @@
         <i lv-icon="lv-icon-status-info" lvColorState='true'></i>
         <span [innerHTML]="i18n.get('insight_storage_space_tip_label')"></span>
       </lv-group>
-      <!-- 保护作业/恢复作业/恢复演练作业报表 -->
-      <lv-group class="type-tip" [lvColumns]='["16px", "auto"]' lvRowGutter="4px"
-        *ngIf="_includes([dataMap.Report_Type.backupJob.value, dataMap.Report_Type.recoveryJob.value, dataMap.Report_Type.recoveryDrillJob.value], formGroup.value.type)">
-        <i lv-icon="lv-icon-status-info" lvColorState='true'></i>
-        <span>{{'insight_backup_job_tip_label' | i18n}}</span>
-      </lv-group>
     </lv-form-control>
   </lv-form-item>
   <lv-form-item *ngIf="!hideDataSource&&!isDecoupleAndOpenDecouple">

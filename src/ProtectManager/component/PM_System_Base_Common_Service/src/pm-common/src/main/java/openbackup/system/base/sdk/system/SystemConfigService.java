@@ -69,10 +69,9 @@ public interface SystemConfigService {
      * 获取boolean类型值，获取不到时默认返回false
      *
      * @param key 键
-     * @param defaultValue 默认值
      * @return boolean类型值
      */
-    boolean getBooleanConfigValue(String key, boolean defaultValue);
+    boolean getBooleanConfigValue(String key);
 
     /**
      * 根据模糊的key模糊搜索对应的config对应的UUID进行删除

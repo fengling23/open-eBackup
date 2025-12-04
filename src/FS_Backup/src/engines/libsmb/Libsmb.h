@@ -59,7 +59,6 @@ struct LibsmbParams {
     BackupDataFormat     backupDataFormat { BackupDataFormat::UNKNOWN_FORMAT };
     RestoreReplacePolicy restoreReplacePolicy { RestoreReplacePolicy::NONE };
     bool writeMeta { true };
-    bool backupAds { true };
     uint32_t blockSize { DEFAULT_BLOCK_SIZE };
 
     Module::SmbContextArgs srcSmbContextArgs;

@@ -75,9 +75,9 @@ class ExchangeSingleNodeBackupInterceptorTest {
     }
 
     @Test
-    void testCheckConnection() {
+    void testCheckConnention() {
         // Run the test
-        exchangeBackupInterceptorUnderTest.checkConnection(getBackupTask());
+        exchangeBackupInterceptorUnderTest.checkConnention(getBackupTask());
 
         // Verify the results
     }

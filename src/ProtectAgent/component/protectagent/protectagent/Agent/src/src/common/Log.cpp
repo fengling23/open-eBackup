@@ -423,16 +423,6 @@ mp_int32 CLogger::CreateLogFile(const mp_string& pszLogFile)
         return MP_FAILED;
     }
     pszLogFileName = pszLogFile.substr(itmp + 1);
-    
-    mp_string groupName = "Users";
-    CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, groupName);
-    if (ContainsSpecialCharsCommon(groupName) == MP_FAILED) {
-        groupName = "Users";
-    }
-    string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + string(pszLogFile) + "\" /E /R \"" + groupName + "\" > NUL";
-    mp_uint32 uiRetCode = 0;
- 
-    mp_int32 iRtn = ExecWinCmd(strCommand, uiRetCode);
 #else
     mp_int32 itmp = pszLogFile.find_last_of(PATH_SEPARATOR);
     if (string::npos == itmp) {

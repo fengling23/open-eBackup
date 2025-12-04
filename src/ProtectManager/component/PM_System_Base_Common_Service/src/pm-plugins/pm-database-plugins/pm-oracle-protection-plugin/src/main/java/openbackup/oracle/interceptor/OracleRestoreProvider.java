@@ -12,7 +12,6 @@
 */
 package openbackup.oracle.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
 import com.alibaba.fastjson.JSON;
@@ -50,6 +49,7 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
@@ -94,7 +94,7 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
     private static final String LOG = "log";
 
     private final OracleBaseService oracleBaseService;
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
     private final OracleSingleRestoreProvider singleProvider;
     private final OracleClusterRestoreProvider clusterProvider;
     private final ResourceService resourceService;
@@ -106,19 +106,17 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
     /**
      * 构造器
      *
-     * @param copyEntityService 副本copyEntityService
+     * @param copyRestApi       副本restApi
      * @param oracleBaseService oracle应用基本的Service
      * @param singleProvider    单机恢复provider
      * @param clusterProvider   集群恢复provider
      * @param resourceService   resourceService
-     * @param deployTypeService deployTypeService
+     * @param deployTypeService   deployTypeService
      */
-    public OracleRestoreProvider(
-            CopyEntityService copyEntityService, OracleBaseService oracleBaseService,
+    public OracleRestoreProvider(CopyRestApi copyRestApi, OracleBaseService oracleBaseService,
             OracleSingleRestoreProvider singleProvider, OracleClusterRestoreProvider clusterProvider,
-            ResourceService resourceService, DeployTypeService deployTypeService
-    ) {
-        this.copyEntityService = copyEntityService;
+            ResourceService resourceService, DeployTypeService deployTypeService) {
+        this.copyRestApi = copyRestApi;
         this.oracleBaseService = oracleBaseService;
         this.singleProvider = singleProvider;
         this.clusterProvider = clusterProvider;
@@ -150,7 +148,7 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
     public RestoreTask supplyRestoreTask(RestoreTask task) {
         log.info("oracle restore check start task id: {}.", task.getTaskId());
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         checkCopy(task, copy);
         checkRestore(task, copy);
         fillRestoreMode(task, copy);
@@ -317,7 +315,7 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
 
     @Override
     public List<LockResourceBo> getLockResources(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         return Collections.singletonList(new LockResourceBo(copy.getResourceName() + task.getTargetEnv().getUuid(),
                 LockType.WRITE));
     }
@@ -325,7 +323,7 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
     @Override
     protected List<String> findAssociatedResourcesToSetNextFull(RestoreTask task) {
         log.info("exe oracle findAssociatedResourcesToSetNextFull");
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         Map<String, Object> conditions1 = new HashMap<>();
         List<String> pdbNewResourceIds = new ArrayList<String>();
         if (ResourceSubTypeEnum.ORACLE_PDB.getType().equals(copy.getResourceSubType())
@@ -387,7 +385,7 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
             return;
         }
         super.postProcess(task, jobStatus);
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         Map<String, Object> conditions = new HashMap<>();
         conditions.put("parentUuid", task.getTargetEnv().getUuid());
         conditions.put("subType", task.getTargetObject().getSubType());
@@ -430,8 +428,9 @@ public class OracleRestoreProvider extends AbstractDbRestoreInterceptorProvider 
         Map<String, Object> conditions = new HashMap<>();
         conditions.put("resource_id", resourceId);
         conditions.put(SOURCE_COPY_TYPE, BackupTypeConstants.LOG.getAbBackupType());
-        BasePage<Copy> copies = copyEntityService
-                .queryCopies(0, 1, conditions, Collections.singletonList("-display_timestamp"));
+        List<String> orders = new ArrayList<>();
+        orders.add("-display_timestamp");
+        BasePage<Copy> copies = copyRestApi.queryCopies(0, 1, conditions, orders);
         if (VerifyUtil.isEmpty(copies.getItems())) {
             return Optional.empty();
         }

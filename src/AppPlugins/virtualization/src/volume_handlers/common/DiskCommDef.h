@@ -236,8 +236,7 @@ public:
         m_runningStatus = mo.m_runningStatus;
         m_isFree = mo.m_isFree;
     }
-    virtual ~FCInitiatorMO()
-    {
+    virtual ~FCInitiatorMO() {
         Module::CleanMemoryPwd(m_id);
         Module::CleanMemoryPwd(m_name);
     }
@@ -284,8 +283,7 @@ public:
         m_chapPasswordTarget = mo.m_chapPasswordTarget;
         m_chapOldPasswordTarget = mo.m_chapOldPasswordTarget;
     }
-    ~IscsiInitiatorMO()
-    {
+    ~IscsiInitiatorMO() {
         Module::CleanMemoryPwd(m_id);
         Module::CleanMemoryPwd(m_name);
         Module::CleanMemoryPwd(m_chapPassword);

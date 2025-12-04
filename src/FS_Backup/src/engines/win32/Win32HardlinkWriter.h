@@ -28,8 +28,6 @@ public:
 private:
     void ProcessWriteEntries(FileHandle& fileHandle) override;
     void ProcessWriteData(FileHandle& fileHandle) override;
-
-    std::shared_ptr<Win32BackupAdvanceParams>    m_winDstAdvParams;
 };
  
 #endif // WIN32_HARDLINK_WRITER_H

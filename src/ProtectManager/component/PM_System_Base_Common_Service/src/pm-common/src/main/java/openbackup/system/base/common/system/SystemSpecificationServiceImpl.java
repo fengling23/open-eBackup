@@ -14,6 +14,7 @@ package openbackup.system.base.common.system;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.system.base.common.constants.IsmNumberConstant;
+import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.sdk.SystemSpecificationService;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
@@ -21,6 +22,7 @@ import openbackup.system.base.sdk.infrastructure.InfrastructureRestApi;
 import openbackup.system.base.sdk.infrastructure.model.InfraResponseWithError;
 import openbackup.system.base.sdk.infrastructure.model.beans.NodeDetail;
 import openbackup.system.base.service.DeployTypeService;
+import openbackup.system.base.util.VariableParameterUtil;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -114,8 +116,16 @@ public class SystemSpecificationServiceImpl implements SystemSpecificationServic
      */
     @Override
     public int getSingleNodeJobMaximumConcurrency() {
-        return Integer.parseInt(
-            systemConfigMapManager.getSystemConfig(SystemConfigConstant.RUNNING_JOB_LIMIT_COUNT_ONE_NODE));
+        int defaultValue;
+        if (deployTypeService.isX3000()) {
+            defaultValue = 8;
+        } else if (deployTypeService.isX9000() || deployTypeService.isPacific()) {
+            defaultValue = 40;
+        } else {
+            defaultValue = 20;
+        }
+        return VariableParameterUtil.getConfigValueOrDefault(PMModuleEnum.TASK_MODULE,
+                SystemConfigConstant.RUNNING_JOB_LIMIT_COUNT_ONE_NODE, defaultValue);
     }
 
     /**
@@ -127,11 +137,5 @@ public class SystemSpecificationServiceImpl implements SystemSpecificationServic
     public int getSingleNodeJobMaximumLimit() {
         return Integer.parseInt(
             systemConfigMapManager.getSystemConfig(SystemConfigConstant.TOTAL_JOB_LIMIT_COUNT_ONE_NODE));
-    }
-
-    @Override
-    public int getSingleNodeUrgeJobLimitCount() {
-        return Integer.parseInt(
-                systemConfigMapManager.getSystemConfig(SystemConfigConstant.URGE_JOB_LIMIT_COUNT_ONE_NODE));
     }
 }

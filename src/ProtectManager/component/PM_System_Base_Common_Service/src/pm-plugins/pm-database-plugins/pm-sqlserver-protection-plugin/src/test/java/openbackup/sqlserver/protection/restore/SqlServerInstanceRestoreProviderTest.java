@@ -16,8 +16,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.client.sdk.api.framework.agent.AgentUnifiedRestApi;
 import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
@@ -43,7 +41,6 @@ import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-import openbackup.system.base.service.DeployTypeService;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -87,12 +84,6 @@ public class SqlServerInstanceRestoreProviderTest {
     private CopyRestApi copyRestApi;
 
     @MockBean
-    private CopyEntityService copyEntityService;
-
-    @MockBean
-    private DeployTypeService deployTypeService;
-
-    @MockBean
     protected ProviderManager providerManager;
 
     @MockBean
@@ -113,7 +104,7 @@ public class SqlServerInstanceRestoreProviderTest {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value());
         copy.setBackupType(1);
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
     }
 
     /**

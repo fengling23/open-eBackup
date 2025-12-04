@@ -19,10 +19,9 @@ from functools import wraps
 from common.common import get_host_sn
 from common.common_models import ActionResult, LogDetail, SubJobDetails
 from common.const import DBLogLevel, ExecuteResultEnum, SubJobStatusEnum
-from exchange import log
 from exchange.commons.common import output_result_file, output_execution_result_ex, traverse_folder, \
     report_job_details_by_rpc
-from exchange.commons.const import ExchangeReportDBLabel, ExchangeJobInfo, RepositoryDataTypeEnum, \
+from exchange.commons.const import ExchangeReportDBLabel, ExchangeJobInfo, log, RepositoryDataTypeEnum, \
     ExchangeWindowsPath
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 

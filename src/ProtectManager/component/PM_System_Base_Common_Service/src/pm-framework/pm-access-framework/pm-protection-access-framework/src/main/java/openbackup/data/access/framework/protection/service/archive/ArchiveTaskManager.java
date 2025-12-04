@@ -13,7 +13,6 @@
 package openbackup.data.access.framework.protection.service.archive;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterQueryService;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.archive.ArchiveUnifiedRestApi;
@@ -62,9 +61,6 @@ public class ArchiveTaskManager {
 
     @Autowired
     private ClusterQueryService clusterQueryService;
-
-    @Autowired
-    private CopyEntityService copyEntityService;
 
     @Autowired
     private DeployTypeService deployTypeService;
@@ -123,7 +119,7 @@ public class ArchiveTaskManager {
     }
 
     private void fillParamsFromCopy(ArchiveTask archiveTask, String copyId) {
-        Copy copy = copyEntityService.queryCopyByID(copyId, true);
+        Copy copy = copyRestApi.queryCopyByID(copyId, true);
         final JSONObject resourcePropertiesJsonObject = JSONObjectCovert.covertLowerUnderscoreKeyToLowerCamel(
                 JSONObject.fromObject(copy.getResourceProperties()));
         final ProtectedObject protectedObject = resourcePropertiesJsonObject.toBean(ProtectedObject.class);
@@ -168,7 +164,7 @@ public class ArchiveTaskManager {
             repositories.add(this.archiveTaskService.buildLocalStorageRepository());
         }
         // 设置多存储信息,目前只支持dws在备份时使用的备份存储库
-        Copy copy = copyEntityService.queryCopyByID(archiveTask.getOriginCopyId(), true);
+        Copy copy = copyRestApi.queryCopyByID(archiveTask.getOriginCopyId(), true);
         log.info("Archive task request:{} backup storage id:{}.", archiveTask.getRequestId(), copy.getStorageId());
         // 填充存储库信息
         repositories

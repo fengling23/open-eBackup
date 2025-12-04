@@ -770,9 +770,6 @@
   "explore_associated_label": "已关联策略",
   "explore_directory_name_label": "目录名",
   "explore_file_name_extension_label": "文件扩展名",
-  "explore_protected_object_name_label": "保护对象名",
-  "explore_file_extra_name_label": "文件名",
-  "explore_add_to_white_label": "添加白名单",
   "explore_directory_name_uppercase_label": "目录名",
   "explore_file_name_extension_uppercase_label": "文件扩展名",
   "explore_associate_policy_label": "关联策略",
@@ -846,7 +843,7 @@
   "explore_k8s_storage_parameter_label": "参数",
   "explore_drill_tdsql_tip_label": "TDSQL数据库的分布式实例进行恢复演练将产生新的分布式实例，请及时清理新产生的分布式实例。",
   "explore_upper_bound_label": "敏感度",
-  "explore_upper_bound_tip_label": "虚拟机、数据库或Veeam针对主机文件备份副本侦测算法敏感度。高敏感度将在数据被少量加密或者类似的操作时就会告警，因此会增加误报的风险。非特殊要求的业务场景，建议配置为“中”敏感度。<br>对于备份软件开启加密、重删或者压缩生成的备份副本，不建议开启勒索侦测。<br>对于生产存储数据经过重删、压缩或加密后生成的备份副本，为降低误告警几率，建议将备份副本深度侦测设置为低灵敏度检测。",
+  "explore_upper_bound_tip_label": "虚拟机、数据库或Veeam针对主机文件备份副本侦测算法敏感度。高敏感度将在数据被少量加密或者类似的操作时就会告警，因此会增加误报的风险。非特殊要求的业务场景，建议配置为“中”敏感度。",
   "explore_nas_detection_label": "NAS勒索检测",
   "explore_san_detection_label": "SAN勒索检测",
   "explore_ransomware_dectetion_setting_label": "勒索检测设置",
@@ -897,9 +894,5 @@
   "explore_whitelist_help_label": "如果您执行文件系统的备份副本深度侦测时，希望跳过文件系统中某些特定的目录或文件，请配置白名单。",
   "explore_distributed_restore_database_tip_label": "该副本为复制副本，使用复制副本执行恢复时，不支持在远端对该资源下的其他副本进行复制。",
   "explore_distributed_live_mount_tip_label": "该副本为复制副本，使用复制副本进行即时挂载时，不支持在远端对该资源下的其他副本进行复制。如需执行复制操作，请先销毁挂载。",
-  "explore_distributed_live_mount_header_label": "确认执行即时挂载操作",
-  "explore_protect_name_placeholder_label": "请输入保护对象名称",
-  "explore_protect_name_tip_label": "您可以在文件系统的侦测报告中获取保护对象名称。<br>仅支持查询虚拟机备份副本、数据库备份副本以及Veeam主机文件备份副本的学习状态数据。",
-  "explore_full_backup_label": "全量副本",
-  "explore_incremental_backup_label": "增量副本"
+  "explore_distributed_live_mount_header_label": "确认执行即时挂载操作"
 }

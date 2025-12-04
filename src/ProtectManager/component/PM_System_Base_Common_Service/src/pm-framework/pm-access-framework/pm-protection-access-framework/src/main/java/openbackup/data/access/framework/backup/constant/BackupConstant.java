@@ -102,9 +102,4 @@ public class BackupConstant {
      * 禁止文件系统worm保护
      */
     public static final String FORBID_WORM_FILE_SYSTEM = "forbidWormFileSystem";
-
-    /**
-     * 目标源端重删开关，可关闭所有目标源端重删功能，默认开启
-     */
-    public static final String DST_DEDUPLICATION_SWITCH = "dst_deduplication_switch";
 }

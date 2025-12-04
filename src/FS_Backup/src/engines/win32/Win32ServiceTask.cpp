@@ -722,8 +722,13 @@ void Win32ServiceTask::HandleWriteMeta()
     }
     wstring wDstPath = Win32BackupEngineUtils::ExtenedPathW(dstPath);
     m_fileHandle.m_file->dstIOHandle.win32Fd = ::CreateFileW(
-        wDstPath.c_str(), GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+        wDstPath.c_str(),
+        GENERIC_WRITE,
+        FILE_SHARE_READ,
+        NULL,
+        OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+        NULL);
     if (m_fileHandle.m_file->dstIOHandle.win32Fd == INVALID_HANDLE_VALUE) {
         m_errDetails = {dstPath, GetLastError()};
         ERRLOG("Open %s to set information failed, errno %d", dstPath.c_str(), m_errDetails.second);
@@ -820,24 +825,10 @@ static bool EnablePrivilege(const wchar_t* privilegeName)
     return true;
 }
 
-void Win32ServiceTask::IsSkipMetaError(DWORD& errorCode)
-{
-    vector<string> excludeItems;
-    boost::algorithm::split(excludeItems, m_params.excludeError, boost::is_any_of(","), boost::token_compress_off);
-    DBGLOG("Backup exclude ERR configuration: %s", m_params.excludeError.c_str());
-    std::string setDescriptorError = std::to_string(errorCode);
-    
-    for (auto it : excludeItems) {
-        if (it == setDescriptorError) {
-            DBGLOG("exlude ERR: %s %s", setDescriptorError.c_str(), m_fileHandle.m_file->m_fileName.c_str());
-            m_fileHandle.m_retryCnt = DEFAULT_ERROR_SINGLE_FILE_CNT;
-        }
-    }
-}
-
-bool Win32ServiceTask::SetSecurityDescriptorW(const std::wstring& wPath, DWORD& errorCode)
+bool Win32ServiceTask::SetSecurityDescriptorW(const std::wstring& wPath, DWORD& errorCode) const
 {
     if (m_fileHandle.m_file->m_securityDescriptor.empty()) {
+        WARNLOG("writeAcl is set true, but SecurityDescriptor ACE string is empty!");
         return true;
     }
 
@@ -854,7 +845,6 @@ bool Win32ServiceTask::SetSecurityDescriptorW(const std::wstring& wPath, DWORD& 
         wAclText.c_str(), SDDL_REVISION_1, &pSecurityDescriptor, NULL)) {
         errorCode = ::GetLastError();
         ERRLOG("ConvertStringSecurityDescriptorToSecurityDescriptor failed, errno %d", errorCode);
-        IsSkipMetaError(errorCode);
         return false;
     }
 
@@ -1177,7 +1167,7 @@ void Win32ServiceTask::DoWriteSubStreams(const std::vector<std::string>& streamN
 {
     // 文件名
     std::string dstFile = PathConcat(m_params.dstRootPath, m_fileHandle.m_file->m_fileName, m_params.dstTrimPrefix);
-    DBGLOG("Enter WriteSubStream for dstFile: %s", dstFile.c_str());
+    INFOLOG("Enter WriteSubStream for dstFile: %s", dstFile.c_str());
     uint64_t adsOffset = Module::SafeStoUll(adsMetaFileOffset, UINT64_MAX);
     if (adsOffset == UINT64_MAX) {
         ERRLOG("Convert ads offset failed! %s, %llu", adsMetaFileOffset.c_str(), adsOffset);
@@ -1214,9 +1204,11 @@ bool Win32ServiceTask::WriteSingleSubStream(const std::string& dstFile, const st
     bool isLast;
     // open stream
     std::wstring dstPathW = FileSystemUtil::Utf8ToUtf16(dstFile + ":" + streamName);
+    INFOLOG("open substream path : %s", FileSystemUtil::Utf16ToUtf8(dstPathW).c_str());
     HANDLE hFile = CreateFileW(dstPathW.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
         ERRLOG("Open substream failed: %s, %d", FileSystemUtil::Utf16ToUtf8(dstPathW).c_str(), ::GetLastError());
+        
         return false;
     }
     do {
@@ -1231,10 +1223,12 @@ bool Win32ServiceTask::WriteSingleSubStream(const std::string& dstFile, const st
             return false;
         }
         adsOffset = nextOffset;
+        DBGLOG("Get next stream offset: %llu", adsOffset);
     } while (!isLast);
     // stream write end
     ::CloseHandle(hFile);
     adsOffset = nextOffset;
-    DBGLOG("Exit WriteSingleSubStream: %llu", adsOffset);
+    DBGLOG("Write substream finish. %s,Get next stream offset: %llu",
+        FileSystemUtil::Utf16ToUtf8(dstPathW).c_str(), adsOffset);
     return true;
 }

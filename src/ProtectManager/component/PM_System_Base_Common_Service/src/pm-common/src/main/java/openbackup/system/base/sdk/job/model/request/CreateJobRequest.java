@@ -151,9 +151,4 @@ public class CreateJobRequest {
      * 否是覆盖任务
      */
     private boolean isOverride = false;
-
-    /**
-     * 任务优先级
-     */
-    private Integer priority;
 }

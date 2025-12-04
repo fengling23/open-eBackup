@@ -48,7 +48,6 @@ private:
     void PushToAggregator(FileHandle& fileHandle);
     void ProcessReadEntries(FileHandle& fileHandle);
     int64_t ProcessTimers();
-    bool GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay);
     void HandleComplete();
     void PrintControlInfo(std::string head);
 

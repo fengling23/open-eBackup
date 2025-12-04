@@ -12,9 +12,6 @@
 */
 package com.huawei.oceanprotect.system.base.controller;
 
-import com.huawei.oceanprotect.system.base.inspection.common.ErrorCode;
-import com.huawei.oceanprotect.system.base.inspection.controller.response.SmartKitResponse;
-
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.utils.DateFormatUtil;
 import openbackup.system.base.pack.lock.zookeeper.zookeeper.impl.ZookeeperServiceImpl;
@@ -31,9 +28,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -102,36 +97,5 @@ public class HealthController {
     public String kafkaHealth() {
         kafkaTemplate.send("testTopic", "test");
         return "ok";
-    }
-
-    /**
-     * 是否有bug
-     *
-     * @return bug信息
-     */
-    @GetMapping("/v1/internal/inspect/buglist")
-    @ExterAttack
-    public SmartKitResponse buglist() {
-        SmartKitResponse smartKitResponse = new SmartKitResponse();
-        // 获取buglist信息
-        HashMap<String, Object> buglist = new HashMap<>();
-        ArrayList<HashMap<String, Object>> data = new ArrayList<>();
-        data.add(buglist);
-        smartKitResponse.setData(data);
-
-        ErrorCode errorCode = setSuccessCode();
-        smartKitResponse.setError(errorCode);
-        return smartKitResponse;
-    }
-
-    /**
-     * 设置成功code(0)
-     *
-     * @return ErrorCode
-     */
-    private ErrorCode setSuccessCode() {
-        ErrorCode errorCode = new ErrorCode();
-        errorCode.setErrId(0);
-        return errorCode;
     }
 }

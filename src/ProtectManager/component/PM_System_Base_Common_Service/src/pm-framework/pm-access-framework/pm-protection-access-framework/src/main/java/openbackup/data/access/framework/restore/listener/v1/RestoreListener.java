@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.restore.listener.v1;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.functionswitch.template.service.FunctionSwitchService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 
@@ -28,6 +27,7 @@ import openbackup.data.protection.access.provider.sdk.restore.RestoreProvider;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreTarget;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.kafka.annotations.MessageListener;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -72,7 +72,7 @@ public class RestoreListener {
     private RedissonClient redissonClient;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Autowired
     private FunctionSwitchService functionSwitchService;
@@ -101,7 +101,7 @@ public class RestoreListener {
         RestoreObject restoreObject = convertToRestoreObject(rMap);
 
         // Oracle SCN和时间点恢复在PM上没有副本
-        Copy copy = copyEntityService.queryCopyByID(restoreObject.getCopyId(), false);
+        Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId(), false);
         if (copy == null) {
             copy = new Copy();
             copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());

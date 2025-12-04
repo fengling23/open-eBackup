@@ -24,8 +24,6 @@ RUN groupadd -g 1000 dbgrp \
     && usermod -a -G dbgrp GaussDB \
     && mv script /opt/ \
     && chown -R root:root /opt/script \
-    && python3 -m pip install --no-cache-dir /opt/script/requirements/* \
-    && rm -rf /opt/script/requirements \
     && python3 -m compileall -b /opt/script/ \
     && find /opt/script/ -name "*.py" | xargs -i rm -rf '{}' \
     && chown GaussDB:dbgrp /usr/local/gaussdb -R \
@@ -36,7 +34,6 @@ RUN groupadd -g 1000 dbgrp \
     && echo 'Defaults    env_keep += "DEPLOY_TYPE"' >> /etc/sudoers \
     && echo 'Defaults    env_keep += "POD_NAME"' >> /etc/sudoers \
     && echo "GaussDB ALL=(root)      NOPASSWD:/opt/script/change_permission.sh" >> /etc/sudoers \
-    && echo "GaussDB ALL=(root)      NOPASSWD:/opt/script/manage_data.sh" >> /etc/sudoers \
     && echo "GaussDB ALL=(root)      NOPASSWD:/usr/sbin/ntpd" >> /etc/sudoers \
     && echo "nobody ALL=(root)   NOPASSWD:/usr/sbin/ip" >> /etc/sudoers \
     && echo "interface ignore wildcard" >> /etc/ntp.conf \

@@ -27,7 +27,7 @@
     <ng-container
         *ngIf="item.extendInfo?.subNetFixedIp && item.extendInfo?.subNetFixedIp !== item.endpoint; else elseTemplate">
         <span lv-overflow>
-            {{item.extendInfo?.subNetFixedIp | nil}}
+            {{item.endpoint | nil}}({{item.extendInfo?.subNetFixedIp | nil}})
         </span>
     </ng-container>
     <ng-template #elseTemplate>

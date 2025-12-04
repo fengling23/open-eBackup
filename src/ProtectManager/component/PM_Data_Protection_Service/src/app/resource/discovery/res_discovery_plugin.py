@@ -52,16 +52,6 @@ def is_exist(params: ScanEnvSchema):
     return False
 
 
-def is_vm_agent(res_id, resource_type):
-    if resource_type not in [ResourceSubTypeEnum.VirtualMachine.value, ResourceSubTypeEnum.HostSystem.value,
-                              ResourceSubTypeEnum.ClusterComputeResource.value]:
-        return False
-    res = ResourceClient.query_v2_resource(res_id)
-    if not res.get("extendInfo") or "is_agent" not in res.get("extendInfo"):
-        return False
-    return True
-
-
 def update_schedule_task(params: ScanEnvSchema):
     # 重新提交定时扫描任务
     client = SchedulerClient()

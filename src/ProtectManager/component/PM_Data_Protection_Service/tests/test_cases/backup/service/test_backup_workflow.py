@@ -66,7 +66,7 @@ class BackupTest(unittest.TestCase):
     @patch("sqlalchemy.orm.session.sessionmaker.__init__", Mock(return_value=None))
     @patch("app.backup.redis.context.Context.set", mock.Mock(return_value=None))
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
-    @patch("app.common.clients.job_center_client.is_job_finish", mock.Mock(return_value=False))
+    @patch("app.common.clients.job_center_client.query_is_job_present", mock.Mock(return_value=True))
     @patch.object(ResourceClient, "sync_protection_time", Mock(return_value=None))
     @patch.object(ProtectionClient, "query_sla")
     @patch.object(ResourceClient, "query_protected_object", Mock(return_value={"earliest_time": "2021-10-01 00:00:00"}))
@@ -103,7 +103,7 @@ class BackupTest(unittest.TestCase):
     @patch("sqlalchemy.orm.session.sessionmaker.__init__", Mock(return_value=None))
     @patch("app.backup.redis.context.Context.set", mock.Mock(return_value=None))
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
-    @patch("app.common.clients.job_center_client.is_job_finish", mock.Mock(return_value=False))
+    @patch("app.common.clients.job_center_client.query_is_job_present", mock.Mock(return_value=True))
     @patch.object(ResourceClient, "sync_protection_time", Mock(return_value=None))
     @patch.object(ProtectionClient, "query_sla")
     @patch.object(ResourceClient, "query_protected_object",Mock(return_value={ "earliest_time": "2021-10-01 00:00:00",
@@ -171,7 +171,7 @@ class BackupTest(unittest.TestCase):
     @patch("app.backup.redis.context.Context.get")
     @patch("app.backup.redis.context.Context.exist")
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
-    @patch("app.common.clients.job_center_client.is_job_finish", mock.Mock(return_value=False))
+    @patch("app.common.clients.job_center_client.query_is_job_present", mock.Mock(return_value=True))
     def test_resource_locked(self, _mock_ctx_exist, _mock_ctx_get, _mock_valid_lic,
                              _mock_bak_exec_chk):
         fake_resource_id = "1a881ee6-69f8-4615-9b7c-da599402619d"
@@ -233,7 +233,7 @@ class BackupTest(unittest.TestCase):
     @patch("app.backup.redis.context.Context.exist")
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
     @patch("app.backup.redis.context.Context.get")
-    @patch("app.common.clients.job_center_client.is_job_finish", mock.Mock(return_value=False))
+    @patch("app.common.clients.job_center_client.query_is_job_present", mock.Mock(return_value=True))
     def test_backup_done(self, _mock_ctx_get, _mock_ctx_exist, _mock_update, _mock_copy):
         """
         测试备份完成逻辑处理, 如果上下文已经删除，说明已经处理过，无需重复处理
@@ -321,7 +321,6 @@ class BackupTest(unittest.TestCase):
     @patch("app.backup.redis.context.Context.get")
     @patch("app.backup.redis.context.Context.exist")
     @patch("app.backup.redis.context.Context.__init__", mock.Mock(return_value=None))
-    @patch("app.common.clients.job_center_client.is_job_finish", mock.Mock(return_value=False))
     @patch("app.common.clients.job_center_client.batch_query_job_list", mock.Mock(return_value=[{
         "sourceId": "1a881ee6-69f8-4615-9b7c-da599402619d",
         "status": "SUCCESS"

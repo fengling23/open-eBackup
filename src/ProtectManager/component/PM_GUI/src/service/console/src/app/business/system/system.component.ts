@@ -33,8 +33,7 @@ export class SystemComponent implements OnInit {
   isHcsUser = false;
   isHcsEnvir =
     this.cookieService.get('serviceProduct') === CommonConsts.serviceProduct;
-  isCloudBackupOrHyperDetect =
-    this.appUtilsService.isHyperDetect || this.appUtilsService.isCloudBackup;
+
   constructor(
     public i18n: I18NService,
     public cookieService: CookieService,
@@ -65,7 +64,10 @@ export class SystemComponent implements OnInit {
           {
             id: 'local-storage',
             label: this.i18n.get('system_local_storage_label'),
-            hidden: !this.isCloudBackupOrHyperDetect,
+            hidden: !(
+              this.appUtilsService.isHyperDetect ||
+              this.appUtilsService.isCloudBackup
+            ),
             routerLink: '/system/infrastructure/local-storage'
           },
           {
@@ -99,13 +101,29 @@ export class SystemComponent implements OnInit {
           {
             id: 'rbac',
             label: this.i18n.get('system_rbac_label'),
-            hidden: !this.appUtilsService.isOceanProtect,
+            hidden: includes(
+              [
+                DataMap.Deploy_Type.cyberengine.value,
+                DataMap.Deploy_Type.hyperdetect.value,
+                DataMap.Deploy_Type.cloudbackup.value,
+                DataMap.Deploy_Type.cloudbackup2.value
+              ],
+              this.i18n.get('deploy_type')
+            ),
             routerLink: '/system/security/rbac'
           },
           {
             id: 'userrole',
             label: this.i18n.get('system_user_role_label'),
-            hidden: this.appUtilsService.isOceanProtect,
+            hidden: !includes(
+              [
+                DataMap.Deploy_Type.cyberengine.value,
+                DataMap.Deploy_Type.hyperdetect.value,
+                DataMap.Deploy_Type.cloudbackup.value,
+                DataMap.Deploy_Type.cloudbackup2.value
+              ],
+              this.i18n.get('deploy_type')
+            ),
             routerLink: '/system/security/userrole'
           },
           {
@@ -167,7 +185,9 @@ export class SystemComponent implements OnInit {
       },
       {
         id: 'network-config',
-        hidden: !this.appUtilsService.isCyberEngine,
+        hidden:
+          this.i18n.get('deploy_type') !==
+          DataMap.Deploy_Type.cyberengine.value,
         label: this.i18n.get('common_network_config_label'),
         icon: 'aui-icon-network-config',
         routerLink: '/system/network-config'
@@ -207,17 +227,28 @@ export class SystemComponent implements OnInit {
           },
           {
             id: 'alarm-notify-settings',
-            hidden: !(
-              this.appUtilsService.isDistributed ||
-              this.appUtilsService.isCyberEngine ||
-              this.appUtilsService.isDecouple
+            hidden: !includes(
+              [
+                DataMap.Deploy_Type.cyberengine.value,
+                DataMap.Deploy_Type.decouple.value,
+                DataMap.Deploy_Type.openDecouple.value,
+                DataMap.Deploy_Type.e6000.value
+              ],
+              this.i18n.get('deploy_type')
             ),
             label: this.i18n.get('system_alarm_term_notify_label'),
             routerLink: '/system/settings/alarm-notify-settings'
           },
           {
             id: 'alarm-settings',
-            hidden: !this.isCloudBackupOrHyperDetect,
+            hidden: !includes(
+              [
+                DataMap.Deploy_Type.hyperdetect.value,
+                DataMap.Deploy_Type.cloudbackup.value,
+                DataMap.Deploy_Type.cloudbackup2.value
+              ],
+              this.i18n.get('deploy_type')
+            ),
             label: this.i18n.get('system_alarm_settings_label'),
             routerLink: '/system/settings/alarm-settings'
           },
@@ -228,7 +259,22 @@ export class SystemComponent implements OnInit {
           },
           {
             id: 'snmp-trap',
-            hidden: this.isCloudBackupOrHyperDetect,
+            hidden: !includes(
+              [
+                DataMap.Deploy_Type.x8000.value,
+                DataMap.Deploy_Type.a8000.value,
+                DataMap.Deploy_Type.x3000.value,
+                DataMap.Deploy_Type.x6000.value,
+                DataMap.Deploy_Type.x9000.value,
+                DataMap.Deploy_Type.cyberengine.value,
+                DataMap.Deploy_Type.e6000.value,
+                DataMap.Deploy_Type.decouple.value,
+                DataMap.Deploy_Type.openX3000.value,
+                DataMap.Deploy_Type.openX6000.value,
+                DataMap.Deploy_Type.openDecouple.value
+              ],
+              this.i18n.get('deploy_type')
+            ),
             label: this.i18n.get('system_snmp_trap_label'),
             routerLink: '/system/settings/snmp-trap'
           },
@@ -245,14 +291,25 @@ export class SystemComponent implements OnInit {
             id: 'ibmc',
             label: this.i18n.get('iBMC'),
             routerLink: '/system/settings/ibmc',
-            hidden: !this.appUtilsService.isCyberEngine
+            hidden: !includes(
+              [DataMap.Deploy_Type.cyberengine.value],
+              this.i18n.get('deploy_type')
+            )
           },
           {
             id: 'system-time',
             label: this.i18n.get('system_device_time_label'),
             hidden:
               this.cookieService.role === RoleType.SysAdmin &&
-              this.appUtilsService.isOceanProtect,
+              !includes(
+                [
+                  DataMap.Deploy_Type.hyperdetect.value,
+                  DataMap.Deploy_Type.cloudbackup.value,
+                  DataMap.Deploy_Type.cloudbackup2.value,
+                  DataMap.Deploy_Type.cyberengine.value
+                ],
+                this.i18n.get('deploy_type')
+              ),
             routerLink: '/system/settings/system-time'
           },
           {
@@ -260,7 +317,18 @@ export class SystemComponent implements OnInit {
             label: this.i18n.get('common_network_config_label'),
             hidden: !(
               this.cookieService.role === RoleType.SysAdmin &&
-              this.appUtilsService.isDataBackup
+              includes(
+                [
+                  DataMap.Deploy_Type.x8000.value,
+                  DataMap.Deploy_Type.a8000.value,
+                  DataMap.Deploy_Type.x3000.value,
+                  DataMap.Deploy_Type.x6000.value,
+                  DataMap.Deploy_Type.x9000.value,
+                  DataMap.Deploy_Type.openX3000.value,
+                  DataMap.Deploy_Type.openX6000.value
+                ],
+                this.i18n.get('deploy_type')
+              )
             ),
             routerLink: '/system/settings/config-network'
           },
@@ -275,7 +343,15 @@ export class SystemComponent implements OnInit {
         id: 'external-associated-systems',
         label: this.i18n.get('common_external_associated_systems_label'),
         icon: 'aui-icon-external-system',
-        hidden: !this.appUtilsService.isOceanProtect,
+        hidden: includes(
+          [
+            DataMap.Deploy_Type.cloudbackup.value,
+            DataMap.Deploy_Type.cloudbackup2.value,
+            DataMap.Deploy_Type.hyperdetect.value,
+            DataMap.Deploy_Type.cyberengine.value
+          ],
+          this.i18n.get('deploy_type')
+        ),
         routerLink: '/system/external-associated-systems'
       }
     ];

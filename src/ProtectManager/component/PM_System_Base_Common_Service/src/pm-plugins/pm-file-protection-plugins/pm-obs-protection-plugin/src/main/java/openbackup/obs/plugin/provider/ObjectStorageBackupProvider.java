@@ -48,12 +48,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * OBS对象集合备份Provider
@@ -143,10 +141,8 @@ public class ObjectStorageBackupProvider implements BackupInterceptorProvider {
             });
             for (BucketInfoEntity buckInfo : buckets) {
                 String buckId = buckInfo.getName() + "_" + envId;
-                String lockId = UUID.nameUUIDFromBytes(buckId.getBytes(StandardCharsets.UTF_8)).toString();
-                lockList.add(new LockResourceBo(lockId, LockType.READ));
-                log.info("add read lock to bucket[{}] in backup, resource name is {}, lockId: {}", buckId,
-                    resource.getName(), lockId);
+                lockList.add(new LockResourceBo(buckId, LockType.READ));
+                log.info("add read lock to bucket[{}] in backup, resource name is {}", buckId, resource.getName());
             }
         }
         return lockList;

@@ -14,7 +14,6 @@
 #define AGENT_UTILS_H
 #include <vector>
 #include <set>
-#include <unordered_set>
 #include <memory>
 #ifndef WIN32
 #include <dlfcn.h>
@@ -242,7 +241,6 @@ AGENT_API mp_int32 CheckIsIpv6(const mp_string& strIpv6, const mp_string& paramV
 AGENT_API mp_int32 CheckPathString(mp_string& pathValue);
 AGENT_API mp_int32 CheckPathString(mp_string& pathValue, const mp_string& strPre);
 AGENT_API mp_int32 CheckPathTraversal(mp_string& pathValue);
-AGENT_API mp_int32 ContainsSpecialCharsCommon(const mp_string& input);
 AGENT_API mp_int32 CheckFileSysMountParam(const mp_string& strDeviceName,
     mp_int32 volumeType, const mp_string& strMountPoint);
 #ifdef WIN32

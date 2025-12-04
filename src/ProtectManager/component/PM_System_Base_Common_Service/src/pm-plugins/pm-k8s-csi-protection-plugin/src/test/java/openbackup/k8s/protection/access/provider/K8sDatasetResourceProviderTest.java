@@ -16,6 +16,7 @@ import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.k8s.protection.access.constant.K8sConstant;
+import openbackup.k8s.protection.access.provider.K8sDatasetResourceProvider;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;

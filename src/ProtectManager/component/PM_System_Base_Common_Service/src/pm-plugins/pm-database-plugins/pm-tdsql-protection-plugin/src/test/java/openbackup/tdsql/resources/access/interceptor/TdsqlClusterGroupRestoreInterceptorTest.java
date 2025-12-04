@@ -15,14 +15,11 @@ package openbackup.tdsql.resources.access.interceptor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import com.google.common.collect.Lists;
-
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -30,6 +27,8 @@ import openbackup.system.base.util.BeanTools;
 import openbackup.tdsql.resources.access.dto.cluster.OssNode;
 import openbackup.tdsql.resources.access.provider.TdsqlAgentProvider;
 import openbackup.tdsql.resources.access.service.TdsqlService;
+
+import com.google.common.collect.Lists;
 
 import org.assertj.core.api.Assertions;
 import org.junit.Assert;
@@ -53,15 +52,15 @@ public class TdsqlClusterGroupRestoreInterceptorTest {
     private TdsqlService mockTdsqlService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi mockCopyRestApi;
 
     private openbackup.tdsql.resources.access.interceptor.TdsqlClusterGroupRestoreInterceptor
         TdsqlClusterGroupRestoreInterceptor;
 
     @Before
     public void setUp() {
-        TdsqlClusterGroupRestoreInterceptor = new TdsqlClusterGroupRestoreInterceptor(
-                mockTdsqlService, copyEntityService, new TdsqlAgentProvider(mockTdsqlService));
+        TdsqlClusterGroupRestoreInterceptor = new TdsqlClusterGroupRestoreInterceptor(mockTdsqlService, mockCopyRestApi,
+            new TdsqlAgentProvider(mockTdsqlService));
     }
 
     /**
@@ -103,7 +102,7 @@ public class TdsqlClusterGroupRestoreInterceptorTest {
         copy.setNextCopyId("nextCopyId");
         copy.setPrevCopyGn(0);
         copy.setNextCopyGn(0);
-        when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        when(mockCopyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         // Run the test
         RestoreTask task = getRestoreTask();

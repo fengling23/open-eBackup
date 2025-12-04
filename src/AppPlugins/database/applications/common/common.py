@@ -13,11 +13,8 @@
 
 import functools
 import json
-import locale
 import os
 import pathlib
-import platform
-import re
 import shlex
 import shutil
 import signal
@@ -25,15 +22,19 @@ import socket
 import stat
 import subprocess
 import time
+import re
+import platform
+import locale
 from functools import wraps
 from typing import List
 
 import psutil
 
-from common.common_models import LogDetail, SubJobDetails, ProgressStatus
 from common.const import ParamConstant, RpcParamKey, CMDResult, PathConstant, RepositoryDataTypeEnum, DBLogLevel, \
     SubJobStatusEnum, Progress
+from common.common_models import LogDetail, SubJobDetails, ProgressStatus
 from common.schemas.thrift_base_data_type import Copy
+from common.util.library_utils import add_library
 
 if platform.system().lower() == "windows":
     from common.logger_wins import Logger
@@ -96,27 +97,6 @@ def read_tmp_json_file(file_path):
         return json.load(file_content)
 
 
-def without_op_library():
-    """
-    功能描述： 不使用agent的LD_LIBRARY_PATH
-    """
-
-    def decorator(f):
-        @wraps(f)
-        def inner(*args, **kwargs):
-            log.info(f"Enter {f.__name__}")
-            op_lib_path = os.environ.get('LD_LIBRARY_PATH', '')
-            os.environ['LD_LIBRARY_PATH'] = ""
-            ret = f(*args, **kwargs)
-            log.info(f"End with [{ret}], {f.__name__}")
-            os.environ['LD_LIBRARY_PATH'] = op_lib_path
-            return ret
-
-        return inner
-
-    return decorator
-
-
 def execute_cmd(cmd, encoding=None, timeout=None, cmd_array_flag=False, library_path=None):
     """
     执行不包含管道符的命令
@@ -132,14 +112,11 @@ def execute_cmd(cmd, encoding=None, timeout=None, cmd_array_flag=False, library_
     if not cmd_array_flag:
         cmd = shlex.split(cmd)
     if library_path:
-        op_lib_path = os.environ.get('LD_LIBRARY_PATH', '')
-        os.environ['LD_LIBRARY_PATH'] = library_path
-        log.info(f"LD_LIBRARY_PATH: {os.environ.get('LD_LIBRARY_PATH', '')}")
-        process = subprocess.Popen(cmd, stdin=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding=encoding,
-                                   errors='ignore', env=os.environ.copy())
-        os.environ['LD_LIBRARY_PATH'] = op_lib_path
+        add_library(library_path)
+        process = subprocess.Popen(cmd, stdin=None, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, encoding=encoding, errors='ignore', env=os.environ.copy())
     else:
-        process = subprocess.Popen(cmd, stdin=None, stdout=subprocess.PIPE, env=os.environ.copy(),
+        process = subprocess.Popen(cmd, stdin=None, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, encoding=encoding, errors='ignore')
     try:
         std_out, std_err = process.communicate(timeout=timeout)

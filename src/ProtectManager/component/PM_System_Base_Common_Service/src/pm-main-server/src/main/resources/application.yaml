@@ -81,7 +81,7 @@ spring:
       max-poll-records: 1
       auto-offset-reset: earliest
     properties:
-      session.timeout.ms: 60000
+      session.timeout.ms: 20000
       max.poll.interval.ms: 1800000
     ssl:
       protocol: TLSv1.2
@@ -221,7 +221,7 @@ user:
   jwt:
     expiration: 600000
   dynamicCode:
-    expiration: 5
+    expiration: 1
 #额度模块自定义配置
 quota:
   alarmThresholdPercentage: 0.8 #已用额度超过总额度的80%上报提示告警

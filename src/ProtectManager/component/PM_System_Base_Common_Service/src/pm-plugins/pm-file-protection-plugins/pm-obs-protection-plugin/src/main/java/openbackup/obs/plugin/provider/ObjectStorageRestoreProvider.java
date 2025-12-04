@@ -12,7 +12,6 @@
 */
 package openbackup.obs.plugin.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
@@ -36,6 +35,7 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.request.UpdateJobRequest;
@@ -47,12 +47,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 对象备份恢复任务拦截器
@@ -70,7 +68,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
     private static final String IS_OCEAN_SMALL_FILES = "is_ocean_small_files";
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Autowired
     private ResourceService resourceService;
@@ -188,7 +186,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
     }
 
     private void setRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.DOWNLOAD_RESTORE.getMode());
@@ -232,10 +230,8 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
         }
         List<LockResourceBo> lockList = new ArrayList<>();
         for (String buckId : buckListArray) {
-            String lockId = UUID.nameUUIDFromBytes(buckId.getBytes(StandardCharsets.UTF_8)).toString();
-            lockList.add(new LockResourceBo(lockId, LockType.WRITE));
-            log.info("add write lock to bucket[{}] in restore, task id = {}, lockId[{}]", buckId, task.getTaskId(),
-                lockId);
+            lockList.add(new LockResourceBo(buckId, LockType.WRITE));
+            log.info("add write lock to bucket[{}] in restore, task id = {}", buckId, task.getTaskId());
         }
         return lockList;
     }
@@ -246,7 +242,7 @@ public class ObjectStorageRestoreProvider implements RestoreInterceptorProvider 
             log.error("not find copyId, task id is {}", task.getTaskId());
             return new ArrayList<>();
         }
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (copy == null) {
             log.error("not find copy by copy id, task id is {}", task.getTaskId());
             return new ArrayList<>();

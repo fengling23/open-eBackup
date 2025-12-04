@@ -15,8 +15,6 @@ package openbackup.db2.protection.access.provider.restore;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.ProviderJobStatusEnum;
@@ -34,6 +32,7 @@ import openbackup.db2.protection.access.enums.Db2ClusterTypeEnum;
 import openbackup.db2.protection.access.service.Db2Service;
 import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -56,7 +55,7 @@ import java.util.UUID;
 public class Db2RestoreInterceptorProviderTest {
     private static final String DB2VERSION = "DB2 V10.5.0.5";
 
-    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
 
     private final InstanceResourceService instanceResourceService = PowerMockito.mock(InstanceResourceService.class);
 
@@ -64,7 +63,7 @@ public class Db2RestoreInterceptorProviderTest {
 
     private final ResourceService resourceService = PowerMockito.mock(ResourceService.class);
 
-    private Db2RestoreInterceptorProvider provider = new Db2RestoreInterceptorProvider(copyEntityService,
+    private Db2RestoreInterceptorProvider provider = new Db2RestoreInterceptorProvider(copyRestApi,
         instanceResourceService, db2Service, resourceService);
 
     /**
@@ -85,7 +84,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void get_database_restore_lock_resources_success() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(resourceService.queryRelatedResourceUuids(anyString(), any()))
             .thenReturn(mockLockTablespace());
@@ -100,7 +99,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void get_tablespace_restore_lock_resources_success() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_TABLESPACE.getType()));
         PowerMockito.when(resourceService.queryRelatedResourceUuids(anyString(), any()))
             .thenReturn(mockLockTablespace());
@@ -115,7 +114,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void execute_intercept_success() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any())).thenReturn(mockDatabaseResource());
         RestoreTask restoreTask = provider.initialize(mockRestoreTask());
@@ -136,7 +135,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void should_return_latest_target_object_if_original_location_restore_when_intercept() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any())).thenReturn(mockDatabaseResource());
         RestoreTask task = mockRestoreTask();
@@ -153,7 +152,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void should_return_node_database_if_hadr_restore_when_intercept() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(instanceResourceService.getResourceById(any())).thenReturn(mockDatabaseResource());
         RestoreTask task = mockRestoreTask();
@@ -169,7 +168,7 @@ public class Db2RestoreInterceptorProviderTest {
      */
     @Test
     public void find_associated_resources_to_set_next_full_success() {
-        PowerMockito.when(copyEntityService.queryCopyByID(any()))
+        PowerMockito.when(copyRestApi.queryCopyByID(any()))
             .thenReturn(mockCopy(ResourceSubTypeEnum.DB2_DATABASE.getType()));
         PowerMockito.when(resourceService.queryRelatedResourceUuids(anyString(), any()))
             .thenReturn(mockLockTablespace());

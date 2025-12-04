@@ -19,14 +19,6 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
-
-import com.alibaba.fastjson.JSON;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-
 import openbackup.clickhouse.plugin.constant.ClickHouseConstant;
 import openbackup.clickhouse.plugin.provider.ClickHouseAgentProvider;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeCopyInfo;
@@ -42,11 +34,18 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+import com.huawei.oceanprotect.system.base.kerberos.service.KerberosService;
 import openbackup.system.base.sdk.cluster.enums.ClusterEnum;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.enums.LinkStatusEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
+
+import com.alibaba.fastjson.JSON;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -79,7 +78,7 @@ public class ClickHouseRestoreInterceptorTest {
     private DmeUnifiedRestApi dmeUnifiedRestApi;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Before
     public void init() {
@@ -87,8 +86,9 @@ public class ClickHouseRestoreInterceptorTest {
         EncryptorService encryptorService = Mockito.mock(EncryptorService.class);
         PowerMockito.mockStatic(EnvironmentLinkStatusHelper.class);
 
-        clickHouseRestoreInterceptor = new ClickHouseRestoreInterceptor(resourceService, dmeUnifiedRestApi,
-                copyEntityService, kerberosService, encryptorService, new ClickHouseAgentProvider(resourceService));
+        clickHouseRestoreInterceptor = new ClickHouseRestoreInterceptor(resourceService,
+            dmeUnifiedRestApi, copyRestApi,
+            kerberosService, encryptorService, new ClickHouseAgentProvider(resourceService));
     }
 
     @MockBean
@@ -190,7 +190,7 @@ public class ClickHouseRestoreInterceptorTest {
             .thenReturn(Optional.of(targetResource));
         PowerMockito.when(dmeUnifiedRestApi.getCopyInfo(any())).thenReturn(copyInfo);
         PowerMockito.when(resourceService.getResourceById(eq("originalUuid"))).thenReturn(Optional.of(targetResource));
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         // do invoke
         clickHouseRestoreInterceptor.initialize(task);

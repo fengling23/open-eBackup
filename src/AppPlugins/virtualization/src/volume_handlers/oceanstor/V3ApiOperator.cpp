@@ -58,32 +58,29 @@ int32_t V3ApiOperator::CreateMappingSet(const std::string& objId, MO_TYPE objTyp
     }
     MappingViewMO mappingViewMO;
     std::string errorDes;
-    {
-        std::lock_guard<std::mutex> guard(m_mutexMappingView);
-        iRet = GetMappingViewByName(m_mappingViewName, mappingViewMO, errorDes);
-        if (iRet != Module::SUCCESS || mappingViewMO.m_id.empty()) {
-            if (CreateMappingView(m_mappingViewName, mappingViewMO, errorDes) != Module::SUCCESS) {
-                ERRLOG("Create mapping view failed, error des:%s", errorDes.c_str());
-                return Module::FAILED;
-            }
+    iRet = GetMappingViewByName(m_mappingViewName, mappingViewMO, errorDes);
+    if (iRet != Module::SUCCESS || mappingViewMO.m_id.empty()) {
+        if (CreateMappingView(m_mappingViewName, mappingViewMO, errorDes) != Module::SUCCESS) {
+            ERRLOG("Create mapping view failed, error des:%s", errorDes.c_str());
+            return Module::FAILED;
         }
-        HostGroupMO hostGroupMO;
-        GetHostGroupFromMappingView(mappingViewMO.m_id, hostGroupMO, errorDes);
-        if (hostGroupMO.m_id.empty()) {
-            if (AddObjToMappingView(mappingViewMO.m_id, m_hostGroupID, MO_HOST_GROUP, errorDes) != Module::SUCCESS) {
-                ERRLOG("Add host group to mapping view failed, host group id:%s, error des:%s",
-                    m_hostGroupID.c_str(), errorDes.c_str());
-                return Module::FAILED;
-            }
+    }
+    HostGroupMO hostGroupMO;
+    GetHostGroupFromMappingView(mappingViewMO.m_id, hostGroupMO, errorDes);
+    if (hostGroupMO.m_id.empty()) {
+        if (AddObjToMappingView(mappingViewMO.m_id, m_hostGroupID, MO_HOST_GROUP, errorDes) != Module::SUCCESS) {
+            ERRLOG("Add host group to mapping view failed, host group id:%s, error des:%s",
+                m_hostGroupID.c_str(), errorDes.c_str());
+            return Module::FAILED;
         }
-        LunGroupMO lunGroupMO;
-        GetLunGroupFromMappingView(mappingViewMO.m_id, lunGroupMO, errorDes);
-        if (lunGroupMO.m_id.empty()) {
-            if (AddObjToMappingView(mappingViewMO.m_id, m_lunGroupID, MO_LUNGROUP, errorDes) != Module::SUCCESS) {
-                ERRLOG("Add lun group to mapping view failed, lun group id:%s, error des:%s",
-                    m_lunGroupID.c_str(), errorDes.c_str());
-                return Module::FAILED;
-            }
+    }
+    LunGroupMO lunGroupMO;
+    GetLunGroupFromMappingView(mappingViewMO.m_id, lunGroupMO, errorDes);
+    if (lunGroupMO.m_id.empty()) {
+        if (AddObjToMappingView(mappingViewMO.m_id, m_lunGroupID, MO_LUNGROUP, errorDes) != Module::SUCCESS) {
+            ERRLOG("Add lun group to mapping view failed, lun group id:%s, error des:%s",
+                m_lunGroupID.c_str(), errorDes.c_str());
+            return Module::FAILED;
         }
     }
     DBGLOG("Init v3 device set finish.");

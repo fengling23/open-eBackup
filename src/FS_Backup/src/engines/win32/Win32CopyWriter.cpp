@@ -32,8 +32,6 @@ Win32CopyWriter::Win32CopyWriter(
     std::shared_ptr<Module::BackupFailureRecorder> failureRecorder)
     : HostCopyWriter(copyWriterParams, failureRecorder)
 {
-    m_winDstAdvParams = dynamic_pointer_cast<Win32BackupAdvanceParams>(m_backupParams.dstAdvParams);
-    m_params.excludeError = m_winDstAdvParams->excludeMeta;
     INFOLOG("Construct Win32CopyWriter!");
 }
 
@@ -90,45 +88,6 @@ void Win32CopyWriter::ProcessWriteEntries(FileHandle& fileHandle)
         return;
     }
 
-    switch (state) {
-        case FileDescState::INIT:
-            ProcessInitState(fileHandle);
-            break;
-            
-        case FileDescState::DST_OPENED:
-        case FileDescState::PARTIAL_WRITED:
-            WriteData(fileHandle);
-            break;
-            
-        case FileDescState::WRITED:
-            CloseFile(fileHandle);
-            break;
-            
-        case FileDescState::DST_CLOSED:
-            WriteMeta(fileHandle);
-            break;
-            
-        case FileDescState::META_WRITED:
-            if (m_params.adsProcessType == AdsProcessType::ADS_PROCESS_TYPE_FROM_SCANNER) {
-                WriteSubStreams(fileHandle);
-            }
-            break;
-
-        case FileDescState::WRITE_FAILED:
-        case FileDescState::WRITE_SKIP:
-        case FileDescState::END:
-            m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
-            break;
-
-        default:
-            WARNLOG("Invalid state(%d).", state);
-            break;
-    }
-}
-
-void Win32CopyWriter::ProcessInitState(FileHandle& fileHandle)
-{
-    // 原生格式，仅修改了元数据的文件不需要再次备份
     if ((m_params.backupType == BackupType::BACKUP_FULL || m_params.backupType == BackupType::BACKUP_INC) &&
         FSBackupUtils::IsHandleMetaModified(fileHandle.m_file->m_scannermode,
         m_backupParams.commonParams.backupDataFormat)) {
@@ -137,7 +96,8 @@ void Win32CopyWriter::ProcessInitState(FileHandle& fileHandle)
     }
 
     // 是小文件直接写数据, 提前退出, 第二个判断是只处理一次
-    if (fileHandle.m_file->m_size <= m_params.blockSize &&
+    if (fileHandle.m_file->m_size <= m_params.blockSize
+        && state == FileDescState::INIT &&
         !ProcessFileHandleAsSparseFile(m_params.writeSparseFile, fileHandle)) {
         // 对于小文件， 意义为open 的block直接丢弃
         if (IsOpenBlock(fileHandle)) {
@@ -147,11 +107,37 @@ void Win32CopyWriter::ProcessInitState(FileHandle& fileHandle)
         WriteData(fileHandle);
         return;
     }
-    // 大文件，先open
-    if (IsOpenBlock(fileHandle)) {
-        OpenFile(fileHandle);
-    } else {
-        InsertWriteCache(fileHandle);
+    ProcessWriteEntriesPart2(fileHandle);
+    return;
+}
+
+void Win32CopyWriter::ProcessWriteEntriesPart2(FileHandle& fileHandle)
+{
+    FileDescState state = fileHandle.m_file->GetDstState();
+    if (state == FileDescState::INIT) {
+        if (IsOpenBlock(fileHandle)) {
+            OpenFile(fileHandle);
+        } else {
+            InsertWriteCache(fileHandle);
+        }
+    }
+    if ((state == FileDescState::DST_OPENED) || (state == FileDescState::PARTIAL_WRITED)) {
+        WriteData(fileHandle);
+    }
+    if (state == FileDescState::WRITED) {
+        CloseFile(fileHandle);
+    }
+    if (state == FileDescState::DST_CLOSED) {
+        WriteMeta(fileHandle);
+    }
+    if (state == FileDescState::META_WRITED &&
+        m_params.adsProcessType == AdsProcessType::ADS_PROCESS_TYPE_FROM_SCANNER) {
+        WriteSubStreams(fileHandle);
+    }
+    bool deleteFlag =
+        (state == FileDescState::WRITE_FAILED) || (state == FileDescState::WRITE_SKIP) || (state == FileDescState::END);
+    if (deleteFlag) {
+        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
     }
 }
 

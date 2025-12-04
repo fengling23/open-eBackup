@@ -1133,9 +1133,6 @@ class BackUp:
         if not os.path.exists(file_path):
             log.info("backup_prerequisite_progress is running")
             job_status = SubJobStatusEnum.RUNNING.value
-            cache_info_path = os.path.join(RoachConstant.XBSA_FILE, f"hcs_pre_backup_failed_{self._job_id}.txt")
-            if os.path.exists(cache_info_path):
-                job_status = SubJobStatusEnum.FAILED.value
             progress = 0
         if os.path.exists(fail_file_path):
             log.info("backup_prerequisite_progress is fail")

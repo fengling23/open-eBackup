@@ -20,6 +20,7 @@ import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
+import openbackup.k8s.protection.access.provider.K8sBackupProvider;
 import openbackup.k8s.protection.access.service.K8sCommonService;
 import openbackup.k8s.protection.access.util.K8sUtil;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;

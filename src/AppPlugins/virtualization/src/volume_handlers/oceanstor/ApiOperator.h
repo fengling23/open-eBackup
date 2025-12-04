@@ -76,9 +76,6 @@ const int32_t V3_IS_BUSY = 1073793588;
 const int32_t V3_SYSTEM_BUSY = 1077949006;
 const int32_t LUN_MAPPED_SAME_HOST = 1077936864;
 const int32_t RETURN_OM_AUTH_CONNECT_FAILED = 1077949069;
-const int32_t RETURN_OBJ_ID_EXIST = 1077948997;
-const int32_t RETURN_LMP_MAP_REPEAT_HOST_GROUP = 1073804556;
-const int32_t LUN_GROUP_EXIST = 1077948993;
 const int32_t UNAUTH = -401;
 };  // namespace ApiErrorCode
 
@@ -257,7 +254,6 @@ public:
     int32_t TestIscsiTargetIpConnect();
     int32_t QueryStoragePoolUsedRate(double &usedCapacityRate);
     int32_t TestFcConnect();
-    void InitHttpConfig();
     void SetOpService(bool isOpService)
     {
         m_isOpService = isOpService;
@@ -302,10 +298,6 @@ protected:
     bool m_isOpService {false};
     std::string m_iscsiIqnName = "";
     bool m_useIscsi {true};
-    static std::mutex m_mutexMappingView;
-    static std::mutex m_mutexHost;
-    static std::mutex m_mutexLunGroup;
-    static std::mutex m_mutexHostGroup;
 };
 }
 #endif  // API_OPERATOR_H

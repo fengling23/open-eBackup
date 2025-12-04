@@ -770,9 +770,6 @@
   "explore_associated_label": "Associated Policies",
   "explore_directory_name_label": "Directory name",
   "explore_file_name_extension_label": "File name extension",
-  "explore_protected_object_name_label": "Protected object name",
-  "explore_file_extra_name_label": "File name",
-  "explore_add_to_white_label": "Add to Whitelist",
   "explore_directory_name_uppercase_label": "Directory Name",
   "explore_file_name_extension_uppercase_label": "File Name Extension",
   "explore_associate_policy_label": "Associate Policy",
@@ -846,7 +843,7 @@
   "explore_k8s_storage_parameter_label": "Parameter",
   "explore_drill_tdsql_tip_label": "New distributed instances will be generated during the restoration drill for a distributed instance of the TDSQL database. Clear the new distributed instances in a timely manner.",
   "explore_upper_bound_label": "Sensitivity",
-  "explore_upper_bound_tip_label": "Sensitivity of the algorithm for detecting VM, database, or Veeam-based host file backup copies. In the case of High sensitivity, an alarm is generated when a small amount of data is encrypted or similar operations are performed, which increases the risk of false positives. Medium sensitivity is recommended for service scenarios without special requirements.<br>For backup copies generated when encryption, deduplication, or compression is enabled for backup software, you are advised not to enable ransomware detection. <br>For backup copies generated after data in production storage is deduplicated, compressed, or encrypted, you are advised to set Sensitivity to Low under Backup Copy In-Depth Detection to reduce the probability of false alarms.",
+  "explore_upper_bound_tip_label": "Sensitivity of the algorithm for detecting VM, database, or Veeam-based host file backup copies. In the case of High sensitivity, an alarm is generated when a small amount of data is encrypted or similar operations are performed, which increases the risk of false positives. Medium sensitivity is recommended for service scenarios without special requirements.",
   "explore_nas_detection_label": "NAS Ransomware Detection",
   "explore_san_detection_label": "SAN Ransomware Detection",
   "explore_ransomware_dectetion_setting_label": "Ransomware Detection Settings",
@@ -897,9 +894,5 @@
   "explore_whitelist_help_label": "When performing in-depth detection on backup copies of a file system, you can skip specific directories or files in the file system by configuring whitelists.",
   "explore_distributed_restore_database_tip_label": "This copy is a replication copy. When the replication copy is used for restoration, other copies of the resource cannot be replicated at the remote end.",
   "explore_distributed_live_mount_tip_label": "This copy is a replication copy. When the replication copy is used for live mount, other copies of the resource cannot be replicated at the remote end. To replicate these copies, destroy the mount first.",
-  "explore_distributed_live_mount_header_label": "Confirm Live Mount",
-  "explore_protect_name_placeholder_label": "Enter the name of a protected object",
-  "explore_protect_name_tip_label": "You can obtain protected object names from the detection report of the file system.<br>You can only query learning status data of VM, database, and Veeam-based host file backup copies.",
-  "explore_full_backup_label": "Full Copies",
-  "explore_incremental_backup_label": "Incremental Copies"
+  "explore_distributed_live_mount_header_label": "Confirm Live Mount"
 }

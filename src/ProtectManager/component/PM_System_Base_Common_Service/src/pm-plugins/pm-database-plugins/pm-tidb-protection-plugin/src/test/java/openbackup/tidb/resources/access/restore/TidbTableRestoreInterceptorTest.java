@@ -12,10 +12,9 @@
 */
 package openbackup.tidb.resources.access.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.tidb.resources.access.provider.TidbAgentProvider;
 import openbackup.tidb.resources.access.service.TidbService;
@@ -37,7 +36,7 @@ public class TidbTableRestoreInterceptorTest {
     private TidbService tidbService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     private TidbTableRestoreInterceptor tidbTableRestoreInterceptor;
 
@@ -50,7 +49,7 @@ public class TidbTableRestoreInterceptorTest {
     @Before
     public void setUp() {
         tidbTableRestoreInterceptor = new TidbTableRestoreInterceptor(tidbService, new TidbAgentProvider(tidbService),
-                copyEntityService, resourceService, defaultSelector);
+            copyRestApi, resourceService, defaultSelector);
     }
 
     @Test

@@ -14,7 +14,7 @@
         <!-- Agent log level -->
         <log_level value="1"/>
         <!-- Agent log count -->
-        <log_count value="30"/>
+        <log_count value="40"/>
         <!-- Agent log max size -->
         <log_max_size value="50"/>
         <!-- Agent log keep time -->
@@ -80,8 +80,6 @@
         <is_auto_synchronize_host_name value="false"/>
         <!-- windows working user passward-->
         <working_user_passward value=""/>
-        <!-- ture name of the windows users group-->
-        <users_group_name value="Users" />
     </System>
     <Security>
         <alarm_id value ="0x106403310001" />
@@ -302,7 +300,6 @@
         <aix_general_mount_option value="rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600" />
         <solaris_general_mount_option value="vers=3,rw,bg,hard,nointr,rsize=262144,wsize=262144,timeo=600" />
         <all_dataturbo_mount_option value="0" />
-        <specify_logic_ip value="" />
         <eip value="" />
     </Mount>
     <ClearMountPoints>

@@ -105,10 +105,7 @@ EXTER_ATTACK int BackupJob::ExecuteSubJob()
     int ret = ExecuteSubJobInner();
     WriteGenerateSha256State(ret);
     ReportJobResultPara reportJobResultPara;
-     // 任务暂停的情况下，不直接返回失败，仅结束当前业务，等待子任务重新调度
-    if (ret == SUCCESS) {
-        ReportJobResult(ret, "ExecuteSubJob finish.", m_completedDataSize, reportJobResultPara);
-    } else if (!IsJobPause()) {
+    if (ret != SUCCESS) {
         std::vector<std::string> args = { m_subJobInfo->subJobId };
         ReportJobDetailsParam param = {
             "plugin_backup_subjob_fail_label",
@@ -116,8 +113,8 @@ EXTER_ATTACK int BackupJob::ExecuteSubJob()
             SubJobStatus::FAILED, 0 };
         reportJobResultPara.m_jobDetailsParam = param;
         reportJobResultPara.m_args = args;
-        ReportJobResult(ret, "ExecuteSubJob finish.", m_completedDataSize, reportJobResultPara);
     }
+    ReportJobResult(ret, "ExecuteSubJob finish.", m_completedDataSize, reportJobResultPara);
     VirtualizationJobFactory::GetInstance()->RemoveFinishJob(GetJobId());
     std::string nodeBalance = Module::ConfigReader::getString(GENERAL_CONF, "DataRepoPathBalance");
     if (nodeBalance == "true" && m_subJobInfo->jobName.find(BUSINESS_SUB_JOB_NAME_PREFIX) != std::string::npos) {
@@ -305,23 +302,17 @@ int BackupJob::InitBitmap()
         INFOLOG("Full backup dont have pre bitmap.");
         return SUCCESS;
     }
+    uint64_t preVolBlockCount;
+    if (!IfDiskExpand(preVolBlockCount)) {
+        INFOLOG("No need add data to bitmap.");
+        return SUCCESS;
+    }
+    uint64_t curVolBlockCount = (m_totalVolumeSize + DEFAULT_BLOCK_SIZE - 1) / DEFAULT_BLOCK_SIZE;
+    int64_t resCount = curVolBlockCount - preVolBlockCount;
     if (!m_metaRepoHandler->Exists(VolValidDataBitMapFile())) {
         WARNLOG("No previous volume bitmap, dont add data to it.");
         return SUCCESS;
     }
-    uint64_t preVolBlockCount;
-    size_t preBitmapSize = 0;
-    // 需要往bitmap文件内添加数据的两种情况
-    // 1、磁盘扩容，全备时生成的bitmap文件是没问题的，此时往bitmap文件后补齐0
-    // 2、全备时生成的bitmap文件不完整，没有后续的位图数据，此时往bitmap文件后补齐1
-    if (!IfDiskExpand(preVolBlockCount) && !IfBitmapIncomplete(preBitmapSize)) {
-        INFOLOG("No need add data to bitmap.");
-        return SUCCESS;
-    }
-    int32_t dataFlag = preBitmapSize == 0 ? 0 : 1;
-    uint64_t curVolBlockCount = (m_totalVolumeSize + DEFAULT_BLOCK_SIZE - 1) / DEFAULT_BLOCK_SIZE;
-    int64_t resCount = preBitmapSize == 0 ? curVolBlockCount - preVolBlockCount : curVolBlockCount - preBitmapSize;
-    INFOLOG("Need add %d data to bitmap file.", resCount);
     if (m_metaRepoHandler->Open(VolValidDataBitMapFile(), "a+") != SUCCESS) {
         ERRLOG("Open bitmap failed, %s", m_taskInfo.c_str());
         return FAILED;
@@ -336,7 +327,7 @@ int BackupJob::InitBitmap()
         int64_t curCount = resCount - perSegBlockCount >= 0 ? perSegBlockCount : resCount;
         resCount -= perSegBlockCount;
         buf.reset(new uint8_t[curCount], std::default_delete<uint8_t[]>());
-        memset_s(buf.get(), curCount, dataFlag, curCount);
+        memset_s(buf.get(), curCount, '0', curCount);
         if (m_metaRepoHandler->Write(buf, curCount) != curCount) {
             ERRLOG("Write data to bitmap failed, %s", m_taskInfo.c_str());
             return FAILED;
@@ -587,13 +578,6 @@ bool BackupJob::IfDiskExpand(uint64_t &preVolBlockCount)
     return curVolSize > preVolInfo.m_volSizeInBytes;
 }
 
-bool BackupJob::IfBitmapIncomplete(size_t &preBitmapSize)
-{
-    uint64_t curVolBlockCount = (m_totalVolumeSize + DEFAULT_BLOCK_SIZE - 1) / DEFAULT_BLOCK_SIZE;
-    preBitmapSize = m_metaRepoHandler->FileSize(VolValidDataBitMapFile());
-    return preBitmapSize < curVolBlockCount;
-}
-
 void BackupJob::SetBlockDataFlag(uint64_t offset, uint64_t confSegSize)
 {
     if (m_ifSaveValidDataBitMap == NOT_SAVE_BLOCK_BIT_MAP ||
@@ -649,8 +633,8 @@ int32_t BackupJob::AddIoJobToPool()
 {
     DirtyRanges::iterator it = m_dirtyRanges.begin(DIRTY_RANGE_BLOCK_SIZE);
     for (; !it.End();) {
-        if (IsAbortJob() || IsJobPause()) {
-            ERRLOG("Receive abort or pause req, break job, %s", m_taskInfo.c_str());
+        if (IsAbortJob()) {
+            ERRLOG("Receive abort req, break job, %s", m_taskInfo.c_str());
             break;
         }
         if (m_ioJobFailed.load()) {
@@ -701,8 +685,8 @@ int32_t BackupJob::GetIoJobResultFromPool()
             m_ioJobAddCompleted.store(false);
             return SUCCESS;
         }
-        if (IsAbortJob() || IsJobPause()) {
-            ERRLOG("Receive abort or pause req, break job, %s", m_taskInfo.c_str());
+        if (IsAbortJob()) {
+            ERRLOG("Receive abort req, break job, %s", m_taskInfo.c_str());
             return FAILED;
         }
         if (!m_taskScheduler->Get(res, GET_IO_TIMEOUT)) {

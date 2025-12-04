@@ -464,8 +464,6 @@ class OracleReportLabel:
     PLUGIN_CHECK_BACKUP_ARCHIVELOG_LOST_LABEL = "plugin_check_backup_archivelog_lost_label"
     # 连接存储异常。建议：请确保存储认证信息正确，用户状态正常，存储状态正常，网络状态正常。
     PLUGIN_STORAGE_AUTH_INFO_FAILED_LABEL = "plugin_storage_auth_info_failed_label"
-    # 数据副本可以恢复至生产端时间：{0}。
-    PLUGIN_FULL_BACKUP_RESTORE_TIMESTAMP_LABEL = "plugin_full_backup_restore_timestamp_label"
 
 
 class ScriptExitCode:

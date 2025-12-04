@@ -351,12 +351,6 @@
                     ></aui-file-indexed>
                   </ng-template>
                 </ng-container>
-                <ng-container *ngSwitchCase="'physical_fine_grained'">
-                  {{
-                    getDwsFineGrained(item)
-                      | textMap: 'dwsFineGrainSwitch'
-                  }}
-                </ng-container>
                 <ng-container *ngSwitchCase="'canRestore'">
                   {{
                     _get(_parse(item.properties), 'canRestore', true)

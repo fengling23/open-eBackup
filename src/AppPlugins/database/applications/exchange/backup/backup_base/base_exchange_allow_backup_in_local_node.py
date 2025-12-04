@@ -15,6 +15,9 @@ from common.parse_parafile import ParamFileUtil
 from exchange.commons.const import ExchangeJobInfo
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 # Exchange检查是否可在本地执行基类

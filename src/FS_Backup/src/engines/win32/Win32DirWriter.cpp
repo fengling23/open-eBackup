@@ -30,8 +30,6 @@ Win32DirWriter::Win32DirWriter(
     std::shared_ptr<Module::BackupFailureRecorder> failureRecorder)
     : HostDirWriter(dirWriterParams, failureRecorder)
 {
-    m_winDstAdvParams = dynamic_pointer_cast<Win32BackupAdvanceParams>(m_backupParams.dstAdvParams);
-    m_params.excludeError = m_winDstAdvParams->excludeMeta;
     INFOLOG("Construct Win32DirWriter!");
 }
 

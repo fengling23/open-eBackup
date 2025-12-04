@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.copy.index.listener.v2;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.copy.index.service.impl.UnifiedCopyIndexService;
 import openbackup.data.access.framework.core.common.constants.TopicConstants;
@@ -21,6 +19,7 @@ import openbackup.data.access.framework.core.common.model.CopyIndexResponse;
 import openbackup.data.protection.access.provider.sdk.copy.CopyBo;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.kafka.annotations.MessageListener;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.security.exterattack.ExterAttack;
 import openbackup.system.base.service.DeployTypeService;
@@ -37,18 +36,15 @@ import org.springframework.stereotype.Component;
 @Component
 @Slf4j
 public class UnifiedCopyIndexListener {
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final UnifiedCopyIndexService unifiedCopyIndexService;
 
     private final DeployTypeService deployTypeService;
 
-    public UnifiedCopyIndexListener(
-            CopyEntityService copyEntityService,
-            UnifiedCopyIndexService unifiedCopyIndexService,
-            DeployTypeService deployTypeService
-    ) {
-        this.copyEntityService = copyEntityService;
+    public UnifiedCopyIndexListener(CopyRestApi copyRestApi, UnifiedCopyIndexService unifiedCopyIndexService,
+        DeployTypeService deployTypeService) {
+        this.copyRestApi = copyRestApi;
         this.unifiedCopyIndexService = unifiedCopyIndexService;
         this.deployTypeService = deployTypeService;
     }
@@ -74,7 +70,7 @@ public class UnifiedCopyIndexListener {
             acknowledgment.acknowledge();
             return;
         }
-        Copy copy = copyEntityService.queryCopyByID(copyId, false);
+        Copy copy = copyRestApi.queryCopyByID(copyId, false);
         if (copy == null) {
             log.info("no query copy, do nothing. copy id is {}", copyId);
             acknowledgment.acknowledge();

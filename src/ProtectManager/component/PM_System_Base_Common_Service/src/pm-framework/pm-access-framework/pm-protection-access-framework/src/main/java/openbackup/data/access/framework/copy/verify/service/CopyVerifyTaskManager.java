@@ -15,7 +15,6 @@ package openbackup.data.access.framework.copy.verify.service;
 import static openbackup.system.base.common.constants.Constants.INTERNAL_AGENT_KEY;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.dme.CopyVerifyStatusEnum;
@@ -44,6 +43,7 @@ import openbackup.data.protection.access.provider.sdk.verify.CopyVerifyTask;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyStatus;
 import openbackup.system.base.sdk.job.model.JobLogLevelEnum;
@@ -101,7 +101,7 @@ public class CopyVerifyTaskManager {
     private TaskRepositoryManager taskRepositoryManager;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     private CommonAgentService commonAgentService;
 
@@ -150,9 +150,6 @@ public class CopyVerifyTaskManager {
         checkTaskCanBeExecuted(context.getCopy());
         CopyVerifyTask task = buildCopyCheckTask(context, agents);
         commonAgentService.supplyAgentCommonInfo(task.getAgents());
-        // 适配n-1 过滤agent，保证下发agent都是同一版本
-        List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
-        task.setAgents(endpointList);
         context.setTask(task);
         return copyVerifyService.createJob(context);
     }
@@ -252,9 +249,6 @@ public class CopyVerifyTaskManager {
         verifyIntercept(task, copyVerifyInterceptor);
         opServiceHelper.injectVpcInfoForCopyVerify(task);
         commonAgentService.supplyAgentCommonInfo(task.getAgents());
-        // 适配n-1 过滤agent，保证下发agent都是同一版本
-        List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
-        task.setAgents(endpointList);
         // agent配置了sanclient，并且副本不是san副本以及agent没有配置sanclient，且副本为san副本，不能执行恢复
         if (!sanClientService.checkSanCopyAndLanFree(task)) {
             log.error("Inconsistent copy type, recovery not allowed, taskId={}", taskId);
@@ -299,7 +293,7 @@ public class CopyVerifyTaskManager {
                 return;
             }
         }
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         task.addParameter(TaskParamConstants.AGENT_MOUNT_TYPE,
             commonAgentService.getJobAgentMountTypeByUnitId(copy.getStorageUnitId()).getValue());
         task.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(copy));

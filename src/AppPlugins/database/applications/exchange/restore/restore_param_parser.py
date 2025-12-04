@@ -278,7 +278,7 @@ class RestoreParamParser:
         """
         获取副本大小
         :param json_param: 任务参数
-        :return: 副本大小，单位为KB
+        :return: 副本大小
         """
         return json_param.get("job", {}).get("copies", {})[0].get("extendInfo", "").get("dataBeforeReduction", 0)
 

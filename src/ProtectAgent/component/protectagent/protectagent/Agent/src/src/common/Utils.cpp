@@ -1138,25 +1138,6 @@ mp_int32 CheckPathTraversal(mp_string& pathValue)
 }
 
 /* ---------------------------------------------------------------------------
-Function Name: ContainsSpecialCharsCommon
-Description  : 检查字符串是否存在特殊字符
-------------------------------------------------------------- */
-mp_int32 ContainsSpecialCharsCommon(const mp_string& input)
-{
-    // 定义需要检查的特殊字符集合
-    static const std::unordered_set<mp_char> specialChars = {'`', '$', ';', '|', '&', '<', '>', '\\', '!', '[', ']'};
- 
-    // 遍历输入字符串的每个字符
-    for (auto c : input) {
-        if (specialChars.find(c) != specialChars.end()) {
-            return MP_FAILED; // 找到特殊字符
-        }
-    }
- 
-    return MP_SUCCESS; // 没有找到特殊字符
-}
-
-/* ---------------------------------------------------------------------------
 Function Name: CheckFileSysMountParam
 Description  : 检查文件系统挂载参数
 Input        : pathValue       -- 路径字符串

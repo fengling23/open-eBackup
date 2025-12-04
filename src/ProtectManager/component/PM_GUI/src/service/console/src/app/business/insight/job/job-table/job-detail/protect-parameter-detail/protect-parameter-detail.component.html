@@ -167,15 +167,6 @@
             {{data?.create_lvm_percent}}%
         </lv-form-control>
     </lv-form-item>
-    <!-- dws -->
-    <lv-form-item *ngIf="application === applicationType.GaussDBDWS">
-        <lv-form-label>
-            {{'protection_dws_fine_grained_backup_label' | i18n}}
-        </lv-form-label>
-        <lv-form-control>
-            {{data?.physical_fine_grained | textMap: 'Switch_Status'}}
-        </lv-form-control>
-    </lv-form-item>
     <!-- AD域的对象级备份 -->
     <lv-form-item *ngIf="application === applicationType.ActiveDirectory">
         <lv-form-label>

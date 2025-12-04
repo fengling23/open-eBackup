@@ -13,7 +13,7 @@ Get running environment
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if eq $deploytype "d9" }}
+{{- if or (eq $deploytype "d9") (eq $deploytype "d11") }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -73,7 +73,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "2G"
             limits:
               cpu: "3"
               memory: "8G"
@@ -157,8 +157,8 @@ spec:
             requests:
               cpu: "0.1"
             limits:
-              cpu: "0.1"
-              memory: "0.2G"
+              cpu: "0.2"
+              memory: "0.1G"
           livenessProbe:
             {{- if ne $environment "Dorado" }}
             tcpSocket:
@@ -223,7 +223,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "0.5G"
+              memory: "1G"
             limits:
               cpu: "1"
               memory: "2G"
@@ -293,7 +293,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "2G"
             limits:
               cpu: "3"
               memory: "8G"
@@ -388,7 +388,7 @@ spec:
           resources:
             requests:
               cpu: "0.1"
-              memory: "0.5G"
+              memory: "1G"
             limits:
               cpu: "1"
               memory: "2G"
@@ -438,15 +438,15 @@ spec:
             - mountPath: /opt/network-conf
               name: network-conf
         - name: dee-global-search
-          image: dee_global_search:1.0.7.013
+          image: dee_global_search:1.0.6.025
           imagePullPolicy: Never
           resources:
             requests:
               cpu: "0.1"
-              memory: "0.5G"
+              memory: "1G"
             limits:
               cpu: "1"
-              memory: "2G"
+              memory: "5G"
           env:
             - name: NODE_NAME
               valueFrom:
@@ -503,15 +503,15 @@ spec:
             readOnlyRootFilesystem: true
             {{- end }}
         - name: dee-indexer
-          image: dee_indexer:1.0.7.013
+          image: dee_indexer:1.0.6.025
           imagePullPolicy: Never
           resources:
             requests:
               cpu: "0.1"
-              memory: "1G"
+              memory: "2G"
             limits:
               cpu: "3"
-              memory: "7G"
+              memory: "8G"
           livenessProbe:
             exec:
               command:
@@ -594,7 +594,7 @@ spec:
                   key: REDIS_PORT
                   name: dataenableengine-conf
         - name: dee-base-parser
-          image: dee_base_parser:1.0.7.013
+          image: dee_base_parser:1.0.6.025
           imagePullPolicy: Never
           securityContext:
             runAsUser: 0
@@ -624,7 +624,7 @@ spec:
             timeoutSeconds: 10
           resources:
             requests:
-              memory: "0.5G"
+              memory: "1G"
               cpu: "0.1"
             limits:
               memory: "6G"
@@ -679,7 +679,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-anti-ransomware
-          image: dee_anti_ransomware:1.0.7.013
+          image: dee_anti_ransomware:1.0.6.025
           imagePullPolicy: Never
           securityContext:
             runAsUser: 15033
@@ -753,7 +753,7 @@ spec:
               value: {{ $environment }}
           resources:
             requests:
-              memory: "0.5G"
+              memory: "1G"
               cpu: "0.1"
             limits:
               memory: "3G"
@@ -797,7 +797,7 @@ spec:
             timeoutSeconds: 30
           resources:
             requests:
-              memory: "1G"
+              memory: "2G"
               cpu: "0.1"
             limits:
               memory: "8G"
@@ -839,7 +839,7 @@ spec:
           imagePullPolicy: Never
           resources:
             requests:
-              memory: "0.5G"
+              memory: "2G"
               cpu: "0.1"
             limits:
               memory: "2G"
@@ -909,7 +909,7 @@ spec:
           imagePullPolicy: Never
           resources:
             requests:
-              memory: "0.5G"
+              memory: "2G"
               cpu: "0.1"
             limits:
               memory: "2G"
@@ -995,7 +995,7 @@ spec:
             - name: ENVIRONMENT
               value: {{ $environment }}
         - name: dee-init-container
-          image: dee_initcontainer:1.0.7.013
+          image: dee_initcontainer:1.0.6.025
           command: ['sh', '-c', 'sh /opt/OceanStor/100P/DataEnableEngine/initcontainer/dee_init_container.sh']
           imagePullPolicy: Never
           volumeMounts:

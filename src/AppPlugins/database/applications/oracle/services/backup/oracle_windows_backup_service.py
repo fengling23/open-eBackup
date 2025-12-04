@@ -662,7 +662,11 @@ def check_backup_archive_log_lost(params, cmd_param, node_list):
         if int(first_change) > int(from_scn):
             logger.error(f"node {node} has log lost. first_change {first_change} > from_scn {from_scn}. Backup failed.")
             continue
-
+        next_change = next_change_list[-1]
+        logger.info(f"next_change = {next_change}, end_scn = {end_scn}")
+        if int(next_change) < int(end_scn):
+            logger.error(f"node {node} has log lost. next_change {next_change} > end_scn {end_scn}. Backup failed.")
+            continue
         if not check_int_list_is_consecutive(sequence_list):
             logger.error(f"sequence_list {sequence_list} not consecutive. Backup failed.")
             continue

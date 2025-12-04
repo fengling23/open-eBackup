@@ -11,7 +11,6 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  */
 import { Component, Input, OnInit } from '@angular/core';
-import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
   WhiteboxService,
   IMAGE_PATH_PREFIX
@@ -38,8 +37,7 @@ export class LogoTitleComponent implements OnInit {
   constructor(
     public i18n: I18NService,
     private whitebox: WhiteboxService,
-    private baseUtil: BaseUtilService,
-    private appUtilsService: AppUtilsService
+    private baseUtil: BaseUtilService
   ) {}
 
   ngOnInit() {}
@@ -58,7 +56,17 @@ export class LogoTitleComponent implements OnInit {
       return false;
     }
     // 其它形态默认浅模式
-    if (!this.appUtilsService.isOceanProtect) {
+    if (
+      includes(
+        [
+          DataMap.Deploy_Type.cloudbackup.value,
+          DataMap.Deploy_Type.cloudbackup2.value,
+          DataMap.Deploy_Type.hyperdetect.value,
+          DataMap.Deploy_Type.cyberengine.value
+        ],
+        this.i18n.get('deploy_type')
+      )
+    ) {
       return true;
     }
     // X系列、E系列随深浅模式切换
@@ -67,7 +75,14 @@ export class LogoTitleComponent implements OnInit {
 
   initLogoImage() {
     const isWhitebox = this.whitebox.isWhitebox;
-    const isOpenBackup = this.appUtilsService.isOpenVersion;
+    const isOpenBackup = includes(
+      [
+        DataMap.Deploy_Type.openX3000.value,
+        DataMap.Deploy_Type.openX6000.value,
+        DataMap.Deploy_Type.openDecouple.value
+      ],
+      this.i18n.get('deploy_type')
+    );
     return {
       'background-image': `url(${
         isWhitebox

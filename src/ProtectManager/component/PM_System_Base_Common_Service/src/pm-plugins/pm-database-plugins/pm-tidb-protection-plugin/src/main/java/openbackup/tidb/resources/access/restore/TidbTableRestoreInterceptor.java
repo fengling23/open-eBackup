@@ -12,8 +12,6 @@
 */
 package openbackup.tidb.resources.access.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -22,6 +20,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.tidb.resources.access.provider.TidbAgentProvider;
 import openbackup.tidb.resources.access.service.TidbService;
@@ -40,16 +39,14 @@ public class TidbTableRestoreInterceptor extends TidbDatabaseRestoreInterceptor 
      * 构造器
      *
      * @param tidbService tidbService
-     * @param copyEntityService copyRestApi
+     * @param copyRestApi copyRestApi
      * @param tidbAgentProvider tidbAgentProvider
      * @param resourceService resourceService
      * @param defaultSelector defaultSelector
      */
-    public TidbTableRestoreInterceptor(
-            TidbService tidbService, TidbAgentProvider tidbAgentProvider, CopyEntityService copyEntityService,
-            ResourceService resourceService, DefaultProtectAgentSelector defaultSelector
-    ) {
-        super(tidbService, tidbAgentProvider, copyEntityService, resourceService, defaultSelector);
+    public TidbTableRestoreInterceptor(TidbService tidbService, TidbAgentProvider tidbAgentProvider,
+        CopyRestApi copyRestApi, ResourceService resourceService, DefaultProtectAgentSelector defaultSelector) {
+        super(tidbService, tidbAgentProvider, copyRestApi, resourceService, defaultSelector);
     }
 
     /**

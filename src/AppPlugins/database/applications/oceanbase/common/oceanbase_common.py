@@ -17,7 +17,6 @@ import shutil
 import sqlite3
 import stat
 import time
-import uuid
 
 import psutil
 import pymysql
@@ -25,7 +24,6 @@ import pymysql
 from common.common import check_path_legal, execute_cmd, output_execution_result, check_command_injection, \
     ismount_with_timeout
 from common.const import SysData, ParamConstant, SubJobPriorityEnum
-from common.util.scanner_utils import scan_dir_size
 from oceanbase.common.const import RpcParamKey, CMDResult, GetIPConstant, SubJobStatusForSqlite
 from oceanbase.logger import log
 
@@ -205,10 +203,9 @@ def invoke_rpc_tool_interface(unique_id: str, interface_name: str, param_dict: d
 
 
 def get_dir_size(dir_path):
-    ret, size = scan_dir_size(str(uuid.uuid4()), dir_path)
-    log.info(f"Success get copy size: {size}")
-    if ret:
-        result = int(size)
+    return_code, out_info, err_info = execute_cmd(f"du -sh --block-size=1K {dir_path}")
+    if return_code == CMDResult.SUCCESS:
+        result = int(out_info.split('\t')[0])
     else:
         present_size = 0
         for root, _, files in os.walk(dir_path):

@@ -25,7 +25,6 @@ namespace {
     constexpr int MAX_RETRY_CNT = 20;
     constexpr int RETRY_INTERVAL_TIME = 5;
     const uint32_t INVALID_MEMORY = static_cast<uint32_t>(-1);
-    constexpr uint64_t MAX_BACKUP_QUEUE_SIZE = 10000;
 }
 
 ObjectCopyReader::ObjectCopyReader(const ReaderParams &copyReaderParams,
@@ -37,10 +36,6 @@ ObjectCopyReader::ObjectCopyReader(const ReaderParams &copyReaderParams,
     m_threadPoolKey = m_backupParams.commonParams.subJobId + "_copyReader";
     m_pktStats = make_shared<PacketStats>();
 
-    BackupQueueConfig config {};
-    config.maxSize = MAX_BACKUP_QUEUE_SIZE;
-    config.maxMemorySize = DEFAULT_BACKUP_QUEUE_MEMORY_SIZE;
-    m_partialReadQueue = make_shared<BackupQueue<FileHandle>>(config);
     m_params.reqID = m_backupParams.commonParams.reqID;
     m_params.blockSize = m_backupParams.commonParams.blockSize;
     m_params.saveMeta = m_srcAdvParams->saveMeta;
@@ -222,12 +217,11 @@ bool ObjectCopyReader::IsAbort() const
 
 void ObjectCopyReader::PrintControlInfo(std::string head)
 {
-    INFOLOG("%s: controlReaderComplete %d readQueueSize %llu partialReadQueue size: %llu timerSize %llu "
+    INFOLOG("%s: controlReaderComplete %d readQueueSize %llu timerSize %llu "
         "(noOfFilesRead %llu noOfDirRead %llu noOfFilesReadFailed %llu "
         "skipFileCnt %llu skipDirCnt %llu unaggregatedFiles %llu emptyFiles %llu m_unaggregatedFaildFiles %llu) "
         "(totalFiles %llu totalDir %llu unarchiveFiles %llu)", head.c_str(),
-        m_controlInfo->m_controlReaderPhaseComplete.load(), m_readQueue->GetSize(),
-        m_partialReadQueue->GetSize(), m_timer.GetCount(),
+        m_controlInfo->m_controlReaderPhaseComplete.load(), m_readQueue->GetSize(), m_timer.GetCount(),
         m_controlInfo->m_noOfFilesRead.load(), m_controlInfo->m_noOfDirRead.load(),
         m_controlInfo->m_noOfFilesReadFailed.load(), m_controlInfo->m_skipFileCnt.load(),
         m_controlInfo->m_skipDirCnt.load(), m_controlInfo->m_unaggregatedFiles.load(),
@@ -238,8 +232,7 @@ void ObjectCopyReader::PrintControlInfo(std::string head)
 
 bool ObjectCopyReader::IsComplete()
 {
-    if (m_controlInfo->m_controlReaderPhaseComplete && m_readQueue->Empty() &&
-        m_partialReadQueue->Empty() && (m_timer.GetCount() == 0) &&
+    if (m_controlInfo->m_controlReaderPhaseComplete && m_readQueue->Empty() && (m_timer.GetCount() == 0) &&
         ((m_controlInfo->m_noOfFilesRead + m_controlInfo->m_noOfDirRead + m_controlInfo->m_noOfFilesReadFailed +
         m_controlInfo->m_skipFileCnt + m_controlInfo->m_skipDirCnt +
         m_controlInfo->m_unaggregatedFiles + m_controlInfo->m_emptyFiles + m_controlInfo->m_unaggregatedFaildFiles) ==
@@ -344,11 +337,9 @@ void ObjectCopyReader::BlockReadQueuePop() const
     if ((m_blockBufferMap->m_blockBufferSize > m_srcAdvParams->maxMemory) ||
         (m_blockBufferMap->m_blockBufferCount > m_backupParams.commonParams.maxBufferCnt)) {
         m_readQueue->BlockPop();
-        m_partialReadQueue->BlockPop();
         m_blockBufferMap->Print();
     } else {
         m_readQueue->CancelBlockPop();
-        m_partialReadQueue->CancelBlockPop();
     }
 }
 
@@ -392,25 +383,17 @@ void ObjectCopyReader::ThreadFunc()
         }
         BlockReadQueuePop();
         int64_t delay = ProcessTimers();
+        if (delay > QUEUE_TIMEOUT_MILLISECOND) {
+            delay = QUEUE_TIMEOUT_MILLISECOND;
+        }
         FileHandle fileHandle;
-        if (GetFileHandleFromQueue(fileHandle, delay)) {
+        if (m_readQueue->WaitAndPop(fileHandle, delay)) {
             ProcessReadEntries(fileHandle);
         }
     }
     INFOLOG("ObjectCopyReader main thread end!");
     HandleComplete();
     return;
-}
-
-bool ObjectCopyReader::GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay)
-{
-    // 优先处理m_partialReadQueue中已经open了待读数据的fileHandle
-    if (!m_partialReadQueue->Empty()) {
-        return m_partialReadQueue->WaitAndPop(
-            fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
-    }
-    return m_readQueue->WaitAndPop(
-        fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
 }
 
 void ObjectCopyReader::DecomposeAndPush(
@@ -429,7 +412,7 @@ void ObjectCopyReader::DecomposeAndPush(
         fileHandle.m_block.m_seq = startSeqCnt + i + 1;
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
+        m_readQueue->Push(fileHandle);
     }
 
     if (remainSize != 0) {
@@ -438,7 +421,7 @@ void ObjectCopyReader::DecomposeAndPush(
         fileHandle.m_block.m_seq = startSeqCnt + fullBlockNum + 1;
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
+        m_readQueue->Push(fileHandle);
     }
 
     startSeqCnt = fileHandle.m_block.m_seq;
@@ -455,7 +438,7 @@ void ObjectCopyReader::PushToReader(FileHandle& fileHandle)
     if (state == FileDescState::READED) {
         DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
             fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
+        m_readQueue->Push(fileHandle);
         return;
     }
 
@@ -463,7 +446,7 @@ void ObjectCopyReader::PushToReader(FileHandle& fileHandle)
         if (fileHandle.m_file->m_size == 0) {
             DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
                 fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-            m_partialReadQueue->Push(fileHandle);
+            m_readQueue->Push(fileHandle);
             return;
         }
         uint64_t startSeqCnt = 0;

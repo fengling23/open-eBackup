@@ -48,7 +48,6 @@ class VirtualResourceTable(ResourceTable):
     alias_value = Column(String(64))
     # 虚拟机设置中引导选项中的固件信息，如"bios"
     firmware = Column(String(64))
-    mac_address = Column(Text)
     __filter_fields__ = [
         "%name%", "!discriminator",
         "!properties", "path%", "%authorized_user%", "%tags%"

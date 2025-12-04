@@ -290,13 +290,6 @@ export class DbTwoRestoreComponent implements OnInit {
           });
         }
 
-        // 过滤HADR原集群
-        if (this.clusterType === DataMap.dbTwoType.hadr.value) {
-          this.options = filter(this.options, item => {
-            return item.key !== this.resourceData?.environment_uuid;
-          });
-        }
-
         // 过滤掉节点数不一致的集群或主机
         const nodeSize = size(
           split(

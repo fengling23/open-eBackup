@@ -42,7 +42,6 @@ class VirtualResourceSchema(EnvironmentResourceSchema):
     alias_type: str = Field(None, description="类型别名")
     alias_value: str = Field(None, description="值别名")
     firmware: str = Field(None, description="虚拟机引导选项中的固件信息")
-    mac_address: str = Field(None, description="虚拟机的mac地址")
 
     # Only for a DataStore:
     capacity: int = Field(0, description="容量，仅用于数据存储")
@@ -115,7 +114,7 @@ class VMwareSchema(BaseModel):
     runtime: VirtualMachineRuntime = Field(None, description="虚拟机运行环境")
     vmx_datastore: DatastoreSchema = Field(description="虚拟机的数据存储信息")
     firmware: str = Field(None, description="虚拟机引导选项中的固件信息")
-    mac_address: str = Field(None, description="虚拟机的mac地址")
+    vm_parent_location: str = Field(None, description="mob中虚拟机的parent字段的的mo_id信息")
 
 
 class ClusterConfigSchema(BaseModel):

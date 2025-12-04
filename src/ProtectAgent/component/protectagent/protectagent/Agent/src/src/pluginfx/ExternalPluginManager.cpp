@@ -282,9 +282,7 @@ mp_int32 ExternalPluginManager::FinalizeClear(const Json::Value &requestParam, C
     JsonToStruct(requestParam["application"], productApp);
     Json::Value::Members extendInfoMember = requestParam["extendInfo"].getMemberNames();
     for (auto it = extendInfoMember.begin(); it != extendInfoMember.end(); ++it) {
-        if (requestParam["extendInfo"][*it].isString()) {
-            extendInfo[*it] = requestParam["extendInfo"][*it].asString();
-        }
+        extendInfo[*it] = requestParam["extendInfo"][*it].asString();
     }
     Json::Value &jValueRsp = responseMsg.GetJsonValueRef();
     ActionResult _return;
@@ -482,6 +480,10 @@ EXTER_ATTACK bool ExternalPluginManager::InitThriftServerPort()
 void ExternalPluginManager::InitMonitorThread()
 {
     INFOLOG("Initialize Monitor Thread.");
+    if (m_monitorTh != nullptr) {
+        INFOLOG("Monitor thread is not empty.");
+        return;
+    }
     m_monitorTh = std::make_shared<std::thread>([this]() { return MonitorPluginThread(); });
 }
 

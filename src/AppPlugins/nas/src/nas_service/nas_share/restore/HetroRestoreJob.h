@@ -1,14 +1,10 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+* Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+* Description: file hetro restore module.
+* Author: s70157
+* Create: 2021-11-11
+* Notes: hetro restore RPC core logic.
+* History: 2021/11/11 initial implementation
 */
 #ifndef NAS_SHARE_HETRO_RESTORE_H
 #define NAS_SHARE_HETRO_RESTORE_H

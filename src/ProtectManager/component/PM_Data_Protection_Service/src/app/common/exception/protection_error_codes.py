@@ -112,7 +112,3 @@ class ProtectionErrorCodes(BaseErrorCode):
         "code": "1677747463",
         "message": "there is no copy supports manual log backup."
     }
-    VM_PROTECT_AGENT_VM = {
-        "code": "1677932059",
-        "message": "protect vm agent fail."
-    }

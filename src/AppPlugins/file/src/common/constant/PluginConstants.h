@@ -46,7 +46,6 @@ namespace {
     // default value for hcpconf.ini
     const std::string EXCLUDE_FILESYSTEM_LIST_DEFAULT = "";
     const std::string WIN32_EXCLUDE_PATH_LIST_DEFAULT = "";
-    const std::string WIN_BACKUP_EXCLUSE_META_ERROR = "";
     const std::string LINUX_EXCLUDE_PATH_LIST_DEFAULT = "/dev,/proc,/run,/sys";
     const std::string AIX_EXCLUDE_PATH_LIST_DEFAULT = "/dev,/proc,/run,/sys";
     const std::string SOLARIS_EXCLUDE_PATH_LIST_DEFAULT = "/dev,/proc,/run,/sys";

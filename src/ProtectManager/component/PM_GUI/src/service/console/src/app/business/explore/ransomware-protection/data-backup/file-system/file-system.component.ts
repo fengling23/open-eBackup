@@ -65,7 +65,6 @@ import {
 } from 'lodash';
 import { map } from 'rxjs/operators';
 import { ManualDetecteComponent } from './manual-detecte/manual-detecte.component';
-import { LearnDetailComponent } from './learn-detail/learn-detail.component';
 
 @Component({
   selector: 'aui-ransomware-file-system',
@@ -610,26 +609,5 @@ export class FileSystemComponent implements OnInit, AfterViewInit {
 
   getPolicyDetail(item) {
     this.slaService.getAntiDetail({ uuid: item.sla_id }, []);
-  }
-
-  learnDetail(rowData) {
-    this.drawModalService.create({
-      ...MODAL_COMMON.generateDrawerOptions(),
-      lvHeader: this.i18n.get('common_view_details_label'),
-      lvModalKey: 'learn-detail-modal',
-      lvWidth: MODAL_COMMON.normalWidth,
-      lvContent: LearnDetailComponent,
-      lvComponentParams: {
-        rowData
-      },
-      lvFooter: [
-        {
-          label: this.i18n.get('common_close_label'),
-          onClick: modal => {
-            modal.close();
-          }
-        }
-      ]
-    });
   }
 }

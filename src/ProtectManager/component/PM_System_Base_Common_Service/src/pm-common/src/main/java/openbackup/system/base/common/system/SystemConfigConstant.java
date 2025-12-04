@@ -42,9 +42,4 @@ public class SystemConfigConstant {
      * 单节点运行任务数量限制
      */
     public static final String RUNNING_JOB_LIMIT_COUNT_ONE_NODE = "RUNNING_JOB_LIMIT_COUNT_ONE_NODE";
-
-    /**
-     * 单节点紧急通道数量限制
-     */
-    public static final String URGE_JOB_LIMIT_COUNT_ONE_NODE = "URGE_JOB_LIMIT_COUNT_ONE_NODE";
 }

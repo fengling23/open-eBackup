@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.protection.service.archive;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,6 +26,7 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.DataMoverCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
@@ -43,15 +43,15 @@ import java.util.Objects;
 public class ArchiveJobService {
     private static final Integer MILLISECONDS_TO_SECONDS = 1000;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final ArchiveTaskService archiveTaskService;
 
     private final ResourceSetApi resourceSetApi;
 
-    public ArchiveJobService(CopyEntityService copyEntityService, ArchiveTaskService archiveTaskService,
-                             ResourceSetApi resourceSetApi) {
-        this.copyEntityService = copyEntityService;
+    public ArchiveJobService(CopyRestApi copyRestApi, ArchiveTaskService archiveTaskService,
+        ResourceSetApi resourceSetApi) {
+        this.copyRestApi = copyRestApi;
         this.archiveTaskService = archiveTaskService;
         this.resourceSetApi = resourceSetApi;
     }
@@ -63,7 +63,7 @@ public class ArchiveJobService {
      * @return 创建归档job请求 {@code CreateJobRequest}
      */
     public CreateJobRequest buildJobRequest(ArchiveRequest archiveRequest) {
-        Copy copy = copyEntityService.queryCopyByID(archiveRequest.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(archiveRequest.getCopyId());
         if (copy == null) {
             throw new DataMoverCheckedException("no matched service found", CommonErrorCode.ERR_PARAM);
         }

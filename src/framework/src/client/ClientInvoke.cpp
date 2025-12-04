@@ -723,26 +723,30 @@ void SecurityService::CheckCertThumbPrint(ActionResult& returnValue, const std::
 
 void SecurityService::RunCommand(CmdResult& returnValue, const std::string& cmdParaStr)
 {
-    // 该接口用于执行shell命令，部分命令耗时较长容易触发thrift超时机制，故此处不宜添加重试
-    try {
-        PluginThriftClient client;
-        auto agentClient = client.GetAgentClient<SecurityServiceConcurrentClient>("SecurityService");
-        if (agentClient != nullptr) {
-            agentClient->RunCommand(returnValue, cmdParaStr);
-        } else {
-            returnValue.result = Module::FAILED;
+    int retryTimes = INVOKE_AGENT_INTERFACE_RETRY_TIMES;
+    while (retryTimes > 0) {
+        try {
+            PluginThriftClient client;
+            auto agentClient = client.GetAgentClient<SecurityServiceConcurrentClient>("SecurityService");
+            if (agentClient != nullptr) {
+                agentClient->RunCommand(returnValue, cmdParaStr);
+            } else {
+                returnValue.result = Module::FAILED;
+            }
+            return;
+        } catch (apache::thrift::transport::TTransportException& ex) {
+            HCP_Log(ERR, MODULE) << "TTransportException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
+        } catch (apache::thrift::protocol::TProtocolException& ex) {
+            HCP_Log(ERR, MODULE) << "TProtocolException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
+        } catch (apache::thrift::TApplicationException& ex) {
+            HCP_Log(ERR, MODULE) << "TApplicationException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
+        } catch (const std::exception& ex) {
+            HCP_Log(ERR, MODULE) << "Standard C++ Exception. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
+        } catch (...) {
+            HCP_Log(ERR, MODULE) << "Unknown exception." << HCPENDLOG;
         }
-        return;
-    } catch (apache::thrift::transport::TTransportException& ex) {
-        HCP_Log(ERR, MODULE) << "TTransportException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
-    } catch (apache::thrift::protocol::TProtocolException& ex) {
-        HCP_Log(ERR, MODULE) << "TProtocolException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
-    } catch (apache::thrift::TApplicationException& ex) {
-        HCP_Log(ERR, MODULE) << "TApplicationException. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
-    } catch (const std::exception& ex) {
-        HCP_Log(ERR, MODULE) << "Standard C++ Exception. " << WIPE_SENSITIVE(ex.what()) << HCPENDLOG;
-    } catch (...) {
-        HCP_Log(ERR, MODULE) << "Unknown exception." << HCPENDLOG;
+        Module::SleepFor(std::chrono::seconds(INVOKE_AGENT_INTERFACE_RETRY_INTERVAL));
+        retryTimes--;
     }
     returnValue.result = Module::FAILED;
     return;

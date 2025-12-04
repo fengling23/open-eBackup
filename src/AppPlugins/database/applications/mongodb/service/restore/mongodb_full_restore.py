@@ -20,7 +20,7 @@ import time
 import yaml
 
 from common import common
-from common.common import check_port_is_used, check_command_injection
+from common.common import check_port_is_used
 from common.common_models import SubJobModel
 from common.const import EnumPathType, SubJobPolicyEnum, SubJobTypeEnum, AuthType
 from common.file_common import check_file_or_dir, change_path_permission, exec_lchown
@@ -642,26 +642,21 @@ class FullRestore:
             parsed_json = self.check_and_update_parsed_field(args, parsed_json=parsed, mongo_type=mongo_type)
             # 通过parsed数据新建yaml格式的conf文件
             conf_file_path = self.create_yaml_conf_by_parsed_data(local_host, parsed_json)
-            result = self.chown_conf_path_permissions(node, conf_file_path, mongo_type)
+            if mongo_type == MongoTool.MONGOS.value:
+                return conf_file_path
+            result = self.chown_conf_path_permissions(node, conf_file_path)
             if not result:
-                LOGGER.error(f"Modify config file owner or permission failed.")
                 return ""
             return conf_file_path
         node_uri = node.get(ParamField.HOSTURL, "")
-        LOGGER.error(f"Parsed param is invalid, args: {args}, node uri: {node_uri}, job id: {self.param.job_id}.")
+        LOGGER.error(f"Parsed param is not invalid, args: {args}, node uri: {node_uri}, job id: {self.param.job_id}.")
         return ""
 
-    def chown_conf_path_permissions(self, node, conf_file_path, mongo_type):
-        if mongo_type == MongoTool.MONGOS.value:
-            user = get_mkdir_user(self.param.get_data_log_path(node))
-        else:
-            user = get_mkdir_user(self.param.get_db_path(node))
+    def chown_conf_path_permissions(self, node, conf_file_path):
+        user = get_mkdir_user(self.param.get_db_path(node))
         _, instance_user = self.param.get_start_instance_user()
         user = instance_user if instance_user else user
-        if check_command_injection(user):
-            LOGGER.error(f"Invalid parameter.")
-            return False
-        return self.cmd.chown_conf_path_permissions(conf_file_path, user, mode=0o644)
+        return self.cmd.chown_conf_path_permissions(conf_file_path, user)
 
     def traverse_parsed_data(self, dic, path=None):
         """

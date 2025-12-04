@@ -1008,7 +1008,7 @@ mp_int32 VMwareNativeBackup::CleanupResources(
 }
 
 mp_int32 VMwareNativeBackup::GetStorageLayerNasMountParams(const Json::Value &jsonMsgBody,
-    mp_string &storeIp, mp_string &sharePath, mp_string &nasStorageType, mp_string &nasFileSystemName)
+    mp_string &storeIp, mp_string &sharePath, mp_string &nasStorageType, mp_string &diskId)
 {
     DBGLOG("Enter GetStorageLayerNasMountParams...");
     if (!jsonMsgBody.isObject()) {
@@ -1016,9 +1016,9 @@ mp_int32 VMwareNativeBackup::GetStorageLayerNasMountParams(const Json::Value &js
         return MP_FAILED;
     }
     if (!jsonMsgBody.isMember(PARAM_KEY_STOR_IP) ||
-        !jsonMsgBody.isMember(VMWAREDEF::KEY_REMOTE_PATH)) {
+        !jsonMsgBody.isMember(VMWAREDEF::KEY_NAS_FILESYSTEM_NAME)) {
         ERRLOG("The request message err. key: '%s', key: '%s'.",
-            PARAM_KEY_STOR_IP.c_str(), VMWAREDEF::KEY_REMOTE_PATH.c_str());
+            PARAM_KEY_STOR_IP.c_str(), VMWAREDEF::KEY_NAS_FILESYSTEM_NAME.c_str());
         return MP_FAILED;
     }
     mp_int32 iRet = CJsonUtils::GetJsonString(jsonMsgBody, PARAM_KEY_STOR_IP, storeIp);
@@ -1027,16 +1027,16 @@ mp_int32 VMwareNativeBackup::GetStorageLayerNasMountParams(const Json::Value &js
             PARAM_KEY_STOR_IP.c_str(), iRet);
         return iRet;
     }
-    iRet = CJsonUtils::GetJsonString(jsonMsgBody, VMWAREDEF::KEY_REMOTE_PATH, sharePath);
+    iRet = CJsonUtils::GetJsonString(jsonMsgBody, VMWAREDEF::KEY_NAS_FILESYSTEM_NAME, sharePath);
     if (iRet != MP_SUCCESS) {
-        ERRLOG("Unabel to get StorageLayerNasMount remote path '%s' from request message body, iRet=%d.",
-            VMWAREDEF::KEY_REMOTE_PATH.c_str(), iRet);
+        ERRLOG("Unabel to get StorageLayerNasMount filesystem name '%s' from request message body, iRet=%d.",
+            VMWAREDEF::KEY_NAS_FILESYSTEM_NAME.c_str(), iRet);
         return iRet;
     }
-    iRet = CJsonUtils::GetJsonString(jsonMsgBody, VMWAREDEF::KEY_NAS_FILESYSTEM_NAME, nasFileSystemName);
+    iRet = CJsonUtils::GetJsonString(jsonMsgBody, PARAM_KEY_VOLUME_DISKID, diskId);
     if (iRet != MP_SUCCESS) {
         ERRLOG("Unabel to get StorageLayerNasMount '%s' from request message body, iRet=%d.",
-            VMWAREDEF::KEY_NAS_FILESYSTEM_NAME.c_str(), iRet);
+            PARAM_KEY_VOLUME_DISKID.c_str(), iRet);
         return iRet;
     }
     if (jsonMsgBody.isMember(PARAM_KEY_STORAGE_TYPE)) {
@@ -1067,15 +1067,14 @@ mp_int32 VMwareNativeBackup::StorageLayerNasMount(const mp_string &msgBody, mp_s
     std::string storeIp;
     std::string sharePath;
     std::string nasStorageType;
-    std::string nasFileSystemName;
-    if (MP_SUCCESS != GetStorageLayerNasMountParams(jsonMsgBody, storeIp, sharePath,
-        nasStorageType, nasFileSystemName)) {
+    std::string diskId;
+    if (MP_SUCCESS != GetStorageLayerNasMountParams(jsonMsgBody, storeIp, sharePath, nasStorageType, diskId)) {
         ERRLOG("GetStorageLayerNasMountParams failed, task id '%s'.", taskId.c_str());
         return MP_FAILED;
     }
     mp_string mntPth = "";
     mp_string mntPathSpecify;
-    mntPth += DEFAULT_NAS_MNT_POINT_PREFIX + taskId + "/" + nasFileSystemName;
+    mntPth += DEFAULT_NAS_MNT_POINT_PREFIX + diskId;
     if (nasStorageType == "dorado") {
         mntPth += DORADO_NAS_SNAP_PATH;
     } else if (nasStorageType == "netapp") {
@@ -1085,14 +1084,11 @@ mp_int32 VMwareNativeBackup::StorageLayerNasMount(const mp_string &msgBody, mp_s
         return MP_FAILED;
     }
     std::ostringstream cmdParam;
-    std::string mntPntParm = taskId + "/" + nasFileSystemName;
-    INFOLOG("Set mntPntParm path %s. ", mntPntParm.c_str());
     cmdParam << "serviceType=vmware\n"
         << PARAM_KEY_STOR_IP << "=" << storeIp << "\n"
         << VMWAREDEF::KEY_PARENTTASK_ID << "=" << taskId << "\n"
-        << VMWAREDEF::KEY_BACKUP_ID << "=" << mntPntParm << "\n"
-        << VMWAREDEF::KEY_NAS_FILESYSTEM_NAME << "=" << sharePath << "\n"
-        << VMWAREDEF::KEY_LINKENCRYPTION << "=" << 0 << "\n";
+        << VMWAREDEF::KEY_BACKUP_ID << "=" << diskId << "\n"
+        << VMWAREDEF::KEY_NAS_FILESYSTEM_NAME << "=" << sharePath << "\n";
     iRet = StorageLayerNas::NasMount(cmdParam);
     if (iRet != MP_SUCCESS) {
         ERRLOG("NasMount task[%s] failed. ", taskId.c_str());
@@ -1118,12 +1114,14 @@ mp_int32 VMwareNativeBackup::StorageLayerNasUnMount(const mp_string &msgBody, mp
         ERRLOG("The request message is illigal, task id '%s'.", taskId.c_str());
         return MP_FAILED;
     }
-    if (!jsonMsgBody.isMember(PARAM_KEY_STOR_IP) || !jsonMsgBody.isMember(VMWAREDEF::KEY_NAS_FILESYSTEM_NAME)) {
+    if (!jsonMsgBody.isMember(PARAM_KEY_STOR_IP) || !jsonMsgBody.isMember(PARAM_KEY_VOLUME_DISKID) ||
+        !jsonMsgBody.isMember(VMWAREDEF::KEY_NAS_FILESYSTEM_NAME)) {
         ERRLOG("The request message err. task id '%s'.", taskId.c_str());
         return MP_FAILED;
     }
     std::string storeIp;
     std::string sharePath;
+    std::string diskID;
     if (CJsonUtils::GetJsonString(jsonMsgBody, PARAM_KEY_STOR_IP, storeIp) != MP_SUCCESS) {
         ERRLOG("Unabel to get StorageLayerNasUnMount stor ip '%s' from request message body.",
             PARAM_KEY_STOR_IP.c_str());
@@ -1134,14 +1132,15 @@ mp_int32 VMwareNativeBackup::StorageLayerNasUnMount(const mp_string &msgBody, mp
             VMWAREDEF::KEY_NAS_FILESYSTEM_NAME.c_str());
         return MP_FAILED;
     }
-
-    mp_string mntPath = taskId + "/" + sharePath;
-    INFOLOG("The mntPath is '%s'.", mntPath.c_str());
-
+    if (CJsonUtils::GetJsonString(jsonMsgBody, PARAM_KEY_VOLUME_DISKID, diskID) != MP_SUCCESS) {
+        ERRLOG("Unabel to get StorageLayerNasUnMount stor ip '%s' from request message body.",
+            VMWAREDEF::KEY_NAS_FILESYSTEM_NAME.c_str());
+        return MP_FAILED;
+    }
     std::ostringstream cmdParam;
     cmdParam << "serviceType=vmware\n"
         << PARAM_KEY_STOR_IP << "=" << storeIp << "\n"
-        << VMWAREDEF::KEY_BACKUP_ID << "=" << mntPath << "\n"
+        << VMWAREDEF::KEY_BACKUP_ID << "=" << diskID << "\n"
         << VMWAREDEF::KEY_NAS_FILESYSTEM_NAME << "=" << sharePath << "\n";
     if (StorageLayerNas::NasUnMount(cmdParam) != MP_SUCCESS) {
         ERRLOG("NasUnMount task[%s] failed. ", taskId.c_str());

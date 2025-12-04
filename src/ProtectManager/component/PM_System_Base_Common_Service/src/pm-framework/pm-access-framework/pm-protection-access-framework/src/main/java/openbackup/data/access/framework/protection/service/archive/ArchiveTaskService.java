@@ -13,7 +13,6 @@
 package openbackup.data.access.framework.protection.service.archive;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.constants.JobExtendInfoKeys;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
@@ -110,9 +109,6 @@ public class ArchiveTaskService {
 
     @Autowired
     private LabelService labelService;
-
-    @Autowired
-    private CopyEntityService copyEntityService;
 
     /**
      * 归档任务服务构造函数
@@ -385,7 +381,7 @@ public class ArchiveTaskService {
      * @return 副本信息{@code Copy}
      */
     Copy getArchiveCopy(String copyId) {
-        return copyEntityService.queryCopyByID(copyId, true);
+        return internalApiHub.getCopyRestApi().queryCopyByID(copyId, true);
     }
 
     /**

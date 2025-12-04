@@ -331,9 +331,6 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
             }
 
             commonAgentService.supplyAgentCommonInfo(task.getAgents());
-            // 适配n-1 过滤agent，保证下发agent都是同一版本
-            List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
-            task.setAgents(endpointList);
             URI uri = domainService.getUrlByAgents(AgentApiUtil.getAgentIds(task.getAgents()));
             log.info("live mount uri:{}, task id:{}", JSONObject.stringify(uri), task.getRequestId());
 
@@ -455,9 +452,6 @@ public class UnifiedLiveMountProvider extends AbstractLiveMountProvider {
 
             commonAgentService.supplyAgentCommonInfo(task.getAgents());
             log.info("cancelLiveMount task:{}", JSON.toJSONString(task));
-            // 适配n-1 过滤agent，保证下发agent都是同一版本
-            List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(task.getAgents());
-            task.setAgents(endpointList);
             dmeUnifiedService.cancelLiveMount(task);
             jobService.updateJob(task.getRequestId(), JobUpdateUtil.getDeliverReq());
         } finally {

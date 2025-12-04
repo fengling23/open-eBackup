@@ -42,6 +42,5 @@ public class UpgradeConstants {
      * SFTP 部署形态集合
      */
     public static final List<String> SFTP_DEPLOY_TYPE_LIST = ImmutableList.of(DeployTypeEnum.X9000.getValue(),
-        DeployTypeEnum.X6000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue(),
-        DeployTypeEnum.OPEN_SOURCE_K8.getValue());
+        DeployTypeEnum.X6000.getValue(), DeployTypeEnum.X8000.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue());
 }

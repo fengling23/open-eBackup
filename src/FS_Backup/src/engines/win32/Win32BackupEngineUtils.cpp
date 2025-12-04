@@ -86,6 +86,7 @@ std::string Win32BackupEngineUtils::PathConcat(
     }
     std::replace(concatedWin32Path.begin(), concatedWin32Path.end(), BACKSLASH[0], SLASH[0]);
     std::string returnString = Win32PathUtil::PosixToWin32(concatedWin32Path);
+    DBGLOG("after PathConcat:%s", returnString.c_str());
     return returnString;
 }
 
@@ -277,6 +278,10 @@ std::string Win32BackupEngineUtils::RemoveExtraBackSlash(const std::string& path
  */
 std::optional<std::wstring> Win32BackupEngineUtils::GetStreamNameW(const std::wstring& wStreamName)
 {
+    // Hint:: remove later
+    std::string streamName = FileSystemUtil::Utf16ToUtf8(wStreamName);
+    DBGLOG("stream name = %s", streamName.c_str());
+
     if (wStreamName.size() <= WMAIN_STREAM_NAME.length()) {
         /* it's invalid stream name or it's a main stream name */
         return std::nullopt;

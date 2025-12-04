@@ -20,7 +20,6 @@ from common.cleaner import clear
 from common.common import exter_attack
 from common.common_models import SubJobModel, LogDetail, SubJobDetails
 from common.const import SysData, SubJobStatusEnum
-from exchange import log
 from exchange.backup.exchange_mailbox_exec_backup import ExchangeMailBoxService
 from exchange.commons.command import Commands
 from exchange.commons.common import read_temp_file, check_del_dir_or_file, output_action_result, \
@@ -28,12 +27,14 @@ from exchange.commons.common import read_temp_file, check_del_dir_or_file, outpu
     keep_powershell_escape_character, get_windows_server_version
 from exchange.commons.const import ExchangeCode, ParamConstant, BodyErr, ExchangeWindowsPath, ExchangeReportDBLabel
 from exchange.commons.exchange_exception import ExchangeInternalException
+from exchange.commons.logger_wins import Logger
 from exchange.commons.powershell import execute_with_output_bool, execute
 from exchange.restore.exchange_restore_base import ExchangeRestoreBase
 from oceanbase.common.const import LogLevel
 
 DAG_NODE = "DAG"
 SINGLE_NODE = "Single"
+LOGGER = Logger().get_logger()
 
 
 class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
@@ -41,7 +42,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
     m_check_output = {'code': ExchangeCode.FAILED.value, 'bodyErr': 0, 'message': ''}
 
     def __init__(self, pid, job_id, sub_job_id):
-        log.info("init start!")
+        LOGGER.info("init start!")
         self._exchange_object = None
         self._database_type = ""
         self.pid = pid
@@ -78,7 +79,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         恢复校验
         :return: True 运行成功, False 运行失败
         """
-        log.info("allow_restore_in_local_node start!")
+        LOGGER.info("allow_restore_in_local_node start!")
         # 获取要恢复的邮箱
         self.mailbox_address = \
             self._json_param.get("job").get("copies")[-1].get("protectObject").get("extendInfo").get(
@@ -86,10 +87,10 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         self.anonymization_mailbox = mailbox_anonymization(self.mailbox_address)
         ret = self.check_exchange_mailbox_exist(self.mailbox_address)
         if not ret:
-            log.error(f"mailbox: {self.anonymization_mailbox} restore check exists FAILED!")
+            LOGGER.error(f"mailbox: {self.anonymization_mailbox} restore check exists FAILED!")
             output_action_result(self.pid, ExchangeCode.FAILED.value, BodyErr.ERR_PLUGIN_CANNOT_BACKUP.value, "")
             return False
-        log.info(f"mailbox: {self.anonymization_mailbox} restore allow_backup_in_local_node SUCCESS!")
+        LOGGER.info(f"mailbox: {self.anonymization_mailbox} restore allow_backup_in_local_node SUCCESS!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         return True
 
@@ -100,21 +101,21 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         恢复前置任务
         :return: True 执行成功，False 执行失败
         """
-        log.info("mailbox restore_prerequisite start!")
+        LOGGER.info("mailbox restore_prerequisite start!")
         self.m_progress = 50
         self.m_progress_status = SubJobStatusEnum.RUNNING.value
         # 获取要恢复的邮箱 Guid
         self.guid = self._json_param.get("job").get("copies")[-1].get("protectObject").get("id")
         self.get_data_hub_and_meta_hub_path()
         if not os.path.exists(self.data_hub):
-            log.error(f"can not restore due to data path: {self.data_hub} not exists!")
+            LOGGER.error(f"can not restore due to data path: {self.data_hub} not exists!")
             log_detail = LogDetail(logInfo=ExchangeReportDBLabel.COPY_VERIFICATION_FAILED,
                                    logLevel=LogLevel.ERROR.value,
                                    logDetail=BodyErr.COPY_META_DATA_NOT_EXIST.value)
             self.write_progress_to_file(SubJobStatusEnum.FAILED.value, 100, log_detail, "common")
             return False
         if not os.path.exists(self.meta_hub):
-            log.error(f"can not restore due to meta path: {self.meta_hub} not exists!")
+            LOGGER.error(f"can not restore due to meta path: {self.meta_hub} not exists!")
             log_detail = LogDetail(logInfo=ExchangeReportDBLabel.COPY_VERIFICATION_FAILED,
                                    logLevel=LogLevel.ERROR.value,
                                    logDetail=BodyErr.COPY_META_DATA_NOT_EXIST.value)
@@ -122,15 +123,15 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
             return False
 
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
-        log.info("FINISH output_action_result!!!")
+        LOGGER.info("FINISH output_action_result!!!")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        log.info("restore_prerequisite SUCCESS!")
+        LOGGER.info("restore_prerequisite SUCCESS!")
         return True
 
     def get_data_hub_and_meta_hub_path(self):
         self.meta_hub = os.path.join(self.get_unc_path(), "meta")
         self.data_hub = os.path.join(self.get_unc_path(), "data")
-        log.info("get_data_hub_and_meta_hub_path finished!")
+        LOGGER.info("get_data_hub_and_meta_hub_path finished!")
 
     def get_unc_path(self):
         return ExchangeWindowsPath.UNC + \
@@ -142,7 +143,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         生成子任务
         :return: True 运行成功, False 运行失败
         """
-        log.info("mailbox restore_gen_sub_job start!")
+        LOGGER.info("mailbox restore_gen_sub_job start!")
         node_name = self._json_param.get("job").get("copies")[-1].get("protectObject").get("extendInfo").get(
             "PSComputerName")
         response = []
@@ -153,10 +154,10 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
                 SubJobModel(jobId=self._job_id, subJobId=self._sub_job_id, jobType=2, jobName="ExchangeMailboxRestore",
                             execNodeId=node_id, ignoreFailed=True).dict(by_alias=True))
         else:
-            log.error(f"unknown node_type: {node_type}")
+            LOGGER.error(f"unknown node_type: {node_type}")
             return False
         output_result_file(self.pid, response)
-        log.info("mailbox restore_gen_sub_job SUCCESS!")
+        LOGGER.info("mailbox restore_gen_sub_job SUCCESS!")
         return True
 
     @exter_attack
@@ -165,9 +166,9 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         进度上报
         :return: True 运行成功, False 运行失败
         """
-        log.info("mailbox backup progress_com Start!!!")
+        LOGGER.info("mailbox backup progress_com Start!!!")
         self.report_progress_comm()
-        log.info("mailbox backup progress_com Finished!!!")
+        LOGGER.info("mailbox backup progress_com Finished!!!")
         return True
 
     @exter_attack
@@ -184,7 +185,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=5,
                                logDetail=log_details, taskStatus=SubJobStatusEnum.RUNNING.value).dict(by_alias=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
-        log.info("mailbox Restore Start!")
+        LOGGER.info("mailbox Restore Start!")
         try:
             # 获取要恢复的邮箱 Guid
             self.guid = self._json_param.get("job").get("copies")[-1].get("protectObject").get("id")
@@ -202,7 +203,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
             final_meta_path = final_meta_path.replace("/", "\\")
             self.anonymization_mailbox = mailbox_anonymization(self.mailbox_address)
             self.windows_version = get_windows_server_version()
-            log.info(
+            LOGGER.info(
                 f"restore guid: {self.guid}, mailbox: {self.anonymization_mailbox}, input_data_hub: {final_data_path}, "
                 f"input_meta_hub: {final_meta_path}, win_ver: {self.windows_version}")
             restore_strategy = self._json_param.get("job", {}).get("extendInfo", {}).get("fileReplaceStrategy", "0")
@@ -217,7 +218,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         return True
 
     def report_restore_result(self, return_code_set):
-        log.info(f"mailbox: {self.anonymization_mailbox} restore return_code_set {return_code_set}!")
+        LOGGER.info(f"mailbox: {self.anonymization_mailbox} restore return_code_set {return_code_set}!")
         if not return_code_set:
             task_status = SubJobStatusEnum.COMPLETED.value
             log_details = [
@@ -232,7 +233,7 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
                                logDetail=log_details, taskStatus=task_status).dict(
             by_alias=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
-        log.info(f"mailbox: {self.anonymization_mailbox} restore SUCCESS!")
+        LOGGER.info(f"mailbox: {self.anonymization_mailbox} restore SUCCESS!")
 
     def exec_restore(self, final_data_path, final_meta_path, restore_strategy, restore_sub_objects) -> set[int]:
         mail_service = ExchangeMailBoxService(mailbox_name=self.mailbox_address,
@@ -268,9 +269,9 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         output = SubJobDetails(taskId=self._job_id, subTaskId=self._sub_job_id, progress=100,
                                logDetail=[log_detail], taskStatus=SubJobStatusEnum.FAILED.value, dataSize=0).dict(
             by_alias=True)
-        log.error(error, exc_info=True)
+        LOGGER.error(error, exc_info=True)
         report_job_details_by_rpc(self._job_id, self.pid, self._sub_job_id, output)
-        log.info(f"mailbox: {self.anonymization_mailbox} restore Failed!")
+        LOGGER.info(f"mailbox: {self.anonymization_mailbox} restore Failed!")
 
     @exter_attack
     def restore_post_job(self):
@@ -278,10 +279,10 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         后置任务
         :return: True 运行成功, False 运行失败
         """
-        log.info("restore_post_job Start!")
+        LOGGER.info("restore_post_job Start!")
         output_action_result(self.pid, ExchangeCode.SUCCESS.value, 0, "")
         self.write_progress_to_file(SubJobStatusEnum.COMPLETED.value, 100, "", "common")
-        log.info("restore_post_job SUCCESS!")
+        LOGGER.info("restore_post_job SUCCESS!")
         return True
 
     def check_exchange_mailbox_exist(self, mailbox_name):
@@ -289,14 +290,14 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         检测邮箱是否存在
         :return: True 运行成功, False 运行失败
         """
-        log.info("check_exchange_mailbox_exist start!")
+        LOGGER.info("check_exchange_mailbox_exist start!")
         mailbox_name = keep_powershell_escape_character(mailbox_name)
         result = execute_with_output_bool(self.m_username, self.m_password,
                                           Commands.IS_MAILBOX_EXIST.format(mailbox_name=mailbox_name))
         if result.get("Output") == "True":
             return True
         else:
-            log.error("check_exchange_mailbox_exist ReturnCode: %s, ErrorMessage: %s", result.get("ReturnCode", ""),
+            LOGGER.error("check_exchange_mailbox_exist ReturnCode: %s, ErrorMessage: %s", result.get("ReturnCode", ""),
                          result.get("Output", ""))
             return False
 
@@ -306,15 +307,15 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         return True
 
     def check_node_type(self, node_name):
-        log.info("check_node_type start!")
+        LOGGER.info("check_node_type start!")
         result = execute(self.m_username, self.m_password,
                          Commands.GET_ALL_EXCHANGE_SERVER.format())
         return_code = result.get("ReturnCode", "")
         if return_code != "0":
-            log.error(f"get_all_exchange_server ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
+            LOGGER.error(f"get_all_exchange_server ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
             return ""
         if not result.get("Output", []):
-            log.error(f"get_all_exchange_server ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
+            LOGGER.error(f"get_all_exchange_server ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
             return ""
 
         result_obj = json.loads(result.get("Output"))
@@ -322,14 +323,14 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
             result_obj = [result_obj]
         total_servers = [_.get("Name", "").upper() for _ in result_obj]
         if node_name.upper() not in total_servers:
-            log.error(f"get_all_exchange_server node_name {node_name} not in server_names: {total_servers}")
+            LOGGER.error(f"get_all_exchange_server node_name {node_name} not in server_names: {total_servers}")
             return ""
 
         result = execute(self.m_username, self.m_password,
                          Commands.GET_DATABASE_AVAILABLE_GROUP.format())
         return_code = result.get("ReturnCode", "")
         if return_code != "0":
-            log.error(
+            LOGGER.error(
                 f"get_database_available_group ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
             return ""
         if not result.get("Output", []):
@@ -348,12 +349,12 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         获取节点id
         :return: 节点id
         """
-        log.info("get_server_id start!")
+        LOGGER.info("get_server_id start!")
         result = execute(self.m_username, self.m_password,
                          Commands.GET_SPECIFIED_EXCHANGE_SERVER.format(server_name=server_name))
         return_code = result.get("ReturnCode", "")
         if return_code != "0":
-            log.error(f"get_server_id ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
+            LOGGER.error(f"get_server_id ReturnCode: {return_code}, ErrorMessage: {result.get('Output', '')}")
             return ""
         result_obj = json.loads(result.get("Output"))
         return result_obj.get("Guid", "")
@@ -364,14 +365,14 @@ class ExchangeMailboxRestoreComm(ExchangeRestoreBase):
         进度上报
         :return: True 运行成功, False 运行失败
         """
-        log.info("mailbox restore progress_com Start!!!")
+        LOGGER.info("mailbox restore progress_com Start!!!")
         self.report_progress_comm()
-        log.info("mailbox restore progress_com Finished!!!")
+        LOGGER.info("mailbox restore progress_com Finished!!!")
         return True
 
 
 def do_work(args_list):
-    log.info("exchange mailbox restore do_work start!")
+    LOGGER.info("exchange mailbox restore do_work start!")
     cmd = args_list[0]
     pid = args_list[1]
     job_id = ""
@@ -383,11 +384,11 @@ def do_work(args_list):
     restore_comm_inst = ExchangeMailboxRestoreComm(pid, job_id, sub_job_id)
     flags, restore_comm_inst.m_username = get_key_value(f'job_targetEnv_auth_authKey_{pid}')
     if not flags:
-        log.error("get username FAILED")
+        LOGGER.error("get username FAILED")
         return False
     flags, restore_comm_inst.m_password = get_key_value(f'job_targetEnv_auth_authPwd_{pid}')
     if not flags:
-        log.error("get user password FAILED")
+        LOGGER.error("get user password FAILED")
         return False
 
     cmd_dict = {
@@ -405,7 +406,7 @@ def do_work(args_list):
     try:
         ret = func_array[0]()
     except Exception as err:
-        log.error(f"Exec cmd failed as err: {str(err)} pid: {pid} jobId: {job_id}, cmd:{cmd}")
+        LOGGER.error(f"Exec cmd failed as err: {str(err)} pid: {pid} jobId: {job_id}, cmd:{cmd}")
         return False
     finally:
         clear(SysData.SYS_STDIN)
@@ -413,13 +414,13 @@ def do_work(args_list):
 
 
 if __name__ == "__main__":
-    log.info("Running exchange mailbox restore main....")
+    LOGGER.info("Running exchange mailbox restore main....")
     for line in sys.stdin:
         SysData.SYS_STDIN = line
         break
     args = sys.argv[1:]
     if len(args) < 2:
-        log.error("Not enough parameters, param cnt: %s.", len(args))
+        LOGGER.error("Not enough parameters, param cnt: %s.", len(args))
         sys.exit(1)
     if not do_work(args):
         sys.exit(0)

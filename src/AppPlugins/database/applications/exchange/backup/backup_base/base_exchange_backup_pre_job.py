@@ -17,14 +17,16 @@ import time
 
 from common.const import ReportDBLabel, DBLogLevel
 from common.parse_parafile import ParamFileUtil
-from exchange import log
 from exchange.commons.common import get_databases, get_key_value, convert_byte_to_mb, get_percentage_data
 from exchange.commons.const import ExchangeJobInfo, BodyErr
 from exchange.commons.exchange_exception import ExchangeErrCodeException, ExchangeInternalException
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info, \
     progress_notify_with_job_info
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
 from common.common_models import LogDetail
+
+log = Logger().get_logger()
 
 
 # Exchange备份前置任务基类

@@ -218,7 +218,7 @@ void HandlePartlySuccess(NfsWriteCbData *cbData, FileHandle &fileHandle, int sta
     // 回退block写完计数
     fileHandle.m_file->m_blockStats.m_writeRespCnt--;
     // 写入队列
-    commonData->timer->Insert(fileHandle, 0);
+    commonData->timer->Insert(fileHandle, fileHandle.m_retryCnt * DEFAULT_REQUEST_RETRY_TIMER);
     return;
 }
 void WriteFailureHandling(NfsCommonData *commonData, int status, FileHandle &fileHandle)

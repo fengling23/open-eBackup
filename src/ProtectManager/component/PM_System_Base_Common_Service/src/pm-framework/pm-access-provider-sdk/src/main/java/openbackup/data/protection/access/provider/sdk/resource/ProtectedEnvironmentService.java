@@ -14,8 +14,6 @@ package openbackup.data.protection.access.provider.sdk.resource;
 
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -107,12 +105,4 @@ public interface ProtectedEnvironmentService {
      * @param environment 待注册环境
      */
     void updateInternalAgentAfterSystemDataRecovery(ProtectedEnvironment environment);
-
-    /**
-     * 获取环境连接状态
-     *
-     * @param ids 环境ID
-     * @return 环境解决状态
-     */
-    Map<String, String> getEnvsLinkStatus(List<String> ids);
 }

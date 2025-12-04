@@ -12,8 +12,6 @@
 */
 package openbackup.db2.protection.access.provider.copy;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.copy.verify.service.CopyVerifyHelper;
 import openbackup.data.access.framework.core.copy.CopyManagerService;
@@ -24,6 +22,7 @@ import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.service.InstanceResourceService;
 import openbackup.db2.protection.access.enums.Db2ClusterTypeEnum;
 import openbackup.db2.protection.access.service.Db2Service;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -47,20 +46,20 @@ public class Db2CopyVerifyInterceptorProvider implements CopyVerifyInterceptor {
 
     private final CopyManagerService copyManagerService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     public Db2CopyVerifyInterceptorProvider(InstanceResourceService instanceResourceService, Db2Service db2Service,
-            CopyManagerService copyManagerService, CopyEntityService copyEntityService) {
+            CopyManagerService copyManagerService, CopyRestApi copyRestApi) {
         this.instanceResourceService = instanceResourceService;
         this.db2Service = db2Service;
         this.copyManagerService = copyManagerService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     @Override
     public CopyVerifyTask interceptor(CopyVerifyTask task) {
         log.info("Start set db2 copy verify param. id: {}", task.getTaskId());
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         task.setTargetObject(copyManagerService.buildTaskResource(copy));
         task.setTargetEnv(copyManagerService.buildTaskEnvironment(task.getTargetObject().getRootUuid()));
         ProtectedResource resource = instanceResourceService.getResourceById(task.getTargetObject().getUuid());

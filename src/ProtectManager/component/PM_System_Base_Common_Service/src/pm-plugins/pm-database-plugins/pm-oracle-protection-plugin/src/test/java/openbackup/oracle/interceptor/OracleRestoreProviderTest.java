@@ -17,11 +17,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-
-import com.alibaba.fastjson.JSON;
-
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
@@ -38,14 +33,19 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.common.DatabaseErrorCode;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
+
 import openbackup.oracle.service.OracleBaseService;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.BasePage;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.util.MessageTemplate;
+
+import com.alibaba.fastjson.JSON;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -64,7 +64,7 @@ import java.util.Map;
  */
 public class OracleRestoreProviderTest {
     private final OracleBaseService oracleBaseService = Mockito.mock(OracleBaseService.class);
-    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
     private final OracleSingleRestoreProvider singleProvider = Mockito.mock(OracleSingleRestoreProvider.class);
     private final OracleClusterRestoreProvider clusterProvider = Mockito.mock(OracleClusterRestoreProvider.class);
     private final ResourceService resourceService = Mockito.mock(ResourceService.class);
@@ -77,7 +77,7 @@ public class OracleRestoreProviderTest {
 
     @Before
     public void init() {
-        provider = new OracleRestoreProvider(copyEntityService, oracleBaseService, singleProvider, clusterProvider,
+        provider = new OracleRestoreProvider(copyRestApi, oracleBaseService, singleProvider, clusterProvider,
                 resourceService, deployTypeService);
         provider.setEncryptorService(encryptorService);
         provider.setMessageTemplate(messageTemplate);
@@ -125,7 +125,7 @@ public class OracleRestoreProviderTest {
         RestoreTask restoreTask = mockRestoreTask();
         restoreTask.getTargetObject().setSubType(ResourceSubTypeEnum.ORACLE_CLUSTER.getType());
 
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy(ResourceSubTypeEnum.ORACLE));
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy(ResourceSubTypeEnum.ORACLE));
 
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
                 () -> provider.supplyRestoreTask(restoreTask));
@@ -144,7 +144,7 @@ public class OracleRestoreProviderTest {
         resource.setVersion("11.1.0.2.0");
         restoreTask.getTargetObject().setSubType(ResourceSubTypeEnum.ORACLE_CLUSTER.getType());
 
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER));
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER));
         Mockito.when(oracleBaseService.getResource(any())).thenReturn(resource);
         LegoCheckedException exception = Assert.assertThrows(LegoCheckedException.class,
                 () -> provider.supplyRestoreTask(restoreTask));
@@ -165,7 +165,7 @@ public class OracleRestoreProviderTest {
         TaskEnvironment targetEnv = new TaskEnvironment();
         targetEnv.setUuid("123");
         restoreTask.setTargetEnv(targetEnv);
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         List<LockResourceBo> lockResources = provider.getLockResources(restoreTask);
         Assert.assertEquals("oracle123", lockResources.get(0).getId());
     }
@@ -179,7 +179,7 @@ public class OracleRestoreProviderTest {
     public void find_associated_resources_to_set_next_full_success() {
         Copy copy = mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER);
         copy.setResourceName("oracle");
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         RestoreTask restoreTask = mockRestoreTask();
         restoreTask.getTargetObject().setSubType(ResourceSubTypeEnum.ORACLE_CLUSTER.getType());
@@ -209,7 +209,7 @@ public class OracleRestoreProviderTest {
     public void should_return_empty_when_restore_to_new_database() {
         Copy copy = mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER);
         copy.setResourceName("oracle");
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         RestoreTask restoreTask = mockRestoreTask();
         restoreTask.getTargetObject().setSubType(ResourceSubTypeEnum.ORACLE_CLUSTER.getType());
@@ -239,9 +239,9 @@ public class OracleRestoreProviderTest {
         restoreTask.getTargetObject().setSubType(ResourceSubTypeEnum.ORACLE_CLUSTER.getType());
         Map<String, Object> property = new HashMap<>();
         copy.setProperties(JSON.toJSONString(property));
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         Mockito.when(oracleBaseService.getResource(any())).thenReturn(resource);
-        Mockito.when(copyEntityService.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(mockLogCopies());
+        Mockito.when(copyRestApi.queryCopies(anyInt(), anyInt(), anyMap(), anyList())).thenReturn(mockLogCopies());
         provider.supplyRestoreTask(restoreTask);
         Assert.assertEquals(restoreTask.getRestoreMode(), RestoreModeEnum.LOCAL_RESTORE.getMode());
     }
@@ -297,7 +297,7 @@ public class OracleRestoreProviderTest {
     public void execute_post_process_success() {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER);
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         PageListResponse<ProtectedResource> response = new PageListResponse<>();
         ProtectedResource resource = Mockito.mock(ProtectedResource.class);
         resource.setName("123");
@@ -306,14 +306,14 @@ public class OracleRestoreProviderTest {
         response.setRecords(resources);
         Mockito.when(resourceService.query(anyInt(), anyInt(), any())).thenReturn(response);
         provider.postProcess(restoreTask, ProviderJobStatusEnum.SUCCESS);
-        Mockito.verify(copyEntityService, Mockito.times(1)).queryCopyByID(any());
+        Mockito.verify(copyRestApi, Mockito.times(1)).queryCopyByID(any());
     }
 
     @Test
     public void execute_supply_snapshot_agents_success() {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER);
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         restoreTask.setAgents(Collections.singletonList(new Endpoint("1", "9.9.9.9", 9999)));
         PageListResponse<ProtectedResource> response = new PageListResponse<>();
         ProtectedResource resource = Mockito.mock(ProtectedResource.class);
@@ -329,7 +329,7 @@ public class OracleRestoreProviderTest {
     public void execute_supply_snapshot_nodes_success() {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = mockCopy(ResourceSubTypeEnum.ORACLE_CLUSTER);
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         PageListResponse<ProtectedResource> response = new PageListResponse<>();
         ProtectedResource resource = Mockito.mock(ProtectedResource.class);
         resource.setName("123");

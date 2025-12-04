@@ -116,17 +116,6 @@
             <lv-switch formControlName="isBackupDivisionTable"></lv-switch>
         </lv-form-control>
     </lv-form-item>
-  <!--hbase表快照创建快照模式-->
-    <lv-form-item *ngIf="data?.isHbase">
-      <lv-form-label>
-        {{ 'protection_hbase_table_snapshot_create_mode_label' | i18n }}
-        <i lv-icon="aui-icon-help" lv-tooltip="{{'protection_hbase_table_snapshot_create_mode_tips_label' | i18n}}"
-           class="configform-constraint" lvColorState='true'></i>
-      </lv-form-label>
-      <lv-form-control>
-        <lv-select [lvOptions]="snapshotBackupCreateModeOptions" lvValueKey="value" formControlName="snapshotBackupCreateMode"></lv-select>
-      </lv-form-control>
-    </lv-form-item>
     <!-- hdfs Alc备份 -->
     <lv-form-item *ngIf="!data?.isHbase">
         <lv-form-label>

@@ -63,10 +63,10 @@ def create_job_center_task(request_id: str, params, message: JobMessage = None):
     cost = end_time - start_time
     if response.status == HTTPStatus.OK:
         job_task_id = decode_response_data(response.data)
-        log.info(f'Create job success, requestId: {request_id}, jobId: {job_task_id}, cost={cost}')
+        log.info(f'Success create job for request_id={request_id}, job_task_id={job_task_id}, cost={cost}')
         return job_task_id
     else:
-        log.error(f'Create job failed, requestId: {request_id},  cost={cost}')
+        log.error(f'Failed to create job for request_id={request_id}, cost={cost}')
         error_msg = json.loads(decode_response_data(response.data))
         error = {"code": error_msg["errorCode"]}
         if error_msg["errorMessage"]:

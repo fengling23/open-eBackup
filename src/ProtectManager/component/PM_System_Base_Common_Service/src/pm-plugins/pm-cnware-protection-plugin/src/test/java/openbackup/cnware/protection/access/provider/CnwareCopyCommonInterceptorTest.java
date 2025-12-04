@@ -12,6 +12,7 @@
 */
 package openbackup.cnware.protection.access.provider;
 
+import openbackup.cnware.protection.access.provider.CnwareCopyCommonInterceptor;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.junit.Assert;

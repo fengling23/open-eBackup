@@ -58,7 +58,6 @@ from oracle.schemas.oracle_schemas import PermissionInfo, SubJob, BackupProgress
 from oracle.services.backup.oracle_pdb_backup_service import OraclePdbBackupService
 from oracle.services.backup.oracle_storage_backup_service import OracleStorageBackupService
 from oracle.services.backup.oracle_windows_backup_service import OracleWindowsBackupService
-from oracle.services.restore.windows_sbin_func import unix_timestamp_to_date
 
 if platform.system().lower() != "windows":
     from common.util.check_user_utils import check_os_user
@@ -1417,12 +1416,6 @@ class OracleBackupService(object):
                                        logLevel=DBLogLevel.WARN)
                 self.report_job_details_linux_windows(self._pid, self._job_id, self._sub_job_id, log_detail,
                                                       SubJobStatusEnum.RUNNING.value)
-            if not self.check_archive_log_lost and self.backup_time:
-                log_detail = LogDetail(logInfo=OracleReportLabel.PLUGIN_FULL_BACKUP_RESTORE_TIMESTAMP_LABEL,
-                                       logInfoParam=[str(self.backup_time)],
-                                       logLevel=DBLogLevel.INFO)
-                self.report_job_details_linux_windows(self._pid, self._job_id, self._sub_job_id, log_detail,
-                                                      SubJobStatusEnum.RUNNING.value)
 
     def call_report_backup_copy(self):
         backup_copy_result = self.report_backup_copy()
@@ -1644,7 +1637,6 @@ class OracleBackupService(object):
             extend_content['scn'] = int(columns[1])
         if columns[0] == "timeStamp":
             extend_content['backupTime'] = int(columns[1])
-            self.backup_time = unix_timestamp_to_date(str(columns[1]))
         if columns[0] == "resetlogs_id":
             self.backup_resetlogs_id = str(columns[1])
         if columns[0] in ["last_backup_scn", "timeStamp", "resetlogs_id", "BackupLevel"]:

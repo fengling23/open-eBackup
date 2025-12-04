@@ -11,13 +11,16 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
 
+
 import sys
 
 from common.common import exter_attack
 from common.const import SysData
-from exchange import log
 from exchange.backup.backup_base.base_exchange_backup_query_progress import ExchangeBackupQueryProgress
 from exchange.commons.exchange_exception import ExchangeErrCodeException
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 class SingleNodeQueryProgress(ExchangeBackupQueryProgress):

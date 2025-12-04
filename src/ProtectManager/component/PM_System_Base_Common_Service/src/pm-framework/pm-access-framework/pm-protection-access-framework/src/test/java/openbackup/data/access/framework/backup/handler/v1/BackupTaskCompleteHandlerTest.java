@@ -20,8 +20,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.job.sdk.JobService;
-
+import openbackup.data.access.framework.backup.handler.v1.BackupTaskCompleteHandler;
 import openbackup.data.access.framework.backup.service.impl.JobBackupPostProcessService;
 import openbackup.data.access.framework.core.common.constants.ContextConstants;
 import openbackup.data.access.framework.core.manager.ProviderManager;
@@ -32,6 +31,7 @@ import openbackup.data.protection.access.provider.sdk.backup.v1.BackupFollowUpPr
 import openbackup.data.protection.access.provider.sdk.copy.CopyInfoBo;
 import openbackup.data.protection.access.provider.sdk.copy.CopyProvider;
 import openbackup.data.protection.access.provider.sdk.job.TaskCompleteMessageBo;
+import com.huawei.oceanprotect.job.sdk.JobService;
 import openbackup.system.base.common.enums.RetentionTypeEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.model.job.JobBo;
@@ -168,7 +168,7 @@ public class BackupTaskCompleteHandlerTest {
         job.setJobId(UUIDGenerator.getUUID());
         job.setSourceId(UUIDGenerator.getUUID());
         when(jobService.queryJob(anyString())).thenReturn(job);
-        doNothing().when(userQuotaManager).increaseUsedQuota(anyString(), any());
+        doNothing().when(userQuotaManager).increaseUsedQuota(anyString(),any());
         PowerMockito.doNothing().when(jobBackupPostProcessService).onBackupJobSuccess(anyString());
         backupTaskCompleteHandler.onTaskCompleteSuccess(taskCompleteMessageBo);
         verify(jobService, times(1)).updateJob(anyString(), any());

@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.copy.index.listener.v1;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +27,7 @@ import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JSONObjectCovert;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.infrastructure.InfrastructureRestApi;
 import openbackup.system.base.sdk.infrastructure.model.InfraResponseWithError;
@@ -63,7 +62,7 @@ import java.util.Map;
 @Slf4j
 public class CopyIndexListener extends GenCopyIndex {
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Autowired
     private RedissonClient redissonClient;
@@ -107,7 +106,7 @@ public class CopyIndexListener extends GenCopyIndex {
             return;
         }
 
-        Copy copy = copyEntityService.queryCopyByID(copyId, false);
+        Copy copy = copyRestApi.queryCopyByID(copyId, false);
         if (copy == null) {
             log.info("no found copy, do nothing");
             acknowledgment.acknowledge();

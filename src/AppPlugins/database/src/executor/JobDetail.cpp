@@ -41,28 +41,11 @@ JobDetail::~JobDetail()
 {
 }
 
-bool HandelReportResult(const Param &prm, mp_int32& reportFailedNums, AppProtect::ActionResult rtnValue)
-{
-    if (rtnValue.code != MP_SUCCESS) {
-        WARNLOG("Report job details failed, jobId=%s, subJobId=%s.", prm.jobId.c_str(), prm.subJobId.c_str());
-        reportFailedNums++;
-        if (reportFailedNums > TIMEOUT_NUMS) {
-            ERRLOG("Failed to report job details for more than %d times, jobId=%s, subJobId=%s.",
-                   TIMEOUT_NUMS, prm.jobId.c_str(), prm.subJobId.c_str());
-            return true;
-        }
-    } else {
-        reportFailedNums = INITIAL_VALUE;
-    }
-    return false;
-}
-
 mp_void JobDetail::QueryJobDetails(const Param& prm)
 {
     INFOLOG("Report detail thread start, jobId=%s, subJobId=%s.", prm.jobId.c_str(), prm.subJobId.c_str());
     Param detailParam = prm;
     mp_int32 execFailedNums = 0;
-    mp_int32 reportFailedNums = 0;
     mp_int32 queryDetailsInterval = 0;
     detailParam.isAsyncInterface = MP_FALSE;
     detailParam.isProgessScript = MP_TRUE;
@@ -83,6 +66,7 @@ mp_void JobDetail::QueryJobDetails(const Param& prm)
         Json::Value retValue;
         if (LocalCmdExector::GetInstance().Exec(detailParam, retValue, nullptr) != MP_SUCCESS) {
             ERRLOG("Execute progress scipt failed, jobId=%s, subJobId=%s.", prm.jobId.c_str(), prm.subJobId.c_str());
+ 
             execFailedNums++;
             if (execFailedNums > TIMEOUT_NUMS) {
                 ERRLOG("Failed to exec progress scipt for more than %d times, jobId=%s, subJobId=%s.",
@@ -96,8 +80,8 @@ mp_void JobDetail::QueryJobDetails(const Param& prm)
         JsonToStruct(retValue, jobDetails);
         AppProtect::ActionResult rtnValue;
         JobService::ReportJobDetails(rtnValue, jobDetails);
-        if (HandelReportResult(prm, reportFailedNums, rtnValue)) {
-            break;
+        if (rtnValue.code != MP_SUCCESS) {
+            WARNLOG("Report job details failed, jobId=%s, subJobId=%s.", prm.jobId.c_str(), prm.subJobId.c_str());
         }
         if (jobDetails.jobStatus != AppProtect::SubJobStatus::RUNNING) {
             INFOLOG("Report detail thread end, jobId=%s, subJobId=%s, jobStatus=%d.",

@@ -12,10 +12,6 @@
 */
 package openbackup.informix.protection.access.provider.restore;
 
-import static org.mockito.ArgumentMatchers.any;
-
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.backup.BackupTypeConstants;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
@@ -27,6 +23,7 @@ import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.informix.protection.access.service.InformixService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -37,6 +34,8 @@ import org.powermock.api.mockito.PowerMockito;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+
 /**
  * InformixRestoreInterceptorTest
  *
@@ -44,10 +43,10 @@ import java.util.List;
 public class InformixRestoreInterceptorTest {
     private static final InformixService informixService = PowerMockito.mock(InformixService.class);
 
-    private static final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private static final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
 
     private static final InformixRestoreInterceptor provider =
-            new InformixRestoreInterceptor(copyEntityService, informixService);
+            new InformixRestoreInterceptor(copyRestApi, informixService);
 
     /**
      * 用例场景：applicable集群实例类型
@@ -84,7 +83,7 @@ public class InformixRestoreInterceptorTest {
         Copy copy = new Copy();
         copy.setResourceSubType("Informix-singleInstance");
         copy.setBackupType(BackupTypeConstants.DIFFERENCE_INCREMENT.getAbBackupType());
-        Mockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         provider.initialize(restoreTask);
         Assert.assertEquals(SpeedStatisticsEnum.UBC.getType(), restoreTask.getAdvanceParams().get("speedStatistics"));
         Assert.assertEquals(

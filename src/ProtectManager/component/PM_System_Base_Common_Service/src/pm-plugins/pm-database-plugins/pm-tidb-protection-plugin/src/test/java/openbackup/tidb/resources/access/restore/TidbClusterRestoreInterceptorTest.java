@@ -16,8 +16,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
@@ -27,6 +25,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreFeature;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -61,7 +60,7 @@ public class TidbClusterRestoreInterceptorTest {
     private TidbService tidbService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     private TidbClusterRestoreInterceptor tidbClusterRestoreInterceptor;
 
@@ -74,7 +73,7 @@ public class TidbClusterRestoreInterceptorTest {
     @Before
     public void setUp() {
         tidbClusterRestoreInterceptor = new TidbClusterRestoreInterceptor(tidbService,
-            new TidbAgentProvider(tidbService), copyEntityService, resourceService, defaultSelector);
+            new TidbAgentProvider(tidbService), copyRestApi, resourceService, defaultSelector);
     }
 
     @Test
@@ -121,7 +120,7 @@ public class TidbClusterRestoreInterceptorTest {
         copy.setNextCopyId("nextCopyId");
         copy.setPrevCopyGn(0);
         copy.setNextCopyGn(0);
-        when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         ProtectedEnvironment protectedEnvironment = new ProtectedEnvironment();
         PowerMockito.when(resourceService.getResourceById(ArgumentMatchers.anyString()))
             .thenReturn(Optional.of(protectedEnvironment));

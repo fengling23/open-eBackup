@@ -82,7 +82,13 @@ export class ProtectionSituationComponent implements OnInit {
       }
       this.resourceApiService
         .summaryProtectionResourceV1ResourceProtectionSummaryGet(
-          this.appUtilsService.isCloudBackup
+          includes(
+            [
+              DataMap.Deploy_Type.cloudbackup.value,
+              DataMap.Deploy_Type.cloudbackup2.value
+            ],
+            this.i18n.get('deploy_type')
+          )
             ? assign(params, {
                 subType: [DataMap.Resource_Type.LocalFileSystem.value]
               })

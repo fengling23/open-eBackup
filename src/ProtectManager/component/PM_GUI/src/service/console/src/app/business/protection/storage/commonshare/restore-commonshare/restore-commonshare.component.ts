@@ -545,7 +545,6 @@ export class RestoreCommonshareComponent implements OnInit {
       this.commonShareRestoreApiService
         .CreateRestore({
           CreateRestoreRequestBody: params,
-          memberEsn: this.copyData?.device_esn,
           akLoading: false
         })
         .subscribe(

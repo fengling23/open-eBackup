@@ -17,10 +17,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import com.alibaba.fastjson.JSON;
-
 import openbackup.data.access.client.sdk.api.framework.agent.dto.HostDto;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
@@ -37,9 +33,12 @@ import openbackup.database.base.plugin.common.DatabaseConstants;
 import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
 import openbackup.tdsql.resources.access.service.TdsqlService;
+
+import com.alibaba.fastjson.JSON;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -63,13 +62,13 @@ public class TdsqlLiveMountIntercreptorProviderTest {
     @Mock
     private TdsqlService mockTdsqlService;
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi mockCopyRestApi;
 
     private TdsqlLiveMountIntercreptorProvider tdsqlLiveMountIntercreptorProviderUnderTest;
     @Before
     public void setUp() {
         tdsqlLiveMountIntercreptorProviderUnderTest =
-            new TdsqlLiveMountIntercreptorProvider(mockAgentUnifiedService, mockTdsqlService, copyEntityService);
+            new TdsqlLiveMountIntercreptorProvider(mockAgentUnifiedService, mockTdsqlService, mockCopyRestApi);
     }
 
     /**

@@ -3071,8 +3071,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
       this.baseUtilService,
       this.hcsResourceService,
       this.opHcsServiceApiService,
-      this.setResourceTagService,
-      this.appUtilsService
+      this.setResourceTagService
     );
     this.filesetListComponent = new FilesetComponent(
       this.i18n,

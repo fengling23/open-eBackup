@@ -115,9 +115,7 @@ export class RegisterClusterComponent implements OnInit {
     ...this.baseUtilService.requiredErrorTip,
     invalidMaxLength: this.i18n.get('common_valid_maxlength_label', [256])
   };
-  repoErrorTip = {
-    invalidName: this.i18n.get('common_path_error_label')
-  };
+
   ipErrorTip = assign(
     {},
     this.baseUtilService.requiredErrorTip,
@@ -185,14 +183,6 @@ export class RegisterClusterComponent implements OnInit {
       }),
       loginMode: new FormControl('', {
         validators: [this.baseUtilService.VALID.required()]
-      }),
-      repoPath: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.name(
-            new RegExp(/^\/([a-zA-Z0-9_\-.]+\/)*[a-zA-Z0-9_\-.]+$/),
-            false
-          )
-        ]
       }),
       kerberosId: new FormControl(''),
       username: new FormControl('', {
@@ -263,7 +253,6 @@ export class RegisterClusterComponent implements OnInit {
         serverLink: this.data.extendInfo?.ElasticSearchAddress,
         loginMode: this.data.auth.authType,
         kerberosId: this.data.extendInfo?.kerberosId,
-        repoPath: this.data.extendInfo?.repoPath ?? '',
         username: isNil(this.data.auth.authKey)
           ? this.data.auth.authKey
           : this.data.auth.authKey.split('@')[0],
@@ -438,8 +427,7 @@ export class RegisterClusterComponent implements OnInit {
         ElasticSearchUser: this.formGroup.value.pathUser,
         ElasticSearchGroup: this.formGroup.value.pathAttr,
         useSecProtocols: this.formGroup.value.useSecProtocols,
-        useSecCipherSuites: this.formGroup.value.useSecCipherSuites,
-        repoPath: this.formGroup.value.repoPath
+        useSecCipherSuites: this.formGroup.value.useSecCipherSuites
       },
       auth: {
         authType: this.formGroup.value.loginMode,
@@ -470,7 +458,11 @@ export class RegisterClusterComponent implements OnInit {
     if (size(this.selectFile)) {
       set(params, 'extendInfo.certificate', this.selectFile);
     }
-    if (!size(this.selectFile) && !!this.data.uuid) {
+    if (
+      !size(this.selectFile) &&
+      !!this.data.uuid &&
+      this.formGroup.value.loginMode === this.clusterAuthType.xpack.value
+    ) {
       // 没有证书，修改场景，默认塞空字符串
       set(params, 'extendInfo.certificate', '');
     }

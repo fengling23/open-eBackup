@@ -18,12 +18,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
-
-import com.huawei.oceanprotect.job.sdk.JobService;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.ability.session.IStorageDeviceRepository;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.StorageDevice;
-import com.huawei.oceanprotect.system.base.user.service.UserService;
 
 import openbackup.data.access.client.sdk.api.framework.dee.DeeLiveMountRestApi;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeBackupClone;
@@ -41,6 +37,9 @@ import openbackup.data.access.framework.livemount.common.model.LiveMountObject;
 import openbackup.data.access.framework.livemount.common.model.LiveMountRefreshParam;
 import openbackup.data.access.framework.livemount.common.model.LiveMountUnmountParam;
 import openbackup.data.access.framework.livemount.dao.LiveMountEntityDao;
+import openbackup.data.access.framework.livemount.provider.CloneCopyParam;
+import openbackup.data.access.framework.livemount.provider.DefaultLiveMountServiceProvider;
+import openbackup.data.access.framework.livemount.provider.UnifiedLiveMountProvider;
 import openbackup.data.access.framework.livemount.service.impl.PerformanceValidator;
 import openbackup.data.access.framework.protection.service.repository.RepositoryStrategyManager;
 import openbackup.data.access.framework.protection.service.repository.strategies.NativeNfsRepositoryStrategy;
@@ -59,6 +58,7 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironmentService;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
+import com.huawei.oceanprotect.job.sdk.JobService;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.model.livemount.LiveMountEntity;
 import openbackup.system.base.common.utils.JSONArray;
@@ -72,11 +72,14 @@ import openbackup.system.base.sdk.cluster.model.StorageSystemInfo;
 import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyResourceSummary;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.ability.session.IStorageDeviceRepository;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.StorageDevice;
 import openbackup.system.base.sdk.resource.EnvironmentRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
 import openbackup.system.base.service.AvailableAgentManagementDomainService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.SensitiveDataEliminateService;
+import com.huawei.oceanprotect.system.base.user.service.UserService;
 
 import org.junit.Assert;
 import org.junit.Rule;

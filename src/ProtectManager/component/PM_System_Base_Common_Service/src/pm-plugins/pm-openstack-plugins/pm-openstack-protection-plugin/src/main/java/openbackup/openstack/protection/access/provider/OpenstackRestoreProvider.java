@@ -12,7 +12,7 @@
 */
 package openbackup.openstack.protection.access.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
+import openbackup.openstack.protection.access.constant.OpenstackConstant;
 
 import com.alibaba.fastjson.JSON;
 
@@ -34,12 +34,12 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreInterceptorProvider;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
-import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.VersionRangeChecker;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -85,7 +85,7 @@ public class OpenstackRestoreProvider implements RestoreInterceptorProvider {
 
     private final ResourceService resourceService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final MessageTemplate<String> messageTemplate;
 
@@ -93,10 +93,10 @@ public class OpenstackRestoreProvider implements RestoreInterceptorProvider {
 
     private ProtectedResourceMapper protectedResourceMapper;
 
-    public OpenstackRestoreProvider(ResourceService resourceService, CopyEntityService copyEntityService,
+    public OpenstackRestoreProvider(ResourceService resourceService, CopyRestApi copyRestApi,
         MessageTemplate<String> messageTemplate) {
         this.resourceService = resourceService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.messageTemplate = messageTemplate;
     }
 
@@ -122,7 +122,7 @@ public class OpenstackRestoreProvider implements RestoreInterceptorProvider {
         log.info("start Openstack restore interception.taskId:{}, targetId:{}", taskId, targetId);
         // 填充恢复高级参数
         fillAdvanceParams(task);
-        Copy copy = this.copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = this.copyRestApi.queryCopyByID(task.getCopyId());
         // 磁盘恢复，原位置恢复，且虚拟机不存在，则不能恢复(前端有拦截)
         if (RestoreLocationEnum.ORIGINAL.equals(task.getTargetLocation()) && NOT_EXIST.equals(copy.getResourceStatus())
             && OpenstackConstant.VOLUME_RESTORE.equals(task.getAdvanceParams().get(OpenstackConstant.RESTORE_LEVEL))) {
@@ -246,7 +246,7 @@ public class OpenstackRestoreProvider implements RestoreInterceptorProvider {
     }
 
     private void fillRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         switch (CopyGeneratedByEnum.getByGenerateType(copy.getGeneratedBy())) {
             case BY_CLOUD_ARCHIVE:
                 task.setRestoreMode(RestoreModeEnum.REMOTE_RESTORE.getMode());

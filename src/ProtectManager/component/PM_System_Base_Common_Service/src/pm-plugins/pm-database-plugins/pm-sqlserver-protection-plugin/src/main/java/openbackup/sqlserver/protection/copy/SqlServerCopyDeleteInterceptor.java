@@ -98,10 +98,8 @@ public class SqlServerCopyDeleteInterceptor extends AbstractDbCopyDeleteIntercep
         }
 
         // 不需要UBC后置任务删除日志备份副本，设置为false
-        Map<String, String> map = new HashMap<>(2);
+        Map<String, String> map = new HashMap<>(1);
         map.put(SqlServerConstants.IS_DELETE_RELATIVE_COPIES, String.valueOf(false));
-        map.put(SqlServerConstants.IS_NEED_DELETE_META, String.valueOf(true));
-
         task.addParameters(map);
     }
 
@@ -168,10 +166,5 @@ public class SqlServerCopyDeleteInterceptor extends AbstractDbCopyDeleteIntercep
     @Override
     protected void supplyAgent(DeleteCopyTask task, CopyInfoBo copy) {
         task.setAgents(sqlServerBaseService.convertNodeListToAgents(copy.getResourceId()));
-    }
-
-    @Override
-    protected boolean shouldSupplyAgent(DeleteCopyTask task, CopyInfoBo copy) {
-        return false;
     }
 }

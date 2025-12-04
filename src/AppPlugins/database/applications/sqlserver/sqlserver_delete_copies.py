@@ -18,10 +18,12 @@ import sys
 from common.common import execute_cmd
 from common.common_models import SubJobDetails
 from common.const import SubJobStatusEnum, RepositoryDataTypeEnum
-from sqlserver import log
 from sqlserver.commons.common import check_del_dir_or_file
-from sqlserver.commons.const import SQLServerJsonConstant, ParamConstant, SQLServerProgressFileType, ExecCmdResult
+from sqlserver.commons.const import SQLServerJsonConstant, ParamConstant, log, SQLServerProgressFileType, ExecCmdResult
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.sqlserver_base import SQLServerBase
+
+LOGGER = Logger().get_logger()
 
 
 class DeleteCopies:
@@ -40,7 +42,7 @@ class DeleteCopies:
         try:
             param_dict = SQLServerBase.read_temp_file(parm_path)
         except Exception as ex:
-            log.exception(f"Job id: {self.job_id} failed to parse param file. err msg: {ex}.")
+            LOGGER.exception(f"Job id: {self.job_id} failed to parse param file. err msg: {ex}.")
             return copies_path
         finally:
             check_del_dir_or_file(parm_path)
@@ -60,12 +62,12 @@ class DeleteCopies:
         删除副本信息
         :return: 删除结果, 接口返回格式结果
         """
-        log.info(f'Delete copies info start, Job id: {self.job_id}.')
+        LOGGER.info(f'Delete copies info start, Job id: {self.job_id}.')
         action_result = SubJobDetails(taskId=self.job_id, subTaskId=self.sub_job_id,
                                       taskStatus=SubJobStatusEnum.FAILED.value, progress=int(30))
         copies_path = self.get_copies_data_path()
         if not copies_path:
-            log.error(f'Delete copies info, Job id: {self.job_id} can not get copy path.')
+            LOGGER.error(f'Delete copies info, Job id: {self.job_id} can not get copy path.')
             self.report_delete_job_details(action_result)
             return action_result
 
@@ -73,14 +75,14 @@ class DeleteCopies:
             try:
                 check_del_dir_or_file(data_path)
             except Exception as exception:
-                log.exception(
+                LOGGER.exception(
                     f"Job id: {self.job_id} exec delete copy dir: {data_path} failed. err msg: {exception}.")
                 self.report_delete_job_details(action_result)
                 return action_result
 
-            log.info(f"Job id: {self.job_id} exec delete copy dir: {data_path} success.")
+            LOGGER.info(f"Job id: {self.job_id} exec delete copy dir: {data_path} success.")
 
-        log.info(f'Delete copies info success end, job id: {self.job_id}.')
+        LOGGER.info(f'Delete copies info success end, job id: {self.job_id}.')
         action_result.task_status = SubJobStatusEnum.COMPLETED.value
         action_result.progress = int(100)
         self.report_delete_job_details(action_result)
@@ -91,25 +93,25 @@ class DeleteCopies:
         删除副本进度查询
         :return: 查询结果, 接口返回格式结果
         """
-        log.info(f'Delete copies progress start, Job id: {self.job_id}.')
+        LOGGER.info(f'Delete copies progress start, Job id: {self.job_id}.')
         action_result = SubJobDetails(taskId=self.job_id, subTaskId=self.sub_job_id,
                                       taskStatus=SubJobStatusEnum.FAILED.value, progress=int(100))
 
         copy_exist = False
         copies_path = self.get_copies_data_path()
         if not copies_path:
-            log.error(f'Delete copies progress, Job id: {self.job_id} can not get copy path.')
+            LOGGER.error(f'Delete copies progress, Job id: {self.job_id} can not get copy path.')
             return action_result
 
         for data_path in copies_path:
             if os.path.exists(data_path):
-                log.error(f"Delete copies progress dir: {data_path} exist, Job id: {self.job_id}.")
+                LOGGER.error(f"Delete copies progress dir: {data_path} exist, Job id: {self.job_id}.")
                 copy_exist = True
                 break
 
         if not copy_exist:
             action_result.task_status = SubJobStatusEnum.COMPLETED.value
-            log.info(f'Delete copies progress success end, Job id: {self.job_id}.')
+            LOGGER.info(f'Delete copies progress success end, Job id: {self.job_id}.')
 
         return action_result
 
@@ -139,7 +141,7 @@ class DeleteCopies:
                             RepositoryDataTypeEnum.LOG_REPOSITORY):
                 rep_path = repository.get("path", [])
                 if not rep_path:
-                    log.error(f'Job id: {self.job_id} get path failed.')
+                    LOGGER.error(f'Job id: {self.job_id} get path failed.')
                     return path_map
                 rep_path = rep_path[0]
                 path_map.append(rep_path)
@@ -147,7 +149,7 @@ class DeleteCopies:
 
 
 if __name__ == "__main__":
-    log.info("sys argv: %s", sys.argv)
+    LOGGER.info("sys argv: %s", sys.argv)
     job_type = sys.argv[1]
     delete_copies_obj = DeleteCopies(*sys.argv[2:])
     job_func_dict = {
@@ -157,6 +159,6 @@ if __name__ == "__main__":
     try:
         result = job_func()
     except Exception as e:
-        log.exception(e)
+        LOGGER.exception(e)
         sys.exit(1)
     sys.exit(0)

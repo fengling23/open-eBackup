@@ -14,9 +14,9 @@
 import os
 import sys
 
-from sqlserver import log
 from sqlserver.commons.common import output_action_result, check_del_dir_or_file
 from sqlserver.commons.const import BodyErr, SQLServerCode, SQLServerType, ParamConstant
+from sqlserver.commons.const import log
 from sqlserver.sqlserver_always_on_backup import SQLServerBackupAlwaysOn
 from sqlserver.sqlserver_backup_log import SQLServerBackupInstance
 from sqlserver.sqlserver_base import SQLServerBase

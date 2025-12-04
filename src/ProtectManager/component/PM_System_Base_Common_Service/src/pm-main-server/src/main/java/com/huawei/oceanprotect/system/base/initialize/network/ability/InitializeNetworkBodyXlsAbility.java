@@ -44,6 +44,7 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.ethport
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicport.LogicPortAddRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
 import com.huawei.oceanprotect.system.base.service.SystemService;
@@ -63,7 +64,6 @@ import openbackup.system.base.common.utils.network.Ipv4AddressUtil;
 import openbackup.system.base.common.utils.network.Ipv6AddressUtil;
 import openbackup.system.base.common.validator.constants.RegexpConstants;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.NetworkService;
 

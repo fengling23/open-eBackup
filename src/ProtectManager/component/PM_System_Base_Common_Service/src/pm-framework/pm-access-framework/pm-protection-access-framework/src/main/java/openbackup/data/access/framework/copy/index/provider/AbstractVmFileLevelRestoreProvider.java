@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.index.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -33,6 +32,7 @@ import openbackup.system.base.common.exception.DataMoverCheckedException;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
@@ -63,7 +63,7 @@ public abstract class AbstractVmFileLevelRestoreProvider {
             CopyGeneratedByEnum.BY_REVERSE_REPLICATION.value()
     );
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final ResourceService resourceService;
 
@@ -76,16 +76,16 @@ public abstract class AbstractVmFileLevelRestoreProvider {
     /**
      * 构造
      *
-     * @param copyEntityService copyEntityService
+     * @param copyRestApi copyRestApi
      * @param resourceService resourceService
      * @param protectedResourceMonitorService protectedResourceMonitorService
      * @param flrService flrService
      * @param resourceSetApi resourceSetApi
      */
-    public AbstractVmFileLevelRestoreProvider(CopyEntityService copyEntityService, ResourceService resourceService,
+    public AbstractVmFileLevelRestoreProvider(CopyRestApi copyRestApi, ResourceService resourceService,
         ProtectedResourceMonitorService protectedResourceMonitorService, IvmFileLevelRestoreService flrService,
         ResourceSetApi resourceSetApi) {
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.resourceService = resourceService;
         this.protectedResourceMonitorService = protectedResourceMonitorService;
         this.flrService = flrService;
@@ -161,7 +161,7 @@ public abstract class AbstractVmFileLevelRestoreProvider {
      * @throws JsonProcessingException JsonProcessingException
      */
     protected final String doCreateRestoreTask(RestoreRequest restoreRequest) throws JsonProcessingException {
-        Copy copy = copyEntityService.queryCopyByID(restoreRequest.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(restoreRequest.getCopyId());
         if (copy == null) {
             throw new DataMoverCheckedException("no matched service found", CommonErrorCode.ERR_PARAM);
         }
@@ -176,7 +176,7 @@ public abstract class AbstractVmFileLevelRestoreProvider {
      * @return snap元数据
      */
     protected final String createSnapMetaData(RestoreObject restoreObject) {
-        Copy copy = copyEntityService.queryCopyByID(restoreObject.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(restoreObject.getCopyId());
         JSONObject properties = JSONObject.fromObject(copy.getProperties());
         return buildSnapMetadata(properties);
     }

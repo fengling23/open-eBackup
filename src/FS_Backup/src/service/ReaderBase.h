@@ -70,9 +70,6 @@ public:
     BackupTimer     m_timer;
     std::shared_ptr<BackupQueue<FileHandle>>    m_readQueue         { nullptr };
     std::shared_ptr<BackupQueue<FileHandle>>    m_aggregateQueue    { nullptr };
-    // 用于放block的queue，因为通常readQueue会有大量的open状态的filehandle，
-    // 但是open之后filehandle会被放到队尾，导致无法及时处理。
-    std::shared_ptr<BackupQueue<FileHandle>>    m_partialReadQueue  { nullptr };
     std::shared_ptr<BlockBufferMap>             m_blockBufferMap    { nullptr };
     std::shared_ptr<BackupControlInfo>          m_controlInfo       { nullptr };
     std::shared_ptr<HardLinkMap>                m_hardlinkMap       { nullptr }; // used only for hardlink Reader

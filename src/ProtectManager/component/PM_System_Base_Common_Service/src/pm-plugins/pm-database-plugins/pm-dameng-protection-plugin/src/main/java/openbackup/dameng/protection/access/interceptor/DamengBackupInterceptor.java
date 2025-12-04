@@ -75,7 +75,7 @@ public class DamengBackupInterceptor extends AbstractDbBackupInterceptor {
     protected void supplyAgent(BackupTask backupTask) {
         AgentSelectParam agentSelectParam = super.buildAgentSelectParam(backupTask);
         backupTask.setAgents(agentProvider.getSelectedAgents(agentSelectParam));
-        log.info("Dameng backup object: {}, agents size: {}.", backupTask.getProtectObject().getUuid(),
+        log.info("dameng backup object:{}, agents size:{}.", backupTask.getProtectObject().getUuid(),
             backupTask.getAgents().size());
     }
 
@@ -85,7 +85,8 @@ public class DamengBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask 备份对象
      */
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
+        return;
     }
 
     @Override

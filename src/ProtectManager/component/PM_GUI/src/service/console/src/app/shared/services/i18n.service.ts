@@ -12,16 +12,7 @@
  */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import {
-  each,
-  find,
-  includes,
-  isArray,
-  isEmpty,
-  isString,
-  size,
-  startsWith
-} from 'lodash';
+import { each, find, includes, isArray, isEmpty, isString, size } from 'lodash';
 import { of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import {
@@ -112,7 +103,7 @@ export class I18NService {
   initLanguage() {
     // 英文浏览器英文环境是en
     let browserLanguage = navigator.language;
-    if (!startsWith(browserLanguage, 'zh')) {
+    if (browserLanguage !== 'zh-CN') {
       browserLanguage = 'en-us';
     }
     this.language = (

@@ -206,8 +206,6 @@
   "insight_job_slaname_label": "SLA名称",
   "insight_performance_backup_restore_label": "备份/恢复",
   "insight_storage_space_tip_label": "如果需要创建存储空间报表，请确保已在<span class='aui-link'><a class='special-link-performance'>性能</a></span>页面打开对应节点的性能监控开关。",
-  "insight_backup_job_tip_label": "该报表类型支持导出的任务数量上限为10000条。",
-  "insight_report_subscription_type_help_label": "保护作业报表、恢复作业报表以及恢复演练作业报表支持导出的任务数量上限为10000条。",
   "insight_stop_job_gaussdb_warning_label": "请在{0}生产环境关停此次任务，如关停此次任务后，生产环境备份任务未停止，可能造成下一次备份、恢复失败。",
   "insight_multiple_ip_addresses_label": "多个IP用英文逗号“,”分隔",
   "insight_decouple_performance_no_data_tip_label": "仅备份存储为OceanProtect时，支持查看性能监控。<br>当前设备未开启性能监控。如需开启此功能，请登录备份存储设备的DeviceManager管理界面，设置监控状态为已启用并勾选保存历史监控数据。",

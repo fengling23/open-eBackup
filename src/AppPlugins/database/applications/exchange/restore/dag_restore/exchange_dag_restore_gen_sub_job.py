@@ -17,14 +17,15 @@ from common.parse_parafile import ParamFileUtil
 
 from common.common import exter_attack
 from common.const import SysData
-from exchange import log
 from exchange.commons.common import output_result_file
 from exchange.commons.const import ExchangeJobInfo, SubJobPolicy, SubJobPriorityEnum
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_function_tool import log_start_end
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
 from exchange.restore.restore_base.base_exchange_restore_gen_sub_job import ExchangeRestoreGenSubJob
 
+log = Logger().get_logger()
 
 
 class DagRestoreGenSubJob(ExchangeRestoreGenSubJob):

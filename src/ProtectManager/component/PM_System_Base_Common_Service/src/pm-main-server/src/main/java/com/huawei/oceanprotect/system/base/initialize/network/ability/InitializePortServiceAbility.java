@@ -21,7 +21,6 @@ import static com.huawei.oceanprotect.system.base.constant.InitNetworkConfigCons
 import static openbackup.system.base.common.constants.CommonErrorCode.IP_NETWORK_SEGMENT_LIMIT;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.ClusterBasicService;
-import com.huawei.oceanprotect.repository.service.LocalStorageService;
 import com.huawei.oceanprotect.system.base.constant.InitConfigErrorCode;
 import com.huawei.oceanprotect.system.base.constant.InitNetworkConfigConstants;
 import com.huawei.oceanprotect.system.base.dto.dorado.AllPortListResponseDto;
@@ -48,17 +47,15 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.failove
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicport.LogicPortAddRequest;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.vlan.ModifyVlanInfo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.vlan.VlanInfo;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.dorado.DoradoBasicInfo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.FailovergroupMemberType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.LogicType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RunningStatus;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.BondPortServiceApi;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.api.SystemApi;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.NetWorkPortService;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.OpenStorageService;
 import com.huawei.oceanprotect.system.base.service.SystemService;
 
 import com.google.common.collect.ImmutableList;
@@ -75,7 +72,6 @@ import openbackup.system.base.bean.NetWorkRouteInfo;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.InitConstants;
-import openbackup.system.base.common.constants.LocalStorageInfoRes;
 import openbackup.system.base.common.constants.StorageCommonErrorCode;
 import openbackup.system.base.common.enums.AddressFamily;
 import openbackup.system.base.common.enums.DeployTypeEnum;
@@ -83,7 +79,6 @@ import openbackup.system.base.common.enums.IpType;
 import openbackup.system.base.common.enums.PMModuleEnum;
 import openbackup.system.base.common.exception.DeviceManagerException;
 import openbackup.system.base.common.exception.LegoCheckedException;
-import openbackup.system.base.common.thread.ThreadPoolTool;
 import openbackup.system.base.common.utils.CommonUtil;
 import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONArray;
@@ -91,7 +86,6 @@ import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.sdk.cluster.netplane.NetPlaneInfoReq;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import openbackup.system.base.sdk.system.PortService;
 import openbackup.system.base.service.DeployTypeService;
 import openbackup.system.base.service.NetworkService;
@@ -117,7 +111,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -168,16 +161,6 @@ public class InitializePortServiceAbility implements InitializePortService, Port
 
     @Autowired
     private ClusterBasicService clusterBasicService;
-
-    @Autowired
-    private SystemApi systemApi;
-
-    @Autowired
-    private LocalStorageService localStorageService;
-
-    @Autowired
-    private OpenStorageService openStorageService;
-
 
     /**
      * 能够修改逻辑端口控制器的部署类型
@@ -1369,24 +1352,7 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         allPortListResponseDto.setReuseLogicPortNameList(JSONArray.fromObject(initConfigInfo.getInitValue())
                 .toBean(String.class));
         allPortListResponseDto.setAllLogicPortsValid(isAllLogicPortSaved);
-
-        // 增加版本信息
-        setProductVersion(allPortListResponseDto);
         return allPortListResponseDto;
-    }
-
-    private void setProductVersion(AllPortListResponseDto allPortListResponseDto) {
-        log.info("Obtain dorado basic info when get port.");
-        LocalStorageInfoRes localStorageInfoRes = localStorageService.getStorageInfo();
-        if (VerifyUtil.isEmpty(localStorageInfoRes) || VerifyUtil.isEmpty(localStorageInfoRes.getEsn())) {
-            return;
-        }
-        String esn = localStorageInfoRes.getEsn();
-        DoradoBasicInfo doradoBasicInfo = systemApi.queryBasicSystemInformation(esn,
-                openStorageService.getServiceUsername())
-            .getData();
-        allPortListResponseDto.setProductVersion(VerifyUtil.isEmpty(doradoBasicInfo.getPointRelease()) ?
-            localStorageInfoRes.getVersion() : doradoBasicInfo.getPointRelease());
     }
 
     private boolean isAllLogicPortSaved(List<LogicPortDto> logicPortList) {
@@ -1535,25 +1501,16 @@ public class InitializePortServiceAbility implements InitializePortService, Port
             .collect(Collectors.toMap(ServicePortPo::getId, ServicePortPo::getRole));
         Map<String, NetWorkIpRoute> netWorkIpRouteMap = getAllNetWorkIpRouteMap(deviceNetworkInfo);
 
-        final List<String> backupIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo
-            .getBackupConfig()));
-        final List<String> replicationIps = new ArrayList<>(networkService.getNetPlaneIp(
-            deviceNetworkInfo.getReplicationConfig()));
-        final List<String> archiveIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo
-            .getArchiveConfig()));
-        List<CompletableFuture<LogicPortDto>> futures = dbServicePortList.stream().map(servicePort ->
-            CompletableFuture.supplyAsync(() -> {
+        return dbServicePortList.stream().map(servicePort -> {
             LogicPortDto logicPort = new LogicPortDto();
             logicPort.setName(servicePort.getName());
             fillPropertiesFromDm(dmLogicPortMap, logicPort);
-            fillPropertiesFromCm(backupIps, replicationIps, archiveIps, logicPort);
+            fillPropertiesFromCm(deviceNetworkInfo, logicPort);
             fillPropertiesFromDb(dbPortMapFitered, logicPort);
             fillIsWorkedFromAll(servicePort, dmLogicPortMap, netWorkIpRouteMap, logicPort);
             mappingProperties(logicPort);
             return logicPort;
-        }, ThreadPoolTool.getPool())).collect(Collectors.toList());
-        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenApply((v) ->
-            futures.stream().map(CompletableFuture::join).collect(Collectors.toList())).join();
+        }).collect(Collectors.toList());
     }
 
     /**
@@ -1713,20 +1670,24 @@ public class InitializePortServiceAbility implements InitializePortService, Port
         }
     }
 
-    private void fillPropertiesFromCm(List<String> backupIps, List<String> replicationIps,
-        List<String> archiveIps, LogicPortDto logicPortDto) {
+    private void fillPropertiesFromCm(DeviceNetworkInfo deviceNetworkInfo, LogicPortDto logicPortDto) {
+        List<String> backupIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo.getBackupConfig()));
         if (backupIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.SERVICE);
             return;
         }
+        List<String> replicationIps = new ArrayList<>(networkService.getNetPlaneIp(
+            deviceNetworkInfo.getReplicationConfig()));
         if (replicationIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.TRANSLATE);
             return;
         }
+        List<String> archiveIps = new ArrayList<>(networkService.getNetPlaneIp(deviceNetworkInfo.getArchiveConfig()));
         if (archiveIps.contains(logicPortDto.getIp())) {
             logicPortDto.setRole(PortRole.ARCHIVE);
         }
     }
+
 
     @Override
     public void writePortsToDbFromConfigWhenUpdateBeforeSix() {

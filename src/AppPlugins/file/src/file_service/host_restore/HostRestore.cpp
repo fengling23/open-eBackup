@@ -1931,15 +1931,11 @@ void HostRestore::FillRestoreConfigForWin32(
 {
     backupParams.srcEngine = BackupIOEngine::WIN32_IO;
     backupParams.dstEngine = BackupIOEngine::WIN32_IO;
-    HostBackupAdvanceParams hostBackupAdvanceParams{};
-    backupParams.srcAdvParams = make_shared<HostBackupAdvanceParams>(hostBackupAdvanceParams);
-    Win32BackupAdvanceParams win32BackupAdvanceParams;
-    win32BackupAdvanceParams.excludeMeta =
-        Module::ConfigReader::getString("FilePluginConfig", "WIN_BACKUP_EXCLUSE_META_ERROR");
-    backupParams.dstAdvParams = make_shared<Win32BackupAdvanceParams>(win32BackupAdvanceParams);
-
+    HostBackupAdvanceParams win32BackupAdvanceParams{};
+    backupParams.srcAdvParams = make_shared<HostBackupAdvanceParams>(win32BackupAdvanceParams);
+    backupParams.dstAdvParams = make_shared<HostBackupAdvanceParams>(win32BackupAdvanceParams);
     dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.srcAdvParams)->dataPath = resourcePath;
-    dynamic_pointer_cast<Win32BackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = destinationPath;
+    dynamic_pointer_cast<HostBackupAdvanceParams>(backupParams.dstAdvParams)->dataPath = destinationPath;
     backupParams.scanAdvParams.metaFilePath = m_subJobPathsInfo.dcacheAndFcachePath;
     INFOLOG("backupParams.srcAdvParams.dataPath: %s, backupParams.dstAdvParams.dataPath: %s, "
         "backupParams.scanAdvParams.metaFilePath: %s", resourcePath.c_str(), destinationPath.c_str(),

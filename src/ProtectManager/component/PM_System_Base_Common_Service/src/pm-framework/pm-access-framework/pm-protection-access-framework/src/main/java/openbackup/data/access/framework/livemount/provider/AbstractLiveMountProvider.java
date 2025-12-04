@@ -12,8 +12,6 @@
 */
 package openbackup.data.access.framework.livemount.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.client.sdk.api.framework.dee.DeeLiveMountRestApi;
 import openbackup.data.access.client.sdk.api.framework.dee.model.OcLiveMountCloneReq;
@@ -129,9 +127,6 @@ public abstract class AbstractLiveMountProvider implements LiveMountProvider {
     private CopyRestApi copyRestApi;
 
     @Autowired
-    private CopyEntityService copyEntityService;
-
-    @Autowired
     private PerformanceValidator performanceValidator;
 
     @Autowired
@@ -195,7 +190,7 @@ public abstract class AbstractLiveMountProvider implements LiveMountProvider {
     }
 
     private OcLiveMountTaskReq buildOcLiveMountTaskReq(
-            Copy copy, String cloneBackupId, LiveMountPerformance performance) {
+        Copy copy, String cloneBackupId, LiveMountPerformance performance) {
         OcLiveMountTaskReq liveMountTaskReq = new OcLiveMountTaskReq();
         liveMountTaskReq.setTaskId(cloneBackupId);
         liveMountTaskReq.setRequestId(cloneBackupId);
@@ -205,10 +200,8 @@ public abstract class AbstractLiveMountProvider implements LiveMountProvider {
         return liveMountTaskReq;
     }
 
-    private OcLiveMountCloneReq buildOcLiveMountCloneParam(
-            Copy copy, String cloneBackupId, List<LiveMountFileSystemShareInfo> fileSystemShareInfo,
-            LiveMountPerformance performance
-    ) {
+    private OcLiveMountCloneReq buildOcLiveMountCloneParam(Copy copy, String cloneBackupId,
+        List<LiveMountFileSystemShareInfo> fileSystemShareInfo, LiveMountPerformance performance) {
         OcLiveMountCloneReq liveMountCloneParam = new OcLiveMountCloneReq();
         liveMountCloneParam.setRequestId(cloneBackupId);
         liveMountCloneParam.setTaskId(cloneBackupId);
@@ -294,7 +287,7 @@ public abstract class AbstractLiveMountProvider implements LiveMountProvider {
      * @param performanceProperties performance properties
      */
     protected void modifyLiveMountQos(String mountedCopyId, Map<String, Object> performanceProperties) {
-        Copy copy = copyEntityService.queryCopyByID(mountedCopyId);
+        Copy copy = copyRestApi.queryCopyByID(mountedCopyId);
         JSONObject copyProperties = JSONObject.fromObject(copy.getProperties());
         String backupId = copyProperties.getString(BACKUP_ID);
         LiveMountModifyParam param = new LiveMountModifyParam();
@@ -313,7 +306,7 @@ public abstract class AbstractLiveMountProvider implements LiveMountProvider {
      * @param mountedCopyId mounted copy id
      */
     protected void removeLiveMountQos(String mountedCopyId) {
-        Copy copy = copyEntityService.queryCopyByID(mountedCopyId);
+        Copy copy = copyRestApi.queryCopyByID(mountedCopyId);
         JSONObject copyProperties = JSONObject.fromObject(copy.getProperties());
         String backupId = copyProperties.getString(BACKUP_ID);
         LiveMountRemoveQosParam param = new LiveMountRemoveQosParam();

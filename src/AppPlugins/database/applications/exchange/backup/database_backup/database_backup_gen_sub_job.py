@@ -15,13 +15,15 @@ import sys
 
 from common.common import exter_attack, get_host_sn
 from common.const import SysData
-from exchange import log
 from exchange.backup.backup_base.base_exchange_backup_gen_sub_job import ExchangeBackupBackupGenSubJob
 from exchange.commons.common import output_result_file, get_mailbox_database_copy_status, get_key_value
 from exchange.commons.const import ExchangeJobInfo, SubJobPolicy, ExchangeBackupSubJobName, \
     SubJobPriorityEnum, JobBackupType
 from exchange.commons.exchange_exception import ExchangeErrCodeException
 from exchange.commons.exchange_function_tool import log_start_end
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 class DatabaseBackupGenSubJob(ExchangeBackupBackupGenSubJob):

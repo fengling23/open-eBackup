@@ -74,6 +74,7 @@ private:
 
     bool m_threadDone { false };
     BackupPhaseStatus m_failReason = BackupPhaseStatus::FAILED;
+    std::shared_ptr<BackupQueue<FileHandle>> m_partialReadQueue;
 };
 
 #endif // LIBSMB_HARDLINK_READER_H

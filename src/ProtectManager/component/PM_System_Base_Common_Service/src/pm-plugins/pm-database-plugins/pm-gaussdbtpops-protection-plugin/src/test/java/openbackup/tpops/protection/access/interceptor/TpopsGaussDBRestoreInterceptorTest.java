@@ -16,9 +16,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-import com.huawei.oceanprotect.kms.sdk.EncryptorService;
-
 import openbackup.access.framework.resource.service.ProtectedEnvironmentRetrievalsService;
 import openbackup.data.access.framework.core.common.util.EnvironmentLinkStatusHelper;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
@@ -33,10 +30,12 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
 import openbackup.system.base.sdk.cluster.model.ClusterDetailInfo;
 import openbackup.system.base.sdk.cluster.model.SourceClustersParams;
 import openbackup.system.base.sdk.cluster.model.StorageSystemInfo;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
@@ -76,7 +75,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
     private final ProtectedEnvironmentRetrievalsService protectedResourceChecker = Mockito.mock(
         ProtectedEnvironmentRetrievalsService.class);
 
-    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
 
     private final ClusterNativeApi clusterNativeApi = PowerMockito.mock(ClusterNativeApi.class);
 
@@ -93,7 +92,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
         resourceService = Mockito.mock(ResourceService.class);
         TpopsGaussDBAgentProvider gaussDBAgentProvider = new TpopsGaussDBAgentProvider(protectedResourceChecker,
             resourceService);
-        restoreInterceptor = new TpopsGaussDBRestoreInterceptor(environmentService, tpopsGaussDbService, copyEntityService,
+        restoreInterceptor = new TpopsGaussDBRestoreInterceptor(environmentService, tpopsGaussDbService, copyRestApi,
             clusterNativeApi, gaussDBAgentProvider, resourceService, jobCenterRestApi);
         restoreInterceptor.setEncryptorService(encryptorService);
     }
@@ -112,7 +111,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
         Mockito.when(tpopsGaussDbService.supplyNodes(Mockito.anyString())).thenReturn(new ArrayList<>());
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         Map<ProtectedResource, List<ProtectedEnvironment>> protectedResourceMap = new HashMap<>();
         ProtectedEnvironment protectedEnvironment = new ProtectedEnvironment();
         protectedEnvironment.setUuid("uuid");
@@ -143,7 +142,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
     public void supply_task_restore_mode_with_LocalRestore_type_success() throws Exception {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = new RestoreTask();
         restoreTask.setCopyId("test_copy");
         Whitebox.invokeMethod(restoreInterceptor, "supplyRestoreMode", restoreTask);
@@ -161,7 +160,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
     public void supply_task_restore_mode_with_DownloadRestore_type_success() throws Exception {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = new RestoreTask();
         restoreTask.setCopyId("test_copy");
         Whitebox.invokeMethod(restoreInterceptor, "supplyRestoreMode", restoreTask);
@@ -179,7 +178,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
     public void supply_task_restore_mode_with_RemoteRestore_type_success() throws Exception {
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = new RestoreTask();
         restoreTask.setCopyId("test_copy");
         Whitebox.invokeMethod(restoreInterceptor, "supplyRestoreMode", restoreTask);
@@ -199,7 +198,7 @@ public class TpopsGaussDBRestoreInterceptorTest {
         restoreTask.setTargetLocation(RestoreLocationEnum.NEW);
         restoreTask.setCopyId("2222");
         restoreTask.setAdvanceParams(new HashMap<>());
-        Mockito.when(copyEntityService.queryCopyByID(restoreTask.getCopyId())).thenReturn(new Copy());
+        Mockito.when(copyRestApi.queryCopyByID(restoreTask.getCopyId())).thenReturn(new Copy());
         Whitebox.invokeMethod(restoreInterceptor, "supplyAdvancedParams", restoreTask);
         Assert.assertEquals(RestoreLocationEnum.NEW.getLocation(),
             restoreTask.getAdvanceParams().get(TpopsGaussDBConstant.EXTEND_INFO_KEY_TARGET_LOCATION));

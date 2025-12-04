@@ -367,14 +367,6 @@
             <artifactId>pm-label-impl</artifactId>
             <version>${project.base.version}</version>
         </dependency>
-        <dependency>
-            <groupId>com.huawei.oceanprotect</groupId>
-            <artifactId>network-sdk</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.huawei.oceanprotect</groupId>
-            <artifactId>pm-copy-impl</artifactId>
-        </dependency>
 
         <!-- 测试用例类型，不对外发布 -->
         <dependency>

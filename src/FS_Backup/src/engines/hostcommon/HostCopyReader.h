@@ -37,7 +37,6 @@ protected:
     void PollReadTask();
     int64_t ProcessTimers();
 
-    bool GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay);
     int OpenFile(FileHandle& fileHandle) override;
     int ReadData(FileHandle& fileHandle) override;
     virtual int ReadMeta(FileHandle& fileHandle) = 0;

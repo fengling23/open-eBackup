@@ -20,8 +20,7 @@ import {
   WormStatusEnum,
   hasCopyDeletePermission,
   OperateItems,
-  CommonConsts,
-  getDeleteCopyParams
+  CommonConsts
 } from 'app/shared';
 import { CopiesService } from 'app/shared/api/services';
 import { I18NService, WarningMessageService } from 'app/shared/services';
@@ -113,10 +112,11 @@ export class CopyResourceListComponent implements OnInit {
         this.batchOperateService.selfGetResults(
           item => {
             return this.copiesApiService.deleteCopyV1CopiesCopyIdDelete({
+              copyId: item.uuid,
               akDoException: false,
               akOperationTips: false,
               akLoading: false,
-              ...getDeleteCopyParams(item, modal)
+              isForced: get(modal, 'contentInstance.forciblyDeleteCopy', null)
             });
           },
           map(cloneDeep(this.copyListComponent.selection), item => {

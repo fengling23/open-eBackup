@@ -28,17 +28,11 @@ namespace {
     const int RETRY_TIME_MILLISENCOND = 1000;
     const int QUEUE_TIMEOUT_MILLISECOND = 200;
     const uint8_t FILEDESC_IS_DIR = 1;
-    constexpr uint64_t MAX_BACKUP_QUEUE_SIZE = 10000;
 }
 
 ArchiveCopyReader::ArchiveCopyReader(const ReaderParams &copyReaderParams) : ReaderBase(copyReaderParams)
 {
     INFOLOG("Construct ArchiveCopyReader!");
-    BackupQueueConfig config {};
-    config.maxSize = MAX_BACKUP_QUEUE_SIZE;
-    config.maxMemorySize = DEFAULT_BACKUP_QUEUE_MEMORY_SIZE;
-    m_partialReadQueue = make_shared<BackupQueue<FileHandle>>(config);
-
     m_srcAdvParams = dynamic_pointer_cast<ArchiveRestoreAdvanceParams>(m_backupParams.srcAdvParams);
     m_params.srcRootPath = m_srcAdvParams->dataPath;
     m_params.backupDataFormat = m_backupParams.commonParams.backupDataFormat;
@@ -116,12 +110,12 @@ bool ArchiveCopyReader::IsComplete()
 {
     if ((FSBackupUtils::GetCurrentTime() - m_isCompleteTimer) > COMPLETION_CHECK_INTERVAL) {
         m_isCompleteTimer = FSBackupUtils::GetCurrentTime();
-        INFOLOG("ArchiveCopyReader controlReaderPhaseComplete %d, readQueueSize %llu, partialReadQueue size: %llu "
+        INFOLOG("ArchiveCopyReader controlReaderPhaseComplete %d, readQueueSize %llu "
             "(readedFiles %llu, readedDir %llu, readFailedFiles %llu, "
             "skipFileCnt %llu, skipDirCnt %llu, emptyFiles %llu, unaggregatedFiles %llu, unaggregatedFaildFiles %llu) "
             "(totalFiles %llu, totalDir %llu, unarchiveFiles %llu)  +++totalbuffersize:%llu"
             "readTaskProduce: %llu, readTaskConsume: %llu",
-            m_controlInfo->m_controlReaderPhaseComplete.load(),  m_readQueue->GetSize(), m_partialReadQueue->GetSize(),
+            m_controlInfo->m_controlReaderPhaseComplete.load(),  m_readQueue->GetSize(),
             m_controlInfo->m_noOfFilesRead.load(), m_controlInfo->m_noOfDirRead.load(),
             m_controlInfo->m_noOfFilesReadFailed.load(), m_controlInfo->m_skipFileCnt.load(),
             m_controlInfo->m_skipDirCnt.load(), m_controlInfo->m_emptyFiles.load(),
@@ -216,7 +210,7 @@ int ArchiveCopyReader::ReadSymlinkData(FileHandle& fileHandle)
     auto task = make_shared<ArchiveServiceTask>(
         ArchiveEvent::READ_DATA, m_blockBufferMap, fileHandle, m_params, m_archiveClient);
     if (m_jsPtr->Put(task, true, TIME_LIMIT_OF_PUT_TASK) == false) {
-        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
+        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName);
         ERRLOG("ReadSymlinkData task %s failed", fileHandle.m_file->m_fileName.c_str());
         m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);
         return FAILED;
@@ -242,7 +236,7 @@ int ArchiveCopyReader::ReadEmptyData(FileHandle& fileHandle)
     auto task = make_shared<ArchiveServiceTask>(
         ArchiveEvent::READ_DATA, m_blockBufferMap, fileHandle, m_params, m_archiveClient);
     if (!m_jsPtr->Put(task, true, TIME_LIMIT_OF_PUT_TASK)) {
-        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
+        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName);
         ERRLOG("ReadEmptyData put read file task %s failed", fileHandle.m_file->m_fileName.c_str());
         m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);
         return FAILED;
@@ -254,89 +248,56 @@ int ArchiveCopyReader::ReadEmptyData(FileHandle& fileHandle)
 
 int ArchiveCopyReader::ReadNormalData(FileHandle& fileHandle)
 {
-    DBGLOG("Enter ReadNormalData: %s block info: %llu, %llu, %u", fileHandle.m_file->m_fileName.c_str(),
-        fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-    FileDescState state = fileHandle.m_file->GetDstState();
-    if (state == FileDescState::WRITE_SKIP || state == FileDescState::END) {
-        FileDescState srcState = fileHandle.m_file->GetSrcState();
-        DBGLOG("Write skip file! %s", fileHandle.m_file->m_fileName.c_str());
-        if (srcState != FileDescState::SRC_CLOSED) {
-            WARNLOG("Write skip file , close. %s", fileHandle.m_file->m_fileName.c_str());
-            fileHandle.m_file->SetSrcState(FileDescState::SRC_CLOSED);
-            CloseFile(fileHandle);
-        }
-        return SUCCESS;
-    }
-
-    fileHandle.m_block.m_buffer = new uint8_t[fileHandle.m_block.m_size];
-    m_blockBufferMap->Add(fileHandle.m_file->m_fileName, fileHandle);
-    auto task = make_shared<ArchiveServiceTask>(
-        ArchiveEvent::READ_DATA, m_blockBufferMap, fileHandle, m_params, m_archiveClient);
-    if (m_jsPtr->Put(task, true, TIME_LIMIT_OF_PUT_TASK) == false) {
-        m_blockBufferMap->Delete(fileHandle.m_file->m_fileName, fileHandle);
-        ERRLOG("put read file task %s failed", fileHandle.m_file->m_fileName.c_str());
-        m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);
-        return FAILED;
-    }
-    ++m_controlInfo->m_readTaskProduce;
-
-    DBGLOG("total readTask produce for now: %d", m_controlInfo->m_readTaskProduce.load());
-    return SUCCESS;
-}
-
-void ArchiveCopyReader::DecomposeAndPush(
-    FileHandle& fileHandle, uint64_t startOffset, uint64_t totalSize, uint64_t& startSeqCnt) const
-{
+    DBGLOG("Enter ArchiveCopyReader ReadNormalData: %s", fileHandle.m_file->m_fileName.c_str());
     uint32_t blockSize = m_backupParams.commonParams.blockSize;
-    uint64_t fullBlockNum = totalSize / blockSize;
-    uint64_t remainSize = totalSize % blockSize;
-    fileHandle.m_file->m_blockStats.m_totalCnt += static_cast<uint32_t>(
-        (remainSize == 0) ? fullBlockNum : (fullBlockNum + 1));
-    DBGLOG("decompose %s size %llu blocks %d", fileHandle.m_file->m_fileName.c_str(),
-        totalSize, fileHandle.m_file->m_blockStats.m_totalCnt.load());
+    uint64_t fileSize = fileHandle.m_file->m_size;
+    uint64_t fullBlockNum = fileSize / blockSize;
+    uint32_t remainSize = fileSize % blockSize;
 
-    if (m_backupParams.commonParams.writeSparseFile && fileHandle.m_file->m_blockStats.m_totalCnt == 0) {
-        DBGLOG("push pure sparse file to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
-            fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
-    }
-
+    fileHandle.m_file->m_blockStats.m_totalCnt = (remainSize == 0) ? fullBlockNum : fullBlockNum + 1;
+    DBGLOG("ReadNormalData total blocks: %u, file size: %lu",
+        fileHandle.m_file->m_blockStats.m_totalCnt.load(), fileHandle.m_file->m_size);
+    DBGLOG("ReadNormalData blockSize[%u], fileSize[%lu], fullBlockNum[%lu], remainSize[%u]",
+        blockSize, fileSize, fullBlockNum, remainSize);
     for (uint64_t i = 0; i < fullBlockNum; i++) {
         fileHandle.m_block.m_size = blockSize;
-        fileHandle.m_block.m_offset = startOffset + blockSize * i;
-        fileHandle.m_block.m_seq = startSeqCnt + i + 1;
-        DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
-            fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
+        fileHandle.m_block.m_offset = blockSize * i;
+        fileHandle.m_block.m_seq = i + 1;
+        fileHandle.m_block.m_buffer = new uint8_t[fileHandle.m_block.m_size];
+        DBGLOG("ReadNormalData size[%u] offset[%llu], seq[%llu]",
+            fileHandle.m_block.m_size, fileHandle.m_block.m_offset, fileHandle.m_block.m_seq);
+        m_blockBufferMap->Add(fileHandle.m_file->m_fileName, fileHandle);
+        auto task = make_shared<ArchiveServiceTask>(
+            ArchiveEvent::READ_DATA, m_blockBufferMap, fileHandle, m_params, m_archiveClient);
+        if (m_jsPtr->Put(task, true, TIME_LIMIT_OF_PUT_TASK) == false) {
+            m_blockBufferMap->Delete(fileHandle.m_file->m_fileName);
+            ERRLOG("ReadNormalData put read file task %s failed", fileHandle.m_file->m_fileName.c_str());
+            m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);
+            return FAILED;
+        }
+        ++m_controlInfo->m_readTaskProduce;
     }
 
     if (remainSize != 0) {
-        fileHandle.m_block.m_size = static_cast<uint32_t>(remainSize);
-        fileHandle.m_block.m_offset = startOffset + blockSize * fullBlockNum;
-        fileHandle.m_block.m_seq = startSeqCnt + fullBlockNum + 1;
-        DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
-            fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-        m_partialReadQueue->Push(fileHandle);
-    }
-
-    startSeqCnt = fileHandle.m_block.m_seq;
-    DBGLOG("finish decompose %s offset %llu size %llu", fileHandle.m_file->m_fileName.c_str(), startOffset, totalSize);
-    return;
-}
-
-void ArchiveCopyReader::DecomposeAndPush(FileHandle& fileHandle) const
-{
-    uint64_t startSeqCnt = 0;
-    if (m_backupParams.commonParams.writeSparseFile && !fileHandle.m_file->m_sparse.empty()) {
-        DBGLOG("decompose sparse file %s sparse number %llu",
-            fileHandle.m_file->m_fileName.c_str(), fileHandle.m_file->m_sparse.size());
-        for (auto &info : fileHandle.m_file->m_sparse) {
-            DBGLOG("sparse info offset %llu length %llu", info.first, info.second);
-            DecomposeAndPush(fileHandle, info.first, info.second, startSeqCnt);
+        fileHandle.m_block.m_size = remainSize;
+        fileHandle.m_block.m_offset = blockSize * fullBlockNum;
+        fileHandle.m_block.m_seq = fullBlockNum + 1;
+        fileHandle.m_block.m_buffer = new uint8_t[fileHandle.m_block.m_size];
+        DBGLOG("ReadNormalData size[%lu] offset[%lu], seq[%lu]",
+            fileHandle.m_block.m_size, fileHandle.m_block.m_offset, fileHandle.m_block.m_seq);
+        m_blockBufferMap->Add(fileHandle.m_file->m_fileName, fileHandle);
+        auto task = make_shared<ArchiveServiceTask>(
+            ArchiveEvent::READ_DATA, m_blockBufferMap, fileHandle, m_params, m_archiveClient);
+        if (m_jsPtr->Put(task, true, TIME_LIMIT_OF_PUT_TASK) == false) {
+            m_blockBufferMap->Delete(fileHandle.m_file->m_fileName);
+            ERRLOG("ReadNormalData put read file task %s failed", fileHandle.m_file->m_fileName.c_str());
+            m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);
+            return FAILED;
         }
-    } else {
-        DecomposeAndPush(fileHandle, 0, fileHandle.m_file->m_size, startSeqCnt);
+        ++m_controlInfo->m_readTaskProduce;
     }
+    DBGLOG("ReadNormalData total readTask produce for now: %d", m_controlInfo->m_readTaskProduce.load());
+    return SUCCESS;
 }
 
 int64_t ArchiveCopyReader::ProcessTimers()
@@ -399,11 +360,12 @@ void ArchiveCopyReader::ThreadFunc()
             return;
         }
         BlockReadQueuePop();
-        int64_t delay = ProcessTimers();  // 获取下一个定时器事件的延迟，防止从queue中获取handle长时间阻塞
+        int64_t delay = ProcessTimers();
         FileHandle fileHandle;
-        DBGLOG("ThreadFunc WaitAndPop readQueue size: %llu, partialReadQueue size: %llu",
-            m_readQueue->GetSize(), m_partialReadQueue->GetSize());
-        if (GetFileHandleFromQueue(fileHandle, delay)) {
+        DBGLOG("ThreadFunc WaitAndPop queue size: %d", m_readQueue->GetSize());
+        bool ret = m_readQueue->WaitAndPop(
+            fileHandle, delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND);
+        if (ret) {
             ProcessReadEntries(fileHandle);
         }
         // must judge IsComplete after generate task
@@ -418,26 +380,14 @@ void ArchiveCopyReader::ThreadFunc()
     return;
 }
 
-bool ArchiveCopyReader::GetFileHandleFromQueue(FileHandle& fileHandle, int64_t delay)
-{
-    // 优先处理m_partialReadQueue中已经open了待读数据的fileHandle
-    if (!m_partialReadQueue->Empty()) {
-        return m_partialReadQueue->WaitAndPop(
-            fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
-    }
-    return m_readQueue->WaitAndPop(
-        fileHandle, static_cast<uint32_t>(delay < QUEUE_TIMEOUT_MILLISECOND ? delay : QUEUE_TIMEOUT_MILLISECOND));
-}
-
 void ArchiveCopyReader::BlockReadQueuePop() const
 {
     uint64_t totalBufferSize = m_blockBufferMap->GetTotalBufferSize();
-    if (totalBufferSize > m_backupParams.commonParams.maxBufferSize) {
+    uint32_t maxMemory = MEMORY_THRESHOLD_HIGH;
+    if (totalBufferSize > maxMemory) {
         m_readQueue->BlockPop();
-        m_partialReadQueue->BlockPop();
     } else {
         m_readQueue->CancelBlockPop();
-        m_partialReadQueue->CancelBlockPop();
     }
 }
 
@@ -506,16 +456,10 @@ void ArchiveCopyReader::HandleSuccessEvent(shared_ptr<ArchiveServiceTask> taskPt
 
     if (taskPtr->m_event == ArchiveEvent::OPEN_SRC) {
         fileHandle.m_file->SetSrcState(FileDescState::SRC_OPENED); // INIT -> SRC_OPENED
+        DBGLOG("Put SRC_OPENED file to read queue %s", fileHandle.m_file->m_fileName.c_str());
+        m_readQueue->Push(fileHandle);
         // push to aggregate to write to open dst
         PushFileHandleToAggregator(fileHandle);
-        DBGLOG("Put SRC_OPENED file to read queue %s", fileHandle.m_file->m_fileName.c_str());
-        if (fileHandle.m_file->m_size == 0 || FSBackupUtils::IsSymLinkFile(fileHandle)) {
-            DBGLOG("push to readQueue %s blockInfo %llu %llu %d", fileHandle.m_file->m_fileName.c_str(),
-                fileHandle.m_block.m_seq, fileHandle.m_block.m_offset, fileHandle.m_block.m_size);
-            m_partialReadQueue->Push(fileHandle);
-            return;
-        }
-        DecomposeAndPush(fileHandle);
     }
 
     // continue PARTIAL_READED after first READ_DATA
@@ -527,7 +471,7 @@ void ArchiveCopyReader::HandleSuccessEvent(shared_ptr<ArchiveServiceTask> taskPt
         if (fileHandle.m_file->m_blockStats.m_totalCnt == fileHandle.m_file->m_blockStats.m_readReqCnt ||
             fileHandle.m_file->m_size == 0) {
             fileHandle.m_file->SetSrcState(FileDescState::READED); // PARTIAL_READED|READ_DATA -> READED
-            m_partialReadQueue->Push(fileHandle);
+            m_readQueue->Push(fileHandle);
             DBGLOG("File is readed: %s, total: %d, readcnt: %d, size: %d", fileHandle.m_file->m_fileName.c_str(),
                 fileHandle.m_file->m_blockStats.m_totalCnt.load(), fileHandle.m_file->m_blockStats.m_readReqCnt.load(),
                 fileHandle.m_file->m_size);
@@ -570,9 +514,8 @@ void ArchiveCopyReader::HandleFailedEvent(shared_ptr<ArchiveServiceTask> taskPtr
 
 void ArchiveCopyReader::PushFileHandleToAggregator(FileHandle& fileHandle)
 {
+    DBGLOG("ArchiveCopyReader push to aggregate, %s", fileHandle.m_file->m_fileName.c_str());
     ++m_controlInfo->m_readProduce;
-    DBGLOG("ArchiveCopyReader push to aggregate, %s, seq: %llu",
-        fileHandle.m_file->m_fileName.c_str(), fileHandle.m_block.m_seq);
     m_aggregateQueue->WaitAndPush(fileHandle);
     return;
 }

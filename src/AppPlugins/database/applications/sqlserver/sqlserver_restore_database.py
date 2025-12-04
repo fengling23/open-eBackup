@@ -16,13 +16,15 @@ import os
 from common.common import check_command_injection, check_path_legal
 from common.const import SubJobStatusEnum, ReportDBLabel, RestoreTypeEnum, EnvInfoPrefix
 from common.parse_parafile import get_env_variable
-from sqlserver import log
 from sqlserver.commons.common import output_action_result, check_is_sub_job_database, get_restore_channel, \
     is_new_restore_path
 from sqlserver.commons.const import VDIActionType, SQLServerProgressFileType, ParamConstant, \
     SQLServerCode, BodyErr, ProgressConst, SqlServerReportLabel, SQLServerStrConstant, ExecCmdResult
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.sqlserver_utils import get_format_restore_time
 from sqlserver.sqlserver_restore_base import SQLServerRestoreBase
+
+log = Logger().get_logger()
 
 
 class SQLServerRestoreDatabase(SQLServerRestoreBase):

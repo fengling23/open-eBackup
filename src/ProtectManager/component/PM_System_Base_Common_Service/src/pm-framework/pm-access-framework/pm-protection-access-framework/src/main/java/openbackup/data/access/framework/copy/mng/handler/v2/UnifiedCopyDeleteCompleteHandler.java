@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.mng.handler.v2;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 
@@ -83,9 +82,6 @@ public class UnifiedCopyDeleteCompleteHandler extends UnifiedTaskCompleteHandler
 
     @Autowired
     private LabelService labelService;
-
-    @Autowired
-    private CopyEntityService copyEntityService;
 
     public UnifiedCopyDeleteCompleteHandler(NotifyManager notifyManager, CopyRestApi copyRestApi, JobService jobService,
         UnifiedCopyIndexService unifiedCopyIndexService, JobCenterRestApi jobCenterRestApi) {
@@ -252,7 +248,7 @@ public class UnifiedCopyDeleteCompleteHandler extends UnifiedTaskCompleteHandler
         recordRelativeCopiesDeleteLog(requestId, deletableCopyList);
         // 针对每个副本更新用户配额
         deletableCopyList.forEach(
-            copyId -> userQuotaManager.decreaseUsedQuota(requestId, copyEntityService.queryCopyByID(copyId)));
+            copyId -> userQuotaManager.decreaseUsedQuota(requestId, copyRestApi.queryCopyByID(copyId)));
         // 删除关联副本
         log.debug("Delete relative copies, deletableCopyList: {}, requestId: {}",
             JSONArray.fromObject(deletableCopyList).toString(), requestId);

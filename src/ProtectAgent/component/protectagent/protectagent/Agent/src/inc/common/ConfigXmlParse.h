@@ -47,7 +47,6 @@ static const mp_string CFG_CURL_CONNECTIVITY_TIMEOUT = "curl_connectivity_timeou
 static const mp_string CFG_HEARTBEAT_TO_PM_INTERVAL = "heartbeat_to_pm_interval";
 static const mp_string CFG_RESOURCE_USAGE_TO_PM_INTERVAL = "resourse_usage_to_pm_interval";
 static const mp_string CFG_IS_AUTO_SYNCHRONIZE_HOST_NAME = "is_auto_synchronize_host_name";
-static const mp_string CFG_USERS_GROUP_NAME = "users_group_name";
 static const mp_string CFG_RESOURCE_REST_PRINT = "resourse_rest_print";
 static const mp_string CFG_MONITOR_SECTION = "Monitor";
 static const mp_string CFG_RETRY_TIME = "retry_time";
@@ -150,7 +149,6 @@ static const mp_string SUB_JOB_CNT_MAX_INNER = "sub_job_cnt_max_inner";
 static const mp_string CFG_MOUNT_SECTION = "Mount";
 static const mp_string CFG_LINK_HOST_PORT = "link_host_port";
 static const mp_string CFG_CHECK_LINK_STATUS_TIMEOUT = "check_link_status_timeout";
-static const mp_string CFG_SPECIFY_LOGIC_IP = "specify_logic_ip";
 static const mp_string CFG_EIP = "eip";
 #ifdef WIN32
 static const mp_string CFG_MOUNT_PUBLIC_PATH = "win_mount_public_path";

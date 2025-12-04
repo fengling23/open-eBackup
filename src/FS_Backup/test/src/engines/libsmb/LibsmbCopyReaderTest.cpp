@@ -69,6 +69,7 @@ void LibsmbCopyReaderTest::SetUp()
     copyReaderParams.blockBufferMap = std::make_shared<BlockBufferMap>();
 
     m_libsmbCopyReader = std::make_unique<LibsmbCopyReader>(copyReaderParams);
+
 }
 
 void LibsmbCopyReaderTest::TearDown()

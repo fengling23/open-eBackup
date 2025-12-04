@@ -12,7 +12,6 @@
 */
 package openbackup.mysql.resources.access.interceptor;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +25,7 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.mysql.resources.access.common.MysqlConstants;
 import openbackup.mysql.resources.access.enums.MysqlResourceSubTypeEnum;
 import openbackup.mysql.resources.access.service.MysqlBaseService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 
 import org.springframework.stereotype.Component;
 
@@ -54,7 +54,7 @@ public class MysqlSingleInstanceRestoreProvider extends AbstractMysqlRestoreProv
      * @param encryptorService encryptorService
      * @param resourceService resourceService
      */
-    public MysqlSingleInstanceRestoreProvider(MysqlBaseService mysqlBaseService, CopyEntityService copyRestApi,
+    public MysqlSingleInstanceRestoreProvider(MysqlBaseService mysqlBaseService, CopyRestApi copyRestApi,
         EncryptorService encryptorService, ResourceService resourceService) {
         super(copyRestApi, mysqlBaseService);
         this.mysqlBaseService = mysqlBaseService;

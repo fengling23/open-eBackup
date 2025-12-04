@@ -101,7 +101,6 @@ build_agent()
 # build file
 build_file()
 {
-    remove_repeat_dir
     echo "Start to build FilePlugin..."
     if [ "$arch" == "arm" -a "$os_type" == "openEuler-20" ];then
         sh ${code_path}/src/AppPlugins/file/CI/script/build_opensource.sh || exit 1
@@ -119,7 +118,6 @@ build_file()
 # build nas
 build_nas()
 {
-    remove_repeat_dir
     echo "Start to build nasPlugin..."
     if [ "$sys_name" != "Linux" ]; then
         echo "Ignore the os: $sys_name"
@@ -140,7 +138,6 @@ build_nas()
 # build object
 build_object() 
 {
-    remove_repeat_dir
     echo "Start to build FilePlugin..."
     if [ "$sys_name" != "Linux" ]; then
         echo "Ignore the os: $sys_name"
@@ -161,7 +158,6 @@ build_object()
 # build genaradb
 build_database()
 {
-    remove_repeat_dir
     echo "Start to build GeneralDBPlugin..."
     if [ "$arch" == "arm" -a "$os_type" == "CentOS-7" ];then
         sh ${code_path}/src/AppPlugins/database/CI/script/build_opensource.sh || exit 1
@@ -179,7 +175,6 @@ build_database()
 # build virtulization
 build_virtualization()
 {
-    remove_repeat_dir
     echo "Start to build VirtualizationPlugin..."
 
     if [ "$sys_name" != "Linux" ]; then
@@ -225,9 +220,24 @@ function remove_repeat_dir() {
 # let user decide to delet build-cmake or not
 function prompt_delete() {
     local dir_to_delete=$1
-    echo "Deleting $dir_to_delete..."
-    rm -rf "$dir_to_delete"
-    echo "$dir_to_delete has been deleted."
+    while true; do
+        read -p "Delete $dir_to_delete or not? (y/n): " choice
+        case "$choice" in
+            y|Y)
+                echo "Deleting $dir_to_delete..."
+                rm -rf "$dir_to_delete"
+                echo "$dir_to_delete has been deleted."
+                break
+                ;;
+            n|N)
+                echo "Cancel operation, skip delete."
+                break
+                ;;
+            *)
+                echo "Unrecognized input, enter y or n please."
+                ;;
+        esac
+    done
 }
 
 # Help

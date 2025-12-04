@@ -113,7 +113,7 @@ public class MongoDBBackupInterceptorTest {
             list);
         given(mongoDBBaseService.getAppEnvResponses(any(ProtectedResource.class), any(), any(Boolean.class))).willReturn(
             list1);
-        mongoDBBackupInterceptor.checkConnection(backupTask);
+        mongoDBBackupInterceptor.checkConnention(backupTask);
         Assert.assertTrue(true);
     }
 

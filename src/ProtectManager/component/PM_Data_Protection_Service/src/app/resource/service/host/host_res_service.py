@@ -24,7 +24,6 @@ from app.backup.client.rbac_client import RBACClient
 from app.base.db_base import database
 from app.base.resource_consts import ResourceConstant
 from app.common.constants.constant import CommonConstants, AgentConstants
-from app.common.deploy_type import DeployType
 from app.common.enums.rbac_enum import ResourceSetTypeEnum
 from app.common.event_messages.event import CommonEvent, EventBase
 from app.common.events.topics import RESOURCE_DELETED_TOPIC
@@ -336,7 +335,6 @@ def host_to_env_param(host: HostCreateInfo):
             'host': env,
             'extend_info': {
                 'src_deduption': host.src_deduption,
-                'mac_address': host.mac_address,
                 'install_path': host.install_path,
                 'is_auto_synchronize_host_name': host.is_auto_synchronize_host_name
             }
@@ -627,29 +625,9 @@ def get_prefix_and_version(original_agent_version):
     return agent_version_b_version, agent_version_prefix, sub_version
 
 
-def can_upgrade(original_version: str, target_version: str) -> bool:
-    try:
-        orig_parts = list(map(int, original_version.split('.')))
-        target_parts = list(map(int, target_version.split('.')))
-    except ValueError:
-        # 版本号格式错误
-        return False
-
-    # 仅允许同主版本和次版本的升级
-    if orig_parts[0] != target_parts[0]:
-        return False
-    if orig_parts[1] != target_parts[1]:
-        return False
-
-    # 仅允许修订号递增
-    return orig_parts[2] < target_parts[2]
-
-
 def check_agent_version(original_agent_version_prefix, release_version_prefix):
     log.info(f"Check whether the agent version can be upgraded: origin version：{original_agent_version_prefix},"
              f"release version:{release_version_prefix}")
-    if DeployType().is_open_series():
-        return can_upgrade(original_agent_version_prefix, release_version_prefix)
     if original_agent_version_prefix in version_dict.keys():
         can_update_version = version_dict.get(original_agent_version_prefix)
         return release_version_prefix in can_update_version

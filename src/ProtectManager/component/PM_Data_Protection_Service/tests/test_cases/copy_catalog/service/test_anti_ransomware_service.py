@@ -60,7 +60,7 @@ COPY_DATA_ASC = [CopyTable(uuid=str(uuid.uuid4()), backup_type=BackupTypeEnum.fu
                            resource_id="f124bdf9-25b7-47bf-9dd4-5926f345b9e9", resource_name="test_resource",
                            resource_type="GaussDB", resource_location="8.40.106.11", resource_status="EXIST",
                            resource_properties=json.dumps({"name": "test_resource"}),
-                           user_id="1", browse_mounted="Umount")
+                           user_id="1",browse_mounted="Umount")
                  ]
 
 
@@ -530,15 +530,11 @@ class AntiRansomwareTest(unittest.TestCase):
             detection_start_time='2021-11-29 00:00:00',
             report='report'
         )
-        _mock_session().__enter__().query().outerjoin().filter().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().filter().filter().filter().distinct().order_by().filter() \
             .count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().filter().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().filter().filter().filter().distinct().order_by().filter() \
             .order_by(CopyTable.display_timestamp.asc()) \
-            .limit(page_size).offset(page_no * page_size).all.return_value = [(copy, '1', 2, "1.1version",
-                                                                               '2021-11-29 00:00:00',
-                                                                               '2021-11-29 00:00:00', 3600, 'report',
-                                                                               '1', '1', 100, 20, 30, 10, False,
-                                                                               'COPY_DETECT', 0, '0', 0,)]
+            .limit(page_size).offset(page_no * page_size).all.return_value = [(copy, copyAntiRansomware)]
         condition = json.dumps({"uuid": "1"})
         result = query_anti_ransomware_copies("token", "aaa", page_no, page_size, orders, condition)
         resultCopyAntiRansomware = result.items[0]
@@ -593,12 +589,11 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
             .filter().count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
             .filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
-            (copy, '1', 2, "1.1version", '2021-11-29 00:00:00', '2021-11-29 00:00:00', 3600, 'report', '1', '1', 100,
-             20, 30, 10, False, 'COPY_DETECT', 0, '0', 0, '1', 'v1', 1, "device1")]
+            (copy, copyAntiRansomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})
         result = query_anti_ransomware_copies_cyber_engine("token", "aaa", page_no, page_size, orders, None)
@@ -655,12 +650,11 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
             .filter().filter().count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
             .filter().filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
-            (copy, '1', 2, "1.1version", '2021-11-29 00:00:00', '2021-11-29 00:00:00', 3600, 'report', '1', '1', 100,
-             20, 30, 10, False, 'COPY_DETECT', 0, '0', 0, '1', 'v1', 1, "device1")]
+            (copy, copy_anti_ransomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})
         result = query_anti_ransomware_copies_cyber_engine("token", "aaa", page_no, page_size, orders,
@@ -718,16 +712,15 @@ class AntiRansomwareTest(unittest.TestCase):
             added_file_count=30,
             deleted_file_count=10
         )
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by() \
             .filter().filter().filter().count.return_value = 1
-        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().filter() \
+        _mock_session().__enter__().query().outerjoin().join().join().filter().filter().distinct().order_by().filter() \
             .filter().filter().order_by().limit(page_size).offset(page_no * page_size).all.return_value = [
-            (copy, '1', 2, "1.1version", '2021-11-29 00:00:00', '2021-11-29 00:00:00', 3600, 'report', '1', '1', 100,
-             20, 30, 10, False, 'COPY_DETECT', 0, '0', 0, '1', 'v1', 1, "device1")]
+            (copy, copy_anti_ransomware, '1', 'v1', 1, "device1")]
         self.anti_ransomware_service.query_cyber_detect_devices = Mock(
             return_value={"device1": {"uuid": "device1", "name": "device", "endpoint": "127.0.0.1"}})
         result = query_anti_ransomware_copies_cyber_engine("token", "aaa", page_no, page_size, orders,
-                                                           '{"copy_status":["Deleting"]}')
+                                                           '{"anti_status":[2],"copy_status":["Deleting"]}')
         result_copy_anti_ransomware = result.items[0]
         self.assertEqual(copy.uuid, result_copy_anti_ransomware.uuid)
         self.assertEqual(copy_anti_ransomware.total_file_size, result_copy_anti_ransomware.total_file_size)

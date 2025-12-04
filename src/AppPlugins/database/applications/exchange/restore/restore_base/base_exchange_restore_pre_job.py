@@ -19,14 +19,16 @@ from common.const import ReportDBLabel, DBLogLevel
 
 from adds.comm.const import LogLevel
 from common.common_models import LogDetail
-from exchange import log
 from exchange.commons.common import check_win_path_legality, read_file
 from exchange.commons.const import ExchangeJobInfo, ExchangeRestoreLocation, RepositoryDataTypeEnum, BodyErr, \
     ExchangeReportDBLabel, ProgressConst, SubJobStatusEnum, CopyDataTypeEnum
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info, \
     progress_notify_with_job_info
+from exchange.commons.logger_wins import Logger
 from exchange.restore.exchange_restore_base import ExchangeRestoreBase
 from exchange.restore.restore_param_parser import RestoreParamParser
+
+log = Logger().get_logger()
 
 
 # Exchange备份前置任务基类

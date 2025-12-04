@@ -285,6 +285,9 @@ void ConnectivityManager::CheckThreadRun()
 
     while (!m_exitFlag) {
         IpCheckRequest request = GetCheckRequest();
+        if (request.checker == nullptr) {
+            continue;
+        }
         if (request.ipPair.dstIp.empty()) {
             COMMLOG(OS_LOG_ERROR, "Dst ip is empty.");
             continue;

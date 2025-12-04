@@ -115,38 +115,7 @@ public class UserUtils {
      * @return 是否是ADFS用户
      */
     public static boolean isADFSUser(String userType) {
-        return UserTypeEnum.ADFS.getValue().equals(userType) || UserTypeEnum.ADFSGROUP.getValue().equals(userType);
-    }
-
-
-    /**
-     * 是否是HCS用户
-     *
-     * @param userType 用户类型
-     * @return 是否是HCS用户
-     */
-    public static boolean isHCSUser(String userType) {
-        return UserTypeEnum.HCS.getValue().equals(userType);
-    }
-
-    /**
-     * 是否是SAML用户
-     *
-     * @param userType 用户类型
-     * @return 是否是SAML用户
-     */
-    public static boolean isSAMLUser(String userType) {
-        return UserTypeEnum.SAML.getValue().equals(userType);
-    }
-
-    /**
-     * 是否是ADFS用户组用户
-     *
-     * @param userType 用户组
-     * @return 是否是ADFS用户组用户 true->是 false->否
-     */
-    public static boolean isADFSGroupUser(String userType) {
-        return UserTypeEnum.ADFSGROUP.getValue().equals(userType);
+        return UserTypeEnum.ADFS.getValue().equals(userType);
     }
 
     /**

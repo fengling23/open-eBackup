@@ -12,10 +12,10 @@
 */
 package openbackup.gaussdbdws.protection.access.interceptor.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.kms.sdk.EncryptorService;
 
 import com.alibaba.fastjson.JSON;
+
 import com.google.common.collect.ImmutableMap;
 
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +46,7 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.job.JobCenterRestApi;
@@ -83,7 +84,7 @@ public class GaussDBDWSBaseRestoreInterceptor extends AbstractDbRestoreIntercept
 
     private final ProtectedEnvironmentRetrievalsService envRetrievalsService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     private final ClusterNativeApi clusterNativeApi;
 
@@ -95,15 +96,14 @@ public class GaussDBDWSBaseRestoreInterceptor extends AbstractDbRestoreIntercept
 
     private final ResourceService resourceService;
 
-    public GaussDBDWSBaseRestoreInterceptor(
-            ProtectedEnvironmentService protectedEnvironmentService, GaussDBBaseService gaussDBBaseService,
-            ProtectedEnvironmentRetrievalsService envRetrievalsService, CopyEntityService copyEntityService,
-            ClusterNativeApi clusterNativeApi, ResourceService resourceService, JobCenterRestApi jobCenterRestApi
-    ) {
+    public GaussDBDWSBaseRestoreInterceptor(ProtectedEnvironmentService protectedEnvironmentService,
+        GaussDBBaseService gaussDBBaseService, ProtectedEnvironmentRetrievalsService envRetrievalsService,
+        CopyRestApi copyRestApi, ClusterNativeApi clusterNativeApi, ResourceService resourceService,
+        JobCenterRestApi jobCenterRestApi) {
         this.protectedEnvironmentService = protectedEnvironmentService;
         this.gaussDBBaseService = gaussDBBaseService;
         this.envRetrievalsService = envRetrievalsService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
         this.clusterNativeApi = clusterNativeApi;
         this.resourceService = resourceService;
         this.jobCenterRestApi = jobCenterRestApi;
@@ -189,10 +189,10 @@ public class GaussDBDWSBaseRestoreInterceptor extends AbstractDbRestoreIntercept
     private void supplyAdvancedParams(RestoreTask task) {
         Map<String, String> advancedParams = Optional.ofNullable(task.getAdvanceParams()).orElse(new HashMap<>());
         advancedParams.put(DwsConstant.EXTEND_INFO_KEY_TARGET_LOCATION, task.getTargetLocation().getLocation());
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         JSONObject properties = JSONObject.fromObject(copy.getProperties());
-        String backupToolTypeValues = properties.getString(DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE);
-        advancedParams.put(DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE, backupToolTypeValues);
+        String backupToolTypeVaules = properties.getString(DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE);
+        advancedParams.put(DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE, backupToolTypeVaules);
         DwsBuildRepositoryUtil.addSpeedStatisticsAdvanceParam(advancedParams, DwsConstant.ADVANCE_PARAMS_KEY_TOOL_TYPE,
             TaskUtil.SPEED_STATISTICS);
         task.setAdvanceParams(advancedParams);
@@ -221,7 +221,7 @@ public class GaussDBDWSBaseRestoreInterceptor extends AbstractDbRestoreIntercept
      * @param task 恢复任务
      */
     public void supplyRestoreMode(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         String generatedBy = copy.getGeneratedBy();
         if (CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value().equals(generatedBy)) {
             task.setRestoreMode(RestoreModeEnum.REMOTE_RESTORE.getMode());

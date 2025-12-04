@@ -28,8 +28,9 @@ import java.util.Optional;
  */
 @TableName(value = "t_job")
 @Data
-@PageQueryConfig(conditions = {"%source_name%", "%source_location%", "%target_name%", "%target_location%"},
-    orders = {"start_time", "copy_time", "end_time"})
+@PageQueryConfig(
+        conditions = {"%source_name%", "%source_location%", "%target_name%", "%target_location%"},
+        orders = {"start_time", "copy_time", "end_time"})
 public class Job {
     @TableId
     private String jobId;
@@ -186,16 +187,6 @@ public class Job {
      * markStatus，任务的处理状态
      */
     private String markStatus;
-
-    /**
-     * 任务优先级
-     */
-    private Integer priority;
-
-    /**
-     * 是否紧急通道
-     */
-    private Boolean isUrgentChannel;
 
     /**
      * parse message as JobMessage

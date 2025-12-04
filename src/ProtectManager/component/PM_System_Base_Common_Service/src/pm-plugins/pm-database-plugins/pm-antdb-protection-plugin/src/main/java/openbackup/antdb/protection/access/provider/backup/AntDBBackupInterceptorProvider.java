@@ -184,7 +184,7 @@ public class AntDBBackupInterceptorProvider extends AbstractDbBackupInterceptor 
     }
 
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
     }
 
     @Override

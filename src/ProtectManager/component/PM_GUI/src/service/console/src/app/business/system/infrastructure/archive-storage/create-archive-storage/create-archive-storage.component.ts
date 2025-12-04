@@ -149,13 +149,6 @@ export class CreateArchiveStorageComponent implements OnInit {
       }),
       connectType: new FormControl(DataMap.azureLinkMode.standard.value),
       port: new FormControl(''),
-      ipPort: new FormControl('', {
-        validators: [
-          this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.integer(),
-          this.baseUtilService.VALID.rangeValue(1, 65535)
-        ]
-      }),
       endpoint: new FormControl('', {
         validators: [
           this.baseUtilService.VALID.required(),
@@ -390,19 +383,13 @@ export class CreateArchiveStorageComponent implements OnInit {
     this.formGroup.get('useHttps').valueChanges.subscribe(res => {
       if (
         res === '1' &&
-        this.formGroup.get('connectType').value !==
-          DataMap.azureLinkMode.connection.value
+        this.formGroup.get('connectType').value ===
+          DataMap.azureLinkMode.standard.value
       ) {
-        this.formGroup
-          .get('ipPort')
-          .setValue(this.data ? this.data.port : '443');
         this.formGroup
           .get('certId')
           .setValidators([this.baseUtilService.VALID.required()]);
       } else {
-        this.formGroup
-          .get('ipPort')
-          .setValue(this.data ? this.data.port : '80');
         this.formGroup.get('certId').clearValidators();
       }
       this.formGroup.get('certId').updateValueAndValidity();
@@ -473,7 +460,6 @@ export class CreateArchiveStorageComponent implements OnInit {
       // 不可编辑项
       this.formGroup.get('storageName').disable();
       this.formGroup.get('endpoint').disable();
-      this.formGroup.get('ipPort').disable();
       this.formGroup.get('useHttps').disable();
       this.formGroup.get('bucketName').disable();
       this.formGroup.get('indexBucketName').disable();
@@ -500,10 +486,7 @@ export class CreateArchiveStorageComponent implements OnInit {
       DataMap.Storage_Cloud_Platform.azure.value
     ) {
       delete params.connectType;
-      params.port = params.ipPort;
-      delete params.ipPort;
-    } else {
-      delete params.ipPort;
+      delete params.port;
     }
   }
 
@@ -608,7 +591,6 @@ export class CreateArchiveStorageComponent implements OnInit {
         });
       });
   }
-
   initOptionItems() {
     this.cloudTypeItems = this.dataMapService
       .toArray('Archive_Storage_Type')

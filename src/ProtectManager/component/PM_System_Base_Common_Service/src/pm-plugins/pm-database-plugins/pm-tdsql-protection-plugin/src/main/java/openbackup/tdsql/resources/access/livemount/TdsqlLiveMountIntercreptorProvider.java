@@ -12,9 +12,6 @@
 */
 package openbackup.tdsql.resources.access.livemount;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.access.framework.livemount.common.constants.LiveMountConstants;
 import openbackup.data.access.framework.livemount.common.model.LiveMountFileSystemShareInfo;
@@ -32,11 +29,14 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.database.base.plugin.utils.AgentDtoUtil;
 import openbackup.database.base.plugin.utils.StorageRepositoryUtil;
 import openbackup.system.base.common.utils.JSONArray;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
 import openbackup.tdsql.resources.access.constant.TdsqlConstant;
 import openbackup.tdsql.resources.access.service.TdsqlService;
+
+import lombok.extern.slf4j.Slf4j;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -58,20 +58,20 @@ public class TdsqlLiveMountIntercreptorProvider implements LiveMountInterceptorP
     private final int nasShareProtocol = 1;
     private final AgentUnifiedService agentUnifiedService;
     private final TdsqlService tdsqlService;
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     /**
      * 构造方法
      *
      * @param agentUnifiedService agentUnifiedService
      * @param tdsqlService tdsqlService
-     * @param copyEntityService copyEntityService
+     * @param copyRestApi copyRestApi
      */
     public TdsqlLiveMountIntercreptorProvider(AgentUnifiedService agentUnifiedService, TdsqlService tdsqlService,
-        CopyEntityService copyEntityService) {
+        CopyRestApi copyRestApi) {
         this.agentUnifiedService = agentUnifiedService;
         this.tdsqlService = tdsqlService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     @Override
@@ -127,7 +127,7 @@ public class TdsqlLiveMountIntercreptorProvider implements LiveMountInterceptorP
         buildTaskRepositories(JSONArray.toCollection(fileSystemShareInfoJsonArray,
             LiveMountFileSystemShareInfo.class), task);
         log.info("TDSQL live mount init create param success with repository.");
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
 
         // 填充扩展参数
         fillAdvanceParams(task);

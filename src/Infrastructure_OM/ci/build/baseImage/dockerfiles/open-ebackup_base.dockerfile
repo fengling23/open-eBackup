@@ -31,14 +31,11 @@ ADD common-init-${COMMON_INIT_VERSION}.tar.gz /usr/local/
 #RUN sed -i '/update/,$d' /etc/yum.repos.d/openEuler.repo
 RUN mv /etc/yum.repos.d/openEuler.repo /etc/yum.repos.d/openEuler.repo.bak
 RUN dnf clean all && dnf makecache
-RUN dnf install -y python3-pip python39 openssl libatomic net-tools libuser shadow-utils openssh expect sudo iptables vim kmod libatomic dnsmasq \
-    nfs-utils iputils iproute xorg-x11-fonts-* fontconfig passwd \
+RUN dnf install -y python3-pip python39 openssl libatomic net-tools libuser shadow-utils openssh expect sudo iptables vim kmod libatomic dnsmasq nfs-utils iputils iproute xorg-x11-fonts-* fontconfig\
     && chown -R root:root /usr/local/common-init \
     #&& dnf clean all \
     && chmod -R 555 "/usr/bin/restclient" \
-    && ln -s /usr/bin/python3 /usr/bin/python \
-    && ln -s /etc/pam.d/system-auth /etc/pam.d/system-auth-local \
-    && ln -s /etc/pam.d/password-auth /etc/pam.d/password-auth-local
+    && ln -s /usr/bin/python3 /usr/bin/python
 
 #环境配置
 ENV JAVA_HOME /usr/local/$JDK_VERSION
@@ -48,6 +45,4 @@ RUN lgroupadd nobody -g 99
 
 # 不需要登录的账号禁止登录，当前涉及root和dnsmasq两个账号
 # 禁止root ssh登录
-# openelur装完openssh 默认路径配置不对
 RUN sed -i "s/\/bin\/bash/\/sbin\/nologin/" /etc/passwd \
-    && sed -i 's|/openssh/openssh/|/openssh/|' /etc/ssh/sshd_config

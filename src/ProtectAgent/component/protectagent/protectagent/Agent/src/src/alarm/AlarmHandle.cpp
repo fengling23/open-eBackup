@@ -90,11 +90,8 @@ mp_int32 AlarmHandle::ClearAlarm(const alarm_param_t& alarmParam)
     CMpTime::Now(alarmInfo.strEndTime);
     m_bAlarm = false;
 
-    mp_int32 iRet = SendAlarm_Http(alarmInfo);
-    if (iRet == MP_SUCCESS) {
-        AlarmDB::DeleteAlarmInfo(alarmInfo.iAlarmSN, alarmInfo.iAlarmID);
-    }
-    return iRet;
+    AlarmDB::DeleteAlarmInfo(alarmInfo.iAlarmSN, alarmInfo.iAlarmID);
+    return SendAlarm_Http(alarmInfo);
 }
 
 mp_int32 AlarmHandle::NewAlarm(const alarm_param_t& alarmParam, alarm_Info_t& alarmInfo)

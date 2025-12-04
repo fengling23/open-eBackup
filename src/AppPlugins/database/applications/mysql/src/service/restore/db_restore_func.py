@@ -19,7 +19,7 @@ from common.common import write_content_to_file
 from mysql import log
 from mysql.src.common.constant import SystemServiceType, MySQLStrConstant, ExecCmdResult
 from mysql.src.utils.common_func import SQLParam, exec_sql_without_binlog, get_version_from_sql, exec_mysql_sql_cmd, \
-    get_data_dir_from_conf, find_default_my_cnf_path
+    get_data_dir_from_conf
 from mysql.src.utils.mysql_utils import MysqlUtils
 
 
@@ -113,8 +113,6 @@ def restart_mysql(is_pxc_master, service_name, service_type, my_cnf_path, port):
         else:
             cmd_str = f"service {MySQLStrConstant.MYSQLPXCSERVICES} start"
     elif service_type == "manual":
-        if not my_cnf_path:
-            _, my_cnf_path = find_default_my_cnf_path()
         user_name = get_datadir_user(my_cnf_path)
         MysqlUtils.kill_mysql_process()
         cmd_str = f"mysqld --defaults-file={my_cnf_path} --user={user_name} --port={port} &"

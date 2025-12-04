@@ -26,7 +26,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -132,13 +131,10 @@ public class ProcessUtil {
     private static void logProcessResult(Process process, ProcessResult processResult, List<String> command,
             long timeout, TimeUnit timeUnit) throws ProcessException, InterruptedException {
         log.info("execute command:{}, timeout:{}, timeUnit:{}", command, timeout, timeUnit);
-        CountDownLatch latch = new CountDownLatch(2);
-        log(process.getInputStream(), processResult, false, latch);
-        log(process.getErrorStream(), processResult, true, latch);
+        log(process.getInputStream(), processResult, false);
+        log(process.getErrorStream(), processResult, true);
         // 等待超时
         if (process.waitFor(timeout, timeUnit)) {
-            // 等待输出流读取完
-            latch.await(DEFAULT_WAIT_TIME, TimeUnit.SECONDS);
             // 返回结束值
             processResult.setExitCode(process.exitValue());
         } else {
@@ -179,6 +175,13 @@ public class ProcessUtil {
                     String.join(";", command), timeout, timeUnit);
         } finally {
             if (process != null) {
+                try {
+                    Thread.sleep(DEFAULT_WAIT_TIME);
+                } catch (InterruptedException exception) {
+                    log.error("Wait Exception:", exception);
+                    Thread.currentThread().interrupt();
+                }
+
                 // 最终毁灭这个线程
                 process.destroy();
             }
@@ -186,13 +189,12 @@ public class ProcessUtil {
         return processResult;
     }
 
-    private static void log(InputStream inputStream, ProcessResult processResult, boolean isError,
-            CountDownLatch latch) {
+    private static void log(InputStream inputStream, ProcessResult processResult, boolean isError) {
         // 指定独立线程池
         LogProcessResultThreadPoolTool.getPool().execute(() -> {
             try (BufferedReader bf = new BufferedReader(
                     new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                collectErrorOrOutput(bf, processResult, isError, latch);
+                collectErrorOrOutput(bf, processResult, isError);
             } catch (IOException e) {
                 log.error("ProcessUtil.log(inputStream:{},processResult:{},isError:{})", inputStream,
                         StringUtils.truncate(processResult.toString(), MAX_LOG_ERROR_SIZE), isError);
@@ -202,18 +204,14 @@ public class ProcessUtil {
 
 
     private static void collectErrorOrOutput(BufferedReader bufferedReader, ProcessResult processResult,
-            boolean isError, CountDownLatch latch) throws IOException {
+            boolean isError) throws IOException {
         String line;
-        try {
-            while ((line = bufferedReader.readLine()) != null) {
-                if (isError) {
-                    processResult.addErrors(line);
-                } else {
-                    processResult.addOutput(line);
-                }
+        while ((line = bufferedReader.readLine()) != null) {
+            if (isError) {
+                processResult.addErrors(line);
+            } else {
+                processResult.addOutput(line);
             }
-        } finally {
-            latch.countDown();
         }
     }
 }

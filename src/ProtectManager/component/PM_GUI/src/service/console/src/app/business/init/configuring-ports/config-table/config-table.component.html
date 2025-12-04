@@ -105,9 +105,7 @@
   <tbody>
     <tr *ngFor="let item of lvTable.renderData; trackBy: trackById">
       <ng-container *ngFor="let col of data.tableCols">
-        <ng-container
-          *ngIf="col.isShow"
-        >
+        <ng-container *ngIf="col.isShow">
           <td>
             <ng-container [ngSwitch]="col.key">
               <ng-container *ngSwitchCase="'id'">

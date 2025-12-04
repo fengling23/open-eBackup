@@ -1,15 +1,15 @@
 /*
- * This file is a part of the open-eBackup project.
- * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
- * If a copy of the MPL was not distributed with this file, You can obtain one at
- * http://mozilla.org/MPL/2.0/.
- *
- * Copyright (c) [2024] Huawei Technologies Co.,Ltd.
- *
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
- * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
- * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
- */
+* This file is a part of the open-eBackup project.
+* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+* If a copy of the MPL was not distributed with this file, You can obtain one at
+* http://mozilla.org/MPL/2.0/.
+*
+* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
+*
+* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+*/
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   AbstractControl,
@@ -20,7 +20,6 @@ import {
 } from '@angular/forms';
 import { ModalRef } from '@iux/live';
 import {
-  areDifferentSubnets,
   CommonConsts,
   DataMap,
   quaDrantTable,
@@ -38,7 +37,6 @@ import {
   DataMapService,
   I18NService
 } from 'app/shared/services';
-import { AppUtilsService } from 'app/shared/services/app-utils.service';
 import {
   assign,
   cloneDeep,
@@ -58,7 +56,7 @@ import {
   trim,
   uniq
 } from 'lodash';
-import { Observable, Observer, Subject, distinctUntilChanged } from 'rxjs';
+import { Observable, Observer, Subject } from 'rxjs';
 
 @Component({
   selector: 'aui-creat-logic-port',
@@ -73,7 +71,6 @@ export class CreatLogicPortComponent implements OnInit {
   rowData;
   controlType;
   memberEsn;
-  isDmLowerVersion = false;
   usedPortIdList = [];
   usedVlanList = [];
   formGroup: FormGroup;
@@ -138,10 +135,7 @@ export class CreatLogicPortComponent implements OnInit {
   ipErrorTip = {
     ...this.baseUtilService.requiredErrorTip,
     ...this.baseUtilService.ipErrorTip,
-    invalidSameName: this.i18n.get('common_create_logical_port_same_ip_label'),
-    invalidSubnet: this.i18n.get(
-      'system_dm_low_version_subnet_error_tip_v4_label'
-    )
+    invalidSameName: this.i18n.get('common_create_logical_port_same_ip_label')
   };
 
   prefixErrorTip = assign(
@@ -153,11 +147,6 @@ export class CreatLogicPortComponent implements OnInit {
     this.baseUtilService.requiredErrorTip,
     {
       invalidName: this.i18n.get('common_invalid_inputtext_label')
-    },
-    {
-      invalidSubnet: this.i18n.get(
-        'system_dm_low_version_subnet_error_tip_v4_label'
-      )
     }
   );
 
@@ -184,7 +173,6 @@ export class CreatLogicPortComponent implements OnInit {
 
   constructor(
     public modal: ModalRef,
-    private appUtilsService: AppUtilsService,
     public baseUtilService: BaseUtilService,
     private fb: FormBuilder,
     private i18n: I18NService,
@@ -447,8 +435,7 @@ export class CreatLogicPortComponent implements OnInit {
         validators: [
           this.baseUtilService.VALID.required(),
           this.baseUtilService.VALID.ipv4(),
-          this.validSameIp(),
-          this.validSubnet('ip')
+          this.validSameIp()
         ]
       }),
       ipType: new FormControl('IPV4', {
@@ -457,8 +444,7 @@ export class CreatLogicPortComponent implements OnInit {
       mask: new FormControl('', {
         validators: [
           this.baseUtilService.VALID.required(),
-          this.baseUtilService.VALID.name(CommonConsts.REGEX.mask),
-          this.validSubnet('mask')
+          this.baseUtilService.VALID.name(CommonConsts.REGEX.mask)
         ]
       }),
       gateWay: new FormControl('', {
@@ -602,9 +588,9 @@ export class CreatLogicPortComponent implements OnInit {
           this.formGroup
             .get('ethPort')
             .setValidators([this.baseUtilService.VALID.required()]);
-        } else {
+        }
+        if (this.vlan && this.formGroup.value.portChoice === '0') {
           this.validTable.next(size(this.logicSelectionData) > 0);
-          this.formGroup.get('ethPort').clearValidators();
         }
         if (this.vlan && this.formGroup.value.portChoice === '1') {
           this.formGroup
@@ -635,7 +621,7 @@ export class CreatLogicPortComponent implements OnInit {
             this.vlan &&
             !(
               !!this.logicSelectionData.length &&
-              this.logicSelectionData[0]?.vlanId ===
+              this.logicSelectionData[0].tags[0] ===
                 this.formGroup.get('vlanId').value
             )
           ) {
@@ -705,12 +691,6 @@ export class CreatLogicPortComponent implements OnInit {
     });
 
     this.formGroup.get('ethPort').valueChanges.subscribe(res => {
-      if (this.isDmLowerVersion) {
-        // 为了触发同网段校验
-        this.formGroup.get('ip').updateValueAndValidity();
-        this.formGroup.get('mask').updateValueAndValidity();
-      }
-
       if (!res) {
         this.usedVlanList = [];
         return;
@@ -758,8 +738,7 @@ export class CreatLogicPortComponent implements OnInit {
           .get('ip')
           .setValidators([
             this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID.name(CommonConsts.REGEX.ipv6),
-            this.validSubnet('ip')
+            this.baseUtilService.VALID.name(CommonConsts.REGEX.ipv6)
           ]);
 
         this.formGroup
@@ -767,8 +746,7 @@ export class CreatLogicPortComponent implements OnInit {
           .setValidators([
             this.baseUtilService.VALID.required(),
             this.baseUtilService.VALID.integer(),
-            this.baseUtilService.VALID.rangeValue(1, 128),
-            this.validSubnet('mask')
+            this.baseUtilService.VALID.rangeValue(1, 128)
           ]);
       } else {
         this.formGroup
@@ -776,45 +754,21 @@ export class CreatLogicPortComponent implements OnInit {
           .setValidators([
             this.baseUtilService.VALID.required(),
             this.baseUtilService.VALID.ipv4(),
-            this.validSameIp(),
-            this.validSubnet('ip')
+            this.validSameIp()
           ]);
 
         this.formGroup
           .get('mask')
           .setValidators([
             this.baseUtilService.VALID.required(),
-            this.baseUtilService.VALID.name(CommonConsts.REGEX.mask),
-            this.validSubnet('mask')
+            this.baseUtilService.VALID.name(CommonConsts.REGEX.mask)
           ]);
       }
-      this.ipErrorTip.invalidSubnet = this.i18n.get(
-        res === DataMap.IP_Type.ipv4.value
-          ? 'system_dm_low_version_subnet_error_tip_v4_label'
-          : 'system_dm_low_version_subnet_error_tip_v6_label'
-      );
-      this.prefixErrorTip.invalidSubnet = this.i18n.get(
-        res === DataMap.IP_Type.ipv4.value
-          ? 'system_dm_low_version_subnet_error_tip_v4_label'
-          : 'system_dm_low_version_subnet_error_tip_v6_label'
-      );
       this.formGroup.get('ip').markAsDirty();
       this.formGroup.get('ip').updateValueAndValidity();
       this.formGroup.get('mask').updateValueAndValidity();
       this.formGroup.get('mask').markAsDirty();
     });
-    this.formGroup
-      .get('ip')
-      .valueChanges.pipe(distinctUntilChanged())
-      .subscribe(res => {
-        defer(() => this.formGroup.get('mask').updateValueAndValidity());
-      });
-    this.formGroup
-      .get('mask')
-      .valueChanges.pipe(distinctUntilChanged())
-      .subscribe(res => {
-        defer(() => this.formGroup.get('ip').updateValueAndValidity());
-      });
   }
 
   private getFailOverGroup() {
@@ -850,115 +804,6 @@ export class CreatLogicPortComponent implements OnInit {
         }
       }
 
-      return null;
-    };
-  }
-
-  getBondPortId() {
-    if (this.modifyData) {
-      if (
-        this.modifyData.homePortType === DataMap.initHomePortType.vlan.value
-      ) {
-        return this.modifyData.vlan?.portId;
-      }
-      return this.modifyData.homePortId;
-    }
-    return this.logicSelectionData[0]?.id;
-  }
-
-  validSubnet(type): ValidatorFn {
-    return (control: AbstractControl): { [key: string]: any } | null => {
-      // 以太网类型下，都要校验，如果是绑定端口类型，新创的时候不需要校验
-      if (!this.formGroup || !trim(control.value) || !this.isDmLowerVersion) {
-        return null;
-      }
-
-      // 绑定口场景下，选择了复用的绑定口才能走下去
-      if (
-        this.formGroup.get('homePortType').value ===
-          DataMap.initHomePortType.bonding.value &&
-        !this.modifyData
-      ) {
-        if (this.formGroup.get('portChoice').value === '1') {
-          return null;
-        } else if (!this.logicSelectionData.length) {
-          return null;
-        }
-      }
-
-      // 这里其实就是要在dm里面找到使用这个以太网口的逻辑端口，在修改场景下还要排除它自己
-      let tmpOldPort;
-      if (
-        this.formGroup.get('homePortType').value ===
-        DataMap.initHomePortType.ethernet.value
-      ) {
-        // 本次选中的以太网口ID
-        let tmpPortId;
-        if (this.vlan && this.formGroup.get('portChoice').value === '0') {
-          tmpPortId = this.logicSelectionData[0]?.portId;
-        } else {
-          tmpPortId = find(this.ethPortOptions, {
-            value: this.formGroup.get('ethPort').value
-          })?.id;
-        }
-        if (!tmpPortId) {
-          return null;
-        }
-        tmpOldPort = find(this.data.dmLogicPortList, item => {
-          let dmPortId;
-          if (item.HOMEPORTTYPE === DataMap.initHomePortType.ethernet.value) {
-            dmPortId = item.HOMEPORTID;
-          } else {
-            // vlan场景下通过vlan找到所使用的以太口
-            dmPortId = find(
-              this.data.vlanList,
-              val =>
-                val.portType === DataMap.initHomePortType.ethernet.value &&
-                val.id === item.HOMEPORTID
-            )?.portId;
-          }
-          return (
-            dmPortId === tmpPortId &&
-            !(this.modifyData && item.ID === this.modifyData.id)
-          );
-        });
-      } else {
-        // 绑定端口类型下，先找到原本的绑定端口，新创的不用管，
-        tmpOldPort = find(this.data.dmLogicPortList, item => {
-          let dmPortId;
-          if (item.HOMEPORTTYPE === DataMap.initHomePortType.bonding.value) {
-            dmPortId = item.HOMEPORTID;
-          } else {
-            // vlan场景下通过vlan找到所使用的绑定口
-            dmPortId = find(
-              this.data.vlanList,
-              val =>
-                val.portType === DataMap.initHomePortType.bonding.value &&
-                val.id === item.HOMEPORTID
-            )?.portId;
-          }
-          const bondPortId = this.getBondPortId();
-          return (
-            dmPortId === bondPortId &&
-            !(this.modifyData && item.ID === this.modifyData.id)
-          );
-        });
-      }
-
-      if (!tmpOldPort) {
-        return null;
-      }
-
-      if (
-        areDifferentSubnets(
-          type === 'ip' ? control.value : this.formGroup.get('ip').value,
-          type === 'mask' ? control.value : this.formGroup.get('mask').value,
-          tmpOldPort.IPV4ADDR ?? tmpOldPort.IPV6ADDR,
-          tmpOldPort.IPV4MASK ?? tmpOldPort.IPV6MASK
-        )
-      ) {
-        return { invalidSubnet: { value: control.value } };
-      }
       return null;
     };
   }
@@ -1125,14 +970,15 @@ export class CreatLogicPortComponent implements OnInit {
             this.usedVlanList = [];
             this.formGroup.get('vlanId').setValue('');
           }
-          if (this.isDmLowerVersion) {
-            this.formGroup.get('ip').updateValueAndValidity();
-            this.formGroup.get('mask').updateValueAndValidity();
-          }
         }
       },
       pagination: null
     };
+
+    this.getSelectOptions();
+  }
+
+  getSelectOptions() {
     each(this.data.bondPortList, item => {
       each(item.portIdList, item => {
         this.usedPortIdList.push(item);
@@ -1143,21 +989,9 @@ export class CreatLogicPortComponent implements OnInit {
       this.ableEthPortDtoList.splice(idx, 1);
       this.ableEthPortDtoList = [...this.ableEthPortDtoList];
     });
-    this.getSelectOptions();
-  }
-
-  getSelectOptions(vlanEnable = false) {
-    this.ethPortOptions = [];
     each(this.ableEthPortDtoList, item => {
       // 非X9000场景需要按控制器类型过滤以太网口, X9000则没有控制器概念
-      if (
-        this.confirmControlType(item) &&
-        !(
-          this.isDmLowerVersion &&
-          some(this.data.vlanList, vlan => vlan.portId === item.id) &&
-          vlanEnable
-        )
-      ) {
+      if (this.confirmControlType(item)) {
         this.ethPortOptions.push({
           ...item,
           value: item.location,
@@ -1170,11 +1004,6 @@ export class CreatLogicPortComponent implements OnInit {
       }
     });
     this.ethPortOptions = [...this.ethPortOptions];
-    if (
-      !find(this.ethPortOptions, { value: this.formGroup.get('ethPort').value })
-    ) {
-      this.formGroup.get('ethPort').setValue('');
-    }
   }
 
   vlanChange(e) {
@@ -1225,6 +1054,40 @@ export class CreatLogicPortComponent implements OnInit {
           this.baseUtilService.VALID.required(),
           this.validVlan()
         ]);
+      if (
+        this.formGroup.value.homePortType ===
+        DataMap.initHomePortType.ethernet.value
+      ) {
+        if (this.formGroup.value.portChoice === '1') {
+          this.formGroup
+            .get('mtu')
+            .setValidators([
+              this.baseUtilService.VALID.required(),
+              this.baseUtilService.VALID.integer(),
+              this.baseUtilService.VALID.rangeValue(1280, this.mtuLimit)
+            ]);
+        } else {
+          this.validTable.next(this.logicSelectionData.length > 0);
+        }
+      } else {
+        if (
+          !(
+            this.formGroup.value.portChoice === '0' &&
+            !!this.logicSelectionData.length &&
+            !!this.logicSelectionData[0]?.vlanId &&
+            this.logicSelectionData[0].vlanId ===
+              this.formGroup.get('vlanId').value
+          )
+        ) {
+          this.formGroup
+            .get('mtu')
+            .setValidators([
+              this.baseUtilService.VALID.required(),
+              this.baseUtilService.VALID.integer(),
+              this.baseUtilService.VALID.rangeValue(1280, this.mtuLimit)
+            ]);
+        }
+      }
     }
 
     if (
@@ -1253,9 +1116,7 @@ export class CreatLogicPortComponent implements OnInit {
     }
     this.formGroup.get('mtu').updateValueAndValidity();
     this.formGroup.get('vlanId').updateValueAndValidity();
-    this.formGroup.get('homePortType').updateValueAndValidity();
     this.getOldLogicPortData();
-    this.getSelectOptions(e);
   }
 
   getParams() {

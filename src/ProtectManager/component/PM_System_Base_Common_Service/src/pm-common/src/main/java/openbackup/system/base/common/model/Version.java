@@ -12,7 +12,6 @@
 */
 package openbackup.system.base.common.model;
 
-import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.exception.LegoCheckedException;
 
 /**
@@ -60,11 +59,6 @@ public class Version implements Comparable<Version> {
      */
     public static final String PERIOD_SEPARATOR = ".";
 
-    /**
-     * 特别版本号，先解决主干阻塞，在ST例会中提出整改
-     */
-    private static final String VERSION_V200R001_FIX = "1.7.0";
-
     // Generation数字
     private final int generation;
 
@@ -92,9 +86,7 @@ public class Version implements Comparable<Version> {
      * @param version 版本号字符串
      */
     public Version(String version) {
-        // 特别版本号处理，先解决主干阻塞，后续在ST例会中提出整改
-        String versionStr = version.startsWith(Constants.VERSION_V200R001_PREFIX) ? VERSION_V200R001_FIX : version;
-        String[] versions = versionStr.split("\\.");
+        String[] versions = version.split("\\.");
         if (versions.length < TWO) {
             throw new LegoCheckedException("Invalid version format: " + version);
         }

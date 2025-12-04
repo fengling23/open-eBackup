@@ -16,22 +16,22 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
-import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
 import openbackup.data.protection.access.provider.sdk.lock.LockType;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+import openbackup.data.protection.access.provider.sdk.enums.SpeedStatisticsEnum;
 import openbackup.data.protection.access.provider.sdk.util.TaskUtil;
 import openbackup.opengauss.resources.access.provider.OpenGaussMockData;
+
 import openbackup.opengauss.resources.access.service.OpenGaussAgentService;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
@@ -50,15 +50,15 @@ import java.util.List;
 public class OpenGaussRestoreInterceptorProviderTest {
     private OpenGaussRestoreInterceptorProvider openGaussRestoreProvider;
     private OpenGaussAgentService openGaussAgentService;
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
     private ResourceService resourceService;
 
     @Before
     public void init() {
         openGaussAgentService = PowerMockito.mock(OpenGaussAgentService.class);
-        copyEntityService = PowerMockito.mock(CopyEntityService.class);
+        copyRestApi = PowerMockito.mock(CopyRestApi.class);
         resourceService = PowerMockito.mock(ResourceService.class);
-        openGaussRestoreProvider = new OpenGaussRestoreInterceptorProvider(openGaussAgentService, copyEntityService,
+        openGaussRestoreProvider = new OpenGaussRestoreInterceptorProvider(openGaussAgentService, copyRestApi,
             resourceService);
     }
 
@@ -98,7 +98,7 @@ public class OpenGaussRestoreInterceptorProviderTest {
 
         PowerMockito.when(openGaussAgentService.buildEnvironmentNodes(any()))
             .thenReturn(OpenGaussMockData.mockTaskEnvironmentContainsNodes());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(PowerMockito.mock(Copy.class));
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(PowerMockito.mock(Copy.class));
         RestoreTask restoreTask = openGaussRestoreProvider.initialize(OpenGaussMockData.buildRestoreTaskEnvNodeInfo());
         List<TaskEnvironment> nodes = restoreTask.getTargetEnv().getNodes();
         Assert.assertEquals(1, nodes.size());
@@ -126,14 +126,14 @@ public class OpenGaussRestoreInterceptorProviderTest {
         copy.setUuid("uuid");
         copy.setResourceName("databae_test_1");
         copy.setResourceSubType(ResourceSubTypeEnum.OPENGAUSS_DATABASE.getType());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         PageListResponse<ProtectedResource> response = new PageListResponse<>();
         ProtectedResource dataBaseProtectedResource = new ProtectedResource();
         dataBaseProtectedResource.setUuid("database_test_uuid_1");
         response.setRecords(Collections.singletonList(dataBaseProtectedResource));
         PowerMockito.when(resourceService.query(anyInt(), anyInt(), anyMap())).thenReturn(response);
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         List<LockResourceBo> lockResources = openGaussRestoreProvider.getLockResources(restoreTask);
         Assert.assertEquals(1, lockResources.size());
         Assert.assertEquals(lockResources.get(0).getLockType(), LockType.WRITE);

@@ -32,7 +32,6 @@ import {
   DataMap,
   DataMapService,
   DetectionCopyAction,
-  getDeleteCopyParams,
   GlobalService,
   I18NService,
   MODAL_COMMON,
@@ -866,7 +865,7 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
           this.batchOperateService.selfGetResults(
             item => {
               return this.copiesApiService.deleteCopyV1CopiesCopyIdDelete({
-                ...getDeleteCopyParams(item),
+                copyId: item.uuid,
                 akDoException: false,
                 akOperationTips: false,
                 akLoading: false
@@ -1197,7 +1196,9 @@ export class DetectionRepicasListComponent implements OnInit, AfterViewInit {
         ]),
         onOK: () => {
           this.copiesApiService
-            .deleteCopyV1CopiesCopyIdDelete(getDeleteCopyParams(data[0]))
+            .deleteCopyV1CopiesCopyIdDelete({
+              copyId: data[0].uuid
+            })
             .subscribe(() => this.dataTable.fetchData());
         }
       });

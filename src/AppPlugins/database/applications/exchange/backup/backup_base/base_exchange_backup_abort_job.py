@@ -17,10 +17,12 @@ import psutil
 
 from common.common_models import SubJobModel
 from common.parse_parafile import ParamFileUtil
-from exchange import log
 from exchange.commons.const import ExchangeJobInfo, SubJobType, TaskStage
 from exchange.commons.exchange_function_tool import log_start_end
 from exchange.commons.exchange_param_parse import ExchangeParamParse
+from exchange.commons.logger_wins import Logger
+
+log = Logger().get_logger()
 
 
 class ExchangeBackupAbortJob:

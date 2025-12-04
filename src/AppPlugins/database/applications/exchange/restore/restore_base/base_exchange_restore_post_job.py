@@ -13,16 +13,18 @@
 
 import os
 
-from exchange import log
 from exchange.commons.const import ExchangeJobInfo, PathSymbol, ExchangeDatabaseCopyStatus, ParamConstant
 from exchange.commons.exchange_function_tool import log_start_end, out_result_with_job_info, \
     progress_notify_with_job_info
+from exchange.commons.logger_wins import Logger
 from common.common import execute_cmd
 from exchange.commons.exchange_exception import ExchangeInternalException
 from exchange.commons.powershell import PS_LOC, TIMEOUT
 from exchange.commons.common import output_execution_result_ex
 from exchange.restore.restore_param_parser import RestoreParamParser
 from exchange.restore.exchange_server_api.exchange_cmd_client import ExchangeCmdClient
+
+log = Logger().get_logger()
 
 
 # Exchange备份后置任务基类

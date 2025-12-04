@@ -210,8 +210,29 @@ goto :eof
 goto :eof
 
 :download_and_pack_backup
-    xcopy %FS_BACKUP_PKG_PATH%\* %OUTPUT_PKG_PATH%\bin /e/y
+    ::create lib path
+    if not exist %BASE_PATH%\lib mkdir %BASE_PATH%\lib
+    set fs_backup_file=FS_BACKUP.zip
+    if exist %BASE_PATH%\lib\%fs_backup_file% (
+        del %BASE_PATH%\lib\%fs_backup_file%
+    )
+
+    xcopy /e/y %FS_BACKUP_PKG_PATH%\Windows\%fs_backup_file% %BASE_PATH%\lib
+    if %errorlevel% NEQ 0 (
+        echo Copy fs backup from cmc error! >> %PACK_LOG%
+        exit 1
+    )
     echo "======================Copy fs backup package successfully=========================" >> %PACK_LOG%
+    7z.exe x %BASE_PATH%\lib\%fs_backup_file% -o%BASE_PATH%\lib\FS_Backup\
+    if %errorlevel% NEQ 0 (
+        echo "unzip fs backup fail!" >> %PACK_LOG%
+        exit 1
+    )
+    if not exist %BASE_PATH%\lib\FS_Backup\FS_Backup.dll (
+        echo "The fs backup dll file cannot be found!" >> %PACK_LOG%
+        exit 1
+    )
+    xcopy %BASE_PATH%\lib\FS_Backup\FS_Backup.dll %OUTPUT_PKG_PATH%\bin /e/y
 goto :eof
 
 :execute_app_build
@@ -261,7 +282,7 @@ goto :eof
 
     call :download_and_pack_scanner
 
-    call :download_and_pack_backup
+    @REM call :download_and_pack_backup
 
 
     call :execute_pack_script

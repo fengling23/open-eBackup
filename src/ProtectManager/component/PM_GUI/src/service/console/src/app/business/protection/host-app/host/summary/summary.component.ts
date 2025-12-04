@@ -17,8 +17,7 @@ import {
   DataMap,
   DataMapService,
   I18NService,
-  filterApplication,
-  getLinkStatus
+  filterApplication
 } from 'app/shared';
 import {
   AgentLanFreeAixControllerService,
@@ -53,7 +52,6 @@ export class SummaryComponent implements OnInit {
   @Input() source;
   NumberToFixed = NumberToFixed;
   size = size;
-  getLinkStatus = getLinkStatus;
 
   volumeTree = [];
   sourceType = DataMap.Resource_Type.ABBackupClient.value;

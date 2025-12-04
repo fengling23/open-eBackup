@@ -79,6 +79,10 @@ private:
 
     time_t m_isCompleteTimer { 0 };
 
+    // 用于放block的queue，因为通常readQueue会有大量的open状态的filehandle，
+    // 但是open之后filehandle会被放到队尾，导致无法及时处理。
+    std::shared_ptr<BackupQueue<FileHandle>> m_partialReadQueue;
+
     std::atomic<uint64_t> m_adsFileCnt {0};
 };
 

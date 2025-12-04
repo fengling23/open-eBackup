@@ -14,7 +14,6 @@ package openbackup.access.framework.resource.persistence.dao;
 
 import static openbackup.system.base.common.validator.constants.RegexpConstants.UUID_N0_SEPARATOR;
 
-import com.huawei.oceanprotect.system.base.label.entity.LabelVo;
 import com.huawei.oceanprotect.system.base.label.service.LabelService;
 
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -39,7 +38,6 @@ import openbackup.access.framework.resource.service.ProtectedResourceRepository;
 import openbackup.data.access.framework.core.dao.ProtectedObjectMapper;
 import openbackup.data.access.framework.core.entity.ProtectedObjectPo;
 import openbackup.data.access.framework.core.manager.ProviderManager;
-import openbackup.data.protection.access.provider.sdk.backup.ResourceExtendInfoConstants;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResourceGroupResult;
@@ -54,6 +52,7 @@ import openbackup.system.base.common.constants.ErrorCodeConstant;
 import openbackup.system.base.common.constants.ResExtendConstant;
 import openbackup.system.base.common.enums.ConsistentStatusEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.common.scurity.TokenVerificationService;
 import openbackup.system.base.common.utils.CollectionUtils;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.StringUtil;
@@ -119,7 +118,9 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
 
     private static final String RESOURCE_SET_ID = "resourceSetId";
 
-    private static final List<String> EXCLUDE_FILED_LIST = Collections.singletonList("resourceSetId");
+    private static final String RESOURCE_UUID = "uuid";
+
+    private static final List<String> EXCLUDE_FILED_LIST = Arrays.asList("resourceSetId");
 
     private static final String ASC = "asc";
 
@@ -162,6 +163,9 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
 
     @Autowired
     private LabelService labelService;
+
+    @Autowired
+    private TokenVerificationService tokenVerificationService;
 
     /**
      * constructor
@@ -349,26 +353,6 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
         ProtectedEnvironmentExtendInfoPo environmentPo = protectedEnvironmentExtendInfoMapper.selectById(uuid);
         log.info("UpdateLinkStatus end!The uuid:{},linkStatus:{}", environmentPo.getUuid(),
             environmentPo.getLinkStatus());
-    }
-
-    @Override
-    public Map<String, String> getLinkStatus(List<String> ids) {
-        LambdaQueryWrapper<ProtectedEnvironmentExtendInfoPo> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.select(ProtectedEnvironmentExtendInfoPo::getUuid, ProtectedEnvironmentExtendInfoPo::getLinkStatus)
-            .in(ProtectedEnvironmentExtendInfoPo::getUuid, ids);
-        List<ProtectedEnvironmentExtendInfoPo> stautsList =
-            protectedEnvironmentExtendInfoMapper.selectList(queryWrapper);
-        return stautsList.stream()
-            .collect(Collectors.toMap(ProtectedEnvironmentExtendInfoPo::getUuid,
-                ProtectedEnvironmentExtendInfoPo::getLinkStatus));
-    }
-
-    @Override
-    public List<ProtectedResourceExtendInfoPo> getAgentConnectResults(List<String> ids) {
-        LambdaQueryWrapper<ProtectedResourceExtendInfoPo> extQueryWrapper = new LambdaQueryWrapper<>();
-        extQueryWrapper.eq(ProtectedResourceExtendInfoPo::getKey, ResourceExtendInfoConstants.CONNECTION_RESULT_KEY)
-            .in(ProtectedResourceExtendInfoPo::getResourceId, ids);
-        return protectedResourceExtendInfoMapper.selectList(extQueryWrapper);
     }
 
     private void updateExtendInfoExist(ProtectedResourcePo protectedResourcePo,
@@ -670,7 +654,7 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
             "select tlb.resource_object_id from t_label_r_resource_object tlb " + "where tlb.label_id in (");
         for (int i = 0; i < labelList.size(); i++) {
             // uuid防注入
-            if (!ValidateUtil.match(RegexpConstants.UUID_N0_SEPARATOR, labelList.get(i))) {
+            if (!ValidateUtil.match(UUID_N0_SEPARATOR, labelList.get(i))) {
                 continue;
             }
             resourceIdSqlBuilder.append("'").append(labelList.get(i)).append("'");
@@ -988,17 +972,9 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
         if (VerifyUtil.isEmpty(sessionService.getCurrentUser())) {
             return protectedResourcePos;
         }
-        List<String> resourceIdList = protectedResourcePos.stream()
-            .map(ProtectedResourcePo::getUuid)
-            .collect(Collectors.toList());
-        List<LabelVo> resourceLabelList =
-            labelService.getResourceLabelList(sessionService.getCurrentUser().getDomainId(), resourceIdList);
-        Map<String, List<LabelVo>> labelVoMap = resourceLabelList.stream()
-            .collect(Collectors.groupingBy(LabelVo::getResourceId));
-
         for (ProtectedResourcePo protectedResourcePo : protectedResourcePos) {
-            protectedResourcePo.setLabelList(
-                labelVoMap.getOrDefault(protectedResourcePo.getUuid(), new ArrayList<>()));
+            protectedResourcePo.setLabelList(labelService.findAllDomainLabelByResourceId(protectedResourcePo.getUuid(),
+                sessionService.getCurrentUser().getDomainId()));
         }
         return protectedResourcePos;
     }
@@ -1204,7 +1180,7 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
 
     @Override
     public void updateResExtendDomain(String uuid, String dmeDomains) {
-        saveOrUpdateExtendInfo(uuid, dmeDomains, ResExtendConstant.AGENT_DOMAIN_AVAILABLE_IP);
+        saveOrUpdate(uuid, dmeDomains, ResExtendConstant.AGENT_DOMAIN_AVAILABLE_IP);
     }
 
     @Override
@@ -1231,7 +1207,7 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
     }
 
     @Override
-    public void saveOrUpdateExtendInfo(String uuid, String value, String keyName) {
+    public void saveOrUpdate(String uuid, String value, String keyName) {
         LambdaQueryWrapper<ProtectedResourceExtendInfoPo> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ProtectedResourceExtendInfoPo::getResourceId, uuid)
             .eq(ProtectedResourceExtendInfoPo::getKey, keyName);
@@ -1371,9 +1347,6 @@ public class ProtectedResourceRepositoryImpl implements ProtectedResourceReposit
     }
 
     private String getHostVersion(String version) {
-        if (version.startsWith(Constants.VERSION_V200R001_PREFIX)) {
-            return version;
-        }
         String[] parts = version.split("\\.");
         if (parts.length >= 2) {
             return parts[0] + "." + parts[1];

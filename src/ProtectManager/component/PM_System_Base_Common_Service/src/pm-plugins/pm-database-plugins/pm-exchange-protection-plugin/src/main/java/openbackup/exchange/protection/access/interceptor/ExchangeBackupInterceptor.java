@@ -112,7 +112,8 @@ public class ExchangeBackupInterceptor extends AbstractDbBackupInterceptor {
      * @param backupTask 备份对象
      */
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
+        return;
     }
 
     @Override

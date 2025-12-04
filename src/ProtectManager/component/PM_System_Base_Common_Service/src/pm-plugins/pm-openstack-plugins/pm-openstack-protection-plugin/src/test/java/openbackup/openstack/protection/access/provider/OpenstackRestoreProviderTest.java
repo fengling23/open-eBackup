@@ -16,8 +16,6 @@ import static openbackup.openstack.protection.access.provider.OpenstackRestorePr
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.access.framework.resource.persistence.dao.ProtectedResourceMapper;
 import openbackup.data.protection.access.provider.sdk.anti.ransomware.CopyRansomwareService;
 import openbackup.data.protection.access.provider.sdk.base.Authentication;
@@ -34,6 +32,7 @@ import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.UUIDGenerator;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -62,14 +61,14 @@ public class OpenstackRestoreProviderTest {
     private OpenstackRestoreProvider openstackRestoreProvider;
     private final ProtectedResourceMapper protectedResourceMapper = Mockito.mock(ProtectedResourceMapper.class);
     private static final ResourceService resourceService = PowerMockito.mock(ResourceService.class);
-    private static final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private static final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
     private static final MessageTemplate<String> messageTemplate = PowerMockito.mock(MessageTemplate.class);
 
     private CopyRansomwareService copyRansomwareService = PowerMockito.mock(CopyRansomwareService.class);
 
     @Before
     public void init() {
-        openstackRestoreProvider = new OpenstackRestoreProvider(resourceService, copyEntityService, messageTemplate);
+        openstackRestoreProvider = new OpenstackRestoreProvider(resourceService, copyRestApi, messageTemplate);
         openstackRestoreProvider.setCopyRansomwareService(copyRansomwareService);
         openstackRestoreProvider.setProtectedResourceMapper(protectedResourceMapper);
     }
@@ -84,7 +83,7 @@ public class OpenstackRestoreProviderTest {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         ProtectedResource domain = MockFactory.mockProtectedResource();
         domain.setAuth(new Authentication());
         Mockito.when(resourceService.getResourceById(ArgumentMatchers.anyBoolean(), ArgumentMatchers.any()))
@@ -110,7 +109,7 @@ public class OpenstackRestoreProviderTest {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         ProtectedResource domain = MockFactory.mockProtectedResource();
         domain.setAuth(new Authentication());
         Mockito.when(resourceService.getResourceById(ArgumentMatchers.anyBoolean(), ArgumentMatchers.any()))
@@ -143,7 +142,7 @@ public class OpenstackRestoreProviderTest {
         RestoreTask restoreTask = mockRestoreTask();
         Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_TAPE_ARCHIVE.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         JSONObject jsonObject = new JSONObject();
         jsonObject.put(SERVER_EXTEND_INFO, "test");
         copy.setProperties(jsonObject.toString());

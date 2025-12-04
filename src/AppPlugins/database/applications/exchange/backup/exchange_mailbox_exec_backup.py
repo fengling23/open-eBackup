@@ -27,13 +27,13 @@ from threading import Lock, Thread
 from common.cleaner import clear
 from common.common import convert_timestamp_to_time
 from common.common_models import SubJobDetails, LogDetail
-from exchange import log
 from exchange.backup.exchange_backup_sqlite import ExchangeSqliteService, SqliteInputParam
 from exchange.commons.common import read_temp_file, mailbox_anonymization, report_job_details_by_rpc, get_file_size, \
     convert_iso_time_to_timestamp
 from exchange.commons.const import ExchangeCode, ExchangeMailBosConstants, BodyErr, SubJobStatusEnum, \
     ExchangeReportDBLabel
 from exchange.commons.exchange_exception import ExchangeInternalException
+from exchange.commons.logger_wins import Logger
 from exchange.ntlm.ntlm_request import get_post_response_stream
 from oceanbase.common.const import LogLevel
 
@@ -51,6 +51,7 @@ XMLNS_M = "{http://schemas.microsoft.com/exchange/services/2006/messages}"
 XMLNS_T = "{http://schemas.microsoft.com/exchange/services/2006/types}"
 XMLNS_E = "{http://schemas.microsoft.com/exchange/services/2006/errors}"
 
+LOGGER = Logger().get_logger()
 
 # 查询邮件响应: email_item_list: 邮件列表, next_offset: 下一偏移, total: 总数, last_in_range: 是否查到末尾
 FindItemsResponse = namedtuple('FindItemsResponse', ['email_item_list', 'next_offset', 'total', 'last_in_range'])
@@ -116,7 +117,7 @@ def string_to_bool(raw_str: str):
 
 def error_callback(error):
     identifier = multiprocessing.current_process().name
-    log.error(f"sub process: {identifier} exec failed, err: {error}", exc_info=True)
+    LOGGER.error(f"sub process: {identifier} exec failed, err: {error}", exc_info=True)
 
 
 def merge_mail_list(total_meta_dict):
@@ -128,7 +129,7 @@ def merge_mail_list(total_meta_dict):
             mail_list.append((mailbox_type, mail, mail_index))
         for folder_index, folder in enumerate(meta_list[1]):
             folder_list.append((mailbox_type, folder, folder_index))
-    log.info(f"mailbox backup merge data finish, mail size: {len(mail_list)}, "
+    LOGGER.info(f"mailbox backup merge data finish, mail size: {len(mail_list)}, "
                 f"folder size: {len(folder_list)}")
     return mail_list, folder_list
 
@@ -187,11 +188,11 @@ class ExchangeMailBoxService:
             error_message: str = ""
             if response_code is not None:
                 error_message = "" if response_code.text is None else response_code.text
-            log.error(f"find_item_response_message not valid, response_code: {error_message}")
+            LOGGER.error(f"find_item_response_message not valid, response_code: {error_message}")
             raise ExchangeInternalException(f"check_find_item_response_message response_code: {error_message}",
                                             ERROR_CODE_DICT.get(error_message, BodyErr.ERROR_INTERNAL.value))
         if response_class is None or response_class != "Success":
-            log.error(f"find_item_response_message not valid, response_class:{response_class}")
+            LOGGER.error(f"find_item_response_message not valid, response_class:{response_class}")
             raise ExchangeInternalException(f"check_find_item_response_message response_class: {response_class}")
 
     @staticmethod
@@ -202,10 +203,10 @@ class ExchangeMailBoxService:
             if response_code is not None:
                 error_message = "" if response_code.text is None else response_code.text
                 if error_message != "ErrorNonExistentMailbox" or error_message != "ErrorCannotUseFolderIdForItemId":
-                    log.error(f"get_item_response_message not valid, response_code: {error_message}")
+                    LOGGER.error(f"get_item_response_message not valid, response_code: {error_message}")
                 return False
         if response_class is None or response_class != "Success":
-            log.error(f"get_item_response_message not valid, response_code: """)
+            LOGGER.error(f"get_item_response_message not valid, response_code: """)
             return False
         return True
 
@@ -216,11 +217,11 @@ class ExchangeMailBoxService:
         if response.code == 500:
             error_message = ExchangeMailBoxService.get_sub_item(root, [f"{XMLNS_S}Body", f"{XMLNS_S}Fault", f"detail",
                                                                        f"{XMLNS_E}ResponseCode"]).text
-            log.error(f"check_response_http_code 500, response code {response.code}, message: {error_message}")
+            LOGGER.error(f"check_response_http_code 500, response code {response.code}, message: {error_message}")
             raise ExchangeInternalException(f"unexpected response code {response.code}, message: {error_message}",
                                             ERROR_CODE_DICT.get(error_message, BodyErr.ERROR_INTERNAL.value))
         if response.code != 200:
-            log.error(f"check_response_http_code not 200, response code {response.code}")
+            LOGGER.error(f"check_response_http_code not 200, response code {response.code}")
             raise ExchangeInternalException(f"unexpected response code {response.code}")
 
     @staticmethod
@@ -242,7 +243,7 @@ class ExchangeMailBoxService:
     @staticmethod
     def write_to_file(email_item_meta_dict, file_name, parent_path):
         os.makedirs(parent_path, exist_ok=True)
-        log.debug(f"save backup copy file_name:{file_name}")
+        LOGGER.debug(f"save backup copy file_name:{file_name}")
         if os.path.exists(file_name):
             flags = os.O_WRONLY | os.O_EXCL
         else:
@@ -329,11 +330,11 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             """
         if folder_dir.type == "root":
             mailbox_id_type, mailbox_id_value = "DistinguishedFolderId", folder_dir.name
-            log.debug(f"exec_get_folders: folder_name:{folder_dir.name}")
+            LOGGER.debug(f"exec_get_folders: folder_name:{folder_dir.name}")
         else:
             mailbox_id_type = "FolderId"
             mailbox_id_value = folder_dir.id
-            log.debug(f"exec_get_folders: folder_id:{folder_dir.id}")
+            LOGGER.debug(f"exec_get_folders: folder_id:{folder_dir.id}")
         post_body = post_body.format(self.mailbox_name, mailbox_id_type, mailbox_id_value)
         # 发起请求
         response_stream = get_post_response_stream(URL, post_body, self.username, self.password,
@@ -352,7 +353,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         folder_model = self.get_sub_item(item_response, [f"{XMLNS_M}Folders", f"{XMLNS_T}Folder"])
         folder_id = self.get_sub_item(folder_model, [f"{XMLNS_T}FolderId"]).get("Id")
         if folder_id is None:
-            log.warn("get no item when exec_find_items")
+            LOGGER.warn("get no item when exec_find_items")
             raise ExchangeInternalException(f"exec_find_folders get no item when exec_find_items")
         folder_display_name = self.get_sub_item(folder_model, [f"{XMLNS_T}DisplayName"]).text
         if folder_dir.type == "root":
@@ -399,11 +400,11 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             """
         if pre_dir.type == "root":
             mailbox_id_type, mailbox_id_value = "DistinguishedFolderId", pre_dir.name
-            log.debug(f"exec_find_folders: folder_name:{pre_dir.name}, limit:{limit}, offset:{offset}")
+            LOGGER.debug(f"exec_find_folders: folder_name:{pre_dir.name}, limit:{limit}, offset:{offset}")
         else:
             mailbox_id_type = "FolderId"
             mailbox_id_value = pre_dir.id
-            log.debug(f"exec_find_folders: folder_id:{pre_dir.id}, limit:{limit}, offset:{offset}")
+            LOGGER.debug(f"exec_find_folders: folder_id:{pre_dir.id}, limit:{limit}, offset:{offset}")
         if folder_name:
             restriction = """<m:Restriction>
                 <t:And>
@@ -439,7 +440,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         for folder_model in self.get_sub_item(root_folder, [f"{XMLNS_T}Folders"]):
             folder_id = self.get_sub_item(folder_model, [f"{XMLNS_T}FolderId"]).get("Id")
             if folder_id is None:
-                log.warn("get no item when exec_find_items")
+                LOGGER.warn("get no item when exec_find_items")
                 raise ExchangeInternalException(f"exec_find_folders get no item when exec_find_items")
             folder_display_name = self.get_sub_item(folder_model, [f"{XMLNS_T}DisplayName"]).text
             folder_list.append(EmailFolderModel._make(
@@ -503,7 +504,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                                               f"{XMLNS_M}GetItemResponseMessage"], post_body)
         # 判断错误码
         if not ExchangeMailBoxService.check_get_item_exist(find_item_resp):
-            log.warn("get no item when exec_find_items")
+            LOGGER.warn("get no item when exec_find_items")
             return None
         item_message = ExchangeMailBoxService.get_sub_item(find_item_resp, [f"{XMLNS_M}Items", f"{XMLNS_T}Message"])
         # 构造邮件数据并返回
@@ -567,11 +568,11 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         if pre_dir.type == "root":
             mailbox_id_type = "DistinguishedFolderId"
             mailbox_id_value = pre_dir.name
-            log.debug(f"exec_find_items: name:{pre_dir.name}, time:{greater_than_time}, lim:{limit}, off:{offset}")
+            LOGGER.debug(f"exec_find_items: name:{pre_dir.name}, time:{greater_than_time}, lim:{limit}, off:{offset}")
         else:
             mailbox_id_type = "FolderId"
             mailbox_id_value = pre_dir.id
-            log.debug(f"exec_find_items: id:{pre_dir.id}, time:{greater_than_time}, lim:{limit}, off:{offset}")
+            LOGGER.debug(f"exec_find_items: id:{pre_dir.id}, time:{greater_than_time}, lim:{limit}, off:{offset}")
         post_body = post_body.format(self.mailbox_name, limit, offset, restriction, mailbox_id_type, mailbox_id_value)
         # 发起请求
         response_stream = get_post_response_stream(URL, post_body, self.username, self.password,
@@ -594,7 +595,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         for item_model in ExchangeMailBoxService.get_sub_item(root_folder, [f"{XMLNS_T}Items"]):
             item_id = ExchangeMailBoxService.get_sub_item(item_model, [f"{XMLNS_T}ItemId"]).get("Id")
             if item_id is None:
-                log.warn("get no item when exec_find_items")
+                LOGGER.warn("get no item when exec_find_items")
             item_size = ExchangeMailBoxService.get_sub_item(item_model, [f"{XMLNS_T}Size"]).text
             item_modified_time = ExchangeMailBoxService.get_sub_item(item_model, [f"{XMLNS_T}LastModifiedTime"]).text
             try:
@@ -669,7 +670,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             if not self.allow_half_success and error_code_set:
                 self.backup_state = 2
                 return error_code_set
-            log.info(f"item size:{len(item_meta_list)}, "
+            LOGGER.info(f"item size:{len(item_meta_list)}, "
                         f"folder size:{len(folder_meta_list)}, mailbox_type:{mailbox_type}")
             self.scan_email_count += len(item_meta_list)
             total_meta_dict.update({mailbox_type: [item_meta_list, folder_meta_list]})
@@ -685,12 +686,12 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                                            error_callback=error_callback)
             mail_list, folder_list = merge_mail_list(total_meta_dict)
             # 当需要备份的邮件数大于0时才进行备份
-            log.info(f"start mailbox backup, mail total size: {len(mail_list)}, process num: {self.process_num}")
+            LOGGER.info(f"start mailbox backup, mail total size: {len(mail_list)}, process num: {self.process_num}")
             if len(mail_list) > 0:
                 error_code_list = self.exec_multi_process_backup(mail_list, pool, process_shared_dict)
         except Exception as exception:
             pool.terminate()
-            log.error(f"mailbox backup occurred error: {exception}", exc_info=True)
+            LOGGER.error(f"mailbox backup occurred error: {exception}", exc_info=True)
             raise exception
         finally:
             # 关闭进程池
@@ -754,11 +755,11 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                     self.write_to_file(email_folder_dict, file_name, parent_path)
                 self.write_data_to_sqlite(mailbox_type, meta_list[1], meta_list[0])
                 identifier = multiprocessing.current_process().name
-                log.info(f"process {identifier} finish write data to sqlite, type: {mailbox_type}, "
+                LOGGER.info(f"process {identifier} finish write data to sqlite, type: {mailbox_type}, "
                             f"time: {time.time() - start_time}")
             return True
         except Exception as err:
-            log.error(f"save_meta_data_and_sqlite failed: {err}", exc_info=True)
+            LOGGER.error(f"save_meta_data_and_sqlite failed: {err}", exc_info=True)
             return False
 
     def scan_folders(self, error_code_set, gt_time_str, mailbox_type):
@@ -797,10 +798,10 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         try:
             return self.get_mail_list_with_retry(gt_time_str, pre_dir)
         except ExchangeInternalException as ex:
-            log.error(f"{pre_dir} get item or get folder failed", exc_info=True)
+            LOGGER.error(f"{pre_dir} get item or get folder failed", exc_info=True)
             return ex.code, [], []
         except Exception as ex:
-            log.error(f"{pre_dir} get item or get folder failed", exc_info=True)
+            LOGGER.error(f"{pre_dir} get item or get folder failed", exc_info=True)
             return BodyErr.ERROR_INTERNAL.value, [], []
 
     def get_mail_list_with_retry(self, gt_time_str, pre_dir):
@@ -821,7 +822,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                          pre_dir.total_path + SPLIT_CHAR + self.convert_folder_name(folder_item.name), ""]))
                 return ExchangeCode.SUCCESS.value, added_total_email_item_meta_list, added_total_path_folder_list
             except Exception as ex:
-                log.error(f"get_email_and_folder failed, pre dir: {pre_dir}, err: {ex}, and retry: {retry_count}.",
+                LOGGER.error(f"get_email_and_folder failed, pre dir: {pre_dir}, err: {ex}, and retry: {retry_count}.",
                              exc_info=True)
                 retry_count += 1
                 wait_for_retry(ex, retry_count)
@@ -897,7 +898,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         :return:
         """
         if email_item.size > SIZE_LIMIT:
-            log.warn(f"save email subject:{email_item.subject} failed, size:{email_item.size} exceed {SIZE_LIMIT}")
+            LOGGER.warn(f"save email subject:{email_item.subject} failed, size:{email_item.size} exceed {SIZE_LIMIT}")
             return BodyErr.EMAIL_EXCEED_SIZE_LIMIT.value, email_item, ""
         post_body = \
             """<?xml version="1.0" encoding="utf-8" ?>
@@ -934,19 +935,19 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                     parent_path = os.path.join(self.data_hub, mailbox_type)
                     os.makedirs(parent_path, exist_ok=True)
                     file_name = os.path.join(parent_path, "item" + index)
-                    log.debug(f"save backup copy file_name:{file_name}, subject:{email_item.subject} start")
+                    LOGGER.debug(f"save backup copy file_name:{file_name}, subject:{email_item.subject} start")
                     self.exec_export_item(file_name, response_stream)
-                    log.debug(f"save backup copy file_name:{file_name}, subject:{email_item.subject} end")
+                    LOGGER.debug(f"save backup copy file_name:{file_name}, subject:{email_item.subject} end")
                     return ExchangeCode.SUCCESS.value, email_item, file_name
                 except Exception as ex:
-                    log.error(f"export {email_item} failed, err: {ex}, and retry: {retry_count}.", exc_info=True)
+                    LOGGER.error(f"export {email_item} failed, err: {ex}, and retry: {retry_count}.", exc_info=True)
                     retry_count += 1
                     wait_for_retry(ex, retry_count)
         except ExchangeInternalException as ex:
-            log.error(f"export {email_item} failed., err: {ex}", exc_info=True)
+            LOGGER.error(f"export {email_item} failed., err: {ex}", exc_info=True)
             return ex.code, email_item, ""
         except Exception as ex:
-            log.error(f"export {email_item} failed, err: {ex}.", exc_info=True)
+            LOGGER.error(f"export {email_item} failed, err: {ex}.", exc_info=True)
             return BodyErr.ERROR_INTERNAL.value, email_item, ""
 
     def full_backup_entry(self, process_shared_dict):
@@ -958,7 +959,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
     def inc_backup_entry(self, latest_copy_id, process_shared_dict):
         try:
             if latest_copy_id is None:
-                log.warn(f"increment backup but cannot find latest_copy_id")
+                LOGGER.warn(f"increment backup but cannot find latest_copy_id")
                 return self.full_backup_entry(process_shared_dict)
             copy_dir = os.path.join(self.repo_path, latest_copy_id)
             last_backup_meta_file = os.path.join(copy_dir, ExchangeMailBosConstants.META_DIR,
@@ -969,7 +970,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             backup_json = read_temp_file(last_backup_meta_file)
             backup_start_time = backup_json.get('backup_start_time')
             greater_than_time_str = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(backup_start_time))
-            log.info(f"inc_backup_entry greater_than_time_str:{greater_than_time_str}")
+            LOGGER.info(f"inc_backup_entry greater_than_time_str:{greater_than_time_str}")
             return self.backup_items(greater_than_time_str=greater_than_time_str,
                                      process_shared_dict=process_shared_dict)
         finally:
@@ -1017,7 +1018,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         else:
             mailbox_id_type = "FolderId"
             mailbox_id_value = parent_dir.id
-        log.info(f"Create folder, mailbox_id_type: {mailbox_id_type}: mailbox_id_value: {mailbox_id_value}")
+        LOGGER.info(f"Create folder, mailbox_id_type: {mailbox_id_type}: mailbox_id_value: {mailbox_id_value}")
         post_body = post_body.format(self.mailbox_name, mailbox_id_type, mailbox_id_value, folder_name)
         # 发起请求
         response_stream = get_post_response_stream(URL, post_body, self.username, self.password,
@@ -1054,10 +1055,10 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                 folder: EmailFolderModel = self.get_folder(EmailFolderModel._make(["", mailbox_type, "root", "", ""]))
                 self.restore_folder_id_dict[f"/{mailbox_type}"] = folder.id
         except ExchangeInternalException as ex:
-            log.error(f"get_root_folder_id_map failed", exc_info=True)
+            LOGGER.error(f"get_root_folder_id_map failed", exc_info=True)
             error_code.update({ex.code})
         except Exception as ex:
-            log.error(f"get_root_folder_id_map failed", exc_info=True)
+            LOGGER.error(f"get_root_folder_id_map failed", exc_info=True)
             error_code.update({BodyErr.ERROR_INTERNAL.value})
         return error_code
 
@@ -1069,7 +1070,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         :param process_shared_dict: 恢复用进程共享变量dict
         :return:
         """
-        log.info(
+        LOGGER.info(
             f"get restore task, restore_strategy is:{restore_strategy}, restore_sub_objects is:{restore_sub_objects}")
         restore_item_list = [_.get('name', '') for _ in restore_sub_objects]
         # 查询根目录，如果有问题直接返回
@@ -1122,7 +1123,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                                      error_callback=error_callback)
             except Exception as exception:
                 pool.terminate()
-                log.error(f"mailbox restore occurred error: {exception}")
+                LOGGER.error(f"mailbox restore occurred error: {exception}")
                 raise exception
             finally:
                 # 关闭进程池
@@ -1139,20 +1140,20 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         for mailbox_type in MAILBOX_TYPE_LIST:
             copy_folder = os.path.join(self.meta_hub, mailbox_type)
             if not os.path.exists(copy_folder):
-                log.info(f"copy_folder:{copy_folder} is not found")
+                LOGGER.info(f"copy_folder:{copy_folder} is not found")
                 continue
             files = os.listdir(copy_folder)
             mailbox_type_files_list = list(filter(lambda x: x.startswith("item"), files))
 
             # 没有过滤条件，或者是整个文件夹（收件箱/发件箱/草稿箱），或者是整个邮箱，就恢复整个文件夹
             if not restore_item_list or (MAILBOX_ROOT in restore_item_list) or (mailbox_type in restore_item_list):
-                log.info(f"mailbox_type:{mailbox_type}, restore all data")
+                LOGGER.info(f"mailbox_type:{mailbox_type}, restore all data")
                 files_list.extend([(file, mailbox_type) for file in mailbox_type_files_list])
             # 细粒度恢复
             else:
                 files_list.extend(
                     self.get_fine_grained_restore(mailbox_type, mailbox_type_files_list, restore_item_list))
-            log.info(f"mailbox restore mail list size: {len(files_list)}, mailbox type: {mailbox_type}")
+            LOGGER.info(f"mailbox restore mail list size: {len(files_list)}, mailbox type: {mailbox_type}")
         return files_list
 
     def get_fine_grained_restore(self, mailbox_type, mailbox_type_files_list, restore_item_list):
@@ -1168,7 +1169,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             total_path = file_json.get("total_path", "")
             if file_name in restore_items or self.is_sub_path(total_path, restore_folder_paths):
                 files_list.append((file_name, mailbox_type))
-        log.info(f"mailbox_type:{mailbox_type}, restore items:{restore_items}, "
+        LOGGER.info(f"mailbox_type:{mailbox_type}, restore items:{restore_items}, "
                     f"folder ids:{restore_folder_ids}, restore_folder_paths:{restore_folder_paths}")
         return files_list
 
@@ -1197,7 +1198,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             code = future.result()
             if int(code) != ExchangeCode.SUCCESS.value:
                 result.add(str(code))
-        log.info(f"process {identifier} finished restore, size: {len(files_list)}, "
+        LOGGER.info(f"process {identifier} finished restore, size: {len(files_list)}, "
                     f"restore_email_success_count: {restore_email_success_count}, "
                     f"restore_email_fail_count: {restore_email_fail_count}, time: {time.time() - start_time}")
         return result
@@ -1231,8 +1232,8 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                     future = thread_pool.submit(self.do_import_entry, mailbox_type, file_name, skip_occur)
                     future.add_done_callback(restore_metadata_and_data_done_callback)
                 except Exception as error:
-                    log.error("multi_thread_import_entry error")
-                    log.error(error, exc_info=True)
+                    LOGGER.error("multi_thread_import_entry error")
+                    LOGGER.error(error, exc_info=True)
                 break
             else:
                 running_thread_num_lock.release()
@@ -1246,7 +1247,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             subject = file_json.get("subject", "")
             email_id = file_json.get("id", "")
 
-            log.debug(f"start restore {file_name}")
+            LOGGER.debug(f"start restore {file_name}")
             # 创建当前邮件
             data_file_name = os.path.join(self.data_hub, mailbox_type, file_name)
             self.restore_iter_item(data_file_name, email_id,
@@ -1254,10 +1255,10 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                    total_path, skip_occur)
             return ExchangeCode.SUCCESS.value
         except ExchangeInternalException as ex:
-            log.error(f"{file_name} restore_iter_email failed: {ex}", exc_info=True)
+            LOGGER.error(f"{file_name} restore_iter_email failed: {ex}", exc_info=True)
             return ex.code
         except Exception as ex:
-            log.error(f"{file_name} restore_iter_email failed: {ex}", exc_info=True)
+            LOGGER.error(f"{file_name} restore_iter_email failed: {ex}", exc_info=True)
             return BodyErr.ERROR_INTERNAL.value
 
     def restore_iter_item(self, data_file_name, email_id, last_parent_id, last_parent_path, skip_occur):
@@ -1266,13 +1267,13 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             # find_items不兼容改为get_item
             mail_item = self.exec_get_item(email_id)
             if not mail_item:
-                log.debug(f"{data_file_name} not exist, wi create")
+                LOGGER.debug(f"{data_file_name} not exist, wi create")
                 self.upload_email(data_file_name, last_parent_id, email_id, "CreateNew")
             else:
-                log.debug(f"{data_file_name} exist, skip")
+                LOGGER.debug(f"{data_file_name} exist, skip")
         else:
             # 替换已存在的邮件
-            log.debug(f"{data_file_name} will update or create")
+            LOGGER.debug(f"{data_file_name} will update or create")
             self.upload_email(data_file_name, last_parent_id, email_id, "UpdateOrCreate")
 
     def restore_folders(self) -> set[int]:
@@ -1285,7 +1286,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         for mailbox_type in MAILBOX_TYPE_LIST:
             copy_folder = os.path.join(self.meta_hub, mailbox_type)
             if not os.path.exists(copy_folder):
-                log.info(f"copy_folder:{copy_folder} is not found")
+                LOGGER.info(f"copy_folder:{copy_folder} is not found")
                 continue
             files = os.listdir(copy_folder)
             # 过滤掉文件
@@ -1311,7 +1312,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             else:
                 pre_parent_folder_path = total_path[0:total_path.rfind(SPLIT_CHAR)]  # 全路径 /drafts/test1/test2
             pre_name = file_json.get("name")
-            log.info(f"pre_parent_folder_path:{pre_parent_folder_path},pre_name:{pre_name}")
+            LOGGER.info(f"pre_parent_folder_path:{pre_parent_folder_path},pre_name:{pre_name}")
             if pre_parent_folder_path != last_parent_path:
                 # 当前父路径!=上一个父路径，先递归寻找父文件夹
                 last_parent_id, last_parent_path = self.restore_iter_create_folder(mailbox_type,
@@ -1328,10 +1329,10 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
             self.restore_folder_id_dict[f"/{mailbox_type}{total_path}"] = pre_folder_id
             return set({})
         except ExchangeInternalException as ex:
-            log.error(f"{pre_parent_folder_path} restore_iter_email failed", exc_info=True)
+            LOGGER.error(f"{pre_parent_folder_path} restore_iter_email failed", exc_info=True)
             return {ex.code}
         except Exception as ex:
-            log.error(f"{pre_parent_folder_path} restore_iter_email failed", exc_info=True)
+            LOGGER.error(f"{pre_parent_folder_path} restore_iter_email failed", exc_info=True)
             return {BodyErr.ERROR_INTERNAL.value}
 
     def restore_iter_create_folder(self, mailbox_type, pre_parent_folder_path):
@@ -1368,7 +1369,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         future_list = []
         # 多线程备数据
         with ThreadPoolExecutor(max_workers=BATCH_READ_THREAD_NUM) as pool:
-            log.info(
+            LOGGER.info(
                 f"mailbox_name:{self.anonymization_mailbox}, username:{self.username}, "
                 f"mail size:{len(total_email_item_meta_list)}")
             for _, (mailbox_type, email_item_meta, mail_index) in enumerate(total_email_item_meta_list):
@@ -1384,9 +1385,9 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         for future in as_completed(future_list):
             code, res, _ = future.result()
             if int(code) != ExchangeCode.SUCCESS.value:
-                log.error(f"errorcode:{future.result()}, res:{res}, will go on job!")
+                LOGGER.error(f"errorcode:{future.result()}, res:{res}, will go on job!")
                 error_code_set.add(int(code))
-        log.info(f"process {identifier} finished backup, size: {len(total_email_item_meta_list)}, "
+        LOGGER.info(f"process {identifier} finished backup, size: {len(total_email_item_meta_list)}, "
                     f"backup_success_count_list: {backup_success_count_list}, "
                     f"time: {time.time() - start_time}")
         return error_code_set
@@ -1427,8 +1428,8 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                          kwargs.get("index"))
                     future.add_done_callback(backup_metadata_and_data_done_callback)
                 except Exception as error:
-                    log.error("multi_thread_export_entry error")
-                    log.error(error, exc_info=True)
+                    LOGGER.error("multi_thread_export_entry error")
+                    LOGGER.error(error, exc_info=True)
                 break
             else:
                 running_thread_num_lock.release()
@@ -1486,7 +1487,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                 res_data = res.read()
                 return res_data
             except Exception as ex:
-                log.error(f"upload email failed: {ex}, retry time: {retry_count}")
+                LOGGER.error(f"upload email failed: {ex}, retry time: {retry_count}")
                 retry_count += 1
                 wait_for_retry(ex, retry_count)
 
@@ -1530,7 +1531,7 @@ xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                                    logDetail=[log_detail], taskStatus=SubJobStatusEnum.RUNNING.value, dataSize=0).dict(
                 by_alias=True)
             report_job_details_by_rpc(self.job_id, self.pid, self.sub_job_id, output)
-            log.info(f"report_backup_progress backup_success_count_list: "
+            LOGGER.info(f"report_backup_progress backup_success_count_list: "
                         f"{backup_success_count_list}, {sum(backup_success_count_list)}")
             time.sleep(30)
 

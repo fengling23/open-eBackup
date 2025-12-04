@@ -61,8 +61,7 @@ import java.util.stream.Collectors;
 public class EccOracleBaseService {
     private static final ImmutableList<String> SUPPORT_ANONYMIZATION_DEPLOY_TYPE = ImmutableList.of(
         DeployTypeEnum.X8000.getValue(), DeployTypeEnum.X6000.getValue(), DeployTypeEnum.A8000.getValue(),
-        DeployTypeEnum.X9000.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue(),
-        DeployTypeEnum.OPEN_SOURCE_K8.getValue());
+        DeployTypeEnum.X9000.getValue(), DeployTypeEnum.OPEN_SOURCE_K6.getValue());
 
     private final ResourceService resourceService;
 

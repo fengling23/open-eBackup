@@ -17,6 +17,8 @@ import openbackup.db2.protection.access.enums.Db2ClusterTypeEnum;
 import org.junit.Assert;
 import org.junit.Test;
 
+/**
+ */
 public class Db2ClusterTypeEnumTest {
     /**
      * 用例场景：db2集群枚举值未定义

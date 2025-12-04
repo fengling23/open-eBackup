@@ -56,7 +56,7 @@
                         <lv-form-label lvRequired>
                             {{'common_time_label' | i18n}}
                         </lv-form-label>
-                        <lv-form-control [lvErrorTip]='daysErrorTip'>
+                        <lv-form-control [lvErrorTip]='timesErrorTip'>
                             <lv-group lvGutter='8px'>
                                 <input lv-input type="text" formControlName="day" class="duration-input"
                                     placeholder="{{isEn ? '15-60' : '15~60'}}" />
@@ -71,7 +71,7 @@
                         <lv-form-control [lvErrorTip]='timesErrorTip'>
                             <lv-group lvGutter='8px'>
                                 <input lv-input type="text" formControlName="times" class="duration-input"
-                                    placeholder="{{isEn ? '15-30' : '15~30'}}" />
+                                    placeholder="{{isEn ? '15-60' : '15~60'}}" />
                                 <span *ngIf="!isEn">{{'explore_times_label' | i18n}}</span>
                             </lv-group>
                         </lv-form-control>

@@ -1,14 +1,10 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+* Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+* Description: file object restore module.
+* Author: w00514283
+* Create: 2023-12-8
+* Notes: object restore RPC core logic.
+* History: 2023/12/8 initial implementation
 */
 #ifndef OBJECT_STORAGE_RESTORE_H
 #define OBJECT_STORAGE_RESTORE_H

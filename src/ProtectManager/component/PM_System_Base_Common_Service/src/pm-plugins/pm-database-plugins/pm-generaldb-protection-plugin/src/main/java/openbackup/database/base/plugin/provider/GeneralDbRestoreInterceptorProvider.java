@@ -12,8 +12,6 @@
 */
 package openbackup.database.base.plugin.provider;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.google.common.collect.Maps;
 
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
@@ -38,6 +36,7 @@ import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.VerifyUtil;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -63,13 +62,13 @@ public class GeneralDbRestoreInterceptorProvider extends AbstractDbRestoreInterc
 
     private final AgentUnifiedService agentUnifiedService;
 
-    private final CopyEntityService copyEntityService;
+    private final CopyRestApi copyRestApi;
 
     public GeneralDbRestoreInterceptorProvider(GeneralDbProtectAgentService generalDbProtectAgentService,
-        AgentUnifiedService agentUnifiedService, CopyEntityService copyEntityService) {
+        AgentUnifiedService agentUnifiedService, CopyRestApi copyRestApi) {
         this.generalDbProtectAgentService = generalDbProtectAgentService;
         this.agentUnifiedService = agentUnifiedService;
-        this.copyEntityService = copyEntityService;
+        this.copyRestApi = copyRestApi;
     }
 
     @Override
@@ -79,7 +78,7 @@ public class GeneralDbRestoreInterceptorProvider extends AbstractDbRestoreInterc
 
     @Override
     public RestoreTask initialize(RestoreTask task) {
-        Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         // 校验conf信息
         checkAppConf(task, copy);
         // multiPostJob

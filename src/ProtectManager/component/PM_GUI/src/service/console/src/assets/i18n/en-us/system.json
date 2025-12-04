@@ -829,8 +829,6 @@
   "system_pod_bonding_rule_x9000_tip_label": "Select at least two port.",
   "system_shared_port_label": "Port Sharing",
   "system_shared_port_tip_label": "Enabling the bond port sharing function decreases the number of ports required but reduces the reliability of the internal communication network.",
-  "system_dm_low_version_subnet_error_tip_v4_label": "Network configurations on the same port must belong to the same subnet. Please check whether the IP address or subnet mask is correct.",
-  "system_dm_low_version_subnet_error_tip_v6_label": "Network configurations on the same port must be in the same subnet. Please verify that the IP address or prefix matches.",
   "system_route_config_label": "Configure Route",
   "system_modify_network_tip_label": "The network configuration takes about 2 minutes, and the current progress is <span class='init-process'>{0}%</span>. Please wait…",
   "system_start_sftp_label": "Enable SFTP",

@@ -423,6 +423,14 @@ void HostCopyWriter::HandleFailedEvent(shared_ptr<OsPlatformServiceTask> taskPtr
         fileHandle.m_file->m_fileName.c_str(),
         static_cast<int>(event), fileHandle.m_retryCnt, fileHandle.m_block.m_seq);
     FileDescState state = fileHandle.m_file->GetDstState();
+
+    if (FSBackupUtils::IsStuck(m_controlInfo)) {
+        ERRLOG("set backup to failed due to stucked!");
+        m_controlInfo->m_failed = true;
+        m_controlInfo->m_backupFailReason = taskPtr->m_backupFailReason;
+        return;
+    }
+
     if (state != FileDescState::WRITE_FAILED &&  /* If state is WRITE_FAILED, needn't retry */
         fileHandle.m_retryCnt < DEFAULT_ERROR_SINGLE_FILE_CNT && !taskPtr->IsCriticalError()) {
         m_timer.Insert(fileHandle, fileHandle.m_retryCnt * RETRY_TIME_MILLISENCOND);

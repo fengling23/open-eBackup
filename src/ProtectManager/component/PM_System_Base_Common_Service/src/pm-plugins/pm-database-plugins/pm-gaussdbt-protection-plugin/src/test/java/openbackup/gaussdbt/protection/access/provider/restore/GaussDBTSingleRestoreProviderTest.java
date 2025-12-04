@@ -14,8 +14,6 @@ package openbackup.gaussdbt.protection.access.provider.restore;
 
 import static org.mockito.ArgumentMatchers.any;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskEnvironment;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreLocationEnum;
@@ -29,6 +27,7 @@ import openbackup.database.base.plugin.enums.DatabaseDeployTypeEnum;
 import openbackup.gaussdbt.protection.access.provider.service.GaussDBTSingleService;
 import openbackup.system.base.common.constants.IsmNumberConstant;
 import openbackup.system.base.common.utils.UUIDGenerator;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -44,11 +43,11 @@ import java.util.List;
  *
  */
 public class GaussDBTSingleRestoreProviderTest {
-    private final CopyEntityService copyEntityService = PowerMockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = PowerMockito.mock(CopyRestApi.class);
 
     private final GaussDBTSingleService gaussDBTSingleService = PowerMockito.mock(GaussDBTSingleService.class);
 
-    private GaussDBTSingleRestoreProvider provider = new GaussDBTSingleRestoreProvider(copyEntityService,
+    private GaussDBTSingleRestoreProvider provider = new GaussDBTSingleRestoreProvider(copyRestApi,
         gaussDBTSingleService);
 
     /**
@@ -70,7 +69,7 @@ public class GaussDBTSingleRestoreProviderTest {
     @Test
     public void should_return_params_if_restore_original_when_execute_restore() {
         PowerMockito.when(gaussDBTSingleService.getResourceById(any())).thenReturn(mockResource());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy());
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy());
         RestoreTask resultTask = provider.initialize(mockRestoreTask(RestoreLocationEnum.ORIGINAL));
         Assert.assertEquals(SpeedStatisticsEnum.UBC.getType(),
             resultTask.getAdvanceParams().get(TaskUtil.SPEED_STATISTICS));
@@ -89,7 +88,7 @@ public class GaussDBTSingleRestoreProviderTest {
     @Test
     public void should_return_params_if_restore_new_when_execute_restore() {
         PowerMockito.when(gaussDBTSingleService.getResourceById(any())).thenReturn(mockResource());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(mockCopy());
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(mockCopy());
         RestoreTask resultTask = provider.initialize(mockRestoreTask(RestoreLocationEnum.NEW));
         Assert.assertEquals(SpeedStatisticsEnum.UBC.getType(),
             resultTask.getAdvanceParams().get(TaskUtil.SPEED_STATISTICS));

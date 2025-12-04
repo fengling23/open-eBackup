@@ -17,20 +17,20 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
-
 import openbackup.data.access.framework.protection.mocks.CopyMocker;
 import openbackup.data.access.framework.protection.mocks.SlaMock;
+
 import openbackup.data.protection.access.provider.sdk.archive.ArchiveRequest;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.base.v2.StorageRepository;
 import openbackup.data.protection.access.provider.sdk.enums.RepositoryProtocolEnum;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 import openbackup.system.base.sdk.job.model.request.CreateJobRequest;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceTypeEnum;
+import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -39,10 +39,10 @@ import java.util.UUID;
 
 public class ArchiveJobServiceTest {
     private final ArchiveTaskService archiveTaskService = mock(ArchiveTaskService.class);
-    private final CopyEntityService copyEntityService = mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = mock(CopyRestApi.class);
     private final ResourceSetApi resourceSetApi = mock(ResourceSetApi.class);
-    private final ArchiveJobService archiveJobService = new ArchiveJobService(copyEntityService,
-            archiveTaskService, resourceSetApi);
+    private final ArchiveJobService archiveJobService = new ArchiveJobService(copyRestApi, archiveTaskService,
+        resourceSetApi);
 
     /**
      * 用例名称：验证当给定的参数正确的时候，buildJobRequest函数可以返回CreateJobRequest对象<br/>
@@ -64,7 +64,7 @@ public class ArchiveJobServiceTest {
         archiveRepository.setEndpoint(new Endpoint("1", "6.5.2.1", 9099));
         final Copy copy = CopyMocker.mockHdfsCopy();
         given(archiveTaskService.getRepositoryFromPolicyExtParameters(any(), eq(false))).willReturn(archiveRepository);
-        given(copyEntityService.queryCopyByID(any())).willReturn(copy);
+        given(copyRestApi.queryCopyByID(any())).willReturn(copy);
         // When
         final CreateJobRequest createJobRequest = archiveJobService.buildJobRequest(archiveRequest);
         // Then
@@ -103,7 +103,7 @@ public class ArchiveJobServiceTest {
         archiveRepository.setProtocol(RepositoryProtocolEnum.S3.getProtocol());
         final Copy copy = CopyMocker.mockHdfsCopy();
         given(archiveTaskService.getRepositoryFromPolicyExtParameters(any(), eq(false))).willReturn(archiveRepository);
-        given(copyEntityService.queryCopyByID(any())).willReturn(copy);
+        given(copyRestApi.queryCopyByID(any())).willReturn(copy);
         // When
         final CreateJobRequest createJobRequest = archiveJobService.buildJobRequest(archiveRequest);
         // Then

@@ -87,6 +87,8 @@ private:
 
     Libnfscommonmethods::NasServerCheckParams m_nasServerCheckParams {};
 
+    std::shared_ptr<BackupQueue<FileHandle>> m_partialReadQueue;
+
     std::mutex mtx {};
     std::thread m_thread;
     bool m_threadDone { false };

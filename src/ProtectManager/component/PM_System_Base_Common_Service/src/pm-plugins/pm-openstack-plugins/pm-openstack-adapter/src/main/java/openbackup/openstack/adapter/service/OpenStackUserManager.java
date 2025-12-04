@@ -12,11 +12,11 @@
 */
 package openbackup.openstack.adapter.service;
 
+import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import com.huawei.oceanprotect.system.base.user.entity.UserInfoEntity;
 import com.huawei.oceanprotect.system.base.user.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
-import openbackup.openstack.protection.access.constant.OpenstackConstant;
 import openbackup.system.base.common.aspect.OperationLogAspect;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.constants.TokenBo;

@@ -21,19 +21,13 @@ set LOGFILE_SUFFIX=zip
 set TEMPLOGNAME=%~nx1
 set LOGFILENAME=%AGENT_ROOT%log\%TEMPLOGNAME%
 set BACKLOGNAME="%LOGFILENAME%.%BACKLOGCOUNT%"
-set USERS_GROUP_NAME=Users
 
 for /f "delims=" %%i in ("%LOGFILENAME%") do (
     set filesize=%%~zi
 ) 
 
-for /f tokens^=1-3^ delims^=^" %%i in ('findstr "log_count users_group_name" "%AGENT_CONF_PATH%agent_cfg.xml"') do (
-    echo "%%i" | findstr "log_count" >nul && (
-        set BACKLOGCOUNT=%%j
-    )
-    echo "%%i" | findstr "users_group_name" >nul && (
-        set USERS_GROUP_NAME=%%j
-    )
+for /f tokens^=1-3^ delims^=^" %%i in ('findstr "log_count" "%AGENT_CONF_PATH%agent_cfg.xml"') do (
+    set  BACKLOGCOUNT=%%j
 )
 
 set BACKLOGNAME="%LOGFILENAME%.%BACKLOGCOUNT%.%LOGFILE_SUFFIX%"
@@ -59,9 +53,5 @@ if !filesize! gtr %MAXLOGSIZE% (
     )
     cd ./>"%LOGFILENAME%"
 )
-
-rem set file access
-echo>nul 2>nul Y | Cacls "%LOGFILENAME%" /E /R "%USERS_GROUP_NAME%" > nul
-exit /b 0
 
 endlocal

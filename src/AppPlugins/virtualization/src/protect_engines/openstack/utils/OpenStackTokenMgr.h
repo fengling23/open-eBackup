@@ -33,7 +33,7 @@ public:
     bool ReacquireToken(ModelBase &model, std::string &tokenValue) override;
     
 protected:
-    bool ParseEndpoint(ModelBase &model, TokenInfo &tokenInfo, std::string &endPoint);
+    bool ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, std::string &endPoint);
     std::string GetTokenKey(ModelBase &model);
     int GetTimeDiffWithGMT();
 };

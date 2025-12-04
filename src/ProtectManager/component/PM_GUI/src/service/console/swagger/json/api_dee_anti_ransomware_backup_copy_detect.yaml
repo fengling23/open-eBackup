@@ -330,34 +330,6 @@ paths:
           description: OK
           schema:
             type: string
-  /v1/anti/ransomware/detect/copy/backup/abnormal-file/add-whitelist:
-    post:
-      x-dr-role: 'N'
-      x-product: OceanCyber
-      x-dm-role: 'N'
-      x-impact-subsystem: 影响
-      x-access-port: 25081
-      x-auth-required: 'Y'
-      x-rd-admin-role: 'N'
-      x-auditor-role: 'N'
-      x-dp-admin-role: 'Y'
-      x-public-api: 'Y'
-      x-sysadmin-role: 'Y'
-      tags:
-        - BackupCopyDetectResult
-      operationId: addAbonormalFileToWhitelist
-      parameters:
-        - name: AddAbnormalFileWhitelistReq
-          in: body
-          required: true
-          description: 异常文件列表
-          schema:
-            $ref: '#/definitions/abnormalFileInfoListReq'
-      responses:
-        '200':
-          description: ''
-          schema:
-            type: string
 definitions:
   Response:
     description: 响应
@@ -595,32 +567,3 @@ definitions:
       copyId:
         type: string
         description: 副本ID
-  abnormalFileInfoListReq:
-    type: object
-    properties:
-      abnormalFileInfoList:
-        type: array
-        items:
-          properties:
-            id:
-              type: string
-              example: 'null'
-            fileSystemId:
-              type: string
-              example: 66345c87-01fe-3bde-a6e0-e7d022574b6b
-            backupCopyId:
-              type: string
-              example: 9148a9a8-0976-3688-9c7c-0dcb5be298db
-            fileName:
-              type: string
-              example: /cvpkg/src1/0009-mkv.mpg32105.rsa_aes
-            fileSize:
-              type: integer
-              format: int32
-              example: 0
-            filePath:
-              type: string
-              example: \/cvpkg/src1/0009-mkv.mpg32105.rsa_aes
-            latestModifyTime:
-              type: string
-              example: ''

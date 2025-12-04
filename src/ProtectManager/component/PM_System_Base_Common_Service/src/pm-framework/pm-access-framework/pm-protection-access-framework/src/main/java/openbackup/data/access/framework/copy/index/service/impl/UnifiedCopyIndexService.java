@@ -16,7 +16,6 @@ import com.huawei.oceanprotect.base.cluster.sdk.dto.ClusterRequestInfo;
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.util.ClusterUriUtil;
 import com.huawei.oceanprotect.base.cluster.sdk.util.IpUtil;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.user.bo.DomainInfoBo;
 import com.huawei.oceanprotect.system.base.user.common.enums.DomainTypeEnum;
 import com.huawei.oceanprotect.system.base.user.service.DomainService;
@@ -104,8 +103,6 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
 
     private final CopyRestApi copyRestApi;
 
-    private final CopyEntityService copyEntityService;
-
     private final SlaRestApi slaRestApi;
 
     private DefaultProtectAgentSelector defaultSelector;
@@ -126,25 +123,12 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
 
     private DeployTypeService deployTypeService;
 
-    /**
-     * 构造注入
-     *
-     * @param providerManager providerManager
-     * @param deeUnifiedRestApi deeUnifiedRestApi
-     * @param resourceService resourceService
-     * @param copyRestApi copyRestApi
-     * @param copyEntityService copyEntityService
-     * @param slaRestApi slaRestApi
-     */
-    public UnifiedCopyIndexService(
-            ProviderManager providerManager, DeeUnifiedRestApi deeUnifiedRestApi, ResourceService resourceService,
-            CopyRestApi copyRestApi, CopyEntityService copyEntityService, SlaRestApi slaRestApi
-    ) {
+    public UnifiedCopyIndexService(ProviderManager providerManager, DeeUnifiedRestApi deeUnifiedRestApi,
+        ResourceService resourceService, CopyRestApi copyRestApi, SlaRestApi slaRestApi) {
         this.providerManager = providerManager;
         this.deeUnifiedRestApi = deeUnifiedRestApi;
         this.resourceService = resourceService;
         this.copyRestApi = copyRestApi;
-        this.copyEntityService = copyEntityService;
         this.slaRestApi = slaRestApi;
     }
 
@@ -344,9 +328,6 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
         indexTask.setProtectEnv(new TaskEnvironment());
         indexTask.getDataLayout().setSrcDeduption(CopyUtil.checkCopyDataTurboOn(newCopy));
         commonAgentService.supplyAgentCommonInfo(indexTask.getAgents());
-        // 适配n-1 过滤agent，保证下发agent都是同一版本
-        List<Endpoint> endpointList = commonAgentService.filterFrameworkVersionAgent(indexTask.getAgents());
-        indexTask.setAgents(endpointList);
         indexTask.setStorageRepository(
             taskRepositoryManager.getCopyRepoWithAuth(copy.getProperties(), copy.getStorageUnitId(),
                 RepositoryTypeEnum.DATA.getType()).orElse(null));
@@ -478,7 +459,7 @@ public class UnifiedCopyIndexService implements ICopyIndexService {
     @Override
     public void deleteCopyIndex(String requestId, String copyId) {
         // 删除已经索引的副本，删除时需删除索引
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (VerifyUtil.isEmpty(copy)) {
             log.error("Copy is not exists. copy id {}", copyId);
             throw new LegoCheckedException(CommonErrorCode.OBJ_NOT_EXIST, "Copy is not exists.");

@@ -16,8 +16,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.base.PageListResponse;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
@@ -26,8 +24,10 @@ import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironm
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+
 import openbackup.exchange.protection.access.service.ExchangeService;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 
 import org.junit.Assert;
@@ -52,7 +52,7 @@ class ExchangeDagRestoreInterceptorTest {
     private ExchangeService mockExchangeService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Mock
     private ResourceService resourceService;
@@ -61,8 +61,7 @@ class ExchangeDagRestoreInterceptorTest {
 
     @BeforeEach
     void setUp() {
-        exchangeRestoreInterceptorTest =
-                new ExchangeDagRestoreInterceptor(mockExchangeService, copyEntityService, resourceService);
+        exchangeRestoreInterceptorTest = new ExchangeDagRestoreInterceptor(mockExchangeService, copyRestApi, resourceService);
     }
 
     @Test
@@ -82,7 +81,7 @@ class ExchangeDagRestoreInterceptorTest {
         when(mockExchangeService.getEnvironmentById(anyString())).thenReturn(environment);
         Copy copy = new Copy();
         copy.setResourceSubType("Exchange-database");
-        when(copyEntityService.queryCopyByID(anyString())).thenReturn(copy);
+        when(copyRestApi.queryCopyByID(anyString())).thenReturn(copy);
         RestoreTask restoreTask = getRestoreTask();
         exchangeRestoreInterceptorTest.initialize(restoreTask);
         Assert.assertTrue(true);

@@ -14,8 +14,6 @@ package openbackup.database.base.plugin.utils;
 
 import static org.mockito.ArgumentMatchers.any;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.protection.access.provider.sdk.backup.v2.BackupTask;
 import openbackup.data.protection.access.provider.sdk.base.v2.TaskResource;
 import openbackup.data.protection.access.provider.sdk.enums.CopyFormatEnum;
@@ -24,6 +22,7 @@ import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
 import openbackup.data.protection.access.provider.sdk.lock.LockResourceBo;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.database.base.plugin.common.DatabaseConstants;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 
@@ -40,11 +39,11 @@ import java.util.List;
  *
  */
 public class ProtectionTaskUtilsTest {
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Before
     public void init() {
-        this.copyEntityService = Mockito.mock(CopyEntityService.class);
+        this.copyRestApi = Mockito.mock(CopyRestApi.class);
     }
 
     /**
@@ -55,7 +54,7 @@ public class ProtectionTaskUtilsTest {
     @Test
     public void set_restoreMode_by_cloud_archive_success() {
         RestoreTask restoreTask = getRestoreTask(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE);
-        ProtectionTaskUtils.setRestoreMode(restoreTask, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(restoreTask, copyRestApi);
         Assert.assertEquals(RestoreModeEnum.DOWNLOAD_RESTORE.getMode(), restoreTask.getRestoreMode());
     }
 
@@ -67,7 +66,7 @@ public class ProtectionTaskUtilsTest {
     @Test
     public void set_restoreMode_by_tape_archive_success() {
         RestoreTask restoreTask = getRestoreTask(CopyGeneratedByEnum.BY_TAPE_ARCHIVE);
-        ProtectionTaskUtils.setRestoreMode(restoreTask, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(restoreTask, copyRestApi);
         Assert.assertEquals(RestoreModeEnum.DOWNLOAD_RESTORE.getMode(), restoreTask.getRestoreMode());
     }
 
@@ -79,7 +78,7 @@ public class ProtectionTaskUtilsTest {
     @Test
     public void set_restoreMode_by_other_archive_success() {
         RestoreTask restoreTask = getRestoreTask(CopyGeneratedByEnum.BY_LIVE_MOUNTE);
-        ProtectionTaskUtils.setRestoreMode(restoreTask, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(restoreTask, copyRestApi);
         Assert.assertEquals(RestoreModeEnum.LOCAL_RESTORE.getMode(), restoreTask.getRestoreMode());
     }
 
@@ -125,7 +124,7 @@ public class ProtectionTaskUtilsTest {
     private RestoreTask getRestoreTask(CopyGeneratedByEnum copyGeneratedByEnum) {
         Copy copy = new Copy();
         copy.setGeneratedBy(copyGeneratedByEnum.value());
-        PowerMockito.when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        PowerMockito.when(copyRestApi.queryCopyByID(any())).thenReturn(copy);
         RestoreTask restoreTask = new RestoreTask();
         TaskResource taskResource = new TaskResource();
         taskResource.setUuid("222222");

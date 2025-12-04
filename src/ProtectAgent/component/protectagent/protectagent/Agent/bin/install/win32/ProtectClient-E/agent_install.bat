@@ -76,7 +76,6 @@ set /a RETRY_TIMES=3
 set WORKING_USER_PWD=
 call :Log "Start set working user, type=%~1."
 if "%UPGRADE_VALUE%" == "1" (
-    call :Log "The upgrade process does not require users and groups to be reset."
     echo The upgrade process does not require users and groups to be reset.
 ) else if "%~1" == "push" (
     set /p WORKING_USER_PWD=
@@ -135,6 +134,7 @@ if exist "!AGENT_ROOT_PATH!\conf\testcfg.tmp" (
         )
 	)
 
+    call :checkIpsValid "!PMIP_LIST!"
     if NOT !errorlevel! EQU 0 (
         echo Business ip is not valid, use manage ip.
         call :Log "Business ip is not valid, use manage ip."
@@ -290,10 +290,7 @@ call :Log "Configuration userid modified successfully."
 rem ===================write hostinfo end===============
 
 rem ================set file privilege begin============
-echo Y | Cacls "!AGENT_MANAGER_PATH!" /T /E /R "%USERS_GROUP_NAME%" >nul 2>&1
-if not "!errorlevel!" == "0" (
-    call :Log "set file privilege failed, USERS_GROUP_NAME is %USERS_GROUP_NAME%"
-)
+echo Y | Cacls "!AGENT_MANAGER_PATH!" /T /E /R Users >nul 2>&1
 rem ==============set file privilege end================
 
 rem ==============start register to windows=============
@@ -372,7 +369,6 @@ if not "!errorlevel!" == "0" (
     echo Start agent failed,start to clear source.
     call :Log "Start agent failed, start to clear source."
     if "%UPGRADE_VALUE%" == "1" (
-        call :Log "Upgrade process doesn't need uninstall service."
         echo Upgrade process doesn't need uninstall service.	
     )
     call :unregisterall
@@ -383,12 +379,12 @@ if not "!errorlevel!" == "0" (
 rem ====================start Agent end====================
 
 rem ==================start register to pm=================
-call :Log "Start register host to pm."
-echo Start register host to pm.
+call :Log "Start regiser host to pm."
+echo Start regiser host to pm.
 if "%UPGRADE_VALUE%" == "1" (
     call "%AGENT_BIN_PATH%\agentcli.exe" registerHost RegisterHost Upgrade >> %LOGFILE_PATH% 2>&1
 ) else (
-	call "%AGENT_BIN_PATH%\agentcli.exe" registerHost RegisterHost 
+	call "%AGENT_BIN_PATH%\agentcli.exe" registerHost RegisterHost >> %LOGFILE_PATH% 2>&1
 )
 if not "!errorlevel!" == "0" (
     rem upgrade register failed, don't failed.
@@ -397,8 +393,8 @@ if not "!errorlevel!" == "0" (
         echo This is upgrading process, Registering with the pm failed have no influnce, continue.
         exit /b 0
     ) else (
-        echo "register host failed."
-        call :Log "register host failed"
+        echo "regiser host failed."
+        call :Log "regiser host failed"
         call "%AGENT_BIN_PATH%\agent_stop.bat"
         if not "!errorlevel!" == "0" (
             echo Install Agent faile and stop service failed.
@@ -407,7 +403,7 @@ if not "!errorlevel!" == "0" (
         )
         call :unregisterall
         goto :gotoexit
-        call :LogError "register host to pm failed." %ERR_REGISTER_TO_PM%
+        call :LogError "regiser host to pm failed." %ERR_REGISTER_TO_PM%
         exit /b %ERR_REGISTER_TO_PM_RET_CODE%
     )
 ) 
@@ -475,7 +471,6 @@ rem ==================register to pm end===================
 
 	call :seservicelogonright
     if not "!errorlevel!" == "0" (
-        call :Log "set user !WORKING_USER! servicelogonright failed."
         goto :gotoexit
 		exit /b 1
     )
@@ -562,7 +557,7 @@ rem %~1:/d delete !WORKING_USER! from the seservicelogonright
     echo.!SEDILOR_VAL!>> "!SESERV_LOGON_RIGHT_FILE!"
     
     call :Log "get the infos that log on as a service need from the installtmpinfo"
-    if exist "!INSTALL_TMP_FILE!"  del /f /q "!INSTALL_TMP_FILE!" >> "%LOGFILE_PATH%"
+    if exist "!INSTALL_TMP_FILE!"  del /f /q "!INSTALL_TMP_FILE!"
     
     rem import seservicelogonright config to .sdb file
     secedit /import /db "!SESERV_LOGON_RIGHT_TMP_DB!" /cfg "!SESERV_LOGON_RIGHT_FILE!" >nul 2>&1
@@ -572,7 +567,7 @@ rem %~1:/d delete !WORKING_USER! from the seservicelogonright
         exit /b 1
     )
     
-    if exist "!SESERV_LOGON_RIGHT_FILE!" del /f /q "!SESERV_LOGON_RIGHT_FILE!" >> "%LOGFILE_PATH%"
+    if exist "!SESERV_LOGON_RIGHT_FILE!" del /f /q "!SESERV_LOGON_RIGHT_FILE!"
     
     rem add user seservicelogonright Log on as a service
 	secedit /configure /db "!SESERV_LOGON_RIGHT_TMP_DB!" >nul 2>&1
@@ -582,11 +577,11 @@ rem %~1:/d delete !WORKING_USER! from the seservicelogonright
         exit /b 1
     )
 
-    if exist "!SESERV_LOGON_RIGHT_TMP_DB!"  del /f /q "!SESERV_LOGON_RIGHT_TMP_DB!" >> "%LOGFILE_PATH%"
+    if exist "!SESERV_LOGON_RIGHT_TMP_DB!"  del /f /q "!SESERV_LOGON_RIGHT_TMP_DB!"
     call :Log "Set user !WORKING_USER! seservicelogonright to log on as a service succ."
     exit /b 0	
 	
-rem ==================register to pm end======================
+rem ==================regiser to pm end======================
 :setipaddress
     echo Obtaining ProtectAgent network adapter information. Please wait...
     call :Log "Obtaining ProtectAgent network adapter information. Please wait..."
@@ -915,26 +910,8 @@ exit /b 0
 		
 	)
     call "%AGENT_BIN_PATH%\winservice.exe" monitor uninstall
-    if not "!errorlevel!" == "0" (
-        echo monitor service uninstallation failed.
-        call :Log "monitor service uninstallation failed."
-        goto :gotoexit
-        exit /b 1
-    )
     call "%AGENT_BIN_PATH%\winservice.exe" nginx   uninstall
-        if not "!errorlevel!" == "0" (
-        echo nginx service uninstallation failed.
-        call :Log "nginx service uninstallation failed."
-        goto :gotoexit
-        exit /b 1
-    )
     call "%AGENT_BIN_PATH%\winservice.exe" rdagent uninstall
-        if not "!errorlevel!" == "0" (
-        echo rdagent service uninstallation failed.
-        call :Log "rdagent service uninstallation failed."
-        goto :gotoexit
-        exit /b 1
-    )
     
     exit /b 0
 
@@ -987,7 +964,6 @@ exit /b 0
     rem ----------delete user rdadmin------------
     if "!UPGRADE_VALUE!" == "1" (
         echo The upgrade process does not require users and groups to be reset.
-        call :Log "The upgrade process does not require users and groups to be reset."
         exit /b 0
     )
     if /i "!UserExist!"=="TRUE" (

@@ -54,7 +54,4 @@ public class VmInfo extends ResourceEntity {
 
     @JsonProperty("firmware")
     private String firmware;
-
-    @JsonProperty("mac_address")
-    private String macAddress;
 }

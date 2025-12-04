@@ -14,8 +14,6 @@ package openbackup.data.access.framework.restore.controller.req;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import lombok.Getter;
-import lombok.Setter;
 import openbackup.data.access.framework.core.common.enums.v2.RestoreTypeEnum;
 import openbackup.data.access.framework.core.common.enums.v2.filter.ResourceFilter;
 import openbackup.data.access.framework.restore.controller.RestoreController;
@@ -29,8 +27,6 @@ import org.hibernate.validator.constraints.Length;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
@@ -38,8 +34,6 @@ import javax.validation.constraints.NotNull;
  * 创建恢复任务请求对象，用于Controller中使用
  *
  **/
-@Setter
-@Getter
 public class CreateRestoreTaskRequest {
     /**
      * 副本ID
@@ -117,10 +111,107 @@ public class CreateRestoreTaskRequest {
 
     private String exerciseJobId;
 
-    /**
-     * 优先级参数
-     */
-    @Min(value = 0, message = "Priority must be at least 0")
-    @Max(value = 9998, message = "Priority must be at most 9998")
-    private Integer priority;
+    public RestoreScript getScripts() {
+        return scripts;
+    }
+
+    public void setScripts(RestoreScript scripts) {
+        this.scripts = scripts;
+    }
+
+    public String getCopyId() {
+        return copyId;
+    }
+
+    public void setCopyId(String copyId) {
+        this.copyId = copyId;
+    }
+
+    public RestoreTypeEnum getRestoreType() {
+        return restoreType;
+    }
+
+    public void setRestoreType(RestoreTypeEnum restoreType) {
+        this.restoreType = restoreType;
+    }
+
+    public List<String> getSubObjects() {
+        return subObjects;
+    }
+
+    public void setSubObjects(List<String> subObjects) {
+        this.subObjects = subObjects;
+    }
+
+    public String getTargetEnv() {
+        return targetEnv;
+    }
+
+    public void setTargetEnv(String targetEnv) {
+        this.targetEnv = targetEnv;
+    }
+
+    public String getTargetObject() {
+        return targetObject;
+    }
+
+    public void setTargetObject(String targetObject) {
+        this.targetObject = targetObject;
+    }
+
+    public List<String> getAgents() {
+        return agents;
+    }
+
+    public void setAgents(List<String> agents) {
+        this.agents = agents;
+    }
+
+    public Map<String, String> getExtendInfo() {
+        return extendInfo;
+    }
+
+    public void setExtendInfo(Map<String, String> extendInfo) {
+        this.extendInfo = extendInfo;
+    }
+
+    public List<ResourceFilter> getFilters() {
+        return filters;
+    }
+
+    public void setFilters(List<ResourceFilter> filters) {
+        this.filters = filters;
+    }
+
+    public RestoreLocationEnum getTargetLocation() {
+        return targetLocation;
+    }
+
+    public void setTargetLocation(RestoreLocationEnum targetLocation) {
+        this.targetLocation = targetLocation;
+    }
+
+    public Copy getCopy() {
+        return copy;
+    }
+
+    public void setCopy(Copy copy) {
+        this.copy = copy;
+    }
+
+    public String getExerciseJobId() {
+        return exerciseJobId;
+    }
+
+    public void setExerciseJobId(String exerciseJobId) {
+        this.exerciseJobId = exerciseJobId;
+    }
+
+    public String getExerciseId() {
+        return exerciseId;
+    }
+
+    public void setExerciseId(String exerciseId) {
+        this.exerciseId = exerciseId;
+    }
 }

@@ -326,7 +326,7 @@ spec:
                 fieldRef:
                   fieldPath: spec.nodeName
             - name: DEPLOY_TYPE
-              value: d10
+              value: d8
             - name: POD_IP
               valueFrom:
                 fieldRef:
@@ -377,6 +377,8 @@ spec:
               value: "300"
             - name: SERVICE_PORT
               value: "8094"
+            - name: DEPLOY_TYPE
+              value: d8
             - name: VERSION
               value: {{ .Values.global.version }}
             {{- if .Values.global.region_id }}

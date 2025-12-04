@@ -26,8 +26,7 @@ public:
     GetAvailabilityZonesResponse() {}
     ~GetAvailabilityZonesResponse() {}
  
-    bool Serial()
-    {
+    bool Serial() {
         if (m_body.empty()) {
             ERRLOG("Null response body.");
             return false;

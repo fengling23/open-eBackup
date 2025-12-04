@@ -86,6 +86,8 @@ public class OceanBaseClusterBackupInterceptor extends AbstractDbBackupIntercept
         } else {
             oceanBaseService.checkSupportNFSV41();
         }
+        // 检查连通性提前。
+        checkConnection(backupTask);
         ProtectedResource resource = BeanTools.copy(backupTask.getProtectObject(), ProtectedResource::new);
         AgentSelectParam agentSelectParam = AgentSelectParam.builder()
             .resource(resource)
@@ -96,7 +98,8 @@ public class OceanBaseClusterBackupInterceptor extends AbstractDbBackupIntercept
     }
 
     @Override
-    protected void checkConnection(BackupTask backupTask) {
+    protected void checkConnention(BackupTask backupTask) {
+        // 检查连通性提前。
     }
 
     /**
@@ -104,7 +107,7 @@ public class OceanBaseClusterBackupInterceptor extends AbstractDbBackupIntercept
      *
      * @param backupTask backupTask
      */
-    protected void checkConnectivity(BackupTask backupTask) {
+    protected void checkConnection(BackupTask backupTask) {
         // 租户集备份没有连通性检查方法，这里直接使用rootuuid，检查集群的连通性。
         Optional<ProtectedResource> resOptional = oceanBaseService.getResourceById(
             backupTask.getProtectObject().getRootUuid());

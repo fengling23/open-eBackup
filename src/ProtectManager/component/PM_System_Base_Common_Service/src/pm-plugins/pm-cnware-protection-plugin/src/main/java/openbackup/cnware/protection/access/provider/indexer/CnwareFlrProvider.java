@@ -12,11 +12,10 @@
 */
 package openbackup.cnware.protection.access.provider.indexer;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.collect.ImmutableList;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.extern.slf4j.Slf4j;
 import openbackup.access.framework.resource.service.ProtectedResourceMonitorService;
@@ -29,6 +28,7 @@ import openbackup.data.protection.access.provider.sdk.restore.RestoreObject;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreProvider;
 import openbackup.data.protection.access.provider.sdk.restore.RestoreRequest;
 import openbackup.system.base.common.utils.JSONObject;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.springframework.stereotype.Component;
@@ -49,20 +49,17 @@ public class CnwareFlrProvider extends AbstractVmFileLevelRestoreProvider implem
     /**
      * 构造注入
      *
-     * @param copyEntityService copyEntityService
+     * @param copyRestApi copyRestApi
      * @param resourceService resourceService
      * @param protectedResourceMonitorService protectedResourceMonitorService
      * @param flrService flrService
      * @param resourceSetApi resourceSetApi
      */
-    public CnwareFlrProvider(
-            CopyEntityService copyEntityService,
-            ResourceService resourceService,
-            ProtectedResourceMonitorService protectedResourceMonitorService,
-            IvmFileLevelRestoreService flrService,
-            ResourceSetApi resourceSetApi
-    ) {
-        super(copyEntityService, resourceService, protectedResourceMonitorService, flrService, resourceSetApi);
+    public CnwareFlrProvider(CopyRestApi copyRestApi, ResourceService resourceService,
+                             ProtectedResourceMonitorService protectedResourceMonitorService,
+                             IvmFileLevelRestoreService flrService,
+                             ResourceSetApi resourceSetApi) {
+        super(copyRestApi, resourceService, protectedResourceMonitorService, flrService, resourceSetApi);
     }
 
     /**

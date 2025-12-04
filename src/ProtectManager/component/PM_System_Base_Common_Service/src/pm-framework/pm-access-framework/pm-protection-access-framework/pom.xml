@@ -35,6 +35,7 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-access-framework-core</artifactId>
+            <version>0.0.1</version>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
@@ -51,16 +52,13 @@
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-job-sdk</artifactId>
+            <version>0.0.1</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.huawei.oceanprotect</groupId>
             <artifactId>pm-exercise-sdk</artifactId>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.huawei.oceanprotect</groupId>
-            <artifactId>pm-copy-sdk</artifactId>
+            <version>0.0.1</version>
             <scope>compile</scope>
         </dependency>
         <dependency>

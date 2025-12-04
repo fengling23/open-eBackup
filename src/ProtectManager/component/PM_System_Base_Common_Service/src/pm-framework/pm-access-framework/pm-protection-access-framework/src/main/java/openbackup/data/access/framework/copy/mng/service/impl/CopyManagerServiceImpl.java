@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.mng.service.impl;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.job.sdk.JobService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -86,8 +85,6 @@ public class CopyManagerServiceImpl implements CopyManagerService {
 
     private CopyRestApi copyRestApi;
 
-    private CopyEntityService copyEntityService;
-
     private DmeReplicationRestApi dmeReplicationRestApi;
 
     private ProtectedEnvironmentService protectedEnvironmentService;
@@ -110,11 +107,6 @@ public class CopyManagerServiceImpl implements CopyManagerService {
     @Autowired
     public void setCopyRestApi(CopyRestApi copyRestApi) {
         this.copyRestApi = copyRestApi;
-    }
-
-    @Autowired
-    public void setCopyEntityService(CopyEntityService copyEntityService) {
-        this.copyEntityService = copyEntityService;
     }
 
     @Autowired
@@ -158,7 +150,7 @@ public class CopyManagerServiceImpl implements CopyManagerService {
             log.warn("copy id is empty. job id: {}", jobId);
             return null;
         }
-        Copy copy = copyEntityService.queryCopyByID(copyId, false);
+        Copy copy = copyRestApi.queryCopyByID(copyId, false);
         if (copy == null) {
             log.warn("copy do not found. job id: {}, copy id: {}", jobId, copyId);
             return null;
@@ -302,7 +294,7 @@ public class CopyManagerServiceImpl implements CopyManagerService {
 
     @Override
     public boolean checkSanCopy(String copyId) {
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (VerifyUtil.isEmpty(copy)) {
             return false;
         }

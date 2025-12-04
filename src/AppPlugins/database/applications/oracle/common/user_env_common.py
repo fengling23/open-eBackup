@@ -104,8 +104,6 @@ def get_oracle_user_env_by_linux(instance_name: str = '', pdb_name: str = ''):
             oracle_user_env += f"setenv ORACLE_SID {instance_name};"
         if pdb_name:
             oracle_user_env += f"setenv ORACLE_PDB_SID {pdb_name};"
-        else:
-            oracle_user_env += f"unsetenv ORACLE_PDB_SID;"
     else:
         oracle_user_env += "export NLS_LANG=American_America.US7ASCII;export LANG=c;"
         if oracle_base_path:
@@ -116,8 +114,6 @@ def get_oracle_user_env_by_linux(instance_name: str = '', pdb_name: str = ''):
             oracle_user_env += f"export ORACLE_SID={instance_name};"
         if pdb_name:
             oracle_user_env += f"export ORACLE_PDB_SID={pdb_name};"
-        else:
-            oracle_user_env += f"unset ORACLE_PDB_SID;"
     logger.info(f"oracle_user_env:{oracle_user_env}")
     return oracle_user_env
 
@@ -158,8 +154,6 @@ def build_user_env(user_name, inst_name="", pdb_name=""):
             user_env += f"export ORACLE_SID={inst_name};"
         if pdb_name:
             user_env += f"export ORACLE_PDB_SID={pdb_name};"
-        else:
-            user_env += f"unset ORACLE_PDB_SID;"
     else:
         user_env += "setenv NLS_LANG American_America.US7ASCII;setenv LANG=c;"
         if oracle_base_path:
@@ -170,6 +164,4 @@ def build_user_env(user_name, inst_name="", pdb_name=""):
             user_env += f"setenv ORACLE_SID {inst_name};"
         if pdb_name:
             user_env += f"setenv ORACLE_PDB_SID {pdb_name};"
-        else:
-            user_env += f"unsetenv ORACLE_PDB_SID;"
     return user_env

@@ -11,7 +11,6 @@
 #  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 #  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 #
-set +x
 
 ######################################################################
 # The function of this script is to install the ProtectAgent client.
@@ -875,7 +874,7 @@ CheckCommand()
     command -v tar 1>/dev/null 2>&1
     if [ $? -eq 0 ]; then
         # 获取tar版本号
-        tar_version=$(tar --version | head -n 1 | awk '{split($NF, a, "."); print a[1] "." a[2]}')
+        tar_version=$(tar --version | head -n 1 | awk '{print $NF}')
 
         # 判断版本号是否小于1.22
         if [[ $(echo "$tar_version < 1.22" | bc -l) -eq 1 ]]; then
@@ -1125,11 +1124,6 @@ AdaptClientPackage()
         cat /etc/system-release 2>/dev/null | grep CentOS >>/dev/null 2>&1
         if [ $? -eq 0 ]; then
             system_name="Centos"
-        else
-            cat /etc/SuSE-release 2>/dev/null | grep SUSE >>/dev/null 2>&1
-            if [ $? -eq 0 ]; then
-                system_name="Suse"
-            fi
         fi
     fi
 
@@ -1152,7 +1146,7 @@ AdaptClientPackage()
                 ;;
             "SYS_ARCH")
                 if [ $SYS_ARCH = "aarch64" ]; then
-                    if [ "$system_name" = "Centos" ] || [ "$system_name" = "Suse" ]; then
+                    if [ "$system_name" = "Centos" ]; then
                         FILE_COUNT=`ls $pwd | grep "${SYS_NAME}" | grep $SYS_ARCH | grep "Centos" | wc -l`
                     else
                         FILE_COUNT=`ls $pwd | grep "${SYS_NAME}" | grep $SYS_ARCH | grep -v "Centos" | wc -l`
@@ -1162,7 +1156,7 @@ AdaptClientPackage()
                 fi
                 if [ $FILE_COUNT -eq 1 ]; then
                     if [ $SYS_ARCH = "aarch64" ]; then
-                        if [ "$system_name" = "Centos" ] || [ "$system_name" = "Suse" ]; then
+                        if [ "$system_name" = "Centos" ]; then
                             FILE_PATH=`ls $pwd | grep "${SYS_NAME}" | grep $SYS_ARCH | grep "Centos"`
                         else
                             FILE_PATH=`ls $pwd | grep "${SYS_NAME}" | grep $SYS_ARCH | grep -v "Centos"`
@@ -1828,12 +1822,6 @@ CreateSoftLinkToStdcpp
 
 CreateSoftLinkToLibcrypt
 
-echo "Start Create user rdadmin."
-if [ -z "$LD_LIBRARY_PATH" ]; then
-    export LD_LIBRARY_PATH=${AGENT_ROOT_PATH}/bin
-else
-    export LD_LIBRARY_PATH=${AGENT_ROOT_PATH}/bin:${LD_LIBRARY_PATH}
-fi
 # 16.Add user and group
 # 17.Add nobody to rdadmin
 id ${AGENT_USER} >/dev/null 2>&1
@@ -1855,14 +1843,8 @@ else
     fi
 fi
 
-if [ "$UPGRADE_FLAG_TEMPORARY" != "1" ]; then
-    # 18.Set user env
-    SetRdadminUserEnv
-
-    SetRdadminUserEnv2
-
-    Log "Create user rdadmin finish."
-fi
+# 18.Check user env
+CheckRdadminUserEnv
 
 # 19.Changing File Permissions
 Log "Modify the ProtectAgent file permissions."

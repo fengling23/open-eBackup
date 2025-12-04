@@ -19,15 +19,17 @@ from threading import Lock
 
 from common.const import SubJobStatusEnum, EnvInfoPrefix, AuthType, ReportDBLabel, BackupTypeEnum
 from common.err_code import CommErrCode
-from sqlserver import log
 from sqlserver.commons.common import output_action_result, get_env_variable, get_channel_number, \
     is_need_adjust_channel, minimum_vdi_virtual_device
 from sqlserver.commons.const import SQLServerCode, ExecCmdResult, \
     SQLServerProgressFileType, Progress, VDIActionType, SQLTmpFileName, ParamConstant, \
     BodyErr, SubJobExecResult, SQLServerStrConstant
+from sqlserver.commons.logger_wins import Logger
 from sqlserver.commons.models import ExtendInfo
 from sqlserver.commons.sqlserver_utils import get_offset_to_utc, SqlServerUtils
 from sqlserver.sqlserver_base import SQLServerBase
+
+log = Logger().get_logger()
 
 
 class SQLServerBackupInstance(SQLServerBase):

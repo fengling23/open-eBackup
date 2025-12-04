@@ -12,7 +12,6 @@
 */
 package openbackup.data.access.framework.copy.mng.util;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 import com.huawei.oceanprotect.sla.sdk.dto.PolicyDto;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,6 +23,7 @@ import openbackup.data.protection.access.provider.sdk.copy.CopyInfoBo;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 
@@ -207,12 +207,12 @@ public class CopyUtil {
     /**
      * 判断副本是否通过备份生成
      *
-     * @param copyEntityService 副本接口
+     * @param copyRestApi 副本接口
      * @param copy 副本
      * @return boolean
      */
-    public static boolean isGeneratedByBackup(CopyEntityService copyEntityService, CopyInfoBo copy) {
-        Copy thisCopy = copyEntityService.queryCopyByID(copy.getUuid());
+    public static boolean isGeneratedByBackup(CopyRestApi copyRestApi, CopyInfoBo copy) {
+        Copy thisCopy = copyRestApi.queryCopyByID(copy.getUuid());
         return match(CopyGeneratedByEnum.BY_BACKUP, thisCopy.getGeneratedBy());
     }
 

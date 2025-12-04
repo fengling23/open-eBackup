@@ -12,21 +12,22 @@
 */
 package openbackup.oracle.livemount;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import com.google.common.collect.Lists;
-
 import openbackup.data.access.framework.livemount.common.model.LiveMountFileSystemShareInfo;
 import openbackup.data.access.framework.livemount.common.model.LiveMountObject;
+
 import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.constants.TokenBo;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.model.livemount.LiveMountEntity;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.UUIDGenerator;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.livemount.model.LiveMountTargetLocation;
 import openbackup.system.base.sdk.resource.model.ResourceEntity;
+
+import com.google.common.collect.Lists;
+
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.junit.Assert;
@@ -49,11 +50,11 @@ import java.util.List;
 @PrepareForTest(TokenBo.class)
 public class OracleLiveMountServiceProviderTest {
     private OracleLiveMountServiceProvider oracleLiveMountServiceProvider;
-    private final CopyEntityService copyEntityService = Mockito.mock(CopyEntityService.class);
+    private final CopyRestApi copyRestApi = Mockito.mock(CopyRestApi.class);
 
     @Before
     public void init() {
-        this.oracleLiveMountServiceProvider = new OracleLiveMountServiceProvider(copyEntityService);
+        this.oracleLiveMountServiceProvider = new OracleLiveMountServiceProvider(copyRestApi);
     }
 
     /**
@@ -69,7 +70,7 @@ public class OracleLiveMountServiceProviderTest {
         ResourceEntity targetResourceEntity = new ResourceEntity();
         String uuid = UUIDGenerator.getUUID();
         targetResourceEntity.setUuid(uuid);
-        Mockito.when(copyEntityService.queryCopyByID(Mockito.anyString())).thenReturn(new Copy());
+        Mockito.when(copyRestApi.queryCopyByID(Mockito.anyString())).thenReturn(new Copy());
         LiveMountEntity liveMountEntity = oracleLiveMountServiceProvider.buildLiveMountEntity(liveMountObject,
             sourceResourceEntity, targetResourceEntity);
 
@@ -94,7 +95,7 @@ public class OracleLiveMountServiceProviderTest {
         targetResourceEntity.setUuid(uuid);
         Copy copy = new Copy();
         copy.setGeneratedBy("live_mount");
-        Mockito.when(copyEntityService.queryCopyByID(Mockito.anyString())).thenReturn(copy);
+        Mockito.when(copyRestApi.queryCopyByID(Mockito.anyString())).thenReturn(copy);
 
         LiveMountEntity liveMountEntity = oracleLiveMountServiceProvider.buildLiveMountEntity(mockLiveMountObject(),
             sourceResourceEntity, targetResourceEntity);

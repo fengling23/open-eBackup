@@ -12,9 +12,6 @@
 */
 package openbackup.tidb.resources.access.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
-import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.agent.DefaultProtectAgentSelector;
 import openbackup.data.protection.access.provider.sdk.agent.AgentSelectParam;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -25,12 +22,15 @@ import openbackup.data.protection.access.provider.sdk.resource.ResourceService;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
 import openbackup.system.base.common.constants.CommonErrorCode;
 import openbackup.system.base.common.exception.LegoCheckedException;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.util.BeanTools;
 import openbackup.tidb.resources.access.constants.TidbConstants;
 import openbackup.tidb.resources.access.provider.TidbAgentProvider;
 import openbackup.tidb.resources.access.service.TidbService;
+
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -50,15 +50,13 @@ public class TidbDatabaseRestoreInterceptor extends TidbClusterRestoreIntercepto
      *
      * @param tidbService tidbService
      * @param tidbAgentProvider tidbAgentProvider
-     * @param copyEntityService copyEntityService
+     * @param copyRestApi copyRestApi
      * @param resourceService resourceService
      * @param defaultSelector defaultSelector
      */
-    public TidbDatabaseRestoreInterceptor(
-            TidbService tidbService, TidbAgentProvider tidbAgentProvider, CopyEntityService copyEntityService,
-            ResourceService resourceService, DefaultProtectAgentSelector defaultSelector
-    ) {
-        super(tidbService, tidbAgentProvider, copyEntityService, resourceService, defaultSelector);
+    public TidbDatabaseRestoreInterceptor(TidbService tidbService, TidbAgentProvider tidbAgentProvider,
+        CopyRestApi copyRestApi, ResourceService resourceService, DefaultProtectAgentSelector defaultSelector) {
+        super(tidbService, tidbAgentProvider, copyRestApi, resourceService, defaultSelector);
     }
 
     /**

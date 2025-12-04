@@ -16,10 +16,7 @@ import static openbackup.data.access.framework.core.common.constants.TopicConsta
 import static openbackup.system.base.kafka.annotations.MessageListener.RETRY_FACTORY;
 
 import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
-import com.huawei.oceanprotect.client.resource.manager.constant.ProtectAgentErrorCode;
 import com.huawei.oceanprotect.job.sdk.JobService;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.entity.QueryWindowsUserResponse;
-import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.entity.WindowsUserParam;
 import com.huawei.oceanprotect.system.base.user.service.ResourceSetApi;
 
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +44,6 @@ import openbackup.system.base.common.enums.WormValidityTypeEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.license.LicenseValidateService;
 import openbackup.system.base.common.model.livemount.LiveMountEntity;
-import openbackup.system.base.common.utils.ExceptionUtil;
 import openbackup.system.base.common.utils.JSONArray;
 import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.common.utils.VerifyUtil;
@@ -68,7 +64,6 @@ import openbackup.system.base.sdk.livemount.model.Identity;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 import openbackup.system.base.security.exterattack.ExterAttack;
 import openbackup.system.base.service.DeployTypeService;
-import openbackup.system.base.util.OpServiceUtil;
 import openbackup.system.base.util.ProviderRegistry;
 
 import org.apache.logging.log4j.util.Strings;
@@ -84,7 +79,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Live Mount Listener
@@ -171,9 +165,6 @@ public class MountFlowListener extends AbstractFlowListener {
         map.put(LiveMountService.LIVE_MOUNT_DEBUTS, String.valueOf(isDebuts));
         LiveMountEntity liveMount = getLiveMountEntity(json);
         licenseValidateService.validate(liveMount.getResourceSubType(), FunctionEnum.LIVE_MOUNT);
-        if (OpServiceUtil.isHcsService()) {
-            createCifsUserForHcs(liveMount);
-        }
         liveMountService.checkTargetEnvironmentStatus(liveMount);
         liveMountService.updateLiveMountStatus(liveMount, LiveMountStatus.MOUNTING);
         Copy sourceCopy = getSourceCopy(json);
@@ -188,37 +179,6 @@ public class MountFlowListener extends AbstractFlowListener {
         } else {
             sendExecuteLiveMountByCopyGeneratedType(json, sourceCopy);
         }
-    }
-
-    private void createCifsUserForHcs(LiveMountEntity liveMount) {
-        JSONObject parameter = JSONObject.fromObject(liveMount.getParameters());
-        String cifsUserEnc = parameter.getString(LiveMountConstants.CIFS_USER_HCS);
-        Optional.ofNullable(cifsUserEnc).ifPresent(str -> {
-            String cifsUserStr = encryptorUtil.getDecryptPwd(str);
-            JSONObject cifsUser = JSONObject.fromObject(cifsUserStr);
-            String userName = cifsUser.getString(LiveMountConstants.CIFS_USER_HCS_NAME);
-            String password = cifsUser.getString(LiveMountConstants.CIFS_USER_HCS_PASS);
-            QueryWindowsUserResponse queryWindowsUserResponse = null;
-            try {
-                queryWindowsUserResponse = liveMountService.queryHcsCifsUser(
-                        userName, LiveMountConstants.DEFAULT_VSTORE_ID, null);
-            } catch (LegoCheckedException e) {
-                if (e.getErrorCode() != LiveMountConstants.CIFS_USER_NOT_EXIST_CODE) {
-                    log.error("Query user:{} fail.", userName, ExceptionUtil.getErrorMessage(e));
-                    throw new LegoCheckedException(e.getErrorCode(), "Query user fail.");
-                }
-                log.info("User:{} not exist, start create", userName);
-                WindowsUserParam windowsUserParam = new WindowsUserParam();
-                windowsUserParam.setName(userName);
-                windowsUserParam.setPassword(password);
-                windowsUserParam.setVstoreId(LiveMountConstants.DEFAULT_VSTORE_ID);
-                liveMountService.createHcsCifsUser(windowsUserParam);
-            }
-            if (!VerifyUtil.isEmpty(queryWindowsUserResponse)) {
-                throw new LegoCheckedException(ProtectAgentErrorCode.ERR_WORKINGUSER_EXIST, new String[]{userName},
-                        "User exist.");
-            }
-        });
     }
 
     private void sendExecuteLiveMountByCopyGeneratedType(JSONObject json, Copy sourceCopy) {
@@ -382,7 +342,7 @@ public class MountFlowListener extends AbstractFlowListener {
         }
         UuidObject uuidObject = copyRestApi.saveCopy(cloneCopy);
         resourceSetApi.createCopyResourceSetRelation(uuidObject.getUuid(), sourceCopy.getUuid(), Strings.EMPTY);
-        Copy copy = copyEntityService.queryCopyByID(uuidObject.getUuid());
+        Copy copy = copyRestApi.queryCopyByID(uuidObject.getUuid());
         setRequestCache(requestId, LiveMountConstants.CLONE_COPY_ID, copy.getUuid());
         log.info("Clone copy success, requestId: {}, cloneCopyId:{}, status: {}.",
                 requestId, copy.getUuid(), copy.getStatus());
@@ -686,7 +646,7 @@ public class MountFlowListener extends AbstractFlowListener {
         if (VerifyUtil.isEmpty(copyId)) {
             return;
         }
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         String resourceId = copy.getResourceId();
         List<LiveMountEntity> liveMountEntities = liveMountEntityDao.queryAutoUpdateWhenBackupDoneLiveMounts(
             resourceId);

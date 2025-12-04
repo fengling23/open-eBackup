@@ -61,18 +61,17 @@ def batch_query_job_list(conditions: dict = None):
     return results
 
 
-def is_job_finish(job_id: str):
+def query_is_job_present(job_id: str):
     if not job_id:
-        return True
+        return False
     target_req = {
         "jobId": job_id
     }
-    response = SystemBaseHttpsClient().request("GET", f"/v1/internal/jobs/finish", fields=target_req)
+    response = SystemBaseHttpsClient().request("GET", f"/v1/internal/jobs/present", fields=target_req)
     if response.status == HTTPStatus.OK:
-        is_job_finished = json.loads(response.data.decode('utf-8'))
-        if is_job_finished:
-            log.warning(f'Job is finished, jobId is {job_id}.')
-        return is_job_finished
+        result = json.loads(response.data.decode('utf-8'))
+        log.debug(f'job {job_id} present result:{result}')
+        return result
     else:
         log.error(f'Failed to query job:{job_id}.')
         raise EmeiStorBizException(error=CommonErrorCodes.SYSTEM_ERROR, parameters=[])

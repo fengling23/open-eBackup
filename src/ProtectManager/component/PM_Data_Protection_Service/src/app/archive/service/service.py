@@ -134,14 +134,6 @@ def fill_resource_info_from_copy(context, copy_info, job_id):
 @client.topic_handler(ArchiveConstant.TASK_ARCHIVE_DONE_TOPIC)
 def archive_done_handler(request, job_id, status, copy_id, auto_retry_times):
     request_id = request.request_id
-    archive_done_handle(request_id, job_id, status, copy_id, auto_retry_times)
-
-
-def is_manual_archive(context):
-    return "true" == context.get("manual_archive")
-
-
-def archive_done_handle(request_id, job_id, status, copy_id, auto_retry_times):
     log.info(f"[ARCHIVE_TASK]:receive topic[protection.archive.done]: request_id:{request_id},copy_id:{copy_id}")
     conditions = {"uuid": copy_id}
     copy_info = CopyClient.query_copies(0, 1, conditions).get("items")
@@ -161,20 +153,18 @@ def archive_done_handle(request_id, job_id, status, copy_id, auto_retry_times):
 
     policy = json.loads(context.get(BackupWorkflowConstants.POLICY))
     sla_name = context.get("sla_name")
-    manual_flag = is_manual_archive(context)
-
     context.delete_all()
     if not copy_info:
         return
     if status_switcher[status] == JobStatus.SUCCESS or status_switcher[status] == JobStatus.PARTIAL_SUCCESS:
-        process_archive_success(copy_info, policy, manual_flag)
+        process_archive_success(copy_info, policy)
     elif status_switcher[status] == JobStatus.FAIL:
-        process_archive_failed(auto_retry_times, policy, copy_info, sla_name, manual_flag)
+        process_archive_failed(auto_retry_times, policy, copy_info, sla_name)
     else:
-        process_archive_aborted(policy, copy_info, manual_flag)
+        process_archive_aborted(policy, copy_info)
 
 
-def process_archive_success(copy_info, policy, manual_flag):
+def process_archive_success(copy_info, policy):
     copy_id = copy_info.get("uuid")
     log.info(f"[ARCHIVE_TASK] Archive copy:{copy_id} success")
     ext_parameters = policy.get("ext_parameters", None)
@@ -189,9 +179,6 @@ def process_archive_success(copy_info, policy, manual_flag):
         ImportCopy(copy_info).delete_copy()
     else:
         ArchiveClient.create_copy_archive_map(resource_id, storage_id, copy_id)
-    # 手动归档只归档当前副本
-    if manual_flag:
-        return
     # 获取该资源下一个待归档的副本
     is_query_log_copy = None if not ext_parameters else ext_parameters.get("log_archive", False)
     archive_copy = get_next_archive_copy(resource_id, storage_id, is_query_log_copy)
@@ -201,11 +188,11 @@ def process_archive_success(copy_info, policy, manual_flag):
     return
 
 
-def process_archive_failed(auto_retry_times, policy, copy_info, sla_name, manual_flag):
+def process_archive_failed(auto_retry_times, policy, copy_info, sla_name):
     resource_id = copy_info["resource_id"]
     ext_parameters = policy.get("ext_parameters", None)
     storage_id = None if not ext_parameters else ext_parameters.get("storage_id", None)
-    if storage_id is None or manual_flag:
+    if storage_id is None:
         return
     is_query_log_copy = None if not ext_parameters else ext_parameters.get("log_archive", False)
     log.info(f"[ARCHIVE_TASK] local storage id: {storage_id}")
@@ -249,11 +236,11 @@ def process_archive_failed(auto_retry_times, policy, copy_info, sla_name, manual
         redis_session.set('AUTO_RETRY_FLAG' + resource_id, "AUTO_RETRY_FLAG")
 
 
-def process_archive_aborted(policy, copy_info, manual_flag):
+def process_archive_aborted(policy, copy_info):
     resource_id = copy_info["resource_id"]
     ext_parameters = policy.get("ext_parameters", None)
     storage_id = None if not ext_parameters else ext_parameters.get("storage_id", None)
-    if storage_id is None or manual_flag:
+    if storage_id is None:
         return
     log.info(
         f"[ARCHIVE_TASK]:start to delete all copies in redis:resource_id:{resource_id},storage_id:{storage_id}")

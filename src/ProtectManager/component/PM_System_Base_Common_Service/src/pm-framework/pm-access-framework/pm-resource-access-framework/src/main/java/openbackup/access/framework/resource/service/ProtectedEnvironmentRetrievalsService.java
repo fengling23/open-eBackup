@@ -132,7 +132,7 @@ public class ProtectedEnvironmentRetrievalsService {
                         protectedResource.getUuid(), collectableConfig.getEnvironment());
                     continue;
                 }
-                log.debug("find environment({}) by resource: {}",
+                log.debug("find enviroment({}) by resource: {}",
                     environments.stream().map(ResourceBase::getUuid).collect(Collectors.toList()),
                     protectedResource.getUuid());
                 List<ProtectedEnvironment> envFromMap = resourceEnvironmentMap.computeIfAbsent(protectedResource,

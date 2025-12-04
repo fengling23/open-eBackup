@@ -16,16 +16,16 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import openbackup.data.access.framework.core.agent.AgentUnifiedService;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
 import openbackup.data.protection.access.provider.sdk.enums.RestoreModeEnum;
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedEnvironment;
 import openbackup.data.protection.access.provider.sdk.restore.v2.RestoreTask;
+
 import openbackup.goldendb.protection.access.provider.GoldenDBAgentProvider;
 import openbackup.goldendb.protection.access.service.GoldenDbService;
 import openbackup.system.base.common.utils.json.JsonUtil;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.copy.model.CopyGeneratedByEnum;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
@@ -50,7 +50,7 @@ public class GoldenDbRestoreInterceptorTest {
     private GoldenDbService mockGoldenDbService;
 
     @Mock
-    private CopyEntityService copyEntityService;
+    private CopyRestApi mockCopyRestApi;
 
     private GoldenDbRestoreInterceptor goldenDbRestoreInterceptorUnderTest;
 
@@ -58,7 +58,7 @@ public class GoldenDbRestoreInterceptorTest {
 
     @Before
     public void setUp() {
-        goldenDbRestoreInterceptorUnderTest = new GoldenDbRestoreInterceptor(mockGoldenDbService, copyEntityService,
+        goldenDbRestoreInterceptorUnderTest = new GoldenDbRestoreInterceptor(mockGoldenDbService, mockCopyRestApi,
             new GoldenDBAgentProvider(mockGoldenDbService), agentUnifiedService);
     }
 
@@ -66,7 +66,7 @@ public class GoldenDbRestoreInterceptorTest {
     public void testBuildRestoreMode() {
         final Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_BACKUP.value());
-        when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        when(mockCopyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         RestoreTask task = new RestoreTask();
         goldenDbRestoreInterceptorUnderTest.buildRestoreMode(task);
@@ -91,12 +91,13 @@ public class GoldenDbRestoreInterceptorTest {
         final Copy copy = new Copy();
         copy.setGeneratedBy(CopyGeneratedByEnum.BY_CLOUD_ARCHIVE.value());
         copy.setUuid("d24696d6-1a4a-47ef-a0dd-adec7f32aa6a");
+        copy.setAmount(0);
         copy.setGn(0);
         copy.setPrevCopyId("prevCopyId");
         copy.setNextCopyId("nextCopyId");
         copy.setPrevCopyGn(0);
         copy.setNextCopyGn(0);
-        when(copyEntityService.queryCopyByID(any())).thenReturn(copy);
+        when(mockCopyRestApi.queryCopyByID(any())).thenReturn(copy);
 
         // Run the test
         RestoreTask task = getRestoreTask();

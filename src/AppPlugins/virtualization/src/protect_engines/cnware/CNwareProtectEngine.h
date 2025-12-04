@@ -220,7 +220,7 @@ protected:
     bool FormLiveVolumeMap(const VMInfo &liveVm, const std::string &storageId,
         const std::string &storageName);
     int32_t FormatLiveInterface(AddDomainRequest &domainInfo);
-    int32_t CreateStoragePool(std::string &liveStorageName,
+    int32_t CreateStoragePool(std::string &name,
         const std::string &hostId, const std::string &resourceId, std::string &storageId);
     int32_t DoCreateStoragePool(const std::string &name,
         const std::string &hostId, const std::string &resourceId);

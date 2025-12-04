@@ -50,7 +50,6 @@ struct HostParams {
     std::string     srcTrimPrefix;
     std::string     dstTrimPrefix;
     std::string     metaPath;
-    std::string     excludeError;
 
     BackupType           backupType { BackupType::UNKNOWN_TYPE };
     BackupDataFormat     backupDataFormat { BackupDataFormat::UNKNOWN_FORMAT };

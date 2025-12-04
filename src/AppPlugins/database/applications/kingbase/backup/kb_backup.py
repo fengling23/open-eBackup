@@ -1,5 +1,4 @@
 # coding: utf-8
-
 #
 # This file is a part of the open-eBackup project.
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
@@ -1432,7 +1431,6 @@ class KbBackup(object):
             return False
         LOGGER.info(f"Progress info: {progress_info}, job id: {self._job_id}.")
         status = progress_info.get("status")
-        last_size = progress_info.get("last_objects")
         data_size = 0
         if status == SubJobStatusEnum.COMPLETED.value:
             progress = KbConst.PROGRESS_ONE_HUNDRED
@@ -1446,7 +1444,7 @@ class KbBackup(object):
             ret, size = scan_dir_size(self._job_id, data_path)
             LOGGER.info(f"Success get copy size: {size}")
             if ret:
-                data_size = int(size) - int(last_size)
+                data_size = int(size)
         else:
             progress = KbConst.PROGRESS_FIFTY
         progress_record = os.path.realpath(os.path.join(self._cache_area, "progress.done"))
@@ -1975,20 +1973,6 @@ class KbBackup(object):
         写入备份信息文件
         """
         content = BackupProgressInfo(last_objects=0, backup_objects=0)
-        if progress_file_name == BackupProgressEnum.BACKUP_PROGRESS.value:
-            data_size = 0
-            backup_type = self._job_dict.get("jobParam", {}).get("backupType", 0)
-            if (backup_type == BackupTypeEnum.FULL_BACKUP.value
-                    or self._backup_type == BackupTypeEnum.INCRE_BACKUP.value):
-                data_path = self._data_area
-            else:
-                data_path = self._log_area
-            check_white_list([data_path])
-            ret, size = scan_dir_size(self._job_id, data_path)
-            LOGGER.info(f"Success get copy size: {size}")
-            if ret:
-                data_size = int(size)
-            content.last_objects = data_size
         content.s_time = int(time.time())
         content.c_time = int(time.time())
         content.status = SubJobStatusEnum.RUNNING.value

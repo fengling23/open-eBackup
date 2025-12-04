@@ -12,8 +12,6 @@
 */
 package openbackup.sqlserver.protection.restore;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.access.framework.core.manager.ProviderManager;
 import openbackup.data.protection.access.provider.sdk.base.Endpoint;
@@ -63,8 +61,6 @@ public class SqlServerInstanceRestoreProvider extends AbstractDbRestoreIntercept
 
     private final CopyRestApi copyRestApi;
 
-    private final CopyEntityService copyEntityService;
-
     private final ResourceService resourceService;
 
     /**
@@ -73,15 +69,13 @@ public class SqlServerInstanceRestoreProvider extends AbstractDbRestoreIntercept
      * @param sqlServerBaseService sqlServerBaseService
      * @param providerManager providerManager
      * @param copyRestApi copyRestApi
-     * @param copyEntityService copyEntityService
      * @param resourceService resourceService
      */
     public SqlServerInstanceRestoreProvider(SqlServerBaseService sqlServerBaseService, ProviderManager providerManager,
-        CopyRestApi copyRestApi, CopyEntityService copyEntityService, ResourceService resourceService) {
+        CopyRestApi copyRestApi, ResourceService resourceService) {
         this.sqlServerBaseService = sqlServerBaseService;
         this.providerManager = providerManager;
         this.copyRestApi = copyRestApi;
-        this.copyEntityService = copyEntityService;
         this.resourceService = resourceService;
     }
 
@@ -122,8 +116,8 @@ public class SqlServerInstanceRestoreProvider extends AbstractDbRestoreIntercept
         // 高级参数设置speedStatistics等于true，表示使用UBC统计速度
         TaskUtil.setRestoreTaskSpeedStatisticsEnum(task, SpeedStatisticsEnum.UBC);
         // 设置恢复模式
-        ProtectionTaskUtils.setRestoreMode(task, copyEntityService);
-        sqlServerBaseService.logRestoreAddData(task, copyRestApi, copyEntityService);
+        ProtectionTaskUtils.setRestoreMode(task, copyRestApi);
+        sqlServerBaseService.logRestoreAddData(task, copyRestApi);
         return supplyRestoreTask(task);
     }
 

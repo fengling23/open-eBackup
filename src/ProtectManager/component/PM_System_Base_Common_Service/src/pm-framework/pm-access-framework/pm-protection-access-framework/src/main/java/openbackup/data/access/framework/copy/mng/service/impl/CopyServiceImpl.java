@@ -17,7 +17,6 @@ import com.huawei.oceanprotect.base.cluster.sdk.service.MemberClusterService;
 import com.huawei.oceanprotect.base.cluster.sdk.service.StorageUnitService;
 import com.huawei.oceanprotect.base.cluster.sdk.util.ClusterUriUtil;
 import com.huawei.oceanprotect.base.cluster.sdk.util.IpUtil;
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -32,8 +31,9 @@ import openbackup.data.access.client.sdk.api.framework.dme.AvailableTimeRanges;
 import openbackup.data.access.client.sdk.api.framework.dme.DmeUnifiedRestApi;
 import openbackup.data.access.framework.copy.controller.req.CatalogQueryNoReq;
 import openbackup.data.access.framework.copy.controller.req.CatalogQueryReq;
-import openbackup.data.access.framework.copy.mng.service.CopyService;
 import openbackup.data.access.framework.core.common.enums.VmBrowserMountStatus;
+import openbackup.system.base.sdk.dee.model.VmBrowserMountRequest;
+import openbackup.data.access.framework.copy.mng.service.CopyService;
 import openbackup.data.access.framework.core.dao.CopiesProtectionMapper;
 import openbackup.data.access.framework.core.dao.CopyMapper;
 import openbackup.data.access.framework.core.manager.ProviderManager;
@@ -73,7 +73,6 @@ import openbackup.system.base.sdk.dee.model.FineGrainedRestore;
 import openbackup.system.base.sdk.dee.model.FinegrainedRestoreCopy;
 import openbackup.system.base.sdk.dee.model.RestoreFilesResponse;
 import openbackup.system.base.sdk.dee.model.Snapshot;
-import openbackup.system.base.sdk.dee.model.VmBrowserMountRequest;
 import openbackup.system.base.sdk.user.enums.ResourceSetTypeEnum;
 import openbackup.system.base.util.DefaultRoleHelper;
 import openbackup.system.base.util.IdUtil;
@@ -121,9 +120,6 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
     private CopyMapper copyMapper;
 
     @Autowired
-    private CopyEntityService copyEntityService;
-
-    @Autowired
     private CopiesProtectionMapper copiesProtectionMapper;
 
     @Autowired
@@ -158,7 +154,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
 
     @Override
     public PageListResponse<FineGrainedRestore> listCopyCatalogsByName(String copyId, CatalogQueryReq catalogQueryReq) {
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
                 "copy(id:{}) is stored in remote node(esn:{}), try forward request to remote node",
@@ -191,7 +187,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
     @Override
     public PageListResponse<FineGrainedRestore> listCopyCatalogs(
         String copyId, CatalogQueryNoReq catalogQueryReq) {
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         log.info("listCopyCatalogs copyId:{},copy is null :{}", copyId, Objects.isNull(copy));
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
@@ -250,7 +246,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
     }
 
     private PageListResponse<FineGrainedRestore> forwardListCopyCatalogsNameToRemote(
-            Copy copy, CatalogQueryReq catalogQueryReq) {
+        Copy copy, CatalogQueryReq catalogQueryReq) {
         ClusterRequestInfo clusterRequestInfo = memberClusterService.getClusterRequestInfo(copy.getDeviceEsn());
         String ip = IpUtil.getAvailableIp(clusterRequestInfo.getIp());
         URI uri = ClusterUriUtil.buildURI(ip, clusterRequestInfo.getPort());
@@ -556,7 +552,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         downloadFilesRequest.setPaths(paths);
         downloadFilesRequest.setRecordId(recordId);
         DownLoadCopyInfo downLoadCopyInfo = new DownLoadCopyInfo();
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         JSONObject propertiesJson = JSONObject.fromObject(copy.getProperties());
         JSONArray snapshotsJsonArray = propertiesJson.getJSONArray(SNAPSHOTS);
         List<Snapshot> snapshots = null;
@@ -587,7 +583,6 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         FinegrainedRestoreCopy fileLevelRecoverCopy = new FinegrainedRestoreCopy();
         fileLevelRecoverCopy.setGn(copy.getGn());
         fileLevelRecoverCopy.setResourceId(copy.getResourceId());
-        fileLevelRecoverCopy.setResourceName(copy.getResourceName());
         fileLevelRecoverCopy.setUuid(copy.getUuid());
         fileLevelRecoverCopy.setOriginBackupId(copy.getOriginBackupId());
         fileLevelRecoverCopy.setGeneratedBy(copy.getGeneratedBy());
@@ -624,13 +619,13 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
         conditions.put("resource_id", resourceId);
         conditions.put("status", status);
         conditions.put("extend_type", extendType);
-        return copyEntityService.queryCopies(0, retryNum, conditions, null);
+        return copyRestApi.queryCopies(0, retryNum, conditions, null);
     }
 
     @Override
     public StorageInfo getStorageInfo(String copyId) {
         StorageInfo storageInfo = new StorageInfo();
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (VerifyUtil.isEmpty(copy)) {
             log.warn("can not find copy by copyId : {}", copyId);
         } else {
@@ -650,7 +645,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
 
     @Override
     public void openCopyGuestSystem(String copyId) {
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         log.info("openCopyGuestSystem  copyId:{},copy is null :{}", copyId, Objects.isNull(copy));
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
@@ -703,7 +698,7 @@ public class CopyServiceImpl implements CopyService, CopyServiceSdk {
 
     @Override
     public void closeCopyGuestSystem(String copyId) {
-        Copy copy = copyEntityService.queryCopyByID(copyId);
+        Copy copy = copyRestApi.queryCopyByID(copyId);
         if (!StringUtils.isEmpty(copy.getDeviceEsn()) && memberClusterService.isNeedForward(copy.getDeviceEsn())) {
             log.info(
                 "copy(id:{}) is stored in remote node(esn:{}), try forward request to remote node",

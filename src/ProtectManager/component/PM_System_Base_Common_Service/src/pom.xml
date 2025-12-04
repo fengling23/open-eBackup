@@ -539,21 +539,6 @@
                 <artifactId>pm-label-sdk</artifactId>
                 <version>${project.base.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.huawei.oceanprotect</groupId>
-                <artifactId>pm-copy-impl</artifactId>
-                <version>${project.base.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.huawei.oceanprotect</groupId>
-                <artifactId>pm-copy-sdk</artifactId>
-                <version>${project.base.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.huawei.oceanprotect</groupId>
-                <artifactId>network-sdk</artifactId>
-                <version>${project.base.version}</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 

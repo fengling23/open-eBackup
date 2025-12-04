@@ -30,7 +30,7 @@ public:
 protected:
     void CheckToken();
     virtual std::string GetTokenKey(ModelBase &model) = 0;
-    virtual bool ParseEndpoint(ModelBase &model, TokenInfo &tokenInfo, std::string &endPoint) = 0;
+    virtual bool ParseEndpoint(ModelBase &model, const TokenInfo &tokenInfo, std::string &endPoint) = 0;
     bool TokenIsExpired(std::string &date);
     std::string AddToken(ModelBase &model, std::shared_ptr<GetTokenResponse> getTokenResponse);
     bool GetTokenFromMap(ModelBase &model, std::string &tokenValue, std::string &endPoint, const bool &checkExpireFlag);

@@ -34,8 +34,6 @@ import {
   filterGeneratedBy,
   getCommonRestoreLabel,
   getCopyStatusFilterOptions,
-  getDeleteCopyParams,
-  getDwsFineGrained,
   getGeneralDatabaseConf,
   getLabelList,
   getPermissionMenuItem,
@@ -129,7 +127,6 @@ export class CopyDataListComponent
   pageSize = CommonConsts.PAGE_SIZE;
   total = CommonConsts.PAGE_TOTAL;
   dataMap = DataMap;
-  getDwsFineGrained = getDwsFineGrained;
   orders = ['-display_timestamp'];
   columns;
   filterMap: any = {};
@@ -969,25 +966,8 @@ export class CopyDataListComponent
           [DataMap.Resource_Type.ObjectSet.value],
           this.resType
         ),
-        isShow: true
-      },
-      {
-        key: 'physical_fine_grained',
-        label: this.i18n.get('protection_dws_fine_grained_backup_label'),
-        hidden: !includes(
-          [DataMap.Resource_Type.DWS_Cluster.value],
-          this.resType
-        ),
-        isShow: true
-      },
-      {
-        key: 'physical_fine_grained',
-        label: this.i18n.get('protection_dws_fine_grained_backup_label'),
-        hidden: !includes(
-          [DataMap.Resource_Type.DWS_Cluster.value],
-          this.resType
-        ),
-        isShow: true
+        isShow: true,
+        isLeaf: true
       },
       {
         key: 'canRestore',
@@ -1799,7 +1779,7 @@ export class CopyDataListComponent
             ),
             onOK: () => {
               this.commonShareRestoreApiService
-                .StopRestore({ copyId: data.uuid, memberEsn: data?.device_esn })
+                .StopRestore({ copyId: data.uuid })
                 .subscribe(() => {
                   this.getCopyData();
                 });
@@ -3054,9 +3034,14 @@ export class CopyDataListComponent
             ]),
             onOK: modal => {
               this.copiesApiService
-                .deleteCopyV1CopiesCopyIdDelete(
-                  getDeleteCopyParams(data, modal)
-                )
+                .deleteCopyV1CopiesCopyIdDelete({
+                  copyId: data.uuid,
+                  isForced: get(
+                    modal,
+                    'contentInstance.forciblyDeleteCopy',
+                    null
+                  )
+                })
                 .subscribe(res => {
                   if (
                     includes(

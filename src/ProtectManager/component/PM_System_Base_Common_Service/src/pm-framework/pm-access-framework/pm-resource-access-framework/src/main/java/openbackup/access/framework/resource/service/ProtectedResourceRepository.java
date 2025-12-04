@@ -60,22 +60,6 @@ public interface ProtectedResourceRepository {
     void updateLinkStatus(String uuid, String linkStatus);
 
     /**
-     * get LinkStatus
-     *
-     * @param ids ids
-     * @return 连接状态map
-     */
-    Map<String, String> getLinkStatus(List<String> ids);
-
-    /**
-     * get LinkStatus
-     *
-     * @param ids ids
-     * @return connection result列表
-     */
-    List<ProtectedResourceExtendInfoPo> getAgentConnectResults(List<String> ids);
-
-    /**
      * delete resource by id
      *
      * @param params 删除参数
@@ -297,7 +281,7 @@ public interface ProtectedResourceRepository {
      * @param value value值
      * @param keyName key
      */
-    void saveOrUpdateExtendInfo(String uuid, String value, String keyName);
+    void saveOrUpdate(String uuid, String value, String keyName);
 
     /**
      * 修改resource userId

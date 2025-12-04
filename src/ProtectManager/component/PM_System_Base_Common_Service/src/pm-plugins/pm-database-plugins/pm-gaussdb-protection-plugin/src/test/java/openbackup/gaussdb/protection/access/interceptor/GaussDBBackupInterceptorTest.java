@@ -35,7 +35,6 @@ import openbackup.system.base.common.constants.LocalStorageInfoRes;
 import openbackup.system.base.sdk.cluster.api.ClusterNativeApi;
 import openbackup.system.base.sdk.repository.api.BackupStorageApi;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
-import openbackup.system.base.service.DeployTypeService;
 
 import com.google.common.collect.Maps;
 
@@ -83,8 +82,6 @@ public class GaussDBBackupInterceptorTest {
 
     private ClusterBasicService clusterBasicService;
 
-    private DeployTypeService deployTypeService;
-
     private final ResourceConnectionCheckProvider resourceConnectionCheckProvider = Mockito.mock(
         ResourceConnectionCheckProvider.class);
 
@@ -95,7 +92,6 @@ public class GaussDBBackupInterceptorTest {
         protectedResourceChecker = Mockito.mock(ProtectedResourceChecker.class);
         resourceService = Mockito.mock(ResourceService.class);
         localStorageService = Mockito.mock(LocalStorageService.class);
-        deployTypeService = Mockito.mock(DeployTypeService.class);
         backupStorageApi = Mockito.mock(BackupStorageApi.class);
         providerManager = Mockito.mock(ProviderManager.class);
         clusterNativeApi = Mockito.mock(ClusterNativeApi.class);
@@ -105,7 +101,7 @@ public class GaussDBBackupInterceptorTest {
         gaussDbService = new GaussDBServiceImpl(resourceService, providerManager, resourceConnectionCheckProvider,
             clusterIntegrityChecker, taskRepositoryManager);
         gaussDBBackupInterceptor = new GaussDBBackupInterceptor(localStorageService, gaussDbService,
-            new GaussDBAgentProvider(null, resourceService), clusterBasicService, deployTypeService);
+            new GaussDBAgentProvider(null, resourceService), clusterBasicService);
 
         LocalStorageInfoRes localStorageInfoRes = new LocalStorageInfoRes();
         localStorageInfoRes.setEsn("xxxxxxxxxxxxxxxxx");

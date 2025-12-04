@@ -1,6 +1,6 @@
 {{- $deploytype:= include "getDeployType" . | default "" }}
 
-{{- if or (eq $deploytype "d10") (eq $deploytype "d11") (eq $deploytype "d12")}}
+{{- if eq $deploytype "d10" }}
 apiVersion: v1
 kind: Service
 metadata:

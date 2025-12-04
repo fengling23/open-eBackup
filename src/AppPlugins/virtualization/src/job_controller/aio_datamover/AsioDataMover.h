@@ -126,7 +126,7 @@ public:
     }
     std::atomic<bool> isAbortRequested {false};
     std::shared_ptr<DataMoverLog> m_logger;
-    bool Init(int dmInFd, int dmOutFd, uint64_t startDirtyRangePos,
+    bool Init(int dmInFd, int dmOutFd, uint64_t offsetDirtyRangePos,
               const struct DataMoverConfig& dmConfig);
 protected:
     void CheckIgnoreBadBlock(struct io_event* event);

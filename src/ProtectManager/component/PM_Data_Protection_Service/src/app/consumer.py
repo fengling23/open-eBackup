@@ -21,11 +21,11 @@ from app.restore.service import service as restore_service
 log = logger.get_logger(__name__)
 
 client.register_topic_handler({
-    BackupScheduleRequest.schedule_backup_topic: backup_workflow_service.auto_backup_start_create_job,
-    BackupScheduleRequest.schedule_group_backup_topic: backup_workflow_service.group_backup_start_create_job,
-    BackupInit.protection_backup_init_topic: backup_workflow_service.backup_context_initialize,
+    BackupScheduleRequest.default_topic: backup_workflow_service.consume_backup_start,
+    BackupScheduleRequest.group_backup_topic: backup_workflow_service.group_backup_start,
+    BackupInit.default_topic: backup_workflow_service.backup_context_initialize,
     ProtectionConstant.TOPIC_BACKUP_LOCKED: backup_workflow_service.resource_locked,
-    BackupDone.protection_backup_done_topic: backup_workflow_service.backup_done,
+    BackupDone.default_topic: backup_workflow_service.backup_done,
     ProtectionConstant.TOPIC_BACKUP_TIMEOUT_CHECK: backup_workflow_service.backup_timeout_check,
     'archive': archive_service.add_resource_lock,
     'schedule.archiving': archive_service.interval_archive,

@@ -12,11 +12,10 @@
 */
 package openbackup.data.access.framework.protection.service.job;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import lombok.extern.slf4j.Slf4j;
 import openbackup.data.protection.access.provider.sdk.job.JobProvider;
 import openbackup.system.base.common.model.job.Job;
+import openbackup.system.base.sdk.copy.CopyRestApi;
 import openbackup.system.base.sdk.copy.model.Copy;
 import openbackup.system.base.sdk.job.model.JobTypeEnum;
 
@@ -36,7 +35,7 @@ public class UnifiedVerifyJobProvider implements JobProvider {
     private JobProvider unifiedJobProvider;
 
     @Autowired
-    private CopyEntityService copyEntityService;
+    private CopyRestApi copyRestApi;
 
     @Override
     public boolean applicable(String jobType) {
@@ -54,7 +53,7 @@ public class UnifiedVerifyJobProvider implements JobProvider {
     }
 
     private void fillStorageUnit(Job insertJob) {
-        Copy copy = copyEntityService.queryCopyByID(insertJob.getCopyId());
+        Copy copy = copyRestApi.queryCopyByID(insertJob.getCopyId());
         insertJob.setStorageUnitId(copy.getStorageUnitId());
     }
 }

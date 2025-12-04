@@ -24,7 +24,7 @@ from common.security.anonym_utils.anonymity import Anonymity
 from common.env_common import get_install_head_path
 
 PATH = os.getenv("GENERALDB_LOG_PATH", "/opt/DataBackup/ProtectClient/ProtectClient-E/slog/GeneralDBPlugin/log")
-MAX_LOG_FILE_NUM = 30
+MAX_LOG_FILE_NUM = 20
 os.umask(0o027)
 LOG_LEVEL_PATH = f"{get_install_head_path()}/DataBackup/ProtectClient/Plugins/GeneralDBPlugin/conf/hcpconf.ini"
 LOG_LEVEL = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -198,12 +198,12 @@ class Logger(metaclass=SingletonType):
         log_path = os.path.join(PATH, filename)
         flags = os.O_WRONLY | os.O_CREAT
         modes = stat.S_IWUSR | stat.S_IRUSR
-        if not os.path.exists(filename):
-            os.fdopen(os.open(filename, flags, modes), 'w')
-        os.lchown(filename, 0, 0)
-        log_filename = os.path.realpath(filename)
-        file_handler = ChangeOwnerRotatingFileHandler(filename=log_filename, maxBytes=50 * 1024 * 1024,
-                                                       backupCount=10)
+        if not os.path.exists(log_path):
+            os.fdopen(os.open(log_path, flags, modes), 'w')
+        os.lchown(log_path, 0, 0)
+        log_filename = os.path.realpath(log_path)
+        file_handler = ChangeOwnerRotatingFileHandler(filename=log_filename, maxBytes=10 * 1024 * 1024,
+                                                     backupCount=10)
         file_handler.rotate = rotator
         file_handler.namer = namer
         # 使用类级别的 formatter

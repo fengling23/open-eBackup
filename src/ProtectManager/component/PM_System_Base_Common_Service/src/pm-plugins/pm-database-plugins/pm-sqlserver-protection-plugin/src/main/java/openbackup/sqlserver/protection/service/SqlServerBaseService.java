@@ -12,8 +12,6 @@
 */
 package openbackup.sqlserver.protection.service;
 
-import com.huawei.oceanprotect.copy.sdk.CopyEntityService;
-
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -560,10 +558,9 @@ public class SqlServerBaseService {
      *
      * @param task RestoreTask
      * @param copyRestApi 副本rest api接口
-     * @param copyEntityService 副本操作接口
      */
-    public void logRestoreAddData(RestoreTask task, CopyRestApi copyRestApi, CopyEntityService copyEntityService) {
-        final Copy copy = copyEntityService.queryCopyByID(task.getCopyId());
+    public void logRestoreAddData(RestoreTask task, CopyRestApi copyRestApi) {
+        final Copy copy = copyRestApi.queryCopyByID(task.getCopyId());
         if (!BackupTypeConstants.LOG.equals(BackupTypeConstants.getBackupTypeByAbBackupType(copy.getBackupType()))) {
             return;
         }

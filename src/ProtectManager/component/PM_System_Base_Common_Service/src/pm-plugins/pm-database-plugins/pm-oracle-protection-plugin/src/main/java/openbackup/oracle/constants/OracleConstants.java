@@ -78,11 +78,6 @@ public class OracleConstants {
     public static final String SERVICE_RUNNING = "0";
 
     /**
-     * 是否为 asm 实例：“0” 非 asm 实例， “1” rac，“2” asm 单实例
-     */
-    public static final String IS_ASM_INSTANCE = "0";
-
-    /**
      * 运行状态
      */
     public static final String STATUS = "status";

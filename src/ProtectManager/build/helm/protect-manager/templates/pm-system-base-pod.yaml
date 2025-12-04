@@ -43,8 +43,7 @@
   {{- end }}
 
 {{- $deploytype:= include "getDeployType" . | default "" }}
-{{- if or (eq $deploytype "a8000") (eq $deploytype "d0") (eq $deploytype "cloudbackup") (eq $deploytype "d3")
-(eq $deploytype "d4") (eq $deploytype "d12") }}
+{{- if or (eq $deploytype "a8000") (eq $deploytype "d0") (eq $deploytype "cloudbackup") (eq $deploytype "d3") (eq $deploytype "d4")}}
 
 kind: StatefulSet
 apiVersion: apps/v1
@@ -143,7 +142,7 @@ spec:
               name: pm-path
             - mountPath: /opt/ProtectManagerNas/
               name: pm-path2
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /opt/ProtectManagerAgentLog/
               name: pm-agent-log
             - mountPath: /opt/ProtectManager/report/
@@ -160,7 +159,7 @@ spec:
             - mountPath: /kmc_conf
               name: kmc-conf
               readOnly: true
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /opt/cluster_config
               name: cluster-volume
               readOnly: true
@@ -271,7 +270,7 @@ spec:
               name: pm-path
             - mountPath: /opt/ProtectManagerNas/
               name: pm-path2
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /opt/ProtectManagerAgentLog/
               name: pm-agent-log
             - mountPath: /opt/third_data/
@@ -282,7 +281,7 @@ spec:
             - mountPath: /opt/config
               name: common-volume
               readOnly: true
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /opt/cluster_config
               name: cluster-volume
               readOnly: true
@@ -302,11 +301,11 @@ spec:
             - mountPath: /kmc_conf
               name: kmc-conf
               readOnly: true
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /opt/ProtectManager/report/
               name: report-path
             {{- end }}
-            {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+            {{- if eq $deploytype "d0" }}
             - mountPath: /etc/adjtime
               name: adjtime-path
             {{- end }}
@@ -318,7 +317,7 @@ spec:
           {{- if eq $environment "Dorado" }}
           resources:
             requests:
-              {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+              {{- if eq $deploytype "d0" }}
               dorado/dev_rtc: 1
               {{- end }}
               memory: "4.5Gi"
@@ -328,7 +327,7 @@ spec:
               cpu: "2"
               {{- end}}
             limits:
-              {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+              {{- if eq $deploytype "d0" }}
               dorado/dev_rtc: 1
               {{- end }}
               memory: "4.5Gi"
@@ -430,7 +429,7 @@ spec:
         - name: pm-path2
           persistentVolumeClaim:
             claimName: "pm-nas"
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: pm-agent-log
           persistentVolumeClaim:
             claimName: "pm-nas3"
@@ -438,7 +437,7 @@ spec:
           persistentVolumeClaim:
             claimName: "data-nas"
         {{- end }}
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: report-path
           persistentVolumeClaim:
             claimName: "pm-report"
@@ -453,7 +452,7 @@ spec:
         - name: pm-path2
           hostPath:
             path: /opt/ProtectManagerNas/
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: pm-agent-log
           hostPath:
             path: /opt/ProtectManagerAgentLog/
@@ -461,7 +460,7 @@ spec:
           hostPath:
             path: /opt/third_data/
         {{- end }}
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: report-path
           hostPath:
             path: /opt/ProtectManager/report/
@@ -473,7 +472,7 @@ spec:
         - name: date-config-localtime
           hostPath:
             path: /etc/localtime
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: adjtime-path
           hostPath:
             path: /etc/adjtime
@@ -485,7 +484,7 @@ spec:
           configMap:
             name: protect-manager-conf
             defaultMode: 0640
-        {{- if or (eq $deploytype "d0") (eq $deploytype "d12") }}
+        {{- if eq $deploytype "d0" }}
         - name: cluster-volume
           configMap:
             name: cluster-conf

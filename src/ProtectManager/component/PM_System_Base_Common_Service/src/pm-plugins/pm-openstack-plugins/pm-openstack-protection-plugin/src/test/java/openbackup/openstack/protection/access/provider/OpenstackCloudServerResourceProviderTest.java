@@ -14,6 +14,7 @@ package openbackup.openstack.protection.access.provider;
 
 import openbackup.data.protection.access.provider.sdk.resource.ProtectedResource;
 import openbackup.data.protection.access.provider.sdk.resource.ResourceFeature;
+import openbackup.openstack.protection.access.provider.OpenstackCloudServerResProvider;
 import openbackup.system.base.sdk.resource.model.ResourceSubTypeEnum;
 
 import org.junit.Assert;

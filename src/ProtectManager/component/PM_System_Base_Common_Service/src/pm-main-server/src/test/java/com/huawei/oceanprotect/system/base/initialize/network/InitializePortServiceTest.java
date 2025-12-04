@@ -41,6 +41,7 @@ import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.logicpo
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.beans.vlan.VlanInfo;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.HomePortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.PortRole;
+import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RouteType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.RunningStatus;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.model.enums.VlanPortType;
 import com.huawei.oceanprotect.system.base.sdk.devicemanager.openstorage.service.DeviceService;
@@ -62,8 +63,8 @@ import openbackup.system.base.common.constants.Constants;
 import openbackup.system.base.common.enums.DeployTypeEnum;
 import openbackup.system.base.common.exception.LegoCheckedException;
 import openbackup.system.base.common.utils.CommonUtil;
+import openbackup.system.base.common.utils.JSONObject;
 import openbackup.system.base.sdk.devicemanager.entity.PortRouteInfo;
-import openbackup.system.base.sdk.devicemanager.model.enums.RouteType;
 import openbackup.system.base.sdk.storage.model.OceanStorageLogincalPortRes;
 import openbackup.system.base.sdk.storage.model.StorageCommonRes;
 import openbackup.system.base.service.DeployTypeService;

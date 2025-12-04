@@ -85,7 +85,7 @@ public class MigrateFlowListener extends AbstractFlowListener {
         liveMountService.updateLiveMountStatus(liveMountEntity, LiveMountStatus.MIGRATING);
         updateJobStatus(json, JobStatusEnum.RUNNING);
         String mountedCopyId = liveMountEntity.getMountedCopyId();
-        Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
+        Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
         updateCopyStatus(mountedCopy, CopyStatus.UNMOUNTING);
         JSONObject param = json.pick(REQUEST_ID, JOB_ID, LIVE_MOUNT, MIGRATE);
 
@@ -130,7 +130,7 @@ public class MigrateFlowListener extends AbstractFlowListener {
     private void updateMountedCopyStatus(JSONObject json, JobStatusEnum statusEnum, LiveMountEntity liveMountEntity) {
         String mountedCopyId = liveMountEntity.getMountedCopyId();
         Long nowTimestamp = System.currentTimeMillis();
-        Copy mountedCopy = copyEntityService.queryCopyByID(mountedCopyId);
+        Copy mountedCopy = copyRestApi.queryCopyByID(mountedCopyId);
         String requestId = json.getString(REQUEST_ID);
         if (TRUE.equals(getRequestCache(requestId, HAS_DELIVER_MIGRATE)) && statusEnum.checkSuccess()) {
             updateCopyStatus(mountedCopy, CopyStatus.NORMAL, true, String.valueOf(nowTimestamp),

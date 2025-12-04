@@ -17,7 +17,7 @@ import re
 import subprocess
 import time
 
-from common.common import get_host_sn, execute_cmd, execute_cmd_list, write_content_to_file, without_op_library
+from common.common import get_host_sn, execute_cmd, execute_cmd_list, write_content_to_file
 from common.common import invoke_rpc_tool_interface
 from common.const import RpcParamKey, BackupTypeEnum
 from common.file_common import delete_file
@@ -99,7 +99,7 @@ def get_apply_only(backup_tool):
 
 def exec_xtrabackup_with_pass(cmd_param_str, tool_name, pass_str, library_path=None):
     env_cmd_str = f"{tool_name} {cmd_param_str}"
-    ret_code, std_err = exec_cmd_spawn(env_cmd_str, pass_str, library_path=library_path, xtrabackup_cmd=True)
+    ret_code, std_err = exec_cmd_spawn(env_cmd_str, pass_str, library_path=library_path)
     if str(ret_code) == ExecCmdResult.SUCCESS:
         # 成功不再打印输出
         return True, std_err
@@ -257,7 +257,29 @@ def is_binlog_continuous(binlog_name: str, binlog_names: [str]):
     return binlog_index <= min_binlog_index <= binlog_index + 1
 
 
-@without_op_library()
+def optimize_tables(sql_param: SQLParam, mnt_path: str, version: str = ""):
+    if not version:
+        version = get_version_from_sql(sql_param)
+    log.info(f"version:{version}")
+    if str(version) not in SystemConstant.UNSUPPORTED_INSTANT_VERSION:
+        return True, ""
+    sql_param.sql = SQLCMD.select_instant
+    ret, output = exec_mysql_sql_cmd(sql_param)
+    if not ret or not output:
+        return True, ""
+    optimize_table_sql = os.path.join(mnt_path, "optimize.sql")
+    file_content = ""
+    for i in output:
+        table_full_name = i[0]
+        dt_table = table_full_name.split("/")
+        file_content += f"optimize table `{dt_table[0]}`.`{dt_table[1]}`"
+    write_content_to_file(optimize_table_sql, file_content)
+    ret, output = source_sql_script(sql_param, optimize_table_sql)
+    log.info(f"optimize_tables ret:{ret},output:{output}")
+    delete_file(optimize_table_sql)
+    return ret, output
+
+
 def support_parameter(cmd: str, parameter):
     try:
         ret, std_out, std_err = execute_cmd(f"{cmd} --help")
@@ -273,7 +295,6 @@ def support_parameter(cmd: str, parameter):
         return False
 
 
-@without_op_library()
 def get_bin_log_sql_time(binlog):
     # 该命令要使用管道，file_path是用户的本地目录，无法做特殊字符校验，加''进行防护
     command = [
@@ -284,7 +305,7 @@ def get_bin_log_sql_time(binlog):
         binlog
     ]
     try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, errors='ignore', env=os.environ.copy())
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, errors='ignore')
         first_line = None
         last_line = None
         for line in process.stdout:

@@ -2340,19 +2340,6 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         return isTrusted;
     }
 
-    @Override
-    public String queryAgentExtendInfo(String endpoint, String key) {
-        if (VerifyUtil.isEmpty(endpoint) || VerifyUtil.isEmpty(key)) {
-            return StringUtils.EMPTY;
-        }
-        ProtectedEnvironment resource = doQueryHostByEndpoint(endpoint);
-        Map<String, String> extendInfo = resource.getExtendInfo();
-        if (VerifyUtil.isEmpty(extendInfo)) {
-            return StringUtils.EMPTY;
-        }
-        return extendInfo.get(key);
-    }
-
     private boolean isHyperDetect() {
         return deployTypeService.isHyperDetectDeployType();
     }
@@ -2598,6 +2585,17 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         }
 
         PageListResponse<ProtectedResource> response = new PageListResponse<>();
+        if (map.get("pluginType") != null) {
+            List<String> filteredByPluginTypeAgentIds =
+                queryAgentIdsByPluginType(String.valueOf(map.get("pluginType")));
+            // 无对应插件类型主机，提前退出
+            if (filteredByPluginTypeAgentIds.size() == 0) {
+                response.setTotalCount(0);
+                response.setRecords(new ArrayList<>());
+                return response;
+            }
+            map.put("filteredByPluginTypeIds", filteredByPluginTypeAgentIds);
+        }
         if (!VerifyUtil.isEmpty(map.get("labelName")) && user != null && !VerifyUtil.isEmpty(user.getName())) {
             map.put("userName", user.getName());
         }
@@ -2640,6 +2638,25 @@ public class ProtectedResourceServiceImpl implements ResourceService {
         mergedProtectedResourceList.addAll(onlineAndExtendNullResourceList);
         mergedProtectedResourceList.addAll(notOnlineResourceList);
         return mergedProtectedResourceList;
+    }
+
+    private List<String> queryAgentIdsByPluginType(String pluginType) {
+        Set<String> agentIds = new HashSet<>();
+        Map<String, Object> filter = new HashMap<>();
+        filter.put("type", "Plugin");
+        filter.put("subType", pluginType);
+        ResourceQueryParams queryParams = new ResourceQueryParams();
+        queryParams.setPage(0);
+        queryParams.setSize(QUERY_PAGE_SIZE);
+        queryParams.setConditions(filter);
+        queryParams.setShouldIgnoreOwner(true);
+        List<String> queryResult = queryByFilter(queryParams);
+        while (!queryResult.isEmpty()) {
+            agentIds.addAll(queryResult);
+            queryParams.setPage(queryParams.getPage() + 1);
+            queryResult = queryByFilter(queryParams);
+        }
+        return new ArrayList<>(agentIds);
     }
 
     private List<String> queryByFilter(ResourceQueryParams queryParams) {
@@ -2716,7 +2733,7 @@ public class ProtectedResourceServiceImpl implements ResourceService {
                 subUuids.clear();
             }
         }
-        if (!subUuids.isEmpty()) {
+        if (subUuids.size() > 0) {
             if (shouldIgnoreUser(protectedResource)) {
                 protectedResources.addAll(
                     queryIgnoreOwner(shouldDecrypt, 0, subUuids.size(), Collections.singletonMap("uuid", subUuids))
@@ -2735,7 +2752,10 @@ public class ProtectedResourceServiceImpl implements ResourceService {
             || protectedResource.getSubType().equals(ResourceSubTypeEnum.HCS_CONTAINER.getType())) {
             return true;
         }
-        return OpServiceUtil.isHcsService() && HCS_OP_LIST.contains(protectedResource.getSubType());
+        if (OpServiceUtil.isHcsService() && HCS_OP_LIST.contains(protectedResource.getSubType())) {
+            return true;
+        }
+        return false;
     }
 
     @Override

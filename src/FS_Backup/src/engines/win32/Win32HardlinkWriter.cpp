@@ -25,8 +25,6 @@ Win32HardlinkWriter::Win32HardlinkWriter(const WriterParams &hardlinkWriterParam
     std::shared_ptr<Module::BackupFailureRecorder> failureRecorder)
     : HostHardlinkWriter(hardlinkWriterParams, failureRecorder)
 {
-    m_winDstAdvParams = dynamic_pointer_cast<Win32BackupAdvanceParams>(m_backupParams.dstAdvParams);
-    m_params.excludeError = m_winDstAdvParams->excludeMeta;
     INFOLOG("Construct Win32HardlinkWriter!");
 }
 

@@ -118,8 +118,7 @@ export class SlaInfoComponent implements OnInit {
     ApplicationType.ObjectStorage,
     ApplicationType.Fileset,
     ApplicationType.Volume,
-    ApplicationType.HDFS,
-    DataMap.Resource_Type.DWS_Cluster.value
+    ApplicationType.HDFS
   ];
   actionSort = [
     'full',

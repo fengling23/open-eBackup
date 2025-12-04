@@ -1,15 +1,12 @@
 /*
-* This file is a part of the open-eBackup project.
-* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
-* If a copy of the MPL was not distributed with this file, You can obtain one at
-* http://mozilla.org/MPL/2.0/.
-*
-* Copyright (c) [2024] Huawei Technologies Co.,Ltd.
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+* Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+* Description: Hetro backup  module.
+* Author: s70157
+* Create: 2021-11-15
+* Notes: Hetro backup RPC core interfaces.
+* History: 2021/11/15 initial implementation
 */
+
 #include "nas_share/backup/HetroBackupJob.h"
 #include "config_reader/ConfigIniReader.h"
 #include "common/CleanMemPwd.h"
@@ -2025,10 +2022,6 @@ void HetroBackupJob::FillBackupCIFSConfig(BackupParams &backupParams)
     srcAdvParams->server = m_nasShare.nasShareExt.m_serviceIP;
     srcAdvParams->share = m_generalInfo.m_remoteNasShareSnapshotPath;
     srcAdvParams->version = m_generalInfo.m_protocolVersion;
-
-    int backupAdsFlag = Module::ConfigReader::getInt(DME_NAS_CONFIG_SECTION, "DME_CIFS_BACKUP_ADS");
-    srcAdvParams->backupAds = backupAdsFlag ? true : false;
-    HCP_Log(DEBUG, MODULE) << "backupAds: " << srcAdvParams->backupAds << HCPENDLOG;
 
     srcAdvParams->maxPendingAsyncReqCnt = Module::ConfigReader::getInt(DME_NAS_CONFIG_SECTION,
         "CIFS_MAX_PENDING_ASYNC_REQ_CNT");

@@ -167,18 +167,7 @@ mp_int32 ChgHostSN::ChownHostSn(mp_string& strInput)
 
     return MP_SUCCESS;
 #else
-    mp_string groupName = "Users";
-    CConfigXmlParser::GetInstance().GetValueString(CFG_SYSTEM_SECTION, CFG_USERS_GROUP_NAME, groupName);
-    if (ContainsSpecialCharsCommon(groupName) == MP_FAILED) {
-        WARNLOG("The user group name %s contains special characters, use the default: Users.", groupName.c_str());
-        groupName = "Users";
-    }
-    mp_string strCommand = "cmd.exe /c echo Y | cacls.exe \"" + strInput + "\" /E /R \"" + groupName + "\" > c:\\nul";
- 
-    mp_int32 iRet = CSystemExec::ExecSystemWithoutEcho(strCommand);
-    if (iRet != MP_SUCCESS) {
-        COMMLOG(OS_LOG_ERROR, "cacls hostsn file failed %d.", iRet);
-    }
+
     return MP_SUCCESS;
 #endif
 }

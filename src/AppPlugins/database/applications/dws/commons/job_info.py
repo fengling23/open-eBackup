@@ -52,7 +52,6 @@ class JobInfo:
     host_agents: list = None
     open_source_delete: bool = False  # 此次备份是否开启源端重删
     storage_type: str = None
-    physical_fine_grained: bool = True
 
     def log_format(self):
         """
