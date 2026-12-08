@@ -22,8 +22,8 @@ class Anonymity:
     """
     sensitive_words = ["%pass%", "%pwd%", "%key%", "%crypto%", "%session%", "%token%", "%fingerprint%", "%auth%",
                        "%enc%", "%dec%", "%tgt%", "%iqn%", "%initiator%", "%secret%", "%cert%", "%salt%", "%private%",
-                       "%user_info%", "%verfiycode%", "%rand%", "%safe%", "%PKCS1%", "%base64%", "%AES128%", "%AES256%",
-                       "%RSA%", "%SHA1%", "%SHA256%", "%SHA384%", "%SHA521%", "%algorithm%", "@mk", "@sk", "@iv"]
+                       "%user_info%", "%verfiycode%", "%verifycode%", "%rand%", "%safe%", "%PKCS1%", "%base64%", "%AES128%", "%AES256%",
+                       "%RSA%", "%SHA1%", "%SHA256%", "%SHA384%", "%SHA521%", "%SHA512%", "%algorithm%", "@mk", "@sk", "@iv"]
 
     @classmethod
     def process(cls, data):
@@ -50,20 +50,26 @@ class Anonymity:
             all_sensitive_list = cls.sensitive_words + add_sensitive_list
             return cls._process_data(data_log, all_sensitive_list)
         except Exception as e:
-            logger.error(f'Anonymize failed, e={str(e)}')
-            return data
+            # Fail closed: returning the original payload would leak the
+            # very secrets this helper exists to mask.
+            logger.error(f'Anonymize failed, e={type(e).__name__}')
+            return '******'
 
     @classmethod
     def is_sensitive_word(cls, key, sensitive_word_list: list):
         """
         判断key是否为敏感词
         """
+        if not isinstance(key, str):
+            return False, ''
         for sens_word in sensitive_word_list:
+            if not isinstance(sens_word, str) or not sens_word:
+                continue
             if sens_word.startswith("@"):
                 if sens_word[1: len(sens_word)].upper() == key.upper():
                     return True, sens_word
             elif sens_word.find("%") != -1:
-                result = re.search(sens_word.replace("%", ".*"), key, re.I)
+                result = re.search(".*" + re.escape(sens_word.strip("%")) + ".*", key, re.I)
                 if result is not None:
                     return True, sens_word
             else:
@@ -82,9 +88,9 @@ class Anonymity:
         first_index = len(key)
         for sens_word in sensitive_word_list:
             # 全字匹配字符串等于敏感词本身，不需要脱敏,只需匹配关键字
-            if sens_word.find("%") == -1:
+            if not isinstance(sens_word, str) or not sens_word or sens_word.find("%") == -1:
                 continue
-            result = re.search(sens_word.replace("%", ""), key, re.I)
+            result = re.search(re.escape(sens_word.strip("%")), key, re.I)
             if not result:
                 continue
             if result.end() < first_index:
@@ -94,19 +100,24 @@ class Anonymity:
         return True, first_index
 
     @classmethod
-    def _process_json_string(cls, json_str: str, sensitive_word_list: list):
+    def _process_json_string(cls, json_str, sensitive_word_list: list):
         if json_str is None:
             return ""
+        is_bytes = isinstance(json_str, bytes)
+        if is_bytes:
+            json_str = json_str.decode('utf-8', errors='replace')
         try:
             json_param = json.loads(json_str)
             json_data = cls._process_data(json_param, sensitive_word_list)
-            return json.dumps(json_data)
+            result = json.dumps(json_data)
+            return result.encode('utf-8') if is_bytes else result
         except Exception:
             result, sens_word_index = cls.find_first_sens_word_index(json_str, sensitive_word_list)
             if not result:
-                return json_str
+                return json_str.encode('utf-8') if is_bytes else json_str
             logger.info(f'Not a json string, just wipe sensitive word.')
-            return json_str[:sens_word_index] + ':******'
+            masked = json_str[:sens_word_index] + ':******'
+            return masked.encode('utf-8') if is_bytes else masked
 
     @classmethod
     def _process_json(cls, json_data: dict, sensitive_word_list: list):
@@ -123,8 +134,8 @@ class Anonymity:
                     json_data[key] = cls._process_data(json_data.get(key, ""), sensitive_word_list)
             return json_data
         except Exception as e:
-            logger.error(f'Not supported type, e={str(e)}')
-            return json_data
+            logger.error(f'Not supported type, e={type(e).__name__}')
+            return {}
 
     @classmethod
     def _process_list(cls, list_data: list, sensitive_word_list: list):
@@ -133,18 +144,19 @@ class Anonymity:
                 list_data[i] = cls._process_data(v, sensitive_word_list)
             return list_data
         except Exception as e:
-            logger.error(f'Not supported type, e={str(e)}')
-            return list_data
+            logger.error(f'Not supported type, e={type(e).__name__}')
+            return []
 
     @classmethod
     def _process_base_model(cls, base_model: BaseModel, sensitive_word_list: list):
         if base_model is None:
             return BaseModel()
         try:
-            return cls._process_json(base_model.dict(), sensitive_word_list)
+            dump = base_model.model_dump() if hasattr(base_model, 'model_dump') else base_model.dict()
+            return cls._process_json(dump, sensitive_word_list)
         except Exception as e:
-            logger.error(f'Not supported type, e={str(e)}')
-            return base_model
+            logger.error(f'Not supported type, e={type(e).__name__}')
+            return {}
 
     @classmethod
     def _process_data(cls, json_data, sensitive_word_list: list):
@@ -167,7 +179,7 @@ def anonymize(var):
     :return: 匿名化后的 key:value 形式的字符串
     """
     traceback = inspect.getframeinfo(inspect.currentframe().f_back)  # 获取调用者的堆栈帧信息
-    for line in traceback.code_context:
+    for line in traceback.code_context or []:
         m = re.search(r'\banonymize\s*\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)', line)
         if not m:
             continue
@@ -178,3 +190,4 @@ def anonymize(var):
             return f'{var_name}:******'
         else:
             return f'{var_name}:{var}'
+    return 'unknown:******'
