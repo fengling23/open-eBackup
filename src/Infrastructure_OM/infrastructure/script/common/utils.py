@@ -22,7 +22,12 @@ def check_path_validity(path):
     """
     校验路径合法性
     """
-    regex = r'(/([a-zA-Z0-9][a-zA-Z0-9_\\-]{0,255}/)*([a-zA-Z0-9][a-zA-Z0-9_\\-]{0,255})|/)'
-    if not re.match(regex, path):
+    if not isinstance(path, str):
         return False
-    return True
+    # Note: [.._\\-] would also admit a literal backslash; hyphen last instead.
+    regex = r'(/([a-zA-Z0-9][a-zA-Z0-9_-]{0,255}/)*([a-zA-Z0-9][a-zA-Z0-9_-]{0,255})|/)'
+    # fullmatch: re.match only anchors at the start, so the bare "/"
+    # alternative matched any absolute path prefix and let traversal
+    # ("/../../etc/shadow") and shell metacharacters ("/tmp/x;id")
+    # through a check whose result guards a shell command line.
+    return re.fullmatch(regex, path) is not None
