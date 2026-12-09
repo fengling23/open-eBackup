@@ -25,17 +25,18 @@ def retry(exception_to_check=BaseException, tries=3, delay=5):
     def deco_retry(f):
         @wraps(f)
         def f_retry(*args, **kwargs):
-            n = 1
-            while n <= tries:
+            if tries < 1:
+                raise ValueError('tries must be at least 1')
+            for n in range(1, tries + 1):
                 try:
                     return f(*args, **kwargs)
                 except exception_to_check as e:
+                    if n == tries:
+                        raise
                     logger.warn(
                         f'Caught exception: \'{Anonymity.process(str(e))}\','
                         f'then after {delay} seconds will do the {n}th retry')
                     time.sleep(delay)
-                    n += 1
-            return f(*args, **kwargs)
 
         return f_retry
 
